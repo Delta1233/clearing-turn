@@ -381,7 +381,7 @@ a{color:light-dark(#1f4fa3,#8fb4ff)}
 .ckrpanel{margin:12px 0 4px;display:grid;gap:8px}.ckrpart{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--sheet)}.ckrpart.ok{border-color:#2e7d32;background:light-dark(#f1f8f3,#13201a)}.ckrside{display:flex;gap:8px;align-items:center}.ckrdef{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:13px}
 .ckrlock{border:2px solid #b98500;background:#fff7e0;color:#4a3400;border-radius:12px;padding:10px 14px}.ckrlock .btn{margin-top:6px}.ckrok{border:2px solid #2e7d32;background:#e6f4ea;color:#1b5e20;border-radius:12px;padding:10px 14px}
 .lessonlocked [data-st],.lessonlocked #plDone,.lessonlocked .gst .btn{display:none!important}
-.isendorse .timer,.isendorse .hgrid,.isendorse .itrow,.isendorse #xPick,.isendorse [data-quiz],.isendorse .enhide,.isendorse .acpick,.isendorse .avnote{display:none!important}
+.isendorse .timer,.isendorse .hgrid,.isendorse .ahwrap,.isendorse .itrow,.isendorse #xPick,.isendorse [data-quiz],.isendorse .enhide,.isendorse .acpick,.isendorse .avnote{display:none!important}
 .endorse .encard{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px;background:var(--sheet)}.endorse .encard.on{border-color:#2e7d32;background:light-dark(#f1f8f3,#13201a)}
 .enhead{display:flex;justify-content:space-between;gap:8px 12px;align-items:flex-start;flex-wrap:wrap}.enhead>div{min-width:0;flex:1 1 200px}
 .isckr h3.enhide,.isckr .gradekey,.isckr #xPick{display:none!important}.entext{margin:10px 0;padding:10px 14px;border-left:4px solid var(--brand,#1f4e9e);background:light-dark(#f4f7fc,#18202d);font-family:Georgia,"Times New Roman",serif;font-size:16px;line-height:1.5;border-radius:0 8px 8px 0}
@@ -532,6 +532,20 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){cursor:pointer}
 /* buttons keep their natural width: rows wrap instead of squashing them */
 .row>.btn,.row>button.btn{flex:0 0 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 
+.prcard{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;border:1px dashed var(--line);border-radius:10px;padding:8px 10px;margin:0 0 10px;font-size:14px}.prcard.open{display:block;border-style:solid;background:var(--blue2)}
+.prbox{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.prbox input[type=date]{min-height:40px;width:100%}@media(max-width:520px){.prbox{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wnew{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;border:1px solid var(--blue);background:var(--blue2);border-radius:14px;padding:12px 16px;margin:0 0 12px}.wnew ul{margin:6px 0 0;padding-left:20px;font-size:14px}.wnew li{margin:2px 0}
+.crask{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-2px 0 8px 34px;padding:8px 10px;border-radius:10px;background:var(--blue2);font-size:14px}
+.prremind{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;border:1px solid var(--warnc,#d9a400);background:light-dark(#fff8e1,#2a2410);border-radius:12px;padding:10px 12px;margin-top:12px}
+.ahwrap{margin-top:4px}.ahmain{display:flex;flex-wrap:wrap;gap:10px}.ahopt{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.ahbox{display:grid;gap:3px;font-size:13px;font-weight:600;color:var(--mute)}.ahbox input{width:100%;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--sheet);font-size:16px;text-align:center;font-variant-numeric:tabular-nums}
+.ahbox.main{flex:0 1 160px}.ahbox.main span{font-size:15px;color:var(--ink)}.ahbox.main input{min-height:52px;font-size:24px;font-weight:700}.ahbox small{font-weight:500}
+.ahbox input:not(:placeholder-shown){color:var(--ink);font-weight:700}
+.hlist{display:grid;gap:8px;margin-top:12px}.hrow{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--sheet);display:grid;gap:8px}.hrow.notyet{opacity:.8;border-style:dashed}.hrow.prior{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.hname{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}.hname .meta{flex:1 1 auto}
+.hcells{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}.hcell{display:grid;gap:2px;font-size:12px;color:var(--mute);font-weight:600}.hcell input{width:100%;min-height:40px;text-align:center;font-variant-numeric:tabular-nums;padding:4px}.hcell input:not(:placeholder-shown){font-weight:700;color:var(--ink)}
+.htots{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin-top:12px}.htot{border:1px solid var(--line);border-radius:10px;padding:6px 8px;display:grid;font-size:12px;color:var(--mute)}.htot b{font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}.htot.big{background:var(--blue2)}
+@media(max-width:700px){.hcells{grid-template-columns:repeat(4,minmax(0,1fr))}.htots{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .ckrhead{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;color:var(--mute);padding-bottom:12px;border-bottom:1px solid var(--line)}
 .pplbadge{display:inline-flex;align-items:center;font-weight:800;font-size:12px;letter-spacing:.08em;color:#fff;background:#0E2A47;border-radius:6px;padding:3px 8px}
 :root[data-theme=dark] .pplbadge{background:#3B6EA8}
@@ -571,7 +585,7 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){cursor:pointer}
   <section id="v-syllabus" class="view"><div id="sylBody"></div></section>
   <section id="v-help" class="view"><div class="card help">
     <h2 style="font-size:clamp(28px,3.4vw,40px)">How Clearing Turn works</h2>
-    <p class="meta" style="margin:4px 0 6px">Version 1.0 · built on the Private Pilot ACS (FAA-S-ACS-6C)</p>
+    <p class="meta" style="margin:4px 0 6px">Version 1.3.2 · built on the Private Pilot ACS (FAA-S-ACS-6C)</p>
     <nav class="helpnav" aria-label="Help topics"><a href="#h-around">Getting around</a><a href="#h-students">Students</a><a href="#h-plan">Training plans</a><a href="#h-grading">Grading</a><a href="#h-ckr">Checkride prep</a><a href="#h-dash">Dashboard</a><a href="#h-ac">Aircraft</a><a href="#h-end">Endorsements</a><a href="#h-admin">For admins</a></nav>
     <h3 id="h-around">Getting around</h3>
     <ul><li><b>Dashboard</b> (the start page): every student you can see at a glance (score, last flight, last remark, next lesson, holds), plus the <b>Milestones</b> tab: who is close to a solo, cross-country, stage check or checkride, for the whole school.</li>
@@ -580,14 +594,15 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){cursor:pointer}
     <h3 id="h-students">Students and sharing</h3>
     <ul><li>Students are private to the instructor who adds them (the <b>primary instructor</b>) until shared. Admins see every student.</li>
     <li><b>Share / hand off</b> on the student page shares a student with other instructors, with no end, until a date, or until a lesson is done (for example the first solo). A limited share ends on its own. <b>Hand off</b> makes another instructor the primary instructor; to trade students, each of you hands one off.</li>
-    <li><b>Previous training</b> (asked when a plan starts, or the button on the plan) records logbook times and the lessons or areas a transfer student has already covered.</li>
+    <li><b>Transfer students</b>: nothing is asked up front. Tap <b>Credit</b> on any lesson they've already done (the app offers to credit the earlier ones too, and <b>Undo credit</b> takes it back). Add their logbook totals in the small <b>Previous time</b> box on the plan whenever you have them. When a student nears the solo cross-countries or checkride prep without previous time, the plan reminds you once; <b>No previous time</b> hides the reminder for good.</li>
     <li><b>Checkride mode</b> on the student page makes "Resume" go to checkride prep instead of the next lesson.</li>
     <li><b>Status</b>: put a student on hold with a reason and a back-by date (the app reminds you to reach out), set their availability, and add remarks. Each remark is red (a concern), yellow (something to watch) or green (good); the color comes from what you tap, or pick it yourself. Add your own <b>quick remarks</b> with a color in the remark window; other instructors can see and use them, only you can change them. The <b>remark history</b> scrolls through every remark with its date and the time it was entered, and filters by color.</li></ul>
     <h3 id="h-plan">Training plans</h3>
     <ul><li><b>Resume lesson</b> opens the lesson in progress, or the next one. <b>Set next</b> pins a lesson as next, with a note for whoever flies with the student.</li>
     <li>Drag a lesson by its <b>⠿</b> handle to change this student's order; <b>Return to the syllabus order</b> undoes it. <b>+ Add lesson to plan</b> adds a lesson for this student only; everyone sharing the student sees it.</li>
     <li>Completed lessons fold away in each stage; tap the line to show them.</li>
-    <li>In a lesson, tap <b>Ground</b> or <b>Flight</b> to time it; the hours fill in by themselves.</li>
+    <li>In a lesson, tap <b>Ground</b> or <b>Flight</b> to time it. When you mark it done the timer's time goes in the big box (Ground on ground lessons; Dual or Solo on flights). Cross-country, night and instrument are small optional boxes underneath. Type over any number any time (0 to 24 per lesson); your number is never overwritten.</li>
+    <li><b>✎ Edit hours</b> (Hours box on the plan) lists every lesson's times on one page, with totals, so you can check and fix them in one place, or add time that isn't tied to a lesson.</li>
     <li><b>Combine lessons</b>: flying several lessons in one session? Open the lesson (or tap <b>Combine lessons…</b> on the plan for the next one) and choose <b>Combine with later lessons</b>. Ticking a lesson ticks the ones before it, so "lessons 1 to 5" is one tap. Their maneuvers and topics are added and graded in this lesson, the hours are logged once, and they're all marked done with it. <b>Separate</b> puts one back on its own.</li>
     <li><b>Review lessons</b> pull in earlier maneuvers graded 4 or below, and ground topics marked Review; re-quiz them there to clear them.</li>
     <li>Ground lessons are planned at 2 hours or less, including the area quizzes and any review.</li></ul>
@@ -624,7 +639,7 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){cursor:pointer}
     <h3 id="h-weather">Weather finder</h3>
     <ul><li>Ranks airports for a lesson type (crosswind, short-field, soft-field, gusty, airwork, density altitude, MVFR/IFR go/no-go, carb icing, fog, storms) using FAA runway data for 4,854 public-use airports. Always confirm with the Chart Supplement and an official briefing.</li></ul>
     <h3 id="h-admin">For admins (chief instructors)</h3>
-    <ul><li><b>School</b> tab: set the home airport for Get WX, copy the <b>invite link</b> for new instructors, make admins, choose who can edit syllabi.</li>
+    <ul><li><b>Rename an instructor</b> (School tab → Instructors → Rename): fix a typo or an odd sign-up name. Everyone sees the new name.</li><li><b>School</b> tab: set the home airport for Get WX, copy the <b>invite link</b> for new instructors, make admins, choose who can edit syllabi.</li>
     <li>Download a <b>backup</b> now and then; the free database has no automatic backups. <b>Restore from backup</b> brings back anything missing without overwriting newer grades.</li>
     <li>If the app can't reach the records after a quiet week, sign in at supabase.com and click <b>Restore project</b>.</li></ul>
     <p class="meta" style="margin-top:16px">Training aid only. It doesn't replace the ACS, the POH, an official weather briefing, or an instructor's judgment.</p>
@@ -641,7 +656,7 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){cursor:pointer}
       </div>
       <form class="addbox" id="addForm">
         <h3>Add a new student</h3>
-        <input id="newName" type="text" placeholder="Full name" autocomplete="off" maxlength="60">
+        <input id="newName" type="text" placeholder="Full name" autocomplete="off" maxlength="40">
         <input id="newGoal" type="text" placeholder="Checkride target (optional), e.g. March 2027" maxlength="60">
         <select id="newAc" class="f" aria-label="Aircraft type"></select>
         <button class="btn pri" type="submit">Add student</button>
@@ -883,6 +898,9 @@ async function loadStudents() {
   if (location.hash === "#student") renderDash(); if (location.hash === "#dashboard") renderOverview();
   if (location.hash === "#school") renderSchool();
 }
+/* names people type: trim, single spaces, no control characters or angle brackets; 2–40 characters with at least one letter */
+const cleanName = v => String(v || "").normalize("NFC").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 40).trim();
+const nameProblem = (n, what) => !n ? `Type ${what}.` : n.length < 2 ? "A name needs at least 2 characters." : !/\p{L}/u.test(n) ? "A name needs at least one letter." : "";
 const who = id => !id ? "" : id === ME ? "you" : ((MEMBERS.find(m => m.user_id === id) || {}).display_name || "a former instructor");
 async function addStudent(name, goal) {
   const sc = school();
@@ -1830,14 +1848,15 @@ async function renderDash() {
   el.querySelectorAll("[data-rreset]").forEach(b => b.onclick = () => { resetRoute = b.dataset.rreset; $("#dlgText").textContent = `All grades, probe results and notes for ${x.name} on ${ROUTE_NAMES[resetRoute]} will be cleared for every instructor.`; $("#dlg").classList.add("on"); });
 }
 let resetRoute = null;
-function openManage(id) {
+async function openManage(id) {
   const x = STUDENTS.find(y => y.id === id) || ARCHIVED.find(y => y.id === id); if (!x) return;
+  if (!ACT || !ACROWS.length) { try { await loadAircraft(); } catch (e) {} } // so the aircraft type list is filled in
   const el = $("#shareBody"), owner = x.createdBy === ME || myRole() === "admin";
   el.innerHTML = `<h3 style="font-size:24px">Edit ${esc(x.name)}</h3>
     <form id="mgForm" style="display:grid;gap:8px;margin-top:8px">
-      <label class="meta">Name <input id="mgName" type="text" maxlength="80" value="${esc(x.name)}" style="width:100%;margin-top:4px"></label>
+      <label class="meta">Name <input id="mgName" type="text" maxlength="40" value="${esc(x.name)}" style="width:100%;margin-top:4px"></label>
       <label class="meta">Checkride target <input id="mgGoal" type="text" maxlength="80" value="${esc(x.goal)}" placeholder="e.g. March 2027" style="width:100%;margin-top:4px"></label>
-      <label class="meta">Aircraft type <select id="mgAc" class="f" style="width:100%;margin-top:4px"><option value="">Not set</option>${acTypes().map(t => `<option ${stuType(x) === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>
+      ${acTypes().length ? `<label class="meta">Aircraft type <select id="mgAc" class="f" style="width:100%;margin-top:4px"><option value="">Not set</option>${acTypes().map(t => `<option ${stuType(x) === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>` : `<p class="meta" style="margin:0">Aircraft type: none to pick yet. Add your school's airplanes on the <a href="#aircraft" data-close>Aircraft</a> tab, then choose the type here.</p>`}
       <div class="row"><button class="btn pri" type="submit">Save</button><button class="btn" type="button" data-close>Cancel</button></div>
     </form>
     ${owner ? `<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px;display:grid;gap:8px">
@@ -1849,11 +1868,12 @@ function openManage(id) {
   el.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $("#shareDlg").classList.remove("on"));
   const msg = (t, e) => { $("#mgMsg").textContent = t; $("#mgMsg").classList.toggle("err", !!e); };
   $("#mgForm").onsubmit = async e => {
-    e.preventDefault(); const name = $("#mgName").value.trim().replace(/\s+/g, " "), goal = $("#mgGoal").value.trim();
-    if (!name) return msg("The name can't be blank.", true);
+    e.preventDefault(); const name = cleanName($("#mgName").value), goal = $("#mgGoal").value.trim().slice(0, 200), bad = nameProblem(name, "the student's name");
+    if (bad) return msg(bad, true);
+    if (STUDENTS.some(z => z.id !== x.id && !z.archived && z.name.toLowerCase() === name.toLowerCase())) return msg(`Another student is already called ${name}. Add a last name or initial.`, true);
     const { error } = await SB.from("students").update({ name, goal }).eq("id", x.id);
     if (error) return msg(errText(error), true);
-    const mgAc = $("#mgAc").value; if (mgAc !== stuType(x)) { try { await changeNotes(x, n => { n.acType = mgAc; n.acAt = Date.now(); }); } catch (e3) {} }
+    const mgAc = $("#mgAc") ? $("#mgAc").value : stuType(x); if (mgAc !== stuType(x)) { try { await changeNotes(x, n => { n.acType = mgAc; n.acAt = Date.now(); }); } catch (e3) {} }
     x.name = name; x.goal = goal; $("#shareDlg").classList.remove("on"); renderWho(); renderHome(); if (location.hash === "#student") renderDash(); if (location.hash === "#dashboard") renderOverview();
   };
   const ar = $("#mgArchive"); if (ar) ar.onclick = async () => {
@@ -2037,8 +2057,9 @@ function renderGate() {
       <form id="joinF"><b>Join your school</b><span class="meta">Your chief instructor can give you the school's join code (School tab).</span><input id="jCode" placeholder="Join code, e.g. 7F3A92C1" autocomplete="off" style="text-transform:uppercase" required><button class="btn pri big" type="submit">Join school</button></form>
       <div style="border-top:1px solid var(--line);padding-top:12px"><form id="newF"><b>Or start a new school</b><span class="meta">You'll be its admin and can invite your instructors.</span><input id="sName" placeholder="School or club name" maxlength="80" required><button class="btn big" type="submit">Create school</button></form></div>
       <p class="msg" id="gMsg"></p><button class="linkbtn" id="gOut">Sign out</button>`;
-    $("#joinF").onsubmit = async e => { e.preventDefault(); gmsg("Joining…"); const { error } = await SB.rpc("join_school", { p_code: $("#jCode").value, p_display: MYNAME }); if (error) return gmsg(errText(error), true); await doneSchool(); };
-    $("#newF").onsubmit = async e => { e.preventDefault(); gmsg("Creating…"); const { data, error } = await SB.rpc("create_school", { p_name: $("#sName").value, p_display: MYNAME }); if (error) return gmsg(errText(error), true); prefs.school = data && data.id; savePrefs(); await doneSchool(); };
+    let busy = false; const once = async fn => { if (busy) return; busy = true; try { await fn(); } finally { busy = false; } };
+    $("#joinF").onsubmit = e => { e.preventDefault(); once(async () => { const code = $("#jCode").value.replace(/[\s-]/g, "").toUpperCase(); if (!code) return gmsg("Type the join code from your school's admin.", true); if (!/^[A-Z0-9]{4,20}$/.test(code)) return gmsg("A join code is letters and numbers, like 7F3A92C1. Check it with your admin, or open the invite link they sent.", true); gmsg("Joining…"); const { error } = await SB.rpc("join_school", { p_code: code, p_display: cleanName(MYNAME) || "Instructor" }); if (error) return gmsg(errText(error), true); await doneSchool(); }); };
+    $("#newF").onsubmit = e => { e.preventDefault(); once(async () => { const nm = String($("#sName").value || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 80); if (nm.length < 2 || !/\p{L}/u.test(nm)) return gmsg("Type your school or club's name.", true); gmsg("Creating…"); const { data, error } = await SB.rpc("create_school", { p_name: nm, p_display: cleanName(MYNAME) || "Instructor" }); if (error) return gmsg(errText(error), true); prefs.school = data && data.id; savePrefs(); await doneSchool(); }); };
     $("#gOut").onclick = () => SB.auth.signOut();
     return;
   }
@@ -2046,7 +2067,7 @@ function renderGate() {
   if (inv && !renderGate.invSeen) { authTab = "up"; renderGate.invSeen = true; }
   el.innerHTML = (inv ? `<p class="invite"><b>You've been invited to join a flight school.</b> Create an account (or sign in) and you'll be added automatically.</p>` : "") + `<div class="seg"><button data-t="in" class="${authTab === "in" ? "on" : ""}">Sign in</button><button data-t="up" class="${authTab === "up" ? "on" : ""}">Create account</button></div>
     <form id="authF">
-      ${authTab === "up" ? `<input id="aName" placeholder="Your name (shown to your school)" autocomplete="name" maxlength="60" required>` : ""}
+      ${authTab === "up" ? `<input id="aName" placeholder="Your name (shown to your school)" autocomplete="name" maxlength="40" required>` : ""}
       <input id="aEmail" type="email" placeholder="Email" autocomplete="email" required>
       <input id="aPass" type="password" placeholder="Password${authTab === "up" ? " (8+ characters)" : ""}" autocomplete="${authTab === "up" ? "new-password" : "current-password"}" minlength="${authTab === "up" ? 8 : 1}" required>
       <button class="btn pri big" type="submit">${authTab === "up" ? "Create account" : "Sign in"}</button>
@@ -2057,8 +2078,9 @@ function renderGate() {
   $("#authF").onsubmit = async e => {
     e.preventDefault(); const email = $("#aEmail").value.trim(), password = $("#aPass").value;
     if (authTab === "up") {
+      const nm = cleanName($("#aName").value), bad = nameProblem(nm, "your name"); if (bad) return gmsg(bad, true); $("#aName").value = nm;
       gmsg("Creating your account…");
-      const { data, error } = await SB.auth.signUp({ email, password, options: { data: { name: $("#aName").value.trim() }, emailRedirectTo: location.origin + location.pathname } });
+      const { data, error } = await SB.auth.signUp({ email, password, options: { data: { name: cleanName($("#aName").value) }, emailRedirectTo: location.origin + location.pathname } });
       if (error) return gmsg(netFail(error) ? reachText(error) : errText(error), true);
       if (!data.session) return gmsg("Check your email and tap the confirmation link, then sign in here.");
       await afterSignIn(data.session.user);
@@ -2075,6 +2097,22 @@ function gmsg(t, err) { const m = $("#gMsg"); if (m) { m.textContent = t; m.clas
 async function doneSchool() { await loadSchools(); if (!SCHOOLS.length) return gmsg("Joined, but the school didn't load. Reload the page.", true); if (!SCHOOLS.some(s => s.id === prefs.school)) prefs.school = SCHOOLS[SCHOOLS.length - 1].id; savePrefs(); hideGate(); location.hash = "home"; await loadStudents(); }
 async function switchSchool(id) { await flush(); SYL_LOADED = false; EDIT = null; prefs.school = id; prefs.sid = ""; savePrefs(); STUDENTS = []; renderWho(); await loadStudents(); renderSchool(); }
 let schoolTok = 0;
+/* admins can fix an instructor's name (a typo, a nickname, an odd sign-up name). The instructor sees the new name everywhere next time the app loads. */
+function renameMember(sc, m) {
+  if (!m) return;
+  dlgShell(`Rename instructor`, `<p class="meta" style="margin:0">Currently: <b>${esc(m.display_name || "Instructor")}</b>. This is the name everyone in ${esc(sc.name)} sees on students, shares, remarks and checkride recommendations.</p>
+    <label class="meta">New name<input type="text" id="rnName" value="${esc(m.display_name || "")}" maxlength="40" autocomplete="off" style="width:100%;margin-top:4px;min-height:44px"></label>`,
+    async () => {
+      const n = cleanName($("#rnName").value), bad = nameProblem(n, "the instructor's name");
+      if (bad) throw new Error(bad);
+      if (n === m.display_name) return;
+      if (MEMBERS.some(z => z.user_id !== m.user_id && (z.display_name || "").toLowerCase() === n.toLowerCase())) throw new Error("Another instructor already has that name. Add a middle initial or last name so they're easy to tell apart.");
+      const { error } = await SB.from("members").update({ display_name: n }).eq("school_id", sc.id).eq("user_id", m.user_id);
+      if (error) throw new Error("Couldn't rename: " + errText(error));
+      m.display_name = n; await loadStudents(); renderSchool(true);
+    }, "Save name");
+  const f = $("#rnName"); if (f) { f.focus(); f.select(); f.onkeydown = e => { if (e.key === "Enter") $("#dsSave").click(); }; }
+}
 async function renderSchool(skipFetch) {
   const el = $("#schoolBody"), sc = school(); if (!el) return;
   if (!skipFetch) { const t = ++schoolTok; await refreshMembers(); if (t !== schoolTok) return; }
@@ -2100,13 +2138,13 @@ async function renderSchool(skipFetch) {
       <p class="meta" id="bkMsg" style="margin:6px 0 0"></p></div>
     <h3 class="sect">Instructors</h3>
     <div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Role</th><th>Can edit syllabi</th><th></th></tr></thead><tbody>
-    ${MEMBERS.map(m => `<tr><td>${esc(m.display_name || "Instructor")}${m.user_id === ME ? " <span class='meta'>(you)</span>" : ""}</td><td>${admin && m.user_id !== ME ? `<select class="f" data-role="${esc(m.user_id)}"><option value="instructor" ${m.role === "instructor" ? "selected" : ""}>Instructor</option><option value="admin" ${m.role === "admin" ? "selected" : ""}>Admin</option></select>` : (m.role === "admin" ? "Admin" : "Instructor")}</td><td>${m.role === "admin" ? `<span class="meta">Yes (admin)</span>` : admin && !NEED_UPDATE ? `<label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-sylperm="${esc(m.user_id)}" ${m.can_edit_syllabus ? "checked" : ""} style="width:20px;height:20px"> ${m.can_edit_syllabus ? "Yes" : "No"}</label>` : (m.can_edit_syllabus ? "Yes" : "No")}</td><td>${admin && m.user_id !== ME ? `<button class="btn ghost" data-remove="${esc(m.user_id)}">Remove</button>` : ""}</td></tr>`).join("")}
+    ${MEMBERS.map(m => `<tr><td><span class="mname">${esc(m.display_name || "Instructor")}</span>${m.user_id === ME ? " <span class='meta'>(you)</span>" : ""}${admin && m.user_id !== ME ? ` <button class="linkbtn" data-rename="${esc(m.user_id)}">Rename</button>` : ""}</td><td>${admin && m.user_id !== ME ? `<select class="f" data-role="${esc(m.user_id)}"><option value="instructor" ${m.role === "instructor" ? "selected" : ""}>Instructor</option><option value="admin" ${m.role === "admin" ? "selected" : ""}>Admin</option></select>` : (m.role === "admin" ? "Admin" : "Instructor")}</td><td>${m.role === "admin" ? `<span class="meta">Yes (admin)</span>` : admin && !NEED_UPDATE ? `<label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-sylperm="${esc(m.user_id)}" ${m.can_edit_syllabus ? "checked" : ""} style="width:20px;height:20px"> ${m.can_edit_syllabus ? "Yes" : "No"}</label>` : (m.can_edit_syllabus ? "Yes" : "No")}</td><td>${admin && m.user_id !== ME ? `<button class="btn ghost" data-remove="${esc(m.user_id)}">Remove</button>` : ""}</td></tr>`).join("")}
     </tbody></table></div>
     <div class="panel" id="bankBox" style="margin-top:18px"><p class="meta">Loading the question bank…</p></div>
     <h3 class="sect">Your instructor certificate and signature</h3>
     <div class="panel"><p class="meta" style="margin:0 0 8px">When you finish a lesson the app shows the logbook entry to write: the maneuvers trained, then your CFI number, date and signature line (14 CFR 61.51(h), 61.189). Fill these in once to have them pre-printed. Stored with your account only.</p><div id="cfiBox"></div></div>
     <h3 class="sect">You</h3>
-    <div class="row"><input id="myName" type="text" value="${esc(me.display_name || MYNAME)}" maxlength="80" style="flex:1 1 220px"><button class="btn" id="saveMyName">Update my name</button><button class="btn ghost" id="leaveSchool">Leave school</button><button class="btn ghost" id="signOut">Sign out</button></div>
+    <div class="row"><input id="myName" type="text" value="${esc(me.display_name || MYNAME)}" maxlength="40" style="flex:1 1 220px"><button class="btn" id="saveMyName">Update my name</button><button class="btn ghost" id="leaveSchool">Leave school</button><button class="btn ghost" id="signOut">Sign out</button></div>
     <div class="row" style="margin-top:10px"><input id="newPass" type="password" autocomplete="new-password" placeholder="New password (8+ characters)" minlength="8" style="flex:1 1 220px"><button class="btn" id="savePass">Change password</button></div>
     <div class="row" style="margin-top:10px"><button class="btn ghost" id="otherSchool">Join or start another school</button><a class="btn ghost" href="#help" style="text-decoration:none;display:inline-flex;align-items:center">Help</a></div>
     <p class="meta" id="youMsg"></p>
@@ -2117,15 +2155,18 @@ async function renderSchool(skipFetch) {
   $("#bkCsv").onclick = () => reportCSV(bm);
   const rs = $("#bkRestore"); if (rs) rs.onchange = () => { const f = rs.files && rs.files[0]; if (f) restoreBackup(f, bm); rs.value = ""; };
   const sw = $("#scSwitch"); if (sw) sw.onchange = () => switchSchool(sw.value);
-  const sv = $("#scSaveWx"); if (sv) sv.onclick = async () => { const h = $("#scHome").value.trim().toUpperCase(), r = Math.max(25, Math.min(600, +$("#scRad").value || 150)); const { error } = await SB.from("schools").update({ home_airport: h || null, radius_nm: r }).eq("id", sc.id); if (error) return m("Couldn't save: " + errText(error)); sc.home_airport = h; sc.radius_nm = r; m("Saved. Everyone's Get WX now uses " + (h || "their own setting") + "."); };
-  const sn = $("#scSaveName"); if (sn) sn.onclick = async () => { const n = $("#scName").value.trim(); if (!n) return; const { error } = await SB.from("schools").update({ name: n }).eq("id", sc.id); if (error) return m("Couldn't rename: " + errText(error)); sc.name = n; renderSchool(true); };
+  const sv = $("#scSaveWx"); if (sv) sv.onclick = async () => { const h = $("#scHome").value.replace(/[^A-Za-z0-9]/g, "").toUpperCase(); if (h && !/^[A-Z0-9]{3,4}$/.test(h)) return m("The home airport is a 3 or 4 letter code, like FRG or KFRG.");
+    const r0 = $("#scRad").value; if (r0 && !(+r0 >= 25 && +r0 <= 600)) m("The radius is 25 to 600 NM, so it was adjusted.");
+    const _h = h, r = Math.max(25, Math.min(600, +$("#scRad").value || 150)); const { error } = await SB.from("schools").update({ home_airport: h || null, radius_nm: r }).eq("id", sc.id); if (error) return m("Couldn't save: " + errText(error)); sc.home_airport = h; sc.radius_nm = r; m("Saved. Everyone's Get WX now uses " + (h || "their own setting") + "."); };
+  const sn = $("#scSaveName"); if (sn) sn.onclick = async () => { const n = String($("#scName").value || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 80); if (n.length < 2 || !/\p{L}/u.test(n)) return m("Type the school's name."); const { error } = await SB.from("schools").update({ name: n }).eq("id", sc.id); if (error) return m("Couldn't rename: " + errText(error)); sc.name = n; renderSchool(true); };
   const cp = $("#scCopy"); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(inviteLink(sc.join_code)); m("Invite link copied. Paste it into a text or email."); } catch (e) { m("Select the link and copy it."); } };
   const sh = $("#scShare"); if (sh) sh.onclick = async () => { try { await navigator.share({ title: "Join " + sc.name + " on Clearing Turn", text: "You're invited to " + sc.name + " on Clearing Turn. Open this link and create your account:", url: inviteLink(sc.join_code) }); } catch (e) {} };
   const nc = $("#scNew"); if (nc) nc.onclick = async () => { const { data, error } = await SB.rpc("new_join_code", { p_school: sc.id }); if (error) return m(errText(error)); sc.join_code = data; renderSchool(true); };
   el.querySelectorAll("[data-role]").forEach(s => s.onchange = async () => { const { error } = await SB.from("members").update({ role: s.value }).eq("school_id", sc.id).eq("user_id", s.dataset.role); if (error) { ym(errText(error)); } await loadStudents(); });
   el.querySelectorAll("[data-sylperm]").forEach(c => c.onchange = async () => { const { error } = await SB.from("members").update({ can_edit_syllabus: c.checked }).eq("school_id", sc.id).eq("user_id", c.dataset.sylperm); if (error) ym(errText(error)); renderSchool(); });
+  el.querySelectorAll("[data-rename]").forEach(b => b.onclick = () => renameMember(sc, MEMBERS.find(z => z.user_id === b.dataset.rename)));
   el.querySelectorAll("[data-remove]").forEach(b => b.onclick = async () => { if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again to remove"; return; } const { error } = await SB.from("members").delete().eq("school_id", sc.id).eq("user_id", b.dataset.remove); if (error) ym(errText(error)); await loadStudents(); });
-  $("#saveMyName").onclick = async () => { const n = $("#myName").value.trim(); const { error } = await SB.from("members").update({ display_name: n }).eq("school_id", sc.id).eq("user_id", ME); ym(error ? errText(error) : "Name updated."); if (!error) { await SB.auth.updateUser({ data: { name: n } }); MYNAME = n; loadStudents(); } };
+  $("#saveMyName").onclick = async () => { const n = cleanName($("#myName").value), bad = nameProblem(n, "your name"); if (bad) return ym(bad); $("#myName").value = n; const { error } = await SB.from("members").update({ display_name: n }).eq("school_id", sc.id).eq("user_id", ME); ym(error ? errText(error) : "Name updated."); if (!error) { await SB.auth.updateUser({ data: { name: n } }); MYNAME = n; loadStudents(); } };
   $("#leaveSchool").onclick = async e => { const b = e.currentTarget; if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again: your students stay with the school"; return; } const { error } = await SB.from("members").delete().eq("school_id", sc.id).eq("user_id", ME); if (error) return ym(errText(error)); prefs.sid = ""; savePrefs(); await loadSchools(); if (!SCHOOLS.length) showGate("school"); else switchSchool(SCHOOLS[0].id); };
   $("#signOut").onclick = async () => { await flush(); await SB.auth.signOut(); };
   $("#otherSchool").onclick = () => showGate("school");
@@ -2341,7 +2382,7 @@ async function openLessonEditor(si, li, ro, dirty) {
   $("#leOk").onclick = () => {
     msPickRead("leMs", l);
     l.kind = $("#leKind").value; l.code = $("#leCode").value.trim(); l.title = $("#leTitle").value.trim() || "Untitled lesson";
-    el.querySelectorAll("[data-h]").forEach(i => l.hours[i.dataset.h] = Math.max(0, parseFloat(i.value) || 0));
+    el.querySelectorAll("[data-h]").forEach(i => l.hours[i.dataset.h] = hrsNum(i.value));
     l.prep = $("#lePrep").checked; l.review = $("#leReview").checked; l.link = $("#leLink").value || null;
     const old = l.items || [], lines = $("#leItems").value.split("\n").map(t => t.trim()).filter(Boolean);
     l.items = lines.map((t, k) => { const keep = old.find(o => o.text === t); return keep || { id: l.id + "-" + uid8(), text: t }; });
@@ -2367,7 +2408,7 @@ function mergePlan(a, b) {
   new Set([...Object.keys(a.R || {}), ...Object.keys(b.R || {})]).forEach(k => { const x = (a.R || {})[k], y = (b.R || {})[k]; R[k] = !x ? y : !y ? x : ((y.at || 0) >= (x.at || 0) ? y : x); });
   [...(a.U || []), ...(b.U || [])].forEach(u => { if (!U[u.id] || (u.at || 0) >= (U[u.id].at || 0)) U[u.id] = u; });
   const newer = (b.oat || 0) >= (a.oat || 0) ? b : a;
-  return { L, R, F, U: Object.values(U).sort((p, q) => (p.date || "").localeCompare(q.date || "") || (p.at || 0) - (q.at || 0)), C: Object.values(C), acId: ((b.acAt || 0) >= (a.acAt || 0) ? b.acId : a.acId) || null, acAt: Math.max(a.acAt || 0, b.acAt || 0), acLast: ((b.at || 0) >= (a.at || 0) ? b.acLast : a.acLast) || a.acLast || b.acLast || null, order: newer.order || null, oat: newer.oat || 0, next: ((b.next || {}).at || 0) >= ((a.next || {}).at || 0) ? b.next || null : a.next || null, P: ((b.P || {}).at || 0) >= ((a.P || {}).at || 0) ? b.P || null : a.P || null, M: mergeAttempts(a.M, b.M), at: Math.max(a.at || 0, b.at || 0) };
+  return { L, R, F, U: Object.values(U).sort((p, q) => (p.date || "").localeCompare(q.date || "") || (p.at || 0) - (q.at || 0)), C: Object.values(C), acId: ((b.acAt || 0) >= (a.acAt || 0) ? b.acId : a.acId) || null, acAt: Math.max(a.acAt || 0, b.acAt || 0), acLast: ((b.at || 0) >= (a.at || 0) ? b.acLast : a.acLast) || a.acLast || b.acLast || null, order: newer.order || null, oat: newer.oat || 0, next: ((b.next || {}).at || 0) >= ((a.next || {}).at || 0) ? b.next || null : a.next || null, P: ((b.P || {}).at || 0) >= ((a.P || {}).at || 0) ? b.P || null : a.P || null, noPrior: ((b.noPrior || {}).at || 0) >= ((a.noPrior || {}).at || 0) ? b.noPrior || null : a.noPrior || null, M: mergeAttempts(a.M, b.M), at: Math.max(a.at || 0, b.at || 0) };
 }
 async function loadPlans(sid) {
   PLANS = []; if (!SB || NEED_UPDATE) return;
@@ -2419,88 +2460,136 @@ function planHours(y, plan) {
   if (plan.P && plan.P.hrs) { add(plan.P.hrs, false); h.other = +plan.P.hrs.other || 0; }
   h.total = h.dual + h.solo + (h.other || 0); return h;
 }
+/* ----- the hours editor: every lesson's times in one table, so hours can be checked and fixed in one place ----- */
+/* which hour boxes a lesson shows: ground lessons only Ground; flights the main Dual or Solo box, with cross-country, night, instrument
+   and briefing ground as small optional boxes. Anything that already has time always shows, so nothing is hidden. */
+function lessonHourKeys(planned, r, kind, isU) {
+  const has = k => +((r.hrs || {})[k]) > 0, p = planned || {};
+  let main, opt;
+  if (kind === "GND") { main = ["gnd"]; opt = []; }
+  else if (kind === "SIM") { main = ["ftd"]; opt = ["inst", "gnd"]; }
+  else {
+    const solo = +p.solo > 0, dual = +p.dual > 0 || !solo;
+    main = isU ? ["dual", "solo"] : [...(dual ? ["dual"] : []), ...(solo ? ["solo"] : [])];
+    opt = [...(main.includes("dual") ? ["xc"] : []), ...(main.includes("solo") ? ["soloxc"] : []), "night", "inst", "gnd"];
+  }
+  HOURS.forEach(([k]) => { if (has(k) && !main.includes(k) && !opt.includes(k)) opt.push(k); });
+  return { main, opt };
+}
+const HLBL = { dual: "Dual", solo: "Solo", xc: "Cross-country (dual)", soloxc: "Cross-country (solo)", night: "Night", inst: "Instrument", ftd: "FTD / simulator", gnd: "Ground" };
+function lessonHoursHtml(planned, r, kind, isU) {
+  const { main, opt } = lessonHourKeys(planned, r, kind, isU), v = k => +((r.hrs || {})[k]) ? fmtH(+r.hrs[k]) : "";
+  const box = (k, big) => `<label class="ahbox ${big ? "main" : ""}"><span>${HLBL[k]}</span><input type="number" inputmode="decimal" step="0.1" min="0" max="24" data-ah="${k}" value="${v(k)}" placeholder="–" aria-label="${HLBL[k]} hours">${big && +((planned || {})[k]) ? `<small>Planned ${fmtH(+planned[k])}</small>` : ""}</label>`;
+  return `<div class="ahwrap"><div class="ahmain">${main.map(k => box(k, true)).join("")}</div>
+    ${opt.length ? `<p class="meta" style="margin:8px 0 4px">Optional${kind === "GND" ? "" : `: cross-country, night and instrument are part of the ${main.includes("solo") && !main.includes("dual") ? "solo" : kind === "SIM" ? "simulator" : "flight"} time above, not extra`}</p><div class="ahopt">${opt.map(k => box(k, false)).join("")}</div>` : ""}
+    <p class="msg" id="ahWarn" style="margin:6px 0 0"></p></div>`;
+}
+/* plain-English warnings for hours that don't add up */
+function hrsWarn(r, el, raw) {
+  if (!el) return; const h = r.hrs || {}, out = [];
+  if (raw !== undefined && raw !== "") { const n = parseFloat(String(raw).replace(",", ".")); if (!isFinite(n)) out.push("Hours are numbers like 1.2."); else if (n < 0) out.push("Hours can't be negative, so that box was set to 0."); else if (n > 24) out.push("A lesson can't be more than 24 hours, so that box was set to 24.0."); }
+  [["xc", "dual"], ["night", null], ["inst", null], ["soloxc", "solo"]].forEach(([k, of]) => { const base = of ? +h[of] || 0 : (+h.dual || 0) + (+h.solo || 0) + (+h.ftd || 0); if (+h[k] > base + 1e-9) out.push(`${HLBL[k]} (${fmtH(+h[k])}) is more than the ${of ? HLBL[of].toLowerCase() : "flight"} time (${fmtH(base)}). It's part of that time, so check the numbers.`); });
+  el.textContent = out.join(" "); el.classList.toggle("warn", !!out.length);
+}
+const hrsNum = v => { const n = parseFloat(String(v).replace(",", ".")); return isFinite(n) ? Math.round(Math.min(24, Math.max(0, n)) * 10) / 10 : 0; };
+function renderHoursEditor(x, y) {
+  const el = $("#trainBody"), plan = PLAN.data, L = plan.L = plan.L || {};
+  const rows = [];
+  sylLessons(y, plan).forEach(l => { const r = L[l.id]; if (!r || !["done", "credit", "prog"].includes(r.st) || r.prior) return; rows.push({ k: "L", id: l.id, date: r.date || "", name: (l.code ? l.code + ": " : "") + l.title, kind: l.kind || "FLT", planned: l.hours || {}, r, counts: r.st !== "prog", signed: !!(r.log && r.log.signed) }); });
+  (plan.U || []).filter(u => !u.del).forEach(u => rows.push({ k: "U", id: u.id, date: u.date || "", name: u.title || "Extra session", kind: u.kind || "FLT", planned: u.tplan || {}, isU: true, r: u, counts: true, signed: !!(u.log && u.log.signed) }));
+  rows.sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999"));
+  const P = hasPrior(plan.P) ? plan.P : null, pTot = P && P.hrs ? HOURS.reduce((t, [k]) => t + (+P.hrs[k] || 0), 0) : 0;
+  const cell = (row, k, lab) => `<label class="hcell"><span>${lab}</span><input type="number" inputmode="decimal" step="0.1" min="0" max="24" data-hk="${row.k}|${esc(row.id)}|${k}" value="${(+((row.r.hrs || {})[k]) || 0) ? fmtH(+row.r.hrs[k]) : ""}" placeholder="–" ${row.signed ? "disabled" : ""} aria-label="${esc(row.name)} ${lab}"></label>`;
+  const totals = () => { const h = planHours(y, plan); return HOURS.map(([k, n]) => `<div class="htot"><span>${n}</span><b>${fmtH(h[k] || 0)}</b></div>`).join("") + `<div class="htot big"><span>Total flight</span><b>${fmtH(h.total || 0)}</b></div>`; };
+  el.innerHTML = `<div class="card">
+    <div class="row" style="justify-content:space-between"><button class="btn" id="hrBack">← Training plan</button><span class="meta" id="hrSaved">Changes save as you type</span></div>
+    <h2 style="font-size:clamp(26px,3.4vw,38px);margin-top:8px">${esc(x.name)} · Hours</h2>
+    <p class="meta" style="margin:4px 0 0">Every lesson with time logged, oldest first. Type over any number to fix it (tenths, 0 to 24 per lesson). Cross-country, night and instrument time is <b>part of</b> the dual or solo time, not extra. Only lessons marked done or credited count toward the totals. The student's logbook is the official record.</p>
+    <div class="htots" id="hrTots">${totals()}</div>
+    <div class="hlist">
+      ${P ? `<div class="hrow prior"><div class="hname"><b>Previous time</b><span class="meta">${esc(P.asof ? "Totals as of " + fmtD(P.asof) : "From the logbook")} · ${fmtH(pTot)} h entered</span></div><button class="btn" id="hrPrior">Edit previous time</button></div>` : ""}
+      ${rows.length ? rows.map(row => `<div class="hrow ${row.counts ? "" : "notyet"}"><div class="hname"><span class="kind ${esc(row.kind)}">${esc(row.kind)}</span> <b>${esc(row.name)}</b><span class="meta">${row.date ? esc(fmtD(row.date)) : "No date"}${row.counts ? "" : " · in progress, counts once it's marked done"}${row.signed ? " · signed logbook entry: open the lesson to change it" : ""}</span><button class="linkbtn" data-hopen="${row.k}|${esc(row.id)}">Open lesson</button></div>
+        <div class="hcells">${(({ main, opt }) => [...main, ...opt])(lessonHourKeys(row.planned, row.r, row.kind, row.isU)).map(k => cell(row, k, HLBL[k].replace(" (dual)", "").replace(" (solo)", " solo").replace("Cross-country", "XC").replace("FTD / simulator", "FTD/sim"))).join("")}</div></div>`).join("")
+      : `<p class="empty">No lessons have time logged yet. Hours fill in from the lesson timer when a lesson is marked done, or type them in on the lesson.</p>`}
+    </div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="hrAdd">+ Add time not tied to a lesson</button>${P ? "" : `<button class="btn ghost" id="hrPrior">+ Previous time (from the logbook)</button>`}</div>
+    <p class="msg" id="hrMsg"></p>
+  </div>`;
+  const back = () => { PLAN_OPEN = null; renderTraining(); };
+  $("#hrBack").onclick = back;
+  el.querySelectorAll("#hrPrior").forEach(b => b.onclick = () => { PLAN_OPEN = null; PRIOR_OPEN = x.id; renderTraining(); setTimeout(() => { const c = $("#prCard"); if (c) c.scrollIntoView({ block: "center" }); }, 80); });
+  el.querySelectorAll("[data-hopen]").forEach(b => b.onclick = () => { const [k, id] = b.dataset.hopen.split("|"); PLAN_OPEN = { kind: k, id }; renderTraining(); scrollTo(0, 0); });
+  $("#hrAdd").onclick = () => { (plan.U = plan.U || []).push({ id: uid8(), kind: "FLT", title: "Logged time", date: today(), hrs: blankHours(), tasks: [], x: [], n: "Added on the hours page", by: ME, at: Date.now() }); savePlan(); renderHoursEditor(x, y); const last = el.querySelectorAll(".hrow"); const lr = last[last.length - 1]; if (lr) { lr.scrollIntoView({ block: "center" }); const f = lr.querySelector("input"); if (f) f.focus(); } $("#hrMsg").textContent = "Added a session dated today. Open it to set the title, date and type."; };
+  el.querySelectorAll("[data-hk]").forEach(inp => {
+    const [k, id, f] = inp.dataset.hk.split("|"), r = k === "U" ? (plan.U || []).find(u => u.id === id) : L[id];
+    const apply = fin => { if (!r) return; const raw = inp.value.trim(), v = hrsNum(raw);
+      if (raw && (!isFinite(parseFloat(raw.replace(",", "."))) || parseFloat(raw.replace(",", ".")) < 0 || parseFloat(raw.replace(",", ".")) > 24)) $("#hrMsg").textContent = `Hours are 0 to 24 per lesson; ${inp.getAttribute("aria-label")} was set to ${fmtH(v)}.`;
+      r.hrs = r.hrs || blankHours(); r.hrs[f] = v; (r.man = r.man || {})[f] = true; r.at = Date.now(); r.by = ME; savePlan();
+      if (fin) inp.value = v ? fmtH(v) : ""; $("#hrTots").innerHTML = totals(); $("#hrSaved").textContent = "Saved";
+      const part = { xc: "dual", night: "dual", inst: "dual", soloxc: "solo" }[f], h = r.hrs; if (part && h[f] > (+h[part] || 0) + 1e-9) $("#hrMsg").textContent = `${HOURS.find(z => z[0] === f)[1]} (${fmtH(h[f])}) is more than the ${part} time (${fmtH(+h[part] || 0)}) on that lesson. It's part of the ${part} time, so the ${part} time should be at least as much.`; };
+    inp.oninput = () => apply(false); inp.onchange = () => apply(true);
+  });
+}
 /* ----- previous training: times from the logbook and what's already covered, for transfer students or students who started before the app ----- */
 const PRIOR_HRS = [["dual", "Dual received (flight training)", "All flight time with an instructor"], ["solo", "Solo", ""], ["xc", "Dual cross-country", "Part of the dual time above"], ["soloxc", "Solo cross-country", "Part of the solo time above"], ["night", "Night training", "Part of the dual time above"], ["inst", "Instrument training", "Dual by reference to instruments; part of the dual time above"], ["ftd", "FTD / simulator", "Kept apart from flight time"], ["gnd", "Ground training", ""], ["other", "Other pilot time", "e.g. PIC as a sport or recreational pilot. Counts toward the 40-hour total only"]];
 const PRIOR_SRC = [["logbook", "Student's logbook"], ["school", "Previous school's records"], ["told", "Student's word (not yet checked)"]];
 const priorTotal = P => P && P.hrs ? (+P.hrs.dual || 0) + (+P.hrs.solo || 0) + (+P.hrs.other || 0) : 0;
-async function renderPrior(x, y) {
-  const el = $("#trainBody"), plan = PLAN.data; await loadQB();
-  const ls = planLessons(y, plan), L = plan.L || {};
-  const locked = l => { const r = L[l.id] || {}; return ["done", "prog", "skip"].includes(r.st) || (r.st === "credit" && !r.prior); };
-  const D = PLAN_OPEN.draft = PLAN_OPEN.draft || {
-    P: JSON.parse(JSON.stringify(plan.P || { hrs: {}, asof: today(), src: "logbook", note: "" })),
-    L: Object.fromEntries(ls.map(l => { const r = L[l.id] || {}; return [l.id, { cr: r.st === "credit" && !!r.prior, pc: { ...(r.pc || {}) } }]; })),
-    R: Object.fromEntries((y.data.reqs || []).filter(q => !q.hours).map(q => [q.id, !!((plan.R || {})[q.id] || {}).done])), tab: "lesson", open: {}
+/* ----- previous time: one small card on the training plan (totals from the logbook, no per-lesson entry) ----- */
+let PRIOR_OPEN = null, CREDIT_ASK = null;
+/* credit every not-started lesson up to and including this one (a transfer student's earlier training) */
+function creditThrough(y, plan, lid) {
+  const ls = planLessons(y, plan), k = ls.findIndex(z => z.id === lid), L = plan.L = plan.L || {}, now = Date.now();
+  ls.slice(0, k + 1).forEach(z => { const r = L[z.id] = L[z.id] || {}; if (r.st || z.gate) return; Object.assign(r, { st: "credit", prior: true, why: "Done before", date: today(), by: ME, at: now }); });
+} // student id whose card is open for editing
+const PRIOR_BOX = [["total", "Total"], ["dual", "Dual"], ["solo", "Solo"], ["xc", "Dual XC"], ["soloxc", "Solo XC"], ["night", "Night"], ["inst", "Instrument"]];
+const hasPrior = P => !!(P && P.hrs && Object.values(P.hrs).some(v => +v > 0));
+function priorCardHtml(plan, x) {
+  const P = plan.P, open = PRIOR_OPEN === x.id, H = (P && P.hrs) || {};
+  if (!open) return `<div class="prcard ${hasPrior(P) ? "" : "empty"}"><span><b>Previous time</b> ${hasPrior(P) ? `${fmtH(priorTotal(P))} h total${P.asof ? " as of " + esc(fmtD(P.asof)) : ""} · ${[["dual", "dual"], ["solo", "solo"], ["xc", "dual XC"], ["soloxc", "solo XC"], ["night", "night"], ["inst", "inst"]].filter(([k]) => +H[k]).map(([k, n]) => fmtH(+H[k]) + " " + n).join(" · ")}` : plan.noPrior ? "none (marked no previous time)" : "none entered"}</span><button class="btn" id="prOpen">${hasPrior(P) ? "Edit" : "+ Enter"}</button></div>`;
+  const val = k => k === "total" ? (hasPrior(P) ? fmtH(priorTotal(P)) : "") : (+H[k] ? fmtH(+H[k]) : "");
+  return `<div class="prcard open" id="prCard"><p style="margin:0 0 6px"><b>Previous time</b> <span class="meta">Totals from the student's logbook before this school. Leave any box blank.</span></p>
+    <div class="prbox">${PRIOR_BOX.map(([k, n]) => `<label class="ahbox"><span>${n}</span><input type="number" inputmode="decimal" step="0.1" min="0" max="3000" data-pv="${k}" value="${val(k)}" placeholder="–" aria-label="Previous ${n} hours"></label>`).join("")}
+      <label class="ahbox"><span>As of</span><input type="date" id="prAsof" value="${esc((P && P.asof) || today())}" max="${today()}"></label></div>
+    <p class="meta" style="margin:6px 0 0">XC, night and instrument are part of the dual or solo time. Total can include other pilot time.</p>
+    <div class="row" style="margin-top:8px"><button class="btn pri" id="prSave">Save</button><button class="btn ghost" id="prCancel">Cancel</button>${hasPrior(P) ? `<button class="btn ghost" id="prClear">Clear previous time</button>` : ""}<span class="msg err" id="prMsg"></span></div></div>`;
+}
+function priorReached(y, plan, x) {
+  if (ckrMode(x)) return true;
+  const ls = planLessons(y, plan), L = plan.L || {}, ti = ls.findIndex(l => l.ckr || ["soloxc", "shortxc", "longxc"].includes(msTypeOf(l)));
+  if (ti < 0) return false; const nx = nextOf(y, plan).l, ni = nx ? ls.findIndex(l => l.id === nx.id) : ls.length;
+  return ni >= ti || ls.slice(ti).some(l => ["done", "prog"].includes((L[l.id] || {}).st));
+}
+function priorReminderHtml(y, plan, x) {
+  if (hasPrior(plan.P) || plan.noPrior || PRIOR_OPEN === x.id || !priorReached(y, plan, x)) return "";
+  return `<div class="prremind"><span><b>Previous time not entered.</b> The 61.109 totals only show app time.</span><span class="row"><button class="btn pri" id="prRemEnter">Enter it</button><button class="btn ghost" id="prRemNo">No previous time</button></span></div>`;
+}
+function bindPriorCard(x, y, plan) {
+  const redraw = () => renderTraining();
+  const op = $("#prOpen"); if (op) op.onclick = () => { PRIOR_OPEN = x.id; redraw(); setTimeout(() => { const c = $("#prCard"); if (c) { c.scrollIntoView({ block: "center" }); const f = c.querySelector("input"); if (f) f.focus(); } }, 60); };
+  const re = $("#prRemEnter"); if (re) re.onclick = () => op ? op.click() : null;
+  const rn = $("#prRemNo"); if (rn) rn.onclick = () => { plan.noPrior = { by: ME, at: Date.now() }; savePlan(); redraw(); };
+  const cc = $("#prCancel"); if (cc) cc.onclick = () => { PRIOR_OPEN = null; redraw(); };
+  const cl = $("#prClear"); if (cl) cl.onclick = () => { if (cl.dataset.sure !== "1") { cl.dataset.sure = "1"; cl.textContent = "Tap again to clear"; return; } plan.P = { hrs: {}, asof: "", src: "", note: "", cleared: true, by: ME, at: Date.now() }; PRIOR_OPEN = null; savePlan(); redraw(); };
+  const card = $("#prCard"); if (!card) return;
+  card.querySelectorAll("input").forEach(i => i.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("#prSave").click(); } });
+  $("#prSave").onclick = () => {
+    const msg = t => { $("#prMsg").textContent = t; }, v = {};
+    for (const [k, n] of PRIOR_BOX) { const raw = card.querySelector(`[data-pv="${k}"]`).value.trim(); if (!raw) { v[k] = 0; continue; } const num = parseFloat(raw.replace(",", ".")); if (!isFinite(num)) return msg(`${n}: type a number like 12.5.`); if (num < 0) return msg(`${n} can't be negative.`); if (num > 3000) return msg(`${n} looks too big. Check the logbook.`); v[k] = Math.round(num * 10) / 10; }
+    const asof = $("#prAsof").value || today();
+    if (asof > today()) return msg("The 'as of' date can't be in the future.");
+    if (asof < "1950-01-01") return msg("Check the 'as of' date.");
+    if (v.xc > v.dual) return msg(`Dual XC (${fmtH(v.xc)}) is more than dual (${fmtH(v.dual)}). It's part of the dual time.`);
+    if (v.soloxc > v.solo) return msg(`Solo XC (${fmtH(v.soloxc)}) is more than solo (${fmtH(v.solo)}). It's part of the solo time.`);
+    if (v.night > v.dual + v.solo) return msg(`Night (${fmtH(v.night)}) is more than dual plus solo (${fmtH(v.dual + v.solo)}).`);
+    if (v.inst > v.dual) return msg(`Instrument (${fmtH(v.inst)}) is more than dual (${fmtH(v.dual)}). It's part of the dual time.`);
+    if (v.total && v.total + 1e-9 < v.dual + v.solo) return msg(`Total (${fmtH(v.total)}) is less than dual plus solo (${fmtH(v.dual + v.solo)}).`);
+    const old = plan.P || {}, H = { ...(old.hrs || {}) };
+    ["dual", "solo", "xc", "soloxc", "night", "inst"].forEach(k => { if (v[k]) H[k] = v[k]; else delete H[k]; });
+    const other = v.total ? Math.round((v.total - v.dual - v.solo) * 10) / 10 : 0; if (other > 0) H.other = other; else delete H.other;
+    if (!Object.values(H).some(z => +z > 0)) { plan.P = { hrs: {}, asof: "", src: "", note: "", cleared: true, by: ME, at: Date.now() }; }
+    else plan.P = { ...old, hrs: H, asof, src: old.src || "logbook", note: old.note || "", by: ME, at: Date.now() };
+    PRIOR_OPEN = null; savePlan(); redraw();
   };
-  // topics across the syllabus: key -> {title, uses:[[lessonId, itemId]], kinds:Set}
-  const T = {}; ls.forEach(l => (l.items || []).forEach(it => { const k = itemKey(it, l.tasks); if (!k) return; const t = T[k] = T[k] || { k, title: (topicOf(k) || {}).title || it.text, uses: [], kinds: new Set() }; t.uses.push([l.id, it.id]); t.kinds.add(l.kind === "GND" ? "GND" : "FLT"); }));
-  const tops = Object.values(T), covered = (lid, iid) => D.L[lid].cr || !!D.L[lid].pc[iid];
-  const full = l => (l.items || []).length && l.items.every(it => D.L[l.id].pc[it.id]);
-  const draw = () => {
-    const P = D.P, H = P.hrs, tot = priorTotal(P), nCr = ls.filter(l => D.L[l.id].cr).length, nPart = ls.filter(l => !D.L[l.id].cr && Object.values(D.L[l.id].pc).some(Boolean)).length, sugg = ls.filter(l => !locked(l) && !D.L[l.id].cr && full(l));
-    el.innerHTML = `<div class="card">
-      <div class="row" style="justify-content:space-between"><button class="btn" id="prBack">← Training plan</button><span class="meta">Nothing changes until you save.</span></div>
-      <h2 style="font-size:clamp(26px,3.4vw,38px);margin-top:8px">${esc(x.name)} · Previous training</h2>
-      <p class="meta" style="margin:4px 0 0">For students who trained somewhere else or started before your school used this app. The times count toward the 61.109 totals, and the lessons you mark count as complete. You can come back and change this any time.</p>
-      <h3 class="sect">1. Times from the logbook</h3>
-      <div class="sgrid"><label class="meta">Totals as of<input type="date" id="prAsof" value="${esc(P.asof || today())}" style="width:100%"></label><label class="meta">Where the times come from<select id="prSrc" class="f" style="width:100%">${PRIOR_SRC.map(([k, l]) => `<option value="${k}" ${P.src === k ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
-      <div class="prgrid">${PRIOR_HRS.map(([k, l, h]) => `<label class="meta fld">${l}<input type="number" inputmode="decimal" step="0.1" min="0" data-ph="${k}" value="${H[k] ?? ""}" placeholder="0.0">${h ? `<span class="help">${h}</span>` : ""}</label>`).join("")}</div>
-      <p class="prsum" id="prSum"></p>
-      ${(y.data.reqs || []).some(q => !q.hours) ? `<p class="meta" style="margin:10px 0 4px"><b>Already done</b> (from the logbook)</p><div class="ifrck">${(y.data.reqs || []).filter(q => !q.hours).map(q => `<label class="meta ckl"><input type="checkbox" data-prr="${esc(q.id)}" ${D.R[q.id] ? "checked" : ""}> ${esc(q.text)}</label>`).join("")}</div>` : ""}
-      <label class="meta" style="display:block;margin-top:10px">Notes (previous school, instructor, gaps in training)<textarea id="prNote" rows="2" style="width:100%" maxlength="1000">${esc(P.note || "")}</textarea></label>
-      <h3 class="sect">2. What's already covered</h3>
-      <p class="meta" style="margin:-4px 0 8px">Mark whole lessons the student has completed, or tick the areas they've covered. Lessons already done in the app can't be changed here.</p>
-      <div class="segtabs" style="margin-bottom:10px"><button data-prtab="lesson" class="${D.tab === "lesson" ? "on" : ""}">By lesson</button><button data-prtab="area" class="${D.tab === "area" ? "on" : ""}">By area</button></div>
-      <p class="meta"><b>${nCr}</b> lesson${nCr === 1 ? "" : "s"} marked complete · <b>${nPart}</b> partly covered</p>
-      ${sugg.length ? `<div class="avnote">All the items in <b>${sugg.length}</b> lesson${sugg.length === 1 ? " are" : "s are"} ticked (${sugg.slice(0, 4).map(l => esc(l.code || l.title)).join(", ")}${sugg.length > 4 ? "…" : ""}). <button class="btn xs" id="prSugg">Mark ${sugg.length === 1 ? "it" : "them"} complete</button></div>` : ""}
-      ${D.tab === "lesson" ? `<div class="row" style="margin-bottom:10px"><span class="meta">Quick:</span><span class="meta">mark everything up to and including</span><select id="prThru" class="f">${ls.map(l => `<option value="${esc(l.id)}">${esc((l.code ? l.code + ": " : "") + l.title)}</option>`).join("")}</select><button class="btn" id="prThruGo">Mark complete</button><button class="btn ghost" id="prClear">Clear all</button></div>
-        ${y.data.stages.map(s => { const sl = ls.filter(l => l.stage.id === s.id); return sl.length ? `<h4 class="prstage">${esc(s.name)}</h4>${sl.map(l => { const d = D.L[l.id], lk = locked(l), n = (l.items || []).filter(it => d.pc[it.id]).length, op = D.open[l.id]; return `<div class="prl ${d.cr ? "cr" : ""} ${lk ? "lk" : ""}">
-          <div class="prlh"><label class="ckl"><input type="checkbox" data-prl="${esc(l.id)}" ${d.cr || lk ? "checked" : ""} ${lk ? "disabled" : ""}><span class="kind ${esc(l.kind)}">${esc(l.kind)}</span> <b>${esc((l.code ? l.code + ": " : "") + l.title)}</b></label>
-          <span class="meta">${lk ? `<span class="stat ${(L[l.id] || {}).st}">${ST_LABEL[(L[l.id] || {}).st]}</span> in the app` : d.cr ? "Completed before" : n ? `${n} of ${l.items.length} items covered` : ""}</span>
-          ${!lk && !d.cr && (l.items || []).length ? `<button class="linkbtn" data-prop="${esc(l.id)}">${op ? "Hide items" : "Some of it…"}</button>` : ""}</div>
-          ${op && !lk && !d.cr ? `<div class="pritems">${l.items.map(it => `<label class="meta ckl"><input type="checkbox" data-pri="${esc(l.id)}|${esc(it.id)}" ${d.pc[it.id] ? "checked" : ""}> ${esc(it.text)}</label>`).join("")}</div>` : ""}</div>`; }).join("")}` : ""; }).join("")}`
-      : `${[["GND", "Ground"], ["FLT", "Flight"]].map(([kd, nm]) => { const tt = tops.filter(t => kd === "GND" ? !t.kinds.has("FLT") : t.kinds.has("FLT")).sort((a, b) => a.title.localeCompare(b.title)); return `<h4 class="prstage">${nm} areas</h4><div class="prareas">${tt.map(t => { const live = t.uses.filter(([lid]) => !locked(ls.find(l => l.id === lid))), on = live.length && live.every(([lid, iid]) => covered(lid, iid)), some = !on && live.some(([lid, iid]) => covered(lid, iid)); return `<label class="meta ckl ${live.length ? "" : "lk"}"><input type="checkbox" data-pra="${esc(t.k)}" ${on || !live.length ? "checked" : ""} ${live.length ? "" : "disabled"} ${some ? 'data-some="1"' : ""}> ${esc(acFill(t.title, CUR_AC))} <span class="help">${t.uses.length} lesson item${t.uses.length === 1 ? "" : "s"}${!live.length ? " · done in the app" : ""}</span></label>`; }).join("")}</div>`; }).join("")}`}
-      <div class="edsave"><div class="row"><button class="btn pri big" id="prSave">Save previous training</button><button class="btn ghost" id="prCancel">Cancel</button><span class="msg err" id="prMsg"></span></div></div></div>`;
-    el.querySelectorAll('[data-some="1"]').forEach(c => c.indeterminate = true);
-    sum(); bind();
-  };
-  const sum = () => { const P = D.P, H = P.hrs, bad = [["xc", "dual"], ["night", "dual"], ["inst", "dual"], ["soloxc", "solo"]].filter(([a, b]) => (+H[a] || 0) > (+H[b] || 0) + 1e-9);
-    $("#prSum").innerHTML = `Adds <b>${fmtH(priorTotal(P))}</b> toward the 40-hour total (${fmtH(+H.dual || 0)} dual, ${fmtH(+H.solo || 0)} solo${+H.other ? `, ${fmtH(+H.other)} other` : ""}).${bad.length ? ` <span class="err">${bad.map(([a, b]) => `${PRIOR_HRS.find(z => z[0] === a)[1]} is more than ${b === "dual" ? "the dual" : "the solo"} time`).join("; ")}. Cross-country, night and instrument time are part of the dual or solo time, not extra.</span>` : ""}`; return bad; };
-  const bind = () => {
-    $("#prBack").onclick = $("#prCancel").onclick = () => { PLAN_OPEN = null; renderTraining(); scrollTo(0, 0); };
-    $("#prAsof").onchange = e => { D.P.asof = e.target.value; }; $("#prSrc").onchange = e => { D.P.src = e.target.value; }; $("#prNote").oninput = e => { D.P.note = e.target.value; };
-    el.querySelectorAll("[data-ph]").forEach(i => i.oninput = () => { const v = i.value === "" ? null : Math.max(0, Math.round(+i.value * 10) / 10); D.P.hrs[i.dataset.ph] = isFinite(v) ? v : null; sum(); });
-    el.querySelectorAll("[data-prr]").forEach(c => c.onchange = () => { D.R[c.dataset.prr] = c.checked; });
-    el.querySelectorAll("[data-prtab]").forEach(b => b.onclick = () => { D.tab = b.dataset.prtab; draw(); });
-    el.querySelectorAll("[data-prl]").forEach(c => c.onchange = () => { D.L[c.dataset.prl].cr = c.checked; draw(); });
-    el.querySelectorAll("[data-prop]").forEach(b => b.onclick = () => { D.open[b.dataset.prop] = !D.open[b.dataset.prop]; draw(); });
-    el.querySelectorAll("[data-pri]").forEach(c => c.onchange = () => { const [lid, iid] = c.dataset.pri.split("|"); if (c.checked) D.L[lid].pc[iid] = true; else delete D.L[lid].pc[iid]; draw(); });
-    el.querySelectorAll("[data-pra]").forEach(c => c.onchange = () => { const t = T[c.dataset.pra]; t.uses.forEach(([lid, iid]) => { if (locked(ls.find(l => l.id === lid))) return; if (c.checked) D.L[lid].pc[iid] = true; else { delete D.L[lid].pc[iid]; D.L[lid].cr = false; } }); draw(); });
-    const tg = $("#prThruGo"); if (tg) tg.onclick = () => { const i = ls.findIndex(l => l.id === $("#prThru").value); ls.slice(0, i + 1).forEach(l => { if (!locked(l)) D.L[l.id].cr = true; }); draw(); };
-    const cl = $("#prClear"); if (cl) cl.onclick = () => { ls.forEach(l => { D.L[l.id].cr = false; D.L[l.id].pc = {}; }); draw(); };
-    const sg = $("#prSugg"); if (sg) sg.onclick = () => { ls.forEach(l => { if (!locked(l) && full(l)) D.L[l.id].cr = true; }); draw(); };
-    $("#prSave").onclick = save;
-  };
-  const save = () => {
-    if (sum().length) { $("#prMsg").textContent = "Fix the times first (see the red note above)."; return; }
-    if (D.P.asof && D.P.asof > today()) { $("#prMsg").textContent = "The 'as of' date can't be in the future."; return; }
-    const now = Date.now(), H = {}; PRIOR_HRS.forEach(([k]) => { const v = +D.P.hrs[k]; if (v > 0) H[k] = v; });
-    const hasP = Object.keys(H).length || (D.P.note || "").trim();
-    const strip = p => p ? JSON.stringify({ hrs: p.hrs || {}, asof: p.asof || "", src: p.src || "", note: p.note || "" }) : "null";
-    const nextP = hasP ? { hrs: H, asof: D.P.asof || today(), src: D.P.src || "logbook", note: (D.P.note || "").trim() } : null;
-    if (strip(nextP) !== strip(plan.P)) plan.P = { ...(nextP || { hrs: {}, asof: "", src: "", note: "" }), by: ME, at: now };
-    plan.L = plan.L || {};
-    ls.forEach(l => { if (locked(l)) return; const d = D.L[l.id], r0 = plan.L[l.id], r = r0 ? { ...r0 } : {}, was = JSON.stringify(r0 || {});
-      if (d.cr) { r.st = "credit"; r.prior = true; r.why = r.why && r0 && r0.prior ? r.why : "Previous training"; r.date = r.date && r0 && r0.prior ? r.date : (D.P.asof || today()); }
-      else if (r.prior) { delete r.st; delete r.prior; delete r.why; delete r.date; }
-      const pc = Object.fromEntries(Object.entries(d.pc).filter(([, v]) => v)); if (Object.keys(pc).length) r.pc = pc; else delete r.pc;
-      const { at, by, ...rest } = r, { at: a0, by: b0, ...rest0 } = r0 || {};
-      if (JSON.stringify(rest) !== JSON.stringify(rest0)) { r.at = now; r.by = ME; plan.L[l.id] = r; } });
-    plan.R = plan.R || {};
-    Object.entries(D.R).forEach(([id, v]) => { const c = plan.R[id] || {}; if (!!c.done !== v) plan.R[id] = { done: v, date: D.P.asof || today(), by: ME, at: now, prior: true }; });
-    savePlan(); PLAN_OPEN = null; renderTraining(); scrollTo(0, 0);
-  };
-  draw();
 }
 function nextOf(y, plan) {
   const ls = planLessons(y, plan), L = plan.L || {}, open = l => !["done", "credit", "skip"].includes((L[l.id] || {}).st), p = plan.next;
@@ -2537,14 +2626,15 @@ async function renderTraining0() {
   const live = SYLLABI.filter(z => !z.archived);
   if (!PLAN || !y) {
     el.innerHTML = `<div class="card"><h2 style="font-size:clamp(26px,3.4vw,38px)">${esc(x.name)} · Training plan</h2>
-      ${live.length ? `<p style="margin:8px 0">Pick the syllabus ${esc(x.name)} is training on. Lessons already done elsewhere can be credited right after.</p><div class="row"><select id="tpPick" class="f" style="flex:1 1 260px">${live.map(z => `<option value="${esc(z.id)}">${esc(z.name)}</option>`).join("")}</select><button class="btn pri" id="tpStart">Start plan</button></div><fieldset class="prask"><legend class="meta">Has this student trained before?</legend><label class="ckl"><input type="radio" name="tpNew" value="new" checked> No, starting from the beginning</label><label class="ckl"><input type="radio" name="tpNew" value="prior" id="tpPrior"> Yes: enter their times and what they've covered next (you can also do it later)</label></fieldset>`
+      ${live.length ? `<p style="margin:8px 0">Pick the syllabus ${esc(x.name)} is training on. If they've trained before, tap Credit on any lesson they've already done, and add their logbook totals under Previous time whenever you have them.</p><div class="row"><select id="tpPick" class="f" style="flex:1 1 260px">${live.map(z => `<option value="${esc(z.id)}">${esc(z.name)}</option>`).join("")}</select><button class="btn pri" id="tpStart">Start plan</button></div>`
         : `<p class="empty" style="margin-top:10px">Your school has no syllabus yet. ${canSyl() ? `<a href="#syllabus">Create one from the default Private Pilot syllabus</a>.` : "Ask an admin to set one up."}</p>`}</div>`;
-    const s1 = $("#tpStart"); if (s1) s1.onclick = () => { const yid = $("#tpPick").value; PLAN = { yid, data: { L: {}, R: {}, U: [], order: null, at: Date.now() } }; PLANS.push(PLAN); const ap2 = store.get("ckr:activePlan", {}); ap2[x.id] = yid; store.set("ckr:activePlan", ap2); savePlan(); if ($("#tpPrior") && $("#tpPrior").checked) PLAN_OPEN = { kind: "P" }; renderTraining(); };
+    const s1 = $("#tpStart"); if (s1) s1.onclick = () => { const yid = $("#tpPick").value; PLAN = { yid, data: { L: {}, R: {}, U: [], order: null, at: Date.now() } }; PLANS.push(PLAN); const ap2 = store.get("ckr:activePlan", {}); ap2[x.id] = yid; store.set("ckr:activePlan", ap2); savePlan(); renderTraining(); };
     return;
   }
   await loadAircraft();
   if (PLAN_OPEN && PLAN_OPEN.kind === "C") return renderCustomEditor(x, y);
-  if (PLAN_OPEN && PLAN_OPEN.kind === "P") return renderPrior(x, y);
+  if (PLAN_OPEN && PLAN_OPEN.kind === "P") { PLAN_OPEN = null; PRIOR_OPEN = x.id; }
+  if (PLAN_OPEN && PLAN_OPEN.kind === "H") return renderHoursEditor(x, y);
   if (PLAN_OPEN) return renderPlanLesson(x, y);
   const plan = PLAN.data, ls = planLessons(y, plan), Lr = plan.L || {};
   const doneN = ls.filter(l => ["done", "credit", "skip"].includes((Lr[l.id] || {}).st)).length;
@@ -2554,22 +2644,28 @@ async function renderTraining0() {
   el.innerHTML = `<div class="card">
     <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="font-size:clamp(26px,3.4vw,38px)">${esc(x.name)} · Training plan</h2>
       <p class="meta" style="margin:4px 0 0">${PLANS.length > 1 || live.length > 1 ? `Syllabus: <select id="tpSwitch" class="f" style="min-height:32px;padding:2px 6px">${live.concat(SYLLABI.filter(z => z.archived && PLANS.some(p => p.yid === z.id))).map(z => `<option value="${esc(z.id)}" ${z.id === y.id ? "selected" : ""}>${PLANS.some(p => p.yid === z.id) ? "" : "Start: "}${esc(z.name)}</option>`).join("")}</select>` : esc(y.name)}</p></div>
-      <div class="row"><label class="meta">Aircraft type <select id="tpAc" class="f" style="min-height:36px">${stuType(x) ? "" : `<option value="">Choose…</option>`}${acTypes().map(t => `<option ${stuType(x) === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label><button class="btn" id="tpPriorBtn">${plan.P && priorTotal(plan.P) ? `Previous training · ${fmtH(priorTotal(plan.P))} hrs` : "+ Previous training"}</button><button class="btn" id="tpAddL">+ Add lesson to plan</button><button class="btn" id="tpCombine">Combine lessons…</button><button class="btn" id="tpUns">+ Log unscheduled lesson</button>${canSyl() ? `<a class="btn ghost" href="#syllabus" id="tpEditSyl" style="text-decoration:none;display:inline-flex;align-items:center">Edit syllabus</a>` : ""}</div></div>
+      <div class="row"><label class="meta">Aircraft type <select id="tpAc" class="f" style="min-height:36px">${stuType(x) ? "" : `<option value="">Choose…</option>`}${acTypes().map(t => `<option ${stuType(x) === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label><button class="btn" id="tpAddL">+ Add lesson to plan</button><button class="btn" id="tpCombine">Combine lessons…</button><button class="btn" id="tpUns">+ Log unscheduled lesson</button>${canSyl() ? `<a class="btn ghost" href="#syllabus" id="tpEditSyl" style="text-decoration:none;display:inline-flex;align-items:center">Edit syllabus</a>` : ""}</div></div>
     <div class="kpis"><div class="kpi"><b>${doneN} / ${ls.length}</b><span>lessons complete or credited</span></div><div class="kpi"><b>${fmtH(h.total)}</b><span>flight hours${plan.P && priorTotal(plan.P) ? ` (incl. ${fmtH(priorTotal(plan.P))} previous)` : " logged in the plan"}</span></div><div class="kpi"><b>${fmtH(h.dual)} · ${fmtH(h.solo)} · ${fmtH(h.gnd)}</b><span>dual · solo · ground</span></div><div class="kpi"><b>${(plan.U || []).filter(u => !u.del).length}</b><span>unscheduled lessons</span></div></div>
     ${(() => { const un = [...ls.filter(l => ["done", "credit"].includes((Lr[l.id] || {}).st) && !(Lr[l.id] || {}).prior && !((Lr[l.id] || {}).log || {}).signed).map(l => ({ k: "L", id: l.id })), ...(plan.U || []).filter(u => !u.del && !(u.log || {}).signed).map(u => ({ k: "U", id: u.id }))]; return un.length && esignOn() ? `<div class="unsigned"><span>✍ <b>${un.length} logbook ${un.length === 1 ? "entry needs" : "entries need"} a signature</b></span><button class="btn" id="tpSignNext" data-k="${un[0].k}" data-id="${esc(un[0].id)}">Sign next</button></div>` : ""; })()}
     ${(() => { const fl = Object.entries(plan.F || {}).filter(([k, f]) => f.on); return fl.length ? `<div class="practice"><div><b>Needs more practice (${fl.length})</b><div class="chips">${fl.map(([k, f]) => `<span class="chip2">${esc(f.text)}${f.from ? ` <span class="meta">${esc(f.from)}</span>` : ""}<button data-unflag="${esc(k)}" aria-label="Remove">×</button></span>`).join("")}</div></div><button class="btn pri big" id="tpPractice">Start practice session</button></div>` : ""; })()}
     ${next ? `<div class="nextup ${pin ? "pinned" : ""}"><span class="meta">${pin ? `Next up · set by ${esc(who(pin.by))}${pin.d ? " on " + esc(fmtD(pin.d)) : ""}` : "Next up · in syllabus order"}</span><b>${esc((next.code ? next.code + ": " : "") + next.title)}</b><span class="meta">${esc(next.stage.name)}</span>${pin && pin.note ? `<p class="pinmsg">${esc(pin.note)}</p>` : ""}<div class="row" style="margin-top:6px"><button class="btn pri" data-lopen="${esc(next.id)}">Open lesson</button><button class="btn ghost" data-setnext="${esc(next.id)}">${pin ? "Edit note" : "Add a note for the next instructor"}</button>${pin ? `<button class="btn ghost" id="tpUnpin">Back to syllabus order</button>` : ""}</div></div>` : `<p class="empty">Every lesson is complete or credited. Time for the checkride.</p>`}
-    <div class="two" style="margin-top:12px"><div class="panel"><h3 style="font-size:19px;margin-bottom:6px">Hours (14 CFR 61.109)</h3>${reqs.filter(r => r.hours).map(reqRow).join("")}<div class="req ok"><span>Ground training (logged, no Part 61 minimum)</span><span class="n"><b>${fmtH(h.gnd)}</b></span></div>${h.ftd ? `<div class="req"><span>FTD / simulator</span><span class="n"><b>${fmtH(h.ftd)}</b></span></div>` : ""}<p class="meta" style="margin:6px 0 0">Counts hours entered on completed or credited lessons and unscheduled lessons. The student's logbook is the official record.</p></div>
+    ${priorReminderHtml(y, plan, x)}
+    <div class="two" style="margin-top:12px"><div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="font-size:19px;margin:0">Hours (14 CFR 61.109)</h3><button class="btn" id="tpHours">✎ Edit hours</button></div>${priorCardHtml(plan, x)}${reqs.filter(r => r.hours).map(reqRow).join("")}<div class="req ok"><span>Ground training (logged, no Part 61 minimum)</span><span class="n"><b>${fmtH(h.gnd)}</b></span></div>${h.ftd ? `<div class="req"><span>FTD / simulator</span><span class="n"><b>${fmtH(h.ftd)}</b></span></div>` : ""}<p class="meta" style="margin:6px 0 0">Counts hours entered on completed or credited lessons and unscheduled lessons. The student's logbook is the official record.</p></div>
       <div class="panel"><h3 style="font-size:19px;margin-bottom:6px">Requirements and endorsements</h3>${reqs.filter(r => !r.hours).map(reqRow).join("")}</div></div>
     ${y.data.stages.map(s => { const all = ls.filter(l => l.stage.id === s.id), isDone = l => ["done", "credit", "skip"].includes((Lr[l.id] || {}).st), nd = all.filter(isDone).length, fold = nd >= 3 && !PLAN_SHOWDONE.has(s.id), sl = fold ? all.filter(l => !isDone(l) || (next && next.id === l.id)) : all;
-      return `<h3 class="sect">${esc(s.name)} <span class="meta" style="font-size:14px;font-weight:600">${nd} of ${all.length} done</span></h3>${s.notes ? `<p class="meta" style="margin:-4px 0 8px">${esc(s.notes)}</p>` : ""}${nd >= 3 ? `<button type="button" class="donefold" data-showdone="${esc(s.id)}" aria-expanded="${!fold}">${fold ? `✓ ${nd} completed lesson${nd === 1 ? "" : "s"} hidden · Show them` : `Hide the ${nd} completed lessons`}</button>` : ""}<div class="lgroup" data-stage="${esc(s.id)}">${sl.map(l => { const r = Lr[l.id] || {}, i = ls.indexOf(l), isNx = next && next.id === l.id; return `<div class="lrow ${r.st || ""} ${isNx ? "isnext" : ""}" data-lid="${esc(l.id)}"><span class="grip" data-grip tabindex="0" role="button" aria-label="Drag to reorder ${esc(l.code || l.title)} (or use arrow keys)" title="Drag to reorder">⠿</span><span class="kind ${esc(l.kind)}">${esc(l.kind)}</span><div><b>${esc((l.code ? l.code + ": " : "") + l.title)}</b>${isNx ? `<span class="nxbadge">${pin ? "NEXT · pinned" : "NEXT"}</span>` : ""}${l.gate && !ckrUnlocked(plan) && !(Lr[l.id] || {}).st ? `<span class="pracbadge lockb" title="Unlocks when a full mock checkride passes">🔒 Locked</span>` : ""}${l.ckr && l.ckr.attempt > 1 ? `<span class="pracbadge" title="Repeat of the full mock checkride">Attempt ${l.ckr.attempt}</span>` : ""}${(Lr[l.id] || {}).merged && Lr[l.id].merged.length ? `<span class="pracbadge cmbbadge" title="Combined lesson: also covers these">+ ${esc(Lr[l.id].merged.map(z => { const q = ls.find(w => w.id === z); return q ? (q.code || q.title) : ""; }).filter(Boolean).join(", "))}</span>` : ""}${(() => { const t = msTypeOf(l); return t && !["ckr", "endorse", "mock"].includes(t) ? `<span class="pracbadge msbadge" title="Milestone: shows on the Milestones board when it's coming up">🏁 ${esc(msName(l, t))}</span>` : ""; })()}${l.practiceOf ? `<span class="pracbadge" title="Extra practice added after a lesson">Practice</span>` : l.custom ? `<span class="addbadge" title="Not in the school syllabus; added to this student’s plan">Added by ${esc(who(l.by))}</span>` : ""}<span class="meta" style="display:block">${r.st ? `<span class="stat ${r.st}">${r.mergedInto && r.st !== "done" ? "Combined" : ST_LABEL[r.st]}</span> ${esc(r.date || "")}${r.by ? " · " + esc(who(r.by)) : ""}${r.why ? " · " + esc(r.why) : ""}${(r.x || []).length ? ` · +${r.x.length} extra` : ""}` : "Not started"}${!r.st && r.pc && Object.keys(r.pc).length ? `<span class="stat pc">Partly covered before: ${(l.items || []).filter(it => r.pc[it.id]).length} of ${(l.items || []).length} items</span>` : ""}${esignOn() && !r.prior && (r.st === "done" || r.st === "credit") ? (r.log && r.log.signed ? ` · <span class="stat done">✍ signed</span>` : ` · <span class="stat prog">✍ needs signature</span>`) : ""}${(() => { const n = (plan.U || []).filter(u => !u.del && u.rep === l.id); return n.length ? ` · <span class="stat prog">↻ repeated ${n.length}×</span> (last ${esc(n[n.length - 1].date || "")})` : ""; })()}</span></div><div class="row" style="flex-wrap:nowrap"><button class="btn ghost" data-repeat="${esc(l.id)}" title="Repeat this lesson">↻</button>${!isNx && !["done", "credit", "skip"].includes(r.st) ? `<button class="btn ghost" data-setnext="${esc(l.id)}" title="Make this the next lesson">Set next</button>` : ""}${l.custom ? `<button class="btn ghost" data-cedit="${esc(l.id)}">Edit</button>` : ""}<button class="btn" data-lopen="${esc(l.id)}">Open</button></div></div>`; }).join("")}</div>`; }).join("")}
+      return `<h3 class="sect">${esc(s.name)} <span class="meta" style="font-size:14px;font-weight:600">${nd} of ${all.length} done</span></h3>${s.notes ? `<p class="meta" style="margin:-4px 0 8px">${esc(s.notes)}</p>` : ""}${nd >= 3 ? `<button type="button" class="donefold" data-showdone="${esc(s.id)}" aria-expanded="${!fold}">${fold ? `✓ ${nd} completed lesson${nd === 1 ? "" : "s"} hidden · Show them` : `Hide the ${nd} completed lessons`}</button>` : ""}<div class="lgroup" data-stage="${esc(s.id)}">${sl.map(l => { const r = Lr[l.id] || {}, i = ls.indexOf(l), isNx = next && next.id === l.id; return `<div class="lrow ${r.st || ""} ${isNx ? "isnext" : ""}" data-lid="${esc(l.id)}"><span class="grip" data-grip tabindex="0" role="button" aria-label="Drag to reorder ${esc(l.code || l.title)} (or use arrow keys)" title="Drag to reorder">⠿</span><span class="kind ${esc(l.kind)}">${esc(l.kind)}</span><div><b>${esc((l.code ? l.code + ": " : "") + l.title)}</b>${isNx ? `<span class="nxbadge">${pin ? "NEXT · pinned" : "NEXT"}</span>` : ""}${l.gate && !ckrUnlocked(plan) && !(Lr[l.id] || {}).st ? `<span class="pracbadge lockb" title="Unlocks when a full mock checkride passes">🔒 Locked</span>` : ""}${l.ckr && l.ckr.attempt > 1 ? `<span class="pracbadge" title="Repeat of the full mock checkride">Attempt ${l.ckr.attempt}</span>` : ""}${(Lr[l.id] || {}).merged && Lr[l.id].merged.length ? `<span class="pracbadge cmbbadge" title="Combined lesson: also covers these">+ ${esc(Lr[l.id].merged.map(z => { const q = ls.find(w => w.id === z); return q ? (q.code || q.title) : ""; }).filter(Boolean).join(", "))}</span>` : ""}${(() => { const t = msTypeOf(l); return t && !["ckr", "endorse", "mock"].includes(t) ? `<span class="pracbadge msbadge" title="Milestone: shows on the Milestones board when it's coming up">🏁 ${esc(msName(l, t))}</span>` : ""; })()}${l.practiceOf ? `<span class="pracbadge" title="Extra practice added after a lesson">Practice</span>` : l.custom ? `<span class="addbadge" title="Not in the school syllabus; added to this student’s plan">Added by ${esc(who(l.by))}</span>` : ""}<span class="meta" style="display:block">${r.st ? `<span class="stat ${r.st}">${r.mergedInto && r.st !== "done" ? "Combined" : ST_LABEL[r.st]}</span> ${esc(r.date || "")}${r.by ? " · " + esc(who(r.by)) : ""}${r.why ? " · " + esc(r.why) : ""}${(r.x || []).length ? ` · +${r.x.length} extra` : ""}` : "Not started"}${!r.st && r.pc && Object.keys(r.pc).length ? `<span class="stat pc">Partly covered before: ${(l.items || []).filter(it => r.pc[it.id]).length} of ${(l.items || []).length} items</span>` : ""}${esignOn() && !r.prior && (r.st === "done" || r.st === "credit") ? (r.log && r.log.signed ? ` · <span class="stat done">✍ signed</span>` : ` · <span class="stat prog">✍ needs signature</span>`) : ""}${(() => { const n = (plan.U || []).filter(u => !u.del && u.rep === l.id); return n.length ? ` · <span class="stat prog">↻ repeated ${n.length}×</span> (last ${esc(n[n.length - 1].date || "")})` : ""; })()}</span></div><div class="row" style="flex-wrap:nowrap"><button class="btn ghost" data-repeat="${esc(l.id)}" title="Repeat this lesson">↻</button>${!isNx && !["done", "credit", "skip"].includes(r.st) ? `<button class="btn ghost" data-setnext="${esc(l.id)}" title="Make this the next lesson">Set next</button>` : ""}${l.custom ? `<button class="btn ghost" data-cedit="${esc(l.id)}">Edit</button>` : ""}${!r.st && !l.gate ? `<button class="btn ghost crbtn" data-credit="${esc(l.id)}" title="Already done before (earlier training or another school): counts as complete">Credit</button>` : r.st === "credit" && !r.mergedInto ? `<button class="btn ghost crbtn" data-uncredit="${esc(l.id)}" title="Take the credit off this lesson">Undo credit</button>` : ""}<button class="btn" data-lopen="${esc(l.id)}">Open</button></div></div>${CREDIT_ASK && CREDIT_ASK.id === l.id ? `<div class="crask"><span>Credit the ${CREDIT_ASK.n} earlier lesson${CREDIT_ASK.n === 1 ? "" : "s"} not started yet too?</span><button class="btn pri" id="crThru" data-id="${esc(l.id)}">Yes, credit them</button><button class="btn ghost" id="crNo">No</button></div>` : ""}`; }).join("")}</div>`; }).join("")}
     <h3 class="sect">Unscheduled lessons and extra topics</h3>
     ${(plan.U || []).filter(u => !u.del).length ? (plan.U || []).filter(u => !u.del).map(u => `<div class="lrow done"><span class="kind ${esc(u.kind)}">${esc(u.kind)}</span><div><b>${esc(u.title)}</b><span class="meta" style="display:block">${esc(u.date || "")} · ${esc(who(u.by))}${HOURS.filter(k => +(u.hrs || {})[k[0]]).map(k => ` · ${k[1]} ${fmtH(u.hrs[k[0]])}`).join("")}${(u.tasks || []).length ? " · ACS " + esc(u.tasks.join(", ")) : ""}${!esignOn() ? "" : u.log && u.log.signed ? ` · <span class="stat done">✍ signed</span>` : ` · <span class="stat prog">✍ needs signature</span>`}</span></div><button class="btn" data-uopen="${esc(u.id)}">Open</button></div>`).join("") : `<p class="meta">Log anything flown or taught outside the syllabus order here: a weather day, extra landings, a topic the student asked about.</p>`}
     ${plan.order ? `<p class="meta" style="margin-top:12px">This student's lesson order has been adjusted. <button class="linkbtn" id="tpResetOrder">Return to the syllabus order</button></p>` : ""}
   </div>`;
   el.querySelectorAll("[data-lopen]").forEach(b => b.onclick = () => { PLAN_OPEN = { kind: "L", id: b.dataset.lopen }; renderTraining(); scrollTo(0, 0); });
   el.querySelectorAll("[data-showdone]").forEach(b => b.onclick = () => { const k = b.dataset.showdone; PLAN_SHOWDONE.has(k) ? PLAN_SHOWDONE.delete(k) : PLAN_SHOWDONE.add(k); renderTraining(); });
-  $("#tpPriorBtn").onclick = () => { PLAN_OPEN = { kind: "P" }; renderTraining(); scrollTo(0, 0); };
+  bindPriorCard(x, y, plan);
+  el.querySelectorAll("[data-credit]").forEach(b => b.onclick = () => { const id = b.dataset.credit, L = plan.L = plan.L || {}, r = L[id] = L[id] || {}; if (r.st) return; Object.assign(r, { st: "credit", prior: true, why: "Done before", date: today(), by: ME, at: Date.now() }); const ls = planLessons(y, plan), k = ls.findIndex(z => z.id === id), early = ls.slice(0, k).filter(z => !(plan.L[z.id] || {}).st && !z.gate); CREDIT_ASK = early.length ? { id, n: early.length } : null; savePlan(); renderTraining(); });
+  const ca = $("#crThru"); if (ca) ca.onclick = () => { creditThrough(y, plan, ca.dataset.id); CREDIT_ASK = null; savePlan(); renderTraining(); };
+  const cn = $("#crNo"); if (cn) cn.onclick = () => { CREDIT_ASK = null; renderTraining(); };
+  el.querySelectorAll("[data-uncredit]").forEach(b => b.onclick = () => { const r = (plan.L || {})[b.dataset.uncredit]; if (!r || r.st !== "credit") return; delete r.st; delete r.prior; delete r.why; delete r.date; r.by = ME; r.at = Date.now(); savePlan(); renderTraining(); });
+  $("#tpHours").onclick = () => { PLAN_OPEN = { kind: "H" }; renderTraining(); scrollTo(0, 0); };
   const sn = $("#tpSignNext"); if (sn) sn.onclick = () => { const isU2 = sn.dataset.k === "U", l2 = isU2 ? plan.U.find(u => u.id === sn.dataset.id) : sylLessons(y, plan).find(z => z.id === sn.dataset.id), r2 = isU2 ? l2 : plan.L[l2.id]; openSignSheet(x, y, l2, r2, isU2, () => renderTraining()); };
   el.querySelectorAll("[data-unflag]").forEach(b => b.onclick = () => { const f = plan.F[b.dataset.unflag]; setFlag(plan, b.dataset.unflag, f.text, f.from, false); savePlan(); renderTraining(); });
   const pr = $("#tpPractice"); if (pr) pr.onclick = () => { const fl = Object.entries(plan.F || {}).filter(([k, f]) => f.on), lessons = sylLessons(y, plan); const picks = fl.map(([k, f]) => { const l = lessons.find(z => (z.items || []).some(i => i.id === k)) || lessons.find(z => (z.code ? z.code + ": " : "") + z.title === f.from); return { key: k, text: f.text, lid: l ? l.id : "", task: "" }; }); practiceSession(y, plan, picks, "Practice: " + fl.slice(0, 3).map(([k, f]) => f.text).join(", ") + (fl.length > 3 ? ` +${fl.length - 3}` : "")); };
@@ -2637,7 +2733,7 @@ function renderCustomEditor(x, y) {
     <div class="row" style="margin-top:14px"><button class="btn pri big" id="ceSave">${isNew ? "Add to plan" : "Save changes"}</button>${!isNew ? `<button class="btn bad" id="ceDel">Remove from plan</button>` : ""}<button class="btn ghost" id="ceCancel">Cancel</button><span class="msg err" id="ceMsg"></span></div>
   </div>`;
   msPickBind("ceMs");
-  const grab = () => { msPickRead("ceMs", d); d.title = $("#ceTitle").value; d.kind = $("#ceKind").value; d.stageId = $("#ceStage").value; d.before = $("#cePos").value; d.objective = $("#ceObj").value; d.makeNext = $("#ceNext").checked; el.querySelectorAll("[data-ceh]").forEach(i => { d.hours[i.dataset.ceh] = +i.value || 0; }); };
+  const grab = () => { msPickRead("ceMs", d); d.title = $("#ceTitle").value; d.kind = $("#ceKind").value; d.stageId = $("#ceStage").value; d.before = $("#cePos").value; d.objective = $("#ceObj").value; d.makeNext = $("#ceNext").checked; el.querySelectorAll("[data-ceh]").forEach(i => { d.hours[i.dataset.ceh] = hrsNum(i.value); }); };
   const back = () => { CDRAFT = null; PLAN_OPEN = null; renderTraining(); scrollTo(0, 0); };
   $("#ceBack").onclick = back; $("#ceCancel").onclick = back;
   $("#ceKind").onchange = () => { grab(); if (d.kind === "GND") { HOURS.forEach(k => { if (k[0] !== "gnd") d.hours[k[0]] = 0; }); d.hours.gnd = d.hours.gnd || 1.0; } renderCustomEditor(x, y); };
@@ -3271,14 +3367,15 @@ function lessonGrade(l, r) {
 async function renderBankBox() {
   const box = $("#bankBox"); if (!box) return;
   await loadBank(); await loadSQ(true); await loadQB(); const mine = schoolBank(), tasks = await acsTasks(); tasks.forEach(t => { TASK_NAMES[t.code] = TASK_NAMES[t.code] || t.name; });
+  if (!box.isConnected) return; /* the School page was redrawn while this loaded; the newer draw fills the box */
   const f = (box.dataset.f || "").toLowerCase(), list = mine.filter(q => !f || (q.q + " " + q.a + " " + q.acs.join(" ") + " " + q.src).toLowerCase().includes(f));
   box.innerHTML = `<h3 style="font-size:22px;margin:0">Question bank</h3>
     <p class="meta" style="margin:4px 0 10px">${BANK.length.toLocaleString()} built-in checkride questions${mine.length ? ` plus ${mine.length} added by your school` : ""}. Each question is tied to the syllabus area it's about, and an area quiz only asks that area's questions. Your school's questions also appear in the checkride orals under their ACS task. Every question needs an ACS task, the question, the answer, a source and its syllabus area.</p>
     <div class="row"><button class="btn pri" id="bankAdd">+ Add a question</button>${mine.length ? `<input id="bankFind" type="search" placeholder="Search your school's questions" value="${esc(box.dataset.f || "")}" style="flex:1 1 220px;min-height:44px">` : ""}</div>
     ${SQ_ERR ? `<p class="msg err">${esc(SQ_ERR)}</p>` : ""}
     ${mine.length ? `<ul class="banklist">${list.map(q => `<li><div><p style="margin:0"><b>${esc(q.q)}</b></p><p style="margin:2px 0">${esc(q.a)}</p><p class="meta" style="margin:0">${q.acs.map(c => `<span class="acschip" title="${esc(TASK_NAMES[c] || "")}">ACS ${esc(c)}</span>`).join(" ")} · ${q.topics.length ? "Area: " + q.topics.map(k => esc(acFill((QB && QB[k] || {}).title || k, CUR_AC))).join(", ") : "Checkride orals only"} · ${esc(q.src)} · ${esc(q.from)}</p></div>${q.row.created_by === ME || myRole() === "admin" ? `<div class="row" style="flex-wrap:nowrap"><button class="btn ghost xs" data-bedit="${esc(q.row.id)}">Edit</button><button class="btn ghost xs" data-bdel="${esc(q.row.id)}">Delete</button></div>` : ""}</li>`).join("") || `<li class="meta">No matches.</li>`}</ul>` : ""}`;
-  $("#bankAdd").onclick = () => openBankQ(null);
-  const fd = $("#bankFind"); if (fd) fd.oninput = e => { box.dataset.f = e.target.value; clearTimeout(fd._t); fd._t = setTimeout(() => { renderBankBox().then(() => { const n = $("#bankFind"); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }, 250); };
+  box.querySelector("#bankAdd").onclick = () => openBankQ(null);
+  const fd = box.querySelector("#bankFind"); if (fd) fd.oninput = e => { box.dataset.f = e.target.value; clearTimeout(fd._t); fd._t = setTimeout(() => { renderBankBox().then(() => { const n = $("#bankFind"); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }, 250); };
   box.querySelectorAll("[data-bedit]").forEach(b => b.onclick = () => openBankQ(SQ.find(z => z.id === b.dataset.bedit)));
   box.querySelectorAll("[data-bdel]").forEach(b => b.onclick = async () => { if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again to delete"; return; } const { error } = await SB.from("topic_questions").delete().eq("id", b.dataset.bdel); if (error) return alertMsg(errText(error)); await loadSQ(true); renderBankBox(); });
 }
@@ -3328,6 +3425,12 @@ async function openBankQ(z) {
     const q = $("#bqQ").value.trim(), look = $("#bqA").value.split("\n").map(x => x.trim()).filter(Boolean).slice(0, 12), src = $("#bqSrc").value.trim();
     const miss = [!sel.size ? "an ACS task" : "", !q || q.length < 5 ? "the question" : "", !look.length ? "the answer" : "", !src || src.length < 3 ? "a source" : "", !tsel.size && !none ? "the syllabus area (or tick \"Not part of any lesson\")" : ""].filter(Boolean);
     if (miss.length) { $("#bqMsg").textContent = "Add " + miss.join(", ") + "."; return; }
+    if (q.length > 600) { $("#bqMsg").textContent = "Keep the question under 600 characters."; return; }
+    if (src.length > 200) { $("#bqMsg").textContent = "Keep the source short, like \"PHAK ch. 5\" or \"14 CFR 91.155\"."; return; }
+    if (look.some(x => x.length > 400)) { $("#bqMsg").textContent = "Keep each answer line under 400 characters (use more lines)."; return; }
+    const norm = t => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    if (schoolBank().some(o => (!z || (o.id !== z.id && o.id !== "c:" + z.id)) && norm(o.q) === norm(q))) { $("#bqMsg").textContent = "Your school's bank already has this question."; return; }
+    const sb = $("#bqSave"); if (sb.disabled) return; sb.disabled = true; setTimeout(() => { if (sb.isConnected) sb.disabled = false; }, 4000);
     const sc = school(); if (!sc || !SB) return;
     const data = { q, look, src, acs: [...sel], topics: [...tsel] };
     const res = z ? await SB.from("topic_questions").update({ data }).eq("id", z.id) : await SB.from("topic_questions").insert({ school_id: sc.id, topic: "bank", data, created_by: ME });
@@ -3430,8 +3533,8 @@ async function renderPlanLesson0(x, y) {
       ${r.st === "credit" || r.st === "skip" ? `<label class="meta" style="display:block;margin-top:8px">Reason <input id="plWhy" type="text" value="${esc(r.why || "")}" placeholder="${r.st === "credit" ? "e.g. transfer student, demonstrated to ACS on FLT 6" : "e.g. covered in ground school"}" maxlength="160" style="width:100%"></label>` : ""}`}
     <div class="sgrid" style="margin-top:12px"><label class="meta">Date <input id="plDate" type="date" value="${esc(r.date || today())}" style="width:100%"></label>
       ${!isU && (l.tasks || []).length ? `<div><span class="meta">ACS tasks</span><div class="row" style="margin-top:4px">${l.tasks.map(t => `<span class="el">${esc(t)}</span>`).join("")}</div></div>` : ""}</div>
-    <p class="meta enhide" style="margin:12px 0 4px">${isU ? "Hours" : "Actual hours (start at 0; the timer fills them when you mark the lesson done, and you can type over any number)"}</p>
-    <div class="hgrid">${HOURS.map(h => `<label class="meta">${h[1]}<input type="number" step="0.1" min="0" data-ah="${h[0]}" value="${hrsVal(h[0])}" placeholder="${isU ? "" : (l.hours[h[0]] || "")}"></label>`).join("")}</div>
+    <p class="meta enhide" style="margin:12px 0 4px">${lkind === "GND" ? "Ground time. The timer fills it when you mark the lesson done; type over it any time." : "Flight time. The timer fills it when you mark the lesson done; type over any number any time."}</p>
+    ${lessonHoursHtml(isU ? (l.tplan || l.hrs || {}) : (l.hours || {}), r, lkind, isU)}
     ${isU ? `<label class="meta" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="uPrep" ${l.prep ? "checked" : ""} style="width:20px;height:20px"> Checkride preparation flight (61.109)</label>` : ""}
     <h3 class="sect enhide" style="margin-top:18px">${flt ? "Maneuvers (1–5 trend grade)" : "Topics covered"}</h3>
     ${flt ? `<p class="meta gradekey" style="margin:-4px 0 8px">1 depends on instructor · 2 grasps basics · 3 meets ACS · 4 exceeds ACS · 5 outstanding · N/A not performed</p>` : ""}
@@ -3454,10 +3557,10 @@ async function renderPlanLesson0(x, y) {
   el.querySelectorAll("[data-st]").forEach(b => b.onclick = () => { const v = b.dataset.st, was = r.st; if (v) { r.st = v; if ((r.merged || []).length) setTimeout(() => { syncMerged(plan, l, r); savePlan(); }, 0); if (!r.date) r.date = $("#plDate").value || today(); if ((v === "done" || v === "prog") && !r.hrs) { r.hrs = blankHours(); } if (v === "done") { stopTimer(); applyTimer(r, planned); } } else { delete r.st; delete r.why; } touch(); if (v === "done" && was !== "done" && !isU && !l.endorse) (l.ckr ? askMock : askPractice)(x, y, plan, l, r, () => renderPlanLesson(x, y)); else renderPlanLesson(x, y); });
   const why = $("#plWhy"); if (why) why.oninput = () => { r.why = why.value; touch(); };
   $("#plDate").onchange = e => { r.date = e.target.value; touch(); };
-  el.querySelectorAll("[data-ah]").forEach(i => i.oninput = () => { r.hrs = r.hrs || blankHours(); r.hrs[i.dataset.ah] = Math.max(0, parseFloat(i.value) || 0); (r.man = r.man || {})[i.dataset.ah] = true; touch(); });
+  el.querySelectorAll("[data-ah]").forEach(i => { i.oninput = () => { r.hrs = r.hrs || blankHours(); r.hrs[i.dataset.ah] = hrsNum(i.value); (r.man = r.man || {})[i.dataset.ah] = true; touch(); hrsWarn(r, $("#ahWarn")); }; i.onchange = () => { const raw = i.value.trim(), v = hrsNum(raw); i.value = v ? fmtH(v) : ""; hrsWarn(r, $("#ahWarn"), raw); }; });
   const planned = isU ? (l.tplan || (l.tplan = { ...(l.hrs || blankHours()) })) : l.hours, ttl = isU ? l.title : (l.code ? l.code + ": " : "") + l.title;
   window.__tmRec = r; Object.defineProperty(r, "__kind", { value: lkind, enumerable: false, configurable: true });
-  const pushHours = () => { applyTimer(r, planned); el.querySelectorAll("[data-ah]").forEach(i => { const v = (r.hrs || {})[i.dataset.ah]; if (document.activeElement !== i && v !== undefined) i.value = v || (i.value === "" ? "" : 0); }); };
+  const pushHours = () => { applyTimer(r, planned); el.querySelectorAll("[data-ah]").forEach(i => { const v = (r.hrs || {})[i.dataset.ah]; if (document.activeElement !== i && v !== undefined) i.value = +v ? fmtH(+v) : ""; }); hrsWarn(r, $("#ahWarn")); };
   el.querySelectorAll("[data-tm]").forEach(b => b.onclick = () => { tmSwitch(r, b.dataset.tm); if (!isU && !r.st) { r.st = "prog"; r.date = r.date || today(); } pushHours(); touch(); timerPointer(x, r, PLAN_OPEN.kind, PLAN_OPEN.id, ttl); renderPlanLesson(x, y); });
   clearInterval(window.__tmSave); window.__tmSave = setInterval(() => { if (window.__tmRec === r && r.tm && r.tm.mode && document.body.contains(el.querySelector(".timer"))) { pushHours(); touch(); } }, 60000);
   const stopTimer = () => { if (r.tm && r.tm.mode) { tmSwitch(r, ""); pushHours(); timerPointer(x, r, PLAN_OPEN.kind, PLAN_OPEN.id, ttl); } };
@@ -3632,8 +3735,20 @@ async function renderMilestones(el, tabs) {
   el.querySelectorAll("[data-msgo]").forEach(c => { const go = () => openStudent(c.dataset.msgo, "student"); c.onclick = go; c.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; });
 }
 
+/* a short note about the latest update, shown once per instructor (per device) and closed with one tap */
+const NEW_VER = "1.3.2";
+const WHATS_NEW = ["<b>Simpler hours:</b> ground lessons show just a Ground box; flights show Dual or Solo, with cross-country, night and instrument as optional boxes.",
+  "<b>Previous time</b> is now a small box on the training plan. Tap <b>Credit</b> on lessons a transfer student already did.",
+  "<b>✎ Edit hours</b> shows every lesson's times on one page.", "Admins can <b>rename instructors</b> on the School tab.", "Lots of small checks so typos and odd entries can't cause trouble."];
+function whatsNewHtml() {
+  if (store.get("ct:seenVer", "") === NEW_VER) return "";
+  if (!store.get("ct:seenVer", "") && !STUDENTS.length) { store.set("ct:seenVer", NEW_VER); return ""; } // brand-new instructors don't need it
+  return `<div class="wnew" role="status"><div><b>What's new in ${NEW_VER}</b><ul>${WHATS_NEW.map(t => `<li>${t}</li>`).join("")}</ul></div><button class="btn pri" id="wnOk">Got it</button></div>`;
+}
 async function renderOverview() {
   const el = $("#overview"); if (!el) return;
+  const wn = whatsNewHtml(); let wb = $("#wnBox"); if (!wb) { wb = document.createElement("div"); wb.id = "wnBox"; el.parentNode.insertBefore(wb, el); }
+  wb.innerHTML = wn; const wk = $("#wnOk"); if (wk) wk.onclick = () => { store.set("ct:seenVer", NEW_VER); wb.innerHTML = ""; };
   const tabs = `<div class="segtabs ovtabs" role="tablist"><button data-ovtab="students" role="tab" class="${OV_TAB !== "ms" ? "on" : ""}">Students</button><button data-ovtab="ms" role="tab" class="${OV_TAB === "ms" ? "on" : ""}">Milestones</button></div>`;
   if (OV_TAB === "ms") return renderMilestones(el, tabs);
   const list = visibleStudents();
@@ -3988,7 +4103,9 @@ function openEndorseAdd(x) {
     <label class="meta" id="enExpL" hidden>Expires<input type="date" id="enExp" style="min-height:40px"></label>
     <p class="meta" id="enRule" style="margin:0"></p>
     <label class="meta">Note (optional)<input type="text" id="enNote" maxlength="160" placeholder="e.g. limits: 10 kt wind, 3,000 ft ceiling, KFRG only" style="width:100%;margin-top:4px"></label>`,
-    async () => { const e = { id: uid8() + uid8(), type: $("#enType").value, date: $("#enDate").value || today(), exp: $("#enExp").value, note: $("#enNote").value.trim(), by: ME, at: Date.now() }; await changeNotes(x, n => { (n.end = n.end || []).push(e); }); });
+    async () => { if (($("#enDate").value || today()) > today()) throw new Error("An endorsement can't be dated in the future. Give it on the day you sign it.");
+      if ($("#enExp").value && $("#enExp").value < ($("#enDate").value || today())) throw new Error("The expiry date is before the date given.");
+      const e = { id: uid8() + uid8(), type: $("#enType").value, date: $("#enDate").value || today(), exp: $("#enExp").value, note: $("#enNote").value.trim(), by: ME, at: Date.now() }; await changeNotes(x, n => { (n.end = n.end || []).push(e); }); });
   const rule = () => { const t = ET($("#enType").value), e = { type: t[0], date: $("#enDate").value || today(), exp: $("#enExp").value }; $("#enExpL").hidden = t[2] !== "custom"; const ex = endorseExp(e); $("#enRule").textContent = t[2] === "d90" ? `Good through ${fmtD(ex)} (dated within 90 days before each solo flight).` : t[2] === "cal2" ? `Good for a checkride through ${fmtD(ex)} (within the 2 calendar months before the test month).` : t[2] === "once" ? "Covers one flight; not tracked." : t[2] === "custom" ? "" : "Doesn't expire."; };
   $("#enType").onchange = rule; $("#enDate").oninput = rule; rule();
 }
@@ -3996,7 +4113,10 @@ function openMed(x) {
   const m = certOf(x).med || {};
   dlgShell(`Medical: ${esc(x.name)}`, `<label class="meta">Class<select id="mdCls" class="f" style="width:100%;margin-top:4px">${["Third class", "Second class", "First class", "BasicMed"].map(c => `<option ${m.cls === c ? "selected" : ""}>${c}</option>`).join("")}</select></label>
     <label class="meta">Expires (for student pilot privileges)<input type="date" id="mdExp" value="${esc(m.exp || "")}" style="min-height:40px"></label><p class="meta" style="margin:0">Enter the date it runs out for what the student is doing; the app warns 30 days ahead.</p>`,
-    async () => { await changeNotes(x, n => { n.med = { cls: $("#mdCls").value, exp: $("#mdExp").value, at: Date.now(), by: ME }; }); });
+    async () => { const ex = $("#mdExp").value; if (!ex) throw new Error("Enter the date the medical runs out (it's on the certificate).");
+      if (ex < addDays(today(), -365 * 6)) throw new Error("That expiry date is more than 6 years ago. Check the year.");
+      if (ex > addDays(today(), 365 * 7)) throw new Error("A medical can't last that long. Check the year.");
+      await changeNotes(x, n => { n.med = { cls: $("#mdCls").value, exp: ex, at: Date.now(), by: ME }; }); });
 }
 function openKT(x) {
   const k = certOf(x).kt || {};
@@ -4005,6 +4125,11 @@ function openKT(x) {
     <p class="meta" style="margin:0">Each code is flagged in the training plan's "Needs more practice" list so it gets trained, and stays on this page until you tick it off and give the 61.39(a)(6)(iii) endorsement.</p>`,
     async () => {
       const date = $("#ktDate").value; if (!date) { $("#dsMsg").textContent = "Enter the date."; return false; }
+      if (date > today()) { $("#dsMsg").textContent = "The test date can't be in the future."; return false; }
+      if (date < addDays(today(), -365 * 5)) { $("#dsMsg").textContent = "That date is more than 5 years ago. Check the year."; return false; }
+      const sc = $("#ktScore").value.trim(); if (sc && (!(+sc >= 70 && +sc <= 100) || !/^\d{2,3}$/.test(sc))) { $("#dsMsg").textContent = "The score is a whole number from 70 to 100 (a pass), or leave it blank."; return false; }
+      const odd = [...new Set($("#ktMiss").value.toUpperCase().split(/[\s,;]+/).filter(Boolean))].filter(c => !/^[A-Z]{2}\.[IVX]+\.[A-Z]\.[KRS]\d+[A-Z]?$/.test(c));
+      if (odd.length) { $("#dsMsg").textContent = `These don't look like ACS codes: ${odd.slice(0, 5).join(", ")}. Codes look like PA.I.C.K2.`; return false; }
       const codes = [...new Set($("#ktMiss").value.toUpperCase().split(/[\s,;]+/).map(s => s.trim()).filter(Boolean))];
       const old = (k.missed || []); const missed = codes.map(c => old.find(m => m.code === c) || { code: c, done: false });
       await changeNotes(x, n => { n.kt = { date, score: $("#ktScore").value, missed, at: Date.now(), by: ME }; });
@@ -4323,7 +4448,7 @@ function renderWB(p, a) {
     <p class="qbsrc"><span>Source</span> ${esc(W.src || "")}</p>`;
   const calc = () => {
     st.emptyW = +$("#wbEW").value || 0; st.emptyArm = +$("#wbEA").value || 0; st.fuel = Math.max(0, +$("#wbFuel").value || 0); st.burn = Math.max(0, +$("#wbBurn").value || 0);
-    p.querySelectorAll("[data-sw]").forEach(i => st.w[+i.dataset.sw] = Math.max(0, +i.value || 0));
+    p.querySelectorAll("[data-sw]").forEach(i => st.w[+i.dataset.sw] = Math.min(5000, Math.max(0, +i.value || 0)));
     const items = [["e", st.emptyW, st.emptyArm], ...(W.oilIncluded ? [] : [["o", W.oil.lb, W.oil.arm]]), ...W.stations.map((s, i) => ["s" + i, st.w[i], s.arm]), ["f", st.fuel * F.lbPerGal, F.arm]];
     let w = 0, m = 0; items.forEach(([k, wt, arm]) => { w += wt; m += wt * arm; const c = p.querySelector(`[data-m="${k}"]`); if (c) c.textContent = (wt * arm / 1000).toFixed(1); });
     const ramp = [w, m], taxiW = (F.taxi || 0);
@@ -4469,11 +4594,17 @@ function openAcAdd() {
   el.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $("#shareDlg").classList.remove("on"));
   $("#aaGo").onclick = async () => {
     const t = (ACT || []).find(x => x.id === $("#aaFrom").value), base = t ? JSON.parse(JSON.stringify(t)) : blankAc();
-    delete base.id; delete base.tpl; base.from = t ? t.id : ""; base.tail = $("#aaTail").value.trim().toUpperCase();
-    const id = await saveAc(null, base, $("#aaMsg")); if (!id) return;
+    delete base.id; delete base.tpl; base.from = t ? t.id : ""; base.tail = $("#aaTail").value.replace(/[^A-Za-z0-9-]/g, "").toUpperCase();
+    if (!base.tail) { $("#aaMsg").textContent = $("#aaTail").value.trim() ? "A tail number is letters and numbers, like N12345 or C-GABC." : "Type the tail number (like N12345)."; return; }
+    if (!/^[A-Z0-9][A-Z0-9-]{1,9}$/.test(base.tail)) { $("#aaMsg").textContent = "A tail number is letters and numbers, like N12345 or C-GABC."; return; }
+    if ((ACS_LIST_SAFE()).some(a => (a.tail || "").toUpperCase() === base.tail)) { $("#aaMsg").textContent = `${base.tail} is already on the aircraft list.`; return; }
+    const gb = $("#aaGo"); if (gb.disabled) return; gb.disabled = true;
+    const id = await saveAc(null, base, $("#aaMsg")); gb.disabled = false; if (!id) return;
     $("#shareDlg").classList.remove("on"); ACV = { id, tab: "edit" }; renderAircraft();
   };
+  const tl = $("#aaTail"); tl.onkeydown = e => { if (e.key === "Enter") $("#aaGo").click(); };
 }
+const ACS_LIST_SAFE = () => { try { return acList() || []; } catch (e) { return []; } };
 function blankAc() { return { model: "New aircraft", short: "", tail: "", year: "", spdUnit: "KIAS", poh: "", eng: { desc: "" }, sys: {}, spd: { va: [] }, lim: {}, fuel: { total: 0, usable: 0, lbPerGal: 6, arm: 0, taxi: 0 }, wb: { datum: "", emptyW: 0, emptyArm: 0, oilIncluded: true, momentDiv: 1000, stations: [], combined: [], envelopes: [] }, stall: null, perf: {}, emerg: [], emergSrc: "", notes: "", av: {} }; }
 async function saveAc(dbId, data, msgEl) {
   const sc = school(); if (!sc) return null; const clean = JSON.parse(JSON.stringify(data)); delete clean.id; delete clean.dbId; delete clean.tpl; delete clean.updated_at; delete clean.updated_by;
@@ -5280,15 +5411,17 @@ $("#archCards").onclick = async e => {
 };
 function alertMsg(t) { setSync(t); }
 $("#stuCards").onclick = e => { const tr = e.target.closest("[data-train]"); if (tr) { openStudent(tr.dataset.train, "training", false, null); return; } const rl = e.target.closest("[data-rles]"); if (rl) { resumeLesson(rl.dataset.rles); return; } const r = e.target.closest("[data-resume]"), d = e.target.closest("[data-dash]"); if (r) openStudent(r.dataset.resume, "lesson", true); if (d) openStudent(d.dataset.dash, "student"); };
+let ADDING = false;
 $("#addForm").onsubmit = async e => {
-  e.preventDefault();
-  const name = $("#newName").value.trim().replace(/\s+/g, " "), goal = $("#newGoal").value.trim();
-  if (!name) { $("#addMsg").textContent = "Type the student's name."; return; }
+  e.preventDefault(); if (ADDING) return;
+  const name = cleanName($("#newName").value), goal = $("#newGoal").value.trim().slice(0, 200), bad = nameProblem(name, "the student's name");
+  if (bad) { $("#addMsg").textContent = bad; return; }
   if (STUDENTS.some(x => !x.archived && x.name.toLowerCase() === name.toLowerCase())) { $("#addMsg").textContent = `${name} is already on the list. Pick them from the menu.`; return; }
-  $("#addMsg").textContent = "Adding…";
+  $("#addMsg").textContent = "Adding…"; ADDING = true; setTimeout(() => { ADDING = false; }, 8000);
   const acT = ($("#newAc") || {}).value || "";
   try { const id = await addStudent(name, goal); if (acT) { const nx = STUDENTS.find(z => z.id === id); if (nx) { try { await changeNotes(nx, n => { n.acType = acT; n.acAt = Date.now(); }); } catch (e2) {} } } $("#newName").value = ""; $("#newGoal").value = ""; $("#addMsg").textContent = `Added ${name}.`; if (!STUDENTS.some(x => x.id === id)) STUDENTS.push({ id, name, goal, createdBy: ME, createdAt: Date.now(), lastRoute: "r1", routes: {} }); prefs.sid = id; prefs.route = "r1"; savePrefs(); renderHome(); openStudent(id, "training", false); }
   catch (err) { $("#addMsg").textContent = "Couldn't add the student: " + errText(err); }
+  finally { ADDING = false; }
 };
 $("#dlgNo").onclick = () => $("#dlg").classList.remove("on");
 $("#dlgYes").onclick = async () => {
