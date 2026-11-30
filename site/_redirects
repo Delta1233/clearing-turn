@@ -1,0 +1,2 @@
+# Live weather: the app asks /wx/... and Netlify fetches it from aviationweather.gov (no copying, no CORS problems)
+/wx/*  https://aviationweather.gov/api/data/:splat  200!

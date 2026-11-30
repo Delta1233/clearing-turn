@@ -1,0 +1,545 @@
+-- Clearing Turn database
+-- Paste this whole file into Supabase: SQL Editor -> New query -> Run.
+-- It is safe to run again; it only creates what is missing and refreshes the rules.
+--
+-- Privacy rules (enforced by the database itself, not by the app):
+--   * Every instructor belongs to a school. Nobody can see anything from a school they don't belong to.
+--   * A student is private to the instructor who added them.
+--   * The instructor who added a student can share them with the whole school or with chosen instructors.
+--   * School admins (chief instructors) can see and manage every student in their school.
+
+-- ---------- tables ----------
+create table if not exists public.schools (
+  id           uuid primary key default gen_random_uuid(),
+  name         text not null check (char_length(name) between 1 and 80),
+  join_code    text not null unique default upper(substr(md5(random()::text || clock_timestamp()::text), 1, 8)),
+  home_airport text,
+  radius_nm    integer not null default 150 check (radius_nm between 25 and 600),
+  created_by   uuid references auth.users(id) on delete set null default auth.uid(),
+  created_at   timestamptz not null default now()
+);
+
+create table if not exists public.members (
+  school_id    uuid not null references public.schools(id) on delete cascade,
+  user_id      uuid not null references auth.users(id) on delete cascade,
+  role         text not null default 'instructor' check (role in ('admin', 'instructor')),
+  display_name text not null default '' check (char_length(display_name) <= 80),
+  joined_at    timestamptz not null default now(),
+  primary key (school_id, user_id)
+);
+
+create table if not exists public.students (
+  id          uuid primary key default gen_random_uuid(),
+  school_id   uuid not null references public.schools(id) on delete cascade,
+  created_by  uuid references auth.users(id) on delete set null default auth.uid(),
+  name        text not null check (char_length(name) between 1 and 80),
+  goal        text not null default '' check (char_length(goal) <= 80),
+  shared_all  boolean not null default false,
+  shared_with uuid[] not null default '{}',
+  last_route  text not null default 'r1',
+  last_at     timestamptz,
+  last_by     uuid,
+  routes      jsonb not null default '{}'::jsonb,
+  archived    boolean not null default false,
+  created_at  timestamptz not null default now()
+);
+create index if not exists students_school_idx on public.students (school_id);
+
+create table if not exists public.progress (
+  student_id uuid not null references public.students(id) on delete cascade,
+  route      text not null check (route in ('r1','r2','r3','r4','r5','r6','flight')),
+  data       jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now(),
+  updated_by uuid default auth.uid(),
+  primary key (student_id, route)
+);
+
+-- ---------- helper checks (run with owner rights so they don't trip over the rules they serve) ----------
+create or replace function public.is_member(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from members where school_id = p_school and user_id = auth.uid());
+$$;
+
+create or replace function public.is_admin(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from members where school_id = p_school and user_id = auth.uid() and role = 'admin');
+$$;
+
+create or replace function public.can_see_student(p_student uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from students s
+    join members m on m.school_id = s.school_id and m.user_id = auth.uid()
+    where s.id = p_student
+      and (s.created_by = auth.uid() or s.shared_all or auth.uid() = any(s.shared_with) or m.role = 'admin')
+  );
+$$;
+
+-- ---------- row level security ----------
+alter table public.schools  enable row level security;
+alter table public.members  enable row level security;
+alter table public.students enable row level security;
+alter table public.progress enable row level security;
+
+drop policy if exists schools_select on public.schools;
+drop policy if exists schools_update on public.schools;
+create policy schools_select on public.schools for select to authenticated using (public.is_member(id));
+create policy schools_update on public.schools for update to authenticated using (public.is_admin(id)) with check (public.is_admin(id));
+
+drop policy if exists members_select on public.members;
+drop policy if exists members_update on public.members;
+drop policy if exists members_delete on public.members;
+create policy members_select on public.members for select to authenticated using (public.is_member(school_id));
+create policy members_update on public.members for update to authenticated
+  using (user_id = auth.uid() or public.is_admin(school_id)) with check (user_id = auth.uid() or public.is_admin(school_id));
+create policy members_delete on public.members for delete to authenticated
+  using (user_id = auth.uid() or public.is_admin(school_id));
+
+drop policy if exists students_select on public.students;
+drop policy if exists students_insert on public.students;
+drop policy if exists students_update on public.students;
+drop policy if exists students_delete on public.students;
+-- (checked on the row itself, so a freshly added student is visible to the instructor who added it)
+create policy students_select on public.students for select to authenticated using (
+  public.is_admin(school_id)
+  or (public.is_member(school_id) and (created_by = auth.uid() or shared_all or auth.uid() = any(shared_with))));
+create policy students_insert on public.students for insert to authenticated
+  with check (public.is_member(school_id) and created_by = auth.uid());
+create policy students_update on public.students for update to authenticated
+  using (public.is_admin(school_id)
+         or (public.is_member(school_id) and (created_by = auth.uid() or shared_all or auth.uid() = any(shared_with))))
+  with check (public.is_member(school_id));
+create policy students_delete on public.students for delete to authenticated
+  using (created_by = auth.uid() or public.is_admin(school_id));
+
+drop policy if exists progress_select on public.progress;
+drop policy if exists progress_insert on public.progress;
+drop policy if exists progress_update on public.progress;
+drop policy if exists progress_delete on public.progress;
+create policy progress_select on public.progress for select to authenticated using (public.can_see_student(student_id));
+create policy progress_insert on public.progress for insert to authenticated with check (public.can_see_student(student_id));
+create policy progress_update on public.progress for update to authenticated
+  using (public.can_see_student(student_id)) with check (public.can_see_student(student_id));
+create policy progress_delete on public.progress for delete to authenticated using (public.can_see_student(student_id));
+
+-- ---------- guards the rules above can't express ----------
+-- Only the instructor who added a student (or an admin) may change who it is shared with; nobody may move it to another school.
+create or replace function public.students_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.school_id <> old.school_id or new.created_by is distinct from old.created_by then
+    raise exception 'A student cannot be moved to another school or owner';
+  end if;
+  if (new.shared_all <> old.shared_all or new.shared_with <> old.shared_with or new.archived <> old.archived)
+     and not (old.created_by = auth.uid() or public.is_admin(old.school_id)) then
+    raise exception 'Only the instructor who added this student, or a school admin, can change sharing';
+  end if;
+  return new;
+end $$;
+drop trigger if exists students_guard on public.students;
+create trigger students_guard before update on public.students for each row execute function public.students_guard();
+
+-- Only admins change roles; a member may only edit their own display name; the last admin can't be demoted or removed.
+create or replace function public.members_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'UPDATE' then
+    if new.school_id <> old.school_id or new.user_id <> old.user_id then raise exception 'Not allowed'; end if;
+    if new.role <> old.role and not public.is_admin(old.school_id) then raise exception 'Only an admin can change roles'; end if;
+    if old.role = 'admin' and new.role <> 'admin'
+       and (select count(*) from members where school_id = old.school_id and role = 'admin') <= 1 then
+      raise exception 'A school needs at least one admin';
+    end if;
+    return new;
+  end if;
+  if pg_trigger_depth() > 1 then return old; end if;  -- school or account being deleted
+  if old.role = 'admin' and (select count(*) from members where school_id = old.school_id and role = 'admin') <= 1
+     and exists (select 1 from members where school_id = old.school_id and user_id <> old.user_id) then
+    raise exception 'A school needs at least one admin. Make someone else an admin first.';
+  end if;
+  return old;
+end $$;
+drop trigger if exists members_guard on public.members;
+create trigger members_guard before update or delete on public.members for each row execute function public.members_guard();
+
+-- ---------- actions the app calls ----------
+create or replace function public.create_school(p_name text, p_display text) returns public.schools
+language plpgsql security definer set search_path = public as $$
+declare s schools;
+begin
+  if auth.uid() is null then raise exception 'Sign in first'; end if;
+  insert into schools (name, created_by) values (trim(p_name), auth.uid()) returning * into s;
+  insert into members (school_id, user_id, role, display_name) values (s.id, auth.uid(), 'admin', coalesce(trim(p_display), ''));
+  return s;
+end $$;
+
+create or replace function public.join_school(p_code text, p_display text) returns public.schools
+language plpgsql security definer set search_path = public as $$
+declare s schools;
+begin
+  if auth.uid() is null then raise exception 'Sign in first'; end if;
+  select * into s from schools where join_code = upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z0-9]', '', 'g'));
+  if not found then raise exception 'No school matches that code. Check it with your chief instructor.'; end if;
+  insert into members (school_id, user_id, role, display_name)
+  values (s.id, auth.uid(), 'instructor', coalesce(trim(p_display), ''))
+  on conflict (school_id, user_id) do nothing;
+  return s;
+end $$;
+
+create or replace function public.new_join_code(p_school uuid) returns text
+language plpgsql security definer set search_path = public as $$
+declare c text;
+begin
+  if not public.is_admin(p_school) then raise exception 'Only an admin can change the join code'; end if;
+  c := upper(substr(md5(random()::text || clock_timestamp()::text), 1, 8));
+  update schools set join_code = c where id = p_school;
+  return c;
+end $$;
+
+revoke all on function public.create_school(text, text), public.join_school(text, text), public.new_join_code(uuid) from public, anon;
+grant execute on function public.create_school(text, text), public.join_school(text, text), public.new_join_code(uuid) to authenticated;
+revoke all on function public.is_member(uuid), public.is_admin(uuid), public.can_see_student(uuid) from public, anon;
+grant execute on function public.is_member(uuid), public.is_admin(uuid), public.can_see_student(uuid) to authenticated;
+
+grant select, update on public.schools to authenticated;
+grant select, update, delete on public.members to authenticated;
+grant select, insert, update, delete on public.students, public.progress to authenticated;
+revoke all on public.schools, public.members, public.students, public.progress from anon;
+
+
+-- ===== Syllabi, training plans, checkrides, quick notes, sharing and the question bank =====
+
+-- Who may build and edit the school's syllabi (admins always can).
+alter table public.members add column if not exists can_edit_syllabus boolean not null default false;
+
+create table if not exists public.syllabi (
+  id         uuid primary key default gen_random_uuid(),
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  name       text not null check (char_length(name) between 1 and 80),
+  course     text not null default '' check (char_length(course) <= 80),
+  data       jsonb not null default '{"stages": []}'::jsonb,
+  archived   boolean not null default false,
+  created_by uuid default auth.uid(),
+  created_at timestamptz not null default now(),
+  updated_by uuid default auth.uid(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists syllabi_school_idx on public.syllabi (school_id);
+
+-- One training plan per student per syllabus: lesson status, hours, grades, extra topics, unscheduled lessons.
+create table if not exists public.student_plans (
+  student_id  uuid not null references public.students(id) on delete cascade,
+  syllabus_id uuid not null references public.syllabi(id) on delete cascade,
+  data        jsonb not null default '{}'::jsonb,
+  updated_at  timestamptz not null default now(),
+  updated_by  uuid default auth.uid(),
+  primary key (student_id, syllabus_id)
+);
+
+create or replace function public.can_edit_syllabus(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from members where school_id = p_school and user_id = auth.uid() and (role = 'admin' or can_edit_syllabus));
+$$;
+revoke all on function public.can_edit_syllabus(uuid) from public, anon;
+grant execute on function public.can_edit_syllabus(uuid) to authenticated;
+
+alter table public.syllabi enable row level security;
+alter table public.student_plans enable row level security;
+
+drop policy if exists syllabi_select on public.syllabi;
+drop policy if exists syllabi_insert on public.syllabi;
+drop policy if exists syllabi_update on public.syllabi;
+drop policy if exists syllabi_delete on public.syllabi;
+create policy syllabi_select on public.syllabi for select to authenticated using (public.is_member(school_id));
+create policy syllabi_insert on public.syllabi for insert to authenticated with check (public.can_edit_syllabus(school_id));
+create policy syllabi_update on public.syllabi for update to authenticated
+  using (public.can_edit_syllabus(school_id)) with check (public.can_edit_syllabus(school_id));
+create policy syllabi_delete on public.syllabi for delete to authenticated using (public.is_admin(school_id));
+
+drop policy if exists plans_select on public.student_plans;
+drop policy if exists plans_insert on public.student_plans;
+drop policy if exists plans_update on public.student_plans;
+drop policy if exists plans_delete on public.student_plans;
+create policy plans_select on public.student_plans for select to authenticated using (public.can_see_student(student_id));
+create policy plans_insert on public.student_plans for insert to authenticated with check (public.can_see_student(student_id));
+create policy plans_update on public.student_plans for update to authenticated
+  using (public.can_see_student(student_id)) with check (public.can_see_student(student_id));
+create policy plans_delete on public.student_plans for delete to authenticated using (public.can_see_student(student_id));
+
+-- A plan must use a syllabus from the student's own school.
+create or replace function public.plans_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from students s join syllabi y on y.school_id = s.school_id
+                 where s.id = new.student_id and y.id = new.syllabus_id) then
+    raise exception 'That syllabus belongs to a different school';
+  end if;
+  return new;
+end $$;
+drop trigger if exists plans_guard on public.student_plans;
+create trigger plans_guard before insert or update on public.student_plans for each row execute function public.plans_guard();
+
+-- Only admins may grant syllabus-editing rights; nobody can move a syllabus to another school.
+create or replace function public.members_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'UPDATE' then
+    if new.school_id <> old.school_id or new.user_id <> old.user_id then raise exception 'Not allowed'; end if;
+    if (new.role <> old.role or new.can_edit_syllabus <> old.can_edit_syllabus) and not public.is_admin(old.school_id) then
+      raise exception 'Only an admin can change roles or syllabus permissions';
+    end if;
+    if new.display_name is distinct from old.display_name then
+      new.display_name := btrim(regexp_replace(regexp_replace(coalesce(new.display_name, ''), '[[:cntrl:]<>]', '', 'g'), '\s+', ' ', 'g'));
+      if char_length(new.display_name) < 2 then raise exception 'A name needs at least 2 characters'; end if;
+      if new.user_id <> auth.uid() and not public.is_admin(old.school_id) then raise exception 'Only an admin can rename another instructor'; end if;
+    end if;
+    if old.role = 'admin' and new.role <> 'admin'
+       and (select count(*) from members where school_id = old.school_id and role = 'admin') <= 1 then
+      raise exception 'A school needs at least one admin';
+    end if;
+    return new;
+  end if;
+  if pg_trigger_depth() > 1 then return old; end if;
+  if old.role = 'admin' and (select count(*) from members where school_id = old.school_id and role = 'admin') <= 1
+     and exists (select 1 from members where school_id = old.school_id and user_id <> old.user_id) then
+    raise exception 'A school needs at least one admin. Make someone else an admin first.';
+  end if;
+  return old;
+end $$;
+
+create or replace function public.syllabi_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.school_id <> old.school_id then raise exception 'A syllabus cannot be moved to another school'; end if;
+  new.updated_at := now(); new.updated_by := auth.uid();
+  return new;
+end $$;
+drop trigger if exists syllabi_guard on public.syllabi;
+create trigger syllabi_guard before update on public.syllabi for each row execute function public.syllabi_guard();
+
+
+-- Student status: holds (why a student isn't flying + back-by date) and instructor remarks.
+alter table public.students add column if not exists notes jsonb not null default '{}'::jsonb;
+
+grant select, insert, update, delete on public.syllabi, public.student_plans to authenticated;
+revoke all on public.syllabi, public.student_plans from anon;
+
+-- Questions instructors add to a topic. Shared with everyone in the school; only the author or an admin can change them.
+create table if not exists public.topic_questions (
+  id          uuid primary key default gen_random_uuid(),
+  school_id   uuid not null references public.schools(id) on delete cascade,
+  topic       text not null check (char_length(topic) between 1 and 200),
+  data        jsonb not null check (
+                jsonb_typeof(data->'q') = 'string' and char_length(data->>'q') between 5 and 600
+                and jsonb_typeof(data->'look') = 'array' and jsonb_array_length(data->'look') between 1 and 12
+                and jsonb_typeof(data->'src') = 'string' and char_length(data->>'src') between 3 and 300
+                and jsonb_typeof(data->'acs') = 'array' and jsonb_array_length(data->'acs') between 1 and 12),
+  created_by  uuid default auth.uid() references auth.users(id) on delete set null,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+create index if not exists topic_questions_school_idx on public.topic_questions (school_id, topic);
+alter table public.topic_questions enable row level security;
+drop policy if exists tq_select on public.topic_questions;
+drop policy if exists tq_insert on public.topic_questions;
+drop policy if exists tq_update on public.topic_questions;
+drop policy if exists tq_delete on public.topic_questions;
+create policy tq_select on public.topic_questions for select to authenticated using (public.is_member(school_id));
+create policy tq_insert on public.topic_questions for insert to authenticated with check (public.is_member(school_id) and created_by = auth.uid());
+create policy tq_update on public.topic_questions for update to authenticated
+  using (created_by = auth.uid() or public.is_admin(school_id)) with check (public.is_member(school_id));
+create policy tq_delete on public.topic_questions for delete to authenticated using (created_by = auth.uid() or public.is_admin(school_id));
+create or replace function public.tq_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.school_id <> old.school_id or new.created_by is distinct from old.created_by then raise exception 'Not allowed'; end if;
+  new.updated_at := now(); return new;
+end $$;
+drop trigger if exists tq_guard on public.topic_questions;
+create trigger tq_guard before update on public.topic_questions for each row execute function public.tq_guard();
+grant select, insert, update, delete on public.topic_questions to authenticated;
+revoke all on public.topic_questions from anon;
+
+-- Aircraft set up by a school (data card, weight and balance, performance). Everyone in the school can read; only admins can change.
+create table if not exists public.aircraft (
+  id          uuid primary key default gen_random_uuid(),
+  school_id   uuid not null references public.schools(id) on delete cascade,
+  data        jsonb not null check (jsonb_typeof(data) = 'object'),
+  archived    boolean not null default false,
+  created_by  uuid default auth.uid() references auth.users(id) on delete set null,
+  updated_by  uuid default auth.uid(),
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+create index if not exists aircraft_school_idx on public.aircraft (school_id);
+alter table public.aircraft enable row level security;
+drop policy if exists ac_select on public.aircraft;
+drop policy if exists ac_insert on public.aircraft;
+drop policy if exists ac_update on public.aircraft;
+drop policy if exists ac_delete on public.aircraft;
+create policy ac_select on public.aircraft for select to authenticated using (public.is_member(school_id));
+create policy ac_insert on public.aircraft for insert to authenticated with check (public.is_admin(school_id));
+create policy ac_update on public.aircraft for update to authenticated using (public.is_admin(school_id)) with check (public.is_admin(school_id));
+create policy ac_delete on public.aircraft for delete to authenticated using (public.is_admin(school_id));
+create or replace function public.ac_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.school_id <> old.school_id then raise exception 'An aircraft cannot be moved to another school'; end if;
+  new.updated_at := now(); new.updated_by := auth.uid(); return new;
+end $$;
+drop trigger if exists ac_guard on public.aircraft;
+create trigger ac_guard before update on public.aircraft for each row execute function public.ac_guard();
+grant select, insert, update, delete on public.aircraft to authenticated;
+revoke all on public.aircraft from anon;
+
+-- Checkrides a school makes itself (extra mock orals or checkride flights). Everyone in the school can use them;
+-- the person who made one, or an admin, can change or remove it. Progress rows can now point at them.
+create table if not exists public.checkrides (
+  id          uuid primary key default gen_random_uuid(),
+  school_id   uuid not null references public.schools(id) on delete cascade,
+  data        jsonb not null check (
+                jsonb_typeof(data->'title') = 'string' and char_length(data->>'title') between 3 and 120
+                and data->>'kind' in ('ground', 'flight')),
+  archived    boolean not null default false,
+  created_by  uuid default auth.uid() references auth.users(id) on delete set null,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+create index if not exists checkrides_school_idx on public.checkrides (school_id);
+alter table public.checkrides enable row level security;
+drop policy if exists ck_select on public.checkrides;
+drop policy if exists ck_insert on public.checkrides;
+drop policy if exists ck_update on public.checkrides;
+drop policy if exists ck_delete on public.checkrides;
+create policy ck_select on public.checkrides for select to authenticated using (public.is_member(school_id));
+create policy ck_insert on public.checkrides for insert to authenticated with check (public.is_member(school_id) and created_by = auth.uid());
+create policy ck_update on public.checkrides for update to authenticated
+  using (created_by = auth.uid() or public.is_admin(school_id)) with check (public.is_member(school_id));
+create policy ck_delete on public.checkrides for delete to authenticated using (created_by = auth.uid() or public.is_admin(school_id));
+create or replace function public.ck_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.school_id <> old.school_id or new.created_by is distinct from old.created_by then raise exception 'Not allowed'; end if;
+  new.updated_at := now(); return new;
+end $$;
+drop trigger if exists ck_guard on public.checkrides;
+create trigger ck_guard before update on public.checkrides for each row execute function public.ck_guard();
+grant select, insert, update, delete on public.checkrides to authenticated;
+revoke all on public.checkrides from anon;
+alter table public.progress drop constraint if exists progress_route_check;
+alter table public.progress add constraint progress_route_check
+  check (route ~ '^(r[1-6]f?|flight|c:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$');
+
+-- Each instructor's own settings (for now: their custom quick-note chips). Readable by instructors at the same school, changeable only by the owner.
+create table if not exists public.instructor_prefs (
+  user_id     uuid primary key default auth.uid() references auth.users(id) on delete cascade,
+  data        jsonb not null default '{}'::jsonb check (jsonb_typeof(data) = 'object' and pg_column_size(data) < 200000),
+  updated_at  timestamptz not null default now()
+);
+alter table public.instructor_prefs enable row level security;
+drop policy if exists ip_select on public.instructor_prefs;
+drop policy if exists ip_insert on public.instructor_prefs;
+drop policy if exists ip_update on public.instructor_prefs;
+drop policy if exists ip_delete on public.instructor_prefs;
+create or replace function public.shares_school(other uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from members a join members b on a.school_id = b.school_id where a.user_id = auth.uid() and b.user_id = other)
+$$;
+revoke all on function public.shares_school(uuid) from public, anon;
+grant execute on function public.shares_school(uuid) to authenticated;
+-- instructors at the same school can see each other's quick notes; only the owner can change them
+create policy ip_select on public.instructor_prefs for select to authenticated using (user_id = auth.uid() or public.shares_school(user_id));
+create policy ip_insert on public.instructor_prefs for insert to authenticated with check (user_id = auth.uid());
+create policy ip_update on public.instructor_prefs for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy ip_delete on public.instructor_prefs for delete to authenticated using (user_id = auth.uid());
+grant select, insert, update, delete on public.instructor_prefs to authenticated;
+revoke all on public.instructor_prefs from anon;
+
+-- Sharing with an end: share_until = { "<instructor id>": { "end": timestamptz or null, "lid": lesson id or null, "label": text } }.
+-- A limited share stops on its own (checked by the database) once the end time passes or that lesson is marked done or credited.
+alter table public.students add column if not exists share_until jsonb not null default '{}'::jsonb;
+create or replace function public.share_ok(p_student uuid, p_until jsonb, p_uid uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select case when p_until is null or not (p_until ? p_uid::text) then true else
+    coalesce((p_until->p_uid::text->>'end')::timestamptz > now(), true)
+    and not coalesce((p_until->p_uid::text->>'lid') is not null and exists (
+      select 1 from student_plans p where p.student_id = p_student
+        and p.data->'L'->(p_until->p_uid::text->>'lid')->>'st' in ('done', 'credit')), false)
+  end
+$$;
+revoke all on function public.share_ok(uuid, jsonb, uuid) from public, anon;
+grant execute on function public.share_ok(uuid, jsonb, uuid) to authenticated;
+create or replace function public.can_see_student(p_student uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from students s
+    join members m on m.school_id = s.school_id and m.user_id = auth.uid()
+    where s.id = p_student
+      and (s.created_by = auth.uid() or s.shared_all or m.role = 'admin'
+           or (auth.uid() = any(s.shared_with) and public.share_ok(s.id, s.share_until, auth.uid())))
+  );
+$$;
+drop policy if exists students_select on public.students;
+drop policy if exists students_update on public.students;
+create policy students_select on public.students for select to authenticated using (
+  public.is_admin(school_id)
+  or (public.is_member(school_id) and (created_by = auth.uid() or shared_all
+      or (auth.uid() = any(shared_with) and public.share_ok(id, share_until, auth.uid())))));
+create policy students_update on public.students for update to authenticated
+  using (public.is_admin(school_id)
+         or (public.is_member(school_id) and (created_by = auth.uid() or shared_all
+             or (auth.uid() = any(shared_with) and public.share_ok(id, share_until, auth.uid())))))
+  with check (public.is_member(school_id));
+-- only the primary instructor (or an admin) changes sharing; the primary changes only through hand_off_student
+create or replace function public.students_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.school_id <> old.school_id then raise exception 'A student cannot be moved to another school'; end if;
+  if new.created_by is distinct from old.created_by and coalesce(current_setting('ckr.handoff', true), '') <> old.id::text then
+    raise exception 'Use "Hand off" to change a student''s primary instructor';
+  end if;
+  if (new.shared_all <> old.shared_all or new.shared_with <> old.shared_with or new.archived <> old.archived
+      or new.share_until is distinct from old.share_until)
+     and not (old.created_by = auth.uid() or public.is_admin(old.school_id)) then
+    raise exception 'Only the instructor who added this student, or a school admin, can change sharing';
+  end if;
+  return new;
+end $$;
+-- hand a student to another instructor at the same school (they become the primary instructor)
+create or replace function public.hand_off_student(p_student uuid, p_to uuid, p_keep boolean) returns void
+language plpgsql security definer set search_path = public as $$
+declare s students;
+begin
+  select * into s from students where id = p_student;
+  if s.id is null then raise exception 'Student not found'; end if;
+  if not (s.created_by = auth.uid() or public.is_admin(s.school_id)) then raise exception 'Only the primary instructor or an admin can hand off a student'; end if;
+  if not exists (select 1 from members where school_id = s.school_id and user_id = p_to) then raise exception 'That instructor isn''t at this school'; end if;
+  if p_to = s.created_by then return; end if;
+  perform set_config('ckr.handoff', s.id::text, true);
+  update students set created_by = p_to,
+    shared_with = (select coalesce(array_agg(distinct u), '{}') from unnest(array_remove(s.shared_with, p_to) || case when p_keep and s.created_by is not null then array[s.created_by] else '{}'::uuid[] end) u),
+    share_until = (s.share_until - p_to::text) - coalesce(s.created_by::text, '')
+  where id = s.id;
+  perform set_config('ckr.handoff', '', true);
+end $$;
+revoke all on function public.hand_off_student(uuid, uuid, boolean) from public, anon;
+grant execute on function public.hand_off_student(uuid, uuid, boolean) to authenticated;
+
+-- Milestone board: every active student at the school with only what's needed to see upcoming milestones
+-- (name, primary instructor, hold/availability/checkride date, and each lesson's status and date). No grades or notes.
+create or replace function public.school_milestones(p_school uuid)
+returns table (student_id uuid, name text, created_by uuid, info jsonb, syllabus_id uuid, lessons jsonb, plan_order jsonb, next jsonb, custom jsonb)
+language sql stable security definer set search_path = public as $$
+  select s.id, s.name, s.created_by,
+    jsonb_build_object('hold', s.notes->'hold', 'holds', s.notes->'holds', 'avail', s.notes->'avail', 'ckrDate', s.notes->'ckrDate', 'mode', s.notes->'mode'),
+    p.syllabus_id,
+    coalesce((select jsonb_object_agg(e.k, jsonb_build_object('st', e.v->'st', 'date', e.v->'date', 'prior', e.v->'prior')) from jsonb_each(coalesce(p.data->'L', '{}'::jsonb)) e(k, v) where jsonb_typeof(e.v) = 'object'), '{}'::jsonb),
+    p.data->'order', p.data->'next',
+    coalesce((select jsonb_agg(c - 'items' - 'hours' - 'objective' - 'notes')
+              from jsonb_array_elements(case when jsonb_typeof(p.data->'C') = 'array' then p.data->'C' else '[]'::jsonb end) c), '[]'::jsonb)
+  from students s
+  left join lateral (select sp.syllabus_id, sp.data from student_plans sp where sp.student_id = s.id order by sp.updated_at desc limit 1) p on true
+  where s.school_id = p_school and not s.archived and public.is_member(p_school);
+$$;
+revoke all on function public.school_milestones(uuid) from public, anon;
+grant execute on function public.school_milestones(uuid) to authenticated;
