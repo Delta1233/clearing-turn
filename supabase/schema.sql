@@ -568,3 +568,94 @@ begin
   new.updated_at := now(); new.updated_by := auth.uid();
   return new;
 end $$;
+
+-- anyone who belongs to the school in any role (instructors, admins, and from 2.0 office and maintenance staff)
+create or replace function public.is_staff(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from members where school_id = p_school and user_id = auth.uid());
+$$;
+revoke all on function public.is_staff(uuid) from public, anon;
+grant execute on function public.is_staff(uuid) to authenticated;
+
+-- Part 2: aircraft maintenance (tach, next 100-hour, annual) kept in its own column so editing the aircraft card never overwrites it.
+alter table public.aircraft add column if not exists mx jsonb not null default '{}'::jsonb;
+create or replace function public.set_aircraft_mx(p_id uuid, p_mx jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare v_school uuid; v_old jsonb; v_tach numeric; v_h100 numeric; v_ann date;
+begin
+  select school_id, mx into v_school, v_old from aircraft where id = p_id;
+  if v_school is null or not public.is_staff(v_school) then raise exception 'Not allowed'; end if;
+  if jsonb_typeof(p_mx) <> 'object' or length(p_mx::text) > 20000 then raise exception 'Bad maintenance data'; end if;
+  v_tach := nullif(p_mx->>'tach', '')::numeric; v_h100 := nullif(p_mx->>'h100', '')::numeric; v_ann := nullif(p_mx->>'annual', '')::date;
+  if v_tach is not null and (v_tach < 0 or v_tach > 99999) then raise exception 'Tach time must be between 0 and 99,999'; end if;
+  if v_h100 is not null and (v_h100 < 0 or v_h100 > 99999) then raise exception 'The 100-hour tach must be between 0 and 99,999'; end if;
+  if v_ann is not null and (v_ann < date '2000-01-01' or v_ann > current_date + 400) then raise exception 'Check the annual inspection date'; end if;
+  update aircraft set mx = p_mx where id = p_id;
+  return p_mx;
+end $$;
+revoke all on function public.set_aircraft_mx(uuid, jsonb) from public, anon;
+grant execute on function public.set_aircraft_mx(uuid, jsonb) to authenticated;
+
+
+-- students_guard again: also lets an instructor who is deleting their account take themselves off students shared with them
+create or replace function public.students_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.school_id <> old.school_id then raise exception 'A student cannot be moved to another school'; end if;
+  if new.created_by is distinct from old.created_by and coalesce(current_setting('ckr.handoff', true), '') <> old.id::text then
+    raise exception 'Use "Hand off" to change a student''s primary instructor';
+  end if;
+  if (new.shared_all <> old.shared_all or new.shared_with <> old.shared_with or new.archived <> old.archived
+      or new.share_until is distinct from old.share_until)
+     and not (old.created_by = auth.uid() or public.is_admin(old.school_id))
+     and not (coalesce(current_setting('ckr.leaving', true), '') = auth.uid()::text and new.shared_with = array_remove(old.shared_with, auth.uid())
+              and new.shared_all = old.shared_all and new.archived = old.archived and new.share_until is not distinct from old.share_until) then
+    raise exception 'Only the instructor who added this student, or a school admin, can change sharing';
+  end if;
+  return new;
+end $$;
+
+
+-- when an account is deleted its questions and checkrides stay with the school (created_by becomes empty)
+create or replace function public.tq_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.school_id <> old.school_id or (new.created_by is distinct from old.created_by and new.created_by is not null) then raise exception 'Not allowed'; end if;
+  new.updated_at := now(); return new;
+end $$;
+create or replace function public.ck_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.school_id <> old.school_id or (new.created_by is distinct from old.created_by and new.created_by is not null) then raise exception 'Not allowed'; end if;
+  new.updated_at := now(); return new;
+end $$;
+
+-- Part 2: delete my account. The instructor's students move to another admin (or instructor) at each school;
+-- a school where they're the only member is deleted with them. The last admin of a school with other members must make someone else admin first.
+create or replace function public.delete_my_account() returns void
+language plpgsql security definer set search_path = public as $$
+declare m record; st record; v_to uuid;
+begin
+  if auth.uid() is null then raise exception 'Not signed in'; end if;
+  perform set_config('ckr.leaving', auth.uid()::text, true);
+  for m in select * from members where user_id = auth.uid() loop
+    if not exists (select 1 from members where school_id = m.school_id and user_id <> auth.uid()) then
+      delete from schools where id = m.school_id;
+      continue;
+    end if;
+    if m.role = 'admin' and not exists (select 1 from members where school_id = m.school_id and user_id <> auth.uid() and role = 'admin') then
+      raise exception 'You are the only admin of a school with other instructors. Make someone else an admin first (School tab).';
+    end if;
+    select user_id into v_to from members where school_id = m.school_id and user_id <> auth.uid() order by (role = 'admin') desc, user_id limit 1;
+    for st in select id from students where school_id = m.school_id and created_by = auth.uid() loop
+      perform set_config('ckr.handoff', st.id::text, true);
+      update students set created_by = v_to, shared_with = array_remove(shared_with, auth.uid()) where id = st.id;
+    end loop;
+    update students set shared_with = array_remove(shared_with, auth.uid()) where school_id = m.school_id and auth.uid() = any(shared_with);
+  end loop;
+  delete from instructor_prefs where user_id = auth.uid();
+  delete from members where user_id = auth.uid();
+  delete from auth.users where id = auth.uid();
+end $$;
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;

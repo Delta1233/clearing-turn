@@ -105,7 +105,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 td.n{text-align:right;white-space:nowrap}
 .opts{font-size:14px;color:var(--mute);margin-top:12px}.opts summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center;gap:6px;list-style:none}.opts summary::-webkit-details-marker{display:none}.opts summary::before{content:"▸";transition:transform .15s}.opts[open] summary::before{transform:rotate(90deg)}.optsin{display:flex;flex-wrap:wrap;gap:6px 18px;padding:4px 0 2px}
 .opts label{display:flex;gap:6px;align-items:center;min-height:32px}
-.dlg{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.dlg{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}.dlg.ontop{z-index:30}
 .dlg.on{display:flex}.dlg .card{max-width:440px;max-height:calc(100dvh - 32px);overflow:auto;width:100%}
 /* weather */
 .wx{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start}
@@ -534,6 +534,11 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){cursor:pointer}
 
 .prcard{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;border:1px dashed var(--line);border-radius:10px;padding:8px 10px;margin:0 0 10px;font-size:14px}.prcard.open{display:block;border-style:solid;background:var(--blue2)}
 .prbox{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.prbox input[type=date]{min-height:40px;width:100%}@media(max-width:520px){.prbox{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tachask{margin-top:10px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px}
+.mxline{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:6px 0 0;font-size:13px;color:var(--mute)}
+.mxwarn{display:grid;gap:8px;margin:0 0 12px}.mxw{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;border-radius:12px;padding:10px 12px;font-size:14px}
+.mxw.red{background:light-dark(#fde8e8,#3a1717);border:1px solid #d33;color:light-dark(#8a1c1c,#ffc9c9);font-weight:600}.mxw.yellow{background:light-dark(#fff7e0,#2c2610);border:1px solid #d9a400}
+.privnote{font-size:13px;color:var(--mute)}.privnote a,.linkbtn{color:var(--blue)}
 .wnew{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;border:1px solid var(--blue);background:var(--blue2);border-radius:14px;padding:12px 16px;margin:0 0 12px}.wnew ul{margin:6px 0 0;padding-left:20px;font-size:14px}.wnew li{margin:2px 0}
 .bkchip{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;margin-right:2px}.bkchip.l{background:var(--blue2);color:var(--blue)}.bkchip.c{background:light-dark(#efe6ff,#2b2240);color:light-dark(#5b3aa6,#c9b4ff)}.bqbank button{min-height:40px}
 .ckrpart.skipped{opacity:.7;border-style:dashed}
@@ -640,10 +645,16 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){cursor:pointer}
     <h3 id="h-end">Endorsements, tests and limits</h3>
     <ul><li><b>Endorsements and deadlines</b> on the student page tracks dates that lapse: 90-day solo (61.87(n)) and Class B (61.95(a)) endorsements, the practical test endorsement (2 calendar months, 61.39(a)(6)), the knowledge test (24 calendar months, 61.39(a)(1)), the medical, and the 60-day retest window (61.43(f)).</li>
     <li>Enter the knowledge test's missed ACS codes and each one is flagged in the training plan. <b>Checkride result</b> counts toward your first-time pass rate; a disapproval turns the failed areas into a pinned retest lesson.</li></ul>
+    <h3 id="h-mx">Aircraft maintenance</h3>
+    <ul><li>On the Aircraft tab, <b>Tach & inspections</b> keeps each airplane's current tach, the tach when the next 100-hour is due, and the annual due date. Anyone at the school can update them.</li>
+    <li>At the end of a flight lesson, the app asks once a day per airplane for the ending tach (<b>Last flight of the day?</b>). It's optional and never accepts a number below the last one entered.</li>
+    <li>Set a student's <b>checkride date and airplane</b> on their student page. The dashboard shows a <b>red warning</b> if that airplane's annual falls before the checkride, or its 100-hour could come due first (estimated from its recent daily use), with <b>Hold the airplane</b>. A <b>yellow note</b> shows when an inspection is within 10 hours or 30 days.</li></ul>
+    <h3 id="h-priv">Privacy</h3>
+    <ul><li>Your school's data stays with your school, protected by the database's row-level security. Tap <b>Privacy</b> (sign-in screen or School tab) for the short version. <b>Delete my account</b> is on the School tab under You.</li></ul>
     <h3 id="h-weather">Weather finder</h3>
     <ul><li>Ranks airports for a lesson type (crosswind, short-field, soft-field, gusty, airwork, density altitude, MVFR/IFR go/no-go, carb icing, fog, storms) using FAA runway data for 4,854 public-use airports. Always confirm with the Chart Supplement and an official briefing.</li></ul>
     <h3 id="h-admin">For admins (chief instructors)</h3>
-    <ul><li><b>Update default lessons</b> (Syllabus tab): brings a syllabus made from the default up to the latest built-in lessons (2.0 rebuilt the weather lessons). Lessons your school added are kept; grades and hours stay.</li><li><b>Instructors' own versions</b>: any instructor can tap <b>Make my own version</b> on a school syllabus to add, remove, reorder or swap lessons for their own students. Only they edit it.</li><li><b>Rename an instructor</b> (School tab → Instructors → Rename): fix a typo or an odd sign-up name. Everyone sees the new name.</li><li><b>School</b> tab: set the home airport for Get WX, copy the <b>invite link</b> for new instructors, make admins, choose who can edit syllabi.</li>
+    <ul><li><b>Email</b> (sign-up confirmations and password resets): Supabase's built-in email is only for testing and sends very few messages. To send from clearing-turn.com for free, connect a free email service's SMTP in Supabase → Authentication → Emails → SMTP settings (step by step in SETUP.md). If the free allowance runs out, the app says so; nothing is charged.</li><li><b>Monthly backup</b>: the free Supabase plan keeps no automatic backups. The dashboard reminds admins each month to tap <b>Download backup</b>; keep the file somewhere safe.</li><li><b>Update default lessons</b> (Syllabus tab): brings a syllabus made from the default up to the latest built-in lessons (2.0 rebuilt the weather lessons). Lessons your school added are kept; grades and hours stay.</li><li><b>Instructors' own versions</b>: any instructor can tap <b>Make my own version</b> on a school syllabus to add, remove, reorder or swap lessons for their own students. Only they edit it.</li><li><b>Rename an instructor</b> (School tab → Instructors → Rename): fix a typo or an odd sign-up name. Everyone sees the new name.</li><li><b>School</b> tab: set the home airport for Get WX, copy the <b>invite link</b> for new instructors, make admins, choose who can edit syllabi.</li>
     <li>Download a <b>backup</b> now and then; the free database has no automatic backups. <b>Restore from backup</b> brings back anything missing without overwriting newer grades.</li>
     <li>If the app can't reach the records after a quiet week, sign in at supabase.com and click <b>Restore project</b>.</li></ul>
     <p class="meta" style="margin-top:16px">Training aid only. It doesn't replace the ACS, the POH, an official weather briefing, or an instructor's judgment.</p>
@@ -845,7 +856,7 @@ const configured = () => !!(CFG.supabaseUrl && CFG.supabaseAnonKey && !/PASTE/.t
 const SLEEPY = "Can't reach your school's records. If nobody has used the app for about a week, the free database goes to sleep: your admin signs in at supabase.com, opens the project and clicks Restore project (takes a couple of minutes, nothing is lost).";
 const netFail = e => /Failed to fetch|NetworkError|network|Load failed|fetch/i.test((e && (e.message || e.error_description)) || String(e || ""));
 function reachText(e) { return !navigator.onLine ? "You're offline. The app keeps working and saves on this device; grades upload when you reconnect." : SLEEPY; }
-function errText(e) { const m = (e && (e.message || e.error_description || e.msg)) || String(e || ""); return /Failed to fetch|NetworkError|network/i.test(m) ? "No internet connection." : m.replace(/^.*?ERROR:\s*/, ""); }
+function errText(e) { const m = (e && (e.message || e.error_description || e.msg)) || String(e || ""); if (/email rate limit|over_email_send_rate_limit|rate limit exceeded/i.test(m)) return "The app's free email allowance is used up for now, so the email couldn't be sent. Try again later, or ask your admin to set up email for clearing-turn.com (Help → For admins). Nothing is charged."; return /Failed to fetch|NetworkError|network/i.test(m) ? "No internet connection." : m.replace(/^.*?ERROR:\s*/, ""); }
 async function initStore() {
   if (!configured()) { ready = true; showGate("setup"); return; }
   SB = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
@@ -1932,6 +1943,7 @@ async function backupJSON(msg) {
     if (!NEED_UPDATE) { const a1 = await SB.from("syllabi").select("*").eq("school_id", sc.id); syl = a1.data || []; for (const x of d.students) { const r2 = await SB.from("student_plans").select("student_id, syllabus_id, data").eq("student_id", x.id); plans.push(...(r2.data || [])); } }
     const out = { app: "Clearing Turn", version: 1, syllabi: syl, plans, exportedAt: new Date().toISOString(), school: { id: sc.id, name: sc.name }, members: MEMBERS.map(m => ({ user_id: m.user_id, display_name: m.display_name, role: m.role })), students: d.students, progress: d.progress };
     download(`clearing-turn-backup-${fileSafe(sc.name)}-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(out, null, 1), "application/json");
+    store.set("ct:lastBackup:" + sc.id, Date.now()); const nag = document.querySelector(".bknag"); if (nag) nag.remove();
     msg(`Backup saved: ${d.students.length} student${d.students.length === 1 ? "" : "s"}${myRole() === "admin" ? " (everyone in the school)" : " (yours and those shared with you)"}.`);
   } catch (e) { msg("Couldn't make the backup: " + errText(e)); }
 }
@@ -2083,8 +2095,9 @@ function renderGate() {
       <button class="btn pri big" type="submit">${authTab === "up" ? "Create account" : "Sign in"}</button>
       <p class="msg" id="gMsg"></p>
       ${authTab === "in" ? `<button class="linkbtn" type="button" id="aForgot">Forgot password?</button>` : ""}
-    </form>`;
+    </form><p class="privnote">${authTab === "up" ? "By creating an account you agree to how we handle data: " : ""}<button class="linkbtn" type="button" id="aPriv">Privacy</button></p>`;
   el.querySelectorAll(".seg button").forEach(b => b.onclick = () => { authTab = b.dataset.t; renderGate(); });
+  $("#aPriv").onclick = openPrivacy;
   $("#authF").onsubmit = async e => {
     e.preventDefault(); const email = $("#aEmail").value.trim(), password = $("#aPass").value;
     if (authTab === "up") {
@@ -2156,7 +2169,7 @@ async function renderSchool(skipFetch) {
     <h3 class="sect">You</h3>
     <div class="row"><input id="myName" type="text" value="${esc(me.display_name || MYNAME)}" maxlength="40" style="flex:1 1 220px"><button class="btn" id="saveMyName">Update my name</button><button class="btn ghost" id="leaveSchool">Leave school</button><button class="btn ghost" id="signOut">Sign out</button></div>
     <div class="row" style="margin-top:10px"><input id="newPass" type="password" autocomplete="new-password" placeholder="New password (8+ characters)" minlength="8" style="flex:1 1 220px"><button class="btn" id="savePass">Change password</button></div>
-    <div class="row" style="margin-top:10px"><button class="btn ghost" id="otherSchool">Join or start another school</button><a class="btn ghost" href="#help" style="text-decoration:none;display:inline-flex;align-items:center">Help</a></div>
+    <div class="row" style="margin-top:10px"><button class="btn ghost" id="otherSchool">Join or start another school</button><a class="btn ghost" href="#help" style="text-decoration:none;display:inline-flex;align-items:center">Help</a><button class="btn ghost" id="privBtn">Privacy</button><button class="btn ghost" id="delAcct">Delete my account</button></div>
     <p class="meta" id="youMsg"></p>
   </div>`;
   const m = t => $("#scMsg").textContent = t, ym = t => $("#youMsg").textContent = t, bm = t => $("#bkMsg").textContent = t;
@@ -2177,6 +2190,7 @@ async function renderSchool(skipFetch) {
   el.querySelectorAll("[data-rename]").forEach(b => b.onclick = () => renameMember(sc, MEMBERS.find(z => z.user_id === b.dataset.rename)));
   el.querySelectorAll("[data-remove]").forEach(b => b.onclick = async () => { if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again to remove"; return; } const { error } = await SB.from("members").delete().eq("school_id", sc.id).eq("user_id", b.dataset.remove); if (error) ym(errText(error)); await loadStudents(); });
   $("#saveMyName").onclick = async () => { const n = cleanName($("#myName").value), bad = nameProblem(n, "your name"); if (bad) return ym(bad); $("#myName").value = n; const { error } = await SB.from("members").update({ display_name: n }).eq("school_id", sc.id).eq("user_id", ME); ym(error ? errText(error) : "Name updated."); if (!error) { await SB.auth.updateUser({ data: { name: n } }); MYNAME = n; loadStudents(); } };
+  $("#privBtn").onclick = openPrivacy; $("#delAcct").onclick = openDeleteAccount;
   $("#leaveSchool").onclick = async e => { const b = e.currentTarget; if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again: your students stay with the school"; return; } const { error } = await SB.from("members").delete().eq("school_id", sc.id).eq("user_id", ME); if (error) return ym(errText(error)); prefs.sid = ""; savePrefs(); await loadSchools(); if (!SCHOOLS.length) showGate("school"); else switchSchool(SCHOOLS[0].id); };
   $("#signOut").onclick = async () => { await flush(); await SB.auth.signOut(); };
   $("#otherSchool").onclick = () => showGate("school");
@@ -3594,6 +3608,7 @@ async function renderPlanLesson0(x, y) {
       ${!isU && (l.tasks || []).length ? `<div><span class="meta">ACS tasks</span><div class="row" style="margin-top:4px">${l.tasks.map(t => `<span class="el">${esc(t)}</span>`).join("")}</div></div>` : ""}</div>
     <p class="meta enhide" style="margin:12px 0 4px">${lkind === "GND" ? "Ground time. The timer fills it when you mark the lesson done; type over it any time." : "Flight time. The timer fills it when you mark the lesson done; type over any number any time."}</p>
     ${lessonHoursHtml(isU ? (l.tplan || l.hrs || {}) : (l.hours || {}), r, lkind, isU)}
+    ${lkind !== "GND" && CUR_AC && CUR_AC.dbId && CUR_AC.tail && !(CUR_AC.mx && (CUR_AC.mx.log || []).some(e => e.day === today())) ? `<div class="tachask enhide"><label class="meta">Last flight of the day in ${esc(CUR_AC.tail)}? Ending tach <span class="meta">(optional)</span><span class="row"><input id="plTach" type="number" inputmode="decimal" step="0.1" min="0" placeholder="${mxNum((CUR_AC.mx || {}).tach) != null ? "last " + mxNum(CUR_AC.mx.tach).toFixed(1) : "e.g. 4312.6"}" style="max-width:160px;min-height:40px"><button class="btn" id="plTachGo">Save tach</button><button class="btn ghost" id="plTachNo">Not the last flight</button></span></label><p class="msg" id="plTachMsg" style="margin:4px 0 0"></p></div>` : ""}
     ${isU ? `<label class="meta" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="uPrep" ${l.prep ? "checked" : ""} style="width:20px;height:20px"> Checkride preparation flight (61.109)</label>` : ""}
     <h3 class="sect enhide" style="margin-top:18px">${flt ? "Maneuvers (1–5 trend grade)" : "Topics covered"}</h3>
     ${flt ? `<p class="meta gradekey" style="margin:-4px 0 8px">1 depends on instructor · 2 grasps basics · 3 meets ACS · 4 exceeds ACS · 5 outstanding · N/A not performed</p>` : ""}
@@ -3616,6 +3631,12 @@ async function renderPlanLesson0(x, y) {
   el.querySelectorAll("[data-st]").forEach(b => b.onclick = () => { const v = b.dataset.st, was = r.st; if (v) { r.st = v; if ((r.merged || []).length) setTimeout(() => { syncMerged(plan, l, r); savePlan(); }, 0); if (!r.date) r.date = $("#plDate").value || today(); if ((v === "done" || v === "prog") && !r.hrs) { r.hrs = blankHours(); } if (v === "done") { stopTimer(); applyTimer(r, planned); } } else { delete r.st; delete r.why; } touch(); if (v === "done" && was !== "done" && !isU && !l.endorse) (l.ckr ? askMock : askPractice)(x, y, plan, l, r, () => renderPlanLesson(x, y)); else renderPlanLesson(x, y); });
   const why = $("#plWhy"); if (why) why.oninput = () => { r.why = why.value; touch(); };
   $("#plDate").onchange = e => { r.date = e.target.value; touch(); };
+  const tg = $("#plTachGo"); if (tg) tg.onclick = async () => { const a = CUR_AC, v = mxNum($("#plTach").value), last = mxNum((a.mx || {}).tach), m = $("#plTachMsg");
+    if (v == null) return m.textContent = "Type the tach reading, like 4312.6.";
+    if (last != null && v < last) return m.textContent = `That's below the last tach entered (${last.toFixed(1)}). Check the reading; an admin can correct the number on the Aircraft tab.`;
+    if (last != null && v > last + 24) return m.textContent = `That's ${(v - last).toFixed(1)} hours more than the last tach (${last.toFixed(1)}). Check the reading.`;
+    tg.disabled = true; try { const old = a.mx || {}; await saveMx(a, { ...old, tach: v, log: [...(old.log || []), { tach: v, at: Date.now(), by: ME, day: today(), lid: l.id, src: "day" }].slice(-60), at: Date.now(), by: ME }); const w = el.querySelector(".tachask"); if (w) w.innerHTML = `<p class="meta" style="margin:0">Ending tach ${v.toFixed(1)} saved for ${esc(a.tail)}.</p>`; } catch (e) { m.textContent = e.message; tg.disabled = false; } };
+  const tn = $("#plTachNo"); if (tn) tn.onclick = () => { const w = el.querySelector(".tachask"); if (w) w.remove(); };
   el.querySelectorAll("[data-ah]").forEach(i => { i.oninput = () => { r.hrs = r.hrs || blankHours(); r.hrs[i.dataset.ah] = hrsNum(i.value); (r.man = r.man || {})[i.dataset.ah] = true; touch(); hrsWarn(r, $("#ahWarn")); }; i.onchange = () => { const raw = i.value.trim(), v = hrsNum(raw); i.value = v ? fmtH(v) : ""; hrsWarn(r, $("#ahWarn"), raw); }; });
   const planned = isU ? (l.tplan || (l.tplan = { ...(l.hrs || blankHours()) })) : l.hours, ttl = isU ? l.title : (l.code ? l.code + ": " : "") + l.title;
   window.__tmRec = r; Object.defineProperty(r, "__kind", { value: lkind, enumerable: false, configurable: true });
@@ -3808,6 +3829,8 @@ async function renderOverview() {
   const el = $("#overview"); if (!el) return;
   const wn = whatsNewHtml(); let wb = $("#wnBox"); if (!wb) { wb = document.createElement("div"); wb.id = "wnBox"; el.parentNode.insertBefore(wb, el); }
   wb.innerHTML = wn; const wk = $("#wnOk"); if (wk) wk.onclick = () => { store.set("ct:seenVer", NEW_VER); wb.innerHTML = ""; };
+  let bx = $("#dashAlerts"); if (!bx) { bx = document.createElement("div"); bx.id = "dashAlerts"; el.parentNode.insertBefore(bx, el); }
+  loadAircraft().then(() => { if (!bx.isConnected) return; bx.innerHTML = backupNagHtml() + mxWarnHtml(); bindMxWarn(bx); const bn = $("#bkNag"); if (bn) bn.onclick = () => backupJSON(t => { const m = $("#bkNagMsg"); if (m) m.textContent = t; }); const bl = $("#bkLater"); if (bl) bl.onclick = () => { store.set("ct:bkLater:" + school().id, Date.now()); bx.querySelector(".bknag").remove(); }; }).catch(() => {});
   const tabs = `<div class="segtabs ovtabs" role="tablist"><button data-ovtab="students" role="tab" class="${OV_TAB !== "ms" ? "on" : ""}">Students</button><button data-ovtab="ms" role="tab" class="${OV_TAB === "ms" ? "on" : ""}">Milestones</button></div>`;
   if (OV_TAB === "ms") return renderMilestones(el, tabs);
   const list = visibleStudents();
@@ -4025,6 +4048,7 @@ function remarkHtml(x, r, canEdit) {
 let RM_FILTER = "all";
 function renderNotesBox() {
   const box = $("#dNotes"), x = cur(); if (!box || !x) return;
+  if (!ACT) { loadAircraft().then(() => { if (ACT) renderNotesBox(); }).catch(() => {}); }
   const h = holdOf(x), rs = remarksOf(x), past = (notesOf(x).holds || []).slice(0, 5), admin = myRole() === "admin";
   box.innerHTML = `<div class="notesbox">
     <div class="nbhead"><h3 style="font-size:20px;margin:0">Status</h3>
@@ -4127,7 +4151,8 @@ function renderCertBox(x, plan, y) {
     <div class="nbhead"><h3 style="font-size:20px;margin:0">Endorsements and deadlines</h3>
       <div class="row" style="margin-left:auto"><button class="btn" data-cb="end">+ Endorsement</button><button class="btn" data-cb="kt">${kt ? "Edit" : "+"} Knowledge test</button><button class="btn" data-cb="med">${n.med ? "Edit" : "+"} Medical</button><button class="btn pri" data-cb="ckr">+ Checkride result</button></div></div>
     ${dl.length ? `<div class="dlrow">${dl.map(d => `<span class="dlchip ${d.st}" title="${esc(d.why || "")}"><b>${esc(d.label)}</b> ${d.d < 0 ? "expired " + esc(fmtD(d.date)) : (d.d === 0 ? "expires today" : `good through ${esc(fmtD(d.date))} · ${d.d} day${d.d === 1 ? "" : "s"}`)}</span>`).join("")}</div>` : `<p class="meta" style="margin:6px 0 0">No dated items yet. Add endorsements as you give them and the app warns you before they lapse.</p>`}
-    ${prep ? `<p class="meta" style="margin:8px 0 0"><b>Checkride prep (61.109(a)(4), 61.39(a)(6)(i)):</b> ${fmtH(prep.hrs)} of 3.0 hrs count for a checkride in ${esc(prep.label)}${prep.hrs < 3 ? ` <span class="badc">· ${fmtH(3 - prep.hrs)} still needed</span>` : ` <span class="good">· met</span>`}. Planned checkride: <input type="date" id="ckrDate" value="${esc((n.ckrDate || {}).d || "")}" style="min-height:30px"></p>` : ""}
+    ${prep ? `<p class="meta" style="margin:8px 0 0"><b>Checkride prep (61.109(a)(4), 61.39(a)(6)(i)):</b> ${fmtH(prep.hrs)} of 3.0 hrs count for a checkride in ${esc(prep.label)}${prep.hrs < 3 ? ` <span class="badc">· ${fmtH(3 - prep.hrs)} still needed</span>` : ` <span class="good">· met</span>`}. </p>` : ""}
+    <div class="row ckrbook" style="margin-top:8px"><span class="meta"><b>Checkride</b></span><input type="date" id="ckrDate" value="${esc((n.ckrDate || {}).d || "")}" min="${addDays(today(), -30)}" style="min-height:36px" aria-label="Checkride date"><select id="ckrAc" class="f" style="min-height:36px" aria-label="Checkride airplane"><option value="">Airplane…</option>${acList().filter(a => a.dbId && a.tail).map(a => `<option value="${esc(a.id)}" ${(n.ckrDate || {}).ac === a.id ? "selected" : ""}>${esc(a.tail + " · " + a.model)}</option>`).join("")}</select><span class="meta" id="ckrBookMsg"></span></div>
     ${kt ? `<div style="margin-top:8px"><b>Knowledge test</b> <span class="meta">${esc(fmtD(kt.date))}${kt.score ? " · " + esc(kt.score) + "%" : ""} · good for a checkride through ${esc(fmtD(lastOfMonth(kt.date, 24)))}</span>
       ${(kt.missed || []).length ? `<div class="chips" style="margin-top:4px">${kt.missed.map((m, i) => `<label class="ktm ${m.done ? "done" : ""}"><input type="checkbox" data-ktm="${i}" ${m.done ? "checked" : ""}> ${esc(m.code)}${ktCodeTask(m.code) && TASK_NAMES[ktCodeTask(m.code)] ? ` <span class="meta">${esc(TASK_NAMES[ktCodeTask(m.code)])}</span>` : ""}</label>`).join("")}</div><p class="meta" style="margin:2px 0 0">Tick each code once you've trained it. ${certTodo(x) ? "Then add the deficiencies endorsement (61.39(a)(6)(iii))." : ""}</p>` : ""}</div>` : ""}
     ${ends.length ? `<details style="margin-top:8px" ${ends.length <= 4 ? "open" : ""}><summary class="meta">Endorsements given (${ends.length})</summary><ul class="rmlist">${ends.map(e => { const ex = endorseExp(e); return `<li class="rmk"><div><b>${esc(ET(e.type)[1])}</b><br><span class="meta">${esc(fmtD(e.date))} · ${esc(who(e.by))}${ex && ET(e.type)[2] !== "once" ? " · good through " + esc(fmtD(ex)) : ET(e.type)[2] === "once" ? " · one flight" : ""}${e.note ? " · " + esc(e.note) : ""}</span></div><button class="btn ghost" data-endel="${esc(e.id)}">Remove</button></li>`; }).join("")}</ul></details>` : ""}
@@ -4137,7 +4162,10 @@ function renderCertBox(x, plan, y) {
   box.querySelectorAll("[data-ktm]").forEach(c => c.onchange = async () => { try { await changeNotes(x, n2 => { const m = ((n2.kt || {}).missed || [])[+c.dataset.ktm]; if (m) { m.done = c.checked; m.d = today(); m.by = ME; n2.kt.at = Date.now(); } }); renderNotesBox(); } catch (e) { alertMsg(e.message); } });
   box.querySelectorAll("[data-endel]").forEach(b => b.onclick = async () => { try { await changeNotes(x, n2 => { const e = (n2.end || []).find(z => z.id === b.dataset.endel); if (e) { e.del = true; e.at = Date.now(); } }); renderNotesBox(); } catch (e) { alertMsg(e.message); } });
   box.querySelectorAll("[data-ckdel]").forEach(b => b.onclick = async () => { try { await changeNotes(x, n2 => { const e = (n2.ckr || []).find(z => z.id === b.dataset.ckdel); if (e) { e.del = true; e.at = Date.now(); } }); renderNotesBox(); } catch (e) { alertMsg(e.message); } });
-  const cd = $("#ckrDate"); if (cd) cd.onchange = async () => { try { await changeNotes(x, n2 => { n2.ckrDate = { d: cd.value, at: Date.now(), by: ME }; }); renderNotesBox(); } catch (e) { alertMsg(e.message); } };
+  const cd = $("#ckrDate"), ca = $("#ckrAc"), saveCk = async () => { const d = cd.value, msg = $("#ckrBookMsg");
+    if (d && (d < addDays(today(), -30) || d > addDays(today(), 365))) { msg.textContent = "Pick a date within the next year."; return; }
+    try { await changeNotes(x, n2 => { n2.ckrDate = { d, ac: ca ? ca.value : "", at: Date.now(), by: ME }; }); msg.textContent = "Saved"; } catch (e) { alertMsg(e.message); } };
+  if (cd) cd.onchange = saveCk; if (ca) ca.onchange = saveCk;
 }
 // prep hours that count for a checkride in the planned month (or this month)
 function prepWindow(y, plan, ckrD) {
@@ -4280,7 +4308,7 @@ async function loadAircraft(force) {
 }
 // the school's aircraft: its own rows, plus any built-in template it hasn't replaced
 function acList() {
-  const own = ACROWS.filter(r => !r.data.hiddenMarker).map(r => ({ ...r.data, id: r.id, dbId: r.id, updated_at: r.updated_at, updated_by: r.updated_by }));
+  const own = ACROWS.filter(r => !r.data.hiddenMarker).map(r => ({ ...r.data, id: r.id, dbId: r.id, mx: r.mx || {}, updated_at: r.updated_at, updated_by: r.updated_by }));
   const used = new Set(own.map(a => a.from).filter(Boolean)), hidden = new Set(ACROWS.flatMap(r => (r.data.hideTpl || [])));
   return [...own, ...(ACT || []).filter(t => !used.has(t.id) && !hidden.has(t.id))];
 }
@@ -4435,6 +4463,95 @@ function avLessonHtml(a, topics) {
 }
 
 /* ----- Aircraft tab ----- */
+/* a short, plain privacy note: shown from the sign-in screen, the School tab and Help */
+const PRIVACY = `<h3 style="font-size:22px">Privacy</h3>
+  <p style="margin:0"><b>What's stored:</b> your name, email and school; your students' names and training records (lessons, grades, hours, remarks, endorsement dates); your school's aircraft and syllabi. Passwords are handled by Supabase and never seen by the app.</p>
+  <p style="margin:0"><b>Who sees it:</b> only people at your school. Students are private to the instructor who added them unless shared, and admins see the whole school. In 2.0, students see only their own student-safe summary, and office staff see only what the front desk needs. Instructor-only notes are never shown to students. Other schools never see your data.</p>
+  <p style="margin:0"><b>Where it lives:</b> in your school's Supabase database, protected by row-level security that the database enforces. It's not sold, shared or used for advertising. The weather finder asks public aviation weather services for airport weather only.</p>
+  <p style="margin:0"><b>Your choices:</b> download a backup any time (School tab). <b>Delete my account</b> (School tab, You) removes your account; your students move to another instructor at your school so their training records aren't lost.</p>
+  <p class="meta" style="margin:0">Questions? Ask your school's admin.</p>`;
+function openPrivacy() { const el = $("#shareBody"); el.innerHTML = `<div style="display:grid;gap:10px">${PRIVACY}</div><div class="row" style="margin-top:12px"><button class="btn pri" data-close>Close</button></div>`; $("#shareDlg").classList.add("on", "ontop"); el.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $("#shareDlg").classList.remove("on", "ontop")); }
+function openDeleteAccount() {
+  const sc = school(), mine = STUDENTS.filter(z => z.created_by === ME).length;
+  dlgShell("Delete my account", `<p style="margin:0">This permanently deletes your Clearing Turn account and signs you out. It can't be undone.</p>
+    <ul style="margin:0;padding-left:20px"><li>${mine ? `Your ${mine} student${mine === 1 ? "" : "s"} move to another instructor at ${esc(sc ? sc.name : "your school")} (an admin first), with all their records.` : "You have no students of your own."}</li><li>A school where you're the only member is deleted with you.</li><li>If you're the only admin of a school with other instructors, make someone else an admin first.</li></ul>
+    <label class="meta">Type DELETE to confirm<input id="delConfirm" type="text" autocomplete="off" style="width:100%;min-height:44px;margin-top:4px"></label>`, async () => {
+    if ($("#delConfirm").value.trim().toUpperCase() !== "DELETE") throw new Error("Type DELETE to confirm.");
+    const { error } = await SB.rpc("delete_my_account"); if (error) throw new Error(/delete_my_account|function|schema cache/i.test(error.message || "") ? "Deleting accounts needs the 2.0 database update: ask your admin to run schema.sql again in Supabase." : errText(error));
+    store.set("ckr:school", ""); await SB.auth.signOut(); location.hash = "#dashboard";
+  }, "Delete my account");
+  const b = $("#dsSave"); if (b) b.classList.add("bad");
+}
+/* monthly backup reminder for admins: the free Supabase plan keeps no automatic backups */
+function backupNagHtml() {
+  const sc = school(); if (!sc || myRole() !== "admin") return "";
+  const last = store.get("ct:lastBackup:" + sc.id, 0), later = store.get("ct:bkLater:" + sc.id, 0), first = store.get("ct:firstSeen:" + sc.id, 0) || (store.set("ct:firstSeen:" + sc.id, Date.now()), Date.now());
+  if (Date.now() - Math.max(last, first) < 30 * 864e5 || Date.now() - later < 3 * 864e5) return "";
+  return `<div class="mxw yellow bknag"><span><b>Monthly backup.</b> ${last ? `Your last backup was ${esc(fmtD(new Date(last).toISOString().slice(0, 10)))}.` : "You haven't downloaded a backup yet."} The free database plan doesn't keep automatic backups, so download one each month and keep it somewhere safe. <span class="meta" id="bkNagMsg"></span></span><span class="row"><button class="btn pri" id="bkNag">Download backup</button><button class="btn ghost" id="bkLater">Later</button></span></div>`;
+}
+/* ---------- Aircraft maintenance: tach time, next 100-hour (tach) and annual due date ---------- */
+const mxNum = v => { const n = parseFloat(String(v ?? "").replace(/,/g, "")); return isFinite(n) ? Math.round(n * 10) / 10 : null; };
+// average tach hours per day over the last 30 days of entries (null when there isn't enough history)
+function mxDaily(mx) { const log = ((mx || {}).log || []).filter(e => e.tach != null).sort((a, b) => a.at - b.at); if (log.length < 2) return null;
+  const end = log[log.length - 1], start = log.find(e => e.at >= end.at - 30 * 864e5) || log[0], days = (end.at - start.at) / 864e5; return days >= 1 ? Math.max(0, (end.tach - start.tach) / days) : null; }
+function mxState(a, ref) { // ref: date string to measure against (default today)
+  const mx = a.mx || {}, tach = mxNum(mx.tach), h100 = mxNum(mx.h100), left = tach != null && h100 != null ? Math.round((h100 - tach) * 10) / 10 : null;
+  const annDays = mx.annual ? Math.round((new Date(mx.annual + "T12:00") - new Date((ref || today()) + "T12:00")) / 864e5) : null;
+  return { tach, h100, left, annual: mx.annual || "", annDays, daily: mxDaily(mx), hold: mx.hold || null };
+}
+function mxLine(a) {
+  const m = mxState(a); if (m.tach == null && m.h100 == null && !m.annual) return `<p class="meta" style="margin:4px 0 0">Tach and inspections not entered</p>`;
+  const c = (bad, warn) => bad ? "bad" : warn ? "warn" : "ok";
+  return `<p class="mxline">${m.tach != null ? `<span>Tach ${m.tach.toFixed(1)}</span>` : ""}${m.left != null ? `<span class="duest ${c(m.left <= 0, m.left <= 10)}">100-hr ${m.left <= 0 ? "overdue" : "in " + m.left.toFixed(1) + " h"}</span>` : ""}${m.annual ? `<span class="duest ${c(m.annDays < 0, m.annDays <= 30)}">Annual ${m.annDays < 0 ? "overdue" : "due " + esc(fmtD(m.annual))}</span>` : ""}${m.hold ? `<span class="hchip due">Held: ${esc(m.hold.label || "checkride")}</span>` : ""}</p>`;
+}
+async function saveMx(a, mx) {
+  const { error } = await SB.rpc("set_aircraft_mx", { p_id: a.dbId, p_mx: mx });
+  if (error) throw new Error(/set_aircraft_mx|function|schema cache/i.test(error.message || "") ? "Tach and inspections need the 2.0 database update: run schema.sql again in Supabase (safe to rerun)." : errText(error));
+  const row = ACROWS.find(r => r.id === a.dbId); if (row) row.mx = mx; a.mx = mx;
+}
+function openMx(a, then) {
+  if (!a || !a.dbId) return; const m = mxState(a);
+  dlgShell(`${esc(a.tail || a.model)}: tach and inspections`, `<p class="meta" style="margin:0">Anyone at the school can keep these current. The dashboard warns when an inspection could come due before a booked checkride.</p>
+    <div class="sgrid"><label class="meta">Current tach<input id="mxTach" type="number" inputmode="decimal" step="0.1" min="0" value="${m.tach ?? ""}" placeholder="e.g. 4312.6" style="width:100%;min-height:44px"></label>
+    <label class="meta">Next 100-hour due at (tach)<input id="mxH100" type="number" inputmode="decimal" step="0.1" min="0" value="${m.h100 ?? ""}" placeholder="e.g. 4380.0" style="width:100%;min-height:44px"></label>
+    <label class="meta">Annual due by<input id="mxAnn" type="date" value="${esc(m.annual)}" style="width:100%;min-height:44px"></label></div>
+    ${m.hold ? `<p class="meta" style="margin:0">Held for ${esc(m.hold.label)}. <button class="linkbtn" id="mxUnhold">Release the hold</button></p>` : ""}`, async () => {
+    const t = $("#mxTach").value.trim(), h = $("#mxH100").value.trim(), an = $("#mxAnn").value, tach = t ? mxNum(t) : null, h100 = h ? mxNum(h) : null;
+    if (t && (tach == null || tach < 0 || tach > 99999)) throw new Error("Tach time is a number like 4312.6.");
+    if (h && (h100 == null || h100 < 0 || h100 > 99999)) throw new Error("The 100-hour tach is a number like 4380.0.");
+    if (tach != null && h100 != null && h100 > tach + 100.05) throw new Error(`The next 100-hour (${h100.toFixed(1)}) is more than 100 hours past the current tach (${tach.toFixed(1)}). Check both numbers.`);
+    if (an && (an < "2000-01-01" || an > addDays(today(), 400))) throw new Error("An annual is due within 12 calendar months. Check the date.");
+    const old = a.mx || {}, log = [...(old.log || [])]; if (tach != null && tach !== mxNum(old.tach)) log.push({ tach, at: Date.now(), by: ME, src: "set" });
+    await saveMx(a, { ...old, tach, h100, annual: an || "", log: log.slice(-60), at: Date.now(), by: ME });
+    if (then) then(); else renderAircraft();
+  }, "Save");
+  const uh = $("#mxUnhold"); if (uh) uh.onclick = async () => { try { const { hold, ...rest } = a.mx || {}; await saveMx(a, rest); $("#shareDlg").classList.remove("on"); renderAircraft(); renderOverview(); } catch (e) { $("#dsMsg").textContent = e.message; } };
+}
+// checkrides booked on an airplane within 14 days that an inspection could come before (red), and inspections coming up (yellow)
+function mxWarnings() {
+  const out = [], acs = acList().filter(a => a.dbId && a.tail), used = new Set();
+  [...STUDENTS].forEach(x => { const c = notesOf(x).ckrDate || {}; if (!c.d || !c.ac) return; const days = Math.round((new Date(c.d + "T12:00") - new Date(today() + "T12:00")) / 864e5); if (days < 0 || days > 14) return;
+    const a = acs.find(z => z.id === c.ac); if (!a) return; const m = mxState(a), daily = m.daily ?? 1.0, need = Math.round(daily * days * 10) / 10, why = [];
+    if (m.annual && m.annual <= c.d) why.push(`its annual is due ${fmtD(m.annual)}`);
+    if (m.left != null && m.left <= need + 1e-9) why.push(`it's ${m.left <= 0 ? "past" : m.left.toFixed(1) + " hours from"} its 100-hour${m.daily == null ? " (about 1 hour a day assumed)" : ` (about ${m.daily.toFixed(1)} h a day lately)`}`);
+    if (!why.length) return; used.add(a.id);
+    out.push({ lvl: "red", a, x, txt: `${a.tail}: ${why.join(" and ")}. ${x.name}'s checkride is ${days === 0 ? "today" : days === 1 ? "tomorrow" : "in " + days + " days"} (${fmtD(c.d)}).`, held: (m.hold || {}).sid === x.id }); });
+  acs.forEach(a => { if (used.has(a.id)) return; const m = mxState(a), why = [];
+    if (m.left != null && m.left <= 10) why.push(m.left <= 0 ? "100-hour overdue" : `100-hour in ${m.left.toFixed(1)} h`);
+    if (m.annual && m.annDays <= 30) why.push(m.annDays < 0 ? "annual overdue" : `annual due ${fmtD(m.annual)}`);
+    if (why.length) out.push({ lvl: "yellow", a, txt: `${a.tail}: ${why.join(", ")}.` }); });
+  return out;
+}
+function mxWarnHtml() {
+  let ws = []; try { ws = mxWarnings(); } catch (e) { return ""; } if (!ws.length) return "";
+  return `<div class="mxwarn">${ws.map((w, i) => `<div class="mxw ${w.lvl}"><span>${w.lvl === "red" ? "⚠ " : ""}${esc(w.txt)}${w.held ? " <b>Held for this checkride.</b>" : ""}</span>${w.lvl === "red" && !w.held ? `<button class="btn" data-mxhold="${i}">Hold the airplane</button>` : ""}<button class="btn ghost" data-mxopen="${esc(w.a.id)}">Update</button></div>`).join("")}</div>`;
+}
+function bindMxWarn(box) {
+  let ws = []; try { ws = mxWarnings(); } catch (e) {}
+  box.querySelectorAll("[data-mxhold]").forEach(b => b.onclick = async () => { const w = ws[+b.dataset.mxhold]; if (!w) return; b.disabled = true;
+    try { await saveMx(w.a, { ...(w.a.mx || {}), hold: { sid: w.x.id, label: w.x.name + "'s checkride " + fmtD(notesOf(w.x).ckrDate.d), until: notesOf(w.x).ckrDate.d, by: ME, at: Date.now() } }); renderOverview(); } catch (e) { alertMsg(e.message); b.disabled = false; } });
+  box.querySelectorAll("[data-mxopen]").forEach(b => b.onclick = () => openMx(acById(b.dataset.mxopen), () => renderOverview()));
+}
 async function renderAircraft() {
   const el = $("#acBody"); if (!el) return;
   el.innerHTML = `<p class="meta">Loading aircraft…</p>`;
@@ -4444,10 +4561,11 @@ async function renderAircraft() {
     el.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><h2 style="font-size:clamp(28px,3.4vw,40px)">Aircraft</h2><p class="meta" style="margin:4px 0 0">Data cards, weight and balance, and takeoff/landing distances from each airplane's POH. Lessons and questions use the student's aircraft.</p></div>${canAc() ? `<button class="btn pri" id="acAdd">+ Add aircraft</button>` : ""}</div>
       ${AC_ERR ? `<div class="warn" style="margin-top:10px">${esc(AC_ERR)}</div>` : ""}
       <div class="acgrid">${list.map(x => `<article class="accard" data-acopen="${esc(x.id)}" tabindex="0"><div><h3>${esc(x.model)}</h3><p class="meta" style="margin:2px 0 0">${x.tail ? `<b>${esc(x.tail)}</b> · ` : ""}${esc(x.eng.desc.split(":")[0])}</p><p class="meta" style="margin:4px 0 0">${x.tpl ? `<span class="hchip">Built in · from the POH</span>` : `<span class="hchip act">Set up by your school</span>`}</p>${(() => { const v = avOf(x); if (!v) return `<p class="meta" style="margin:4px 0 0">Avionics not entered</p>`; const due = avDueOf(v).filter(z => z.st !== "ok"); return `<p class="meta" style="margin:4px 0 0">${esc(avSummary(v))}</p>${due.map(z => `<span class="duest ${z.st}">${esc(avDueText(z))}</span>`).join(" ")}`; })()}</div>
-        <div class="row"><button class="btn" data-acgo="${esc(x.id)}|card">Data card</button><button class="btn" data-acgo="${esc(x.id)}|wb">Weight & balance</button><button class="btn" data-acgo="${esc(x.id)}|perf">Takeoff & landing</button></div></article>`).join("")}</div></div>`;
+        ${x.dbId ? mxLine(x) : ""}<div class="row"><button class="btn" data-acgo="${esc(x.id)}|card">Data card</button>${x.dbId && x.tail ? `<button class="btn" data-acmx="${esc(x.id)}">Tach & inspections</button>` : ""}<button class="btn" data-acgo="${esc(x.id)}|wb">Weight & balance</button><button class="btn" data-acgo="${esc(x.id)}|perf">Takeoff & landing</button></div></article>`).join("")}</div></div>`;
     el.querySelectorAll("[data-acgo]").forEach(b => b.onclick = e => { e.stopPropagation(); const [id, tab] = b.dataset.acgo.split("|"); ACV = { id, tab }; renderAircraft(); scrollTo(0, 0); });
     el.querySelectorAll("[data-acopen]").forEach(c => c.onclick = () => { ACV = { id: c.dataset.acopen, tab: "card" }; renderAircraft(); scrollTo(0, 0); });
     const ad = $("#acAdd"); if (ad) ad.onclick = openAcAdd;
+    el.querySelectorAll("[data-acmx]").forEach(b => b.onclick = e => { e.stopPropagation(); openMx(acById(b.dataset.acmx)); });
     return;
   }
   const tabs = [["card", "Data card"], ["wb", "Weight & balance"], ["perf", "Takeoff & landing"], ...(canAc() ? [["edit", "Edit"]] : [])];

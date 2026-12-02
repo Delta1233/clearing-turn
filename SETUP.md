@@ -57,6 +57,21 @@ These settings make password-reset emails link back to your app.
 3. Go to the **Aircraft** tab and check the airplanes match yours (tail numbers, empty weight and moment, avionics).
 4. Each instructor opens the link and creates an account; the invite link fills in the join code. That's all they ever do.
 
+## Optional: send email from clearing-turn.com (free)
+
+Supabase's built-in email is for testing only. It sends very few messages an hour, and only to your own team. Sign-up confirmations and password resets for other people need your own email service. A free tier is enough for a flight school.
+
+1. Make a free account with an email service that offers SMTP, such as Brevo or Resend. Add your domain (clearing-turn.com) and follow its steps to verify it. That means adding the DNS records it shows you in Wix → Domains → Manage DNS records.
+2. In Supabase, open **Authentication → Emails → SMTP Settings** and turn on **Enable custom SMTP**.
+3. Fill in the **host, port, username and password** from the email service. Set the sender to something like `noreply@clearing-turn.com` and the sender name to `Clearing Turn`. Save.
+4. Under **Authentication → Rate Limits**, keep the email limit at or below what the free plan allows.
+
+If the free allowance runs out, the app shows a plain message ("the app's free email allowance is used up for now") instead of failing silently. Nothing is ever charged. Student invite links in 2.0 don't need email at all, because you share the link yourself.
+
+## Updating to a new version
+
+When a release says the database changed, open Supabase → **SQL Editor → New query**, paste the new `supabase/schema.sql`, and click **Run**. It's safe to run again; it only adds what's missing.
+
 ## Install it like an app
 
 - **iPhone or iPad:** open the link in **Safari** → **Share** button → **Add to Home Screen**.
