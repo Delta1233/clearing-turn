@@ -659,3 +659,226 @@ begin
 end $$;
 revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
+
+-- =====================================================================================
+-- Part 3: student accounts. A student signs in with an invite link and only ever reads a separate, student-safe copy
+-- of their own record (student_views). They never receive the students row, plans, progress, remarks or notes.
+-- =====================================================================================
+create table if not exists public.student_accounts (
+  user_id    uuid primary key references auth.users(id) on delete cascade,
+  student_id uuid not null unique references public.students(id) on delete cascade,
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+create table if not exists public.student_invites (
+  code       text primary key check (code ~ '^[A-Z0-9]{10,16}$'),
+  student_id uuid not null references public.students(id) on delete cascade,
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  created_by uuid default auth.uid(),
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default now() + interval '7 days',
+  used_by    uuid,
+  used_at    timestamptz
+);
+create table if not exists public.student_views (
+  student_id uuid primary key references public.students(id) on delete cascade,
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  data       jsonb not null default '{}'::jsonb check (jsonb_typeof(data) = 'object' and length(data::text) < 400000),
+  updated_at timestamptz not null default now(),
+  updated_by uuid default auth.uid()
+);
+alter table public.student_accounts enable row level security;
+alter table public.student_invites enable row level security;
+alter table public.student_views enable row level security;
+
+-- the student record this signed-in student account belongs to (null for instructors)
+create or replace function public.my_student() returns uuid
+language sql stable security definer set search_path = public as $$
+  select student_id from student_accounts where user_id = auth.uid();
+$$;
+revoke all on function public.my_student() from public, anon;
+grant execute on function public.my_student() to authenticated;
+create or replace function public.student_school() returns uuid
+language sql stable security definer set search_path = public as $$
+  select school_id from student_accounts where user_id = auth.uid();
+$$;
+revoke all on function public.student_school() from public, anon;
+grant execute on function public.student_school() to authenticated;
+
+drop policy if exists sa_select on public.student_accounts;
+drop policy if exists sa_delete on public.student_accounts;
+create policy sa_select on public.student_accounts for select to authenticated using (user_id = auth.uid() or public.can_see_student(student_id));
+create policy sa_delete on public.student_accounts for delete to authenticated using (public.can_see_student(student_id));
+-- inserts only through redeem_student_invite
+
+drop policy if exists si_select on public.student_invites;
+drop policy if exists si_delete on public.student_invites;
+create policy si_select on public.student_invites for select to authenticated using (public.can_see_student(student_id));
+create policy si_delete on public.student_invites for delete to authenticated using (public.can_see_student(student_id));
+-- inserts only through create_student_invite; redeemed only through redeem_student_invite
+
+drop policy if exists sv_select on public.student_views;
+drop policy if exists sv_insert on public.student_views;
+drop policy if exists sv_update on public.student_views;
+drop policy if exists sv_delete on public.student_views;
+create policy sv_select on public.student_views for select to authenticated using (student_id = public.my_student() or public.can_see_student(student_id));
+create policy sv_insert on public.student_views for insert to authenticated with check (public.can_see_student(student_id)
+  and school_id = (select school_id from students where id = student_id));
+create policy sv_update on public.student_views for update to authenticated using (public.can_see_student(student_id)) with check (public.can_see_student(student_id));
+create policy sv_delete on public.student_views for delete to authenticated using (public.can_see_student(student_id));
+grant select, insert, update, delete on public.student_views to authenticated;
+grant select, delete on public.student_accounts, public.student_invites to authenticated;
+revoke all on public.student_views, public.student_accounts, public.student_invites from anon;
+
+-- an instructor who can see the student makes a one-time invite link, good for 7 days (older unused links for that student stop working)
+create or replace function public.create_student_invite(p_student uuid) returns text
+language plpgsql security definer set search_path = public as $$
+declare v_code text; v_school uuid;
+begin
+  if not public.can_see_student(p_student) then raise exception 'Not allowed'; end if;
+  select school_id into v_school from students where id = p_student;
+  delete from student_invites where student_id = p_student and used_by is null;
+  v_code := upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 12));
+  insert into student_invites(code, student_id, school_id, created_by) values (v_code, p_student, v_school, auth.uid());
+  return v_code;
+end $$;
+revoke all on function public.create_student_invite(uuid) from public, anon;
+grant execute on function public.create_student_invite(uuid) to authenticated;
+
+-- the student signs up and redeems the link: it works once, within 7 days, for an account that isn't an instructor's
+create or replace function public.redeem_student_invite(p_code text) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare i student_invites; v_code text := upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z0-9]', '', 'g'));
+begin
+  if auth.uid() is null then raise exception 'Sign in first'; end if;
+  select * into i from student_invites where code = v_code for update;
+  if i.code is null then raise exception 'That invite link isn''t valid. Ask your instructor for a new one.'; end if;
+  if i.used_by is not null and i.used_by <> auth.uid() then raise exception 'That invite link has already been used. Ask your instructor for a new one.'; end if;
+  if i.expires_at < now() then raise exception 'That invite link has expired (they last 7 days). Ask your instructor for a new one.'; end if;
+  if exists (select 1 from members where user_id = auth.uid()) then raise exception 'This is an instructor account. Sign up with a different email for the student app.'; end if;
+  if exists (select 1 from student_accounts where student_id = i.student_id and user_id <> auth.uid()) then raise exception 'This student already has an account. Ask your instructor if you need it reset.'; end if;
+  if exists (select 1 from student_accounts where user_id = auth.uid() and student_id <> i.student_id) then raise exception 'This account is already linked to another student record.'; end if;
+  insert into student_accounts(user_id, student_id, school_id) values (auth.uid(), i.student_id, i.school_id) on conflict (user_id) do nothing;
+  update student_invites set used_by = auth.uid(), used_at = now() where code = v_code;
+  return i.student_id;
+end $$;
+revoke all on function public.redeem_student_invite(text) from public, anon;
+grant execute on function public.redeem_student_invite(text) to authenticated;
+
+-- an instructor account can never also be a student account
+create or replace function public.members_no_student() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if exists (select 1 from student_accounts where user_id = new.user_id) then raise exception 'This is a student account. Instructors need their own account.'; end if;
+  return new;
+end $$;
+drop trigger if exists members_no_student on public.members;
+create trigger members_no_student before insert on public.members for each row execute function public.members_no_student();
+
+-- =====================================================================================
+-- Part 4: instructor resources per topic, and the document library (files in Supabase Storage bucket "docs")
+-- =====================================================================================
+create table if not exists public.resources (
+  id         uuid primary key default gen_random_uuid(),
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  owner      uuid default auth.uid() references auth.users(id) on delete set null,
+  topic      text not null check (char_length(topic) between 1 and 60),
+  scope      text not null default 'mine' check (scope in ('mine', 'school', 'student')),
+  student_id uuid references public.students(id) on delete cascade,
+  url        text check (url is null or (url ~* '^https?://' and char_length(url) <= 500)),
+  doc_id     uuid,
+  title      text not null default '' check (char_length(title) <= 120),
+  created_at timestamptz not null default now(),
+  check (url is not null or doc_id is not null),
+  check ((scope = 'student') = (student_id is not null))
+);
+create index if not exists resources_school_idx on public.resources (school_id, topic);
+create table if not exists public.documents (
+  id         uuid primary key default gen_random_uuid(),
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  owner      uuid default auth.uid() references auth.users(id) on delete set null,
+  name       text not null check (char_length(name) between 1 and 120),
+  folder     text not null default '' check (char_length(folder) <= 80),
+  rating     text not null default 'private' check (rating in ('private', 'instrument', 'commercial', 'cfi', 'any')),
+  aircraft   text not null default '' check (char_length(aircraft) <= 80),
+  shared     boolean not null default false,
+  path       text not null unique check (char_length(path) <= 300),
+  size_bytes bigint not null default 0 check (size_bytes between 0 and 52428800),
+  created_at timestamptz not null default now()
+);
+create index if not exists documents_school_idx on public.documents (school_id);
+alter table public.resources enable row level security;
+alter table public.documents enable row level security;
+
+-- students read their school's resources that are their instructor's, school-wide, or just for them; links only, never notes
+drop policy if exists res_select on public.resources;
+drop policy if exists res_insert on public.resources;
+drop policy if exists res_update on public.resources;
+drop policy if exists res_delete on public.resources;
+create policy res_select on public.resources for select to authenticated using (
+  public.is_member(school_id)
+  or (school_id = public.student_school() and (scope in ('mine', 'school') or student_id = public.my_student())));
+create policy res_insert on public.resources for insert to authenticated with check (
+  public.is_member(school_id) and owner = auth.uid() and (scope <> 'school' or public.can_edit_syllabus(school_id))
+  and (student_id is null or public.can_see_student(student_id)));
+create policy res_update on public.resources for update to authenticated using (owner = auth.uid() or public.is_admin(school_id)) with check (public.is_member(school_id));
+create policy res_delete on public.resources for delete to authenticated using (owner = auth.uid() or public.is_admin(school_id));
+grant select, insert, update, delete on public.resources to authenticated;
+
+-- documents: staff see all of the school's; students only shared ones (rating and aircraft are filtered in the app)
+drop policy if exists doc_select on public.documents;
+drop policy if exists doc_insert on public.documents;
+drop policy if exists doc_update on public.documents;
+drop policy if exists doc_delete on public.documents;
+create policy doc_select on public.documents for select to authenticated using (public.is_member(school_id) or (shared and school_id = public.student_school()));
+create policy doc_insert on public.documents for insert to authenticated with check (public.is_member(school_id) and owner = auth.uid());
+create policy doc_update on public.documents for update to authenticated using (owner = auth.uid() or public.is_admin(school_id)) with check (public.is_member(school_id));
+create policy doc_delete on public.documents for delete to authenticated using (owner = auth.uid() or public.is_admin(school_id));
+grant select, insert, update, delete on public.documents to authenticated;
+revoke all on public.resources, public.documents from anon;
+
+-- Storage: a private bucket; the database decides who may read each file. Files live at <school id>/<uuid>-<name>.pdf
+do $$ begin
+  if exists (select 1 from information_schema.schemata where schema_name = 'storage') then
+    insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+      values ('docs', 'docs', false, 52428800, array['application/pdf']) on conflict (id) do nothing;
+    execute 'drop policy if exists docs_read on storage.objects';
+    execute 'drop policy if exists docs_write on storage.objects';
+    execute 'drop policy if exists docs_delete on storage.objects';
+    execute $p$create policy docs_read on storage.objects for select to authenticated using (bucket_id = 'docs' and exists (
+      select 1 from public.documents d where d.path = objects.name and (public.is_member(d.school_id) or (d.shared and d.school_id = public.student_school()))))$p$;
+    execute $p$create policy docs_write on storage.objects for insert to authenticated with check (bucket_id = 'docs' and public.is_member((split_part(objects.name, '/', 1))::uuid))$p$;
+    execute $p$create policy docs_delete on storage.objects for delete to authenticated using (bucket_id = 'docs' and exists (
+      select 1 from public.documents d where d.path = objects.name and (d.owner = auth.uid() or public.is_admin(d.school_id))))$p$;
+  end if;
+end $$;
+-- how much of the free 1 GB the school's documents use
+create or replace function public.docs_usage(p_school uuid) returns bigint
+language sql stable security definer set search_path = public as $$
+  select case when public.is_member(p_school) then coalesce(sum(size_bytes), 0) else 0 end from documents where school_id = p_school;
+$$;
+revoke all on function public.docs_usage(uuid) from public, anon;
+grant execute on function public.docs_usage(uuid) to authenticated;
+
+-- =====================================================================================
+-- Part 5: at-home practice. Students save their own practice results; instructors who can see the student read them.
+-- Practice never feeds any grade or score.
+-- =====================================================================================
+create table if not exists public.practice_results (
+  id         uuid primary key default gen_random_uuid(),
+  student_id uuid not null references public.students(id) on delete cascade,
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  user_id    uuid default auth.uid(),
+  topics     text[] not null default '{}',
+  right_n    int not null check (right_n between 0 and 50),
+  total_n    int not null check (total_n between 1 and 50),
+  at         timestamptz not null default now()
+);
+create index if not exists practice_student_idx on public.practice_results (student_id, at desc);
+alter table public.practice_results enable row level security;
+drop policy if exists pr_select on public.practice_results;
+drop policy if exists pr_insert on public.practice_results;
+create policy pr_select on public.practice_results for select to authenticated using (student_id = public.my_student() or public.can_see_student(student_id));
+create policy pr_insert on public.practice_results for insert to authenticated with check (student_id = public.my_student() and school_id = public.student_school() and user_id = auth.uid() and right_n <= total_n);
+grant select, insert on public.practice_results to authenticated;
+revoke all on public.practice_results from anon;
