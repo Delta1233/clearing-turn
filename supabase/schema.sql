@@ -882,3 +882,235 @@ create policy pr_select on public.practice_results for select to authenticated u
 create policy pr_insert on public.practice_results for insert to authenticated with check (student_id = public.my_student() and school_id = public.student_school() and user_id = auth.uid() and right_n <= total_n);
 grant select, insert on public.practice_results to authenticated;
 revoke all on public.practice_results from anon;
+
+-- =====================================================================================
+-- Part 6: office and maintenance staff.
+-- Office: roster, dates, hours, documents checklist, prospects, open flights. Never grades, remarks, notes, the
+-- syllabus or lesson details (they read only the safe summary instructors' devices publish to office_views).
+-- Maintenance: the Aircraft tab only. No billing anywhere.
+-- =====================================================================================
+alter table public.members drop constraint if exists members_role_check;
+alter table public.members add constraint members_role_check check (role in ('admin', 'instructor', 'office', 'maintenance'));
+
+-- "member" now means someone who teaches (admin or instructor). Every instructor-data rule uses it, so office and
+-- maintenance accounts are locked out of students, plans, grades, remarks, syllabi, question banks and documents.
+create or replace function public.is_member(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from members where school_id = p_school and user_id = auth.uid() and role in ('admin', 'instructor'));
+$$;
+create or replace function public.is_office(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from members where school_id = p_school and user_id = auth.uid() and role in ('admin', 'office'));
+$$;
+revoke all on function public.is_office(uuid) from public, anon;
+grant execute on function public.is_office(uuid) to authenticated;
+create or replace function public.can_see_student(p_student uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from students s
+    join members m on m.school_id = s.school_id and m.user_id = auth.uid() and m.role in ('admin', 'instructor')
+    where s.id = p_student
+      and (s.created_by = auth.uid() or s.shared_all or m.role = 'admin'
+           or (auth.uid() = any(s.shared_with) and public.share_ok(s.id, s.share_until, auth.uid())))
+  );
+$$;
+-- everyone at the school sees the school, the staff list and the fleet
+drop policy if exists schools_select on public.schools;
+create policy schools_select on public.schools for select to authenticated using (public.is_staff(id));
+drop policy if exists members_select on public.members;
+create policy members_select on public.members for select to authenticated using (public.is_staff(school_id));
+drop policy if exists ac_select on public.aircraft;
+create policy ac_select on public.aircraft for select to authenticated using (public.is_staff(school_id));
+-- tach and inspections: instructors, admins and maintenance (office reads only)
+create or replace function public.set_aircraft_mx(p_id uuid, p_mx jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare a aircraft; t numeric;
+begin
+  select * into a from aircraft where id = p_id;
+  if not found or not exists (select 1 from members where school_id = a.school_id and user_id = auth.uid() and role in ('admin', 'instructor', 'maintenance')) then raise exception 'Not allowed'; end if;
+  if jsonb_typeof(p_mx) <> 'object' or length(p_mx::text) > 20000 then raise exception 'Maintenance data is too large'; end if;
+  t := nullif(p_mx->>'tach', '')::numeric;
+  if t is not null and (t < 0 or t > 99999) then raise exception 'Tach time must be between 0 and 99,999'; end if;
+  update aircraft set mx = p_mx where id = p_id;
+  return p_mx;
+end $$;
+revoke all on function public.set_aircraft_mx(uuid, jsonb) from public, anon;
+grant execute on function public.set_aircraft_mx(uuid, jsonb) to authenticated;
+-- a student account can't also hold a staff role
+create or replace function public.share_targets_ok() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.shared_with is not null and exists (select 1 from unnest(new.shared_with) u where not exists (
+      select 1 from members m where m.school_id = new.school_id and m.user_id = u and m.role in ('admin', 'instructor'))) then
+    raise exception 'Students can only be shared with instructors';
+  end if;
+  if not exists (select 1 from members m where m.school_id = new.school_id and m.user_id = new.created_by and m.role in ('admin', 'instructor')) and new.created_by is not null then
+    raise exception 'A student''s instructor must be an instructor at the school';
+  end if;
+  return new;
+end $$;
+drop trigger if exists students_share_targets on public.students;
+create trigger students_share_targets before insert or update of shared_with, created_by on public.students for each row execute function public.share_targets_ok();
+
+-- the office summary instructors' devices publish (status, % complete, next milestone, a green/yellow/red line from
+-- grades only, dates, hours). Never grades, remarks or notes.
+create table if not exists public.office_views (
+  student_id uuid primary key references public.students(id) on delete cascade,
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  data       jsonb not null default '{}' check (length(data::text) <= 20000),
+  updated_at timestamptz not null default now(),
+  updated_by uuid default auth.uid()
+);
+alter table public.office_views enable row level security;
+drop policy if exists ov_select on public.office_views;
+drop policy if exists ov_write on public.office_views;
+drop policy if exists ov_update on public.office_views;
+drop policy if exists ov_delete on public.office_views;
+create policy ov_select on public.office_views for select to authenticated using (public.is_office(school_id) or public.can_see_student(student_id));
+create policy ov_write on public.office_views for insert to authenticated with check (public.can_see_student(student_id) and school_id = (select school_id from students where id = student_id));
+create policy ov_update on public.office_views for update to authenticated using (public.can_see_student(student_id)) with check (public.can_see_student(student_id) and school_id = (select school_id from students where id = student_id));
+create policy ov_delete on public.office_views for delete to authenticated using (public.can_see_student(student_id));
+grant select, insert, update, delete on public.office_views to authenticated;
+revoke all on public.office_views from anon;
+
+-- the office's roster: only the safe columns of every active student, plus the published summary
+create or replace function public.office_roster(p_school uuid) returns table (student_id uuid, name text, instructor uuid, shared_with uuid[], created_at timestamptz,
+  last_at timestamptz, docs jsonb, hold jsonb, ckr_date jsonb, summary jsonb, summary_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select s.id, s.name, s.created_by, s.shared_with, s.created_at, s.last_at, coalesce(s.notes->'docs', '{}'::jsonb),
+         case when s.notes->'hold'->>'on' = 'true' then jsonb_build_object('on', true, 'back', s.notes->'hold'->'back') else null end,
+         s.notes->'ckrDate', v.data, v.updated_at
+  from students s left join office_views v on v.student_id = s.id
+  where s.school_id = p_school and not s.archived and public.is_office(p_school);
+$$;
+revoke all on function public.office_roster(uuid) from public, anon;
+grant execute on function public.office_roster(uuid) to authenticated;
+
+-- documents checklist (student certificate, medical, ID, TSA proof of citizenship...): office and instructors tick it.
+-- Stored in the student's notes under docs, changed only through this function so the office never touches anything else.
+create or replace function public.set_student_docs(p_student uuid, p_docs jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare sc uuid;
+begin
+  select school_id into sc from students where id = p_student;
+  if sc is null or not (public.is_office(sc) or public.can_see_student(p_student)) then raise exception 'Not allowed'; end if;
+  if jsonb_typeof(p_docs) <> 'object' or jsonb_typeof(coalesce(p_docs->'items', '[]'::jsonb)) <> 'array' or length(p_docs::text) > 8000 then raise exception 'That checklist is too large'; end if;
+  update students set notes = jsonb_set(coalesce(notes, '{}'::jsonb), '{docs}', p_docs) where id = p_student;
+  return p_docs;
+end $$;
+revoke all on function public.set_student_docs(uuid, jsonb) from public, anon;
+grant execute on function public.set_student_docs(uuid, jsonb) to authenticated;
+
+-- instructor availability: capacity, day/time blocks (preferred / only if needed / not available), shortest flight
+-- worth coming in for, and what they want (more students, checkrides, discovery flights...)
+create table if not exists public.availability (
+  user_id    uuid not null references auth.users(id) on delete cascade,
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  data       jsonb not null default '{}' check (length(data::text) <= 8000),
+  updated_at timestamptz not null default now(),
+  primary key (user_id, school_id)
+);
+alter table public.availability enable row level security;
+drop policy if exists av_select on public.availability;
+drop policy if exists av_write on public.availability;
+drop policy if exists av_update on public.availability;
+drop policy if exists av_delete on public.availability;
+create policy av_select on public.availability for select to authenticated using (public.is_staff(school_id));
+create policy av_write on public.availability for insert to authenticated with check (user_id = auth.uid() and public.is_member(school_id));
+create policy av_update on public.availability for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid() and public.is_member(school_id));
+create policy av_delete on public.availability for delete to authenticated using (user_id = auth.uid() or public.is_admin(school_id));
+grant select, insert, update, delete on public.availability to authenticated;
+
+-- prospects (discovery flight intake). Office and admins manage them; instructors see the ones handed to them.
+create table if not exists public.prospects (
+  id         uuid primary key default gen_random_uuid(),
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  name       text not null check (char_length(name) between 1 and 60),
+  phone      text not null default '' check (char_length(phone) <= 30),
+  email      text not null default '' check (char_length(email) <= 120),
+  goal       text not null default '' check (char_length(goal) <= 200),
+  times      text not null default '' check (char_length(times) <= 200),
+  source     text not null default '' check (char_length(source) <= 60),
+  status     text not null default 'new' check (status in ('new', 'contacted', 'booked', 'flown', 'converted', 'closed')),
+  next_at    date,
+  notes      text not null default '' check (char_length(notes) <= 1000),
+  instructor uuid references auth.users(id) on delete set null,
+  student_id uuid references public.students(id) on delete set null,
+  created_by uuid default auth.uid(),
+  created_at timestamptz not null default now()
+);
+alter table public.prospects enable row level security;
+drop policy if exists pp_select on public.prospects;
+drop policy if exists pp_insert on public.prospects;
+drop policy if exists pp_update on public.prospects;
+drop policy if exists pp_delete on public.prospects;
+create policy pp_select on public.prospects for select to authenticated using (public.is_office(school_id) or (instructor = auth.uid() and public.is_member(school_id)));
+create policy pp_insert on public.prospects for insert to authenticated with check (public.is_office(school_id) and student_id is null);
+create policy pp_update on public.prospects for update to authenticated using (public.is_office(school_id)) with check (public.is_office(school_id));
+create policy pp_delete on public.prospects for delete to authenticated using (public.is_office(school_id));
+grant select, insert, update, delete on public.prospects to authenticated;
+
+-- one-tap convert: makes the student under the chosen instructor (office can't create students directly)
+create or replace function public.convert_prospect(p_id uuid, p_instructor uuid) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare p prospects; sid uuid;
+begin
+  select * into p from prospects where id = p_id;
+  if not found or not public.is_office(p.school_id) then raise exception 'Not allowed'; end if;
+  if p.student_id is not null then return p.student_id; end if;
+  if not exists (select 1 from members where school_id = p.school_id and user_id = p_instructor and role in ('admin', 'instructor')) then raise exception 'Pick an instructor at this school'; end if;
+  insert into students (school_id, created_by, name, goal) values (p.school_id, p_instructor, p.name, '') returning id into sid;
+  update prospects set student_id = sid, status = 'converted', instructor = p_instructor where id = p_id;
+  return sid;
+end $$;
+revoke all on function public.convert_prospect(uuid, uuid) from public, anon;
+grant execute on function public.convert_prospect(uuid, uuid) to authenticated;
+
+-- open flights board: the office posts a flight; the first instructor to Accept gets it
+create table if not exists public.flight_requests (
+  id          uuid primary key default gen_random_uuid(),
+  school_id   uuid not null references public.schools(id) on delete cascade,
+  kind        text not null default 'lesson' check (kind in ('discovery', 'lesson', 'checkride', 'stage', 'other')),
+  who         text not null check (char_length(who) between 1 and 60),
+  student_id  uuid references public.students(id) on delete set null,
+  prospect_id uuid references public.prospects(id) on delete set null,
+  day         date not null,
+  start_time  text not null default '' check (start_time ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' or start_time = ''),
+  hours       numeric not null default 1.5 check (hours > 0 and hours <= 12),
+  aircraft    text not null default '' check (char_length(aircraft) <= 20),
+  notes       text not null default '' check (char_length(notes) <= 300),
+  status      text not null default 'open' check (status in ('open', 'taken', 'cancelled')),
+  taken_by    uuid references auth.users(id) on delete set null,
+  taken_at    timestamptz,
+  created_by  uuid default auth.uid(),
+  created_at  timestamptz not null default now()
+);
+alter table public.flight_requests enable row level security;
+drop policy if exists fr_select on public.flight_requests;
+drop policy if exists fr_insert on public.flight_requests;
+drop policy if exists fr_update on public.flight_requests;
+drop policy if exists fr_delete on public.flight_requests;
+create policy fr_select on public.flight_requests for select to authenticated using (public.is_office(school_id) or public.is_member(school_id));
+create policy fr_insert on public.flight_requests for insert to authenticated with check (public.is_office(school_id) and status = 'open' and taken_by is null);
+create policy fr_update on public.flight_requests for update to authenticated using (public.is_office(school_id)) with check (public.is_office(school_id));
+create policy fr_delete on public.flight_requests for delete to authenticated using (public.is_office(school_id));
+grant select, insert, update, delete on public.flight_requests to authenticated;
+revoke all on public.availability, public.prospects, public.flight_requests from anon;
+
+create or replace function public.accept_flight(p_id uuid) returns public.flight_requests
+language plpgsql security definer set search_path = public as $$
+declare f flight_requests;
+begin
+  select * into f from flight_requests where id = p_id for update;
+  if not found or not public.is_member(f.school_id) then raise exception 'Not allowed'; end if;
+  if f.status <> 'open' then raise exception 'Someone already took that flight.'; end if;
+  update flight_requests set status = 'taken', taken_by = auth.uid(), taken_at = now() where id = p_id returning * into f;
+  return f;
+end $$;
+revoke all on function public.accept_flight(uuid) from public, anon;
+grant execute on function public.accept_flight(uuid) to authenticated;
+-- instructors' saved preferences (certificate, signature) are for instructors only
+create or replace function public.shares_school(other uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from members a join members b on a.school_id = b.school_id where a.user_id = auth.uid() and a.role in ('admin', 'instructor') and b.user_id = other)
+$$;

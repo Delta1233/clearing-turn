@@ -598,6 +598,26 @@ body.stumode .tabs, body.stumode #who, body.stumode .topbar nav{display:none!imp
 .pqopt{display:block;width:100%;text-align:left;min-height:48px;margin:6px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:inherit;cursor:pointer}
 .pqopt.ok{border-color:#2e9e5b;background:#2e9e5b1a}.pqopt.no{border-color:#d9a400;background:#d9a4001a}
 .btn.xs{min-height:34px;padding:0 10px;font-size:13px}
+
+#frF label.meta,#pfF label.meta,#docForm label.meta,#availBox label.meta{display:flex;flex-direction:column;gap:4px;margin:6px 0;font-weight:600}
+#frF label.meta input,#frF label.meta select,#pfF label.meta input,#docForm label.meta input,#docForm label.meta select,#availBox label.meta input{width:100%;min-height:44px;font-weight:400}
+#frF .sgrid,#pfF .sgrid,#docForm .sgrid,#availBox .sgrid{display:grid;gap:0 12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+/* 2.0 office */
+body.staffmode #who{display:none!important}
+.ofgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-top:10px}
+.ofcard{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow-wrap:anywhere}
+.ofcard .sk{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:700;margin-bottom:4px}
+.ofrow{padding:6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.ofrow:first-of-type{border-top:0}.ofrow.bad b{color:#c0392b}
+.ofcard .btn{margin-top:6px}
+.roster{display:grid;gap:6px;margin-top:6px}
+.rrow{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);font:inherit;cursor:pointer;min-height:56px}
+.rrow.pro{cursor:default;flex-wrap:wrap}.rmain{flex:1 1 220px;display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}.rpct{text-align:center;min-width:52px}.rpct b{display:block;font-size:20px}
+.ldot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--line);flex:0 0 12px;vertical-align:middle}.ldot.green{background:#2e9e5b}.ldot.yellow{background:#e0a800}.ldot.red{background:#d64541}
+.docmiss{color:#b26a00;font-weight:600}
+.avgrid{border-collapse:collapse;font-size:13px;width:100%;max-width:460px}.avgrid th{font-weight:600;color:var(--mute);padding:2px;text-align:center}.avgrid td{padding:2px;text-align:center}
+.avc{display:inline-flex;align-items:center;justify-content:center;width:100%;min-width:30px;min-height:34px;border-radius:8px;border:1px solid var(--line);background:var(--sheet);color:var(--mute);font:inherit;font-weight:700}
+button.avc{cursor:pointer;min-height:40px}.avc.pref{background:#2e9e5b22;color:#2e9e5b;border-color:#2e9e5b88}.avc.ok{background:#e0a80022;color:#a77d00;border-color:#e0a80088}.avc.no{background:#d6454118;color:#d64541;border-color:#d6454166}
+.mxw.docs{border-color:#e0a80088}
 </style>
 </head>
 <body>
@@ -605,7 +625,7 @@ body.stumode .tabs, body.stumode #who, body.stumode .topbar nav{display:none!imp
   <h1 class="logo"><a href="#dashboard" aria-label="Clearing Turn: dashboard"><svg class="lgsw" viewBox="0 0 480 96" aria-hidden="true"><path d="M14,86 Q236,-14 430,58" fill="none" stroke="#E8590C" stroke-width="7" stroke-linecap="round" stroke-dasharray="12 10"/><g transform="translate(446,64) rotate(111) scale(1.25)"><path d="M0,-18 C1.6,-18 2.6,-16 2.6,-13 L2.6,-5 L19,3 L19,7 L2.6,3 L2.6,11 L7,14.5 L7,17 L0,15.5 L-7,17 L-7,14.5 L-2.6,11 L-2.6,3 L-19,7 L-19,3 L-2.6,-5 L-2.6,-13 C-2.6,-16 -1.6,-18 0,-18 Z" fill="currentColor"/></g></svg><span>CLEARING TURN</span></a></h1>
   <button type="button" class="themebtn" id="themeBtn" aria-label="Switch to night mode"></button>
   <a href="#home" class="who" id="who">Choose student</a>
-  <nav class="tabs"><a href="#dashboard" data-v="dashboard">Dashboard</a><a href="#home" data-v="home">Students</a><a href="#training" data-v="training">Training</a><a href="#lesson" data-v="lesson" hidden>Checkride</a><a href="#weather" data-v="weather">Weather</a><a href="#aircraft" data-v="aircraft">Aircraft</a><a href="#school" data-v="school">School</a><a href="#help" data-v="help" aria-label="Help">?</a></nav>
+  <nav class="tabs"><a href="#dashboard" data-v="dashboard">Dashboard</a><a href="#office" data-v="office" hidden>Office</a><a href="#home" data-v="home">Students</a><a href="#training" data-v="training">Training</a><a href="#lesson" data-v="lesson" hidden>Checkride</a><a href="#weather" data-v="weather">Weather</a><a href="#aircraft" data-v="aircraft">Aircraft</a><a href="#school" data-v="school">School</a><a href="#help" data-v="help" aria-label="Help">?</a></nav>
 </header>
 
 <section id="gate" class="gate" hidden>
@@ -617,13 +637,14 @@ body.stumode .tabs, body.stumode #who, body.stumode .topbar nav{display:none!imp
 <main class="wrap">
   <section id="v-school" class="view"><div id="schoolBody"></div></section>
   <section id="v-stu" class="view"></section>
+  <section id="v-office" class="view"><div id="officeBody"></div></section>
   <section id="v-training" class="view"><div id="trainBody"></div></section>
   <section id="v-aircraft" class="view"><div id="acBody"></div></section>
   <section id="v-syllabus" class="view"><div id="sylBody"></div></section>
   <section id="v-help" class="view"><div class="card help">
     <h2 style="font-size:clamp(28px,3.4vw,40px)">How Clearing Turn works</h2>
-    <p class="meta" style="margin:4px 0 6px">Version 1.3.2 · built on the Private Pilot ACS (FAA-S-ACS-6C)</p>
-    <nav class="helpnav" aria-label="Help topics"><a href="#h-around">Getting around</a><a href="#h-students">Students</a><a href="#h-plan">Training plans</a><a href="#h-grading">Grading</a><a href="#h-ckr">Checkride prep</a><a href="#h-dash">Dashboard</a><a href="#h-ac">Aircraft</a><a href="#h-end">Endorsements</a><a href="#h-admin">For admins</a></nav>
+    <p class="meta" style="margin:4px 0 6px">Version 2.0 · built on the Private Pilot ACS (FAA-S-ACS-6C)</p>
+    <nav class="helpnav" aria-label="Help topics"><a href="#h-around">Getting around</a><a href="#h-students">Students</a><a href="#h-plan">Training plans</a><a href="#h-grading">Grading</a><a href="#h-ckr">Checkride prep</a><a href="#h-dash">Dashboard</a><a href="#h-stuapp">Student app</a><a href="#h-res">Resources and documents</a><a href="#h-office">Office and maintenance</a><a href="#h-ac">Aircraft</a><a href="#h-end">Endorsements</a><a href="#h-admin">For admins</a></nav>
     <h3 id="h-around">Getting around</h3>
     <ul><li><b>Dashboard</b> (the start page): every student you can see at a glance (score, last flight, last remark, next lesson, holds), plus the <b>Milestones</b> tab: who is close to a solo, cross-country, stage check or checkride, for the whole school.</li>
     <li><b>Students</b>: add a student or pick one. The box at the top right of every page shows the <b>current student</b>; tap it to switch.</li>
@@ -675,8 +696,25 @@ body.stumode .tabs, body.stumode #who, body.stumode .topbar nav{display:none!imp
     <h3 id="h-end">Endorsements, tests and limits</h3>
     <ul><li><b>Endorsements and deadlines</b> on the student page tracks dates that lapse: 90-day solo (61.87(n)) and Class B (61.95(a)) endorsements, the practical test endorsement (2 calendar months, 61.39(a)(6)), the knowledge test (24 calendar months, 61.39(a)(1)), the medical, and the 60-day retest window (61.43(f)).</li>
     <li>Enter the knowledge test's missed ACS codes and each one is flagged in the training plan. <b>Checkride result</b> counts toward your first-time pass rate; a disapproval turns the failed areas into a pinned retest lesson.</li></ul>
+    <h3 id="h-stuapp">Student app</h3>
+    <ul><li>On a student's page, <b>Invite to the student app</b> makes a link that works once for 7 days. Send it by text or email; they make their own account and see their own training only.</li>
+    <li>Students see their next lesson, homework (topics they were weak on, with where to read and your resources), stage progress, wins, hours, dates and documents to bring. They <b>never</b> see letter grades, scores, percentages, anything marked 🔒, hazardous-attitude remarks or the instructor question bank.</li>
+    <li>Each lesson has two note boxes: <b>👁 Student sees this</b> (goes to their Homework) and <b>🔒 Instructors only</b>. Remarks have the same 👁/🔒 switch; hazardous attitudes are always 🔒. Locked notes from the last 60 days show at the top of the student's next lesson as a reminder for you.</li>
+    <li><b>Preview as student</b> shows exactly what they see. Tick <b>Show lesson grades as words</b> to show "Getting there / Solid / Strong", and <b>Signed off</b> when they're ready for the stage (the app never says "Ready" without it).</li>
+    <li><b>Practice</b> gives students self-check questions from a separate student bank. It never counts toward a grade; you see their results on their page.</li></ul>
+    <h3 id="h-res">Resources and documents</h3>
+    <ul><li>Tap <b>🔗 Resources</b> on any ground area or flight item to add YouTube or web links, or a document. Yours show to your students, <b>school-wide</b> ones (syllabus editors) to everyone, <b>Just this student</b> to one. They appear automatically in Homework for students weak on that topic: your own first, then school-wide. <b>Hide</b> one for a student who doesn't need it.</li>
+    <li>The <b>Documents</b> library (School tab) holds PDFs: POHs, handouts, checklists. 👁 shared ones show in students' Documents for their rating and airplane; 🔒 locked ones (answer keys) stay with instructors. 50 MB per file, 1 GB for the school.</li></ul>
+    <h3 id="h-office">Office and maintenance</h3>
+    <ul><li>Admins set someone's role on the School tab: <b>Office</b> or <b>Maintenance</b>. They join with the normal join code first.</li>
+    <li><b>Office</b> sees the Office tab: a roster with status, % complete, next milestone and a green/yellow/red dot worked out from grades (never the grades themselves), upcoming dates, who teaches whom, the documents checklist, prospects and the open flights board. Office never sees grades, remarks, notes, the syllabus or lesson details.</li>
+    <li><b>Discovery flight / new prospect</b> saves a name and phone or email; the Today page reminds the office when to reach out. <b>Make student</b> adds them under the instructor you pick in one tap.</li>
+    <li><b>Post a flight</b> puts it on every instructor's Dashboard with a ranked call list (who prefers that time, has room, wants that kind of flight). The first instructor to tap <b>Accept</b> gets it, with <b>Add to calendar</b>.</li>
+    <li>Instructors fill in <b>My availability</b> on the School tab: most students, preferred / only if needed / not available times, the shortest flight worth coming in for, and what they want.</li>
+    <li><b>Maintenance</b> sees only the Aircraft tab and logs tach, 100-hour and annual.</li>
+    <li>The dashboard shows a <b>Missing documents</b> banner for your students until the office ticks them off.</li></ul>
     <h3 id="h-mx">Aircraft maintenance</h3>
-    <ul><li>On the Aircraft tab, <b>Tach & inspections</b> keeps each airplane's current tach, the tach when the next 100-hour is due, and the annual due date. Anyone at the school can update them.</li>
+    <ul><li>On the Aircraft tab, <b>Tach & inspections</b> keeps each airplane's current tach, the tach when the next 100-hour is due, and the annual due date. Instructors, admins and maintenance staff can update them; office staff can see them.</li>
     <li>At the end of a flight lesson, the app asks once a day per airplane for the ending tach (<b>Last flight of the day?</b>). It's optional and never accepts a number below the last one entered.</li>
     <li>Set a student's <b>checkride date and airplane</b> on their student page. The dashboard shows a <b>red warning</b> if that airplane's annual falls before the checkride, or its 100-hour could come due first (estimated from its recent daily use), with <b>Hold the airplane</b>. A <b>yellow note</b> shows when an inspection is within 10 hours or 30 days.</li></ul>
     <h3 id="h-priv">Privacy</h3>
@@ -917,6 +955,7 @@ async function afterSignIn(user) {
   if (!SCHOOLS.length) { try { const { data: sa } = await SB.from("student_accounts").select("student_id, school_id").eq("user_id", ME).maybeSingle(); if (sa) { ready = true; await enterStudentMode(sa); return; } } catch (e) {} }
   if (!SCHOOLS.length) { ready = true; showGate("school"); return; }
   if (!SCHOOLS.some(s => s.id === prefs.school)) { prefs.school = SCHOOLS[0].id; savePrefs(); }
+  if (staffRole()) { ready = true; try { const m = await memberQuery(school().id); if (!m.error) MEMBERS = m.data || []; } catch (e) {} hideGate(); return; }
   hideGate(); await loadStudents(); flushQueue(); flushPlans();
 }
 async function loadSchools() {
@@ -1655,7 +1694,11 @@ function visibleStudents() { return STUDENTS.filter(x => !x.archived).sort((a, b
 const ckrStageMap = () => store.get("ckr:ckrStage", {});
 function setCkrStage(sid, on) { const m = ckrStageMap(); if (!!m[sid] === !!on) return; if (on) m[sid] = 1; else delete m[sid]; store.set("ckr:ckrStage", m); paintTabs(); }
 const ckrTabOn = x => !!x && (ckrMode(x) || !!ckrStageMap()[x.id]);
-function paintTabs() { const on = ckrTabOn(cur()), a = document.querySelector('.tabs a[data-v="lesson"]'), w = document.querySelector('.tabs a[data-v="weather"]'); if (a) a.hidden = !on; if (w) w.hidden = on; }
+function paintTabs() { const on = ckrTabOn(cur()), a = document.querySelector('.tabs a[data-v="lesson"]'), w = document.querySelector('.tabs a[data-v="weather"]'); if (a) a.hidden = !on; if (w) w.hidden = on;
+  const sr = typeof staffRole === "function" && school() ? staffRole() : "", ofc = document.querySelector('.tabs a[data-v="office"]'); document.body.classList.toggle("staffmode", !!sr); document.body.dataset.role = sr;
+  if (ofc) ofc.hidden = !(school() && isOfficeish());
+  if (sr) document.querySelectorAll(".tabs a").forEach(t => { t.hidden = !(STAFF_TABS[sr] || []).includes(t.dataset.v); }); }
+const STAFF_TABS = { office: ["office", "aircraft", "school", "help"], maintenance: ["aircraft", "school", "help"] };
 function renderWho() { paintTabs(); const c = cur(); $("#who").innerHTML = c ? `<span class="whol">Current student</span><span class="whon">${esc(c.name)}</span>` : `<span class="whon">Choose a student</span>`; $("#who").title = c ? "Switch student" : "Choose a student"; }
 function renderArchived() {
   const el = $("#archCards"); if (!el) return;
@@ -2051,7 +2094,7 @@ async function openShare(id) {
     const se = shareEnd(x, ME, plan, ls);
     el.innerHTML = `<h3 style="font-size:24px">${esc(x.name)}</h3><p>${esc(who(x.createdBy))} is ${esc(x.name)}'s primary instructor and shared ${esc(x.name)} with you${se ? ` <b>${esc(se.text)}</b>` : ""}. You can grade lessons and see the dashboard; your work saves to the same record.${se ? " After that, the student drops off your list automatically; everything you graded stays in the record." : ""} Only ${esc(who(x.createdBy))} or a school admin can change who sees ${esc(x.name)}.</p><div class="row"><button class="btn" data-close>Close</button></div>`;
   } else {
-    const list = MEMBERS.filter(m => m.user_id !== x.createdBy), open = ls.filter(l => !["done", "credit", "skip"].includes(((plan.L || {})[l.id] || {}).st));
+    const list = MEMBERS.filter(m => m.user_id !== x.createdBy && TEACH(m)), open = ls.filter(l => !["done", "credit", "skip"].includes(((plan.L || {})[l.id] || {}).st));
     const D = { all: x.sharedAll, ids: new Set(x.sharedWith), until: JSON.parse(JSON.stringify(x.shareUntil || {})) };
     const untilCtl = m => { const u = D.until[m.user_id] || {}, mode = u.lid ? "les" : u.end ? "date" : "none", se = shareEnd(x, m.user_id, plan, ls);
       return `<div class="shuntil" data-uid="${esc(m.user_id)}" ${D.ids.has(m.user_id) && !D.all ? "" : "hidden"}><select class="f" data-um><option value="none" ${mode === "none" ? "selected" : ""}>No end date</option><option value="date" ${mode === "date" ? "selected" : ""}>Until a date</option>${ls.length ? `<option value="les" ${mode === "les" ? "selected" : ""}>Until a lesson is done</option>` : ""}</select>
@@ -2177,6 +2220,7 @@ async function renderSchool(skipFetch) {
   const el = $("#schoolBody"), sc = school(); if (!el) return;
   if (!skipFetch) { const t = ++schoolTok; await refreshMembers(); if (t !== schoolTok) return; }
   if (!sc) { el.innerHTML = `<p class="empty">Not part of a school yet.</p>`; return; }
+  if (staffRole()) return renderStaffSchool();
   const admin = sc.role === "admin", me = MEMBERS.find(m => m.user_id === ME) || {};
   el.innerHTML = `<div class="card">
     <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="font-size:clamp(26px,3.4vw,38px)">${esc(sc.name)}</h2><p class="meta" style="margin:4px 0 0">You are ${admin ? "an admin (chief instructor)" : "an instructor"} here · ${MEMBERS.length} instructor${MEMBERS.length === 1 ? "" : "s"}</p></div>
@@ -2198,9 +2242,10 @@ async function renderSchool(skipFetch) {
       <p class="meta" id="bkMsg" style="margin:6px 0 0"></p></div>
     <h3 class="sect">Instructors</h3>
     <div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Role</th><th>Can edit syllabi</th><th></th></tr></thead><tbody>
-    ${MEMBERS.map(m => `<tr><td><span class="mname">${esc(m.display_name || "Instructor")}</span>${m.user_id === ME ? " <span class='meta'>(you)</span>" : ""}${admin && m.user_id !== ME ? ` <button class="linkbtn" data-rename="${esc(m.user_id)}">Rename</button>` : ""}</td><td>${admin && m.user_id !== ME ? `<select class="f" data-role="${esc(m.user_id)}"><option value="instructor" ${m.role === "instructor" ? "selected" : ""}>Instructor</option><option value="admin" ${m.role === "admin" ? "selected" : ""}>Admin</option></select>` : (m.role === "admin" ? "Admin" : "Instructor")}</td><td>${m.role === "admin" ? `<span class="meta">Yes (admin)</span>` : admin && !NEED_UPDATE ? `<label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-sylperm="${esc(m.user_id)}" ${m.can_edit_syllabus ? "checked" : ""} style="width:20px;height:20px"> ${m.can_edit_syllabus ? "Yes" : "No"}</label>` : (m.can_edit_syllabus ? "Yes" : "No")}</td><td>${admin && m.user_id !== ME ? `<button class="btn ghost" data-remove="${esc(m.user_id)}">Remove</button>` : ""}</td></tr>`).join("")}
+    ${MEMBERS.map(m => `<tr><td><span class="mname">${esc(m.display_name || "Instructor")}</span>${m.user_id === ME ? " <span class='meta'>(you)</span>" : ""}${admin && m.user_id !== ME ? ` <button class="linkbtn" data-rename="${esc(m.user_id)}">Rename</button>` : ""}</td><td>${admin && m.user_id !== ME ? `<select class="f" data-role="${esc(m.user_id)}"><option value="instructor" ${m.role === "instructor" ? "selected" : ""}>Instructor</option><option value="admin" ${m.role === "admin" ? "selected" : ""}>Admin</option><option value="office" ${m.role === "office" ? "selected" : ""}>Office</option><option value="maintenance" ${m.role === "maintenance" ? "selected" : ""}>Maintenance</option></select>` : (ROLE_NAMES[m.role] || "Instructor")}</td><td>${!TEACH(m) ? `<span class="meta">No</span>` : m.role === "admin" ? `<span class="meta">Yes (admin)</span>` : admin && !NEED_UPDATE ? `<label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-sylperm="${esc(m.user_id)}" ${m.can_edit_syllabus ? "checked" : ""} style="width:20px;height:20px"> ${m.can_edit_syllabus ? "Yes" : "No"}</label>` : (m.can_edit_syllabus ? "Yes" : "No")}</td><td>${admin && m.user_id !== ME ? `<button class="btn ghost" data-remove="${esc(m.user_id)}">Remove</button>` : ""}</td></tr>`).join("")}
     </tbody></table></div>
     <div class="panel" id="bankBox" style="margin-top:18px"><p class="meta">Loading the question bank…</p></div>
+    <div class="panel" id="availBox" style="margin-top:18px"><p class="meta">Loading your availability…</p></div>
     <div class="panel" id="docsBox" style="margin-top:18px"><p class="meta">Loading documents…</p></div>
     <h3 class="sect">Your instructor certificate and signature</h3>
     <div class="panel"><p class="meta" style="margin:0 0 8px">When you finish a lesson the app shows the logbook entry to write: the maneuvers trained, then your CFI number, date and signature line (14 CFR 61.51(h), 61.189). Fill these in once to have them pre-printed. Stored with your account only.</p><div id="cfiBox"></div></div>
@@ -2211,7 +2256,7 @@ async function renderSchool(skipFetch) {
     <p class="meta" id="youMsg"></p>
   </div>`;
   const m = t => $("#scMsg").textContent = t, ym = t => $("#youMsg").textContent = t, bm = t => $("#bkMsg").textContent = t;
-  renderProfileBox(); renderBankBox(); renderDocsBox().catch(() => {});
+  renderProfileBox(); renderBankBox(); renderDocsBox().catch(() => {}); renderAvailBox().catch(() => {});
   $("#bkJson").onclick = () => backupJSON(bm);
   $("#bkCsv").onclick = () => reportCSV(bm);
   const rs = $("#bkRestore"); if (rs) rs.onchange = () => { const f = rs.files && rs.files[0]; if (f) restoreBackup(f, bm); rs.value = ""; };
@@ -3862,10 +3907,12 @@ async function renderMilestones(el, tabs) {
 }
 
 /* a short note about the latest update, shown once per instructor (per device) and closed with one tap */
-const NEW_VER = "1.3.2";
-const WHATS_NEW = ["<b>Simpler hours:</b> ground lessons show just a Ground box; flights show Dual or Solo, with cross-country, night and instrument as optional boxes.",
-  "<b>Previous time</b> is now a small box on the training plan. Tap <b>Credit</b> on lessons a transfer student already did.",
-  "<b>✎ Edit hours</b> shows every lesson's times on one page.", "Admins can <b>rename instructors</b> on the School tab.", "Lots of small checks so typos and odd entries can't cause trouble."];
+const NEW_VER = "2.0";
+const WHATS_NEW = ["<b>Student app:</b> invite a student from their page. They see their next lesson, homework and progress, never grades, scores or anything 🔒.",
+  "<b>Two note boxes</b> per lesson (👁 student sees / 🔒 instructors only) and <b>Preview as student</b>.",
+  "<b>🔗 Resources</b> on each topic: your videos, links and PDFs show up in the Homework of students weak on it. PDFs live in the new <b>Documents</b> library (School tab).",
+  "<b>Office and Maintenance roles</b> (School tab), an <b>Office</b> tab with roster, prospects and open flights, and <b>My availability</b>. Accept open flights on your Dashboard.",
+  "Weather split into theory, hazards and reports; lesson and checkride question banks kept separate; your own syllabus versions; checkride Part 1/Part 2; aircraft tach, 100-hour and annual warnings."];
 function whatsNewHtml() {
   if (store.get("ct:seenVer", "") === NEW_VER) return "";
   if (!store.get("ct:seenVer", "") && !STUDENTS.length) { store.set("ct:seenVer", NEW_VER); return ""; } // brand-new instructors don't need it
@@ -3876,7 +3923,7 @@ async function renderOverview() {
   const wn = whatsNewHtml(); let wb = $("#wnBox"); if (!wb) { wb = document.createElement("div"); wb.id = "wnBox"; el.parentNode.insertBefore(wb, el); }
   wb.innerHTML = wn; const wk = $("#wnOk"); if (wk) wk.onclick = () => { store.set("ct:seenVer", NEW_VER); wb.innerHTML = ""; };
   let bx = $("#dashAlerts"); if (!bx) { bx = document.createElement("div"); bx.id = "dashAlerts"; el.parentNode.insertBefore(bx, el); }
-  loadAircraft().then(() => { if (!bx.isConnected) return; bx.innerHTML = backupNagHtml() + mxWarnHtml(); bindMxWarn(bx); const bn = $("#bkNag"); if (bn) bn.onclick = () => backupJSON(t => { const m = $("#bkNagMsg"); if (m) m.textContent = t; }); const bl = $("#bkLater"); if (bl) bl.onclick = () => { store.set("ct:bkLater:" + school().id, Date.now()); bx.querySelector(".bknag").remove(); }; }).catch(() => {});
+  loadAircraft().then(async () => { let sa = ""; try { sa = await staffAlertsHtml(); } catch (e) {} if (!bx.isConnected) return; bx.innerHTML = backupNagHtml() + sa + mxWarnHtml(); bindMxWarn(bx); bindStaffAlerts(bx); const bn = $("#bkNag"); if (bn) bn.onclick = () => backupJSON(t => { const m = $("#bkNagMsg"); if (m) m.textContent = t; }); const bl = $("#bkLater"); if (bl) bl.onclick = () => { store.set("ct:bkLater:" + school().id, Date.now()); bx.querySelector(".bknag").remove(); }; }).catch(() => {});
   const tabs = `<div class="segtabs ovtabs" role="tablist"><button data-ovtab="students" role="tab" class="${OV_TAB !== "ms" ? "on" : ""}">Students</button><button data-ovtab="ms" role="tab" class="${OV_TAB === "ms" ? "on" : ""}">Milestones</button></div>`;
   if (OV_TAB === "ms") return renderMilestones(el, tabs);
   const list = visibleStudents();
@@ -4283,7 +4330,7 @@ async function openCkr(x) {
   dlgShell(`Checkride result: ${esc(x.name)}`, `<div class="row"><label class="meta">Date<input type="date" id="ckD" value="${today()}" style="min-height:40px"></label>
     <label class="meta">Result<select id="ckR" class="f" style="margin-top:4px"><option value="pass">Passed</option><option value="fail">Disapproved (notice of disapproval)</option><option value="disc">Discontinued (letter of discontinuance)</option></select></label></div>
     <div class="row"><label class="meta" style="flex:1">Examiner<input type="text" id="ckE" maxlength="80" style="width:100%;margin-top:4px"></label>
-    <label class="meta" style="flex:1">Recommending instructor<select id="ckRec" class="f" style="width:100%;margin-top:4px">${MEMBERS.map(m => `<option value="${esc(m.user_id)}" ${m.user_id === ME ? "selected" : ""}>${esc(m.display_name || "")}</option>`).join("")}</select></label></div>
+    <label class="meta" style="flex:1">Recommending instructor<select id="ckRec" class="f" style="width:100%;margin-top:4px">${MEMBERS.filter(TEACH).map(m => `<option value="${esc(m.user_id)}" ${m.user_id === ME ? "selected" : ""}>${esc(m.display_name || "")}</option>`).join("")}</select></label></div>
     <div id="ckTaskBox" hidden><p class="meta" style="margin:0 0 4px">Areas failed or not completed (they become a retest lesson at the top of the plan):</p><div class="cktasks">${areas.map(a => `<div><b class="meta">${esc(a)}</b><div class="chips">${tasks.filter(t => t.area === a).map(t => `<button type="button" class="tag" data-ckt="${esc(t.code)}" title="${esc(t.name)}">${esc(t.code)} ${esc(t.name)}</button>`).join("")}</div></div>`).join("")}</div></div>
     <label class="meta">Notes<input type="text" id="ckN" maxlength="200" style="width:100%;margin-top:4px"></label>`,
     async () => {
@@ -4611,7 +4658,7 @@ async function renderAircraft() {
     el.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><h2 style="font-size:clamp(28px,3.4vw,40px)">Aircraft</h2><p class="meta" style="margin:4px 0 0">Data cards, weight and balance, and takeoff/landing distances from each airplane's POH. Lessons and questions use the student's aircraft.</p></div>${canAc() ? `<button class="btn pri" id="acAdd">+ Add aircraft</button>` : ""}</div>
       ${AC_ERR ? `<div class="warn" style="margin-top:10px">${esc(AC_ERR)}</div>` : ""}
       <div class="acgrid">${list.map(x => `<article class="accard" data-acopen="${esc(x.id)}" tabindex="0"><div><h3>${esc(x.model)}</h3><p class="meta" style="margin:2px 0 0">${x.tail ? `<b>${esc(x.tail)}</b> · ` : ""}${esc(x.eng.desc.split(":")[0])}</p><p class="meta" style="margin:4px 0 0">${x.tpl ? `<span class="hchip">Built in · from the POH</span>` : `<span class="hchip act">Set up by your school</span>`}</p>${(() => { const v = avOf(x); if (!v) return `<p class="meta" style="margin:4px 0 0">Avionics not entered</p>`; const due = avDueOf(v).filter(z => z.st !== "ok"); return `<p class="meta" style="margin:4px 0 0">${esc(avSummary(v))}</p>${due.map(z => `<span class="duest ${z.st}">${esc(avDueText(z))}</span>`).join(" ")}`; })()}</div>
-        ${x.dbId ? mxLine(x) : ""}<div class="row"><button class="btn" data-acgo="${esc(x.id)}|card">Data card</button>${x.dbId && x.tail ? `<button class="btn" data-acmx="${esc(x.id)}">Tach & inspections</button>` : ""}<button class="btn" data-acgo="${esc(x.id)}|wb">Weight & balance</button><button class="btn" data-acgo="${esc(x.id)}|perf">Takeoff & landing</button></div></article>`).join("")}</div></div>`;
+        ${x.dbId ? mxLine(x) : ""}<div class="row"><button class="btn" data-acgo="${esc(x.id)}|card">Data card</button>${x.dbId && x.tail && myRole() !== "office" ? `<button class="btn" data-acmx="${esc(x.id)}">Tach & inspections</button>` : ""}<button class="btn" data-acgo="${esc(x.id)}|wb">Weight & balance</button><button class="btn" data-acgo="${esc(x.id)}|perf">Takeoff & landing</button></div></article>`).join("")}</div></div>`;
     el.querySelectorAll("[data-acgo]").forEach(b => b.onclick = e => { e.stopPropagation(); const [id, tab] = b.dataset.acgo.split("|"); ACV = { id, tab }; renderAircraft(); scrollTo(0, 0); });
     el.querySelectorAll("[data-acopen]").forEach(c => c.onclick = () => { ACV = { id: c.dataset.acopen, tab: "card" }; renderAircraft(); scrollTo(0, 0); });
     const ad = $("#acAdd"); if (ad) ad.onclick = openAcAdd;
@@ -5618,6 +5665,7 @@ let SV_T = null;
 function schedulePublish() { clearTimeout(SV_T); SV_T = setTimeout(() => publishStudentView().catch(() => {}), 2500); }
 async function publishStudentView(force) {
   const x = cur(); if (!x || !SB || !PLAN) return; const y = SYLLABI.find(z => z.id === PLAN.yid); if (!y) return;
+  publishOfficeView(x, y, PLAN.data).catch(() => {});
   if (!force && !(STU_LINKS[x.id] || {}).any) return; // only students who use the student app
   const data = await buildStudentView(x, y, PLAN.data);
   const { error } = await SB.from("student_views").upsert({ student_id: x.id, school_id: x.schoolId || school().id, data, updated_at: new Date().toISOString(), updated_by: ME });
@@ -5869,11 +5917,287 @@ async function renderDocsBox() {
   };
 }
 
+/* =====================================================================================
+   2.0 Part 6: office and maintenance staff. The office sees a safe summary only: status, % complete, next milestone,
+   a green/yellow/red line worked out from grades (never the grades), dates and hours. No billing anywhere.
+   ===================================================================================== */
+const TEACH = m => !!m && (m.role === "admin" || m.role === "instructor");
+const staffRole = () => ["office", "maintenance"].includes(myRole()) ? myRole() : "";
+const isOfficeish = () => ["admin", "office"].includes(myRole());
+const ROLE_NAMES = { admin: "Admin", instructor: "Instructor", office: "Office", maintenance: "Maintenance" };
+const DEFAULT_DOCS = ["Student pilot certificate", "Medical certificate", "Photo ID", "Proof of citizenship (TSA)"];
+const docsOf = n => { const d = (n && n.docs) || {}; return (d.items && d.items.length ? d.items : DEFAULT_DOCS.map(name => ({ name, have: false }))); };
+const missingDocs = n => docsOf(n).filter(z => !z.have).map(z => z.name);
+const SLOTS = [["am", "Morning"], ["pm", "Afternoon"], ["eve", "Evening"]];
+const AV_WANTS = [["students", "More students"], ["discovery", "Discovery flights"], ["checkrides", "Checkride prep"], ["solo", "Solo and cross-country sign-offs"], ["fewer", "Fewer hours for now"]];
+const slotOf = t => { const h = +String(t || "").split(":")[0]; return !String(t || "").trim() || isNaN(h) ? "" : h < 12 ? "am" : h < 17 ? "pm" : "eve"; };
+const dowOf = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); if (!m) return -1; return (new Date(+m[1], +m[2] - 1, +m[3]).getDay() + 6) % 7; };
+const lineColor = avg => avg == null ? "" : avg >= 3.75 ? "green" : avg >= 2.75 ? "yellow" : "red";
+const LINE_WORD = { green: "On track", yellow: "Needs a bit more", red: "Struggling", "": "Not graded yet" };
+
+/* ---------- instructor side: publish the office summary ---------- */
+function buildOfficeView(x, y, plan) {
+  const s = planStats(y, plan), stages = y.data.stages || [], h = planHours(y, plan), n = notesOf(x);
+  const nx = s.next, si = nx ? Math.max(0, stages.findIndex(z => z.id === (nx.stage || {}).id)) : stages.length;
+  const left = nx ? planLessons(y, plan).filter(l => l.stage && l.stage.id === nx.stage.id && !["done", "credit", "skip"].includes(((plan.L || {})[l.id] || {}).st)).length : 0;
+  const status = (n.hold || {}).on ? "On hold" : !nx ? "Finished" : ckrTabOn(x) ? "Checkride prep" : s.done ? "Training" : "Just started";
+  const instr = [x.createdBy, ...(x.sharedWith || [])].filter(Boolean).slice(0, 3);
+  return { v: 1, at: Date.now(), status, pct: s.total ? Math.round(s.done / s.total * 100) : 0, milestone: nx ? `${stageWord(Math.min(si, 2))}: ${left} lesson${left === 1 ? "" : "s"} to go` : "Course complete",
+    next: nx ? { code: nx.code || "", title: studentTitle(nx.title), date: ((plan.L || {})[nx.id] || {}).date || "" } : null, line: lineColor(s.avg), last: s.last || "",
+    hours: { total: h.total || 0, dual: h.dual || 0, solo: h.solo || 0, xc: (h.xc || 0) + (h.soloxc || 0), night: h.night || 0 },
+    instr: instr.map(u => (MEMBERS.find(m => m.user_id === u) || {}).display_name || (u === ME ? MYNAME : "")).filter(Boolean),
+    dates: deadlinesOf(x).filter(d => !/retest/i.test(d.label)).map(d => ({ label: d.label, date: d.date })).slice(0, 8) };
+}
+async function publishOfficeView(x, y, plan) {
+  if (!SB || !x || !y) return; const data = buildOfficeView(x, y, plan);
+  await SB.from("office_views").upsert({ student_id: x.id, school_id: x.schoolId || school().id, data, updated_at: new Date().toISOString(), updated_by: ME });
+}
+
+/* ---------- loading staff data ---------- */
+let OF = { tab: store.get("ckr:oftab", "today"), roster: [], pros: [], flights: [], avail: [], q: "", err: "" };
+async function loadOffice() {
+  const sc = school(); if (!sc || !SB) return;
+  const [m, r, p, f, a] = await Promise.all([memberQuery(sc.id), SB.rpc("office_roster", { p_school: sc.id }), SB.from("prospects").select("*").eq("school_id", sc.id), SB.from("flight_requests").select("*").eq("school_id", sc.id), SB.from("availability").select("*").eq("school_id", sc.id)]);
+  if (!m.error) MEMBERS = m.data || [];
+  const bad = [r, p, f, a].find(z => z.error); OF.err = bad ? (/office_roster|prospects|flight_requests|availability|schema cache|does not exist|function/i.test(bad.error.message || "") ? "The office tools need the 2.0 database update: ask your admin to run schema.sql again in Supabase." : errText(bad.error)) : "";
+  OF.roster = (r.data || []).sort((a2, b) => a2.name.localeCompare(b.name)); OF.pros = p.data || []; OF.flights = f.data || []; OF.avail = a.data || [];
+}
+const mname = u => (MEMBERS.find(m => m.user_id === u) || {}).display_name || "";
+const sumOf = r => r.summary || {};
+
+/* ---------- ranked call list ---------- */
+function callList(fr) {
+  const slot = slotOf(fr.start_time), dow = dowOf(fr.day), counts = {};
+  OF.roster.forEach(r => { counts[r.instructor] = (counts[r.instructor] || 0) + 1; });
+  return MEMBERS.filter(TEACH).map(m => {
+    const av = ((OF.avail.find(a => a.user_id === m.user_id) || {}).data) || {}, why = []; let sc = 0;
+    const b = dow >= 0 && slot ? ((av.blocks || {})[DAYS[dow]] || {})[slot] : "";
+    if (b === "no") return null;
+    if (b === "pref") { sc += 3; why.push(`prefers ${DAYS[dow]} ${(SLOTS.find(z => z[0] === slot) || ["", ""])[1].toLowerCase()}s`); }
+    else if (b === "ok") { sc += 1; why.push("only if needed then"); }
+    else if (!av.blocks) why.push("hasn't set availability");
+    const cap = +av.cap || 0, have = counts[m.user_id] || 0;
+    if (cap) { if (have >= cap) { sc -= 2; why.push(`full (${have} of ${cap} students)`); } else { sc += 1; why.push(`room for ${cap - have} more student${cap - have === 1 ? "" : "s"}`); } }
+    if (+av.minFlight && +fr.hours < +av.minFlight) { sc -= 2; why.push(`usually wants ${fmtH(+av.minFlight)}+ flights`); }
+    const w = av.wants || [];
+    if (fr.kind === "discovery" && (w.includes("discovery") || w.includes("students"))) { sc += 2; why.push(w.includes("discovery") ? "wants discovery flights" : "wants more students"); }
+    if (fr.kind === "checkride" && w.includes("checkrides")) { sc += 2; why.push("wants checkride prep"); }
+    if (w.includes("fewer")) { sc -= 1; why.push("asked for fewer hours"); }
+    if (fr.student_id) { const r = OF.roster.find(z => z.student_id === fr.student_id); if (r && (r.instructor === m.user_id || (r.shared_with || []).includes(m.user_id))) { sc += 4; why.unshift(`teaches ${r.name.split(" ")[0]}`); } }
+    return { m, sc, why };
+  }).filter(Boolean).sort((a2, b) => b.sc - a2.sc);
+}
+
+/* ---------- the Office tab ---------- */
+async function renderOffice(skipLoad) {
+  const el = $("#officeBody"); if (!el) return;
+  if (!isOfficeish()) { el.innerHTML = `<div class="card"><p>The Office tab is for office staff and admins.</p></div>`; return; }
+  if (!skipLoad) { if (!el.innerHTML.trim()) el.innerHTML = `<p class="meta">Loading…</p>`; try { await loadOffice(); } catch (e) { OF.err = errText(e); } }
+  const tabs = [["today", "Today"], ["students", "Students"], ["flights", "Flights"], ["instructors", "Instructors"]];
+  el.innerHTML = `<div class="card"><h2 style="font-size:clamp(28px,3.4vw,40px)">Office</h2><p class="meta" style="margin:2px 0 10px">${esc(school().name)} · schedule, paperwork and new students. Grades and instructor notes stay with the instructors.</p>
+    ${OF.err ? `<div class="warn">${esc(OF.err)}</div>` : ""}
+    <div class="segtabs" role="tablist">${tabs.map(([k, t]) => `<button data-oft="${k}" class="${OF.tab === k ? "on" : ""}" role="tab">${t}</button>`).join("")}</div><div id="ofBody"></div></div>`;
+  el.querySelectorAll("[data-oft]").forEach(b => b.onclick = () => { OF.tab = b.dataset.oft; store.set("ckr:oftab", OF.tab); renderOffice(true); });
+  const body = $("#ofBody");
+  ({ today: ofToday, students: ofStudents, flights: ofFlights, instructors: ofInstructors }[OF.tab] || ofToday)(body);
+}
+function ofToday(body) {
+  const t = today(), soon = addDays(t, 14), open = OF.flights.filter(f => f.status === "open" && f.day >= t).sort((a, b) => (a.day + a.start_time).localeCompare(b.day + b.start_time));
+  const due = OF.pros.filter(p => !["converted", "closed"].includes(p.status) && (!p.next_at || p.next_at <= t));
+  const quiet = OF.roster.filter(r => !r.hold && sumOf(r).status !== "Finished" && (() => { const d = daysSince(sumOf(r).last || (r.last_at || "").slice(0, 10) || (r.created_at || "").slice(0, 10)); return d != null && d >= 30; })());
+  const docs = OF.roster.map(r => ({ r, miss: missingDocs({ docs: r.docs }) })).filter(z => z.miss.length);
+  const dates = []; OF.roster.forEach(r => { const s = sumOf(r); if (r.ckr_date && r.ckr_date.d && r.ckr_date.d >= t && r.ckr_date.d <= soon) dates.push({ d: r.ckr_date.d, t: `${r.name}: checkride` }); (s.dates || []).forEach(z => { if (z.date >= t && z.date <= soon) dates.push({ d: z.date, t: `${r.name}: ${z.label}` }); else if (z.date < t) dates.push({ d: z.date, t: `${r.name}: ${z.label} (expired)`, bad: true }); }); if (r.hold && r.hold.back && r.hold.back >= t && r.hold.back <= soon) dates.push({ d: r.hold.back, t: `${r.name}: back from hold` }); });
+  OF.flights.filter(f => f.status === "taken" && f.day >= t && f.day <= soon).forEach(f => dates.push({ d: f.day, t: `${f.who}: ${f.kind === "discovery" ? "discovery flight" : f.kind} with ${mname(f.taken_by) || "an instructor"}${f.start_time ? " at " + f.start_time : ""}` }));
+  dates.sort((a, b) => a.d.localeCompare(b.d));
+  body.innerHTML = `<div class="ofgrid">
+    <div class="ofcard"><span class="sk">Open flights</span>${open.length ? open.slice(0, 4).map(f => `<div class="ofrow"><b>${esc(fmtD(f.day))}${f.start_time ? " " + esc(f.start_time) : ""}</b> ${esc(f.who)} <span class="meta">${esc(kindWord(f.kind))} · ${fmtH(+f.hours)}</span>
+        <p class="meta" style="margin:2px 0 0">Call first: ${callList(f).slice(0, 3).map(c => `<b>${esc(c.m.display_name)}</b> (${esc(c.why.slice(0, 2).join(", ") || "available")})`).join(" · ") || "nobody marked available"}</p></div>`).join("") : `<p class="meta">No open flights.</p>`}<button class="btn" data-ofgo="flights">Post a flight</button></div>
+    <div class="ofcard"><span class="sk">Reach out today</span>${due.length ? due.slice(0, 6).map(p => `<div class="ofrow"><b>${esc(p.name)}</b> ${p.phone ? `<a href="tel:${esc(p.phone.replace(/[^0-9+]/g, ""))}">${esc(p.phone)}</a>` : ""} <span class="meta">${esc(PRO_ST[p.status] || p.status)}${p.goal ? " · " + esc(p.goal) : ""}</span></div>`).join("") : `<p class="meta">Nobody to call today.</p>`}<button class="btn" data-ofgo="students">Prospects</button></div>
+    <div class="ofcard"><span class="sk">Coming up (2 weeks)</span>${dates.length ? dates.slice(0, 10).map(z => `<div class="ofrow ${z.bad ? "bad" : ""}"><b>${esc(fmtD(z.d))}</b> ${esc(z.t)}</div>`).join("") : `<p class="meta">Nothing in the next two weeks.</p>`}</div>
+    <div class="ofcard"><span class="sk">Gone quiet (30+ days)</span>${quiet.length ? quiet.map(r => `<div class="ofrow"><b>${esc(r.name)}</b> <span class="meta">${sumOf(r).last ? "last flew " + esc(fmtD(sumOf(r).last)) : "no lessons yet"} · ${esc(mname(r.instructor) || "no instructor")}</span></div>`).join("") : `<p class="meta">Everyone has flown in the last 30 days.</p>`}</div>
+    <div class="ofcard"><span class="sk">Missing documents</span>${docs.length ? docs.slice(0, 8).map(z => `<div class="ofrow"><button class="linkbtn" data-ofstu="${esc(z.r.student_id)}">${esc(z.r.name)}</button> <span class="meta">${esc(z.miss.join(", "))}</span></div>`).join("") : `<p class="meta">All paperwork is in.</p>`}</div>
+  </div>`;
+  body.querySelectorAll("[data-ofgo]").forEach(b => b.onclick = () => { OF.tab = b.dataset.ofgo; store.set("ckr:oftab", OF.tab); renderOffice(true); });
+  body.querySelectorAll("[data-ofstu]").forEach(b => b.onclick = () => openOfficeStudent(b.dataset.ofstu));
+}
+const kindWord = k => ({ discovery: "Discovery flight", lesson: "Lesson", checkride: "Checkride", stage: "Stage check", other: "Flight" })[k] || "Flight";
+const PRO_ST = { new: "New", contacted: "Contacted", booked: "Discovery flight booked", flown: "Flew discovery flight", converted: "Now a student", closed: "Closed" };
+function ofStudents(body) {
+  const q = OF.q.trim().toLowerCase(), list = OF.roster.filter(r => !q || r.name.toLowerCase().includes(q) || (sumOf(r).instr || []).join(" ").toLowerCase().includes(q));
+  const pros = OF.pros.filter(p => p.status !== "converted" && p.status !== "closed" && (!q || p.name.toLowerCase().includes(q))).sort((a, b) => String(a.next_at || "").localeCompare(String(b.next_at || "")));
+  body.innerHTML = `<input id="ofQ" type="search" placeholder="Search by student or instructor name" value="${esc(OF.q)}" maxlength="60" style="width:100%;min-height:46px;margin:4px 0 10px">
+    <div class="roster">${list.map(r => { const s = sumOf(r), miss = missingDocs({ docs: r.docs }); return `<button class="rrow" data-ofstu="${esc(r.student_id)}"><span class="ldot ${esc(s.line || "none")}" title="${esc(LINE_WORD[s.line || ""])}"></span>
+      <span class="rmain"><b>${esc(r.name)}</b><span class="meta">${esc(r.hold ? "On hold" : s.status || "Not started")} · ${esc(s.instr && s.instr.length ? s.instr.join(", ") : mname(r.instructor) || "no instructor")}</span>
+      <span class="meta">${s.milestone ? esc(s.milestone) : "No training plan yet"}${s.hours ? " · " + fmtH(s.hours.total) + " total" : ""}${miss.length ? ` · <span class="docmiss">${miss.length} document${miss.length === 1 ? "" : "s"} missing</span>` : ""}</span></span>
+      <span class="rpct"><b>${s.pct != null ? s.pct + "%" : "–"}</b><span class="meta">done</span></span></button>`; }).join("") || `<p class="meta">${q ? "No students match." : "No students yet. Convert a prospect below, or instructors add students on their Students tab."}</p>`}</div>
+    <p class="meta" style="margin:6px 0 0">The dot: <span class="ldot green"></span> on track · <span class="ldot yellow"></span> needs a bit more · <span class="ldot red"></span> struggling. Worked out from grades only; talk to the instructor for details.</p>
+    <h3 class="sect">Prospects</h3><div class="row"><button class="btn pri" id="ofNewPro">+ Discovery flight / new prospect</button></div><div id="ofProForm"></div>
+    <div class="roster">${pros.map(p => { const late = p.next_at && p.next_at <= today(); return `<div class="rrow pro"><span class="rmain"><b>${esc(p.name)}</b><span class="meta">${esc(PRO_ST[p.status] || p.status)}${p.phone ? ` · <a href="tel:${esc(p.phone.replace(/[^0-9+]/g, ""))}">${esc(p.phone)}</a>` : ""}${p.email ? " · " + esc(p.email) : ""}</span>
+      <span class="meta">${p.goal ? esc(p.goal) + " · " : ""}${p.times ? "best: " + esc(p.times) + " · " : ""}${p.next_at ? `<span class="${late ? "docmiss" : ""}">reach out ${esc(fmtD(p.next_at))}</span>` : ""}</span></span>
+      <span class="row" style="flex-wrap:wrap;justify-content:flex-end"><button class="btn xs" data-procall="${esc(p.id)}">Called</button><button class="btn xs" data-probook="${esc(p.id)}">Book flight</button><button class="btn xs pri" data-proconv="${esc(p.id)}">Make student</button><button class="btn ghost xs" data-proclose="${esc(p.id)}">Close</button></span></div>`; }).join("") || `<p class="meta">No open prospects.</p>`}</div>`;
+  const qi = $("#ofQ"); qi.oninput = () => { OF.q = qi.value.slice(0, 60); clearTimeout(qi._t); qi._t = setTimeout(() => { const pos = qi.selectionStart; ofStudents(body); const n = $("#ofQ"); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} }, 250); };
+  body.querySelectorAll("[data-ofstu]").forEach(b => b.onclick = () => openOfficeStudent(b.dataset.ofstu));
+  $("#ofNewPro").onclick = () => proForm($("#ofProForm"));
+  const upd = async (id, row) => { const { error } = await SB.from("prospects").update(row).eq("id", id); if (error) return alertMsg(errText(error)); await loadOffice(); renderOffice(true); };
+  body.querySelectorAll("[data-procall]").forEach(b => b.onclick = () => { if (b.disabled) return; b.disabled = true; const p = OF.pros.find(z => z.id === b.dataset.procall); upd(p.id, { status: p.status === "new" ? "contacted" : p.status, next_at: addDays(today(), 3) }); });
+  body.querySelectorAll("[data-proclose]").forEach(b => b.onclick = () => { if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again"; return; } upd(b.dataset.proclose, { status: "closed", next_at: null }); });
+  body.querySelectorAll("[data-probook]").forEach(b => b.onclick = () => { const p = OF.pros.find(z => z.id === b.dataset.probook); OF.tab = "flights"; OF.pre = { kind: "discovery", who: p.name, prospect_id: p.id }; store.set("ckr:oftab", "flights"); renderOffice(true); });
+  body.querySelectorAll("[data-proconv]").forEach(b => b.onclick = () => convertPro(OF.pros.find(z => z.id === b.dataset.proconv)));
+}
+function proForm(box) {
+  box.innerHTML = `<form class="panel" id="pfF" style="margin-top:8px" novalidate><div class="sgrid"><label class="meta">Name<input id="pfName" maxlength="60" autocomplete="off" required></label><label class="meta">Phone<input id="pfPhone" type="tel" inputmode="tel" maxlength="30"></label>
+    <label class="meta">Email<input id="pfEmail" type="email" maxlength="120"></label><label class="meta">Goal<input id="pfGoal" maxlength="200" placeholder="e.g. Private pilot, career, just curious"></label>
+    <label class="meta">Best times<input id="pfTimes" maxlength="200" placeholder="e.g. Weekday mornings"></label><label class="meta">Heard about us from<input id="pfSrc" maxlength="60" placeholder="e.g. Google, friend, airport day"></label></div>
+    <div class="row"><button class="btn pri" type="submit" id="pfGo">Save prospect</button><button class="btn ghost" type="button" id="pfNo">Cancel</button></div><p class="msg err" id="pfMsg"></p></form>`;
+  $("#pfNo").onclick = () => box.innerHTML = ""; $("#pfName").focus();
+  $("#pfF").onsubmit = async e => { e.preventDefault(); const b = $("#pfGo"), m = t => $("#pfMsg").textContent = t; if (b.disabled) return;
+    const name = cleanName($("#pfName").value), bad = nameProblem(name, "their name"); if (bad) return m(bad);
+    const phone = String($("#pfPhone").value || "").replace(/[^0-9+()\-. x]/g, "").trim().slice(0, 30), email = String($("#pfEmail").value || "").trim().slice(0, 120);
+    if (!phone && !email) return m("Add a phone number or an email so someone can reach them.");
+    if (phone && phone.replace(/\D/g, "").length < 7) return m("That phone number looks too short.");
+    if (email && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) return m("That email doesn't look right.");
+    b.disabled = true; const { error } = await SB.from("prospects").insert({ school_id: school().id, name, phone, email, goal: cleanTitle($("#pfGoal").value).slice(0, 200), times: cleanTitle($("#pfTimes").value).slice(0, 200), source: cleanTitle($("#pfSrc").value).slice(0, 60), next_at: today() });
+    b.disabled = false; if (error) return m(errText(error)); await loadOffice(); renderOffice(true); };
+}
+function convertPro(p) {
+  const el = $("#shareBody"), ins = MEMBERS.filter(TEACH), counts = {}; OF.roster.forEach(r => counts[r.instructor] = (counts[r.instructor] || 0) + 1);
+  const rank = callList({ kind: "discovery", day: "", start_time: "", hours: 1.5 }).map(c => c.m.user_id), sorted = ins.sort((a, b) => rank.indexOf(a.user_id) - rank.indexOf(b.user_id));
+  el.innerHTML = `<h3 style="font-size:22px">Make ${esc(p.name)} a student</h3><p class="meta">Pick their instructor. They'll see ${esc(p.name.split(" ")[0])} on their Students tab right away.</p>
+    <div class="reslist2">${sorted.map((m, i) => { const av = ((OF.avail.find(a => a.user_id === m.user_id) || {}).data) || {}; return `<label class="ckl"><input type="radio" name="cvI" value="${esc(m.user_id)}" ${(p.instructor ? p.instructor === m.user_id : i === 0) ? "checked" : ""}> <span><b>${esc(m.display_name)}</b> <span class="meta">${counts[m.user_id] || 0}${+av.cap ? " of " + (+av.cap) : ""} students</span></span></label>`; }).join("")}</div>
+    <div class="row"><button class="btn pri" id="cvGo">Make student</button><button class="btn" data-close>Cancel</button></div><p class="msg err" id="cvMsg"></p>`;
+  $("#shareDlg").classList.add("on"); el.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $("#shareDlg").classList.remove("on"));
+  $("#cvGo").onclick = async () => { const b = $("#cvGo"); if (b.disabled) return; const sel = el.querySelector("[name=cvI]:checked"); if (!sel) return $("#cvMsg").textContent = "Pick an instructor.";
+    b.disabled = true; const { error } = await SB.rpc("convert_prospect", { p_id: p.id, p_instructor: sel.value }); b.disabled = false;
+    if (error) return $("#cvMsg").textContent = errText(error); $("#shareDlg").classList.remove("on"); await loadOffice(); renderOffice(true); };
+}
+function openOfficeStudent(id) {
+  const r = OF.roster.find(z => z.student_id === id); if (!r) return; const s = sumOf(r), el = $("#shareBody"), items = docsOf({ docs: r.docs }).map(z => ({ ...z })), h = s.hours || {};
+  el.innerHTML = `<h3 style="font-size:24px;margin:0">${esc(r.name)}</h3><p class="meta" style="margin:2px 0 8px"><span class="ldot ${esc(s.line || "none")}"></span> ${esc(LINE_WORD[s.line || ""])} · ${esc(r.hold ? "On hold" + (r.hold.back ? " until " + fmtD(r.hold.back) : "") : s.status || "Not started")}</p>
+    <div class="kpis"><div class="kpi"><b>${s.pct != null ? s.pct + "%" : "–"}</b><span>of the course done</span></div><div class="kpi"><b>${fmtH(h.total || 0)}</b><span>total hours</span></div><div class="kpi"><b>${fmtH(h.solo || 0)}</b><span>solo</span></div><div class="kpi"><b>${fmtH(h.xc || 0)}</b><span>cross-country</span></div></div>
+    <p style="margin:8px 0 0"><b>Next milestone:</b> ${esc(s.milestone || "No training plan yet")}</p>
+    ${s.next ? `<p style="margin:4px 0 0"><b>Next lesson:</b> ${esc((s.next.code ? s.next.code + ": " : "") + s.next.title)}${s.next.date ? " · " + esc(fmtD(s.next.date)) : ""}</p>` : ""}
+    <p style="margin:4px 0 0"><b>Instructor${(s.instr || []).length > 1 ? "s" : ""}:</b> ${esc((s.instr && s.instr.length ? s.instr : [mname(r.instructor)]).filter(Boolean).join(", ") || "none")}</p>
+    ${r.ckr_date && r.ckr_date.d ? `<p style="margin:4px 0 0"><b>Checkride:</b> ${esc(fmtD(r.ckr_date.d))}</p>` : ""}
+    ${(s.dates || []).length ? `<p style="margin:4px 0 0"><b>Dates:</b> ${s.dates.map(d => `${esc(d.label)} ${esc(fmtD(d.date))}`).join(" · ")}</p>` : ""}
+    <p class="sk2">Documents</p><div id="odItems">${items.map((z, i) => `<label class="ckl"><input type="checkbox" data-odi="${i}" ${z.have ? "checked" : ""}> <span>${esc(z.name)}</span></label>`).join("")}</div>
+    <div class="row"><input id="odNew" maxlength="60" placeholder="Add a document (e.g. Logbook copy)" style="flex:1 1 200px;min-height:44px"><button class="btn" id="odAdd">Add</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn pri" id="odSave">Save</button><button class="btn" data-close>Close</button></div><p class="msg" id="odMsg"></p>
+    <p class="meta">${s.at ? "Summary updated " + esc(fmtD(new Date(s.at).toISOString().slice(0, 10))) + "." : "The instructor hasn't opened this student's plan since 2.0, so there's no summary yet."}</p>`;
+  $("#shareDlg").classList.add("on"); const close = () => $("#shareDlg").classList.remove("on"); el.querySelectorAll("[data-close]").forEach(b => b.onclick = close);
+  el.querySelectorAll("[data-odi]").forEach(c => c.onchange = () => { items[+c.dataset.odi].have = c.checked; });
+  $("#odAdd").onclick = () => { const v = cleanTitle($("#odNew").value).slice(0, 60); if (!v) return; if (items.some(z => z.name.toLowerCase() === v.toLowerCase())) return $("#odMsg").textContent = "That's already on the list."; if (items.length >= 20) return $("#odMsg").textContent = "That's plenty of documents."; items.push({ name: v, have: false }); $("#odNew").value = "";
+    $("#odItems").insertAdjacentHTML("beforeend", `<label class="ckl"><input type="checkbox" data-odi="${items.length - 1}"> <span>${esc(v)}</span></label>`); $("#odItems").lastElementChild.querySelector("input").onchange = e => { items[items.length - 1].have = e.target.checked; }; };
+  $("#odSave").onclick = async () => { const b = $("#odSave"); if (b.disabled) return; b.disabled = true; const docs = { items, at: Date.now(), by: ME };
+    const { error } = await SB.rpc("set_student_docs", { p_student: id, p_docs: docs }); b.disabled = false; if (error) return $("#odMsg").textContent = errText(error);
+    r.docs = docs; close(); renderOffice(true); };
+}
+function ofFlights(body) {
+  const t = today(), open = OF.flights.filter(f => f.status === "open").sort((a, b) => (a.day + a.start_time).localeCompare(b.day + b.start_time)), taken = OF.flights.filter(f => f.status === "taken" && f.day >= addDays(t, -7)).sort((a, b) => (a.day + a.start_time).localeCompare(b.day + b.start_time));
+  const pre = OF.pre || {}; OF.pre = null;
+  body.innerHTML = `<form class="panel" id="frF" novalidate><b>Post a flight</b><span class="meta" style="display:block;margin-bottom:6px">Instructors see it on their Dashboard. The first to tap Accept gets it and it goes on their calendar.</span>
+    <div class="sgrid"><label class="meta">Who<input id="frWho" list="frWhoL" maxlength="60" value="${esc(pre.who || "")}" placeholder="Student or prospect name" autocomplete="off" required><datalist id="frWhoL">${OF.roster.map(r => `<option value="${esc(r.name)}">`).join("")}${OF.pros.filter(p => p.status !== "closed").map(p => `<option value="${esc(p.name)}">`).join("")}</datalist></label>
+      <label class="meta">Kind<select id="frKind" class="f">${["discovery", "lesson", "stage", "checkride", "other"].map(k => `<option value="${k}" ${(pre.kind || "lesson") === k ? "selected" : ""}>${kindWord(k)}</option>`).join("")}</select></label>
+      <label class="meta">Day<input id="frDay" type="date" min="${t}" max="${addDays(t, 180)}" value="${addDays(t, 1)}" required></label><label class="meta">Start<input id="frTime" type="time" value="09:00" step="900"></label>
+      <label class="meta">Length (hours)<input id="frHrs" type="number" inputmode="decimal" min="0.5" max="12" step="0.5" value="${pre.kind === "discovery" ? 1 : 1.5}"></label>
+      <label class="meta">Airplane (optional)<select id="frAc" class="f"><option value="">Any</option>${acList().filter(a => a.tail).map(a => `<option>${esc(a.tail)}</option>`).join("")}</select></label></div>
+    <label class="meta">Note (optional)<input id="frNote" maxlength="300" placeholder="e.g. Bring the W&B sheet"></label>
+    <div class="row" style="margin-top:6px"><button class="btn pri" type="submit" id="frGo">Post flight</button></div><p class="msg err" id="frMsg"></p></form>
+    <h3 class="sect">Open</h3>${open.map(f => `<div class="rrow pro"><span class="rmain"><b>${esc(fmtD(f.day))}${f.start_time ? " " + esc(f.start_time) : ""} · ${esc(f.who)}</b><span class="meta">${esc(kindWord(f.kind))} · ${fmtH(+f.hours)}${f.aircraft ? " · " + esc(f.aircraft) : ""}${f.notes ? " · " + esc(f.notes) : ""}</span>
+      <span class="meta">Call list: ${callList(f).map((c, i) => `${i + 1}. <b>${esc(c.m.display_name)}</b> <span>(${esc(c.why.join(", ") || "available")})</span>`).join(" · ") || "nobody available then"}</span></span><button class="btn ghost xs" data-frx="${esc(f.id)}">Cancel</button></div>`).join("") || `<p class="meta">No open flights.</p>`}
+    <h3 class="sect">Taken</h3>${taken.map(f => `<div class="rrow pro"><span class="rmain"><b>${esc(fmtD(f.day))}${f.start_time ? " " + esc(f.start_time) : ""} · ${esc(f.who)}</b><span class="meta">${esc(kindWord(f.kind))} with ${esc(mname(f.taken_by) || "an instructor")}</span></span></div>`).join("") || `<p class="meta">None this week.</p>`}`;
+  body.querySelectorAll("[data-frx]").forEach(b => b.onclick = async () => { if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again"; return; } const { error } = await SB.from("flight_requests").update({ status: "cancelled" }).eq("id", b.dataset.frx); if (error) return alertMsg(errText(error)); await loadOffice(); renderOffice(true); });
+  $("#frF").onsubmit = async e => { e.preventDefault(); const b = $("#frGo"), m = x => $("#frMsg").textContent = x; if (b.disabled) return;
+    const who = cleanName($("#frWho").value), bad = nameProblem(who, "who's flying"); if (bad) return m(bad);
+    const day = $("#frDay").value, tm = $("#frTime").value, hrs = +$("#frHrs").value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return m("Pick a day."); if (day < t) return m("That day has already passed."); if (day > addDays(t, 180)) return m("Pick a day within the next 6 months.");
+    if (tm && !/^([01]\d|2[0-3]):[0-5]\d$/.test(tm)) return m("Pick a start time.");
+    if (!(hrs >= 0.5 && hrs <= 12)) return m("Length is 0.5 to 12 hours.");
+    const stu = OF.roster.find(r => r.name.toLowerCase() === who.toLowerCase()), pro = pre.prospect_id || (OF.pros.find(p => p.name.toLowerCase() === who.toLowerCase() && p.status !== "closed") || {}).id || null;
+    b.disabled = true; const { error } = await SB.from("flight_requests").insert({ school_id: school().id, kind: $("#frKind").value, who, student_id: stu ? stu.student_id : null, prospect_id: stu ? null : pro, day, start_time: tm || "", hours: Math.round(hrs * 10) / 10, aircraft: $("#frAc").value, notes: cleanTitle($("#frNote").value).slice(0, 300) });
+    if (!error && pro && !stu) await SB.from("prospects").update({ status: "booked", next_at: day }).eq("id", pro);
+    b.disabled = false; if (error) return m(errText(error)); await loadOffice(); renderOffice(true); };
+}
+function ofInstructors(body) {
+  const counts = {}; OF.roster.forEach(r => { (counts[r.instructor] = counts[r.instructor] || []).push(r.name); });
+  body.innerHTML = `<div class="ofgrid">${MEMBERS.filter(TEACH).map(m => { const av = ((OF.avail.find(a => a.user_id === m.user_id) || {}).data) || {}, st = counts[m.user_id] || [];
+    return `<div class="ofcard"><span class="sk">${esc(ROLE_NAMES[m.role])}</span><h3 style="margin:0">${esc(m.display_name)}</h3>
+      <p class="meta" style="margin:2px 0 6px">${st.length}${+av.cap ? " of " + (+av.cap) : ""} student${st.length === 1 ? "" : "s"}${+av.minFlight ? " · flights of " + fmtH(+av.minFlight) + "+" : ""}</p>
+      ${availGridHtml(av, true)}
+      ${(av.wants || []).length ? `<p style="margin:6px 0 0"><b>Wants:</b> ${esc(av.wants.map(w => (AV_WANTS.find(z => z[0] === w) || ["", w])[1]).join(", "))}</p>` : ""}${av.note ? `<p class="meta" style="margin:4px 0 0">${esc(av.note)}</p>` : ""}
+      ${st.length ? `<p class="meta" style="margin:6px 0 0">Teaches: ${esc(st.join(", "))}</p>` : ""}</div>`; }).join("") || `<p class="meta">No instructors yet.</p>`}</div>`;
+}
+const AV_SYM = { pref: ["✓", "Preferred"], ok: ["~", "Only if needed"], no: ["✕", "Not available"] };
+function availGridHtml(av, ro) {
+  if (ro && !av.blocks) return `<p class="meta">Hasn't set availability yet.</p>`;
+  return `<table class="avgrid"><thead><tr><th></th>${DAYS.map(d => `<th>${d}</th>`).join("")}</tr></thead><tbody>${SLOTS.map(([k, n]) => `<tr><th>${n}</th>${DAYS.map(d => { const v = ((av.blocks || {})[d] || {})[k] || ""; return `<td>${ro ? `<span class="avc ${v}" title="${esc((AV_SYM[v] || ["", "Not set"])[1])}">${(AV_SYM[v] || ["·"])[0]}</span>` : `<button type="button" class="avc ${v}" data-avd="${d}" data-avs="${k}" aria-label="${d} ${n}: ${esc((AV_SYM[v] || ["", "Not set"])[1])}">${(AV_SYM[v] || ["·"])[0]}</button>`}</td>`; }).join("")}</tr>`).join("")}</tbody></table>
+    <p class="meta" style="margin:2px 0 0">✓ Preferred · ~ Only if needed · ✕ Not available</p>`;
+}
+
+/* ---------- instructor: my availability (School tab) ---------- */
+async function renderAvailBox() {
+  const box = $("#availBox"); if (!box || !SB || !["admin", "instructor"].includes(myRole())) { if (box) box.remove(); return; }
+  const { data, error } = await SB.from("availability").select("*").eq("school_id", school().id).eq("user_id", ME).maybeSingle();
+  if (!box.isConnected) return;
+  if (error) { box.innerHTML = /availability|schema cache|does not exist/i.test(error.message || "") ? `<p class="meta">Availability needs the 2.0 database update (schema.sql).</p>` : `<p class="meta">${esc(errText(error))}</p>`; return; }
+  const av = JSON.parse(JSON.stringify((data && data.data) || {})); av.blocks = av.blocks || {};
+  const draw = () => {
+    box.innerHTML = `<h3 style="font-size:22px;margin:0">My availability</h3><p class="meta" style="margin:4px 0 8px">Tells the office when to call you first. Tap a block to cycle ✓ Preferred → ~ Only if needed → ✕ Not available.</p>
+      ${availGridHtml(av, false)}
+      <div class="sgrid" style="margin-top:8px"><label class="meta">Most students I can take<input id="avCap" type="number" inputmode="numeric" min="0" max="60" step="1" value="${+av.cap || ""}" placeholder="e.g. 8"></label>
+        <label class="meta">Shortest flight worth coming in for (hours)<input id="avMin" type="number" inputmode="decimal" min="0" max="8" step="0.5" value="${+av.minFlight || ""}" placeholder="e.g. 1.5"></label></div>
+      <p class="sk2">What I want</p><div class="row" style="flex-wrap:wrap">${AV_WANTS.map(([k, n]) => `<label class="ckl" style="margin:0 10px 0 0"><input type="checkbox" data-avw="${k}" ${(av.wants || []).includes(k) ? "checked" : ""}> <span>${n}</span></label>`).join("")}</div>
+      <label class="meta">Anything else for the office<input id="avNote" maxlength="200" value="${esc(av.note || "")}" placeholder="e.g. Off the first week of March"></label>
+      <div class="row" style="margin-top:8px"><button class="btn pri" id="avSave">Save availability</button><span class="meta" id="avMsg"></span></div>`;
+    box.querySelectorAll("[data-avd]").forEach(b => b.onclick = () => { const d = b.dataset.avd, k = b.dataset.avs, cur2 = (av.blocks[d] || {})[k] || "", nx = { "": "pref", pref: "ok", ok: "no", no: "" }[cur2]; av.blocks[d] = { ...(av.blocks[d] || {}), [k]: nx }; if (!nx) delete av.blocks[d][k]; b.className = "avc " + nx; b.textContent = (AV_SYM[nx] || ["·"])[0]; });
+    $("#avSave").onclick = async () => { const b = $("#avSave"), m = t => $("#avMsg").textContent = t; if (b.disabled) return;
+      const cap = $("#avCap").value === "" ? 0 : +$("#avCap").value, mn = $("#avMin").value === "" ? 0 : +$("#avMin").value;
+      if (!(Number.isInteger(cap) && cap >= 0 && cap <= 60)) return m("Students: a whole number from 0 to 60.");
+      if (!(mn >= 0 && mn <= 8)) return m("Shortest flight: 0 to 8 hours.");
+      av.cap = cap; av.minFlight = Math.round(mn * 10) / 10; av.wants = [...box.querySelectorAll("[data-avw]:checked")].map(c => c.dataset.avw); av.note = cleanTitle($("#avNote").value).slice(0, 200); av.at = Date.now();
+      b.disabled = true; const { error: e2 } = await SB.from("availability").upsert({ user_id: ME, school_id: school().id, data: av, updated_at: new Date().toISOString() }); b.disabled = false; m(e2 ? errText(e2) : "Saved."); };
+  };
+  draw();
+}
+
+/* ---------- instructor dashboard: open flights, documents banner, prospects handed to me ---------- */
+async function staffAlertsHtml() {
+  if (!SB || !["admin", "instructor"].includes(myRole())) return "";
+  const t = today(); let out = "";
+  const { data: fl } = await SB.from("flight_requests").select("*").eq("school_id", school().id).eq("status", "open");
+  const open = (fl || []).filter(f => f.day >= t).sort((a, b) => (a.day + a.start_time).localeCompare(b.day + b.start_time)).slice(0, 5);
+  if (open.length) out += `<div class="mxw yellow"><b>Open flights</b>${open.map(f => `<div class="ofrow"><span>${esc(fmtD(f.day))}${f.start_time ? " " + esc(f.start_time) : ""} · ${esc(f.who)} <span class="meta">${esc(kindWord(f.kind))} · ${fmtH(+f.hours)}${f.aircraft ? " · " + esc(f.aircraft) : ""}</span></span> <button class="btn pri xs" data-fracc="${esc(f.id)}">Accept</button></div>`).join("")}</div>`;
+  const mine = STUDENTS.filter(x => !x.archived && (x.createdBy === ME || myRole() === "admin")).map(x => ({ x, miss: missingDocs(notesOf(x)) })).filter(z => z.miss.length);
+  if (mine.length && !store.get("ct:docsLater:" + t, false)) out += `<div class="mxw docs"><b>Missing documents</b> <span>${mine.slice(0, 4).map(z => `${esc(z.x.name)} (${esc(z.miss.slice(0, 2).join(", "))}${z.miss.length > 2 ? "…" : ""})`).join(" · ")}${mine.length > 4 ? ` and ${mine.length - 4} more` : ""}. Ask them to bring copies to the office.</span> <button class="btn ghost xs" id="docsLater">Later</button></div>`;
+  return out;
+}
+function bindStaffAlerts(bx) {
+  bx.querySelectorAll("[data-fracc]").forEach(b => b.onclick = async () => { if (b.disabled) return; b.disabled = true; const { data, error } = await SB.rpc("accept_flight", { p_id: b.dataset.fracc });
+    if (error) { b.disabled = false; b.textContent = "Taken"; return alertMsg(/already took/i.test(error.message || "") ? "Someone already took that flight." : errText(error)); }
+    const f = Array.isArray(data) ? data[0] : data; b.replaceWith(Object.assign(document.createElement("span"), { innerHTML: `<b>Yours.</b> <a class="btn xs" href="${icsHref(f)}" download="flight-${esc(f.day)}.ics">Add to calendar</a>` })); });
+  const dl = $("#docsLater"); if (dl) dl.onclick = () => { store.set("ct:docsLater:" + today(), true); dl.closest(".mxw").remove(); };
+}
+function icsHref(f) {
+  const [Y, M, D] = f.day.split("-").map(Number), [h, mi] = (f.start_time || "09:00").split(":").map(Number), st = new Date(Y, M - 1, D, h, mi), en = new Date(st.getTime() + (+f.hours || 1) * 36e5);
+  const z = d => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""), clean = s => String(s || "").replace(/[\r\n,;\\]/g, " ");
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Clearing Turn//EN", "BEGIN:VEVENT", "UID:" + f.id + "@clearing-turn", "DTSTAMP:" + z(new Date()), "DTSTART:" + z(st), "DTEND:" + z(en), "SUMMARY:" + clean(kindWord(f.kind) + ": " + f.who), "DESCRIPTION:" + clean([f.aircraft, f.notes].filter(Boolean).join(" · ")), "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  return "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
+}
+/* ---------- simple School tab for office and maintenance ---------- */
+function renderStaffSchool() {
+  const el = $("#schoolBody"), sc = school(), me = MEMBERS.find(m => m.user_id === ME) || {};
+  el.innerHTML = `<div class="card"><h2 style="font-size:clamp(28px,3.4vw,40px)">${esc(sc.name)}</h2><p class="meta">You're signed in as <b>${esc(ROLE_NAMES[myRole()])}</b>. ${myRole() === "maintenance" ? "You see the Aircraft tab: tach times, the next 100-hour and the annual." : "You see the Office tab and the Aircraft tab. Grades and instructor notes stay with the instructors."}</p>
+    <h3 class="sect">You</h3><div class="row"><input id="myName" type="text" value="${esc(me.display_name || MYNAME)}" maxlength="40" style="flex:1 1 220px"><button class="btn" id="saveMyName">Save name</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn ghost" id="signOut">Sign out</button><button class="btn ghost" id="privBtn">Privacy</button><a class="btn ghost" href="#help" style="text-decoration:none;display:inline-flex;align-items:center">Help</a></div><p class="meta" id="youMsg"></p></div>`;
+  $("#saveMyName").onclick = async () => { const n = cleanName($("#myName").value), bad = nameProblem(n, "your name"), ym = t => $("#youMsg").textContent = t; if (bad) return ym(bad); const { error } = await SB.from("members").update({ display_name: n }).eq("school_id", sc.id).eq("user_id", ME); ym(error ? errText(error) : "Name updated."); if (!error) MYNAME = n; };
+  $("#signOut").onclick = () => SB.auth.signOut(); $("#privBtn").onclick = openPrivacy;
+}
+
 function show() {
   if (STU) { if (location.hash === "#help") return; renderStudentApp(); return; }
   const v = (location.hash || "#dashboard").slice(1);
   if (AC_DIRTY && v !== "aircraft" && $("#v-aircraft").classList.contains("on")) { const target = location.hash; history.replaceState(null, "", "#aircraft"); return acLeaveGuard(() => { ACV = { id: "", tab: "card" }; location.hash = target; }); }
-  let name = ["home", "lesson", "weather", "dashboard", "student", "school", "help", "training", "syllabus", "aircraft"].includes(v) ? v : "dashboard";
+  let name = ["home", "lesson", "weather", "dashboard", "student", "school", "help", "training", "syllabus", "aircraft", "office"].includes(v) ? v : "dashboard";
+  const sr = school() ? staffRole() : ""; if (sr && !STAFF_TABS[sr].includes(name)) { name = sr === "office" ? "office" : "aircraft"; history.replaceState(null, "", "#" + name); }
   if ((name === "lesson" || name === "student" || name === "training") && !cur() && ready) { name = "home"; if (location.hash !== "#home") history.replaceState(null, "", "#home"); }
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + (name === "student" ? "dashboard" : name)));
   paintTabs(); const ckrOn = ckrTabOn(cur());
@@ -5882,6 +6206,7 @@ function show() {
   $("#overview").hidden = name !== "dashboard"; $("#dash").hidden = name !== "student";
   if (name === "student") renderDash();
   if (name === "dashboard") renderOverview();
+  if (name === "office") renderOffice();
   if (name === "home") { fillAcTypeSelect(); if (SB && ME && ready) loadStudents(); }
   if (name === "school") renderSchool();
   if (name === "aircraft") renderAircraft();
