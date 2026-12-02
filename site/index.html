@@ -618,6 +618,7 @@ body.staffmode #who{display:none!important}
 .avc{display:inline-flex;align-items:center;justify-content:center;width:100%;min-width:30px;min-height:34px;border-radius:8px;border:1px solid var(--line);background:var(--sheet);color:var(--mute);font:inherit;font-weight:700}
 button.avc{cursor:pointer;min-height:40px}.avc.pref{background:#2e9e5b22;color:#2e9e5b;border-color:#2e9e5b88}.avc.ok{background:#e0a80022;color:#a77d00;border-color:#e0a80088}.avc.no{background:#d6454118;color:#d64541;border-color:#d6454166}
 .mxw.docs{border-color:#e0a80088}
+.rrow.soon{border-color:#e0a800;background:#e0a80012}
 </style>
 </head>
 <body>
@@ -708,13 +709,14 @@ button.avc{cursor:pointer;min-height:40px}.avc.pref{background:#2e9e5b22;color:#
     <h3 id="h-office">Office and maintenance</h3>
     <ul><li>Admins set someone's role on the School tab: <b>Office</b> or <b>Maintenance</b>. They join with the normal join code first.</li>
     <li><b>Office</b> sees the Office tab: a roster with status, % complete, next milestone and a green/yellow/red dot worked out from grades (never the grades themselves), upcoming dates, who teaches whom, the documents checklist, prospects and the open flights board. Office never sees grades, remarks, notes, the syllabus or lesson details.</li>
-    <li><b>Discovery flight / new prospect</b> saves a name and phone or email; the Today page reminds the office when to reach out. <b>Make student</b> adds them under the instructor you pick in one tap.</li>
+    <li><b>Discovery flight / new prospect</b> saves a name and phone or email; the Today page reminds the office when to reach out. <b>Make student</b> adds them under the instructor you pick in one tap. Pick <b>Hand to an instructor</b> and the caller lands in that instructor's Prospects.</li>
+    <li>Instructors have their own <b>Prospects</b> at the bottom of the Students tab: add a name, phone or email and a reach-out day; the Dashboard reminds you that day, and <b>Make student</b> turns them into your student in one tap.</li>
     <li><b>Post a flight</b> puts it on every instructor's Dashboard with a ranked call list (who prefers that time, has room, wants that kind of flight). The first instructor to tap <b>Accept</b> gets it, with <b>Add to calendar</b>.</li>
     <li>Instructors fill in <b>My availability</b> on the School tab: most students, preferred / only if needed / not available times, the shortest flight worth coming in for, and what they want.</li>
-    <li><b>Maintenance</b> sees only the Aircraft tab and logs tach, 100-hour and annual.</li>
+    <li><b>Maintenance</b> sees only the Aircraft tab and logs tach, 100-hour and annual. Office staff can log them too.</li>
     <li>The dashboard shows a <b>Missing documents</b> banner for your students until the office ticks them off.</li></ul>
     <h3 id="h-mx">Aircraft maintenance</h3>
-    <ul><li>On the Aircraft tab, <b>Tach & inspections</b> keeps each airplane's current tach, the tach when the next 100-hour is due, and the annual due date. Instructors, admins and maintenance staff can update them; office staff can see them.</li>
+    <ul><li>On the Aircraft tab, <b>Tach & inspections</b> keeps each airplane's current tach, the tach when the next 100-hour is due, and the annual due date. Instructors, admins, office and maintenance staff can update them.</li>
     <li>At the end of a flight lesson, the app asks once a day per airplane for the ending tach (<b>Last flight of the day?</b>). It's optional and never accepts a number below the last one entered.</li>
     <li>Set a student's <b>checkride date and airplane</b> on their student page. The dashboard shows a <b>red warning</b> if that airplane's annual falls before the checkride, or its 100-hour could come due first (estimated from its recent daily use), with <b>Hold the airplane</b>. A <b>yellow note</b> shows when an inspection is within 10 hours or 30 days.</li></ul>
     <h3 id="h-priv">Privacy</h3>
@@ -751,6 +753,7 @@ button.avc{cursor:pointer;min-height:40px}.avc.pref{background:#2e9e5b22;color:#
     <div id="stuCards" class="cards"></div>
     <div class="row" style="margin-top:14px"><button class="btn ghost" id="toggleArch">Show archived students</button></div>
     <div id="archCards" class="cards" style="margin-top:10px"></div>
+    <div id="myPros"></div>
   </section>
 
   <section id="v-dashboard" class="view">
@@ -4658,7 +4661,7 @@ async function renderAircraft() {
     el.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><h2 style="font-size:clamp(28px,3.4vw,40px)">Aircraft</h2><p class="meta" style="margin:4px 0 0">Data cards, weight and balance, and takeoff/landing distances from each airplane's POH. Lessons and questions use the student's aircraft.</p></div>${canAc() ? `<button class="btn pri" id="acAdd">+ Add aircraft</button>` : ""}</div>
       ${AC_ERR ? `<div class="warn" style="margin-top:10px">${esc(AC_ERR)}</div>` : ""}
       <div class="acgrid">${list.map(x => `<article class="accard" data-acopen="${esc(x.id)}" tabindex="0"><div><h3>${esc(x.model)}</h3><p class="meta" style="margin:2px 0 0">${x.tail ? `<b>${esc(x.tail)}</b> · ` : ""}${esc(x.eng.desc.split(":")[0])}</p><p class="meta" style="margin:4px 0 0">${x.tpl ? `<span class="hchip">Built in · from the POH</span>` : `<span class="hchip act">Set up by your school</span>`}</p>${(() => { const v = avOf(x); if (!v) return `<p class="meta" style="margin:4px 0 0">Avionics not entered</p>`; const due = avDueOf(v).filter(z => z.st !== "ok"); return `<p class="meta" style="margin:4px 0 0">${esc(avSummary(v))}</p>${due.map(z => `<span class="duest ${z.st}">${esc(avDueText(z))}</span>`).join(" ")}`; })()}</div>
-        ${x.dbId ? mxLine(x) : ""}<div class="row"><button class="btn" data-acgo="${esc(x.id)}|card">Data card</button>${x.dbId && x.tail && myRole() !== "office" ? `<button class="btn" data-acmx="${esc(x.id)}">Tach & inspections</button>` : ""}<button class="btn" data-acgo="${esc(x.id)}|wb">Weight & balance</button><button class="btn" data-acgo="${esc(x.id)}|perf">Takeoff & landing</button></div></article>`).join("")}</div></div>`;
+        ${x.dbId ? mxLine(x) : ""}<div class="row"><button class="btn" data-acgo="${esc(x.id)}|card">Data card</button>${x.dbId && x.tail ? `<button class="btn" data-acmx="${esc(x.id)}">Tach & inspections</button>` : ""}<button class="btn" data-acgo="${esc(x.id)}|wb">Weight & balance</button><button class="btn" data-acgo="${esc(x.id)}|perf">Takeoff & landing</button></div></article>`).join("")}</div></div>`;
     el.querySelectorAll("[data-acgo]").forEach(b => b.onclick = e => { e.stopPropagation(); const [id, tab] = b.dataset.acgo.split("|"); ACV = { id, tab }; renderAircraft(); scrollTo(0, 0); });
     el.querySelectorAll("[data-acopen]").forEach(c => c.onclick = () => { ACV = { id: c.dataset.acopen, tab: "card" }; renderAircraft(); scrollTo(0, 0); });
     const ad = $("#acAdd"); if (ad) ad.onclick = openAcAdd;
@@ -5943,7 +5946,7 @@ function buildOfficeView(x, y, plan) {
   const status = (n.hold || {}).on ? "On hold" : !nx ? "Finished" : ckrTabOn(x) ? "Checkride prep" : s.done ? "Training" : "Just started";
   const instr = [x.createdBy, ...(x.sharedWith || [])].filter(Boolean).slice(0, 3);
   return { v: 1, at: Date.now(), status, pct: s.total ? Math.round(s.done / s.total * 100) : 0, milestone: nx ? `${stageWord(Math.min(si, 2))}: ${left} lesson${left === 1 ? "" : "s"} to go` : "Course complete",
-    next: nx ? { code: nx.code || "", title: studentTitle(nx.title), date: ((plan.L || {})[nx.id] || {}).date || "" } : null, line: lineColor(s.avg), last: s.last || "",
+    next: nx ? { code: nx.code || "", title: studentTitle(nx.title), date: ((plan.L || {})[nx.id] || {}).date || "" } : null, line: lineColor(s.avg), lineText: officeLine(y, plan, lineColor(s.avg)), last: s.last || "",
     hours: { total: h.total || 0, dual: h.dual || 0, solo: h.solo || 0, xc: (h.xc || 0) + (h.soloxc || 0), night: h.night || 0 },
     instr: instr.map(u => (MEMBERS.find(m => m.user_id === u) || {}).display_name || (u === ME ? MYNAME : "")).filter(Boolean),
     dates: deadlinesOf(x).filter(d => !/retest/i.test(d.label)).map(d => ({ label: d.label, date: d.date })).slice(0, 8) };
@@ -6027,7 +6030,7 @@ function ofStudents(body) {
   const pros = OF.pros.filter(p => p.status !== "converted" && p.status !== "closed" && (!q || p.name.toLowerCase().includes(q))).sort((a, b) => String(a.next_at || "").localeCompare(String(b.next_at || "")));
   body.innerHTML = `<input id="ofQ" type="search" placeholder="Search by student or instructor name" value="${esc(OF.q)}" maxlength="60" style="width:100%;min-height:46px;margin:4px 0 10px">
     <div class="roster">${list.map(r => { const s = sumOf(r), miss = missingDocs({ docs: r.docs }); return `<button class="rrow" data-ofstu="${esc(r.student_id)}"><span class="ldot ${esc(s.line || "none")}" title="${esc(LINE_WORD[s.line || ""])}"></span>
-      <span class="rmain"><b>${esc(r.name)}</b><span class="meta">${esc(r.hold ? "On hold" : s.status || "Not started")} · ${esc(s.instr && s.instr.length ? s.instr.join(", ") : mname(r.instructor) || "no instructor")}</span>
+      <span class="rmain"><b>${esc(r.name)}</b><span class="meta">${s.lineText ? `<b>${esc(s.lineText)}</b> · ` : ""}${esc(r.hold ? "On hold" : s.status || "Not started")} · ${esc(s.instr && s.instr.length ? s.instr.join(", ") : mname(r.instructor) || "no instructor")}</span>
       <span class="meta">${s.milestone ? esc(s.milestone) : "No training plan yet"}${s.hours ? " · " + fmtH(s.hours.total) + " total" : ""}${miss.length ? ` · <span class="docmiss">${miss.length} document${miss.length === 1 ? "" : "s"} missing</span>` : ""}</span></span>
       <span class="rpct"><b>${s.pct != null ? s.pct + "%" : "–"}</b><span class="meta">done</span></span></button>`; }).join("") || `<p class="meta">${q ? "No students match." : "No students yet. Convert a prospect below, or instructors add students on their Students tab."}</p>`}</div>
     <p class="meta" style="margin:6px 0 0">The dot: <span class="ldot green"></span> on track · <span class="ldot yellow"></span> needs a bit more · <span class="ldot red"></span> struggling. Worked out from grades only; talk to the instructor for details.</p>
@@ -6047,7 +6050,8 @@ function ofStudents(body) {
 function proForm(box) {
   box.innerHTML = `<form class="panel" id="pfF" style="margin-top:8px" novalidate><div class="sgrid"><label class="meta">Name<input id="pfName" maxlength="60" autocomplete="off" required></label><label class="meta">Phone<input id="pfPhone" type="tel" inputmode="tel" maxlength="30"></label>
     <label class="meta">Email<input id="pfEmail" type="email" maxlength="120"></label><label class="meta">Goal<input id="pfGoal" maxlength="200" placeholder="e.g. Private pilot, career, just curious"></label>
-    <label class="meta">Best times<input id="pfTimes" maxlength="200" placeholder="e.g. Weekday mornings"></label><label class="meta">Heard about us from<input id="pfSrc" maxlength="60" placeholder="e.g. Google, friend, airport day"></label></div>
+    <label class="meta">Best times<input id="pfTimes" maxlength="200" placeholder="e.g. Weekday mornings"></label><label class="meta">Heard about us from<input id="pfSrc" maxlength="60" placeholder="e.g. Google, friend, airport day"></label>
+    <label class="meta">Hand to an instructor (optional)<select id="pfIns" class="f"><option value="">Not yet: office follows up</option>${callList({ kind: "discovery", day: "", start_time: "", hours: 1 }).map(c => `<option value="${esc(c.m.user_id)}">${esc(c.m.display_name)}${c.why.length ? " (" + esc(c.why.slice(0, 2).join(", ")) + ")" : ""}</option>`).join("")}</select></label></div>
     <div class="row"><button class="btn pri" type="submit" id="pfGo">Save prospect</button><button class="btn ghost" type="button" id="pfNo">Cancel</button></div><p class="msg err" id="pfMsg"></p></form>`;
   $("#pfNo").onclick = () => box.innerHTML = ""; $("#pfName").focus();
   $("#pfF").onsubmit = async e => { e.preventDefault(); const b = $("#pfGo"), m = t => $("#pfMsg").textContent = t; if (b.disabled) return;
@@ -6056,7 +6060,7 @@ function proForm(box) {
     if (!phone && !email) return m("Add a phone number or an email so someone can reach them.");
     if (phone && phone.replace(/\D/g, "").length < 7) return m("That phone number looks too short.");
     if (email && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) return m("That email doesn't look right.");
-    b.disabled = true; const { error } = await SB.from("prospects").insert({ school_id: school().id, name, phone, email, goal: cleanTitle($("#pfGoal").value).slice(0, 200), times: cleanTitle($("#pfTimes").value).slice(0, 200), source: cleanTitle($("#pfSrc").value).slice(0, 60), next_at: today() });
+    b.disabled = true; const { error } = await SB.from("prospects").insert({ school_id: school().id, name, phone, email, goal: cleanTitle($("#pfGoal").value).slice(0, 200), times: cleanTitle($("#pfTimes").value).slice(0, 200), source: cleanTitle($("#pfSrc").value).slice(0, 60), next_at: today(), instructor: $("#pfIns").value || null });
     b.disabled = false; if (error) return m(errText(error)); await loadOffice(); renderOffice(true); };
 }
 function convertPro(p) {
@@ -6072,7 +6076,7 @@ function convertPro(p) {
 }
 function openOfficeStudent(id) {
   const r = OF.roster.find(z => z.student_id === id); if (!r) return; const s = sumOf(r), el = $("#shareBody"), items = docsOf({ docs: r.docs }).map(z => ({ ...z })), h = s.hours || {};
-  el.innerHTML = `<h3 style="font-size:24px;margin:0">${esc(r.name)}</h3><p class="meta" style="margin:2px 0 8px"><span class="ldot ${esc(s.line || "none")}"></span> ${esc(LINE_WORD[s.line || ""])} · ${esc(r.hold ? "On hold" + (r.hold.back ? " until " + fmtD(r.hold.back) : "") : s.status || "Not started")}</p>
+  el.innerHTML = `<h3 style="font-size:24px;margin:0">${esc(r.name)}</h3><p class="meta" style="margin:2px 0 8px"><span class="ldot ${esc(s.line || "none")}"></span> ${esc(s.lineText || LINE_WORD[s.line || ""])} · ${esc(r.hold ? "On hold" + (r.hold.back ? " until " + fmtD(r.hold.back) : "") : s.status || "Not started")}</p>
     <div class="kpis"><div class="kpi"><b>${s.pct != null ? s.pct + "%" : "–"}</b><span>of the course done</span></div><div class="kpi"><b>${fmtH(h.total || 0)}</b><span>total hours</span></div><div class="kpi"><b>${fmtH(h.solo || 0)}</b><span>solo</span></div><div class="kpi"><b>${fmtH(h.xc || 0)}</b><span>cross-country</span></div></div>
     <p style="margin:8px 0 0"><b>Next milestone:</b> ${esc(s.milestone || "No training plan yet")}</p>
     ${s.next ? `<p style="margin:4px 0 0"><b>Next lesson:</b> ${esc((s.next.code ? s.next.code + ": " : "") + s.next.title)}${s.next.date ? " · " + esc(fmtD(s.next.date)) : ""}</p>` : ""}
@@ -6102,7 +6106,7 @@ function ofFlights(body) {
       <label class="meta">Airplane (optional)<select id="frAc" class="f"><option value="">Any</option>${acList().filter(a => a.tail).map(a => `<option>${esc(a.tail)}</option>`).join("")}</select></label></div>
     <label class="meta">Note (optional)<input id="frNote" maxlength="300" placeholder="e.g. Bring the W&B sheet"></label>
     <div class="row" style="margin-top:6px"><button class="btn pri" type="submit" id="frGo">Post flight</button></div><p class="msg err" id="frMsg"></p></form>
-    <h3 class="sect">Open</h3>${open.map(f => `<div class="rrow pro"><span class="rmain"><b>${esc(fmtD(f.day))}${f.start_time ? " " + esc(f.start_time) : ""} · ${esc(f.who)}</b><span class="meta">${esc(kindWord(f.kind))} · ${fmtH(+f.hours)}${f.aircraft ? " · " + esc(f.aircraft) : ""}${f.notes ? " · " + esc(f.notes) : ""}</span>
+    <h3 class="sect">Open</h3>${open.map(f => `<div class="rrow pro ${f.day <= addDays(t, 2) ? "soon" : ""}">${f.day <= addDays(t, 2) ? `<span class="hchip due" style="flex:0 0 auto">Nobody yet · ${f.day === t ? "today" : f.day === addDays(t, 1) ? "tomorrow" : "in 2 days"}</span>` : ""}<span class="rmain"><b>${esc(fmtD(f.day))}${f.start_time ? " " + esc(f.start_time) : ""} · ${esc(f.who)}</b><span class="meta">${esc(kindWord(f.kind))} · ${fmtH(+f.hours)}${f.aircraft ? " · " + esc(f.aircraft) : ""}${f.notes ? " · " + esc(f.notes) : ""}</span>
       <span class="meta">Call list: ${callList(f).map((c, i) => `${i + 1}. <b>${esc(c.m.display_name)}</b> <span>(${esc(c.why.join(", ") || "available")})</span>`).join(" · ") || "nobody available then"}</span></span><button class="btn ghost xs" data-frx="${esc(f.id)}">Cancel</button></div>`).join("") || `<p class="meta">No open flights.</p>`}
     <h3 class="sect">Taken</h3>${taken.map(f => `<div class="rrow pro"><span class="rmain"><b>${esc(fmtD(f.day))}${f.start_time ? " " + esc(f.start_time) : ""} · ${esc(f.who)}</b><span class="meta">${esc(kindWord(f.kind))} with ${esc(mname(f.taken_by) || "an instructor")}</span></span></div>`).join("") || `<p class="meta">None this week.</p>`}`;
   body.querySelectorAll("[data-frx]").forEach(b => b.onclick = async () => { if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again"; return; } const { error } = await SB.from("flight_requests").update({ status: "cancelled" }).eq("id", b.dataset.frx); if (error) return alertMsg(errText(error)); await loadOffice(); renderOffice(true); });
@@ -6166,6 +6170,9 @@ async function staffAlertsHtml() {
   const { data: fl } = await SB.from("flight_requests").select("*").eq("school_id", school().id).eq("status", "open");
   const open = (fl || []).filter(f => f.day >= t).sort((a, b) => (a.day + a.start_time).localeCompare(b.day + b.start_time)).slice(0, 5);
   if (open.length) out += `<div class="mxw yellow"><b>Open flights</b>${open.map(f => `<div class="ofrow"><span>${esc(fmtD(f.day))}${f.start_time ? " " + esc(f.start_time) : ""} · ${esc(f.who)} <span class="meta">${esc(kindWord(f.kind))} · ${fmtH(+f.hours)}${f.aircraft ? " · " + esc(f.aircraft) : ""}</span></span> <button class="btn pri xs" data-fracc="${esc(f.id)}">Accept</button></div>`).join("")}</div>`;
+  const { data: pr } = await SB.from("prospects").select("name, next_at, status").eq("school_id", school().id).eq("instructor", ME);
+  const due = (pr || []).filter(z => !["converted", "closed"].includes(z.status) && z.next_at && z.next_at <= t);
+  if (due.length) out += `<div class="mxw yellow"><span><b>Reach out today:</b> ${esc(due.slice(0, 4).map(z => z.name).join(", "))}${due.length > 4 ? ` and ${due.length - 4} more` : ""}</span> <a class="btn xs" href="#home">Prospects</a></div>`;
   const mine = STUDENTS.filter(x => !x.archived && (x.createdBy === ME || myRole() === "admin")).map(x => ({ x, miss: missingDocs(notesOf(x)) })).filter(z => z.miss.length);
   if (mine.length && !store.get("ct:docsLater:" + t, false)) out += `<div class="mxw docs"><b>Missing documents</b> <span>${mine.slice(0, 4).map(z => `${esc(z.x.name)} (${esc(z.miss.slice(0, 2).join(", "))}${z.miss.length > 2 ? "…" : ""})`).join(" · ")}${mine.length > 4 ? ` and ${mine.length - 4} more` : ""}. Ask them to bring copies to the office.</span> <button class="btn ghost xs" id="docsLater">Later</button></div>`;
   return out;
@@ -6182,6 +6189,51 @@ function icsHref(f) {
   const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Clearing Turn//EN", "BEGIN:VEVENT", "UID:" + f.id + "@clearing-turn", "DTSTAMP:" + z(new Date()), "DTSTART:" + z(st), "DTEND:" + z(en), "SUMMARY:" + clean(kindWord(f.kind) + ": " + f.who), "DESCRIPTION:" + clean([f.aircraft, f.notes].filter(Boolean).join(" · ")), "END:VEVENT", "END:VCALENDAR"].join("\r\n");
   return "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
 }
+/* ---------- instructor prospects (Students tab): people interested but not on the schedule yet ---------- */
+let MYPROS = null;
+async function renderMyPros() {
+  const box = $("#myPros"); if (!box || !SB || !ME || !["admin", "instructor"].includes(myRole())) { if (box) box.innerHTML = ""; return; }
+  const { data, error } = await SB.from("prospects").select("*").eq("school_id", school().id).eq("instructor", ME);
+  if (!box.isConnected) return;
+  if (error) { box.innerHTML = ""; return; }
+  MYPROS = (data || []).filter(p => !["converted", "closed"].includes(p.status)).sort((a, b) => String(a.next_at || "9").localeCompare(String(b.next_at || "9")));
+  const t = today();
+  box.innerHTML = `<h3 class="sect">Prospects</h3><p class="meta" style="margin:-4px 0 8px">People interested in flying who aren't on the schedule yet. Discovery-flight callers the office hands you show up here too.</p>
+    <div class="roster">${MYPROS.map(p => `<div class="rrow pro"><span class="rmain"><b>${esc(p.name)}</b><span class="meta">${esc(PRO_ST[p.status] || p.status)}${p.phone ? ` · <a href="tel:${esc(p.phone.replace(/[^0-9+]/g, ""))}">${esc(p.phone)}</a>` : ""}${p.email ? " · " + esc(p.email) : ""}</span>
+      <span class="meta">${p.notes ? esc(p.notes) + " · " : ""}${p.goal ? esc(p.goal) + " · " : ""}${p.next_at ? `<span class="${p.next_at <= t ? "docmiss" : ""}">reach out ${p.next_at <= t ? "today" : esc(fmtD(p.next_at))}</span>` : ""}</span></span>
+      <span class="row" style="justify-content:flex-end"><button class="btn xs" data-mpcall="${esc(p.id)}">Called</button><button class="btn xs pri" data-mpconv="${esc(p.id)}">Make student</button><button class="btn ghost xs" data-mpclose="${esc(p.id)}">Close</button></span></div>`).join("")}</div>
+    <div class="row" style="margin-top:6px"><button class="btn" id="mpAdd">+ Add a prospect</button></div><div id="mpForm"></div>`;
+  const upd = async (id, row) => { const { error: e } = await SB.from("prospects").update(row).eq("id", id); if (e) return alertMsg(errText(e)); renderMyPros(); };
+  box.querySelectorAll("[data-mpcall]").forEach(b => b.onclick = () => { if (b.disabled) return; b.disabled = true; const p = MYPROS.find(z => z.id === b.dataset.mpcall); upd(p.id, { status: p.status === "new" ? "contacted" : p.status, next_at: addDays(t, 3) }); });
+  box.querySelectorAll("[data-mpclose]").forEach(b => b.onclick = () => { if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again"; return; } upd(b.dataset.mpclose, { status: "closed", next_at: null }); });
+  box.querySelectorAll("[data-mpconv]").forEach(b => b.onclick = async () => { if (b.disabled) return; b.disabled = true; const { data: sid, error: e } = await SB.rpc("convert_prospect", { p_id: b.dataset.mpconv, p_instructor: ME });
+    if (e) { b.disabled = false; return alertMsg(errText(e)); } await loadStudents(); prefs.sid = sid; savePrefs(); renderWho(); location.hash = "student"; });
+  $("#mpAdd").onclick = () => {
+    $("#mpForm").innerHTML = `<form class="panel" id="mpF" novalidate style="margin-top:8px"><div class="sgrid"><label class="meta">Name<input id="mpName" maxlength="60" autocomplete="off"></label><label class="meta">Phone<input id="mpPhone" type="tel" inputmode="tel" maxlength="30"></label>
+      <label class="meta">Email<input id="mpEmail" type="email" maxlength="120"></label><label class="meta">Reach out on<input id="mpNext" type="date" min="${t}" max="${addDays(t, 365)}" value="${addDays(t, 2)}"></label></div>
+      <label class="meta">Note<input id="mpNote" maxlength="300" placeholder="e.g. Met at the airport open house; wants to start in spring"></label>
+      <div class="row" style="margin-top:6px"><button class="btn pri" type="submit" id="mpGo">Save</button><button class="btn ghost" type="button" id="mpNo">Cancel</button></div><p class="msg err" id="mpMsg"></p></form>`;
+    $("#mpNo").onclick = () => $("#mpForm").innerHTML = ""; $("#mpName").focus();
+    $("#mpF").onsubmit = async e => { e.preventDefault(); const b = $("#mpGo"), m = x => $("#mpMsg").textContent = x; if (b.disabled) return;
+      const name = cleanName($("#mpName").value), bad = nameProblem(name, "their name"); if (bad) return m(bad);
+      const phone = String($("#mpPhone").value || "").replace(/[^0-9+()\-. x]/g, "").trim().slice(0, 30), email = String($("#mpEmail").value || "").trim().slice(0, 120), nx = $("#mpNext").value;
+      if (!phone && !email) return m("Add a phone number or an email so you can reach them.");
+      if (phone && phone.replace(/\D/g, "").length < 7) return m("That phone number looks too short.");
+      if (email && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) return m("That email doesn't look right.");
+      if (nx && (!/^\d{4}-\d{2}-\d{2}$/.test(nx) || nx < t)) return m("Pick a reach-out day from today on.");
+      b.disabled = true; const { error: e2 } = await SB.from("prospects").insert({ school_id: school().id, name, phone, email, notes: cleanTitle($("#mpNote").value).slice(0, 300), next_at: nx || t, instructor: ME });
+      b.disabled = false; if (e2) return m(/prospects|schema cache|does not exist/i.test(e2.message || "") ? "Prospects need the 2.0 database update (schema.sql)." : errText(e2)); renderMyPros(); };
+  };
+}
+/* the office's one plain line for a student, from grades only: which items have been weak lately */
+function officeLine(y, plan, line) {
+  if (line !== "red" && line !== "yellow") return "";
+  const ls = sylLessons(y, plan).filter(l => ["done", "prog"].includes(((plan.L || {})[l.id] || {}).st) && ((plan.L || {})[l.id] || {}).date).sort((a, b) => ((plan.L[b.id] || {}).date || "").localeCompare((plan.L[a.id] || {}).date || "")).slice(0, 3);
+  const weak = {}; ls.forEach(l => { const r = plan.L[l.id]; (l.items || []).forEach(it => { const g = +((r.g || {})[it.id]), q = (r.qz || {})[it.id]; if ((g >= 1 && g <= 2) || (q && q.pct < 70)) { const k = itemKey(it, l.tasks), t = acFill((topicOf(k) || {}).title || it.text, CUR_AC); weak[t] = (weak[t] || 0) + 1; } }); });
+  const top = Object.entries(weak).sort((a, b) => b[1] - a[1]).slice(0, 2).map(z => z[0].replace(/\s*\(.*\)$/, ""));
+  return top.length ? `${line === "red" ? "Struggling with" : "Working on"} ${top.join(" and ").toLowerCase()}, last ${ls.length} lesson${ls.length === 1 ? "" : "s"}` : "";
+}
+
 /* ---------- simple School tab for office and maintenance ---------- */
 function renderStaffSchool() {
   const el = $("#schoolBody"), sc = school(), me = MEMBERS.find(m => m.user_id === ME) || {};
@@ -6207,7 +6259,7 @@ function show() {
   if (name === "student") renderDash();
   if (name === "dashboard") renderOverview();
   if (name === "office") renderOffice();
-  if (name === "home") { fillAcTypeSelect(); if (SB && ME && ready) loadStudents(); }
+  if (name === "home") { fillAcTypeSelect(); if (SB && ME && ready) loadStudents(); renderMyPros().catch(() => {}); }
   if (name === "school") renderSchool();
   if (name === "aircraft") renderAircraft();
   if (name === "training") { PLAN_OPEN = PENDING_OPEN || null; PENDING_OPEN = null; renderTraining(); }

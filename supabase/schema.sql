@@ -1116,3 +1116,38 @@ create or replace function public.shares_school(other uuid) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from members a join members b on a.school_id = b.school_id where a.user_id = auth.uid() and a.role in ('admin', 'instructor') and b.user_id = other)
 $$;
+-- instructors keep their own prospects too (Students tab); office hands discovery callers to an instructor
+drop policy if exists pp_insert on public.prospects;
+drop policy if exists pp_update on public.prospects;
+create policy pp_insert on public.prospects for insert to authenticated with check (student_id is null and (public.is_office(school_id) or (public.is_member(school_id) and instructor = auth.uid())));
+create policy pp_update on public.prospects for update to authenticated using (public.is_office(school_id) or (instructor = auth.uid() and public.is_member(school_id)))
+  with check (public.is_office(school_id) or (instructor = auth.uid() and public.is_member(school_id)));
+create or replace function public.convert_prospect(p_id uuid, p_instructor uuid) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare p prospects; sid uuid;
+begin
+  select * into p from prospects where id = p_id;
+  if not found or not (public.is_office(p.school_id) or (p.instructor = auth.uid() and p_instructor = auth.uid() and public.is_member(p.school_id))) then raise exception 'Not allowed'; end if;
+  if p.student_id is not null then return p.student_id; end if;
+  if not exists (select 1 from members where school_id = p.school_id and user_id = p_instructor and role in ('admin', 'instructor')) then raise exception 'Pick an instructor at this school'; end if;
+  insert into students (school_id, created_by, name, goal) values (p.school_id, p_instructor, p.name, '') returning id into sid;
+  update prospects set student_id = sid, status = 'converted', instructor = p_instructor where id = p_id;
+  return sid;
+end $$;
+revoke all on function public.convert_prospect(uuid, uuid) from public, anon;
+grant execute on function public.convert_prospect(uuid, uuid) to authenticated;
+-- office staff can log tach and inspections too
+create or replace function public.set_aircraft_mx(p_id uuid, p_mx jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare a aircraft; t numeric;
+begin
+  select * into a from aircraft where id = p_id;
+  if not found or not public.is_staff(a.school_id) then raise exception 'Not allowed'; end if;
+  if jsonb_typeof(p_mx) <> 'object' or length(p_mx::text) > 20000 then raise exception 'Maintenance data is too large'; end if;
+  t := nullif(p_mx->>'tach', '')::numeric;
+  if t is not null and (t < 0 or t > 99999) then raise exception 'Tach time must be between 0 and 99,999'; end if;
+  update aircraft set mx = p_mx where id = p_id;
+  return p_mx;
+end $$;
+revoke all on function public.set_aircraft_mx(uuid, jsonb) from public, anon;
+grant execute on function public.set_aircraft_mx(uuid, jsonb) to authenticated;
