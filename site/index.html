@@ -535,6 +535,8 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){cursor:pointer}
 .prcard{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;border:1px dashed var(--line);border-radius:10px;padding:8px 10px;margin:0 0 10px;font-size:14px}.prcard.open{display:block;border-style:solid;background:var(--blue2)}
 .prbox{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.prbox input[type=date]{min-height:40px;width:100%}@media(max-width:520px){.prbox{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .wnew{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;border:1px solid var(--blue);background:var(--blue2);border-radius:14px;padding:12px 16px;margin:0 0 12px}.wnew ul{margin:6px 0 0;padding-left:20px;font-size:14px}.wnew li{margin:2px 0}
+.bkchip{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;margin-right:2px}.bkchip.l{background:var(--blue2);color:var(--blue)}.bkchip.c{background:light-dark(#efe6ff,#2b2240);color:light-dark(#5b3aa6,#c9b4ff)}.bqbank button{min-height:40px}
+.ckrpart.skipped{opacity:.7;border-style:dashed}
 .crask{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-2px 0 8px 34px;padding:8px 10px;border-radius:10px;background:var(--blue2);font-size:14px}
 .prremind{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;border:1px solid var(--warnc,#d9a400);background:light-dark(#fff8e1,#2a2410);border-radius:12px;padding:10px 12px;margin-top:12px}
 .ahwrap{margin-top:4px}.ahmain{display:flex;flex-wrap:wrap;gap:10px}.ahopt{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
@@ -569,7 +571,7 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){cursor:pointer}
   <h1 class="logo"><a href="#dashboard" aria-label="Clearing Turn: dashboard"><svg class="lgsw" viewBox="0 0 480 96" aria-hidden="true"><path d="M14,86 Q236,-14 430,58" fill="none" stroke="#E8590C" stroke-width="7" stroke-linecap="round" stroke-dasharray="12 10"/><g transform="translate(446,64) rotate(111) scale(1.25)"><path d="M0,-18 C1.6,-18 2.6,-16 2.6,-13 L2.6,-5 L19,3 L19,7 L2.6,3 L2.6,11 L7,14.5 L7,17 L0,15.5 L-7,17 L-7,14.5 L-2.6,11 L-2.6,3 L-19,7 L-19,3 L-2.6,-5 L-2.6,-13 C-2.6,-16 -1.6,-18 0,-18 Z" fill="currentColor"/></g></svg><span>CLEARING TURN</span></a></h1>
   <button type="button" class="themebtn" id="themeBtn" aria-label="Switch to night mode"></button>
   <a href="#home" class="who" id="who">Choose student</a>
-  <nav class="tabs"><a href="#dashboard" data-v="dashboard">Dashboard</a><a href="#home" data-v="home">Students</a><a href="#training" data-v="training">Training</a><a href="#lesson" data-v="lesson">Checkride</a><a href="#aircraft" data-v="aircraft">Aircraft</a><a href="#school" data-v="school">School</a><a href="#help" data-v="help" aria-label="Help">?</a></nav>
+  <nav class="tabs"><a href="#dashboard" data-v="dashboard">Dashboard</a><a href="#home" data-v="home">Students</a><a href="#training" data-v="training">Training</a><a href="#lesson" data-v="lesson" hidden>Checkride</a><a href="#weather" data-v="weather">Weather</a><a href="#aircraft" data-v="aircraft">Aircraft</a><a href="#school" data-v="school">School</a><a href="#help" data-v="help" aria-label="Help">?</a></nav>
 </header>
 
 <section id="gate" class="gate" hidden>
@@ -590,7 +592,7 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){cursor:pointer}
     <h3 id="h-around">Getting around</h3>
     <ul><li><b>Dashboard</b> (the start page): every student you can see at a glance (score, last flight, last remark, next lesson, holds), plus the <b>Milestones</b> tab: who is close to a solo, cross-country, stage check or checkride, for the whole school.</li>
     <li><b>Students</b>: add a student or pick one. The box at the top right of every page shows the <b>current student</b>; tap it to switch.</li>
-    <li><b>Training</b>: the current student's lesson plan. <b>Checkride</b>: mock orals and checkride flights. <b>Aircraft</b>: data cards, weight and balance, takeoff and landing distances. <b>School</b>: instructors, invite link, backups, your certificate number.</li></ul>
+    <li><b>Training</b>: the current student's lesson plan. <b>Checkride</b>: mock orals and checkride flights; this tab only appears once the current student is in checkride prep (checkride mode, or the plan has reached the checkride lessons). Until then a <b>Weather</b> tab sits in its place. <b>Aircraft</b>: data cards, weight and balance, takeoff and landing distances. <b>School</b>: instructors, invite link, backups, your certificate number.</li></ul>
     <h3 id="h-students">Students and sharing</h3>
     <ul><li>Students are private to the instructor who adds them (the <b>primary instructor</b>) until shared. Admins see every student.</li>
     <li><b>Share / hand off</b> on the student page shares a student with other instructors, with no end, until a date, or until a lesson is done (for example the first solo). A limited share ends on its own. <b>Hand off</b> makes another instructor the primary instructor; to trade students, each of you hands one off.</li>
@@ -608,11 +610,13 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){cursor:pointer}
     <li>Ground lessons are planned at 2 hours or less, including the area quizzes and any review.</li></ul>
     <h3 id="h-grading">Grading</h3>
     <ul><li><b>Flight lessons</b>: each maneuver 1–5 (1 depends on instructor · 2 grasps basics · 3 meets ACS · 4 exceeds · 5 outstanding). After grading, <b>quick notes</b> let you tap what happened (altitude high, rollout late, floated…) instead of typing. <b>+ My chip</b> and <b>+ My own line</b> add your own; other instructors see and can use them, only you can change them.</li>
-    <li><b>Ground lessons</b>: each area has a <b>What to cover</b> list of the points to teach and its reference. After teaching it, tap <b>Quiz this area</b>: random questions about that area only. Every question in the bank is tied to the syllabus area it's about (an ACS task like I.G covers many areas, so the area decides, not the ACS code). Tap <b>Show answer</b>, then <b>Got it</b> / <b>Partly</b> / <b>Missed</b>. A student who is doing well finishes after 4 questions (85% or better); one who isn't gets more, up to 10 (it stops early at 6 if they're clearly lost, so you can reteach). 80% or better marks the area <b>Covered</b>; below that it's <b>Review</b>, goes on the "Needs more practice" list and comes back in the next review lesson. The area quizzes make up the <b>lesson grade</b>. You can still set Covered or Review by hand.</li>
+    <li><b>Ground lessons</b>: each area has a <b>What to cover</b> list: the points to teach, in order, each building on the one before (weather starts with what causes all weather and works up). After teaching it, tap <b>Quiz this area</b>: questions about that area only, from the <b>lesson quiz bank</b>. The <b>checkride bank</b> is separate and is only used in the mock orals; the two never mix. Tap <b>Show answer</b>, then <b>Got it</b> / <b>Partly</b> / <b>Missed</b>. A student who is doing well finishes after 4 questions (85% or better); one who isn't gets more, up to 10 (it stops early at 6 if they're clearly lost, so you can reteach). 80% or better marks the area <b>Covered</b>; below that it's <b>Review</b>, goes on the "Needs more practice" list and comes back in the next review lesson. The area quizzes make up the <b>lesson grade</b>. You can still set Covered or Review by hand.</li>
     <li><b>Quiz this lesson</b>, at the bottom of every lesson with ACS tasks, takes each of the lesson's areas in turn (6 to 14 questions) to check the student has a decent grasp. Quiz scores count toward the student's training score (90%+ counts as a 5, 80% a 4, 65% a 3, 50% a 2).</li>
     <li><b>Question bank</b> (School tab): add your own question to the checkride question bank. The ACS task, question, answer, source and the syllabus area it belongs to are all required; the app suggests the area from the wording. It's asked in that area's quizzes, and in the checkride orals under its ACS task.</li></ul>
     <h3 id="h-ckr">Checkride prep</h3>
     <ul><li>Pick a <b>checkride route</b> at the top of the Checkride page. Each route is an <b>oral</b> followed by its <b>flight</b>. Route 6 is a full mock checkride. <b>Checkrides…</b> lets your school add its own orals and flights.</li>
+    <li><b>Checkride lessons</b> (CKR 1 and on) open as one page with <b>Part 1 · Oral (ground)</b> and <b>Part 2 · Flight</b>. Tap <b>Start</b> on either part to open it straight away; <b>Skip</b> leaves a part out and the lesson still finishes. Finishing one makes the next checkride lesson Next up.</li>
+    <li><b>Your own checkride lessons</b>: in Syllabus, <b>+ Add mock checkride</b> makes a checkride lesson from any route (built-in or your school's) in a couple of taps, and the <b>Mock checkride</b> picker in any lesson swaps a built-in route for your own.</li>
     <li><b>Brief</b>: pressing <b>Start</b> on a new oral opens the student brief (the scenario, what to have ready, and how the session runs) to read aloud. <b>Brief</b> reopens it anytime.</li>
     <li><b>Timer</b>: the oral's ground timer starts with <b>Start</b>; the flight page has <b>Start flight timer</b>. Both run (through the question list and page reloads) until you tap <b>Pause</b>, and end with <b>Stop lesson here</b>. The time goes into the matching checkride lesson in the student's plan: the oral as ground, the flight as dual. It shows to the tenth like a Hobbs meter.</li>
     <li><b>Private Pilot routes</b>: Routes 1–6 are all Private Pilot Airplane Single-Engine Land (PPL ASEL) checkrides, built on the Private Pilot ACS. Each route is an oral, then a flight. When the oral ends (<b>Stop lesson here</b> or <b>Finish oral</b> on the last task), you're asked whether to move on to the flight.</li>
@@ -639,7 +643,7 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){cursor:pointer}
     <h3 id="h-weather">Weather finder</h3>
     <ul><li>Ranks airports for a lesson type (crosswind, short-field, soft-field, gusty, airwork, density altitude, MVFR/IFR go/no-go, carb icing, fog, storms) using FAA runway data for 4,854 public-use airports. Always confirm with the Chart Supplement and an official briefing.</li></ul>
     <h3 id="h-admin">For admins (chief instructors)</h3>
-    <ul><li><b>Rename an instructor</b> (School tab → Instructors → Rename): fix a typo or an odd sign-up name. Everyone sees the new name.</li><li><b>School</b> tab: set the home airport for Get WX, copy the <b>invite link</b> for new instructors, make admins, choose who can edit syllabi.</li>
+    <ul><li><b>Update default lessons</b> (Syllabus tab): brings a syllabus made from the default up to the latest built-in lessons (2.0 rebuilt the weather lessons). Lessons your school added are kept; grades and hours stay.</li><li><b>Instructors' own versions</b>: any instructor can tap <b>Make my own version</b> on a school syllabus to add, remove, reorder or swap lessons for their own students. Only they edit it.</li><li><b>Rename an instructor</b> (School tab → Instructors → Rename): fix a typo or an odd sign-up name. Everyone sees the new name.</li><li><b>School</b> tab: set the home airport for Get WX, copy the <b>invite link</b> for new instructors, make admins, choose who can edit syllabi.</li>
     <li>Download a <b>backup</b> now and then; the free database has no automatic backups. <b>Restore from backup</b> brings back anything missing without overwriting newer grades.</li>
     <li>If the app can't reach the records after a quiet week, sign in at supabase.com and click <b>Restore project</b>.</li></ul>
     <p class="meta" style="margin-top:16px">Training aid only. It doesn't replace the ACS, the POH, an official weather briefing, or an instructor's judgment.</p>
@@ -1012,7 +1016,7 @@ function buildSteps(rt) {
       const q = it.t === "score" ? { t: "q", e: it.c, q: it.n, a: it.s, r: [], m: [], d: [], score: true } : it.t === "fscore" ? { t: "q", e: it.c, q: it.n, a: "", r: [], m: [], d: [], score: true, crit: it.crit } : it;
       out.push({ k: "q", ai, ti, a, t, q, id: `${t.code}|${t.name}#${n++}`, ctx: sits.slice() });
     });
-    if (!rt.flt && /^r[1-6]$/.test(rt.id || "") && SQ) (SQ || []).filter(z => z.topic === "bank" && (z.data.acs || []).includes(t.code)).forEach(z => { out.push({ k: "q", ai, ti, a, t, q: { t: "q", e: "School", q: z.data.q, a: (z.data.look || []).join(" · "), r: [z.data.src], m: [], d: [], bank: true }, id: `${t.code}|${t.name}#b:${z.id}`, ctx: [] }); n++; });
+    if (!rt.flt && /^r[1-6]$/.test(rt.id || "") && SQ) (SQ || []).filter(z => z.topic === "bank" && bankOf(z) === "checkride" && (z.data.acs || []).includes(t.code)).forEach(z => { out.push({ k: "q", ai, ti, a, t, q: { t: "q", e: "School", q: z.data.q, a: (z.data.look || []).join(" · "), r: [z.data.src], m: [], d: [], bank: true }, id: `${t.code}|${t.name}#b:${z.id}`, ctx: [] }); n++; });
     if (n) out.push({ k: "end", ai, ti, a, t, id: `${t.code}|${t.name}` });
   }));
   return out;
@@ -1599,7 +1603,13 @@ document.addEventListener("keydown", e => {
 /* ---------- start screen ---------- */
 function stuLabel(x) { const r = x.routes && x.routes[x.lastRoute]; return `${x.name}${x.lastAt ? " · " + (ROUTE_NAMES[x.lastRoute] || "").split(":")[0] + (r && r.task ? ", " + r.task.split(" ")[0] : "") + " · " + ago(x.lastAt) : ""}`; }
 function visibleStudents() { return STUDENTS.filter(x => !x.archived).sort((a, b) => (b.lastAt || 0) - (a.lastAt || 0)); }
-function renderWho() { const c = cur(); $("#who").innerHTML = c ? `<span class="whol">Current student</span><span class="whon">${esc(c.name)}</span>` : `<span class="whon">Choose a student</span>`; $("#who").title = c ? "Switch student" : "Choose a student"; }
+/* the Checkride tab only shows for a student in checkride prep (checkride mode, or the plan has reached the checkride lessons);
+   otherwise a Weather tab sits in its place so the weather finder is always one tap away */
+const ckrStageMap = () => store.get("ckr:ckrStage", {});
+function setCkrStage(sid, on) { const m = ckrStageMap(); if (!!m[sid] === !!on) return; if (on) m[sid] = 1; else delete m[sid]; store.set("ckr:ckrStage", m); paintTabs(); }
+const ckrTabOn = x => !!x && (ckrMode(x) || !!ckrStageMap()[x.id]);
+function paintTabs() { const on = ckrTabOn(cur()), a = document.querySelector('.tabs a[data-v="lesson"]'), w = document.querySelector('.tabs a[data-v="weather"]'); if (a) a.hidden = !on; if (w) w.hidden = on; }
+function renderWho() { paintTabs(); const c = cur(); $("#who").innerHTML = c ? `<span class="whol">Current student</span><span class="whon">${esc(c.name)}</span>` : `<span class="whon">Choose a student</span>`; $("#who").title = c ? "Switch student" : "Choose a student"; }
 function renderArchived() {
   const el = $("#archCards"); if (!el) return;
   $("#toggleArch").textContent = showArchived ? "Hide archived students" : "Show archived students";
@@ -2240,13 +2250,15 @@ async function renderSyllabus() {
   if (NEED_UPDATE) { el.innerHTML = `<div class="card"><div class="warn"><b>One-time database update needed.</b> Your admin opens Supabase → SQL Editor, pastes <b>schema.sql</b>, clicks Run, then reloads the app.</div></div>`; return; }
   if (!SYL_LOADED) await loadSyllabi();
   if (EDIT) return renderEditor();
-  const ed = canSyl(), admin = myRole() === "admin", live = SYLLABI.filter(y => !y.archived), arch = SYLLABI.filter(y => y.archived);
-  const row = y => { const ls = sylLessons(y); return `<tr><td><b>${esc(y.name)}</b><br><span class="meta">${esc(y.course || "")}</span></td><td class="n">${ls.length}</td><td class="n">${(y.data.stages || []).length}</td><td><span class="meta">${y.updated_at ? new Date(y.updated_at).toLocaleDateString() : ""}${y.updated_by ? " · " + esc(who(y.updated_by)) : ""}</span></td><td><div class="row" style="flex-wrap:nowrap">${ed ? `<button class="btn" data-yedit="${esc(y.id)}">Edit</button><button class="btn ghost" data-ydup="${esc(y.id)}">Duplicate</button><button class="btn ghost" data-yarch="${esc(y.id)}">${y.archived ? "Restore" : "Archive"}</button>` : `<button class="btn" data-yview="${esc(y.id)}">View</button>`}<button class="btn ghost" data-ycsv="${esc(y.id)}">Export</button>${admin && y.archived ? `<button class="btn ghost" data-ydel="${esc(y.id)}">Delete</button>` : ""}</div></td></tr>`; };
+  const ed = canSyl(), admin = myRole() === "admin", vis = SYLLABI.filter(y => !y.owner || y.owner === ME), live = vis.filter(y => !y.archived && !y.owner), mine = vis.filter(y => !y.archived && y.owner === ME), arch = vis.filter(y => y.archived);
+  const canEd = y => y.owner ? y.owner === ME : ed, isDef = y => sylLessons(y).some(l => /^(g1|f1|ck1)$/.test(l.id));
+  const row = y => { const ls = sylLessons(y); return `<tr><td><b>${esc(y.name)}</b><br><span class="meta">${esc(y.course || "")}</span></td><td class="n">${ls.length}</td><td class="n">${(y.data.stages || []).length}</td><td><span class="meta">${y.updated_at ? new Date(y.updated_at).toLocaleDateString() : ""}${y.updated_by ? " · " + esc(who(y.updated_by)) : ""}</span></td><td><div class="row" style="flex-wrap:nowrap">${canEd(y) ? `<button class="btn" data-yedit="${esc(y.id)}">Edit</button>${y.owner ? "" : `<button class="btn ghost" data-ydup="${esc(y.id)}">Duplicate</button>`}<button class="btn ghost" data-yarch="${esc(y.id)}">${y.archived ? "Restore" : "Archive"}</button>${isDef(y) ? `<button class="btn ghost" data-yupd="${esc(y.id)}" title="Bring in the latest built-in Clearing Turn lessons">Update default lessons</button>` : ""}` : `<button class="btn" data-yview="${esc(y.id)}">View</button>`}${!y.owner && !y.archived && !mine.some(z => z.based_on === y.id) ? `<button class="btn ghost" data-ymine="${esc(y.id)}" title="Your own copy: add, remove or reorder lessons for your students">Make my own version</button>` : ""}<button class="btn ghost" data-ycsv="${esc(y.id)}">Export</button>${admin && y.archived ? `<button class="btn ghost" data-ydel="${esc(y.id)}">Delete</button>` : ""}</div></td></tr>`; };
   el.innerHTML = `<div class="card">
-    <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="font-size:clamp(26px,3.4vw,38px)">Syllabi</h2><p class="meta" style="margin:4px 0 0">${esc(school().name)} · ${ed ? "you can build and edit syllabi" : "view only; ask an admin for editing rights"}</p></div>
+    <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="font-size:clamp(26px,3.4vw,38px)">Syllabi</h2><p class="meta" style="margin:4px 0 0">${esc(school().name)} · ${ed ? "you can build and edit the school's syllabi" : "the school's syllabi are view only; tap Make my own version to add, remove or reorder lessons for your students"}</p></div>
     ${ed ? `<div class="row"><button class="btn pri" id="yNewDef">New from default (PPL ASEL Clearing Turn)</button><button class="btn" id="yNewBlank">New blank syllabus</button><button class="btn" id="yImport">Import spreadsheet</button></div>` : ""}</div>
     <p class="meta" id="yMsg" style="margin:8px 0 0"></p>
     ${live.length ? `<div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Syllabus</th><th class="n">Lessons</th><th class="n">Stages</th><th>Last edited</th><th></th></tr></thead><tbody>${live.map(row).join("")}</tbody></table></div>` : `<p class="empty" style="margin-top:12px">No syllabi yet.${ed ? " Start from the default Private Pilot syllabus (written from Part 61 and the ACS) and adjust it, or import your own." : ""}</p>`}
+    ${mine.length ? `<h3 class="sect">My versions</h3><p class="meta" style="margin:-4px 0 6px">Your own copies: add, remove, reorder or swap lessons. Only you edit them; students you put on them follow your version.</p><div class="scroll"><table class="stack"><tbody>${mine.map(row).join("")}</tbody></table></div>` : ""}
     ${arch.length ? `<h3 class="sect">Archived</h3><div class="scroll"><table class="stack"><tbody>${arch.map(row).join("")}</tbody></table></div>` : ""}
     <div id="impBox"></div></div>`;
   const msg = t => $("#yMsg").textContent = t;
@@ -2254,15 +2266,35 @@ async function renderSyllabus() {
   const nb = $("#yNewBlank"); if (nb) nb.onclick = async () => { const d = await defaultSyllabus(); await createSyllabus("New syllabus", "", { version: 1, stages: [{ id: uid8(), name: "Stage 1", notes: "", lessons: [] }], reqs: d.data.reqs }, msg); };
   const im = $("#yImport"); if (im) im.onclick = () => renderImport();
   el.querySelectorAll("[data-yedit],[data-yview]").forEach(b => b.onclick = () => { const y = SYLLABI.find(z => z.id === (b.dataset.yedit || b.dataset.yview)); EDIT = JSON.parse(JSON.stringify(y)); EDIT.readOnly = !b.dataset.yedit; EDIT_DIRTY = false; renderEditor(); });
+  el.querySelectorAll("[data-ymine]").forEach(b => b.onclick = async () => { if (b.disabled) return; b.disabled = true; const y = SYLLABI.find(z => z.id === b.dataset.ymine); await createSyllabus(y.name.slice(0, 60) + " (" + (cleanName(MYNAME).split(" ")[0] || "my") + "'s version)", y.course, JSON.parse(JSON.stringify(y.data)), msg, { owner: ME, based_on: y.id }); });
+  el.querySelectorAll("[data-yupd]").forEach(b => b.onclick = () => updateDefaultLessons(SYLLABI.find(z => z.id === b.dataset.yupd), msg));
   el.querySelectorAll("[data-ydup]").forEach(b => b.onclick = async () => { const y = SYLLABI.find(z => z.id === b.dataset.ydup); await createSyllabus(y.name + " (copy)", y.course, JSON.parse(JSON.stringify(y.data)), msg); });
   el.querySelectorAll("[data-yarch]").forEach(b => b.onclick = async () => { const y = SYLLABI.find(z => z.id === b.dataset.yarch); const { error } = await SB.from("syllabi").update({ archived: !y.archived }).eq("id", y.id); if (error) return msg(errText(error)); await loadSyllabi(); renderSyllabus(); });
   el.querySelectorAll("[data-ydel]").forEach(b => b.onclick = async () => { if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again: delete with every student plan on it"; return; } const { error } = await SB.from("syllabi").delete().eq("id", b.dataset.ydel); if (error) return msg(errText(error)); await loadSyllabi(); renderSyllabus(); });
   el.querySelectorAll("[data-ycsv]").forEach(b => b.onclick = () => { const y = SYLLABI.find(z => z.id === b.dataset.ycsv); download(`syllabus-${fileSafe(y.name)}.csv`, "﻿" + syllabusCSV(y), "text/csv"); msg("Exported. Edit it in Excel or Google Sheets and import it back as a new syllabus."); });
 }
-async function createSyllabus(name, course, data, msg) {
-  const { data: row, error } = await SB.from("syllabi").insert({ school_id: school().id, name, course: course || "", data, created_by: ME, updated_by: ME }).select().single();
+async function createSyllabus(name, course, data, msg, extra) {
+  const { data: row, error } = await SB.from("syllabi").insert({ school_id: school().id, name, course: course || "", data, created_by: ME, updated_by: ME, ...(extra || {}) }).select().single();
   if (error) { msg(errText(error)); return; }
   await loadSyllabi(); EDIT = JSON.parse(JSON.stringify(row)); EDIT_DIRTY = false; renderEditor();
+}
+/* bring a school syllabus made from the built-in default up to the latest built-in lessons: built-in lessons are replaced
+   with the new version (same place in the order), new built-in lessons are added after the lesson they follow, and the
+   school's own lessons are left alone */
+async function updateDefaultLessons(y, msg) {
+  const d = await defaultSyllabus(), defLs = d.data.stages.flatMap(st => st.lessons.map(l => ({ ...l, sid: st.id }))), mine = y.data.stages.flatMap(st => st.lessons);
+  const changed = defLs.filter(l => { const m = mine.find(z => z.id === l.id); return m && JSON.stringify({ ...m, stage: undefined }) !== JSON.stringify({ ...l, sid: undefined }); }), added = defLs.filter(l => !mine.some(z => z.id === l.id));
+  if (!changed.length && !added.length) return msg("Already up to date with the latest built-in lessons.");
+  dlgShell("Update default lessons", `<p style="margin:0">${changed.length} built-in lesson${changed.length === 1 ? "" : "s"} will be replaced with the latest version${added.length ? ` and ${added.length} new lesson${added.length === 1 ? "" : "s"} added (${added.map(l => esc(l.code || l.title)).join(", ")})` : ""}.</p>
+    <p class="meta" style="margin:0">Lessons your school added are kept as they are. Edits you made to built-in lessons are replaced. Grades and hours already recorded on students' plans are kept.</p>`, async () => {
+    const data = JSON.parse(JSON.stringify(y.data));
+    data.stages.forEach(st => st.lessons = st.lessons.map(l => { const n = defLs.find(z => z.id === l.id); if (!n) return l; const { sid, ...rest } = n; return JSON.parse(JSON.stringify(rest)); }));
+    added.forEach(n => { const { sid, ...rest } = n, i = defLs.indexOf(n), prev = defLs.slice(0, i).reverse().find(z => data.stages.some(st => st.lessons.some(l => l.id === z.id)));
+      let st = prev && data.stages.find(s2 => s2.lessons.some(l => l.id === prev.id)); if (!st) st = data.stages.find(s2 => s2.id === sid) || data.stages[data.stages.length - 1];
+      const at = prev ? st.lessons.findIndex(l => l.id === prev.id) + 1 : 0; st.lessons.splice(at, 0, JSON.parse(JSON.stringify(rest))); });
+    const { error } = await SB.from("syllabi").update({ data }).eq("id", y.id); if (error) throw new Error("Couldn't update: " + errText(error));
+    await loadSyllabi(); renderSyllabus(); msg("Updated to the latest built-in lessons.");
+  }, "Update lessons");
 }
 const CSV_COLS = ["Stage", "Type", "Code", "Title", "Dual", "Solo", "Dual XC", "Solo XC", "Night", "Instrument", "FTD", "Ground", "Checkride prep", "ACS tasks", "Items (separate with ;)", "Objective", "Notes", "Review lesson"];
 function syllabusCSV(y) {
@@ -2317,7 +2349,7 @@ function renderImport() {
   };
 }
 function renderEditor() {
-  const el = $("#sylBody"), y = EDIT, ro = !!y.readOnly || !canSyl(), st = y.data.stages;
+  const el = $("#sylBody"), y = EDIT, ro = !!y.readOnly || (y.owner ? y.owner !== ME : !canSyl()), st = y.data.stages;
   const hrs = l => HOURS.filter(h => l.hours[h[0]]).map(h => `${h[1]} ${fmtH(l.hours[h[0]])}`).join(" · ");
   const tot = blankHours(); st.forEach(s => s.lessons.forEach(l => HOURS.forEach(h => tot[h[0]] += +l.hours[h[0]] || 0)));
   el.innerHTML = `<div class="card">
@@ -2329,7 +2361,7 @@ function renderEditor() {
       <textarea data-snotes="${si}" rows="2" placeholder="Stage notes (optional)" ${ro ? "disabled" : ""} style="margin-top:6px">${esc(s.notes || "")}</textarea>
       ${s.lessons.map((l, li) => `<div class="lrow"><span class="kind ${esc(l.kind)}">${esc(l.kind)}</span><div><b>${esc(l.code ? l.code + ": " : "")}${esc(l.title)}</b><span class="meta" style="display:block">${esc(hrs(l)) || "no hours set"}${l.prep ? " · checkride prep" : ""}${(l.tasks || []).length ? " · ACS " + esc(l.tasks.join(", ")) : ""}${l.link ? " · paired with " + esc((sylLessons(y).find(z => z.id === l.link) || {}).code || "?") : ""}</span></div>
         <div class="row" style="flex-wrap:nowrap">${ro ? `<button class="btn ghost" data-ledit="${si}|${li}">View</button>` : `<button class="btn ghost" data-lup="${si}|${li}" ${si || li ? "" : "disabled"}>↑</button><button class="btn ghost" data-ldown="${si}|${li}" ${si < st.length - 1 || li < s.lessons.length - 1 ? "" : "disabled"}>↓</button><button class="btn" data-ledit="${si}|${li}">Edit</button>`}</div></div>`).join("")}
-      ${ro ? "" : `<button class="btn ghost" data-ladd="${si}" style="margin-top:6px">+ Add lesson to this stage</button>`}
+      ${ro ? "" : `<div class="row" style="margin-top:6px"><button class="btn ghost" data-ladd="${si}">+ Add lesson to this stage</button><button class="btn ghost" data-lckadd="${si}">+ Add mock checkride</button></div>`}
     </div>`).join("")}
     ${ro ? "" : `<button class="btn" id="eAddStage" style="margin-top:12px">+ Add stage</button>`}
     <p class="msg" id="eMsg"></p></div>`;
@@ -2348,6 +2380,9 @@ function renderEditor() {
   el.querySelectorAll("[data-ldown]").forEach(b => b.onclick = () => { const [si, li] = b.dataset.ldown.split("|").map(Number); if (li < st[si].lessons.length - 1) mv(st[si].lessons, li, li + 1); else st[si + 1].lessons.unshift(st[si].lessons.pop()); dirty(); renderEditor(); });
   el.querySelectorAll("[data-ledit]").forEach(b => b.onclick = () => { const [si, li] = b.dataset.ledit.split("|").map(Number); openLessonEditor(si, li, false, dirty); });
   el.querySelectorAll("[data-ladd]").forEach(b => b.onclick = () => { const si = +b.dataset.ladd, id = uid8(); st[si].lessons.push({ id, kind: "FLT", code: "", title: "New lesson", hours: blankHours(), tasks: [], items: [], objective: "", link: null, prep: false, notes: "" }); dirty(); openLessonEditor(si, st[si].lessons.length - 1, false, dirty); });
+  el.querySelectorAll("[data-lckadd]").forEach(b => b.onclick = () => { const si = +b.dataset.lckadd, id = uid8(), n = sylLessons(y).filter(z => z.ckr).length + 1;
+    st[si].lessons.push({ id, kind: "FLT", code: "CKR " + n, title: "Mock checkride", hours: { ...blankHours(), dual: 1.3, gnd: 1.5 }, tasks: [], items: [], objective: "Run the oral, then the flight. Grade every task.", link: null, prep: true, notes: "", ckr: { oral: "r1", flight: "r1f" }, ms: "none" });
+    dirty(); openLessonEditor(si, st[si].lessons.length - 1, false, dirty); });
   $("#eAddStage").onclick = () => { st.push({ id: uid8(), name: "Stage " + (st.length + 1), notes: "", lessons: [] }); dirty(); renderEditor(); };
   $("#eSave").onclick = async () => {
     const { error } = await SB.from("syllabi").update({ name: y.name.trim() || "Untitled syllabus", course: y.course || "", data: y.data }).eq("id", y.id);
@@ -2358,6 +2393,10 @@ function renderEditor() {
 async function openLessonEditor(si, li, ro, dirty) {
   const y = EDIT, l = y.data.stages[si].lessons[li], tasks = await acsTasks(), all = sylLessons(y).filter(z => z.id !== l.id);
   const el = $("#shareBody"), areas = [...new Set(tasks.map(t => t.area))];
+  try { await loadCkrs(); } catch (e) {}
+  const orals = [...ORALS.map(r => [r, ROUTE_NAMES[r] || r]), ...CKRS.filter(c => c.data.kind !== "flight").map(c => ["c:" + c.id, "School: " + c.data.title])];
+  const flights = [...ORALS.map(r => [r + "f", ROUTE_NAMES[r + "f"] || r + "f"]), ...CKRS.filter(c => c.data.kind === "flight").map(c => ["c:" + c.id, "School: " + c.data.title])];
+  const ck = l.ckr || {}, ckSel = (id, list, v) => `<select id="${id}" class="f" style="width:100%" ${ro ? "disabled" : ""}><option value="">None</option>${list.map(([k, n]) => `<option value="${esc(k)}" ${v === k ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>`;
   el.innerHTML = `<h3 style="font-size:22px">${ro ? "Lesson" : "Edit lesson"}</h3>
     <div class="sgrid" style="gap:8px;margin-top:8px">
       <label class="meta">Type <select id="leKind" class="f" style="width:100%" ${ro ? "disabled" : ""}>${[["FLT", "Flight"], ["GND", "Ground"], ["SIM", "Simulator / FTD"]].map(k => `<option value="${k[0]}" ${l.kind === k[0] ? "selected" : ""}>${k[1]}</option>`).join("")}</select></label>
@@ -2366,6 +2405,7 @@ async function openLessonEditor(si, li, ro, dirty) {
     <p class="meta" style="margin:10px 0 4px">Planned hours</p>
     <div class="hgrid">${HOURS.map(h => `<label class="meta">${h[1]}<input type="number" step="0.1" min="0" data-h="${h[0]}" value="${l.hours[h[0]] || ""}" ${ro ? "disabled" : ""}></label>`).join("")}</div>
     <div style="margin-top:8px">${ro ? `<p class="meta">Milestone: ${esc(msTypeOf(l) ? msName(l, msTypeOf(l)) : "none")}</p>` : msPickHtml(l, "leMs")}</div>
+    ${l.endorse || l.gate ? "" : `<div class="ckpick" style="margin-top:8px"><p class="meta" style="margin:0 0 4px"><b>Mock checkride</b> (optional): pick an oral and a flight to make this a checkride lesson, or swap in your school's own.</p><div class="sgrid"><label class="meta">Part 1 · Oral ${ckSel("leCkO", orals, ck.oral)}</label><label class="meta">Part 2 · Flight ${ckSel("leCkF", flights, ck.flight)}</label></div><p class="msg err" id="leCkMsg" style="margin:4px 0 0"></p></div>`}
     <label class="meta" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="lePrep" ${l.prep ? "checked" : ""} ${ro ? "disabled" : ""} style="width:20px;height:20px"> Counts toward the 3 hours of checkride preparation (61.109)</label>
     <label class="meta" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="leReview" ${l.review ? "checked" : ""} ${ro ? "disabled" : ""} style="width:20px;height:20px"> Review lesson: also bring in every earlier maneuver last graded 4 or below</label>
     <label class="meta" style="display:block;margin-top:8px">Paired with (taught together) <select id="leLink" class="f" style="width:100%" ${ro ? "disabled" : ""}><option value="">None</option>${all.map(z => `<option value="${esc(z.id)}" ${l.link === z.id ? "selected" : ""}>${esc((z.code ? z.code + ": " : "") + z.title)}</option>`).join("")}</select></label>
@@ -2380,6 +2420,9 @@ async function openLessonEditor(si, li, ro, dirty) {
   if (ro) return;
   msPickBind("leMs");
   $("#leOk").onclick = () => {
+    const co = $("#leCkO") ? $("#leCkO").value : "", cf = $("#leCkF") ? $("#leCkF").value : "";
+    if (!!co !== !!cf) { $("#leCkMsg").textContent = "A mock checkride needs both an oral and a flight (either can be skipped when you teach it). Pick both, or neither."; return; }
+    if ($("#leCkO")) { if (co) { l.ckr = { ...(l.ckr || {}), oral: co, flight: cf }; l.prep = true; } else if (l.ckr && !l.ckr.full) delete l.ckr; }
     msPickRead("leMs", l);
     l.kind = $("#leKind").value; l.code = $("#leCode").value.trim(); l.title = $("#leTitle").value.trim() || "Untitled lesson";
     el.querySelectorAll("[data-h]").forEach(i => l.hours[i.dataset.h] = hrsNum(i.value));
@@ -2623,10 +2666,10 @@ async function renderTraining0() {
   await loadPlans(x.id);
   const ap = activePlan(x.id); PLAN = ap ? { yid: ap.yid, data: ap.data } : null;
   const y = PLAN && SYLLABI.find(z => z.id === PLAN.yid);
-  const live = SYLLABI.filter(z => !z.archived);
+  const live = SYLLABI.filter(z => !z.archived && (!z.owner || z.owner === ME)).sort((a, b) => (b.owner === ME) - (a.owner === ME)); // my own version first
   if (!PLAN || !y) {
     el.innerHTML = `<div class="card"><h2 style="font-size:clamp(26px,3.4vw,38px)">${esc(x.name)} · Training plan</h2>
-      ${live.length ? `<p style="margin:8px 0">Pick the syllabus ${esc(x.name)} is training on. If they've trained before, tap Credit on any lesson they've already done, and add their logbook totals under Previous time whenever you have them.</p><div class="row"><select id="tpPick" class="f" style="flex:1 1 260px">${live.map(z => `<option value="${esc(z.id)}">${esc(z.name)}</option>`).join("")}</select><button class="btn pri" id="tpStart">Start plan</button></div>`
+      ${live.length ? `<p style="margin:8px 0">Pick the syllabus ${esc(x.name)} is training on. If they've trained before, tap Credit on any lesson they've already done, and add their logbook totals under Previous time whenever you have them.</p><div class="row"><select id="tpPick" class="f" style="flex:1 1 260px">${live.map(z => `<option value="${esc(z.id)}">${esc(z.name)}${z.owner === ME ? " (my version)" : ""}</option>`).join("")}</select><button class="btn pri" id="tpStart">Start plan</button></div>`
         : `<p class="empty" style="margin-top:10px">Your school has no syllabus yet. ${canSyl() ? `<a href="#syllabus">Create one from the default Private Pilot syllabus</a>.` : "Ask an admin to set one up."}</p>`}</div>`;
     const s1 = $("#tpStart"); if (s1) s1.onclick = () => { const yid = $("#tpPick").value; PLAN = { yid, data: { L: {}, R: {}, U: [], order: null, at: Date.now() } }; PLANS.push(PLAN); const ap2 = store.get("ckr:activePlan", {}); ap2[x.id] = yid; store.set("ckr:activePlan", ap2); savePlan(); renderTraining(); };
     return;
@@ -2639,6 +2682,7 @@ async function renderTraining0() {
   const plan = PLAN.data, ls = planLessons(y, plan), Lr = plan.L || {};
   const doneN = ls.filter(l => ["done", "credit", "skip"].includes((Lr[l.id] || {}).st)).length;
   const nxo = nextOf(y, plan), next = nxo.l, pin = nxo.pin;
+  setCkrStage(x.id, !!(next && (next.prep || next.ckr)) || planLessons(y, plan).some(l => (l.prep || l.ckr) && ((plan.L || {})[l.id] || {}).st && !((plan.L || {})[l.id] || {}).prior));
   const h = planHours(y, plan), reqs = (y.data.reqs || []);
   const reqRow = r => { if (r.hours) { const v = h[r.hours] || 0, okk = v >= r.min; return `<div class="req ${okk ? "ok" : ""}"><span>${esc(r.text)}</span><span class="n"><b>${fmtH(v)}</b> / ${r.min}</span><div class="bar"><i style="width:${Math.min(100, 100 * v / r.min)}%"></i></div></div>`; } const c = (plan.R || {})[r.id] || {}; return `<label class="req chk ${c.done ? "ok" : ""}"><input type="checkbox" data-req="${esc(r.id)}" ${c.done ? "checked" : ""}> <span>${esc(r.text)}${c.done ? `<span class="meta"> · ${esc(c.date || "")} ${esc(who(c.by))}</span>` : ""}</span></label>`; };
   el.innerHTML = `<div class="card">
@@ -3114,20 +3158,28 @@ async function fillCkrPanel(x, y, plan, l, r) {
   }
   const s = await ckrStatus(x, l.ckr); if (!$("#ckrPanel")) return;
   const att = l.ckr.full ? (plan.M || []).filter(a => a.root === (l.ckr.root || l.id) && a.lid !== l.id) : [], n = l.ckr.attempt || 1, needReset = l.ckr.full && n > 1 && !r.ckrReset;
-  const part = (lab, rid, e, isF) => `<div class="ckrpart ${e.pass ? "ok" : ""}"><div><b>${lab}</b> <span class="meta">${esc(ROUTE_NAMES[rid] || rid)}</span><br><span class="meta">${e.done} of ${e.total} ${isF ? "tasks" : "ACS tasks"} graded${e.score != null ? ` · score ${e.score}%` : ""}</span>
+  const sk = r.skip || {};
+  const part = (lab, rid, e, isF) => { const key = isF ? "flight" : "oral", off = !!sk[key];
+    if (off) return `<div class="ckrpart skipped"><div><b>${lab}</b> <span class="meta">${esc(ROUTE_NAMES[rid] || rid)}</span><br><span class="meta">Skipped for this lesson.</span></div><div class="ckrside"><button class="btn ghost" data-unskip="${key}">Undo skip</button></div></div>`;
+    return `<div class="ckrpart ${e.pass ? "ok" : ""}"><div><b>${lab}</b> <span class="meta">${esc(ROUTE_NAMES[rid] || rid)}</span><br><span class="meta">${e.done} of ${e.total} ${isF ? "tasks" : "ACS tasks"} graded${e.score != null ? ` · score ${e.score}%` : ""}</span>
       ${e.def.length ? `<div class="ckrdef">Deficient: ${e.def.map(d => `<span class="rchip u" title="${esc(d.name)}">${esc(d.code)} ${esc(d.name)}</span>`).join(" ")}</div>` : ""}</div>
-      <div class="ckrside"><span class="rchip ${e.pass ? "s" : e.def.length ? "u" : ""}">${e.pass ? "Passed" : e.def.length ? "Deficient" : e.complete ? "Below " + PASS_SCORE + "%" : "In progress"}</span><button class="btn" data-openroute="${esc(rid)}" ${needReset ? "disabled" : ""}>Open ${isF ? "flight" : "oral"}</button></div></div>`;
-  box.innerHTML = `${l.ckr.full ? `<p class="meta" style="margin:0 0 6px"><b>Attempt ${n}.</b> Passing needs at least ${PASS_SCORE}% on both, every task graded, and nothing deficient.</p>` : `<p class="meta" style="margin:0 0 6px">Run the oral, then the flight. Both open on the Checkride tab and save to this student.</p>`}
+      <div class="ckrside"><span class="rchip ${e.pass ? "s" : e.def.length ? "u" : ""}">${e.pass ? "Passed" : e.def.length ? "Deficient" : e.complete ? "Below " + PASS_SCORE + "%" : "In progress"}</span><button class="btn pri" data-openroute="${esc(rid)}" ${needReset ? "disabled" : ""}>${e.done ? "Continue" : "Start"}</button>${e.done ? "" : `<button class="btn ghost" data-skip="${key}">Skip</button>`}</div></div>`; };
+  box.innerHTML = `${l.ckr.full ? `<p class="meta" style="margin:0 0 6px"><b>Attempt ${n}.</b> Passing needs at least ${PASS_SCORE}% on both, every task graded, and nothing deficient.</p>` : `<p class="meta" style="margin:0 0 6px">Two parts. Tap <b>Start</b> to open each one; grades save to this student. Either part can be skipped and the lesson still finishes.</p>`}
     ${needReset ? `<div class="ckrlock">Starting attempt ${n} clears the Route 6 oral and flight grades so this attempt starts fresh. Attempt ${n - 1}'s results stay listed below. <button class="btn pri" id="ckrStart">Start attempt ${n}</button></div>` : ""}
-    ${part("Oral", l.ckr.oral, s.oral, false)}${part("Flight", l.ckr.flight, s.flight, true)}
+    ${part("Part 1 · Oral (ground)", l.ckr.oral, s.oral, false)}${part("Part 2 · Flight", l.ckr.flight, s.flight, true)}${l.ckr.full && (sk.oral || sk.flight) ? `<p class="meta" style="margin:6px 0 0">A skipped part doesn't count as passed, so the checkride endorsements stay locked until a full mock checkride passes both parts.</p>` : ""}
     ${att.length ? `<p class="meta" style="margin:8px 0 0"><b>Earlier attempts:</b> ${att.map(a => `#${a.attempt} ${esc(fmtD(a.date))}: oral ${a.oral.score ?? "–"}%, flight ${a.flight.score ?? "–"}% ${a.pass ? "passed" : "· deficient " + esc([...a.oral.def, ...a.flight.def].join(", ") || "none, but incomplete or under " + PASS_SCORE + "%")}`).join(" · ")}</p>` : ""}`;
-  box.querySelectorAll("[data-openroute]").forEach(b => b.onclick = () => openRoute(b.dataset.openroute));
+  box.querySelectorAll("[data-openroute]").forEach(b => b.onclick = () => { if (!r.st) { r.st = "prog"; r.date = r.date || today(); r.at = Date.now(); savePlan(); } openRoute(b.dataset.openroute); });
+  box.querySelectorAll("[data-skip]").forEach(b => b.onclick = () => { r.skip = { ...(r.skip || {}), [b.dataset.skip]: true }; if (!r.st) { r.st = "prog"; r.date = r.date || today(); } r.at = Date.now(); savePlan(); fillCkrPanel(x, y, plan, l, r); });
+  box.querySelectorAll("[data-unskip]").forEach(b => b.onclick = () => { const k = { ...(r.skip || {}) }; delete k[b.dataset.unskip]; r.skip = k; r.at = Date.now(); savePlan(); fillCkrPanel(x, y, plan, l, r); });
   const sb = $("#ckrStart"); if (sb) sb.onclick = () => { resetRouteFor(x.id, l.ckr.oral); resetRouteFor(x.id, l.ckr.flight); r.ckrReset = Date.now(); r.at = Date.now(); if (!r.st) { r.st = "prog"; r.date = today(); } savePlan(); renderPlanLesson(x, y); };
 }
 // finishing a checkride lesson: passed, or add practice lessons (flight automatically, ground if ticked) and, for the full mock, the next attempt
 async function askMock(x, y, plan, l, r, then) {
   if (r.practiceAsked) return then();
-  const el = $("#shareBody"), s = await ckrStatus(x, l.ckr), root = l.ckr.root || l.id, n = l.ckr.attempt || 1, pass = s.oral.pass && s.flight.pass;
+  const el = $("#shareBody"), s = await ckrStatus(x, l.ckr), root = l.ckr.root || l.id, n = l.ckr.attempt || 1, sk = r.skip || {};
+  if (sk.oral && sk.flight) { r.practiceAsked = { ans: "skipped", at: Date.now(), by: ME }; savePlan(); return then(); } // both parts skipped: the lesson just finishes
+  if (sk.oral) { s.oral = { ...s.oral, pass: !l.ckr.full, def: [] }; } if (sk.flight) { s.flight = { ...s.flight, pass: !l.ckr.full, def: [] }; }
+  const pass = s.oral.pass && s.flight.pass;
   const rec = () => ({ root, lid: l.id, attempt: n, date: today(), pass, oral: { score: s.oral.score, def: s.oral.def.map(d => d.code) }, flight: { score: s.flight.score, def: s.flight.def.map(d => d.code) }, at: Date.now(), by: ME });
   const lname = (l.code ? l.code + ": " : "") + l.title.replace(/, attempt \d+$/, "");
   if (pass) {
@@ -3277,7 +3329,10 @@ async function loadBank() {
   return (BANK = out);
 }
 // school-added bank questions (topic_questions with topic "bank"): question, answer, source and ACS code(s) are required
-const schoolBank = () => (SQ || []).filter(z => z.topic === "bank").map(z => ({ id: "c:" + z.id, acs: z.data.acs || [], topics: z.data.topics || [], q: z.data.q, a: (z.data.look || []).join(" · "), src: z.data.src, from: "Added by " + (who(z.created_by) || "an instructor"), row: z }));
+/* two banks that never mix: "lesson" questions belong to exactly one syllabus area and are only asked in lesson quizzes;
+   "checkride" questions are tied to ACS tasks and only asked in the mock checkride orals. Older rows: with an area = lesson, without = checkride. */
+const bankOf = z => (z.data || {}).bank || (((z.data || {}).topics || []).length ? "lesson" : "checkride");
+const schoolBank = kind => (SQ || []).filter(z => z.topic === "bank" && (!kind || bankOf(z) === kind)).map(z => ({ id: "c:" + z.id, bank: bankOf(z), acs: z.data.acs || [], topics: z.data.topics || [], q: z.data.q, a: (z.data.look || []).join(" · "), src: z.data.src, from: "Added by " + (who(z.created_by) || "an instructor"), row: z }));
 // syllabus questions that need a handout or a previous question: kept in the outline, left out of quizzes
 const NEEDS_HANDOUT = /\bthis (METAR|TAF)\b|\[destination\]|\bdestination\b|today's (conditions|wind)|\bfor today\b|\byour nav log\b|^\s*(and|then)\b|^\s*using the (POH|chart)\b|^\s*(look up|find three)\b/i;
 // bank questions that quote Cessna 152 numbers are only asked when the lesson's airplane is a 152
@@ -3286,8 +3341,8 @@ const is152Ok = q => !(AC152_IDS && AC152_IDS.has(q.id)) || !CUR_AC || /152/.tes
 function areaQs(k) {
   const t = topicOf(k); if (!t) return [];
   const own = allQs(k).filter(q => !NEEDS_HANDOUT.test(q.q)).map(q => ({ id: "t:" + k + ":" + q.key, acs: t.acs, q: q.q, a: (q.look || []).join(" · "), src: q.src || (t.refs || []).join("; "), from: "Syllabus question" }));
-  const bank = (t.bank || []).map(id => BANK_ID[id]).filter(Boolean).filter(is152Ok), sch = schoolBank().filter(q => q.topics.includes(k));
-  return [...own, ...bank, ...sch];
+  const sch = schoolBank("lesson").filter(q => q.topics.includes(k));
+  return [...own, ...sch]; // lesson bank only: never the checkride bank
 }
 const dedupe = a => a.filter((q, i) => a.findIndex(z => z.q.trim().toLowerCase() === q.q.trim().toLowerCase()) === i);
 // an area quiz: only that area's questions. A lesson quiz: every area of the lesson in turn, so each gets asked.
@@ -3301,14 +3356,12 @@ async function lessonPool(l, items) {
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 // questions for some ACS codes, most relevant to the area's words first (randomised within each band), with the topic's own questions mixed in
 async function quizPool(codes, text, topicKey) {
-  await loadBank(); await loadSQ(); const ws = qzWords(text), own = [];
-  if (topicKey && topicOf(topicKey)) allQs(topicKey).forEach(q => own.push({ id: "t:" + topicKey + ":" + q.key, acs: topicOf(topicKey).acs, q: q.q, a: (q.look || []).join(" · "), src: q.src || (topicOf(topicKey).refs || []).join("; "), from: "Topic question" }));
-  await loadQB(); const bank = [...BANK.filter(q => VETTED && VETTED.has(q.id) && is152Ok(q)), ...schoolBank()].filter(q => q.acs.some(c => codes.includes(c)));
-  const scored = bank.map(q => { const qw = qzWords(q.q + " " + q.a); let s = 0; ws.forEach(w => { if (qw.has(w)) s++; }); return { q, s }; });
-  const hi = shuffle(scored.filter(z => z.s >= 2)).map(z => z.q), mid = shuffle(scored.filter(z => z.s === 1)).map(z => z.q), lo = shuffle(scored.filter(z => !z.s)).map(z => z.q);
-  const rel = ws.size ? [...hi, ...mid, ...(hi.length + mid.length < 6 ? lo : [])] : lo, mine = shuffle(own), out = [];
-  while (mine.length || rel.length) { if (mine.length) out.push(mine.shift()); if (rel.length) out.push(rel.shift()); }
-  return out.filter((q, i, a) => a.findIndex(z => z.q === q.q) === i);
+  // lesson bank only: areas that share an ACS task with this item, best word matches first
+  await loadSQ(); await loadQB(); const ws = qzWords(text), pool = [];
+  Object.keys(QB || {}).forEach(k => { const t = QB[k]; if (k !== topicKey && !(t.acs || []).some(c => codes.includes(c))) return; areaQs(k).forEach(q => pool.push(q)); });
+  const scored = pool.map(q => { const qw = qzWords(q.q + " " + q.a); let sc = 0; ws.forEach(w => { if (qw.has(w)) sc++; }); return { q, s: sc + (q.id.startsWith("t:" + topicKey + ":") ? 5 : 0) }; });
+  const hi = shuffle(scored.filter(z => z.s >= 2)).map(z => z.q), rest = shuffle(scored.filter(z => z.s < 2)).map(z => z.q);
+  return dedupe([...hi, ...(hi.length < 6 ? rest : [])]);
 }
 const qzVerdict = p => p >= 80 ? ["ok", "Good grasp"] : p >= 60 ? ["warn", "Partial grasp: review"] : ["bad", "Needs reteaching"];
 const qzG5 = p => p >= 90 ? 5 : p >= 80 ? 4 : p >= 65 ? 3 : p >= 50 ? 2 : 1;
@@ -3352,7 +3405,7 @@ function openQuiz({ title, sub, pool, min = 4, max = 10, onSave }) {
   $("#shareDlg").classList.add("on", "wide"); paint();
 }
 // what an area covers: every point a full answer to its topic questions includes
-function topicPoints(k) { const t = topicOf(k); if (!t) return []; const out = []; allQs(k).forEach(q => (q.look || []).forEach(p => { if (!out.some(z => z.toLowerCase() === p.toLowerCase())) out.push(p); })); return out; }
+function topicPoints(k) { const t = topicOf(k); if (!t) return []; if ((t.outline || []).length) return t.outline.map(p => { const m = /^\[(\w+)\]\s*/.exec(p); return !m ? p : avShow(m[1]) ? p.slice(m[0].length) : null; }).filter(Boolean); /* the lesson's ordered teaching path; [need] lines follow the airplane's avionics */ const out = []; allQs(k).forEach(q => (q.look || []).forEach(p => { if (!out.some(z => z.toLowerCase() === p.toLowerCase())) out.push(p); })); return out; }
 function gndAreaHtml(r, it, key, rowKey, quiz, extraMeta) {
   const k = itemKey(it, null), t = topicOf(k), pts = topicPoints(k), F = x => acFill(x, CUR_AC);
   return `<details class="gtopics"><summary>What to cover${pts.length ? ` (${pts.length})` : ""}</summary>${pts.length ? `<ul>${pts.map(p => `<li>${esc(F(p))}</li>`).join("")}</ul>` : `<p class="meta">No outline for this area yet; teach it from the reference.</p>`}${t && (t.refs || []).length ? `<p class="meta">Reference: ${esc(t.refs.join(" · "))}</p>` : ""}</details>
@@ -3370,10 +3423,10 @@ async function renderBankBox() {
   if (!box.isConnected) return; /* the School page was redrawn while this loaded; the newer draw fills the box */
   const f = (box.dataset.f || "").toLowerCase(), list = mine.filter(q => !f || (q.q + " " + q.a + " " + q.acs.join(" ") + " " + q.src).toLowerCase().includes(f));
   box.innerHTML = `<h3 style="font-size:22px;margin:0">Question bank</h3>
-    <p class="meta" style="margin:4px 0 10px">${BANK.length.toLocaleString()} built-in checkride questions${mine.length ? ` plus ${mine.length} added by your school` : ""}. Each question is tied to the syllabus area it's about, and an area quiz only asks that area's questions. Your school's questions also appear in the checkride orals under their ACS task. Every question needs an ACS task, the question, the answer, a source and its syllabus area.</p>
+    <p class="meta" style="margin:4px 0 10px">Two separate banks that never mix. <b>Lesson quiz</b> questions belong to one syllabus area and are only asked in that area's quiz. <b>Checkride oral</b> questions (${BANK.length.toLocaleString()} built in${mine.filter(q => q.bank === "checkride").length ? ` plus ${mine.filter(q => q.bank === "checkride").length} from your school` : ""}) are only asked in the mock checkride orals.${mine.filter(q => q.bank === "lesson").length ? ` Your school has added ${mine.filter(q => q.bank === "lesson").length} lesson quiz question${mine.filter(q => q.bank === "lesson").length === 1 ? "" : "s"}.` : ""}</p>
     <div class="row"><button class="btn pri" id="bankAdd">+ Add a question</button>${mine.length ? `<input id="bankFind" type="search" placeholder="Search your school's questions" value="${esc(box.dataset.f || "")}" style="flex:1 1 220px;min-height:44px">` : ""}</div>
     ${SQ_ERR ? `<p class="msg err">${esc(SQ_ERR)}</p>` : ""}
-    ${mine.length ? `<ul class="banklist">${list.map(q => `<li><div><p style="margin:0"><b>${esc(q.q)}</b></p><p style="margin:2px 0">${esc(q.a)}</p><p class="meta" style="margin:0">${q.acs.map(c => `<span class="acschip" title="${esc(TASK_NAMES[c] || "")}">ACS ${esc(c)}</span>`).join(" ")} · ${q.topics.length ? "Area: " + q.topics.map(k => esc(acFill((QB && QB[k] || {}).title || k, CUR_AC))).join(", ") : "Checkride orals only"} · ${esc(q.src)} · ${esc(q.from)}</p></div>${q.row.created_by === ME || myRole() === "admin" ? `<div class="row" style="flex-wrap:nowrap"><button class="btn ghost xs" data-bedit="${esc(q.row.id)}">Edit</button><button class="btn ghost xs" data-bdel="${esc(q.row.id)}">Delete</button></div>` : ""}</li>`).join("") || `<li class="meta">No matches.</li>`}</ul>` : ""}`;
+    ${mine.length ? `<ul class="banklist">${list.map(q => `<li><div><p style="margin:0"><b>${esc(q.q)}</b></p><p style="margin:2px 0">${esc(q.a)}</p><p class="meta" style="margin:0">${q.acs.map(c => `<span class="acschip" title="${esc(TASK_NAMES[c] || "")}">ACS ${esc(c)}</span>`).join(" ")} · ${q.bank === "lesson" ? `<span class="bkchip l">Lesson quiz</span> ` + q.topics.map(k => esc(acFill((QB && QB[k] || {}).title || k, CUR_AC))).join(", ") : `<span class="bkchip c">Checkride oral</span>`} · ${esc(q.src)} · ${esc(q.from)}</p></div>${q.row.created_by === ME || myRole() === "admin" ? `<div class="row" style="flex-wrap:nowrap"><button class="btn ghost xs" data-bedit="${esc(q.row.id)}">Edit</button><button class="btn ghost xs" data-bdel="${esc(q.row.id)}">Delete</button></div>` : ""}</li>`).join("") || `<li class="meta">No matches.</li>`}</ul>` : ""}`;
   box.querySelector("#bankAdd").onclick = () => openBankQ(null);
   const fd = box.querySelector("#bankFind"); if (fd) fd.oninput = e => { box.dataset.f = e.target.value; clearTimeout(fd._t); fd._t = setTimeout(() => { renderBankBox().then(() => { const n = $("#bankFind"); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }, 250); };
   box.querySelectorAll("[data-bedit]").forEach(b => b.onclick = () => openBankQ(SQ.find(z => z.id === b.dataset.bedit)));
@@ -3390,18 +3443,20 @@ function suggestAreas(text, codes) {
 async function openBankQ(z) {
   await loadQB(); if (!SYL_LOADED) await loadSyllabi();
   const tasks = await acsTasks(), dd = (z && z.data) || { q: "", look: [], src: "", acs: [] }, sel = new Set(dd.acs || []), el = $("#shareBody"), tsel = new Set(dd.topics || []), where = areaWhere();
-  let none = !!(z && !(dd.topics || []).length);
+  let none = false, bk = z ? bankOf(z) : "lesson";
   const areas = [...new Set(tasks.map(x => x.area))];
-  el.innerHTML = `<h3 style="font-size:22px">${z ? "Edit question" : "Add a question to the bank"}</h3><p class="meta" style="margin:2px 0 8px">Every instructor at ${esc((school() || {}).name || "your school")} will see it in quizzes and checkride orals. All five parts are required.</p>
+  el.innerHTML = `<h3 style="font-size:22px">${z ? "Edit question" : "Add a question to the bank"}</h3><p class="meta" style="margin:2px 0 8px">Every instructor at ${esc((school() || {}).name || "your school")} will see it. The two banks never mix.</p>
     <div style="display:grid;gap:10px">
+    <div><p class="meta" style="margin:0 0 4px">Which bank? <span class="reqstar">*</span></p><div class="seg bqbank" id="bqBank"><button type="button" data-bk="lesson">Lesson quiz</button><button type="button" data-bk="checkride">Checkride oral</button></div>
+      <p class="meta" id="bqBankHelp" style="margin:4px 0 0"></p></div>
     <div><p class="meta" style="margin:0 0 4px">ACS task(s) <span class="reqstar">*</span> <span id="bqSel" class="meta"></span></p><input id="bqFind" type="search" placeholder="Filter: e.g. I.C, weather, stall" style="width:100%;margin-bottom:6px">
       <div class="cktasks" id="bqTasks">${areas.map(a2 => `<div data-area><b class="meta">${esc(a2)}</b><div class="chips">${tasks.filter(x => x.area === a2).map(x => `<button type="button" class="tag ${sel.has(x.code) ? "on pos" : ""}" data-bq="${esc(x.code)}" data-name="${esc((x.code + " " + x.name).toLowerCase())}">${esc(x.code)} ${esc(x.name)}</button>`).join("")}</div></div>`).join("")}</div></div>
     <label class="meta">Question <span class="reqstar">*</span><textarea id="bqQ" rows="2" maxlength="600" style="width:100%;margin-top:4px" placeholder="e.g. What are the VFR weather minimums in Class E airspace below 10,000 ft MSL?">${esc(dd.q)}</textarea></label>
     <label class="meta">Answer <span class="reqstar">*</span> <span class="meta">(one point per line)</span><textarea id="bqA" rows="3" maxlength="1500" style="width:100%;margin-top:4px" placeholder="3 SM visibility&#10;500 ft below, 1,000 ft above, 2,000 ft horizontal from clouds">${esc((dd.look || []).join("\n"))}</textarea></label>
     <label class="meta">Source <span class="reqstar">*</span> <span class="meta">(regulation or FAA document, e.g. 14 CFR 91.155(a); PHAK ch. 12; AIM 3-2-3)</span><input id="bqSrc" type="text" maxlength="300" value="${esc(dd.src)}" style="width:100%;margin-top:4px"></label>
-    <div><p class="meta" style="margin:0 0 4px">Syllabus area(s) it belongs to <span class="reqstar">*</span> <span class="meta">The area quizzes in those lessons will ask it. Pick only areas the question is really about.</span></p>
+    <div id="bqAreaBox"><p class="meta" style="margin:0 0 4px">Syllabus area it belongs to <span class="reqstar">*</span> <span class="meta">Pick the one area that teaches this. Only that area's quiz asks it.</span></p>
       <div id="bqSug"></div><input id="bqTFind" type="search" placeholder="Find an area: e.g. four forces, fog, steep turn" style="width:100%;margin:6px 0"><div class="cktasks" id="bqTopics"></div>
-      <label class="ckl" style="margin-top:6px"><input type="checkbox" id="bqNone" ${none ? "checked" : ""}> <span>Not part of any lesson: ask it only in the checkride orals</span></label></div>
+      <input type="checkbox" id="bqNone" hidden></div>
     <div class="row"><button class="btn pri" id="bqSave">${z ? "Save changes" : "Add to the bank"}</button><button class="btn ghost" id="bqCancel">Cancel</button><span class="msg err" id="bqMsg"></span></div></div>`;
   $("#shareDlg").classList.add("on", "wide");
   const showSel = () => { $("#bqSel").textContent = sel.size ? "Selected: " + [...sel].join(", ") : "Pick at least one"; };
@@ -3414,16 +3469,20 @@ async function openBankQ(z) {
     const sug = suggestAreas($("#bqQ").value + " " + $("#bqA").value, [...sel]);
     $("#bqSug").innerHTML = sug.length ? `<span class="meta">Suggested from the wording: </span><div class="chips">${sug.map(tchip).join("")}</div>` : `<span class="meta">Type the question to get suggestions.</span>`;
     $("#bqTopics").innerHTML = `<div class="chips">${keys.map(tchip).join("") || `<span class="meta">No areas match.</span>`}</div>`;
-    el.querySelectorAll("[data-bt]").forEach(b => b.onclick = () => { const k = b.dataset.bt; tsel.has(k) ? tsel.delete(k) : tsel.add(k); if (tsel.size) { none = false; $("#bqNone").checked = false; } paintTopics(); });
+    el.querySelectorAll("[data-bt]").forEach(b => b.onclick = () => { const k = b.dataset.bt, on = tsel.has(k); tsel.clear(); if (!on) tsel.add(k); paintTopics(); });
   };
   let tmr = null; ["bqQ", "bqA"].forEach(id => $("#" + id).addEventListener("input", () => { clearTimeout(tmr); tmr = setTimeout(paintTopics, 300); }));
   $("#bqTFind").oninput = paintTopics; el.querySelectorAll("[data-bq]").forEach(b => b.addEventListener("click", paintTopics));
-  $("#bqNone").onchange = e => { none = e.target.checked; if (none) tsel.clear(); paintTopics(); };
-  paintTopics();
+  const paintBank = () => { el.querySelectorAll("[data-bk]").forEach(b => b.classList.toggle("on", b.dataset.bk === bk)); $("#bqAreaBox").hidden = bk !== "lesson";
+    $("#bqBankHelp").textContent = bk === "lesson" ? "Asked only in the quiz for one syllabus area, after that area is taught. ACS tasks are optional here." : "Asked only in the mock checkride orals, under the ACS task you pick. Never in lesson quizzes."; };
+  el.querySelectorAll("[data-bk]").forEach(b => b.onclick = () => { bk = b.dataset.bk; paintBank(); });
+  if (tsel.size > 1) { const first = [...tsel][0]; tsel.clear(); tsel.add(first); }
+  paintBank(); paintTopics();
   $("#bqCancel").onclick = () => $("#shareDlg").classList.remove("on", "wide");
   $("#bqSave").onclick = async () => {
     const q = $("#bqQ").value.trim(), look = $("#bqA").value.split("\n").map(x => x.trim()).filter(Boolean).slice(0, 12), src = $("#bqSrc").value.trim();
-    const miss = [!sel.size ? "an ACS task" : "", !q || q.length < 5 ? "the question" : "", !look.length ? "the answer" : "", !src || src.length < 3 ? "a source" : "", !tsel.size && !none ? "the syllabus area (or tick \"Not part of any lesson\")" : ""].filter(Boolean);
+    const lesson = bk === "lesson"; if (lesson && !sel.size && tsel.size) (QB[[...tsel][0]].acs || []).forEach(c => sel.add(c));
+    const miss = [!sel.size ? "an ACS task" : "", !q || q.length < 5 ? "the question" : "", !look.length ? "the answer" : "", !src || src.length < 3 ? "a source" : "", lesson && !tsel.size ? "the syllabus area" : ""].filter(Boolean);
     if (miss.length) { $("#bqMsg").textContent = "Add " + miss.join(", ") + "."; return; }
     if (q.length > 600) { $("#bqMsg").textContent = "Keep the question under 600 characters."; return; }
     if (src.length > 200) { $("#bqMsg").textContent = "Keep the source short, like \"PHAK ch. 5\" or \"14 CFR 91.155\"."; return; }
@@ -3432,7 +3491,7 @@ async function openBankQ(z) {
     if (schoolBank().some(o => (!z || (o.id !== z.id && o.id !== "c:" + z.id)) && norm(o.q) === norm(q))) { $("#bqMsg").textContent = "Your school's bank already has this question."; return; }
     const sb = $("#bqSave"); if (sb.disabled) return; sb.disabled = true; setTimeout(() => { if (sb.isConnected) sb.disabled = false; }, 4000);
     const sc = school(); if (!sc || !SB) return;
-    const data = { q, look, src, acs: [...sel], topics: [...tsel] };
+    const data = { q, look, src, acs: [...sel], topics: lesson ? [...tsel].slice(0, 1) : [], bank: bk };
     const res = z ? await SB.from("topic_questions").update({ data }).eq("id", z.id) : await SB.from("topic_questions").insert({ school_id: sc.id, topic: "bank", data, created_by: ME });
     if (res.error) { $("#bqMsg").textContent = /topic_questions|does not exist|schema cache/i.test(res.error.message || "") ? "Adding questions needs the database setup in schema.sql (run it again in Supabase; it is safe to rerun)." : errText(res.error); return; }
     $("#shareDlg").classList.remove("on", "wide"); await loadSQ(true); renderBankBox(); setSync(z ? "Question saved." : "Question added to the bank.");
@@ -5330,7 +5389,8 @@ function show() {
   let name = ["home", "lesson", "weather", "dashboard", "student", "school", "help", "training", "syllabus", "aircraft"].includes(v) ? v : "dashboard";
   if ((name === "lesson" || name === "student" || name === "training") && !cur() && ready) { name = "home"; if (location.hash !== "#home") history.replaceState(null, "", "#home"); }
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + (name === "student" ? "dashboard" : name)));
-  document.querySelectorAll(".tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.v === (name === "student" ? "dashboard" : name === "weather" ? "lesson" : name) ? "page" : "false"));
+  paintTabs(); const ckrOn = ckrTabOn(cur());
+  document.querySelectorAll(".tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.v === (name === "student" ? "dashboard" : name === "weather" && ckrOn ? "lesson" : name) ? "page" : "false"));
   if (name !== "lesson" && running) setRunning(false);
   $("#overview").hidden = name !== "dashboard"; $("#dash").hidden = name !== "student";
   if (name === "student") renderDash();

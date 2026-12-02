@@ -543,3 +543,28 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.school_milestones(uuid) from public, anon;
 grant execute on function public.school_milestones(uuid) to authenticated;
+
+-- =====================================================================================
+-- Clearing Turn 2.0
+-- =====================================================================================
+
+-- Part 1: an instructor's own version of a syllabus. owner = the instructor; the school's syllabi have no owner.
+alter table public.syllabi add column if not exists owner uuid;
+alter table public.syllabi add column if not exists based_on uuid;
+drop policy if exists syllabi_insert on public.syllabi;
+drop policy if exists syllabi_update on public.syllabi;
+drop policy if exists syllabi_delete on public.syllabi;
+create policy syllabi_insert on public.syllabi for insert to authenticated with check (
+  (owner is null and public.can_edit_syllabus(school_id)) or (owner = auth.uid() and public.is_member(school_id)));
+create policy syllabi_update on public.syllabi for update to authenticated
+  using ((owner is null and public.can_edit_syllabus(school_id)) or owner = auth.uid())
+  with check ((owner is null and public.can_edit_syllabus(school_id)) or (owner = auth.uid() and public.is_member(school_id)));
+create policy syllabi_delete on public.syllabi for delete to authenticated using ((owner is null and public.is_admin(school_id)) or owner = auth.uid());
+create or replace function public.syllabi_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.school_id <> old.school_id then raise exception 'A syllabus cannot be moved to another school'; end if;
+  if new.owner is distinct from old.owner then raise exception 'A syllabus cannot change owner'; end if;
+  new.updated_at := now(); new.updated_by := auth.uid();
+  return new;
+end $$;
