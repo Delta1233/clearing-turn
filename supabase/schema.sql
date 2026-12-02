@@ -851,6 +851,8 @@ do $$ begin
     execute $p$create policy docs_delete on storage.objects for delete to authenticated using (bucket_id = 'docs' and exists (
       select 1 from public.documents d where d.path = objects.name and (d.owner = auth.uid() or public.is_admin(d.school_id))))$p$;
   end if;
+exception when others then
+  raise warning 'Clearing Turn: could not set up the docs storage bucket automatically (%). Create a private bucket named docs in Storage, then run this file again.', sqlerrm;
 end $$;
 -- how much of the free 1 GB the school's documents use
 create or replace function public.docs_usage(p_school uuid) returns bigint
