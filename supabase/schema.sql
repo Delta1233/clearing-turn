@@ -1151,3 +1151,336 @@ begin
 end $$;
 revoke all on function public.set_aircraft_mx(uuid, jsonb) from public, anon;
 grant execute on function public.set_aircraft_mx(uuid, jsonb) to authenticated;
+
+-- =====================================================================================
+-- Part 7: holds, combined roles, removing/reinstating staff, squawks, school settings.
+-- Nothing is ever put on hold automatically. Instructors request holds; office/owners (and maintenance for
+-- maintenance holds) place and lift them. Every hold keeps who placed and lifted it, and when.
+-- =====================================================================================
+alter table public.members add column if not exists also text[] not null default '{}';
+alter table public.members add column if not exists active boolean not null default true;
+alter table public.members drop constraint if exists members_also_check;
+alter table public.members add constraint members_also_check check (also <@ array['instructor', 'office', 'maintenance']::text[]);
+alter table public.schools add column if not exists settings jsonb not null default '{}'::jsonb;
+alter table public.schools drop constraint if exists schools_settings_size;
+alter table public.schools add constraint schools_settings_size check (length(settings::text) <= 20000);
+
+create or replace function public.has_role(p_school uuid, p_role text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from members where school_id = p_school and user_id = auth.uid() and active
+    and (role = 'admin' or role = p_role or p_role = any(also)));
+$$;
+create or replace function public.is_admin(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from members where school_id = p_school and user_id = auth.uid() and role = 'admin' and active);
+$$;
+create or replace function public.is_member(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$ select public.has_role(p_school, 'instructor'); $$;
+create or replace function public.is_office(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$ select public.has_role(p_school, 'office'); $$;
+create or replace function public.is_maint(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$ select public.has_role(p_school, 'maintenance'); $$;
+create or replace function public.is_staff(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from members where school_id = p_school and user_id = auth.uid() and active);
+$$;
+revoke all on function public.has_role(uuid, text), public.is_maint(uuid) from public, anon;
+grant execute on function public.has_role(uuid, text), public.is_maint(uuid) to authenticated;
+create or replace function public.can_see_student(p_student uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from students s
+    join members m on m.school_id = s.school_id and m.user_id = auth.uid() and m.active and (m.role in ('admin', 'instructor') or 'instructor' = any(m.also))
+    where s.id = p_student
+      and (s.created_by = auth.uid() or s.shared_all or m.role = 'admin'
+           or (auth.uid() = any(s.shared_with) and public.share_ok(s.id, s.share_until, auth.uid())))
+  );
+$$;
+create or replace function public.shares_school(other uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from members a join members b on a.school_id = b.school_id where a.user_id = auth.uid() and a.active
+    and (a.role in ('admin', 'instructor') or 'instructor' = any(a.also)) and b.user_id = other)
+$$;
+create or replace function public.share_targets_ok() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.shared_with is not null and exists (select 1 from unnest(new.shared_with) u where not exists (
+      select 1 from members m where m.school_id = new.school_id and m.user_id = u and (m.role in ('admin', 'instructor') or 'instructor' = any(m.also)))) then
+    raise exception 'Students can only be shared with instructors';
+  end if;
+  if new.created_by is not null and not exists (select 1 from members m where m.school_id = new.school_id and m.user_id = new.created_by and (m.role in ('admin', 'instructor') or 'instructor' = any(m.also))) then
+    raise exception 'A student''s instructor must be an instructor at the school';
+  end if;
+  return new;
+end $$;
+-- you can always see your own membership (so a removed instructor gets a clear message)
+drop policy if exists members_select on public.members;
+create policy members_select on public.members for select to authenticated using (public.is_staff(school_id) or user_id = auth.uid());
+-- only an admin changes roles, extra roles or whether someone is active; nobody removes the last active admin
+create or replace function public.members_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'UPDATE' then
+    if new.school_id <> old.school_id or new.user_id <> old.user_id then raise exception 'Not allowed'; end if;
+    if (new.role <> old.role or new.can_edit_syllabus <> old.can_edit_syllabus or new.also is distinct from old.also or new.active <> old.active) and not public.is_admin(old.school_id) then
+      raise exception 'Only an admin can change roles, access or syllabus permissions';
+    end if;
+    if new.user_id = auth.uid() and new.active = false and old.active then raise exception 'You can''t remove yourself. Use Leave school instead.'; end if;
+    if new.display_name is distinct from old.display_name then
+      new.display_name := btrim(regexp_replace(regexp_replace(coalesce(new.display_name, ''), '[[:cntrl:]<>]', '', 'g'), '\s+', ' ', 'g'));
+      if char_length(new.display_name) < 2 then raise exception 'A name needs at least 2 characters'; end if;
+      if new.user_id <> auth.uid() and not public.is_admin(old.school_id) then raise exception 'Only an admin can rename another instructor'; end if;
+    end if;
+    if old.role = 'admin' and old.active and (new.role <> 'admin' or not new.active)
+       and (select count(*) from members where school_id = old.school_id and role = 'admin' and active) <= 1 then
+      raise exception 'A school needs at least one admin';
+    end if;
+    return new;
+  end if;
+  if old.role = 'admin' and old.active and (select count(*) from members where school_id = old.school_id and role = 'admin' and active) <= 1
+     and exists (select 1 from members where school_id = old.school_id and user_id <> old.user_id) then
+    raise exception 'A school needs at least one admin';
+  end if;
+  return old;
+end $$;
+-- a school starts with the creator as admin who also teaches; the kind of operation picks the features
+create or replace function public.create_school(p_name text, p_display text) returns public.schools
+language plpgsql security definer set search_path = public as $$
+declare s schools;
+begin
+  if auth.uid() is null then raise exception 'Sign in first'; end if;
+  if exists (select 1 from student_accounts where user_id = auth.uid()) then raise exception 'This is a student account. Instructors need their own account.'; end if;
+  insert into schools (name, created_by) values (trim(p_name), auth.uid()) returning * into s;
+  insert into members (school_id, user_id, role, display_name, also) values (s.id, auth.uid(), 'admin', coalesce(trim(p_display), ''), array['instructor']);
+  return s;
+end $$;
+revoke all on function public.create_school(text, text) from public, anon;
+grant execute on function public.create_school(text, text) to authenticated;
+-- existing admins keep teaching as before
+update public.members set also = array_append(also, 'instructor') where role = 'admin' and not ('instructor' = any(also)) and not exists (select 1 from schools s where s.id = school_id and s.settings ? 'kind');
+
+-- tach anyone at the school can log; inspections, due dates and holds only maintenance, office or admins
+create or replace function public.set_aircraft_mx(p_id uuid, p_mx jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare a aircraft; t numeric; free text[] := array['tach', 'log', 'lastFlight'];
+begin
+  select * into a from aircraft where id = p_id;
+  if not found or not public.is_staff(a.school_id) then raise exception 'Not allowed'; end if;
+  if jsonb_typeof(p_mx) <> 'object' or length(p_mx::text) > 30000 then raise exception 'Maintenance data is too large'; end if;
+  if not (public.is_maint(a.school_id) or public.is_office(a.school_id)) and (p_mx - free) is distinct from (coalesce(a.mx, '{}'::jsonb) - free) then
+    raise exception 'Only maintenance, the office or an admin can change inspections. You can still log tach.';
+  end if;
+  t := nullif(p_mx->>'tach', '')::numeric;
+  if t is not null and (t < 0 or t > 99999) then raise exception 'Tach time must be between 0 and 99,999'; end if;
+  update aircraft set mx = p_mx where id = p_id;
+  return p_mx;
+end $$;
+revoke all on function public.set_aircraft_mx(uuid, jsonb) from public, anon;
+grant execute on function public.set_aircraft_mx(uuid, jsonb) to authenticated;
+
+-- aircraft holds (their rows are the history)
+create table if not exists public.aircraft_holds (
+  id          uuid primary key default gen_random_uuid(),
+  school_id   uuid not null references public.schools(id) on delete cascade,
+  aircraft_id uuid not null references public.aircraft(id) on delete cascade,
+  kind        text not null default 'other' check (kind in ('checkride', 'maintenance', 'other')),
+  reason      text not null default '' check (char_length(reason) <= 200),
+  student_id  uuid references public.students(id) on delete set null,
+  starts      date not null default current_date,
+  ends        date,
+  lifted      boolean not null default false,
+  placed_by   uuid default auth.uid(),
+  placed_at   timestamptz not null default now(),
+  lifted_by   uuid,
+  lifted_at   timestamptz,
+  request_id  uuid,
+  check (ends is null or ends >= starts)
+);
+alter table public.aircraft_holds enable row level security;
+drop policy if exists ah_select on public.aircraft_holds;
+drop policy if exists ah_insert on public.aircraft_holds;
+drop policy if exists ah_update on public.aircraft_holds;
+create policy ah_select on public.aircraft_holds for select to authenticated using (public.is_staff(school_id));
+create policy ah_insert on public.aircraft_holds for insert to authenticated with check ((public.is_office(school_id) or (public.is_maint(school_id) and kind = 'maintenance'))
+  and placed_by = auth.uid() and not lifted and aircraft_id in (select id from aircraft where school_id = aircraft_holds.school_id));
+create policy ah_update on public.aircraft_holds for update to authenticated using (public.is_office(school_id) or (public.is_maint(school_id) and kind = 'maintenance'))
+  with check (public.is_office(school_id) or (public.is_maint(school_id) and kind = 'maintenance'));
+grant select, insert, update on public.aircraft_holds to authenticated;
+revoke all on public.aircraft_holds from anon;
+
+-- hold requests: an instructor asks; the office/owner (or maintenance for maintenance holds) decides; the instructor is told either way
+create table if not exists public.hold_requests (
+  id          uuid primary key default gen_random_uuid(),
+  school_id   uuid not null references public.schools(id) on delete cascade,
+  target      text not null check (target in ('aircraft', 'student')),
+  aircraft_id uuid references public.aircraft(id) on delete cascade,
+  student_id  uuid references public.students(id) on delete cascade,
+  kind        text not null default 'other' check (kind in ('checkride', 'maintenance', 'financial', 'other')),
+  reason      text not null default '' check (char_length(reason) <= 300),
+  starts      date not null default current_date,
+  ends        date,
+  requested_by uuid not null default auth.uid(),
+  requested_at timestamptz not null default now(),
+  status      text not null default 'pending' check (status in ('pending', 'approved', 'declined', 'withdrawn')),
+  decided_by  uuid,
+  decided_at  timestamptz,
+  note        text not null default '' check (char_length(note) <= 300),
+  seen        boolean not null default false,
+  check ((target = 'aircraft') = (aircraft_id is not null)),
+  check (ends is null or ends >= starts)
+);
+alter table public.hold_requests enable row level security;
+drop policy if exists hr_select on public.hold_requests;
+drop policy if exists hr_insert on public.hold_requests;
+create policy hr_select on public.hold_requests for select to authenticated using (requested_by = auth.uid() or public.is_office(school_id) or (public.is_maint(school_id) and kind = 'maintenance'));
+create policy hr_insert on public.hold_requests for insert to authenticated with check (public.is_member(school_id) and requested_by = auth.uid() and status = 'pending' and decided_by is null and not seen
+  and (aircraft_id is null or aircraft_id in (select id from aircraft where school_id = hold_requests.school_id))
+  and (student_id is null or public.can_see_student(student_id)));
+grant select, insert on public.hold_requests to authenticated;
+revoke all on public.hold_requests from anon;
+
+create or replace function public.decide_hold_request(p_id uuid, p_ok boolean, p_note text) returns public.hold_requests
+language plpgsql security definer set search_path = public as $$
+declare r hold_requests; hid uuid;
+begin
+  select * into r from hold_requests where id = p_id for update;
+  if not found or not (public.is_office(r.school_id) or (public.is_maint(r.school_id) and r.kind = 'maintenance')) then raise exception 'Not allowed'; end if;
+  if r.status <> 'pending' then raise exception 'Someone already answered that request.'; end if;
+  if p_ok and r.target = 'aircraft' then
+    insert into aircraft_holds (school_id, aircraft_id, kind, reason, student_id, starts, ends, placed_by, request_id)
+    values (r.school_id, r.aircraft_id, case when r.kind = 'financial' then 'other' else r.kind end, r.reason, r.student_id, greatest(r.starts, current_date), r.ends, auth.uid(), r.id) returning id into hid;
+  elsif p_ok and r.target = 'student' then
+    perform public.set_student_hold(r.student_id, jsonb_build_object('on', true, 'reason', case r.kind when 'financial' then 'Financial' else 'Other' end, 'note', r.reason, 'from', greatest(r.starts, current_date), 'back', r.ends));
+  end if;
+  update hold_requests set status = case when p_ok then 'approved' else 'declined' end, decided_by = auth.uid(), decided_at = now(),
+    note = left(btrim(regexp_replace(coalesce(p_note, ''), '[[:cntrl:]<>]', '', 'g')), 300), seen = false where id = p_id returning * into r;
+  return r;
+end $$;
+create or replace function public.withdraw_hold_request(p_id uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  update hold_requests set status = 'withdrawn' where id = p_id and requested_by = auth.uid() and status = 'pending';
+end $$;
+create or replace function public.hold_request_seen(p_id uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  update hold_requests set seen = true where id = p_id and requested_by = auth.uid() and status <> 'pending';
+end $$;
+
+-- student holds: instructors may pause training for personal reasons; a financial hold only the office or an admin sets or lifts
+create or replace function public.set_student_hold(p_student uuid, p_hold jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+declare sc uuid; n jsonb; old jsonb;
+begin
+  select school_id, notes into sc, n from students where id = p_student;
+  if sc is null or not public.is_office(sc) then raise exception 'Not allowed'; end if;
+  old := coalesce(n->'hold', '{}'::jsonb);
+  if coalesce((old->>'on')::boolean, false) then n := jsonb_set(coalesce(n, '{}'::jsonb), '{holds}', coalesce(n->'holds', '[]'::jsonb) || jsonb_build_array(old || jsonb_build_object('on', false, 'to', current_date, 'endedBy', auth.uid()))); end if;
+  n := jsonb_set(coalesce(n, '{}'::jsonb), '{hold}', p_hold || jsonb_build_object('at', (extract(epoch from now()) * 1000)::bigint, 'by', auth.uid(), 'id', coalesce(p_hold->>'id', md5(random()::text))));
+  perform set_config('ckr.office_hold', 'on', true);
+  update students set notes = n where id = p_student;
+end $$;
+create or replace function public.financial_hold_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare o jsonb; nw jsonb;
+begin
+  o := coalesce(old.notes->'hold', '{}'::jsonb); nw := coalesce(new.notes->'hold', '{}'::jsonb);
+  if coalesce(current_setting('ckr.office_hold', true), '') = 'on' or public.is_office(new.school_id) then return new; end if;
+  if (nw->>'reason' = 'Financial' and coalesce((nw->>'on')::boolean, false) and (o->>'reason' is distinct from 'Financial' or not coalesce((o->>'on')::boolean, false)))
+     or (o->>'reason' = 'Financial' and coalesce((o->>'on')::boolean, false) and (nw->>'reason' is distinct from 'Financial' or not coalesce((nw->>'on')::boolean, false))) then
+    raise exception 'Only the office or an admin can place or lift a financial hold. Ask them from the student page.';
+  end if;
+  return new;
+end $$;
+drop trigger if exists students_financial_hold on public.students;
+create trigger students_financial_hold before update of notes on public.students for each row execute function public.financial_hold_guard();
+revoke all on function public.decide_hold_request(uuid, boolean, text), public.withdraw_hold_request(uuid), public.hold_request_seen(uuid), public.set_student_hold(uuid, jsonb) from public, anon;
+grant execute on function public.decide_hold_request(uuid, boolean, text), public.withdraw_hold_request(uuid), public.hold_request_seen(uuid), public.set_student_hold(uuid, jsonb) to authenticated;
+
+-- squawks: anyone at the school reports a problem; maintenance (or office/admin) decides what happens. A squawk never grounds an airplane by itself.
+create table if not exists public.squawks (
+  id          uuid primary key default gen_random_uuid(),
+  school_id   uuid not null references public.schools(id) on delete cascade,
+  aircraft_id uuid not null references public.aircraft(id) on delete cascade,
+  text        text not null check (char_length(text) between 3 and 500),
+  reported_by uuid not null default auth.uid(),
+  reported_at timestamptz not null default now(),
+  status      text not null default 'open' check (status in ('open', 'deferred', 'fixed')),
+  note        text not null default '' check (char_length(note) <= 500),
+  closed_by   uuid,
+  closed_at   timestamptz
+);
+alter table public.squawks enable row level security;
+drop policy if exists sq_select on public.squawks;
+drop policy if exists sq_insert on public.squawks;
+drop policy if exists sq_update on public.squawks;
+create policy sq_select on public.squawks for select to authenticated using (public.is_staff(school_id));
+create policy sq_insert on public.squawks for insert to authenticated with check (public.is_staff(school_id) and reported_by = auth.uid() and status = 'open' and closed_by is null
+  and aircraft_id in (select id from aircraft where school_id = squawks.school_id));
+create policy sq_update on public.squawks for update to authenticated using (public.is_maint(school_id) or public.is_office(school_id)) with check (public.is_maint(school_id) or public.is_office(school_id));
+grant select, insert, update on public.squawks to authenticated;
+revoke all on public.squawks from anon;
+
+-- notes an instructor chooses to send to the office about a student (the office never sees grades or lesson notes)
+create table if not exists public.office_notes (
+  id          uuid primary key default gen_random_uuid(),
+  school_id   uuid not null references public.schools(id) on delete cascade,
+  student_id  uuid not null references public.students(id) on delete cascade,
+  text        text not null check (char_length(text) between 2 and 500),
+  by_user     uuid not null default auth.uid(),
+  at          timestamptz not null default now(),
+  done        boolean not null default false
+);
+alter table public.office_notes enable row level security;
+drop policy if exists on_select on public.office_notes;
+drop policy if exists on_insert on public.office_notes;
+drop policy if exists on_update on public.office_notes;
+drop policy if exists on_delete on public.office_notes;
+create policy on_select on public.office_notes for select to authenticated using (public.is_office(school_id) or by_user = auth.uid());
+create policy on_insert on public.office_notes for insert to authenticated with check (by_user = auth.uid() and public.can_see_student(student_id) and school_id = (select school_id from students where id = student_id));
+create policy on_update on public.office_notes for update to authenticated using (public.is_office(school_id)) with check (public.is_office(school_id));
+create policy on_delete on public.office_notes for delete to authenticated using (by_user = auth.uid());
+grant select, insert, update, delete on public.office_notes to authenticated;
+revoke all on public.office_notes from anon;
+
+-- Instructor records (14 CFR 61.189: endorsements and the training given). The instructor always keeps them, even after
+-- leaving or being removed from a school, or if a student is deleted. The school keeps its own history too. Nothing here is
+-- ever deleted automatically; after 3 years the app only suggests exporting a copy.
+create table if not exists public.instructor_records (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  school_id   uuid references public.schools(id) on delete set null,
+  school_name text not null default '' check (char_length(school_name) <= 120),
+  student_id  uuid,
+  student_name text not null default '' check (char_length(student_name) <= 80),
+  kind        text not null check (kind in ('lesson', 'endorsement', 'checkride')),
+  ref         text not null default '' check (char_length(ref) <= 120),
+  day         date,
+  data        jsonb not null default '{}' check (length(data::text) <= 20000),
+  created_at  timestamptz not null default now(),
+  unique (user_id, kind, student_id, ref)
+);
+alter table public.instructor_records enable row level security;
+drop policy if exists ir_select on public.instructor_records;
+drop policy if exists ir_insert on public.instructor_records;
+drop policy if exists ir_update on public.instructor_records;
+create policy ir_select on public.instructor_records for select to authenticated using (user_id = auth.uid() or public.is_admin(school_id));
+create policy ir_insert on public.instructor_records for insert to authenticated with check (user_id = auth.uid() and (school_id is null or public.is_member(school_id)));
+create policy ir_update on public.instructor_records for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+grant select, insert, update on public.instructor_records to authenticated;
+revoke all on public.instructor_records from anon;
+
+-- everything this instructor signed or endorsed that still lives in student records, at any school they belong or belonged to
+create or replace function public.my_signed_records() returns table (school_id uuid, school_name text, student_id uuid, student_name text, endorsements jsonb, lessons jsonb)
+language sql stable security definer set search_path = public as $$
+  select s.school_id, sc.name, s.id, s.name,
+    (select coalesce(jsonb_agg(e), '[]'::jsonb) from jsonb_array_elements(case when jsonb_typeof(s.notes->'end') = 'array' then s.notes->'end' else '[]'::jsonb end) e
+       where e->>'by' = auth.uid()::text and not coalesce((e->>'del')::boolean, false)),
+    (select coalesce(jsonb_agg(jsonb_build_object('id', kv.key, 'date', kv.value->>'date', 'hrs', kv.value->'hrs', 'text', kv.value->'log'->>'text', 'signed', kv.value->'log'->'signed')), '[]'::jsonb)
+       from student_plans p, jsonb_each(case when jsonb_typeof(p.data->'L') = 'object' then p.data->'L' else '{}'::jsonb end) kv
+       where p.student_id = s.id and kv.value->'log'->'signed'->>'by' = auth.uid()::text)
+  from students s join schools sc on sc.id = s.school_id
+  where exists (select 1 from members m where m.school_id = s.school_id and m.user_id = auth.uid());
+$$;
+revoke all on function public.my_signed_records() from public, anon;
+grant execute on function public.my_signed_records() to authenticated;
