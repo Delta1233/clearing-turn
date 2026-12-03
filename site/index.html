@@ -939,11 +939,37 @@ h2{color:var(--ink)}
 .ovname{display:flex;align-items:center;gap:8px}
 .stuhero{padding:16px 18px;border-radius:20px;background:var(--hero);border:1px solid var(--line);margin-bottom:6px}.stuheroin{display:flex;gap:14px;align-items:center;min-width:0}@media(max-width:600px){.stuheroin .av.lg{width:48px;height:48px;font-size:17px}}
 @media(max-width:600px){.weekgrid.wkboard{grid-template-columns:84px repeat(7,minmax(112px,1fr));min-width:870px}.wkrow{padding:6px 8px}}
+/* ===== Simple view: plain and quiet, same content ===== */
+.simplebtn[aria-pressed=true]{background:var(--ink);color:var(--sheet)}
+html.simple{--hero:var(--sheet);--sh:none}
+html.simple .phero,html.simple .ofhero,html.simple .stutop,html.simple .stuhero{background:var(--sheet)}
+html.simple .av,html.simple .pcard::before,html.simple .stat::after,html.simple .ofsec .ofsech h3::before,html.simple .shcount,html.simple .bkok svg,html.simple .savednote svg,html.simple .lk{display:none!important}
+html.simple .tag,html.simple .lkchip,html.simple .duest,html.simple .hchip,html.simple .vis{background:none!important;color:var(--mute)!important;box-shadow:none!important;padding:0 4px!important;font-weight:500}
+html.simple .tag+.tag::before{content:"· ";color:var(--mute)}
+html.simple .statn,html.simple .ppct b,html.simple .ofdate,html.simple .bkok,html.simple .lkchip{color:var(--ink)!important}
+html.simple .ppct,html.simple .pcheck,html.simple .savednote,html.simple .idnum.shown{background:none!important;border-color:var(--line)!important}
+html.simple .btn.pri{background:var(--ink);box-shadow:none;color:var(--sheet)}
+html.simple .bk,html.simple .bk.lesson,html.simple .bk.ground,html.simple .bk.rental,html.simple .bk.discovery,html.simple .bk.checkride,html.simple .bk.solo,html.simple .bk.maintenance{border-left:1px solid var(--line)!important;background:var(--sheet)!important}
+html.simple .tdrow.now,html.simple .wkcell.today,html.simple .wkcell.held,html.simple .wkcell.off{background:none}
+html.simple .pbar i,html.simple .stackbar i{background:var(--mute)!important}
+html.simple .mxw,html.simple .remind{border-left-width:1px!important}
+html.simple .rentbar{background:var(--soft)}
+/* the directory becomes a plain alphabetical list, one name per line */
+html.simple .plist{gap:0;border:1px solid var(--line);border-radius:10px;background:var(--sheet);overflow:hidden}
+html.simple .plist .prow{border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:9px 14px;grid-template-columns:minmax(0,1fr) auto}
+html.simple .plist .prow:first-child{border-top:0}
+html.simple .plist .ptags,html.simple .plist .fchev{display:none}
+html.simple .plist .pname b{font-size:15.5px;font-weight:600}
+html.simple .plist .ppct{min-width:0;padding:0}html.simple .plist .ppct .meta{display:none}
+html.simple .pci,html.simple .static,html.simple .qa span,html.simple .fic{background:none!important;color:var(--mute)!important}html.simple .tdbar{background:var(--line)!important}html.simple .chip.on span{color:var(--mute)}html.simple .stat{--sc:var(--ink)}
+html.simple .chip.on{background:var(--soft);color:var(--ink);border-color:var(--ink)}
+.c-docs{--pc:var(--c-rose)}.reqdocs{display:grid;gap:4px}.reqdoc{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;cursor:pointer}.reqdoc:hover{background:var(--soft)}.reqdoc input{width:20px;height:20px}
 </style>
 </head>
 <body>
 <header class="top">
   <h1 class="logo"><a href="#dashboard" aria-label="Clearing Turn: dashboard"><svg class="lgsw" viewBox="0 0 480 96" aria-hidden="true"><path d="M14,86 Q236,-14 430,58" fill="none" stroke="#E8590C" stroke-width="7" stroke-linecap="round" stroke-dasharray="12 10"/><g transform="translate(446,64) rotate(111) scale(1.25)"><path d="M0,-18 C1.6,-18 2.6,-16 2.6,-13 L2.6,-5 L19,3 L19,7 L2.6,3 L2.6,11 L7,14.5 L7,17 L0,15.5 L-7,17 L-7,14.5 L-2.6,11 L-2.6,3 L-19,7 L-19,3 L-2.6,-5 L-2.6,-13 C-2.6,-16 -1.6,-18 0,-18 Z" fill="currentColor"/></g></svg><span>CLEARING TURN</span></a></h1>
+  <button type="button" class="themebtn simplebtn" id="simpleBtn" aria-pressed="false" title="Simple view: plain lists, no colors or markings"></button>
   <button type="button" class="themebtn" id="themeBtn" aria-label="Switch to night mode"></button>
   <a href="#home" class="who" id="who">Choose student</a>
   <nav class="tabs"><a href="#dashboard" data-v="dashboard">Dashboard</a><a href="#office" data-v="office" hidden>Office</a><a href="#schedule" data-v="schedule" hidden>Schedule</a><a href="#home" data-v="home">Students</a><a href="#training" data-v="training">Training</a><a href="#lesson" data-v="lesson" hidden>Checkride</a><a href="#weather" data-v="weather">Weather</a><a href="#aircraft" data-v="aircraft">Aircraft</a><a href="#school" data-v="school">School</a><a href="#help" data-v="help" aria-label="Help">?</a></nav>
@@ -1310,7 +1336,7 @@ async function initStore() {
 async function afterSignIn(user) {
   if (await needMfaStep()) { MFA_USER = user; ready = true; showGate("mfa"); return; }
   ME = user.id; MYNAME = (user.user_metadata && user.user_metadata.name) || (user.email || "").split("@")[0];
-  MYMETA = { ...(user.user_metadata || {}) };
+  MYMETA = { ...(user.user_metadata || {}) }; try { loadSimple(MYMETA); } catch (e) {}
   await loadSchools();
   const pending = store.get("ckr:join", "");
   if (pending) {
@@ -2359,7 +2385,7 @@ async function openManage(id) {
     </form>
     ${owner ? `<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px;display:grid;gap:8px">
       <p class="meta" style="margin:0">${x.archived ? "Archived students are hidden from everyone's list but keep all their records." : "Done with this student (passed the checkride, moved away)? Archive hides them from the list and keeps every record."}</p>
-      <div class="row"><button class="btn" id="mgArchive">${x.archived ? "Restore to the list" : "Archive student"}</button><button class="btn bad" id="mgDelete">Delete permanently</button></div>
+      <div class="row"><button class="btn" id="mgArchive">${x.archived ? "Restore to the list" : "Archive student"}</button><button class="btn bad" id="mgDelete">Delete (added by mistake)</button></div>
     </div>` : `<p class="meta" style="margin-top:12px">Only ${esc(who(x.createdBy))} or a school admin can archive or delete ${esc(x.name)}.</p>`}
     <p class="msg" id="mgMsg"></p>`;
   $("#shareDlg").classList.add("on");
@@ -2382,7 +2408,7 @@ async function openManage(id) {
     await loadStudents(); if (showArchived) await loadArchived(); location.hash = "home"; renderHome();
   };
   const dl = $("#mgDelete"); if (dl) dl.onclick = async () => {
-    if (dl.dataset.sure !== "1") { dl.dataset.sure = "1"; dl.textContent = `Tap again: erase ${x.name} and every grade`; msg("This can't be undone. Download a backup first (School tab) if you might need it."); return; }
+    if (dl.dataset.sure !== "1") { dl.dataset.sure = "1"; dl.textContent = `Tap again: erase ${x.name} and every grade`; msg("Only for a student added by mistake. Once there are lessons, bills or files, the app keeps the records and you archive instead."); return; }
     const { error } = await SB.from("students").delete().eq("id", x.id);
     if (error) return msg(errText(error), true);
     ROUTES.forEach(r => localStorage.removeItem(pkey(x.id, r)));
@@ -2642,7 +2668,7 @@ async function renderSchool(skipFetch) {
     ${NEED_UPDATE ? `<div class="warn" style="margin-top:16px"><b>One-time database update needed.</b> ${admin ? "Open Supabase → SQL Editor → New query, paste the contents of <b>schema.sql</b> and click Run. Then reload the app." : "Ask your admin to run the syllabus update in Supabase."} Syllabi and training plans switch on after that.</div>` : `<h3 class="sect">Syllabi</h3><div class="panel"><p class="meta" style="margin:0 0 8px">${sc.role === "admin" || sc.canSyl ? "You can build and edit this school's syllabi." : "Only admins and instructors an admin approves can edit syllabi."}</p><div class="row"><a class="btn pri" href="#syllabus" style="text-decoration:none;display:inline-flex;align-items:center">${sc.role === "admin" || sc.canSyl ? "Build or edit syllabi" : "View syllabi"}</a></div></div>`}
     <h3 class="sect">Backups and reports</h3>
     <div class="panel"><p class="meta" style="margin:0 0 8px">The free database has no automatic backups, so download one now and then (monthly is plenty). ${admin ? "As an admin, your backup includes every student in the school." : "Your backup includes your own students and any shared with you."}</p>
-      <div class="row">${admin ? `<button class="btn pri" id="bkAll">Export everything</button>` : ""}<button class="btn ${admin ? "" : "pri"}" id="bkJson">Download backup</button><button class="btn" id="bkCsv">Download progress report (spreadsheet)</button>${admin ? `<label class="btn ghost" style="display:inline-flex;align-items:center;cursor:pointer">Restore from backup…<input id="bkRestore" type="file" accept=".json,application/json" hidden></label>` : ""}</div>
+      ${admin ? backupBoxHtml().replace('<p class="meta" id="bkMsg" role="status"></p>', "").replace('id="bkAll"', 'id="bkAll"') : ""}<div class="row">${admin ? `<span class="meta">Older formats:</span>` : ""}<button class="btn ${admin ? "" : "pri"}" id="bkJson">Download backup</button><button class="btn" id="bkCsv">Download progress report (spreadsheet)</button>${admin ? `<label class="btn ghost" style="display:inline-flex;align-items:center;cursor:pointer">Restore from backup…<input id="bkRestore" type="file" accept=".json,application/json" hidden></label>` : ""}</div>
       <p class="meta" id="bkMsg" style="margin:6px 0 0"></p></div>
     </div>
     ${admin ? `<div class="sct" data-sct="setup">${setupHtml()}<h3 class="sect">Activity log</h3><div class="panel" id="auditBox"><p class="meta">Loading…</p></div></div>` : ""}
@@ -2664,7 +2690,7 @@ async function renderSchool(skipFetch) {
   bindSchoolTabs(el, admin);
   const m = t => $("#scMsg").textContent = t, ym = t => $("#youMsg").textContent = t, bm = t => $("#bkMsg").textContent = t;
   renderProfileBox(); renderBankBox(); renderDocsBox().catch(() => {}); renderAvailBox().catch(() => {}); renderMfaBox().catch(() => {}); if (admin) { renderAuditBox().catch(() => {}); bindLogoBox(sc); }
-  $("#bkJson").onclick = () => backupJSON(bm); { const ba = $("#bkAll"); if (ba) ba.onclick = () => exportSchool(bm); }
+  $("#bkJson").onclick = () => backupJSON(bm); if ($("#bkEvery")) bindBackupBox();
   $("#bkCsv").onclick = () => reportCSV(bm);
   const rs = $("#bkRestore"); if (rs) rs.onchange = () => { const f = rs.files && rs.files[0]; if (f) restoreBackup(f, bm); rs.value = ""; };
   const sw = $("#scSwitch"); if (sw) sw.onchange = () => switchSchool(sw.value);
@@ -4367,7 +4393,7 @@ async function renderOverview() {
   const wn = whatsNewHtml(); let wb = $("#wnBox"); if (!wb) { wb = document.createElement("div"); wb.id = "wnBox"; el.parentNode.insertBefore(wb, el); }
   wb.innerHTML = wn; const wk = $("#wnOk"); if (wk) wk.onclick = () => { store.set("ct:seenVer", NEW_VER); wb.innerHTML = ""; };
   let bx = $("#dashAlerts"); if (!bx) { bx = document.createElement("div"); bx.id = "dashAlerts"; el.parentNode.insertBefore(bx, el); }
-  loadAircraft(true).then(async () => { let sa = "", ha = "", rn = ""; try { await loadHolds(true); } catch (e) {} try { sa = await staffAlertsHtml(); } catch (e) {} try { ha = await holdAlertsHtml(); } catch (e) {} try { rn = await recordsNagHtml(); } catch (e) {} if (!bx.isConnected) return; let mn = "", sl = ""; try { mn = await mfaNagHtml(); } catch (e) {} try { sl = await slogPendingAlert(); } catch (e) {} if (!bx.isConnected) return; bx.innerHTML = backupNagHtml() + ha + sa + sl + rn + (feat("aircraft") ? mxWarnHtml() : "") + mn; bindMxWarn(bx); bindMfaNag(bx); bx.querySelectorAll("[data-slgo]").forEach(z => z.onclick = () => openStudent(z.dataset.slgo, "student")); bindStaffAlerts(bx); bindHoldAlerts(bx); bindRecordsNag(bx); holdRequestPopup().catch(() => {}); compactAlerts(bx); const bn = $("#bkNag"); if (bn) bn.onclick = () => backupJSON(t => { const m = $("#bkNagMsg"); if (m) m.textContent = t; }); const bl = $("#bkLater"); if (bl) bl.onclick = () => { store.set("ct:bkLater:" + school().id, Date.now()); bx.querySelector(".bknag").remove(); }; }).catch(() => {});
+  loadAircraft(true).then(async () => { let sa = "", ha = "", rn = ""; try { await loadHolds(true); } catch (e) {} try { sa = await staffAlertsHtml(); } catch (e) {} try { ha = await holdAlertsHtml(); } catch (e) {} try { rn = await recordsNagHtml(); } catch (e) {} if (!bx.isConnected) return; let mn = "", sl = ""; try { mn = await mfaNagHtml(); } catch (e) {} try { sl = await slogPendingAlert(); } catch (e) {} if (!bx.isConnected) return; bx.innerHTML = backupNagHtml() + ha + sa + sl + rn + (feat("aircraft") ? mxWarnHtml() : "") + mn; bindMxWarn(bx); bindMfaNag(bx); bx.querySelectorAll("[data-slgo]").forEach(z => z.onclick = () => openStudent(z.dataset.slgo, "student")); bindStaffAlerts(bx); bindHoldAlerts(bx); bindRecordsNag(bx); holdRequestPopup().catch(() => {}); compactAlerts(bx); const bn = $("#bkNag"); if (bn) bn.onclick = () => { setTimeout(() => { const b = $("#bkEvery"); if (b) b.scrollIntoView({ block: "center" }); }, 700); }; const bl = $("#bkLater"); if (bl) bl.onclick = () => { store.set("ct:bkLater:" + school().id, Date.now()); bx.querySelector(".bknag").remove(); }; }).catch(() => {});
   const tabs = `<div class="segtabs ovtabs" role="tablist"><button data-ovtab="students" role="tab" class="${OV_TAB !== "ms" ? "on" : ""}">Students</button><button data-ovtab="ms" role="tab" class="${OV_TAB === "ms" ? "on" : ""}">Milestones</button></div>`;
   if (OV_TAB === "ms") return renderMilestones(el, tabs);
   const list = visibleStudents();
@@ -5050,9 +5076,9 @@ function openDeleteAccount() {
 /* monthly backup reminder for admins: the free Supabase plan keeps no automatic backups */
 function backupNagHtml() {
   const sc = school(); if (!sc || myRole() !== "admin") return "";
-  const last = store.get("ct:lastBackup:" + sc.id, 0), later = store.get("ct:bkLater:" + sc.id, 0), first = store.get("ct:firstSeen:" + sc.id, 0) || (store.set("ct:firstSeen:" + sc.id, Date.now()), Date.now());
-  if (Date.now() - Math.max(last, first) < 30 * 864e5 || Date.now() - later < 3 * 864e5) return "";
-  return `<div class="mxw yellow bknag"><span><b>Monthly backup.</b> ${last ? `Your last backup was ${esc(fmtD(new Date(last).toISOString().slice(0, 10)))}.` : "You haven't downloaded a backup yet."} The free database plan doesn't keep automatic backups, so download one each month and keep it somewhere safe. <span class="meta" id="bkNagMsg"></span></span><span class="row"><button class="btn pri" id="bkNag">Download backup</button><button class="btn ghost" id="bkLater">Later</button></span></div>`;
+  const { last, due, overdue } = backupDue(), later = store.get("ct:bkLater:" + sc.id, 0);
+  if (!due || (!overdue && Date.now() - later < 2 * 864e5)) return "";
+  return `<div class="mxw ${overdue ? "red" : "yellow"} bknag"><span><b>${overdue ? "Backup overdue." : "Backup due."}</b> ${last ? `Last one ${esc(fmtD(new Date(last).toISOString().slice(0, 10)))}.` : "No backup yet."} Download everything (spreadsheets and documents) and keep it outside the app. <span class="meta" id="bkNagMsg"></span></span><span class="row"><a class="btn pri" id="bkNag" href="#school">Back up now</a>${overdue ? "" : `<button class="btn ghost" id="bkLater">Later</button>`}</span></div>`;
 }
 /* ---------- Aircraft maintenance: tach time, next 100-hour (tach) and annual due date ---------- */
 const mxNum = v => { const n = parseFloat(String(v ?? "").replace(/,/g, "")); return isFinite(n) ? Math.round(n * 10) / 10 : null; };
@@ -6129,6 +6155,13 @@ const themeNow = () => document.documentElement.getAttribute("data-theme") === "
 function paintTheme() { const b = $("#themeBtn"); if (!b) return; const d = themeNow() === "dark"; b.innerHTML = (d ? MOON : SUN) + `<span class="tlabel">${d ? "Night" : "Day"}</span>`; b.title = d ? "Night mode is on. Tap for day mode." : "Day mode is on. Tap for night mode."; b.setAttribute("aria-label", d ? "Night mode on; switch to day mode" : "Day mode on; switch to night mode"); }
 function setTheme(t) { document.documentElement.setAttribute("data-theme", t); store.set("ckr:theme", t); paintTheme(); }
 $("#themeBtn").onclick = () => setTheme(themeNow() === "dark" ? "light" : "dark");
+/* Simple view: the same screens and buttons, without colors, badges and decoration. Each person picks; remembered per account. */
+const simpleKey = () => "ckr:simple:" + (typeof ME !== "undefined" && ME ? ME : "anon");
+function paintSimple() { const on = document.documentElement.classList.contains("simple"), b = $("#simpleBtn"); if (!b) return; b.setAttribute("aria-pressed", on); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="tlabel">${on ? "Simple on" : "Simple"}</span>`; b.setAttribute("aria-label", on ? "Simple view is on. Switch back to the normal view" : "Switch to simple view"); }
+function setSimple(on, keep) { document.documentElement.classList.toggle("simple", !!on); if (keep !== false) { store.set(simpleKey(), !!on); store.set("ckr:simple:last", !!on); try { if (SB && ME) SB.auth.updateUser({ data: { simple: !!on } }); } catch (e) {} } paintSimple(); }
+function loadSimple(meta) { const v = store.get(simpleKey(), null); setSimple(v != null ? v : meta && meta.simple != null ? meta.simple : store.get("ckr:simple:last", false), false); }
+$("#simpleBtn").onclick = () => setSimple(!document.documentElement.classList.contains("simple"));
+loadSimple();
 // follow the phone's setting live, but only until a mode has been picked here
 try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => { if (!store.get("ckr:theme", null)) { document.documentElement.setAttribute("data-theme", e.matches ? "dark" : "light"); paintTheme(); } }); } catch (e) {}
 paintTheme();
@@ -6817,12 +6850,146 @@ function saveFile(name, text, type) {
   const blob = new Blob([text], { type: type || "application/json" }), a = document.createElement("a");
   a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
 }
-async function exportSchool(msg) {
+
+/* =====================================================================================
+   2.2 Export all school data: one ZIP anyone can open without this app. Spreadsheets (.xlsx) for people, training,
+   logbooks, schedule, billing and question banks; every uploaded document in a folder per person; a printable training
+   record per student; the raw data; a read-me. Optional password (AES-256, opens with the free OpenSSL tool or with
+   "Open a protected backup" here). The owner sets a backup schedule; the app reminds them when one is due or overdue.
+   ===================================================================================== */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+const u8 = s => typeof s === "string" ? new TextEncoder().encode(s) : s;
+// a plain (stored, uncompressed) ZIP: every unzip tool opens it
+function makeZip(files) {
+  const parts = [], cen = []; let off = 0; const d = new Date(), dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF, dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
+  const used = new Set();
+  files.forEach(f => { let name = f.name.replace(/[\\:*?"<>|]+/g, "-"); while (used.has(name.toLowerCase())) name = name.replace(/(\.[^./]+)?$/, m => " (2)" + m); used.add(name.toLowerCase());
+    const nb = u8(name), data = u8(f.data), crc = crc32(data), h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, dt, true); h.setUint16(12, dd, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nb.length, true); h.setUint16(28, 0, true);
+    parts.push(new Uint8Array(h.buffer), nb, data);
+    const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true); c.setUint16(12, dt, true); c.setUint16(14, dd, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, nb.length, true); c.setUint32(42, off, true);
+    cen.push(new Uint8Array(c.buffer), nb); off += 30 + nb.length + data.length; });
+  const csz = cen.reduce((n, a) => n + a.length, 0), e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csz, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], { type: "application/zip" });
+}
+// a small .xlsx writer: sheets of rows, first row bold, totals optional
+const xesc = v => String(v ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const colName = i => { let s = ""; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+function makeXlsx(sheets) {
+  const sx = sheets.map((sh, si) => { const rows = sh.rows.map((r, ri) => `<row r="${ri + 1}">${r.map((v, ci) => { const ref = colName(ci) + (ri + 1), st = ri === 0 || (sh.totals && ri === sh.rows.length - 1) ? ' s="1"' : "";
+      return typeof v === "number" && isFinite(v) ? `<c r="${ref}"${st}><v>${v}</v></c>` : v == null || v === "" ? "" : `<c r="${ref}" t="inlineStr"${st}><is><t xml:space="preserve">${xesc(String(v).slice(0, 32000))}</t></is></c>`; }).join("")}</row>`).join("");
+    const w = (sh.rows[0] || []).map((h, ci) => `<col min="${ci + 1}" max="${ci + 1}" width="${Math.min(60, Math.max(10, ...sh.rows.slice(0, 200).map(r => String(r[ci] ?? "").length + 2)))}" customWidth="1"/>`).join("");
+    return { name: `xl/worksheets/sheet${si + 1}.xml`, data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>${w ? `<cols>${w}</cols>` : ""}<sheetData>${rows}</sheetData></worksheet>` }; });
+  const nm = sheets.map(s => xesc(String(s.name).replace(/[\\/?*[\]:]/g, " ").slice(0, 31)));
+  return makeZip([
+    { name: "[Content_Types].xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>` },
+    { name: "_rels/.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+    { name: "xl/workbook.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${nm.map((n, i) => `<sheet name="${n || "Sheet" + (i + 1)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets></workbook>` },
+    { name: "xl/_rels/workbook.xml.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+    { name: "xl/styles.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf/><xf fontId="1" applyFont="1"/></cellXfs></styleSheet>` },
+    ...sx]);
+}
+const blobBytes = async b => new Uint8Array(await b.arrayBuffer());
+function downloadBlob(name, blob) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+// OpenSSL-compatible password protection: openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -md sha256 -in X.zip.enc -out X.zip
+async function sslEncrypt(bytes, pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(8)), km = await crypto.subtle.importKey("raw", u8(pw), "PBKDF2", false, ["deriveBits"]);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 200000, hash: "SHA-256" }, km, 384));
+  const key = await crypto.subtle.importKey("raw", bits.slice(0, 32), "AES-CBC", false, ["encrypt"]), ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-CBC", iv: bits.slice(32, 48) }, key, bytes));
+  return new Blob([u8("Salted__"), salt, ct], { type: "application/octet-stream" });
+}
+async function sslDecrypt(bytes, pw) {
+  if (new TextDecoder().decode(bytes.slice(0, 8)) !== "Salted__") throw new Error("That isn't a protected Clearing Turn backup.");
+  const km = await crypto.subtle.importKey("raw", u8(pw), "PBKDF2", false, ["deriveBits"]), bits = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", salt: bytes.slice(8, 16), iterations: 200000, hash: "SHA-256" }, km, 384));
+  const key = await crypto.subtle.importKey("raw", bits.slice(0, 32), "AES-CBC", false, ["decrypt"]);
+  try { return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-CBC", iv: bits.slice(32, 48) }, key, bytes.slice(16))); } catch (e) { throw new Error("Wrong password, or the file is damaged."); }
+}
+const safeName = s => String(s || "").replace(/[^\p{L}\p{N} .,'()&-]+/gu, " ").replace(/\s+/g, " ").trim().slice(0, 60) || "Unnamed";
+const hrsOf = b => b.hobbs_in != null && b.hobbs_out != null ? Math.round((b.hobbs_in - b.hobbs_out) * 10) / 10 : b.tach_in != null && b.tach_out != null ? Math.round((b.tach_in - b.tach_out) * 10) / 10 : null;
+async function buildSchoolPackage(msg) {
   const sc = school(); msg("Gathering everything…");
-  const { data, error } = await SB.rpc("export_school", { p_school: sc.id });
-  if (error) return msg(/export_school|does not exist|schema cache/i.test(error.message || "") ? "Export needs the 2.2 database update (run schema.sql again in Supabase)." : errText(error));
-  saveFile(`${(sc.name || "school").replace(/[^A-Za-z0-9]+/g, "-")}-everything-${today()}.json`, JSON.stringify(data, null, 1));
-  store.set("ckr:lastExport", today()); msg("Saved. It has every student, plan, airplane, booking, bill and the activity log. Keep it somewhere safe.");
+  const { data: D, error } = await SB.rpc("export_school", { p_school: sc.id });
+  if (error) throw new Error(/export_school|does not exist|schema cache/i.test(error.message || "") ? "Export needs the 2.2 database update (run schema.sql again in Supabase)." : errText(error));
+  try { if (!SYL_LOADED) await loadSyllabi(); await loadQB(); } catch (e) {}
+  const mem = u => ((D.members || []).find(m => m.user_id === u) || {}).display_name || "", stu = id => ((D.students || []).find(x => x.id === id) || {}).name || "", per = id => (D.people || []).find(p => p.id === id) || {};
+  const ac = id => { const a = (D.aircraft || []).find(z => z.id === id); return a ? (a.data || {}).tail || "" : ""; }, acModel = id => { const a = (D.aircraft || []).find(z => z.id === id); return a ? (a.data || {}).model || "" : ""; };
+  const files = [], dt = t => t ? String(t).slice(0, 10) : "", tm = t => t ? new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false }) : "";
+  // people
+  const P = [["Name", "Nickname", "Status", "Tags", "Phone", "Second phone", "Email", "Birthday", "Address", "Emergency contact", "Billing contact", "Office notes", "Student record", "Added", "Last changed"]];
+  (D.people || []).slice().sort((a, b) => a.name.localeCompare(b.name)).forEach(p => P.push([p.name, p.nickname, P_STATUS[p.status] || p.status, (p.tags || []).join(", "), p.phone, p.phone2, p.email, p.birthday || "", addrText(p.address), Object.values(p.emergency || {}).filter(Boolean).join(", "), Object.values(p.billing || {}).filter(Boolean).join(", "), p.other, p.student_id ? "yes" : "", dt(p.created_at), dt(p.updated_at)]));
+  const H = [["Person", "When", "By", "Changed", "Before"]]; (D.people_history || []).forEach(h => H.push([per(h.person_id).name || "", String(h.at).slice(0, 16).replace("T", " "), mem(h.by_user) || (h.by_user ? "the person" : ""), (h.changed || []).map(fieldWord).join(", "), JSON.stringify(h.before || {})]));
+  const F = [["Person", "File", "Kind", "Added", "Removed (hidden)", "Saved in the package as"]];
+  files.push({ name: "People.xlsx", data: await blobBytes(makeXlsx([{ name: "Everyone", rows: P }, { name: "Change history", rows: H }, { name: "Files", rows: F }])) });
+  // documents: a folder per person
+  msg("Copying documents…"); let nf = 0, miss = 0;
+  for (const f of D.person_files || []) { const p = per(f.person_id), folder = `People/${safeName(p.name)}/`, nm = `${dt(f.uploaded_at)} ${safeName(f.name)}${f.hidden ? " (removed)" : ""}.${(/\.([a-z0-9]{2,5})$/i.exec(f.path) || [, "pdf"])[1]}`;
+    try { const { data: su, error: e2 } = await SB.storage.from("people").createSignedUrl(f.path, 300); if (e2) throw e2; const r = await fetch(su.signedUrl); if (!r.ok) throw new Error(r.status); files.push({ name: folder + nm, data: new Uint8Array(await r.arrayBuffer()) }); nf++; F.push([p.name, f.name, pfCat(f.category), dt(f.uploaded_at), f.hidden ? dt(f.hidden_at) : "", folder + nm]); }
+    catch (e) { miss++; F.push([p.name, f.name, pfCat(f.category), dt(f.uploaded_at), f.hidden ? dt(f.hidden_at) : "", "NOT COPIED: " + errText(e)]); } }
+  files[0] = { name: "People.xlsx", data: await blobBytes(makeXlsx([{ name: "Everyone", rows: P }, { name: "Change history", rows: H }, { name: "Files", rows: F }])) };
+  // training records + logbooks
+  const T = [["Student", "Syllabus", "Lesson", "Title", "Kind", "Status", "Date", "Total h", "Dual h", "Solo h", "XC h", "Night h", "Instrument h", "Signed by", "Lesson log"]], recs = {};
+  (D.student_plans || []).forEach(pl => { const y = (D.syllabi || []).find(z => z.id === pl.syllabus_id), plan = pl.data || {}; if (!y) return; let ls = []; try { ls = planLessons({ ...y, data: y.data }, plan); } catch (e) {}
+    ls.forEach(l => { const r = (plan.L || {})[l.id]; if (!r || !r.st) return; const h = r.hrs || {}, row = [stu(pl.student_id), y.name, l.code || "", l.title, l.kind || "", ({ done: "Done", credit: "Credited", prog: "In progress", skip: "Skipped" })[r.st] || r.st, r.date || "", +h.total || "", +h.dual || "", +h.solo || "", (+h.xc || 0) + (+h.soloxc || 0) || "", +h.night || "", +h.inst || "", ((r.log || {}).signed || {}).by ? mem(r.log.signed.by) : "", (r.log || {}).text || ""]; T.push(row); (recs[pl.student_id] = recs[pl.student_id] || []).push(row); }); });
+  const LB = [["Date", "Student", "Instructor", "Kind", "Aircraft", "Make/model", "From", "To", "Hobbs out", "Hobbs in", "Tach out", "Tach in", "Flight h", "Dual given/received h", "Ground h", "Day ldg", "Night ldg", "Night h", "XC h", "Actual inst h", "Sim inst h", "Approaches", "Remarks"]];
+  (D.bookings || []).filter(b => b.status === "done").sort((a, b) => a.starts.localeCompare(b.starts)).forEach(b => { const lg = b.log || {}, fh = hrsOf(b); LB.push([dt(b.starts), b.who || stu(b.student_id) || per(b.person_id).name || "", mem(b.instructor_id), BK_KIND[b.kind] || b.kind, ac(b.aircraft_id), acModel(b.aircraft_id), lg.from || "", lg.to || "", b.hobbs_out ?? "", b.hobbs_in ?? "", b.tach_out ?? "", b.tach_in ?? "", b.kind === "ground" ? "" : fh ?? "", b.instr_hours ?? "", b.kind === "ground" ? (b.instr_hours ?? (new Date(b.ends) - new Date(b.starts)) / 36e5) : "", lg.ldg ?? "", lg.nldg ?? "", lg.night ?? "", lg.xc ?? "", lg.act ?? "", lg.sim ?? "", lg.appr ?? "", lg.rmk || b.notes || ""]); });
+  const SL = [["Student", "Date", "Aircraft", "Total", "Dual", "Solo", "XC", "Night", "Instrument", "Landings", "Night landings", "Remarks", "Status", "Reviewed by"]]; (D.student_log || []).forEach(g => { const h = g.hrs || {}; SL.push([stu(g.student_id), g.day, g.aircraft, h.total ?? "", h.dual ?? "", h.solo ?? "", (h.xc || 0) + (h.soloxc || 0) || "", h.night ?? "", h.inst ?? "", h.ldg ?? "", h.nldg ?? "", g.remarks, g.status, mem(g.reviewed_by)]); });
+  files.push({ name: "Training/Training records.xlsx", data: await blobBytes(makeXlsx([{ name: "Lessons", rows: T }, { name: "Flights logged", rows: LB }, { name: "Student logbook entries", rows: SL }])) });
+  (D.students || []).forEach(x => { const rows = recs[x.id] || [], n = (x.notes || {}); const html = `<!doctype html><meta charset="utf-8"><title>Training record: ${esc(x.name)}</title><style>body{font:13px/1.45 system-ui,sans-serif;margin:24px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:4px 6px;text-align:left;vertical-align:top}th{background:#eee}h1{font-size:20px}</style>
+    <h1>Training record: ${esc(x.name)}</h1><p>${esc(sc.name)} · printed ${esc(today())}${x.archived ? " · archived student" : ""}. Use your browser's Print to save it as a PDF.</p>
+    <h2>Lessons</h2><table><tr>${T[0].slice(1).map(h => `<th>${esc(h)}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.slice(1).map(v => `<td>${esc(v)}</td>`).join("")}</tr>`).join("") || "<tr><td colspan=14>No lessons recorded.</td></tr>"}</table>
+    <h2>Endorsements</h2><ul>${(n.end || []).filter(e => !e.del).map(e => `<li>${esc(e.type || "")} ${esc(e.date || "")} ${esc(mem(e.by))} ${esc(e.text || "")}</li>`).join("") || "<li>None recorded.</li>"}</ul>`;
+    files.push({ name: `Training/Printable records/${safeName(x.name)}.html`, data: html }); });
+  // schedule
+  const S = [["Date", "Start", "End", "Kind", "Who", "Aircraft", "Instructor", "Status", "Hours", "Notes"]]; (D.bookings || []).slice().sort((a, b) => a.starts.localeCompare(b.starts)).forEach(b => S.push([dt(b.starts), tm(b.starts), tm(b.ends), BK_KIND[b.kind] || b.kind, b.who || stu(b.student_id) || per(b.person_id).name || "", ac(b.aircraft_id), mem(b.instructor_id), b.status, hrsOf(b) ?? "", b.notes]));
+  files.push({ name: "Schedule/Bookings.xlsx", data: await blobBytes(makeXlsx([{ name: "Bookings", rows: S }])) });
+  // billing
+  const C = [["Date", "Student", "Description", "Part", "Qty", "Rate", "Amount", "Voided"]], Pm = [["Date", "Student", "Amount", "Method", "Reference", "Receipt", "Voided"]], bal = {};
+  (D.charges || []).forEach(c => { C.push([c.day, stu(c.student_id), c.description, c.part || "", +c.qty, +c.rate, +c.amount, c.voided ? "voided" : ""]); if (!c.voided) bal[c.student_id] = (bal[c.student_id] || 0) + +c.amount; });
+  (D.payments || []).forEach(p => { Pm.push([p.day, stu(p.student_id), +p.amount, PAY_METHOD[p.method] || p.method, p.ref, p.receipt_no, p.voided ? "voided" : ""]); if (!p.voided) bal[p.student_id] = (bal[p.student_id] || 0) - +p.amount; });
+  const B = [["Student", "Balance owed"]]; Object.entries(bal).forEach(([k, v]) => B.push([stu(k), Math.round(v * 100) / 100]));
+  files.push({ name: "Billing/Billing.xlsx", data: await blobBytes(makeXlsx([{ name: "Charges", rows: C }, { name: "Payments", rows: Pm }, { name: "Balances", rows: B }])) });
+  // question banks
+  const Q = [["Bank", "Owner", "Topic", "Question", "Answer"]];
+  (D.topic_questions || []).forEach(q => Q.push(["Lesson questions (school)", mem(q.created_by), (topicOf((q.data || {}).src) || {}).title || (q.data || {}).src || "", (q.data || {}).q || "", (q.data || {}).a || ""]));
+  (D.instructor_prefs || []).forEach(r => ((r.data || {}).pq || {}).items && r.data.pq.items.forEach(z => Q.push(["Student practice (" + (r.data.pq.off ? "own only" : "plus built-in") + ")", mem(r.user_id), z.k === "*" ? "Every lesson" : (topicOf(z.k) || {}).title || z.k, z.q, z.a])));
+  files.push({ name: "Question banks/Question banks.xlsx", data: await blobBytes(makeXlsx([{ name: "Questions", rows: Q }])) });
+  files.push({ name: "Settings/School settings.json", data: JSON.stringify({ name: sc.name, home_airport: D.school && D.school.home_airport, settings: (D.school || {}).settings || {} }, null, 2) });
+  files.push({ name: "Data/school-data.json", data: JSON.stringify(D, null, 1) });
+  files.unshift({ name: "READ ME.txt", data: `${sc.name}: everything from Clearing Turn\r\nExported ${new Date().toLocaleString()}\r\n\r\nPeople/            People.xlsx (everyone, change history, list of files) and a folder per person with every uploaded document.\r\nTraining/          Training records.xlsx (lessons, flights logged, student logbook entries) and a printable record per student (open in a browser, Print, Save as PDF).\r\nSchedule/          Bookings.xlsx: every booking, past and future.\r\nBilling/           Billing.xlsx: charges (with airplane / instructor part), payments and balances.\r\nQuestion banks/    Question banks.xlsx: your own lesson and practice questions.\r\nSettings/          School settings.\r\nData/              school-data.json: all of the above in one file, for moving to another program.\r\n\r\nThe spreadsheets open in Excel, Google Sheets, Numbers or LibreOffice. Nothing here needs Clearing Turn.\r\nID numbers (passport, license) are not included; the scans are in each person's folder.\r\n${miss ? `\r\n${miss} document(s) could not be copied; see People.xlsx > Files.\r\n` : ""}` });
+  return { zip: makeZip(files), nf, miss, name: `${safeName(sc.name).replace(/ /g, "-")}-export-${today()}` };
+}
+async function exportSchool(msg, pw) {
+  try { const { zip, nf, miss, name } = await buildSchoolPackage(msg); let out = zip, fname = name + ".zip";
+    if (pw) { msg("Protecting it with your password…"); out = await sslEncrypt(await blobBytes(zip), pw); fname = name + ".zip.enc"; }
+    downloadBlob(fname, out); await markBackup();
+    msg(`Saved ${fname} (${fmtMB(out.size)}): spreadsheets, ${nf} document${nf === 1 ? "" : "s"} and a read-me.${miss ? ` ${miss} document(s) couldn't be copied (listed in People.xlsx).` : ""} Keep it somewhere outside this app, like your computer or your own cloud drive.`);
+  } catch (e) { msg(errText(e)); }
+}
+async function markBackup() { const sc = school(); if (!sc || myRole() !== "admin") return; const st = { ...(sc.settings || {}), backup: { ...((sc.settings || {}).backup || {}), last: new Date().toISOString(), by: ME } }; store.set("ct:lastBackup:" + sc.id, Date.now()); const { error } = await SB.from("schools").update({ settings: st }).eq("id", sc.id); if (!error) sc.settings = st; const bl = document.querySelector(".bklast"); if (bl) bl.innerHTML = `Last backup: <b>${esc(new Date().toLocaleDateString())}</b>. Next one due ${esc(new Date(Date.now() + backupEvery() * 864e5).toLocaleDateString())}.`; document.querySelectorAll(".bknag").forEach(n => n.remove()); }
+const backupEvery = () => +((settingsOf().backup || {}).every) || 14;
+function backupDue() { const sc = school(), b = settingsOf().backup || {}, last = Math.max(b.last ? Date.parse(b.last) : 0, store.get("ct:lastBackup:" + ((sc || {}).id), 0)); return { last, due: !last || Date.now() - last > backupEvery() * 864e5, overdue: last && Date.now() - last > (backupEvery() + 7) * 864e5 }; }
+function backupBoxHtml() {
+  const { last, due, overdue } = backupDue(), b = settingsOf().backup || {};
+  return `<div class="panel bkbox"><p style="margin:0"><b>Everything, in one download.</b> A ZIP with spreadsheets (people, training, logbooks, schedule, billing, question banks), every uploaded document in a folder per person, and a read-me. It opens without this app.</p>
+    <p class="meta bklast" style="margin:6px 0">${last ? `Last backup: <b>${esc(new Date(last).toLocaleDateString())}</b>.` : "No backup yet."} ${due ? `<span class="${overdue ? "badc" : ""}"><b>${overdue ? "Overdue." : "Due now."}</b></span>` : `Next one due ${esc(new Date(last + backupEvery() * 864e5).toLocaleDateString())}.`}</p>
+    <div class="row"><label class="meta">Back up every <select id="bkEvery" class="f">${[[7, "week"], [14, "2 weeks"], [30, "month"]].map(([d, t]) => `<option value="${d}" ${backupEvery() === d ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+      <label class="ckl" style="margin:0"><input type="checkbox" id="bkPwOn" ${b.pw === false ? "" : "checked"}> <span>Protect with a password</span></label></div>
+    <div class="row" id="bkPwRow" ${b.pw === false ? "hidden" : ""}><input id="bkPw" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Password (8+ characters)" style="flex:1 1 200px"><input id="bkPw2" type="password" autocomplete="new-password" maxlength="128" placeholder="Type it again" style="flex:1 1 200px"></div>
+    <div class="row"><button class="btn pri" id="bkAll">Export all school data</button><label class="btn ghost" style="cursor:pointer">Open a protected backup<input type="file" id="bkOpen" accept=".enc" hidden></label></div>
+    <p class="meta" id="bkMsg" role="status"></p>
+    <p class="meta pfine">Only admins can export: it holds personal details and documents. A protected file opens with "Open a protected backup" here, or with the free OpenSSL tool: <code>openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -md sha256 -in FILE.zip.enc -out FILE.zip</code>. Keep the password safe: nobody can recover it.</p></div>`;
+}
+function bindBackupBox() {
+  const m = t => { const z = $("#bkMsg"); if (z) z.textContent = t; }, sc = school();
+  const saveB = async patch => { const st = { ...(sc.settings || {}), backup: { ...((sc.settings || {}).backup || {}), ...patch } }; const { error } = await SB.from("schools").update({ settings: st }).eq("id", sc.id); if (error) return m(errText(error)); sc.settings = st; };
+  $("#bkEvery").onchange = e => saveB({ every: +e.target.value }).then(() => m("Saved. The app reminds you when the next backup is due."));
+  $("#bkPwOn").onchange = e => { $("#bkPwRow").hidden = !e.target.checked; saveB({ pw: e.target.checked }); };
+  $("#bkAll").onclick = async () => { const b = $("#bkAll"); if (b.disabled) return; let pw = "";
+    if ($("#bkPwOn").checked) { pw = $("#bkPw").value; if (pw.length < 8) return m("Pick a password of 8 or more characters, or untick Protect with a password."); if (pw !== $("#bkPw2").value) return m("The two passwords don't match."); }
+    b.disabled = true; await exportSchool(m, pw); b.disabled = false; };
+  $("#bkOpen").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const bytes = await blobBytes(f);
+    dlgShell("Open a protected backup", `<p class="meta" style="margin:0">${esc(f.name)}</p><input id="bkOpPw" type="password" autocomplete="current-password" placeholder="Its password">`, async () => { const z = await sslDecrypt(bytes, $("#bkOpPw").value); downloadBlob(f.name.replace(/\.enc$/i, "") || "backup.zip", new Blob([z], { type: "application/zip" })); m("Unlocked: saved the plain ZIP."); }, "Unlock"); $("#bkOpPw").focus(); };
 }
 
 /* ---------- move a student to another workspace I teach at ---------- */
@@ -7574,8 +7741,8 @@ const TEACH = m => TEACHER(m);
 const staffRole = () => { const c = caps(); return school() && !c.teach && !c.admin ? (c.office ? "office" : "maintenance") : ""; };
 const isOfficeish = () => { const c = caps(); return c.admin || (c.office && feat("office")); };
 const ROLE_NAMES = { admin: "Admin", instructor: "Instructor", office: "Office", maintenance: "Maintenance" };
-const DEFAULT_DOCS = ["Student pilot certificate", "Medical certificate", "Photo ID", "Proof of citizenship (TSA)"];
-const docsOf = n => { const d = (n && n.docs) || {}; return (d.items && d.items.length ? d.items : ((settingsOf().docItems || DEFAULT_DOCS)).map(name => ({ name, have: false }))); };
+const DEFAULT_DOCS = ["Student pilot certificate", "Medical certificate", "Photo ID", "Proof of citizenship (TSA)", "Pilot certificates and ratings already held (if any)"], INS_DOC = "Renter's/student insurance";
+const docsOf = n => { const d = (n && n.docs) || {}, ins = !!settingsOf().insReq; const req = settingsOf().docItems || DEFAULT_DOCS, own = d.items || []; let items = [...req.map(name => ({ name, have: !!(own.find(z => z.name.toLowerCase() === name.toLowerCase()) || {}).have })), ...own.filter(z => !req.some(n => n.toLowerCase() === z.name.toLowerCase()))]; items = items.filter(z => z.name !== INS_DOC || ins); if (ins && !items.some(z => z.name === INS_DOC)) items = [...items, { name: INS_DOC, have: false }]; return items; };
 const missingDocs = n => docsOf(n).filter(z => !z.have).map(z => z.name);
 const SLOTS = [["am", "Morning"], ["pm", "Afternoon"], ["eve", "Evening"]];
 const AV_WANTS = [["students", "More students"], ["discovery", "Discovery flights"], ["checkrides", "Checkride prep"], ["solo", "Solo and cross-country sign-offs"], ["fewer", "Fewer hours for now"]];
@@ -7764,7 +7931,9 @@ async function renderPerson(body, pid) {
       ${r ? `<section class="pcard c-train"><h3><span class="pci">${ICO.train}</span>Training</h3><p style="margin:0"><b>${esc(r.hold ? "On hold" + (r.hold.back ? " until " + fmtD(r.hold.back) : "") : s.status || "Not started")}</b>${s.pct != null ? ` · about ${s.pct}% of the course` : ""}</p>
         <p class="meta" style="margin:2px 0 8px">${esc(s.milestone || "No training plan yet")}${(s.instr || []).length ? " · with " + esc(s.instr.join(", ")) : r.instructor ? " · with " + esc(mname(r.instructor)) : ""}</p>
         ${s.pct != null ? `<div class="pbar"><i style="width:${Math.min(100, s.pct)}%"></i></div>` : ""}
-        <div class="row" style="margin-top:8px"><button class="btn xs" data-ofstu="${esc(p.student_id)}">Training & documents checklist</button></div></section>` : ""}
+        <div class="row" style="margin-top:8px"><button class="btn xs" data-ofstu="${esc(p.student_id)}">Training details</button></div></section>
+      <section class="pcard c-docs"><h3><span class="pci">${ICO.file}</span>Required documents</h3><p class="meta" style="margin:-4px 0 8px">Tick what ${esc(first)} still needs to bring. They see a reminder in the student app until you untick it.</p>
+        <div class="reqdocs">${docsOf({ docs: r.docs }).map((z, i) => `<label class="reqdoc ${z.have ? "" : "miss"}"><input type="checkbox" data-rqd="${i}" ${z.have ? "" : "checked"}> <span>${esc(z.name)}</span><span class="tag ${z.have ? "t-green" : "t-check"}">${z.have ? "On file" : "Still needed"}</span></label>`).join("")}</div></section>` : ""}
       <section class="pcard c-contact"><h3><span class="pci">${ICO.phone}</span>Contact</h3><dl class="pdl">
         <dt>Phone</dt><dd>${fv("phone", p.phone ? `<a href="${telHref(p.phone)}">${esc(p.phone)}</a>` : `<span class="meta">Not given</span>`)}</dd>
         ${p.phone2 || nc.includes("phone2") ? `<dt>Second phone</dt><dd>${fv("phone2", esc(p.phone2))}</dd>` : ""}
@@ -7794,6 +7963,9 @@ async function renderPerson(body, pid) {
   const verify = async ks => { const { error } = await SB.from("people").update({ needs_check: nc.filter(k => !ks.includes(k)), locked: [...new Set([...(p.locked || []), ...ks])] }).eq("id", p.id); if (error) return alertMsg(errText(error)); await loadPeople(); bkToast(`${ks.length === 1 ? esc(fieldWord(ks[0])) + " is" : ks.length + " fields are"} checked and locked.`); renderOffice(true); };
   body.querySelectorAll("[data-verify]").forEach(b => b.onclick = () => verify([b.dataset.verify]));
   const va = $("#pVerifyAll"); if (va) va.onclick = () => verify(nc.filter(k => !k.startsWith("id_")));
+  body.querySelectorAll("[data-rqd]").forEach(c => c.onchange = async () => { const items = docsOf({ docs: r.docs }).map(z => ({ ...z })); items[+c.dataset.rqd].have = !c.checked; const docs = { items, at: Date.now(), by: ME };
+    const { error } = await SB.rpc("set_student_docs", { p_student: p.student_id, p_docs: docs }); if (error) { c.checked = !c.checked; return alertMsg(errText(error)); } r.docs = docs;
+    const lab = c.closest(".reqdoc"); lab.classList.toggle("miss", c.checked); const t = lab.querySelector(".tag"); t.className = "tag " + (c.checked ? "t-check" : "t-green"); t.textContent = c.checked ? "Still needed" : "On file"; bkToast(c.checked ? `${esc(first)} will see a reminder to bring it.` : "Marked as on file."); });
   renderIdsBox($("#pIdsBody"), p, "office"); renderFilesBox($("#pFilesBody"), p, "office");
   $("#pHist").ontoggle = () => { if ($("#pHist").open) renderPersonHistory($("#pHistBody"), p); };
   if (OPEN_ALL()) { $("#pHist").open = true; renderPersonHistory($("#pHistBody"), p); }
@@ -7921,32 +8093,35 @@ async function renderFilesBox(box, p, mode) {
   const all = (data || []).sort((a, b) => String(b.uploaded_at).localeCompare(String(a.uploaded_at))), shown = all.filter(f => !f.hidden), hidden = all.filter(f => f.hidden), showH = box.dataset.showh === "1";
   const cats = office ? PF_CATS : PF_CATS.filter(c => ["id", "medical", "certificate", "other"].includes(c[0]));
   const frow = f => `<div class="frow2 ${f.hidden ? "gone" : ""}"><span class="fic c-${esc(f.category)}">${esc(pfCat(f.category).slice(0, 3).toUpperCase())}</span><span class="fmain2"><button class="linkbtn" data-fopen="${esc(f.id)}">${esc(f.name)}</button>
-      <span class="meta">${esc(pfCat(f.category))} · ${esc(fmtD(String(f.uploaded_at).slice(0, 10)))}${f.uploaded_by ? " · " + esc(f.uploaded_by === ME ? "you" : mname(f.uploaded_by) || (office ? (p.name.split(" ")[0]) : "the office")) : ""}${f.size_bytes ? " · " + (f.size_bytes < 1048576 ? Math.max(1, Math.round(f.size_bytes / 1024)) + " KB" : fmtMB(f.size_bytes)) : ""}${f.backup_path ? ` · <span class="bkok">${ICO.shield}backed up</span>` : ""}${f.note ? " · " + esc(f.note) : ""}${f.hidden ? " · removed " + esc(fmtD(String(f.hidden_at || "").slice(0, 10))) : ""}</span></span>
-      ${office ? (f.hidden ? `<button class="btn xs ghost" data-funhide="${esc(f.id)}">Restore</button>` : `<button class="btn xs ghost" data-fhide="${esc(f.id)}">Remove</button>`) : ""}</div>`;
+      <span class="meta">${esc(pfCat(f.category))} · ${esc(fmtD(String(f.uploaded_at).slice(0, 10)))}${f.uploaded_by ? " · " + esc(f.uploaded_by === ME ? "you" : mname(f.uploaded_by) || (office ? (p.name.split(" ")[0]) : "the office")) : ""}${f.size_bytes ? " · " + (f.size_bytes < 1048576 ? Math.max(1, Math.round(f.size_bytes / 1024)) + " KB" : fmtMB(f.size_bytes)) : ""}${f.backup_path ? ` · <span class="bkok">${ICO.shield}backed up</span>` : ""}${f.note ? " · " + esc(f.note) : ""}${f.hidden ? (all.some(z => z.replaces === f.id) ? " · earlier version, replaced " : " · removed ") + esc(fmtD(String(f.hidden_at || "").slice(0, 10))) : ""}${f.replaces ? " · new version" : ""}</span></span>
+      ${office ? (f.hidden ? `<button class="btn xs ghost" data-funhide="${esc(f.id)}">Restore</button>` : `<span class="row" style="flex-wrap:nowrap;gap:2px"><label class="btn xs ghost" style="cursor:pointer">New version<input type="file" data-fnew="${esc(f.id)}" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,.pdf,.jpg,.jpeg,.png,.webp,.heic" hidden></label><button class="btn xs ghost" data-fhide="${esc(f.id)}">Remove</button></span>`) : ""}</div>`;
   box.innerHTML = `${error ? `<p class="msg">${/person_files|schema cache|does not exist/i.test(error.message || "") ? "Files need the 2.2 database update: run schema.sql again in Supabase." : esc(errText(error))}</p>` : ""}
     <div class="fup"><select id="fuCat" class="f" aria-label="What kind of file">${cats.map(([k, t]) => `<option value="${k}">${t}</option>`).join("")}</select><label class="btn pri fupbtn">+ Add file<input type="file" id="fuFile" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,.pdf,.jpg,.jpeg,.png,.webp,.heic" hidden></label><span class="meta" id="fuMsg" role="status"></span></div>
     <div class="flist">${shown.map(frow).join("") || `<p class="meta" style="margin:6px 0">${office ? "No files yet. Add ID scans, medical, certificates, agreements…" : "Nothing uploaded yet."}</p>`}</div>
-    ${office && hidden.length ? `<button class="linkbtn" id="fuShowH">${showH ? "Hide" : "Show"} removed files (${hidden.length})</button>${showH ? `<div class="flist">${hidden.map(frow).join("")}</div>` : ""}` : ""}
+    ${office && hidden.length ? `<button class="linkbtn" id="fuShowH">${showH ? "Hide" : "Show"} removed files and earlier versions (${hidden.length})</button>${showH ? `<div class="flist">${hidden.map(frow).join("")}</div>` : ""}` : ""}
     <p class="savednote">${ICO.shield}<span><b>Stored and backed up.</b> Every file is saved twice, privately, the moment it's added: a main copy and a backup copy. Neither can be deleted from the app${office ? "; Remove only hides a file, and the full history stays here" : ""}.</span></p>`;
   box.querySelectorAll("[data-fopen]").forEach(b => b.onclick = async () => { const f = all.find(z => z.id === b.dataset.fopen); const w = /iPhone|iPad|Android/i.test(navigator.userAgent) ? null : window.open("", "_blank");
     const { data: d2, error: e2 } = await SB.storage.from("people").createSignedUrl(f.path, 300); if (e2) { if (w) w.close(); return alertMsg(errText(e2)); } if (w) w.location = d2.signedUrl; else location.href = d2.signedUrl; });
   box.querySelectorAll("[data-fhide],[data-funhide]").forEach(b => b.onclick = async () => { if (b.dataset.fhide && !confirm2(b, "Tap again to remove")) return; const { error: e2 } = await SB.from("person_files").update({ hidden: !!b.dataset.fhide }).eq("id", b.dataset.fhide || b.dataset.funhide); if (e2) return alertMsg(errText(e2)); renderFilesBox(box, p, mode); loadPeople(); });
   const sh = $("#fuShowH"); if (sh) sh.onclick = () => { box.dataset.showh = showH ? "" : "1"; renderFilesBox(box, p, mode); };
-  $("#fuFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const m = t => { const z = $("#fuMsg"); if (z) z.textContent = t; };
+  box.querySelectorAll("[data-fnew]").forEach(inp => inp.onchange = e => { const old = all.find(z => z.id === inp.dataset.fnew); upload(e, old); });
+  $("#fuFile").onchange = e => upload(e, null);
+  async function upload(e, old) { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const m = t => { const z = $("#fuMsg"); if (z) z.textContent = t; };
     const ext = (/\.([a-z0-9]{2,5})$/i.exec(f.name) || [, ""])[1].toLowerCase(), okT = ["pdf", "jpg", "jpeg", "png", "webp", "heic"];
     if (!okT.includes(ext) && !/^(application\/pdf|image\/(jpeg|png|webp|heic))$/.test(f.type)) return m("PDF or a photo (JPG, PNG, HEIC), please.");
     if (f.size > 25 * 1048576) return m("That file is over 25 MB. Try a smaller scan or photo.");
     if (!f.size) return m("That file is empty.");
-    const cat = $("#fuCat").value, name = niceName(f.name.replace(/\.[a-z0-9]{2,5}$/i, "")).slice(0, 120) || pfCat(cat), path = `${p.school_id}/${p.id}/${uid8()}${uid8()}-${name.replace(/[^a-z0-9]+/gi, "-").slice(0, 50)}.${okT.includes(ext) ? ext : "pdf"}`;
+    const cat = old ? old.category : $("#fuCat").value, name = old ? old.name : niceName(f.name.replace(/\.[a-z0-9]{2,5}$/i, "")).slice(0, 120) || pfCat(cat), path = `${p.school_id}/${p.id}/${uid8()}${uid8()}-${name.replace(/[^a-z0-9]+/gi, "-").slice(0, 50)}.${okT.includes(ext) ? ext : "pdf"}`;
     m("Saving…"); const lbl = box.querySelector(".fupbtn"); lbl.classList.add("busy");
     const type = f.type || (ext === "pdf" ? "application/pdf" : "image/" + (ext === "jpg" ? "jpeg" : ext));
     const up = await SB.storage.from("people").upload(path, f, { contentType: type, upsert: false });
     if (up.error) { lbl.classList.remove("busy"); return m(/bucket|not found|policy/i.test(up.error.message || "") ? "File storage needs the 2.2 database update (schema.sql)." : errText(up.error)); }
     m("Saving the backup copy…"); const bk = await SB.storage.from("people-backup").upload(path, f, { contentType: type, upsert: false });
-    const { error: e3 } = await SB.from("person_files").insert({ school_id: p.school_id, person_id: p.id, name, category: cat, path, backup_path: bk.error ? null : path, size_bytes: f.size, mime: type.slice(0, 80), uploaded_by: ME });
+    const { error: e3 } = await SB.from("person_files").insert({ school_id: p.school_id, person_id: p.id, name, category: cat, path, backup_path: bk.error ? null : path, size_bytes: f.size, mime: type.slice(0, 80), uploaded_by: ME, ...(old ? { replaces: old.id } : {}) });
     lbl.classList.remove("busy"); if (e3) return m(errText(e3));
+    if (old) await SB.from("person_files").update({ hidden: true }).eq("id", old.id);
     bkToast(bk.error ? `Saved. <b>The backup copy didn't save</b> (${esc(errText(bk.error))}); add the file again later to back it up.` : `<b>${esc(name)}</b> is saved and backed up.`);
-    renderFilesBox(box, p, mode); if (office) loadPeople(); };
+    renderFilesBox(box, p, mode); if (office) loadPeople(); }
 }
 async function renderPersonHistory(box, p) {
   const { data, error } = await SB.from("people_history").select("*").eq("person_id", p.id); if (!box.isConnected) return;
@@ -8281,12 +8456,12 @@ function renderStaffSchool() {
   const el = $("#schoolBody"), sc = school(), me = MEMBERS.find(m => m.user_id === ME) || {};
   el.innerHTML = `<div class="card"><h2 style="font-size:clamp(28px,3.4vw,40px)">${esc(sc.name)}</h2><p class="meta">You're signed in as <b>${esc(ROLE_NAMES[myRole()])}</b>. ${myRole() === "maintenance" ? "You see the Aircraft tab: tach times, the next 100-hour and the annual." : "You see the Office tab and the Aircraft tab. Grades and instructor notes stay with the instructors."}</p>
     <h3 class="sect">You</h3><div class="row"><input id="myName" type="text" value="${esc(me.display_name || MYNAME)}" maxlength="40" style="flex:1 1 220px"><button class="btn" id="saveMyName">Save name</button></div>
-    ${sc.role === "admin" ? `${feat("studentApp") ? logoBoxHtml(sc) : ""}<h3 class="sect">Export and activity</h3><div class="panel"><div class="row"><button class="btn pri" id="bkAll">Export everything</button></div><p class="meta" id="bkMsg"></p></div><div class="panel" id="auditBox" style="margin-top:10px"><p class="meta">Loading…</p></div>` : ""}
+    ${sc.role === "admin" ? `${feat("studentApp") ? logoBoxHtml(sc) : ""}<h3 class="sect">Activity</h3><div class="panel" id="auditBox" style="margin-top:10px"><p class="meta">Loading…</p></div>` : ""}
     <h3 class="sect">Two-step sign-in</h3><div class="panel" id="mfaBox"><p class="meta">Checking…</p></div>
     <div class="row" style="margin-top:10px"><button class="btn ghost" id="signOut">Sign out</button><button class="btn ghost" id="privBtn">Terms and privacy</button><a class="btn ghost" href="#help" style="text-decoration:none;display:inline-flex;align-items:center">Help</a></div><p class="meta" id="youMsg"></p></div>${caps().admin ? setupHtml() + staffHtml(sc, true) : ""}`; if (caps().admin) { bindSetup(sc); bindStaff(sc, el, t => $("#youMsg").textContent = t); }
   $("#saveMyName").onclick = async () => { const n = cleanName($("#myName").value), bad = nameProblem(n, "your name"), ym = t => $("#youMsg").textContent = t; if (bad) return ym(bad); const { error } = await SB.from("members").update({ display_name: n }).eq("school_id", sc.id).eq("user_id", ME); ym(error ? errText(error) : "Name updated."); if (!error) MYNAME = n; };
   $("#signOut").onclick = () => SB.auth.signOut(); $("#privBtn").onclick = openTerms;
-  renderMfaBox().catch(() => {}); if (sc.role === "admin") { renderAuditBox().catch(() => {}); if ($("#logoBox")) bindLogoBox(sc); const ba = $("#bkAll"); if (ba) ba.onclick = () => exportSchool(t => { $("#bkMsg").textContent = t; }); }
+  renderMfaBox().catch(() => {}); if (sc.role === "admin") { renderAuditBox().catch(() => {}); if ($("#logoBox")) bindLogoBox(sc);  }
 }
 
 let LAST_VIEW = "";

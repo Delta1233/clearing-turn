@@ -2519,6 +2519,9 @@ begin
     'people', (select coalesce(jsonb_agg(to_jsonb(p)), '[]') from people p where school_id = p_school),
     'person_files', (select coalesce(jsonb_agg(to_jsonb(f)), '[]') from person_files f where school_id = p_school),
     'people_history', (select coalesce(jsonb_agg(to_jsonb(h) order by h.at), '[]') from people_history h where school_id = p_school),
+    'topic_questions', (select coalesce(jsonb_agg(to_jsonb(q)), '[]') from topic_questions q where school_id = p_school),
+    'checkrides', (select coalesce(jsonb_agg(to_jsonb(c)), '[]') from checkrides c where school_id = p_school),
+    'instructor_prefs', (select coalesce(jsonb_agg(jsonb_build_object('user_id', i.user_id, 'data', i.data)), '[]') from instructor_prefs i where i.user_id in (select user_id from members where school_id = p_school)),
     'audit_log', (select coalesce(jsonb_agg(to_jsonb(l) order by l.at), '[]') from audit_log l where school_id = p_school)
   ) into out;
   return out;
@@ -2532,3 +2535,22 @@ begin
 end $$;
 revoke all on function public.set_billing_merge(uuid, boolean) from public, anon;
 grant execute on function public.set_billing_merge(uuid, boolean) to authenticated;
+
+-- a new version of a file keeps the one it replaced (hidden, never erased)
+alter table public.person_files add column if not exists replaces uuid references public.person_files(id) on delete set null;
+-- training records are always kept: a student with any lessons, logbook entries, finished flights, bills or files is
+-- archived, never erased. Only a record added by mistake (nothing recorded yet) can be deleted.
+create or replace function public.students_keep() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if exists (select 1 from charges where student_id = old.id) or exists (select 1 from payments where student_id = old.id)
+     or exists (select 1 from person_files f join people p on p.id = f.person_id where p.student_id = old.id) then
+    raise exception 'This student has billing records or files, so they can''t be erased. Archive them instead: everything is kept.';
+  end if;
+  if exists (select 1 from student_plans where student_id = old.id and coalesce(data->'L', '{}'::jsonb) <> '{}'::jsonb)
+     or exists (select 1 from progress where student_id = old.id) or exists (select 1 from student_log where student_id = old.id)
+     or exists (select 1 from bookings where student_id = old.id and status = 'done') then
+    raise exception 'Training records are always kept, so this student can''t be erased. Archive them instead: everything is kept.';
+  end if;
+  return old;
+end $$;
