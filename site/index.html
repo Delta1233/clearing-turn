@@ -983,6 +983,11 @@ html.simple .wkopen{background:none;color:var(--ink);border-color:var(--line)}ht
 .ntlist{display:grid;margin-top:6px;max-height:60vh;overflow:auto}.ntrow{display:grid;grid-template-columns:10px minmax(0,1fr);gap:10px;align-items:start;text-align:left;width:100%;padding:10px 4px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;cursor:pointer}.ntrow:first-child{border-top:0}.ntrow:hover{background:var(--soft)}
 .ntrow .ntm{display:grid;gap:1px}.ntk{width:8px;height:8px;border-radius:50%;margin-top:7px;background:var(--line)}.ntrow.new .ntk{background:var(--c-blue)}.ntrow.new b{color:var(--ink)}.ntrow:not(.new) b{font-weight:600;color:var(--mute)}
 html.simple .belln{background:var(--ink)}
+.tbbridge{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;padding:14px 16px;border-radius:16px;background:var(--hero);border:1px solid var(--line);margin:12px 0 6px}.tbbridge>div{display:grid;gap:2px}.tbbridge svg{width:22px;height:22px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round}
+.tblist{display:grid;gap:6px}.tbrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--sheet);cursor:pointer}.tbrow.chk{grid-template-columns:minmax(0,1fr) auto auto;cursor:default}.tbrow input{width:20px;height:20px}.tbw{display:grid;min-width:0}.tbamt{font-weight:700;font-variant-numeric:tabular-nums}.tbbar{margin:4px 0 8px;align-items:center}
+.stat.s5{--sc:var(--c-teal)}.s-bill{--sd:var(--c-teal)}.s-unpaid{--sd:var(--c-rose)}.s-docs{--sd:var(--c-orange)}
+@media(max-width:600px){.tbbridge{grid-template-columns:1fr}.tbbridge svg{transform:rotate(90deg);justify-self:center}}
+.billseg{display:flex!important;flex-wrap:nowrap;overflow-x:auto;width:max-content;max-width:100%}.billseg button{flex:0 0 auto;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -7912,10 +7917,62 @@ function bindMessaging(sc) {
   ["#msgProv", "#msgFrom", "#msgEmail"].forEach(id => { const z = $(id); if (z) z.onchange = sv; });
 }
 
+/* =====================================================================================
+   2.2 To Bill: every finished flight or ground lesson the office hasn't billed yet, plus past bookings nobody finished.
+   Shows where the last billed flight was, so the office can pick up in the group chat photos right after it, and bills
+   several at once. Period reports total flights, instruction, charges and payments for each billing period.
+   ===================================================================================== */
+const BILLABLE = ["lesson", "solo", "discovery", "checkride", "rental", "ground", "other"];
+async function loadToBill() {
+  const sc = school(), since = addDays(today(), -120);
+  const [bk, ch] = await Promise.all([SB.from("bookings").select("*").eq("school_id", sc.id).gte("starts", localIso(since)), SB.from("charges").select("*").eq("school_id", sc.id).gte("day", since)]);
+  if (bk.error) throw new Error(errText(bk.error));
+  const now = new Date().toISOString(), list = (bk.data || []).filter(b => BILLABLE.includes(b.kind) && (b.student_id || b.person_id || b.who));
+  const chg = (ch.data || []).filter(c => !c.voided), amt = id => chg.filter(c => c.booking_id === id).reduce((n, c) => n + +c.amount, 0);
+  const done = list.filter(b => b.status === "done"), billed = done.filter(b => b.billed_at).sort((a, b) => a.starts.localeCompare(b.starts));
+  const todo = done.filter(b => !b.billed_at).sort((a, b) => a.starts.localeCompare(b.starts)), check = list.filter(b => b.status === "booked" && b.ends < now).sort((a, b) => a.starts.localeCompare(b.starts));
+  return { todo, check, billed, lastBilled: billed[billed.length - 1] || null, amt, err: ch.error && /billed_at/.test(ch.error.message || "") ? "To Bill needs the database update." : "" };
+}
+const tbLine = b => { const a = acList().find(z => z.dbId === b.aircraft_id); return `${new Date(b.starts).toLocaleDateString(undefined, { weekday: "short", month: "numeric", day: "numeric" })} ${hhmm(b.starts)}${a ? " · " + a.tail : ""}${b.instructor_id ? " · " + mname(b.instructor_id) : ""}`; };
+async function billToBill(bb) {
+  let T; try { T = await loadToBill(); } catch (e) { bb.innerHTML = `<div class="warn">${esc(e.message)}</div>`; return; }
+  const who = b => b.who || (OF.roster.find(r => r.student_id === b.student_id) || {}).name || "", mt = b => b.hobbs_in != null ? `Hobbs ${(+b.hobbs_out).toFixed(1)}–${(+b.hobbs_in).toFixed(1)}` : b.tach_in != null ? `Tach ${(+b.tach_out).toFixed(1)}–${(+b.tach_in).toFixed(1)}` : b.kind === "ground" ? fmtH(+b.instr_hours || (new Date(b.ends) - new Date(b.starts)) / 36e5) + " ground" : "no Hobbs";
+  const first = T.todo[0] || T.check[0];
+  bb.innerHTML = `<div class="tbbridge"><div><span class="meta">Last billed</span><b>${T.lastBilled ? esc(tbLine(T.lastBilled)) : "nothing yet"}</b>${T.lastBilled ? `<span class="meta">${esc(who(T.lastBilled))}</span>` : ""}</div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><div><span class="meta">First to bill</span><b>${first ? esc(tbLine(first)) : "all caught up"}</b>${first ? `<span class="meta">${esc(who(first))}</span>` : ""}</div></div>
+    <p class="meta">Find the photo in the group chat right after the last billed one and work forward. ${T.todo.length} to bill, ${T.check.length} to check first.</p>
+    ${T.check.length ? `<h3 class="sect">Check first: not finished</h3><div class="tblist">${T.check.map(b => `<div class="tbrow chk"><span class="tbw"><b>${esc(who(b))}</b><span class="meta">${esc(tbLine(b))} · ${esc(BK_KIND[b.kind])}</span></span><span class="tag t-check">No Hobbs yet</span><button class="btn xs" data-tbfin="${esc(b.id)}">Enter Hobbs</button></div>`).join("")}</div>` : ""}
+    <h3 class="sect">To bill</h3>${T.todo.length ? `<div class="row tbbar"><label class="ckl" style="margin:0"><input type="checkbox" id="tbAll"> <span>Select all</span></label><button class="btn pri" id="tbGo" disabled>Mark billed</button><span class="meta" id="tbSum"></span></div>` : ""}
+    <div class="tblist">${T.todo.map(b => { const a = T.amt(b.id); return `<label class="tbrow"><input type="checkbox" data-tb="${esc(b.id)}" data-amt="${a}"><span class="tbw"><b>${esc(who(b))}</b><span class="meta">${esc(tbLine(b))} · ${esc(b.kind === "ground" ? "Ground" : "Flight")} · ${esc(mt(b))}</span></span><span class="tbamt">${a ? money(a) : `<span class="meta">${b.person_id ? "renter" : "no charge"}</span>`}</span></label>`; }).join("") || `<div class="ofempty"><b>All caught up.</b><p class="meta">Every finished flight is billed.</p></div>`}</div>
+    <p class="meta pfine">Charges are made from your rates when the flight is finished. Marking billed just ticks it off this list; it stays in the history.</p>`;
+  const sel = () => [...bb.querySelectorAll("[data-tb]:checked")], upd = () => { const s2 = sel(), g = $("#tbGo"); if (!g) return; g.disabled = !s2.length; g.textContent = s2.length ? `Mark ${s2.length} billed` : "Mark billed"; $("#tbSum").textContent = s2.length ? money(s2.reduce((n, c) => n + +c.dataset.amt, 0)) : ""; };
+  bb.querySelectorAll("[data-tb]").forEach(c => c.onchange = upd);
+  const all = $("#tbAll"); if (all) all.onchange = () => { bb.querySelectorAll("[data-tb]").forEach(c => c.checked = all.checked); upd(); };
+  const go = $("#tbGo"); if (go) go.onclick = async () => { const ids = sel().map(c => c.dataset.tb); if (!ids.length) return; go.disabled = true; const { error } = await SB.rpc("mark_billed", { p_ids: ids, p_on: true }); go.disabled = false;
+    if (error) return alertMsg(/mark_billed|function|billed_at/i.test(error.message || "") ? "To Bill needs the database update (schema.sql)." : errText(error)); bkToast(`${ids.length} marked billed.`); OF.tb = null; billToBill(bb); };
+  bb.querySelectorAll("[data-tbfin]").forEach(x => x.onclick = () => { const b = T.check.find(z => z.id === x.dataset.tbfin); SCH.list = [...(SCH.list || []).filter(z => z.id !== b.id), b]; openBookingDetail(b); });
+}
+async function billReports(bb) {
+  const P = BILL.rper || periodFor(today()); BILL.rper = P; const [from, to] = P, sc = school();
+  const [bk, ch, pm, bl] = await Promise.all([SB.from("bookings").select("*").eq("school_id", sc.id).eq("status", "done").gte("starts", localIso(from)).lt("starts", localIso(addDays(to, 1))), SB.from("charges").select("*").eq("school_id", sc.id).gte("day", from).lt("day", addDays(to, 1)), SB.from("payments").select("*").eq("school_id", sc.id).gte("day", from).lt("day", addDays(to, 1)), SB.rpc("balances", { p_school: sc.id })]);
+  const fl = (bk.data || []).filter(b => b.kind !== "ground" && b.kind !== "maintenance"), gr = (bk.data || []).filter(b => b.kind === "ground"), hrs = b => b.hobbs_in != null ? b.hobbs_in - b.hobbs_out : b.tach_in != null ? b.tach_in - b.tach_out : 0;
+  const C = (ch.data || []).filter(c => !c.voided), part = k => C.filter(c => (c.part || (/^Instruction: /.test(c.description) ? "instructor" : c.booking_id ? "aircraft" : "other")) === k).reduce((n, c) => n + +c.amount, 0), paid = (pm.data || []).filter(p => !p.voided).reduce((n, p) => n + +p.amount, 0);
+  const owed = (bl.data || []).filter(r => +r.balance > 0.005), billedN = (bk.data || []).filter(b => b.billed_at).length;
+  const rows = [["Flights", fl.length], ["Flight hours (Hobbs or tach)", lr1(fl.reduce((n, b) => n + hrs(b), 0))], ["Instruction hours (flight)", lr1(fl.reduce((n, b) => n + (+b.instr_hours || 0), 0))], ["Ground lessons", gr.length], ["Ground instruction hours", lr1(gr.reduce((n, b) => n + (+b.instr_hours || (new Date(b.ends) - new Date(b.starts)) / 36e5), 0))],
+    ["Billed: airplanes", money(part("aircraft"))], ["Billed: instruction", money(part("instructor"))], ["Billed: other", money(part("other"))], ["Billed: total", money(C.reduce((n, c) => n + +c.amount, 0))], ["Payments received", money(paid)], ["Flights marked billed", `${billedN} of ${(bk.data || []).length}`], ["Students with a balance now", `${owed.length} · ${money(owed.reduce((n, r) => n + +r.balance, 0))}`]];
+  bb.innerHTML = `<div class="lbtop"><button class="btn ghost" id="rpPrev" aria-label="Earlier period">‹</button><b>${esc(fmtD(from))} – ${esc(fmtD(to))}</b><button class="btn ghost" id="rpNext" aria-label="Later period">›</button><button class="btn pri" id="rpX">Download Excel</button></div>
+    <table class="iacra rptab"><tbody>${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td><b>${esc(String(v))}</b></td></tr>`).join("")}</tbody></table>
+    ${owed.length ? `<h3 class="sect">Unpaid</h3><div class="roster">${owed.sort((a, b) => b.balance - a.balance).map(r => `<button class="rrow" data-acct="${esc(r.student_id)}"><span class="rmain"><b>${esc(r.name)}</b><span class="meta">${r.last_payment ? "last paid " + esc(fmtD(r.last_payment)) : "no payments yet"}</span></span><span class="rpct"><b class="badc">${money(r.balance)}</b><span class="meta">owes</span></span></button>`).join("")}</div>` : ""}`;
+  $("#rpPrev").onclick = () => { BILL.rper = periodFor(addDays(from, -1)); billReports(bb); }; $("#rpNext").onclick = () => { BILL.rper = periodFor(addDays(to, 1)); billReports(bb); };
+  bb.querySelectorAll("[data-acct]").forEach(x => x.onclick = () => openAccount(x.dataset.acct, (owed.find(r => r.student_id === x.dataset.acct) || {}).name, () => billReports(bb)));
+  $("#rpX").onclick = () => downloadBlob(`Billing report ${from} to ${to}.xlsx`, makeXlsx([{ name: "Summary", rows: [["Period", `${from} to ${to}`], ...rows] }, { name: "Charges", rows: [["Date", "Student", "Description", "Part", "Amount"], ...C.map(c => [c.day, (OF.roster.find(r => r.student_id === c.student_id) || {}).name || "", c.description, c.part || "", +c.amount])] },
+    { name: "Payments", rows: [["Date", "Student", "Amount", "Method", "Receipt"], ...(pm.data || []).filter(p => !p.voided).map(p => [p.day, (OF.roster.find(r => r.student_id === p.student_id) || {}).name || "", +p.amount, PAY_METHOD[p.method] || p.method, p.receipt_no])] },
+    { name: "Unpaid now", rows: [["Student", "Balance", "Last payment"], ...owed.map(r => [r.name, +r.balance, r.last_payment || ""])] }]));
+}
+
 /* ---------- billing (office and owners only) ---------- */
 const money = v => (v < 0 ? "−$" : "$") + Math.abs(+v || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 const PAY_METHOD = { cash: "Cash", check: "Check", zelle: "Zelle", bank: "Bank transfer", card: "Card", other: "Other" };
-let BILL = { tab: "balances", q: "" };
+let BILL = { tab: "tobill", q: "" };
 /* one combined line per lesson (airplane + instructor), or each part on its own. The database always keeps the two parts. */
 const mergeOn = () => (settingsOf().billing || {}).merge !== false;
 function mergeCharges(list, on) {
@@ -7927,16 +7984,19 @@ function mergeCharges(list, on) {
 }
 async function ofBilling(body) {
   if (!feat("billing")) { body.innerHTML = `<p class="meta">Billing is off. An admin can turn it on in Set up for your operation (School tab).</p>`; return; }
-  const tabs = [["balances", "Balances"], ["payroll", "Payroll"], ["rates", "Rates"]];
-  body.innerHTML = `<div class="seg" style="margin-bottom:8px">${tabs.map(([k, t]) => `<button data-bt="${k}" class="${BILL.tab === k ? "on" : ""}">${t}</button>`).join("")}</div><div id="billBody"><p class="meta">Loading…</p></div>`;
+  const tabs = [["tobill", "To bill"], ["balances", "Balances"], ["reports", "Reports"], ["payroll", "Payroll"], ["rates", "Rates"]];
+  body.innerHTML = `<div class="seg billseg" style="margin-bottom:8px">${tabs.map(([k, t]) => `<button data-bt="${k}" class="${BILL.tab === k ? "on" : ""}">${t}</button>`).join("")}</div><div id="billBody"><p class="meta">Loading…</p></div>`;
   body.querySelectorAll("[data-bt]").forEach(b => b.onclick = () => { BILL.tab = b.dataset.bt; ofBilling(body); });
-  const bb = $("#billBody"); if (BILL.tab === "rates") return billRates(bb); if (BILL.tab === "payroll") return billPayroll(bb);
+  const bb = $("#billBody"); if (BILL.tab === "rates") return billRates(bb); if (BILL.tab === "payroll") return billPayroll(bb); if (BILL.tab === "tobill") return billToBill(bb); if (BILL.tab === "reports") return billReports(bb);
   const { data, error } = await SB.rpc("balances", { p_school: school().id });
   if (error) { bb.innerHTML = `<div class="warn">${/balances|schema cache|function/i.test(error.message || "") ? "Billing needs the 2.1 database update: run schema.sql again in Supabase." : esc(errText(error))}</div>`; return; }
+  let TB = null; try { TB = await loadToBill(); } catch (e) {}
+  const lastB = sid => TB ? TB.billed.filter(b => b.student_id === sid).pop() : null, toB = sid => TB ? TB.todo.filter(b => b.student_id === sid) : [];
   const q = BILL.q.toLowerCase(), rows = (data || []).filter(r => !q || r.name.toLowerCase().includes(q)).sort((a, b) => (+b.balance) - (+a.balance) || a.name.localeCompare(b.name)), owed = rows.reduce((n, r) => n + Math.max(0, +r.balance), 0);
   bb.innerHTML = `<p class="meta">Owed to the school: <b>${money(owed)}</b>. Payments are recorded here (cash, check, Zelle, bank transfer), so there are no card fees.</p>
     <input id="blQ" type="search" placeholder="Search by student" value="${esc(BILL.q)}" style="width:100%;min-height:44px;margin:4px 0 8px">
-    <div class="roster">${rows.map(r => `<button class="rrow" data-acct="${esc(r.student_id)}"><span class="rmain"><b>${esc(r.name)}</b><span class="meta">charged ${money(r.charged)} · paid ${money(r.paid)}${r.last_payment ? " · last paid " + esc(fmtD(r.last_payment)) : ""}</span></span><span class="rpct"><b class="${+r.balance > 0 ? "badc" : ""}">${money(r.balance)}</b><span class="meta">${+r.balance > 0 ? "owes" : +r.balance < 0 ? "credit" : "even"}</span></span></button>`).join("") || `<p class="meta">No students yet.</p>`}</div>`;
+    <div class="roster">${rows.map(r => `<button class="rrow" data-acct="${esc(r.student_id)}"><span class="rmain"><b>${esc(r.name)}</b> <span class="tag ${+r.balance > 0.005 ? "t-rose" : "t-green"}">${+r.balance > 0.005 ? "Balance due" : "Paid up"}</span><span class="meta">charged ${money(r.charged)} · paid ${money(r.paid)}${r.last_payment ? " · last paid " + esc(fmtD(r.last_payment)) : ""}</span>
+      <span class="meta">${(() => { const lb = lastB(r.student_id), tb = toB(r.student_id); return [lb ? esc("last billed " + tbLine(lb)) : "nothing billed yet", tb.length ? `<b>${tb.length} flight${tb.length === 1 ? "" : "s"} to bill</b> (${tb.slice(0, 3).map(b => esc(new Date(b.starts).toLocaleDateString(undefined, { month: "numeric", day: "numeric" }))).join(", ")}${tb.length > 3 ? "…" : ""})` : "all flights billed"].join(" · "); })()}</span></span><span class="rpct"><b class="${+r.balance > 0 ? "badc" : ""}">${money(r.balance)}</b><span class="meta">${+r.balance > 0 ? "owes" : +r.balance < 0 ? "credit" : "even"}</span></span></button>`).join("") || `<p class="meta">No students yet.</p>`}</div>`;
   const qi = $("#blQ"); qi.oninput = () => { BILL.q = qi.value.slice(0, 60); clearTimeout(qi._t); qi._t = setTimeout(() => { ofBilling(body); }, 300); };
   bb.querySelectorAll("[data-acct]").forEach(b => b.onclick = () => openAccount(b.dataset.acct, (rows.find(r => r.student_id === b.dataset.acct) || {}).name, () => ofBilling(body)));
 }
@@ -8030,7 +8090,7 @@ const isOfficeish = () => { const c = caps(); return c.admin || (c.office && fea
 const ROLE_NAMES = { admin: "Admin", instructor: "Instructor", office: "Office", maintenance: "Maintenance" };
 const DEFAULT_DOCS = ["Student pilot certificate", "Medical certificate", "Photo ID", "Proof of citizenship (TSA)", "Pilot certificates and ratings already held (if any)"], INS_DOC = "Renter's/student insurance";
 const docsOf = n => { const d = (n && n.docs) || {}, ins = !!settingsOf().insReq; const req = settingsOf().docItems || DEFAULT_DOCS, own = d.items || []; let items = [...req.map(name => ({ name, have: !!(own.find(z => z.name.toLowerCase() === name.toLowerCase()) || {}).have })), ...own.filter(z => !req.some(n => n.toLowerCase() === z.name.toLowerCase()))]; items = items.filter(z => z.name !== INS_DOC || ins); if (ins && !items.some(z => z.name === INS_DOC)) items = [...items, { name: INS_DOC, have: false }]; return items; };
-const missingDocs = n => docsOf(n).filter(z => !z.have).map(z => z.name);
+const missingDocs = n => docsOf(n).filter(z => !z.have && !/\(if any\)/i.test(z.name)).map(z => z.name);
 const SLOTS = [["am", "Morning"], ["pm", "Afternoon"], ["eve", "Evening"]];
 const AV_WANTS = [["students", "More students"], ["discovery", "Discovery flights"], ["checkrides", "Checkride prep"], ["solo", "Solo and cross-country sign-offs"], ["fewer", "Fewer hours for now"]];
 const slotOf = t => { const h = +String(t || "").split(":")[0]; return !String(t || "").trim() || isNaN(h) ? "" : h < 12 ? "am" : h < 17 ? "pm" : "eve"; };
@@ -8069,7 +8129,7 @@ async function loadOffice() {
   try { await loadPeople(); } catch (e) { DIR.err = errText(e); }
   try { const rq = await SB.from("office_requests").select("*").eq("school_id", sc.id); OF.reqs = rq.error ? [] : (rq.data || []).filter(z => z.status === "pending"); } catch (e) { OF.reqs = []; }
   try { const tb = await SB.from("bookings").select("*").eq("school_id", sc.id).gte("starts", localIso(today())).lt("starts", localIso(addDays(today(), 1))); OF.todayBk = tb.error ? [] : tb.data || []; } catch (e) { OF.todayBk = []; }
-  if (feat("billing")) { try { const bl = await SB.rpc("balances", { p_school: sc.id }); OF.bal = bl.error ? [] : bl.data || []; } catch (e) { OF.bal = []; } } OF.pros = p.data || []; OF.flights = f.data || []; OF.avail = a.data || [];
+  if (feat("billing")) { try { const bl = await SB.rpc("balances", { p_school: sc.id }); OF.bal = bl.error ? [] : bl.data || []; } catch (e) { OF.bal = []; } try { OF.tb = await loadToBill(); } catch (e) { OF.tb = null; } } OF.pros = p.data || []; OF.flights = f.data || []; OF.avail = a.data || [];
 }
 const mname = u => (MEMBERS.find(m => m.user_id === u) || {}).display_name || "";
 const notesFor = sid => (OF.notes || []).filter(n => n.student_id === sid);
@@ -8147,7 +8207,7 @@ function ofPeople(body) {
   const q = OF.q.trim().toLowerCase(), f = DIR.f, base = DIR.list, list = base.filter(p => (q ? (f === "all" ? true : dirFilter(p, f)) : dirFilter(p, f)) && personMatches(p, q));
   const n = k => base.filter(p => dirFilter(p, k)).length;
   // students in the roster that have no profile yet (database not updated): still show them
-  const orphan = DIR.err ? OF.roster.filter(r => !q || r.name.toLowerCase().includes(q)) : [];
+  const orphan = ["all", "student"].includes(f) ? OF.roster.filter(r => !personOfStudent(r.student_id) && (!q || r.name.toLowerCase().includes(q))) : [];
   const pros = OF.pros.filter(p => p.status !== "converted" && p.status !== "closed" && (!q || p.name.toLowerCase().includes(q))).sort((a, b) => String(a.next_at || "").localeCompare(String(b.next_at || "")));
   const row = p => { const r = rosterOf(p), s = r ? sumOf(r) : null, nf = DIR.files.filter(z => z.person_id === p.id && !z.hidden).length, nc = (p.needs_check || []).length;
     return `<button class="prow" data-person="${esc(p.id)}" ${p.student_id ? `data-ofstu="${esc(p.student_id)}"` : ""}>${avatar(p.name)}
@@ -8583,6 +8643,10 @@ function ofToday(body) {
   const sec = (title, inner, act, cls) => `<section class="ofsec ${cls || ""}"><div class="ofsech"><h3>${title}</h3>${act || ""}</div><div class="oflist">${inner}</div></section>`;
   const parts = [];
   if (pendHq) parts.push(`<div class="mxw red"><span><b>${pendHq} hold request${pendHq === 1 ? "" : "s"} waiting</b></span><button class="btn pri xs" id="ofHq">Answer</button></div>`);
+  if (feat("billing") && OF.tb && (OF.tb.todo.length || OF.tb.check.length)) { const T2 = OF.tb, wh = b => b.who || (OF.roster.find(r => r.student_id === b.student_id) || {}).name || "";
+    parts.push(sec("To bill", `${T2.lastBilled ? `<div class="ofrow meta">Last billed: <b>${esc(tbLine(T2.lastBilled))}</b> · ${esc(wh(T2.lastBilled))}</div>` : ""}${[...T2.check.map(b => ({ b, chk: 1 })), ...T2.todo.map(b => ({ b }))].slice(0, 4).map(({ b, chk }) => `<div class="ofrow"><b>${esc(wh(b))}</b> <span class="meta">${esc(tbLine(b))}</span>${chk ? ` <span class="tag t-check">No Hobbs yet</span>` : T2.amt(b.id) ? ` <span class="meta">${money(T2.amt(b.id))}</span>` : ""}</div>`).join("")}`, `<button class="btn ghost xs" data-ofstat="tobill">Bill them (${T2.todo.length + T2.check.length})</button>`, "s-bill")); }
+  if (feat("billing") && owed.length) parts.push(sec("Unpaid", owed.sort((a, b) => b.balance - a.balance).slice(0, 5).map(r => `<button class="ofrow ofprow" data-ofacct="${esc(r.student_id)}"><span><b>${esc(r.name)}</b> <span class="meta">${r.last_payment ? "last paid " + esc(fmtD(r.last_payment)) : "no payments yet"}</span></span><b class="badc" style="margin-left:auto">${money(r.balance)}</b></button>`).join(""), owed.length > 5 ? `<button class="btn ghost xs" data-ofstat="billing">All ${owed.length}</button>` : "", "s-unpaid"));
+  if (docs.length) parts.push(sec("Missing documents", docs.slice(0, 6).map(z => `<div class="ofrow"><button class="linkbtn" data-ofstu="${esc(z.r.student_id)}">${esc(z.r.name)}</button> <span class="meta">${esc(z.miss.join(", "))}</span></div>`).join("") + (docs.length > 6 ? `<div class="ofrow meta">and ${docs.length - 6} more</div>` : ""), "", "s-docs"));
   if (check.length) parts.push(sec("Profiles to check", check.slice(0, 5).map(p => `<button class="ofrow ofprow" data-gop="${esc(p.id)}">${avatar(p.name, "sm")}<span><b>${esc(p.name)}</b> <span class="meta">${[(p.needs_check || []).length ? "updated " + p.needs_check.map(fieldWord).join(", ").toLowerCase() : "", ...(OF.reqs || []).filter(q => q.person_id === p.id).map(q => q.kind === "removal" ? "asks to remove personal information" : "asks to change " + fieldWord(q.fields[0]).toLowerCase())].filter(Boolean).map(esc).join(" · ")}</span></span></button>`).join(""), check.length > 5 ? `<button class="btn ghost xs" data-ofstat="check">All ${check.length}</button>` : "", "s-check"));
   if (open.length) parts.push(sec("Open flights", open.slice(0, 4).map(f => { const cl = callList(f).slice(0, 3); return `<div class="ofrow"><div><b>${esc(fmtD(f.day))}${f.start_time ? " " + esc(f.start_time) : ""}</b> · ${esc(f.who)} <span class="meta">${esc(kindWord(f.kind))} · ${fmtH(+f.hours)}</span></div>
       <details class="ofcall"><summary class="meta">Who to call${cl.length ? " (" + cl.length + ")" : ""}</summary><p class="meta" style="margin:4px 0 0">${cl.map(c => `<b>${esc(c.m.display_name)}</b> (${esc(c.why.slice(0, 2).join(", ") || "available")})`).join(" · ") || "Nobody marked available"}</p></details></div>`; }).join(""), `<button class="btn ghost xs" data-ofgo="flights">+ Post a flight</button>`, "s-open"));
@@ -8591,7 +8655,7 @@ function ofToday(body) {
   if (dates.length) parts.push(sec("Coming up", dates.slice(0, 10).map(z => `<div class="ofrow ${z.bad ? "bad" : ""}"><b>${esc(fmtD(z.d))}</b> · ${esc(z.t)}${z.bday ? ` <span class="tag t-rose">Birthday</span>` : ""}</div>`).join(""), "", "s-dates"));
   const folds = [];
   if (quiet.length) folds.push(`<details class="offold2" ${OPEN_ALL() ? "open" : ""}><summary><span>Gone quiet (30+ days)</span><span class="meta">${quiet.length}</span></summary>${quiet.map(r => `<div class="ofrow"><b>${esc(r.name)}</b> <span class="meta">${sumOf(r).last ? "last flew " + esc(fmtD(sumOf(r).last)) : "no lessons yet"} · ${esc(mname(r.instructor) || "no instructor")}</span></div>`).join("")}</details>`);
-  if (docs.length) folds.push(`<details class="offold2" ${OPEN_ALL() ? "open" : ""}><summary><span>Missing documents</span><span class="meta">${docs.length} student${docs.length === 1 ? "" : "s"}</span></summary>${docs.slice(0, 8).map(z => `<div class="ofrow"><button class="linkbtn" data-ofstu="${esc(z.r.student_id)}">${esc(z.r.name)}</button> <span class="meta">${esc(z.miss.join(", "))}</span></div>`).join("")}</details>`);
+  if (false && docs.length) folds.push(`<details class="offold2" ${OPEN_ALL() ? "open" : ""}><summary><span>Missing documents</span><span class="meta">${docs.length} student${docs.length === 1 ? "" : "s"}</span></summary>${docs.slice(0, 8).map(z => `<div class="ofrow"><button class="linkbtn" data-ofstu="${esc(z.r.student_id)}">${esc(z.r.name)}</button> <span class="meta">${esc(z.miss.join(", "))}</span></div>`).join("")}</details>`);
   if (folds.length) parts.push(sec("Also", folds.join(""), "", "s-also"));
   const sched = `<section class="ofsec s-sched"><div class="ofsech"><h3>Today on the schedule</h3>${feat("schedule") ? `<a class="btn ghost xs" href="#schedule">Open schedule</a>` : ""}</div><div class="oflist tdlist">${bks.map(b => `<div class="ofrow tdrow ${b.ends < nowIso ? "past" : b.starts <= nowIso ? "now" : ""} k-${esc(b.kind)}"><span class="tdtime"><b>${hhmm(b.starts)}</b><span class="meta">${hhmm(b.ends)}</span></span><span class="tdbar"></span><span><b>${esc(who(b))}</b><span class="meta">${esc([BK_KIND[b.kind], acT(b.aircraft_id), b.instructor_id ? mname(b.instructor_id) : ""].filter(Boolean).join(" · "))}</span></span>${b.starts <= nowIso && b.ends > nowIso ? `<span class="tag t-green">Flying now</span>` : ""}</div>`).join("") || `<div class="ofrow meta">Nothing booked today.</div>`}</div></section>`;
   body.innerHTML = `<div class="ofhome">
@@ -8601,14 +8665,16 @@ function ofToday(body) {
     <div class="ofstats">${feat("schedule") ? tile("sched", "s1", bks.length, "Flights today", nextBk ? `next ${hhmm(nextBk.starts)}` : "none left", `<svg viewBox="0 0 24 24">${NAVICO.schedule}</svg>`) : ""}
       ${tile("check", "s2", check.length, "Profiles to check", check.length ? "new details and requests" : "all checked", ICO.shield)}
       ${feat("flights") ? tile("flights", "s3", open.length, "Open flights", open.length ? "need an instructor" : "all taken", ICO.train) : tile("people", "s3", DIR.list.filter(p => p.status === "active").length, "People", "in the directory", ICO.person)}
+      ${feat("billing") && OF.tb ? tile("tobill", "s5", OF.tb.todo.length + OF.tb.check.length, "To bill", OF.tb.todo.length + OF.tb.check.length ? `${OF.tb.check.length ? OF.tb.check.length + " need Hobbs first" : "finished flights"}` : "all billed", ICO.bill) : ""}
       ${feat("billing") ? tile("billing", "s4", owed.length ? "$" + Math.round(owedSum).toLocaleString() : "$0", "Owed to the school", owed.length ? `${owed.length} account${owed.length === 1 ? "" : "s"}` : "all paid up", ICO.bill) : ""}</div>
     <div class="ofquick"><button class="qa" data-ofq="person"><span>${ICO.person}</span>Add a person</button>${feat("schedule") ? `<button class="qa" data-ofq="book"><span>${ICO.clock}</span>Book a flight</button>` : ""}${feat("flights") ? `<button class="qa" data-ofq="post"><span>${ICO.train}</span>Post an open flight</button>` : ""}${feat("billing") ? `<button class="qa" data-ofq="pay"><span>${ICO.bill}</span>Record a payment</button>` : ""}</div>
     <div class="ofcols">${feat("schedule") ? sched : ""}<div class="oftoday">${parts.join("") || `<div class="ofempty"><b>All caught up.</b><p class="meta">No open flights, calls, notes or dates in the next two weeks.</p></div>`}</div></div></div>`;
   body.querySelectorAll("[data-ofgo]").forEach(b => b.onclick = () => { OF.tab = b.dataset.ofgo; OF.person = null; store.set("ckr:oftab", OF.tab); renderOffice(true); });
   body.querySelectorAll("[data-ofstu]").forEach(b => b.onclick = () => openOfficeStudent(b.dataset.ofstu));
+  body.querySelectorAll("[data-ofacct]").forEach(b => b.onclick = () => openAccount(b.dataset.ofacct, (owed.find(r => r.student_id === b.dataset.ofacct) || {}).name, async () => { await loadOffice(); renderOffice(true); }));
   body.querySelectorAll("[data-gop]").forEach(b => b.onclick = () => { OF.tab = "students"; OF.person = b.dataset.gop; store.set("ckr:oftab", "students"); renderOffice(true); scrollTo(0, 0); });
   body.querySelectorAll("[data-ofstat]").forEach(b => b.onclick = () => { const k = b.dataset.ofstat; if (k === "sched") { location.hash = "schedule"; return; } OF.person = null;
-    if (k === "check" || k === "people") { OF.tab = "students"; DIR.f = k === "check" ? "check" : "all"; } else OF.tab = k; store.set("ckr:oftab", OF.tab); renderOffice(true); scrollTo(0, 0); });
+    if (k === "check" || k === "people") { OF.tab = "students"; DIR.f = k === "check" ? "check" : "all"; } else if (k === "tobill") { OF.tab = "billing"; BILL.tab = "tobill"; } else if (k === "billing") { OF.tab = "billing"; BILL.tab = "balances"; } else OF.tab = k; store.set("ckr:oftab", OF.tab); renderOffice(true); scrollTo(0, 0); });
   body.querySelectorAll("[data-ofq]").forEach(b => b.onclick = () => { const k = b.dataset.ofq;
     if (k === "person") openAddPerson(); else if (k === "book") { location.hash = "schedule"; setTimeout(() => openBooking(null, { day: today() }), 400); } else if (k === "post") { OF.tab = "flights"; store.set("ckr:oftab", "flights"); renderOffice(true); setTimeout(() => { const w = $("#frWho"); if (w) w.focus(); }, 50); } else if (k === "pay") { OF.tab = "billing"; store.set("ckr:oftab", "billing"); renderOffice(true); } });
   const fi = $("#ofFind"); fi.onkeydown = e => { if (e.key === "Enter") { OF.q = fi.value.slice(0, 60); OF.tab = "students"; OF.person = null; DIR.f = "all"; store.set("ckr:oftab", "students"); renderOffice(true); const q = $("#ofQ"); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } } };

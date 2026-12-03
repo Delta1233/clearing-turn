@@ -2951,3 +2951,32 @@ create policy sp_insert on public.student_prior for insert to authenticated with
 create policy sp_update on public.student_prior for update to authenticated using (student_id = public.my_student()) with check (student_id = public.my_student() and school_id = public.student_school());
 -- text/email delivery (optional, by the send-notices function): when a notice went out
 alter table public.notifications add column if not exists sent_at timestamptz;
+
+-- =====================================================================================
+-- Part 14 (2.2): To Bill. The office ticks finished flights off as billed (one or many at once). Kept in the history.
+-- =====================================================================================
+alter table public.bookings add column if not exists billed_at timestamptz;
+alter table public.bookings add column if not exists billed_by uuid;
+create or replace function public.bookings_billed_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if (new.billed_at is distinct from old.billed_at or new.billed_by is distinct from old.billed_by) and coalesce(current_setting('ckr.bill', true), '') <> 'on' then
+    raise exception 'Only the office marks flights billed';
+  end if;
+  return new;
+end $$;
+drop trigger if exists bookings_billed_guard on public.bookings;
+create trigger bookings_billed_guard before update on public.bookings for each row execute function public.bookings_billed_guard();
+create or replace function public.mark_billed(p_ids uuid[], p_on boolean) returns integer
+language plpgsql security definer set search_path = public as $$
+declare n integer;
+begin
+  if exists (select 1 from bookings where id = any(p_ids) and not public.is_billing(school_id)) then raise exception 'Only the office can bill'; end if;
+  perform set_config('ckr.bill', 'on', true);
+  update bookings set billed_at = case when p_on then now() end, billed_by = case when p_on then auth.uid() end where id = any(p_ids) and status = 'done';
+  get diagnostics n = row_count;
+  perform set_config('ckr.bill', '', true);
+  return n;
+end $$;
+revoke all on function public.mark_billed(uuid[], boolean) from public, anon;
+grant execute on function public.mark_billed(uuid[], boolean) to authenticated;
