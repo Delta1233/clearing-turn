@@ -3915,7 +3915,7 @@ const WHATS_NEW = ["<b>Student app:</b> invite a student from their page. They s
   "<b>Two note boxes</b> per lesson (👁 student sees / 🔒 instructors only) and <b>Preview as student</b>.",
   "<b>🔗 Resources</b> on each topic: your videos, links and PDFs show up in the Homework of students weak on it. PDFs live in the new <b>Documents</b> library (School tab).",
   "<b>Office and Maintenance roles</b> (School tab), an <b>Office</b> tab with roster, prospects and open flights, and <b>My availability</b>. Accept open flights on your Dashboard.",
-  "Weather split into theory, hazards and reports; lesson and checkride question banks kept separate; your own syllabus versions; checkride Part 1/Part 2; aircraft tach, 100-hour and annual warnings."];
+  "Every ground lesson now teaches its topics in a clear start-to-finish order (weather theory goes from what drives the weather through fronts, moisture and the hazards); each area quiz asks only what that area covered, and the lesson quiz mixes them all. Lesson and checkride question banks kept separate; your own syllabus versions; checkride Part 1/Part 2; aircraft tach, 100-hour and annual warnings."];
 function whatsNewHtml() {
   if (store.get("ct:seenVer", "") === NEW_VER) return "";
   if (!store.get("ct:seenVer", "") && !STUDENTS.length) { store.set("ct:seenVer", NEW_VER); return ""; } // brand-new instructors don't need it
