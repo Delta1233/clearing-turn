@@ -623,6 +623,16 @@ body.staffmode #who{display:none!important}
 button.avc{cursor:pointer;min-height:40px}.avc.pref{background:#2e9e5b22;color:#2e9e5b;border-color:#2e9e5b88}.avc.ok{background:#e0a80022;color:#a77d00;border-color:#e0a80088}.avc.no{background:#d6454118;color:#d64541;border-color:#d6454166}
 .mxw.docs{border-color:#e0a80088}
 .rrow.soon{border-color:#e0a800;background:#e0a80012}
+
+/* 2.1 schedule and billing */
+.schday h3{margin:12px 0 6px;font-size:18px}.schrow{display:grid;grid-template-columns:110px 1fr;gap:8px;border-top:1px solid var(--line);padding:8px 0}
+.schac{display:flex;flex-direction:column;gap:2px}.schbk{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bk{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:inherit;cursor:pointer;min-height:44px;max-width:100%}
+.bk.mine{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset}.bk.done{opacity:.65}.bk.noshow{opacity:.5;text-decoration:line-through}.bk.maintenance{background:repeating-linear-gradient(45deg,var(--sheet),var(--sheet) 6px,var(--line) 6px,var(--line) 8px)}
+.bk.discovery{border-left:4px solid #2e9e5b}.bk.checkride{border-left:4px solid #d64541}.bk.solo{border-left:4px solid #e0a800}
+li.voided{opacity:.55}
+#officeBody .segtabs{flex-wrap:wrap;height:auto}#officeBody .segtabs button{flex:1 1 auto}
+@media (max-width:520px){.schrow{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -630,7 +640,7 @@ button.avc{cursor:pointer;min-height:40px}.avc.pref{background:#2e9e5b22;color:#
   <h1 class="logo"><a href="#dashboard" aria-label="Clearing Turn: dashboard"><svg class="lgsw" viewBox="0 0 480 96" aria-hidden="true"><path d="M14,86 Q236,-14 430,58" fill="none" stroke="#E8590C" stroke-width="7" stroke-linecap="round" stroke-dasharray="12 10"/><g transform="translate(446,64) rotate(111) scale(1.25)"><path d="M0,-18 C1.6,-18 2.6,-16 2.6,-13 L2.6,-5 L19,3 L19,7 L2.6,3 L2.6,11 L7,14.5 L7,17 L0,15.5 L-7,17 L-7,14.5 L-2.6,11 L-2.6,3 L-19,7 L-19,3 L-2.6,-5 L-2.6,-13 C-2.6,-16 -1.6,-18 0,-18 Z" fill="currentColor"/></g></svg><span>CLEARING TURN</span></a></h1>
   <button type="button" class="themebtn" id="themeBtn" aria-label="Switch to night mode"></button>
   <a href="#home" class="who" id="who">Choose student</a>
-  <nav class="tabs"><a href="#dashboard" data-v="dashboard">Dashboard</a><a href="#office" data-v="office" hidden>Office</a><a href="#home" data-v="home">Students</a><a href="#training" data-v="training">Training</a><a href="#lesson" data-v="lesson" hidden>Checkride</a><a href="#weather" data-v="weather">Weather</a><a href="#aircraft" data-v="aircraft">Aircraft</a><a href="#school" data-v="school">School</a><a href="#help" data-v="help" aria-label="Help">?</a></nav>
+  <nav class="tabs"><a href="#dashboard" data-v="dashboard">Dashboard</a><a href="#office" data-v="office" hidden>Office</a><a href="#schedule" data-v="schedule" hidden>Schedule</a><a href="#home" data-v="home">Students</a><a href="#training" data-v="training">Training</a><a href="#lesson" data-v="lesson" hidden>Checkride</a><a href="#weather" data-v="weather">Weather</a><a href="#aircraft" data-v="aircraft">Aircraft</a><a href="#school" data-v="school">School</a><a href="#help" data-v="help" aria-label="Help">?</a></nav>
 </header>
 
 <section id="gate" class="gate" hidden>
@@ -643,13 +653,14 @@ button.avc{cursor:pointer;min-height:40px}.avc.pref{background:#2e9e5b22;color:#
   <section id="v-school" class="view"><div id="schoolBody"></div></section>
   <section id="v-stu" class="view"></section>
   <section id="v-office" class="view"><div id="officeBody"></div></section>
+  <section id="v-schedule" class="view"><div id="schedBody"></div></section>
   <section id="v-training" class="view"><div id="trainBody"></div></section>
   <section id="v-aircraft" class="view"><div id="acBody"></div></section>
   <section id="v-syllabus" class="view"><div id="sylBody"></div></section>
   <section id="v-help" class="view"><div class="card help">
     <h2 style="font-size:clamp(28px,3.4vw,40px)">How Clearing Turn works</h2>
-    <p class="meta" style="margin:4px 0 6px">Version 2.0 · built on the Private Pilot ACS (FAA-S-ACS-6C)</p>
-    <nav class="helpnav" aria-label="Help topics"><a href="#h-around">Getting around</a><a href="#h-students">Students</a><a href="#h-plan">Training plans</a><a href="#h-grading">Grading</a><a href="#h-ckr">Checkride prep</a><a href="#h-dash">Dashboard</a><a href="#h-stuapp">Student app</a><a href="#h-res">Resources and documents</a><a href="#h-office">Office and maintenance</a><a href="#h-holds">Holds and squawks</a><a href="#h-setup">Set-up and records</a><a href="#h-offline">No signal</a><a href="#h-ac">Aircraft</a><a href="#h-end">Endorsements</a><a href="#h-admin">For admins</a></nav>
+    <p class="meta" style="margin:4px 0 6px">Version 2.1 · built on the Private Pilot ACS (FAA-S-ACS-6C)</p>
+    <nav class="helpnav" aria-label="Help topics"><a href="#h-around">Getting around</a><a href="#h-students">Students</a><a href="#h-plan">Training plans</a><a href="#h-grading">Grading</a><a href="#h-ckr">Checkride prep</a><a href="#h-dash">Dashboard</a><a href="#h-stuapp">Student app</a><a href="#h-res">Resources and documents</a><a href="#h-office">Office and maintenance</a><a href="#h-sched">Schedule and billing</a><a href="#h-holds">Holds and squawks</a><a href="#h-setup">Set-up and records</a><a href="#h-offline">No signal</a><a href="#h-ac">Aircraft</a><a href="#h-end">Endorsements</a><a href="#h-admin">For admins</a></nav>
     <h3 id="h-around">Getting around</h3>
     <ul><li><b>Dashboard</b> (the start page): every student you can see at a glance (score, last flight, last remark, next lesson, holds), plus the <b>Milestones</b> tab: who is close to a solo, cross-country, stage check or checkride, for the whole school.</li>
     <li><b>Students</b>: add a student or pick one. The box at the top right of every page shows the <b>current student</b>; tap it to switch.</li>
@@ -719,6 +730,13 @@ button.avc{cursor:pointer;min-height:40px}.avc.pref{background:#2e9e5b22;color:#
     <li>Instructors fill in <b>My availability</b> on the School tab: most students, preferred / only if needed / not available times, the shortest flight worth coming in for, and what they want.</li>
     <li><b>Maintenance</b> sees only the Aircraft tab and logs tach, 100-hour and annual. Office staff can log them too.</li>
     <li>The dashboard shows a <b>Missing documents</b> banner for your students until the office ticks them off.</li></ul>
+    <h3 id="h-sched">Schedule and billing</h3>
+    <ul><li>The <b>Schedule</b> tab shows each airplane's day or week. Tap <b>+ Book</b> next to an airplane: pick the student (or type a name for a discovery caller), the time and the length. The app won't let an airplane or an instructor be booked twice at once, or book an airplane that's on hold, and warns when an inspection could come due first.</li>
+    <li>Instructors book their own flights; the office books for anyone; maintenance books maintenance blocks. Students see their own bookings in Upcoming.</li>
+    <li>After the flight, open the booking and tap <b>Finish</b> with the Hobbs and tach out and in. That logs the tach on the airplane and, with billing on, makes the charges.</li>
+    <li><b>Billing</b> (Office tab) is for the office and owners only: instructors can't open rates, charges or payments at all. Set each airplane's hourly rate (by Hobbs or tach) and the instruction rate (one standard rate, or per instructor) under <b>Rates</b>.</li>
+    <li><b>Balances</b> shows what each student owes. Open one to record a payment (cash, check, Zelle, bank transfer: no card fees), add a charge or credit, print a receipt or a statement. Mistakes are voided, never deleted. Students see their own balance and receipts in the Account tab.</li>
+    <li>Online card payments can be added later as a switch the owner turns on.</li></ul>
     <h3 id="h-holds">Holds and squawks</h3>
     <ul><li>Nothing is ever put on hold by itself. Instructors tap <b>Request a hold</b> (on the dashboard warning or the airplane's <b>Maintenance</b> tab); the office or an owner gets a pop-up right away, approves or declines with a note, and the instructor sees the answer on their Dashboard.</li>
     <li>Office staff and admins place and lift holds; maintenance places and lifts maintenance holds. A hold with an end date lifts on its own (a checkride hold ends the day after the checkride). Every hold keeps who placed and lifted it, and when.</li>
@@ -3940,11 +3958,12 @@ async function renderMilestones(el, tabs) {
 }
 
 /* a short note about the latest update, shown once per instructor (per device) and closed with one tap */
-const NEW_VER = "2.0";
+const NEW_VER = "2.1";
 const WHATS_NEW = ["<b>Student app:</b> invite a student from their page. They see their next lesson, homework and progress, never grades, scores or anything 🔒.",
   "<b>Two note boxes</b> per lesson (👁 student sees / 🔒 instructors only) and <b>Preview as student</b>.",
   "<b>🔗 Resources</b> on each topic: your videos, links and PDFs show up in the Homework of students weak on it. PDFs live in the new <b>Documents</b> library (School tab).",
   "<b>Office and Maintenance roles</b> (School tab), an <b>Office</b> tab with roster, prospects and open flights, and <b>My availability</b>. Accept open flights on your Dashboard.",
+  "<b>Schedule and billing:</b> book airplanes and instructors with no double-booking, finish flights with Hobbs and tach, and (office and owners only) rates, balances, payments and receipts.",
   "<b>Holds by request:</b> the office or owner decides, with a pop-up. Also squawks, one-tap inspections, and a tach reminder after a missed end-of-day entry.",
   "<b>Set up for your operation</b> (independent CFI, flight school, full school), combined roles, remove and reinstate staff, and <b>My records</b> you always keep. Works with no signal in the airplane.",
   "Every ground lesson now teaches its topics in a clear start-to-finish order (weather theory goes from what drives the weather through fronts, moisture and the hazards); each area quiz asks only what that area covered, and the lesson quiz mixes them all. Lesson and checkride question banks kept separate; your own syllabus versions; checkride Part 1/Part 2; aircraft tach, 100-hour and annual warnings."];
@@ -5748,7 +5767,7 @@ async function publishStudentView(force) {
   publishOfficeView(x, y, PLAN.data).catch(() => {});
   if (!force && !(STU_LINKS[x.id] || {}).any) return; // only students who use the student app
   const data = await buildStudentView(x, y, PLAN.data);
-  data.features = { docs: feat("documents"), practice: feat("practice") };
+  data.features = { docs: feat("documents"), practice: feat("practice"), billing: feat("billing"), schedule: feat("schedule") };
   const { error } = await SB.from("student_views").upsert({ student_id: x.id, school_id: x.schoolId || school().id, data, updated_at: new Date().toISOString(), updated_by: ME });
   if (error && !/student_views|schema cache|does not exist/i.test(error.message || "")) setSync("Couldn't update the student app: " + errText(error));
 }
@@ -5820,7 +5839,7 @@ function stuHomeHtml(v, preview) {
 function renderStudentApp() {
   const el = $("#v-stu"); if (!el) return; const v = STU && STU.view;
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-stu"));
-  const fz = (v && v.features) || {}, tabs = [["home", "Home"], ["homework", "Homework"], ["upcoming", "Upcoming"], ...(fz.docs === false ? [] : [["docs", "Docs"]]), ...(fz.practice === false ? [] : [["practice", "Practice"]])]; if (!tabs.some(t => t[0] === STU_TAB)) STU_TAB = "home";
+  const fz = (v && v.features) || {}, tabs = [["home", "Home"], ["homework", "Homework"], ["upcoming", "Upcoming"], ...(fz.docs === false ? [] : [["docs", "Docs"]]), ...(fz.practice === false ? [] : [["practice", "Practice"]]), ...(fz.billing ? [["account", "Account"]] : [])]; if (!tabs.some(t => t[0] === STU_TAB)) STU_TAB = "home";
   el.innerHTML = `<div class="stutop"><div><p class="meta" style="margin:0">${esc((v && v.school) || "")}</p><h2 style="font-size:26px;margin:0">Hi, ${esc(((v && v.name) || "there").split(" ")[0])}</h2></div><button class="btn ghost" id="stuOut">Sign out</button></div>
     <nav class="stutabs">${tabs.map(([k, t]) => `<button data-stab="${k}" class="${STU_TAB === k ? "on" : ""}">${t}</button>`).join("")}</nav>
     ${STU.err ? `<p class="msg">${esc(STU.err)}</p>` : ""}<div id="stuBody"></div>`;
@@ -5832,6 +5851,8 @@ function renderStudentApp() {
   else if (STU_TAB === "upcoming") renderStuUpcoming(body, v);
   else if (STU_TAB === "docs") renderStuDocs(body, v);
   else if (STU_TAB === "practice") renderStuPractice(body, v);
+  else if (STU_TAB === "account") renderStuAccount(body);
+  if (STU_TAB === "upcoming" && (v && v.features || {}).schedule) stuBookingsHtml().then(h => { if (h && body.isConnected && STU_TAB === "upcoming") body.insertAdjacentHTML("afterbegin", h); });
 }
 function renderStuHomework(body, v) {
   if (!v) { body.innerHTML = stuHomeHtml(null); return; }
@@ -6013,10 +6034,12 @@ const FEATS = [
   ["office", "Office tab", "Roster, documents checklist, prospects and open flights for office staff or owners."],
   ["flights", "Open flights board", "The office posts flights; instructors tap Accept."],
   ["availability", "Instructor availability", "When each instructor prefers to fly, for the office's call list."],
-  ["maintenance", "Maintenance staff", "A maintenance role that sees only the Aircraft tab."]];
+  ["maintenance", "Maintenance staff", "A maintenance role that sees only the Aircraft tab."],
+  ["schedule", "Schedule", "Book airplanes and instructors with no double-booking."],
+  ["billing", "Billing", "Rates, charges from finished flights, payments, receipts and balances (office and owners only)."]];
 const KINDS = {
-  cfi: { label: "Independent CFI", sub: "Just you and your students", f: ["studentApp", "documents", "practice", "prospects", "aircraft"] },
-  school: { label: "Flight school", sub: "Several instructors, an owner or chief pilot", f: ["studentApp", "documents", "practice", "prospects", "aircraft", "squawks", "office", "flights", "availability"] },
+  cfi: { label: "Independent CFI", sub: "Just you and your students", f: ["studentApp", "documents", "practice", "prospects", "aircraft", "schedule"] },
+  school: { label: "Flight school", sub: "Several instructors, an owner or chief pilot", f: ["studentApp", "documents", "practice", "prospects", "aircraft", "squawks", "office", "flights", "availability", "schedule", "billing"] },
   full: { label: "Full school", sub: "Adds office and maintenance staff", f: FEATS.map(z => z[0]) } };
 const settingsOf = () => ((school() || {}).settings) || {};
 function feats() { const st = settingsOf(), k = KINDS[st.kind] ? st.kind : "full", out = {}; FEATS.forEach(([f]) => out[f] = KINDS[k].f.includes(f)); return { ...out, ...(st.features || {}) }; }
@@ -6031,6 +6054,7 @@ function allowedTabs() {
   if (c.admin) t.add("syllabus");
   if ((f.aircraft && (c.teach || c.admin || c.office)) || (c.maint && (f.maintenance || c.admin))) t.add("aircraft");
   if ((c.office && f.office) || (c.admin && !c.teach)) t.add("office");
+  if (f.schedule && (c.teach || c.office || c.admin || (c.maint && (f.maintenance || c.admin)))) t.add("schedule");
   return t;
 }
 const TEACHER = m => !!m && m.active !== false && (m.role === "admin" || m.role === "instructor" || (m.also || []).includes("instructor"));
@@ -6288,6 +6312,213 @@ async function recordsNagHtml() {
 function bindRecordsNag(bx) { const d = bx.querySelector("#recDl"); if (d) d.onclick = () => downloadMyRecords(t => setSync(t)); const l = bx.querySelector("#recLater"); if (l) l.onclick = () => { store.set("ct:recLater", today()); l.closest(".mxw").remove(); }; }
 
 /* =====================================================================================
+   2.1 Schedule and billing. Bookings can't double-book an airplane or an instructor (the database enforces it),
+   held airplanes can't be booked, finishing a flight logs Hobbs/tach and (with billing on) makes the charges from
+   the school's rates in the database. Rates and money are only for the office and owners; instructors never see them.
+   ===================================================================================== */
+const BK_KIND = { lesson: "Lesson", solo: "Solo", discovery: "Discovery flight", checkride: "Checkride", rental: "Rental", ground: "Ground", maintenance: "Maintenance", other: "Other" };
+let SCH = { day: today(), view: store.get("ckr:schview", "day"), mine: store.get("ckr:schmine", false), list: [], roster: null, err: "" };
+const pad2 = n => String(n).padStart(2, "0");
+const hhmm = iso => { const d = new Date(iso); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); };
+const dayOf = iso => { const d = new Date(iso); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); };
+const localIso = (day, t) => new Date(day + "T" + (t || "00:00")).toISOString();
+async function loadBookings(from, to) {
+  const sc = school(); if (!sc || !SB) return [];
+  const { data, error } = await SB.from("bookings").select("*").eq("school_id", sc.id).gte("starts", localIso(addDays(from, -1))).lt("starts", localIso(addDays(to, 1)));
+  if (error) { SCH.err = netFail(error) ? "No signal: showing the schedule this device saved." : /bookings|schema cache|does not exist/i.test(error.message || "") ? "The schedule needs the 2.1 database update: run schema.sql again in Supabase." : errText(error); return store.get("ckr:sched:" + sc.id, []); }
+  SCH.err = ""; const rows = (data || []).filter(b => b.status !== "cancelled"); store.set("ckr:sched:" + sc.id, rows); return rows;
+}
+async function schedPeople() {
+  const c = caps(); if (c.teach && !c.office) return STUDENTS.filter(x => !x.archived).map(x => ({ id: x.id, name: x.name }));
+  if (!SCH.roster) { try { const { data } = await SB.rpc("office_roster", { p_school: school().id }); SCH.roster = (data || []).map(r => ({ id: r.student_id, name: r.name, instructor: r.instructor })); } catch (e) { SCH.roster = []; } }
+  return SCH.roster;
+}
+const bkWho = b => b.who || (STUDENTS.find(x => x.id === b.student_id) || (SCH.roster || []).find(x => x.id === b.student_id) || {}).name || (b.kind === "maintenance" ? "Maintenance" : "");
+async function renderSchedule() {
+  const el = $("#schedBody"); if (!el) return; const c = caps();
+  try { await Promise.all([loadAircraft(), loadHolds()]); if (!MEMBERS.length) { const m = await memberQuery(school().id); if (!m.error) MEMBERS = m.data || []; } await schedPeople(); } catch (e) {}
+  const from = SCH.view === "week" ? SCH.day : SCH.day, to = SCH.view === "week" ? addDays(SCH.day, 6) : SCH.day;
+  SCH.list = await loadBookings(from, to);
+  const acs = acList().filter(a => a.dbId && a.tail), mineOnly = SCH.mine && c.teach;
+  const shown = SCH.list.filter(b => !mineOnly || b.instructor_id === ME).sort((a, b) => a.starts.localeCompare(b.starts));
+  const dayLabel = d => new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+  const card = b => { const a = acs.find(z => z.dbId === b.aircraft_id); return `<button class="bk ${b.kind} ${b.status} ${b.instructor_id === ME ? "mine" : ""}" data-bk="${esc(b.id)}"><b>${hhmm(b.starts)}–${hhmm(b.ends)}</b> <span>${esc(bkWho(b) || BK_KIND[b.kind])}</span>
+    <span class="meta">${esc(BK_KIND[b.kind])}${a ? " · " + esc(a.tail) : ""}${b.instructor_id ? " · " + esc(mname(b.instructor_id) || "") : ""}${b.status === "done" ? " · finished" : b.status === "noshow" ? " · no-show" : ""}</span></button>`; };
+  const dayHtml = d => { const list = shown.filter(b => dayOf(b.starts) === d), held = acs.filter(a => HOLDS.some(h => h.aircraft_id === a.dbId && !h.lifted && h.starts <= d && (!h.ends || h.ends >= d)));
+    return `<div class="schday"><h3>${esc(dayLabel(d))}</h3>${acs.map(a => { const bl = list.filter(b => b.aircraft_id === a.dbId), h = held.includes(a) && HOLDS.find(z => z.aircraft_id === a.dbId && !z.lifted && z.starts <= d && (!z.ends || z.ends >= d));
+      return `<div class="schrow"><div class="schac"><b>${esc(a.tail)}</b>${h ? `<span class="hchip due">On hold: ${esc(HOLD_KIND[h.kind] || "hold")}</span>` : ""}</div><div class="schbk">${bl.map(card).join("") || `<span class="meta">Free</span>`}${canBook() && !h ? `<button class="btn xs" data-bknew="${esc(a.dbId)}|${d}">+ Book</button>` : ""}</div></div>`; }).join("")}
+      ${(() => { const nb = list.filter(b => !b.aircraft_id); return `<div class="schrow"><div class="schac"><b>No airplane</b><span class="meta">ground, sim</span></div><div class="schbk">${nb.map(card).join("") || `<span class="meta">—</span>`}${canBook() ? `<button class="btn xs" data-bknew="|${d}">+ Book</button>` : ""}</div></div>`; })()}</div>`; };
+  const days = SCH.view === "week" ? [...Array(7)].map((_, i) => addDays(SCH.day, i)) : [SCH.day];
+  el.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-end"><h2 style="font-size:clamp(28px,3.4vw,40px);margin:0">Schedule</h2>
+      <div class="row"><button class="btn xs" id="schPrev" aria-label="Earlier">←</button><input type="date" id="schDay" value="${SCH.day}" style="min-height:40px"><button class="btn xs" id="schNext" aria-label="Later">→</button><button class="btn xs" id="schToday">Today</button></div></div>
+    <div class="row" style="margin:8px 0"><div class="seg"><button data-schv="day" class="${SCH.view === "day" ? "on" : ""}">Day</button><button data-schv="week" class="${SCH.view === "week" ? "on" : ""}">Week</button></div>
+      ${c.teach ? `<label class="ckl" style="margin:0"><input type="checkbox" id="schMine" ${SCH.mine ? "checked" : ""}> <span>Just my flights</span></label>` : ""}</div>
+    ${SCH.err ? `<div class="warn">${esc(SCH.err)}</div>` : ""}
+    ${!acs.length ? `<p class="meta">Add your airplanes on the Aircraft tab to book them here.</p>` : ""}
+    ${days.map(dayHtml).join("")}</div>`;
+  const go = d => { SCH.day = d; renderSchedule(); };
+  $("#schPrev").onclick = () => go(addDays(SCH.day, SCH.view === "week" ? -7 : -1)); $("#schNext").onclick = () => go(addDays(SCH.day, SCH.view === "week" ? 7 : 1)); $("#schToday").onclick = () => go(today());
+  $("#schDay").onchange = e => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) go(e.target.value); };
+  el.querySelectorAll("[data-schv]").forEach(b => b.onclick = () => { SCH.view = b.dataset.schv; store.set("ckr:schview", SCH.view); renderSchedule(); });
+  const mi = $("#schMine"); if (mi) mi.onchange = () => { SCH.mine = mi.checked; store.set("ckr:schmine", SCH.mine); renderSchedule(); };
+  el.querySelectorAll("[data-bknew]").forEach(b => b.onclick = () => { const [ac, d] = b.dataset.bknew.split("|"); openBooking(null, { aircraft_id: ac || null, day: d }); });
+  el.querySelectorAll("[data-bk]").forEach(b => b.onclick = () => openBookingDetail(SCH.list.find(z => z.id === b.dataset.bk)));
+}
+const canBook = () => { const c = caps(); return c.teach || c.office || c.maint; };
+/* first free start time that day for an airplane, on the half hour from 08:00 */
+function nextFree(acId, d, hrs) {
+  for (let m = 8 * 60; m <= 20 * 60; m += 30) { const s = new Date(d + "T" + pad2(Math.floor(m / 60)) + ":" + pad2(m % 60)), e = new Date(s.getTime() + hrs * 36e5);
+    if (d === today() && s < new Date()) continue; if (!SCH.list.some(b => (acId ? b.aircraft_id === acId : b.instructor_id === ME) && new Date(b.starts) < e && new Date(b.ends) > s)) return pad2(s.getHours()) + ":" + pad2(s.getMinutes()); }
+  return "09:00";
+}
+async function openBooking(b, pre) {
+  pre = pre || {}; const c = caps(), acs = acList().filter(a => a.dbId && a.tail), ppl = await schedPeople(), teachers = MEMBERS.filter(TEACHER);
+  const maintOnly = !c.teach && !c.office && c.maint, kinds = maintOnly ? ["maintenance"] : Object.keys(BK_KIND).filter(k => k !== "maintenance" || c.maint || c.office);
+  const d0 = b ? dayOf(b.starts) : pre.day || SCH.day, len0 = b ? Math.round((new Date(b.ends) - new Date(b.starts)) / 36e5 * 10) / 10 : 2;
+  dlgShell(b ? "Change booking" : "Book a flight", `<div class="sgrid">
+      <label class="meta">What<select id="bkK" class="f">${kinds.map(k => `<option value="${k}" ${(b ? b.kind : pre.kind || (maintOnly ? "maintenance" : "lesson")) === k ? "selected" : ""}>${BK_KIND[k]}</option>`).join("")}</select></label>
+      <label class="meta">Day<input id="bkD" type="date" value="${d0}" min="${b ? "" : today()}" max="${addDays(today(), 365)}"></label>
+      <label class="meta">Start<input id="bkT" type="time" step="900" value="${b ? hhmm(b.starts) : nextFree(pre.aircraft_id, d0, len0)}"></label>
+      <label class="meta">Hours<input id="bkL" type="number" inputmode="decimal" min="0.5" max="12" step="0.5" value="${len0}"></label>
+      <label class="meta">Airplane<select id="bkA" class="f"><option value="">None</option>${acs.map(a => `<option value="${esc(a.dbId)}" ${(b ? b.aircraft_id : pre.aircraft_id) === a.dbId ? "selected" : ""}>${esc(a.tail)}</option>`).join("")}</select></label>
+      ${maintOnly ? "" : `<label class="meta">Instructor<select id="bkI" class="f"><option value="">No instructor (solo/rental)</option>${teachers.map(m => `<option value="${esc(m.user_id)}" ${(b ? b.instructor_id : (pre.instructor_id || (c.teach && !c.office ? ME : ""))) === m.user_id ? "selected" : ""} ${c.office || m.user_id === ME ? "" : "disabled"}>${esc(m.display_name)}</option>`).join("")}</select></label>
+      <label class="meta">Student<select id="bkS" class="f"><option value="">Someone else (type a name)</option>${ppl.map(p => `<option value="${esc(p.id)}" ${(b ? b.student_id : pre.student_id) === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select></label>
+      <label class="meta" id="bkWl">Name<input id="bkW" maxlength="60" value="${esc(b ? b.who : pre.who || "")}" placeholder="e.g. discovery flight caller"></label>`}</div>
+    <label class="meta">Note<input id="bkN" maxlength="300" value="${esc(b ? b.notes : "")}" placeholder="optional"></label><p class="meta" id="bkWarn" style="margin:0"></p>`, async () => {
+    const k = $("#bkK").value, d = $("#bkD").value, t = $("#bkT").value, L = +$("#bkL").value, ac = $("#bkA").value || null, ins = $("#bkI") ? $("#bkI").value || null : null, sid = $("#bkS") ? $("#bkS").value || null : null, who = $("#bkW") ? cleanName($("#bkW").value) : "";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) throw new Error("Pick a day."); if (!/^\d{2}:\d{2}$/.test(t)) throw new Error("Pick a start time.");
+    if (!(L >= 0.5 && L <= 12)) throw new Error("Length is 0.5 to 12 hours.");
+    const s = new Date(d + "T" + t), e = new Date(s.getTime() + L * 36e5); if (!b && s < new Date(Date.now() - 15 * 6e4)) throw new Error("That time has already passed.");
+    if (!ac && !ins) throw new Error("Pick an airplane or an instructor.");
+    if (!maintOnly && !sid && !who && k !== "maintenance") throw new Error("Pick the student, or type who's flying.");
+    if (who && !sid) { const bad = nameProblem(who, "who's flying"); if (bad) throw new Error(bad); }
+    const clash = SCH.list.find(z => z.id !== (b && b.id) && z.status !== "cancelled" && new Date(z.starts) < e && new Date(z.ends) > s && ((ac && z.aircraft_id === ac) || (ins && z.instructor_id === ins)));
+    if (clash) throw new Error(`${clash.aircraft_id === ac ? "That airplane" : "That instructor"} is already booked ${hhmm(clash.starts)}–${hhmm(clash.ends)}${bkWho(clash) ? " (" + bkWho(clash) + ")" : ""}.`);
+    const row = { school_id: school().id, kind: k, aircraft_id: ac, instructor_id: ins, student_id: sid, who: sid ? "" : who, starts: s.toISOString(), ends: e.toISOString(), notes: cleanTitle($("#bkN").value).slice(0, 300) };
+    const r = b ? await SB.from("bookings").update(row).eq("id", b.id) : await SB.from("bookings").insert(row);
+    if (r.error) throw new Error(/no_double_ac/.test(r.error.message || "") ? "That airplane is already booked then." : /no_double_cfi/.test(r.error.message || "") ? "That instructor is already booked then." : /bookings|schema cache|does not exist/i.test(r.error.message || "") ? "The schedule needs the 2.1 database update (schema.sql)." : errText(r.error));
+    SCH.day = d; if (location.hash === "#schedule") renderSchedule(); }, b ? "Save" : "Book");
+  const warn = () => { const a = acs.find(z => z.dbId === $("#bkA").value), w = $("#bkWarn"); if (!a) return w.textContent = ""; const m = mxState(a), d = $("#bkD").value, L = +$("#bkL").value || 0, out = [];
+    if (m.annual && m.annual < d) out.push(`its annual is due ${fmtD(m.annual)}`); if (m.left != null && m.left < L) out.push(`it's ${m.left.toFixed(1)} h from its 100-hour`);
+    w.innerHTML = out.length ? `<span class="badc">⚠ ${esc(a.tail)}: ${esc(out.join(" and "))}.</span>` : ""; };
+  ["#bkA", "#bkD", "#bkL"].forEach(id => { const i = $(id); if (i) i.onchange = warn; }); warn();
+  const sel = $("#bkS"); if (sel) { const tog = () => { $("#bkWl").hidden = !!sel.value; }; sel.onchange = tog; tog(); }
+}
+function openBookingDetail(b) {
+  if (!b) return; const c = caps(), a = acList().find(z => z.dbId === b.aircraft_id), mine = b.instructor_id === ME, can = c.office || (mine && c.teach) || (c.maint && b.kind === "maintenance");
+  const el = $("#shareBody");
+  el.innerHTML = `<h3 style="font-size:22px;margin:0">${esc(BK_KIND[b.kind])}${bkWho(b) ? ": " + esc(bkWho(b)) : ""}</h3>
+    <p class="meta" style="margin:4px 0">${esc(fmtD(dayOf(b.starts)))} · ${hhmm(b.starts)}–${hhmm(b.ends)}${a ? " · " + esc(a.tail) : ""}${b.instructor_id ? " · " + esc(mname(b.instructor_id) || "") : ""}${b.notes ? " · " + esc(b.notes) : ""}</p>
+    ${b.status === "done" ? `<p>Finished${b.hobbs_in != null ? ` · Hobbs ${(+b.hobbs_out).toFixed(1)}–${(+b.hobbs_in).toFixed(1)}` : ""}${b.tach_in != null ? ` · tach ${(+b.tach_out).toFixed(1)}–${(+b.tach_in).toFixed(1)}` : ""}${b.instr_hours ? ` · instruction ${fmtH(+b.instr_hours)}` : ""}</p>` : ""}
+    ${b.status === "booked" && can && b.kind !== "maintenance" && (b.aircraft_id || b.instructor_id) ? `<div class="panel" style="margin-top:8px"><b>Finish the flight</b><div class="sgrid">
+      ${a ? `<label class="meta">Hobbs out<input id="fHo" type="number" inputmode="decimal" step="0.1" min="0"></label><label class="meta">Hobbs in<input id="fHi" type="number" inputmode="decimal" step="0.1" min="0"></label>
+      <label class="meta">Tach out<input id="fTo" type="number" inputmode="decimal" step="0.1" min="0" value="${mxNum((a.mx || {}).tach) ?? ""}"></label><label class="meta">Tach in<input id="fTi" type="number" inputmode="decimal" step="0.1" min="0"></label>` : ""}
+      ${b.instructor_id ? `<label class="meta">Instruction time (hours)<input id="fIh" type="number" inputmode="decimal" step="0.1" min="0" max="24" placeholder="same as the flight"></label>` : ""}</div>
+      <div class="row"><button class="btn pri" id="fGo">Finish</button></div><p class="msg err" id="fMsg"></p></div>` : ""}
+    <div class="row" style="margin-top:10px">${b.status === "booked" && can ? `<button class="btn" id="bkEdit">Change</button><button class="btn ghost" id="bkCancel">Cancel booking</button>${c.office ? `<button class="btn ghost" id="bkNo">No-show</button>` : ""}` : ""}${b.status === "booked" && (mine || c.office) ? `<a class="btn ghost" id="bkCal" href="${icsHref({ id: b.id, day: dayOf(b.starts), start_time: hhmm(b.starts), hours: (new Date(b.ends) - new Date(b.starts)) / 36e5, kind: b.kind === "discovery" ? "discovery" : "lesson", who: bkWho(b) || BK_KIND[b.kind], aircraft: a ? a.tail : "", notes: b.notes })}" download="flight-${esc(dayOf(b.starts))}.ics">Add to calendar</a>` : ""}<button class="btn ghost" data-close>Close</button></div>`;
+  $("#shareDlg").classList.add("on"); const close = () => $("#shareDlg").classList.remove("on"); el.querySelectorAll("[data-close]").forEach(z => z.onclick = close);
+  const after = () => { close(); if (location.hash === "#schedule") renderSchedule(); };
+  const ed = $("#bkEdit"); if (ed) ed.onclick = () => openBooking(b);
+  const cn = $("#bkCancel"); if (cn) cn.onclick = async () => { if (cn.dataset.sure !== "1") { cn.dataset.sure = "1"; cn.textContent = "Tap again to cancel"; return; } const { error } = await SB.from("bookings").update({ status: "cancelled" }).eq("id", b.id); if (error) return alertMsg(errText(error)); after(); };
+  const ns = $("#bkNo"); if (ns) ns.onclick = async () => { const { error } = await SB.from("bookings").update({ status: "noshow" }).eq("id", b.id); if (error) return alertMsg(errText(error)); after(); };
+  const fg = $("#fGo"); if (fg) fg.onclick = async () => { const m = t => $("#fMsg").textContent = t, n = id => { const i = $(id); if (!i || i.value.trim() === "") return null; const v = mxNum(i.value); return v == null ? NaN : v; };
+    const ho = n("#fHo"), hi = n("#fHi"), to = n("#fTo"), ti = n("#fTi"), ih = n("#fIh");
+    if ([ho, hi, to, ti, ih].some(v => Number.isNaN(v))) return m("Numbers only, like 1234.5.");
+    if ((ho == null) !== (hi == null) || (to == null) !== (ti == null)) return m("Enter both the out and in numbers.");
+    if (hi != null && hi < ho || ti != null && ti < to) return m(`The "in" number can't be lower than the "out" number.`);
+    if (hi != null && hi - ho > 24 || ti != null && ti - to > 24) return m("That's more than 24 hours. Check the numbers.");
+    if (a && hi == null && ti == null && !confirm1(fg)) return m("No Hobbs or tach? Tap Finish again to finish without them.");
+    fg.disabled = true; const { error } = await SB.rpc("complete_booking", { p_id: b.id, p_hobbs_out: ho, p_hobbs_in: hi, p_tach_out: to, p_tach_in: ti, p_instr: ih });
+    fg.disabled = false; if (error) return m(/complete_booking|schema cache|function/i.test(error.message || "") ? "Finishing flights needs the 2.1 database update (schema.sql)." : errText(error));
+    if (a && ti != null) { a.mx = { ...(a.mx || {}), tach: ti }; } after(); };
+}
+const confirm1 = b => { if (b.dataset.sure === "1") return true; b.dataset.sure = "1"; return false; };
+
+/* ---------- billing (office and owners only) ---------- */
+const money = v => (v < 0 ? "−$" : "$") + Math.abs(+v || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+const PAY_METHOD = { cash: "Cash", check: "Check", zelle: "Zelle", bank: "Bank transfer", card: "Card", other: "Other" };
+let BILL = { tab: "balances", q: "" };
+async function ofBilling(body) {
+  if (!feat("billing")) { body.innerHTML = `<p class="meta">Billing is off. An admin can turn it on in Set up for your operation (School tab).</p>`; return; }
+  const tabs = [["balances", "Balances"], ["rates", "Rates"]];
+  body.innerHTML = `<div class="seg" style="margin-bottom:8px">${tabs.map(([k, t]) => `<button data-bt="${k}" class="${BILL.tab === k ? "on" : ""}">${t}</button>`).join("")}</div><div id="billBody"><p class="meta">Loading…</p></div>`;
+  body.querySelectorAll("[data-bt]").forEach(b => b.onclick = () => { BILL.tab = b.dataset.bt; ofBilling(body); });
+  const bb = $("#billBody"); if (BILL.tab === "rates") return billRates(bb);
+  const { data, error } = await SB.rpc("balances", { p_school: school().id });
+  if (error) { bb.innerHTML = `<div class="warn">${/balances|schema cache|function/i.test(error.message || "") ? "Billing needs the 2.1 database update: run schema.sql again in Supabase." : esc(errText(error))}</div>`; return; }
+  const q = BILL.q.toLowerCase(), rows = (data || []).filter(r => !q || r.name.toLowerCase().includes(q)).sort((a, b) => (+b.balance) - (+a.balance) || a.name.localeCompare(b.name)), owed = rows.reduce((n, r) => n + Math.max(0, +r.balance), 0);
+  bb.innerHTML = `<p class="meta">Owed to the school: <b>${money(owed)}</b>. Payments are recorded here (cash, check, Zelle, bank transfer), so there are no card fees.</p>
+    <input id="blQ" type="search" placeholder="Search by student" value="${esc(BILL.q)}" style="width:100%;min-height:44px;margin:4px 0 8px">
+    <div class="roster">${rows.map(r => `<button class="rrow" data-acct="${esc(r.student_id)}"><span class="rmain"><b>${esc(r.name)}</b><span class="meta">charged ${money(r.charged)} · paid ${money(r.paid)}${r.last_payment ? " · last paid " + esc(fmtD(r.last_payment)) : ""}</span></span><span class="rpct"><b class="${+r.balance > 0 ? "badc" : ""}">${money(r.balance)}</b><span class="meta">${+r.balance > 0 ? "owes" : +r.balance < 0 ? "credit" : "even"}</span></span></button>`).join("") || `<p class="meta">No students yet.</p>`}</div>`;
+  const qi = $("#blQ"); qi.oninput = () => { BILL.q = qi.value.slice(0, 60); clearTimeout(qi._t); qi._t = setTimeout(() => { ofBilling(body); }, 300); };
+  bb.querySelectorAll("[data-acct]").forEach(b => b.onclick = () => openAccount(b.dataset.acct, (rows.find(r => r.student_id === b.dataset.acct) || {}).name, () => ofBilling(body)));
+}
+async function billRates(bb) {
+  try { await loadAircraft(); if (!MEMBERS.length) { const m = await memberQuery(school().id); if (!m.error) MEMBERS = m.data || []; } } catch (e) {}
+  const { data, error } = await SB.from("rates").select("*").eq("school_id", school().id); if (error) { bb.innerHTML = `<div class="warn">${esc(errText(error))}</div>`; return; }
+  const rates = data || [], acs = acList().filter(a => a.dbId && a.tail), teachers = MEMBERS.filter(TEACHER), get = (k, id) => rates.find(r => r.kind === k && (r.ref_id || null) === (id || null));
+  const row = (k, id, name, ph) => { const r = get(k, id); return `<tr><td>${esc(name)}</td><td><input type="number" inputmode="decimal" min="0" max="10000" step="0.01" data-rate="${k}|${id || ""}|${esc(name)}" value="${r ? (+r.per_hour).toFixed(2) : ""}" placeholder="${ph}" style="max-width:120px;min-height:40px"></td>${k === "aircraft" ? `<td><select class="f" data-basis="${id}"><option value="hobbs" ${!r || r.basis === "hobbs" ? "selected" : ""}>by Hobbs</option><option value="tach" ${r && r.basis === "tach" ? "selected" : ""}>by tach</option></select></td>` : "<td></td>"}</tr>`; };
+  bb.innerHTML = `<p class="meta">Only the office and owners see this. Charges are made from these when a flight is finished. Leave a box empty for no charge.</p>
+    <table class="kv"><thead><tr><th>Airplane (per hour, wet)</th><th>Rate</th><th></th></tr></thead><tbody>${acs.map(a => row("aircraft", a.dbId, a.tail, "e.g. 165")).join("")}</tbody></table>
+    <table class="kv" style="margin-top:10px"><thead><tr><th>Instruction (per hour)</th><th>Rate</th><th></th></tr></thead><tbody>${row("instructor", null, "Standard rate", "e.g. 65")}${teachers.map(m => row("instructor", m.user_id, m.display_name, "uses standard")).join("")}</tbody></table>
+    <p class="meta" id="rtMsg"></p>`;
+  let chain = Promise.resolve(); const save = (...args) => (chain = chain.then(() => save1(...args)).catch(() => {}));
+  const save1 = async (k, id, name, v, basis) => { const m = t => $("#rtMsg").textContent = t; const fresh = await SB.from("rates").select("*").eq("school_id", school().id); if (!fresh.error) { rates.length = 0; rates.push(...(fresh.data || [])); } const ex = get(k, id || null);
+    if (v === "") { if (ex) { const { error } = await SB.from("rates").delete().eq("id", ex.id); if (error) return m(errText(error)); } return m("Saved."); }
+    const n = +v; if (!(n >= 0 && n <= 10000)) return m("Rates are $0 to $10,000 an hour.");
+    const r = { school_id: school().id, kind: k, ref_id: id || null, name: name.slice(0, 60), per_hour: Math.round(n * 100) / 100, basis: basis || (ex && ex.basis) || "hobbs", updated_at: new Date().toISOString() };
+    if (ex && +ex.per_hour === r.per_hour && ex.basis === r.basis) return m("Saved.");
+    const res = ex ? await SB.from("rates").update(r).eq("id", ex.id) : await SB.from("rates").insert(r); if (res.error) return m(errText(res.error)); m("Saved."); };
+  bb.querySelectorAll("[data-rate]").forEach(i => i.onchange = () => { const [k, id, name] = i.dataset.rate.split("|"); save(k, id, name, i.value.trim()); });
+  bb.querySelectorAll("[data-basis]").forEach(s => s.onchange = () => { const i = bb.querySelector(`[data-rate^="aircraft|${s.dataset.basis}|"]`); if (i && i.value) { const [k, id, name] = i.dataset.rate.split("|"); save(k, id, name, i.value, s.value); } });
+}
+async function openAccount(sid, name, then) {
+  const [c, p] = await Promise.all([SB.from("charges").select("*").eq("student_id", sid), SB.from("payments").select("*").eq("student_id", sid)]);
+  if (c.error || p.error) return alertMsg(errText(c.error || p.error));
+  const items = [...(c.data || []).map(z => ({ ...z, t: "c" })), ...(p.data || []).map(z => ({ ...z, t: "p" }))].sort((a, b) => String(b.day).localeCompare(String(a.day)) || String(b.created_at).localeCompare(String(a.created_at)));
+  const bal = (c.data || []).filter(z => !z.voided).reduce((n, z) => n + +z.amount, 0) - (p.data || []).filter(z => !z.voided).reduce((n, z) => n + +z.amount, 0), el = $("#shareBody");
+  el.innerHTML = `<h3 style="font-size:22px;margin:0">${esc(name || "Account")}</h3><p style="margin:4px 0 8px">Balance <b class="${bal > 0 ? "badc" : ""}">${money(bal)}</b> ${bal > 0 ? "owed" : bal < 0 ? "credit" : ""}</p>
+    <div class="row"><button class="btn pri" id="acPay">+ Payment</button><button class="btn" id="acChg">+ Charge</button><button class="btn ghost" id="acStmt">Statement</button></div>
+    <ul class="reslist2">${items.map(z => `<li class="${z.voided ? "voided" : ""}"><span>${esc(fmtD(z.day))} · ${z.t === "c" ? esc(z.description) + (z.qty != 1 ? ` <span class="meta">${(+z.qty).toFixed(1)} × ${money(z.rate)}</span>` : "") : `Payment · ${esc(PAY_METHOD[z.method] || z.method)}${z.ref ? " · " + esc(z.ref) : ""} <span class="meta">receipt #${esc(z.receipt_no)}</span>`}${z.voided ? ` <span class="meta">(voided)</span>` : ""}</span>
+      <span class="row" style="flex-wrap:nowrap"><b>${z.t === "p" ? "−" : ""}${money(z.amount)}</b>${z.t === "p" && !z.voided ? `<button class="btn ghost xs" data-rcpt="${esc(z.id)}">Receipt</button>` : ""}${!z.voided ? `<button class="btn ghost xs" data-void="${z.t}|${esc(z.id)}">Void</button>` : ""}</span></li>`).join("") || `<li class="meta">Nothing yet.</li>`}</ul>
+    <div class="row"><button class="btn" data-close>Close</button></div>`;
+  $("#shareDlg").classList.add("on"); el.querySelectorAll("[data-close]").forEach(b => b.onclick = () => { $("#shareDlg").classList.remove("on"); then && then(); });
+  const reopen = () => openAccount(sid, name, then);
+  $("#acPay").onclick = () => dlgShell(`Payment from ${esc(name)}`, `<div class="sgrid"><label class="meta">Amount ($)<input id="pyA" type="number" inputmode="decimal" min="0.01" max="100000" step="0.01" value="${bal > 0 ? bal.toFixed(2) : ""}"></label>
+    <label class="meta">How<select id="pyM" class="f">${Object.entries(PAY_METHOD).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></label><label class="meta">Date<input id="pyD" type="date" value="${today()}" max="${today()}"></label><label class="meta">Reference<input id="pyR" maxlength="60" placeholder="check #, Zelle confirmation"></label></div>`, async () => {
+    const a = Math.round(+$("#pyA").value * 100) / 100, d = $("#pyD").value; if (!(a > 0 && a <= 100000)) throw new Error("Enter an amount from $0.01 to $100,000."); if (!d || d > today()) throw new Error("Pick today or an earlier date.");
+    const { error } = await SB.from("payments").insert({ school_id: school().id, student_id: sid, amount: a, method: $("#pyM").value, day: d, ref: cleanTitle($("#pyR").value).slice(0, 60) }); if (error) throw new Error(errText(error)); setTimeout(reopen, 50); }, "Record payment");
+  $("#acChg").onclick = () => dlgShell(`Charge ${esc(name)}`, `<label class="meta">What for<input id="cgD" maxlength="120" placeholder="e.g. Headset rental, written test fee"></label><div class="sgrid"><label class="meta">Amount ($)<input id="cgA" type="number" inputmode="decimal" step="0.01" min="-100000" max="100000"></label><label class="meta">Date<input id="cgT" type="date" value="${today()}"></label></div><p class="meta" style="margin:0">Use a negative amount for a credit or discount.</p>`, async () => {
+    const dsc = cleanTitle($("#cgD").value).slice(0, 120), a = Math.round(+$("#cgA").value * 100) / 100; if (!dsc) throw new Error("Say what the charge is for."); if (!a || Math.abs(a) > 100000) throw new Error("Enter an amount.");
+    const { error } = await SB.from("charges").insert({ school_id: school().id, student_id: sid, description: dsc, qty: 1, rate: a, amount: a, day: $("#cgT").value || today() }); if (error) throw new Error(errText(error)); setTimeout(reopen, 50); }, "Add charge");
+  el.querySelectorAll("[data-void]").forEach(b => b.onclick = async () => { if (!confirm1(b)) { b.textContent = "Tap again to void"; return; } const [t, id] = b.dataset.void.split("|"); const { error } = await SB.from(t === "c" ? "charges" : "payments").update({ voided: true }).eq("id", id); if (error) return alertMsg(errText(error)); reopen(); });
+  el.querySelectorAll("[data-rcpt]").forEach(b => b.onclick = () => printDoc(receiptHtml((p.data || []).find(z => z.id === b.dataset.rcpt), name)));
+  $("#acStmt").onclick = () => printDoc(statementHtml(items, name, bal));
+}
+const receiptHtml = (z, name) => `<h1>${esc(school().name)}</h1><h2>Receipt #${esc(z.receipt_no)}</h2><p><b>Received from:</b> ${esc(name)}<br><b>Date:</b> ${esc(fmtD(z.day))}<br><b>Amount:</b> ${money(z.amount)}<br><b>Paid by:</b> ${esc(PAY_METHOD[z.method] || z.method)}${z.ref ? " (" + esc(z.ref) + ")" : ""}</p><p>Thank you.</p>`;
+const statementHtml = (items, name, bal) => `<h1>${esc(school().name)}</h1><h2>Statement: ${esc(name)}</h2><p>${esc(fmtD(today()))}</p><table><thead><tr><th>Date</th><th>Item</th><th style="text-align:right">Amount</th></tr></thead><tbody>${items.filter(z => !z.voided).map(z => `<tr><td>${esc(fmtD(z.day))}</td><td>${z.t === "c" ? esc(z.description) : "Payment, " + esc(PAY_METHOD[z.method] || z.method) + " (receipt #" + esc(z.receipt_no) + ")"}</td><td style="text-align:right">${z.t === "p" ? "−" : ""}${money(z.amount)}</td></tr>`).join("")}</tbody></table><p><b>Balance: ${money(bal)}</b></p>`;
+function printDoc(html) {
+  const w = window.open("", "_blank"); if (!w) return alertMsg("Allow pop-ups to print, or take a screenshot.");
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(school() ? school().name : "Receipt")}</title><style>body{font:15px/1.5 system-ui,sans-serif;max-width:640px;margin:30px auto;padding:0 16px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:6px 4px;text-align:left}</style>${html}<p><button onclick="print()">Print</button></p>`); w.document.close();
+}
+/* student: their own account and bookings */
+async function renderStuAccount(el) {
+  const sid = STU && STU.student_id; if (!SB || !sid) return;
+  const [c, p] = await Promise.all([SB.from("charges").select("*").eq("student_id", sid), SB.from("payments").select("*").eq("student_id", sid)]);
+  if (c.error || p.error) { el.innerHTML = `<div class="stucard"><p class="meta">${netFail(c.error || p.error) ? "No signal right now." : "Your account isn't available."}</p></div>`; return; }
+  const items = [...(c.data || []).filter(z => !z.voided).map(z => ({ ...z, t: "c" })), ...(p.data || []).filter(z => !z.voided).map(z => ({ ...z, t: "p" }))].sort((a, b) => String(b.day).localeCompare(String(a.day)));
+  const bal = items.reduce((n, z) => n + (z.t === "c" ? +z.amount : -z.amount), 0);
+  el.innerHTML = `<div class="stucard"><span class="sk">Your account</span><h3>${money(Math.abs(bal))} ${bal > 0 ? "due" : bal < 0 ? "credit" : ""}</h3><p class="meta">Pay the front desk by cash, check, Zelle or bank transfer.</p></div>
+    <div class="stucard"><span class="sk">History</span><ul class="reslist2">${items.map(z => `<li><span>${esc(fmtD(z.day))} · ${z.t === "c" ? esc(z.description) : "Payment, " + esc(PAY_METHOD[z.method] || z.method)}</span><span class="row" style="flex-wrap:nowrap"><b>${z.t === "p" ? "−" : ""}${money(z.amount)}</b>${z.t === "p" ? `<button class="btn ghost xs" data-rcpt="${esc(z.id)}">Receipt</button>` : ""}</span></li>`).join("") || `<li class="meta">Nothing yet.</li>`}</ul></div>`;
+  el.querySelectorAll("[data-rcpt]").forEach(b => b.onclick = () => printDoc(receiptHtml(items.find(z => z.id === b.dataset.rcpt), (STU.view && STU.view.name) || "")));
+}
+async function stuBookingsHtml() {
+  const sid = STU && STU.student_id; if (!SB || !sid) return "";
+  try { const { data } = await SB.from("bookings").select("*").eq("student_id", sid); const up = (data || []).filter(b => b.status === "booked" && b.ends > new Date().toISOString()).sort((a, b) => a.starts.localeCompare(b.starts)).slice(0, 5);
+    if (!up.length) return ""; return `<div class="stucard"><span class="sk">Booked</span><ul class="stulist">${up.map(b => `<li><b>${esc(fmtD(dayOf(b.starts)))} ${hhmm(b.starts)}–${hhmm(b.ends)}</b> ${esc(BK_KIND[b.kind])}</li>`).join("")}</ul></div>`; } catch (e) { return ""; }
+}
+
+/* =====================================================================================
    2.0 Part 6: office and maintenance staff. The office sees a safe summary only: status, % complete, next milestone,
    a green/yellow/red line worked out from grades (never the grades), dates and hours. No billing anywhere.
    ===================================================================================== */
@@ -6365,13 +6596,13 @@ async function renderOffice(skipLoad) {
   const el = $("#officeBody"); if (!el) return;
   if (!isOfficeish()) { el.innerHTML = `<div class="card"><p>The Office tab is for office staff and admins.</p></div>`; return; }
   if (!skipLoad) { if (!el.innerHTML.trim()) el.innerHTML = `<p class="meta">Loading…</p>`; try { await loadOffice(); } catch (e) { OF.err = errText(e); } }
-  const tabs = [["today", "Today"], ["students", "Students"], ...(feat("flights") ? [["flights", "Flights"]] : []), ["instructors", "Instructors"]]; if (!tabs.some(z => z[0] === OF.tab)) OF.tab = "today";
+  const tabs = [["today", "Today"], ["students", "Students"], ...(feat("flights") ? [["flights", "Flights"]] : []), ["instructors", "Instructors"], ...(feat("billing") ? [["billing", "Billing"]] : [])]; if (!tabs.some(z => z[0] === OF.tab)) OF.tab = "today";
   el.innerHTML = `<div class="card"><h2 style="font-size:clamp(28px,3.4vw,40px)">Office</h2><p class="meta" style="margin:2px 0 10px">${esc(school().name)} · schedule, paperwork and new students. Grades and instructor notes stay with the instructors.</p>
     ${OF.err ? `<div class="warn">${esc(OF.err)}</div>` : ""}
     <div class="segtabs" role="tablist">${tabs.map(([k, t]) => `<button data-oft="${k}" class="${OF.tab === k ? "on" : ""}" role="tab">${t}</button>`).join("")}</div><div id="ofBody"></div></div>`;
   el.querySelectorAll("[data-oft]").forEach(b => b.onclick = () => { OF.tab = b.dataset.oft; store.set("ckr:oftab", OF.tab); renderOffice(true); });
   const body = $("#ofBody"); holdRequestPopup().catch(() => {});
-  ({ today: ofToday, students: ofStudents, flights: ofFlights, instructors: ofInstructors }[OF.tab] || ofToday)(body);
+  ({ today: ofToday, students: ofStudents, flights: ofFlights, instructors: ofInstructors, billing: ofBilling }[OF.tab] || ofToday)(body);
 }
 function ofToday(body) {
   const t = today(), soon = addDays(t, 14), open = OF.flights.filter(f => f.status === "open" && f.day >= t).sort((a, b) => (a.day + a.start_time).localeCompare(b.day + b.start_time));
@@ -6625,7 +6856,7 @@ function show() {
   if (STU) { if (location.hash === "#help") return; renderStudentApp(); return; }
   const v = (location.hash || "#dashboard").slice(1);
   if (AC_DIRTY && v !== "aircraft" && $("#v-aircraft").classList.contains("on")) { const target = location.hash; history.replaceState(null, "", "#aircraft"); return acLeaveGuard(() => { ACV = { id: "", tab: "card" }; location.hash = target; }); }
-  let name = ["home", "lesson", "weather", "dashboard", "student", "school", "help", "training", "syllabus", "aircraft", "office"].includes(v) ? v : "dashboard";
+  let name = ["home", "lesson", "weather", "dashboard", "student", "school", "help", "training", "syllabus", "aircraft", "office", "schedule"].includes(v) ? v : "dashboard";
   if (school()) { const ok = allowedTabs(); if (!ok.has(name)) { name = ["dashboard", "office", "aircraft", "school"].find(v => ok.has(v)); history.replaceState(null, "", "#" + name); } }
   if ((name === "lesson" || name === "student" || name === "training") && !cur() && ready) { name = "home"; if (location.hash !== "#home") history.replaceState(null, "", "#home"); }
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + (name === "student" ? "dashboard" : name)));
@@ -6636,6 +6867,7 @@ function show() {
   if (name === "student") renderDash();
   if (name === "dashboard") renderOverview();
   if (name === "office") renderOffice();
+  if (name === "schedule") renderSchedule();
   if (name === "home") { fillAcTypeSelect(); if (SB && ME && ready) loadStudents(); renderMyPros().catch(() => {}); }
   if (name === "school") renderSchool();
   if (name === "aircraft") renderAircraft();

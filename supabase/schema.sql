@@ -1484,3 +1484,214 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.my_signed_records() from public, anon;
 grant execute on function public.my_signed_records() to authenticated;
+
+-- =====================================================================================
+-- 2.1: Schedule and billing (together, so every flight can become a charge).
+-- Rates, charges and payments are only ever visible to admins/owners and office staff (and each student sees their own
+-- charges, payments and balance). Instructors can't open rates or billing at all. No card processing yet: payments
+-- are recorded by the office (cash, check, Zelle, bank transfer), so there are no fees.
+-- =====================================================================================
+create extension if not exists btree_gist;
+create or replace function public.is_billing(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$ select public.is_office(p_school); $$;
+revoke all on function public.is_billing(uuid) from public, anon;
+grant execute on function public.is_billing(uuid) to authenticated;
+
+create table if not exists public.bookings (
+  id            uuid primary key default gen_random_uuid(),
+  school_id     uuid not null references public.schools(id) on delete cascade,
+  kind          text not null default 'lesson' check (kind in ('lesson', 'solo', 'discovery', 'checkride', 'rental', 'ground', 'maintenance', 'other')),
+  aircraft_id   uuid references public.aircraft(id) on delete set null,
+  instructor_id uuid references auth.users(id) on delete set null,
+  student_id    uuid references public.students(id) on delete set null,
+  who           text not null default '' check (char_length(who) <= 60),
+  starts        timestamptz not null,
+  ends          timestamptz not null,
+  status        text not null default 'booked' check (status in ('booked', 'done', 'cancelled', 'noshow')),
+  notes         text not null default '' check (char_length(notes) <= 300),
+  hobbs_out     numeric check (hobbs_out is null or (hobbs_out >= 0 and hobbs_out < 100000)),
+  hobbs_in      numeric check (hobbs_in is null or (hobbs_in >= 0 and hobbs_in < 100000)),
+  tach_out      numeric check (tach_out is null or (tach_out >= 0 and tach_out < 100000)),
+  tach_in       numeric check (tach_in is null or (tach_in >= 0 and tach_in < 100000)),
+  instr_hours   numeric check (instr_hours is null or (instr_hours >= 0 and instr_hours <= 24)),
+  completed_by  uuid,
+  completed_at  timestamptz,
+  created_by    uuid default auth.uid(),
+  created_at    timestamptz not null default now(),
+  check (ends > starts and ends <= starts + interval '24 hours'),
+  check (aircraft_id is not null or instructor_id is not null)
+);
+alter table public.bookings drop constraint if exists bookings_no_double_ac;
+alter table public.bookings drop constraint if exists bookings_no_double_cfi;
+alter table public.bookings add constraint bookings_no_double_ac exclude using gist (aircraft_id with =, tstzrange(starts, ends) with &&) where (aircraft_id is not null and status in ('booked', 'done'));
+alter table public.bookings add constraint bookings_no_double_cfi exclude using gist (instructor_id with =, tstzrange(starts, ends) with &&) where (instructor_id is not null and status in ('booked', 'done'));
+alter table public.bookings enable row level security;
+drop policy if exists bk_select on public.bookings;
+drop policy if exists bk_insert on public.bookings;
+drop policy if exists bk_update on public.bookings;
+create policy bk_select on public.bookings for select to authenticated using (public.is_staff(school_id) or (student_id is not null and student_id = public.my_student()));
+create policy bk_insert on public.bookings for insert to authenticated with check (status = 'booked' and completed_by is null and (
+  public.is_office(school_id)
+  or (public.is_member(school_id) and instructor_id = auth.uid() and (student_id is null or public.can_see_student(student_id)))
+  or (public.is_maint(school_id) and kind = 'maintenance' and instructor_id is null and student_id is null)));
+create policy bk_update on public.bookings for update to authenticated using (public.is_office(school_id) or (instructor_id = auth.uid() and public.is_member(school_id)) or (public.is_maint(school_id) and kind = 'maintenance'))
+  with check (public.is_office(school_id) or (instructor_id = auth.uid() and public.is_member(school_id)) or (public.is_maint(school_id) and kind = 'maintenance'));
+grant select, insert, update on public.bookings to authenticated;
+revoke all on public.bookings from anon;
+-- a booking can't use an airplane that's on hold (maintenance bookings excepted), and only billing staff or the instructor complete it
+create or replace function public.bookings_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.aircraft_id is not null and new.status = 'booked' and new.kind <> 'maintenance' and exists (select 1 from aircraft_holds h where h.aircraft_id = new.aircraft_id and not h.lifted
+       and h.starts <= (new.ends at time zone 'UTC')::date and (h.ends is null or h.ends >= (new.starts at time zone 'UTC')::date)
+       and not (h.kind = 'checkride' and new.kind = 'checkride' and (h.student_id is null or h.student_id = new.student_id))) then
+    raise exception 'That airplane is on hold then. Ask the office.';
+  end if;
+  if new.aircraft_id is not null and not exists (select 1 from aircraft where id = new.aircraft_id and school_id = new.school_id) then raise exception 'Not allowed'; end if;
+  if new.student_id is not null and not exists (select 1 from students where id = new.student_id and school_id = new.school_id) then raise exception 'Not allowed'; end if;
+  if new.instructor_id is not null and not exists (select 1 from members where school_id = new.school_id and user_id = new.instructor_id and active and (role in ('admin', 'instructor') or 'instructor' = any(also))) then raise exception 'Pick an instructor at this school'; end if;
+  if tg_op = 'UPDATE' and (new.hobbs_in is distinct from old.hobbs_in or new.hobbs_out is distinct from old.hobbs_out) and old.status = 'done' and not public.is_office(new.school_id) then
+    raise exception 'Only the office can change a finished flight''s times.';
+  end if;
+  return new;
+end $$;
+drop trigger if exists bookings_guard on public.bookings;
+create trigger bookings_guard before insert or update on public.bookings for each row execute function public.bookings_guard();
+
+-- rates, charges, payments
+create table if not exists public.rates (
+  id         uuid primary key default gen_random_uuid(),
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  kind       text not null check (kind in ('aircraft', 'instructor', 'ground', 'other')),
+  ref_id     uuid,
+  name       text not null check (char_length(name) between 1 and 60),
+  per_hour   numeric not null check (per_hour >= 0 and per_hour <= 10000),
+  basis      text not null default 'hobbs' check (basis in ('hobbs', 'tach', 'flat')),
+  updated_at timestamptz not null default now(),
+  unique (school_id, kind, ref_id)
+);
+create table if not exists public.charges (
+  id          uuid primary key default gen_random_uuid(),
+  school_id   uuid not null references public.schools(id) on delete cascade,
+  student_id  uuid not null references public.students(id) on delete cascade,
+  booking_id  uuid references public.bookings(id) on delete set null,
+  day         date not null default current_date,
+  description text not null check (char_length(description) between 1 and 120),
+  qty         numeric not null default 1 check (qty >= 0 and qty <= 1000),
+  rate        numeric not null default 0 check (rate >= -100000 and rate <= 100000),
+  amount      numeric not null check (amount >= -100000 and amount <= 100000),
+  voided      boolean not null default false,
+  created_by  uuid default auth.uid(),
+  created_at  timestamptz not null default now()
+);
+create table if not exists public.payments (
+  id          uuid primary key default gen_random_uuid(),
+  school_id   uuid not null references public.schools(id) on delete cascade,
+  student_id  uuid not null references public.students(id) on delete cascade,
+  day         date not null default current_date,
+  amount      numeric not null check (amount > 0 and amount <= 100000),
+  method      text not null default 'cash' check (method in ('cash', 'check', 'zelle', 'bank', 'card', 'other')),
+  ref         text not null default '' check (char_length(ref) <= 60),
+  receipt_no  bigint generated always as identity,
+  voided      boolean not null default false,
+  recorded_by uuid default auth.uid(),
+  created_at  timestamptz not null default now()
+);
+create or replace function public.student_in_school(p_student uuid, p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$ select exists (select 1 from students where id = p_student and school_id = p_school); $$;
+revoke all on function public.student_in_school(uuid, uuid) from public, anon;
+grant execute on function public.student_in_school(uuid, uuid) to authenticated;
+alter table public.rates enable row level security;
+alter table public.charges enable row level security;
+alter table public.payments enable row level security;
+drop policy if exists rt_all on public.rates;
+drop policy if exists ch_select on public.charges;
+drop policy if exists ch_write on public.charges;
+drop policy if exists ch_update on public.charges;
+drop policy if exists pm_select on public.payments;
+drop policy if exists pm_write on public.payments;
+drop policy if exists pm_update on public.payments;
+create policy rt_all on public.rates for all to authenticated using (public.is_billing(school_id)) with check (public.is_billing(school_id));
+create policy ch_select on public.charges for select to authenticated using (public.is_billing(school_id) or student_id = public.my_student());
+create policy ch_write on public.charges for insert to authenticated with check (public.is_billing(school_id) and public.student_in_school(student_id, school_id));
+create policy ch_update on public.charges for update to authenticated using (public.is_billing(school_id)) with check (public.is_billing(school_id));
+create policy pm_select on public.payments for select to authenticated using (public.is_billing(school_id) or student_id = public.my_student());
+create policy pm_write on public.payments for insert to authenticated with check (public.is_billing(school_id) and not voided and public.student_in_school(student_id, school_id));
+create policy pm_update on public.payments for update to authenticated using (public.is_billing(school_id)) with check (public.is_billing(school_id));
+grant select, insert, update, delete on public.rates to authenticated;
+grant select, insert, update on public.charges, public.payments to authenticated;
+revoke all on public.rates, public.charges, public.payments from anon;
+-- money is never deleted: mistakes are voided (and stay in the history)
+create or replace function public.money_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.amount is distinct from old.amount or new.student_id is distinct from old.student_id or new.school_id is distinct from old.school_id then raise exception 'Void it and add a new one instead.'; end if;
+  if old.voided and not new.voided then raise exception 'A voided entry stays voided.'; end if;
+  return new;
+end $$;
+drop trigger if exists charges_guard on public.charges;
+drop trigger if exists payments_guard on public.payments;
+create trigger charges_guard before update on public.charges for each row execute function public.money_guard();
+create trigger payments_guard before update on public.payments for each row execute function public.money_guard();
+
+-- finishing a flight: Hobbs/tach in and out. The office or the booking's instructor can do it; charges are worked out from the
+-- school's rates here in the database, so instructors never see a rate. Also logs the tach on the airplane.
+create or replace function public.complete_booking(p_id uuid, p_hobbs_out numeric, p_hobbs_in numeric, p_tach_out numeric, p_tach_in numeric, p_instr numeric) returns void
+language plpgsql security definer set search_path = public as $$
+declare b bookings; hrs numeric; ihrs numeric; r rates; ac aircraft; v_mx jsonb; billing boolean;
+begin
+  select * into b from bookings where id = p_id for update;
+  if not found or not (public.is_office(b.school_id) or (b.instructor_id = auth.uid() and public.is_member(b.school_id))) then raise exception 'Not allowed'; end if;
+  if b.status = 'done' then raise exception 'That flight is already finished.'; end if;
+  if b.status = 'cancelled' then raise exception 'That booking was cancelled.'; end if;
+  if (p_hobbs_out is null) <> (p_hobbs_in is null) or (p_tach_out is null) <> (p_tach_in is null) then raise exception 'Enter both the out and in numbers.'; end if;
+  if p_hobbs_in < p_hobbs_out or p_tach_in < p_tach_out then raise exception 'The "in" number can''t be lower than the "out" number.'; end if;
+  if p_hobbs_in - p_hobbs_out > 24 or p_tach_in - p_tach_out > 24 then raise exception 'That''s more than 24 hours. Check the numbers.'; end if;
+  if p_instr is not null and (p_instr < 0 or p_instr > 24) then raise exception 'Instruction time is 0 to 24 hours.'; end if;
+  hrs := coalesce(p_hobbs_in - p_hobbs_out, p_tach_in - p_tach_out);
+  ihrs := coalesce(p_instr, case when b.instructor_id is not null and b.kind not in ('solo', 'rental', 'maintenance') then coalesce(hrs, extract(epoch from (b.ends - b.starts)) / 3600.0) else 0 end);
+  update bookings set status = 'done', hobbs_out = p_hobbs_out, hobbs_in = p_hobbs_in, tach_out = p_tach_out, tach_in = p_tach_in, instr_hours = ihrs, completed_by = auth.uid(), completed_at = now() where id = p_id;
+  if b.aircraft_id is not null and p_tach_in is not null then
+    select * into ac from aircraft where id = b.aircraft_id;
+    v_mx := coalesce(ac.mx, '{}'::jsonb);
+    if coalesce(nullif(v_mx->>'tach', '')::numeric, 0) <= p_tach_in then
+      v_mx := jsonb_set(v_mx, '{tach}', to_jsonb(p_tach_in));
+      v_mx := jsonb_set(v_mx, '{log}', coalesce(v_mx->'log', '[]'::jsonb) || jsonb_build_array(jsonb_build_object('tach', p_tach_in, 'day', (b.starts at time zone 'UTC')::date, 'at', (extract(epoch from now()) * 1000)::bigint, 'by', auth.uid(), 'src', 'booking')));
+      update aircraft set mx = v_mx where id = b.aircraft_id;
+    end if;
+  end if;
+  billing := coalesce((select (settings->'features'->>'billing')::boolean from schools where id = b.school_id), coalesce((select settings->>'kind' from schools where id = b.school_id), 'full') in ('school', 'full'));
+  if billing and b.student_id is not null then
+    if b.aircraft_id is not null and hrs is not null then
+      select * into r from rates where school_id = b.school_id and kind = 'aircraft' and ref_id = b.aircraft_id;
+      if found then
+        insert into charges (school_id, student_id, booking_id, day, description, qty, rate, amount, created_by)
+        values (b.school_id, b.student_id, b.id, (b.starts at time zone 'UTC')::date, left(r.name || ' (' || case r.basis when 'tach' then 'tach' else 'Hobbs' end || ')', 120),
+          case when r.basis = 'tach' and p_tach_in is not null then p_tach_in - p_tach_out else hrs end, r.per_hour,
+          round(r.per_hour * case when r.basis = 'tach' and p_tach_in is not null then p_tach_in - p_tach_out else hrs end, 2), auth.uid());
+      end if;
+    end if;
+    if b.instructor_id is not null and ihrs > 0 then
+      select * into r from rates where school_id = b.school_id and kind = 'instructor' and ref_id = b.instructor_id;
+      if not found then select * into r from rates where school_id = b.school_id and kind = 'instructor' and ref_id is null; end if;
+      if found then
+        insert into charges (school_id, student_id, booking_id, day, description, qty, rate, amount, created_by)
+        values (b.school_id, b.student_id, b.id, (b.starts at time zone 'UTC')::date, left('Instruction: ' || r.name, 120), ihrs, r.per_hour, round(r.per_hour * ihrs, 2), auth.uid());
+      end if;
+    end if;
+  end if;
+end $$;
+revoke all on function public.complete_booking(uuid, numeric, numeric, numeric, numeric, numeric) from public, anon;
+grant execute on function public.complete_booking(uuid, numeric, numeric, numeric, numeric, numeric) to authenticated;
+-- balances for the office (one row per student)
+create or replace function public.balances(p_school uuid) returns table (student_id uuid, name text, charged numeric, paid numeric, balance numeric, last_payment date)
+language sql stable security definer set search_path = public as $$
+  select s.id, s.name,
+    coalesce((select sum(amount) from charges c where c.student_id = s.id and not c.voided), 0),
+    coalesce((select sum(amount) from payments p where p.student_id = s.id and not p.voided), 0),
+    coalesce((select sum(amount) from charges c where c.student_id = s.id and not c.voided), 0) - coalesce((select sum(amount) from payments p where p.student_id = s.id and not p.voided), 0),
+    (select max(day) from payments p where p.student_id = s.id and not p.voided)
+  from students s where s.school_id = p_school and public.is_billing(p_school);
+$$;
+revoke all on function public.balances(uuid) from public, anon;
+grant execute on function public.balances(uuid) to authenticated;
