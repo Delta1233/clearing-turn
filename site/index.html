@@ -974,6 +974,11 @@ html.simple .chip.on{background:var(--soft);color:var(--ink);border-color:var(--
 html.simple .wkopen{background:none;color:var(--ink);border-color:var(--line)}html.simple .bkms,html.simple .bkreq{color:var(--ink)}.bkask{margin-top:8px}.bkask input{width:100%;margin:6px 0;min-height:42px}
 .bkform input,.bkform select{font:inherit;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--sheet);color:var(--ink)}
 @media(max-width:1400px){.simplebtn .tlabel{display:none}}
+.uselast{display:flex;gap:4px;align-items:center}.uselast input{flex:1;min-width:0}
+.lgdet{margin:8px 0;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--sheet)}.lgdet>summary{cursor:pointer;font-weight:600}.lggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px}.lggrid input,.lggrid select{width:100%;min-height:40px}.lgwide{grid-column:1/-1}.lgck{align-self:end}
+.lbtop{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-bottom:10px}.lbtop input{min-height:42px}.lbsum{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin-bottom:10px}.lbsum div{display:grid;padding:8px 10px;border-radius:12px;background:var(--soft)}.lbsum b{font-size:18px}.lbsum span{font-size:12px;color:var(--mute)}
+.lblist{display:grid}.lbrow{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.lbrow:first-child{border-top:0}.lbd{display:grid;line-height:1.2}.lbm{display:grid;min-width:0}
+.iacra{width:100%;border-collapse:collapse}.iacra td,.iacra th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}.iacra td:last-child,.iacra th:last-child{text-align:right;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -2683,6 +2688,7 @@ async function renderSchool(skipFetch) {
     </div>
     ${admin ? `<div class="sct" data-sct="setup">${setupHtml()}<h3 class="sect">Activity log</h3><div class="panel" id="auditBox"><p class="meta">Loading…</p></div></div>` : ""}
     <div class="sct" data-sct="people">${staffHtml(sc, admin)}</div>
+    <div class="sct" data-sct="logbook"><h3 class="sect">My logbook</h3><div class="panel" id="myLb"></div></div>
     <div class="sct" data-sct="content"><div class="panel" id="bankBox" style="margin-top:18px"><p class="meta">Loading the question bank…</p></div>
     ${feat("documents") ? `<div class="panel" id="docsBox" style="margin-top:18px"><p class="meta">Loading documents…</p></div>` : ""}</div>
     <div class="sct" data-sct="you">
@@ -6418,6 +6424,8 @@ async function renderStuLogbook(body, v) {
   $("#slAdd").onclick = () => form(null);
   body.querySelectorAll("[data-sledit]").forEach(b => b.onclick = () => { form(rows.find(r => r.id === b.dataset.sledit)); $("#slForm").scrollIntoView({ block: "start", behavior: "smooth" }); });
   body.querySelectorAll("[data-sldel]").forEach(b => b.onclick = async () => { if (!confirm2(b, "Tap again to delete")) return; const { error } = await SB.from("student_log").delete().eq("id", b.dataset.sldel); if (error) return alert(slErr(error)); renderStuLogbook(body, v); });
+  body.insertAdjacentHTML("beforeend", `<div class="stucard"><span class="sk">Flights logged by your instructor</span><div id="stuLbApp"></div></div><div id="stuIacra"></div>`);
+  LOGV.stu = LOGV.stu || { from: "2000-01-01", to: today() }; renderLogbook($("#stuLbApp"), { key: "stu", student: true, readOnly: true }); renderStuIacra($("#stuIacra"));
 }
 
 /* ---------- instructor side: review on the student's page; accepted entries go into the training plan's hours ---------- */
@@ -7081,11 +7089,11 @@ function OPEN_ALL() { const v = !!((window.__CKR_TEST || window.__CKR_OPENALL) &
 function compactAlerts(bx) { if (OPEN_ALL()) return; const rows = [...bx.querySelectorAll(".mxw, .bknag, .remind")].filter(r => !r.closest(".mxw") || r.matches(".mxw")); if (rows.length <= 3) return; const urgent = r => r.matches(".red, .hqalert, .ofl, .slal") || !!r.querySelector(".red"), keep = new Set(rows.filter(urgent)); rows.forEach(r => { if (keep.size < 3) keep.add(r); }); const hid = rows.filter(r => !keep.has(r)); if (!hid.length) return; hid.forEach(r => r.hidden = true);
   const b = document.createElement("button"); b.className = "btn ghost xs alertmore"; b.textContent = `Show ${hid.length} more`; b.onclick = () => { rows.forEach(r => r.hidden = false); b.remove(); }; bx.appendChild(b); }
 /* ---------- School tab: split into short pages so nothing is buried ---------- */
-const SCT = [["you", "You"], ["school", "School"], ["setup", "Set-up"], ["people", "People"], ["content", "Questions & documents"]];
-function schoolTabsHtml(admin) { const cur = store.get("ckr:sct", admin ? "school" : "you"); return `<nav class="segtabs scnav" role="tablist">${SCT.filter(([k]) => admin || k !== "setup").map(([k, t]) => `<button role="tab" data-sct-go="${k}" class="${cur === k ? "on" : ""}">${t}</button>`).join("")}</nav>`; }
+const SCT = [["you", "You"], ["logbook", "Logbook"], ["school", "School"], ["setup", "Set-up"], ["people", "People"], ["content", "Questions & documents"]];
+function schoolTabsHtml(admin) { const cur = store.get("ckr:sct", admin ? "school" : "you"); return `<nav class="segtabs scnav" role="tablist">${SCT.filter(([k]) => (admin || k !== "setup") && (k !== "logbook" || caps().teach)).map(([k, t]) => `<button role="tab" data-sct-go="${k}" class="${cur === k ? "on" : ""}">${t}</button>`).join("")}</nav>`; }
 function bindSchoolTabs(el, admin) {
   let cur = store.get("ckr:sct", admin ? "school" : "you"); if (!admin && cur === "setup") cur = "you";
-  const show = k => { el.querySelectorAll(".sct").forEach(d => d.hidden = d.dataset.sct !== k); el.querySelectorAll("[data-sct-go]").forEach(b => b.classList.toggle("on", b.dataset.sctGo === k)); store.set("ckr:sct", k); };
+  const show = k => { el.querySelectorAll(".sct").forEach(d => d.hidden = d.dataset.sct !== k); el.querySelectorAll("[data-sct-go]").forEach(b => b.classList.toggle("on", b.dataset.sctGo === k)); store.set("ckr:sct", k); if (k === "logbook" && $("#myLb")) renderLogbook($("#myLb")); };
   el.querySelectorAll("[data-sct-go]").forEach(b => b.onclick = () => show(b.dataset.sctGo)); show(cur);
   if (OPEN_ALL()) el.querySelectorAll(".sct").forEach(d => d.hidden = false); // older function tests see every section at once
 }
@@ -7667,10 +7675,12 @@ function openBookingDetail(b) {
     <p class="meta" style="margin:4px 0">${esc(fmtD(dayOf(b.starts)))} · ${hhmm(b.starts)}–${hhmm(b.ends)}${a ? " · " + esc(a.tail) : ""}${b.instructor_id ? " · " + esc(mname(b.instructor_id) || "") : ""}${b.notes ? " · " + esc(b.notes) : ""}</p>
     ${b.status === "done" ? `<p>Finished${b.hobbs_in != null ? ` · Hobbs ${(+b.hobbs_out).toFixed(1)}–${(+b.hobbs_in).toFixed(1)}` : ""}${b.tach_in != null ? ` · tach ${(+b.tach_out).toFixed(1)}–${(+b.tach_in).toFixed(1)}` : ""}${b.instr_hours ? ` · instruction ${fmtH(+b.instr_hours)}` : ""}</p>` : ""}
     ${b.status === "booked" && can && b.kind !== "maintenance" && (b.aircraft_id || b.instructor_id) ? `<div class="panel" style="margin-top:8px"><b>Finish the flight</b><div class="sgrid">
-      ${a ? `<label class="meta">Hobbs out<input id="fHo" type="number" inputmode="decimal" step="0.1" min="0"></label><label class="meta">Hobbs in<input id="fHi" type="number" inputmode="decimal" step="0.1" min="0"></label>
-      <label class="meta">Tach out<input id="fTo" type="number" inputmode="decimal" step="0.1" min="0" value="${mxNum((a.mx || {}).tach) ?? ""}"></label><label class="meta">Tach in<input id="fTi" type="number" inputmode="decimal" step="0.1" min="0"></label>` : ""}
-      ${b.instructor_id ? `<label class="meta">Instruction time (hours)<input id="fIh" type="number" inputmode="decimal" step="0.1" min="0" max="24" placeholder="same as the flight"></label>` : ""}</div>
+      ${a ? `<label class="meta">Hobbs out<span class="uselast"><input id="fHo" type="number" inputmode="decimal" step="0.1" min="0"><button type="button" class="btn xs ghost" id="fHoL" title="Ending Hobbs from this airplane's last flight">Use last</button></span></label><label class="meta">Hobbs in<input id="fHi" type="number" inputmode="decimal" step="0.1" min="0"></label>
+      <label class="meta">Tach out<span class="uselast"><input id="fTo" type="number" inputmode="decimal" step="0.1" min="0"><button type="button" class="btn xs ghost" id="fToL" title="Ending tach from this airplane's last flight">Use last</button></span></label><label class="meta">Tach in<input id="fTi" type="number" inputmode="decimal" step="0.1" min="0"></label>` : ""}
+      ${b.instructor_id ? `<label class="meta">${b.kind === "ground" ? "Ground instruction (hours)" : "Instruction time (hours)"}<input id="fIh" type="number" inputmode="decimal" step="0.1" min="0" max="24" placeholder="${b.kind === "ground" ? "same as booked" : "same as the flight"}"></label>` : b.kind === "solo" && c.teach ? `<label class="meta">Dual given on this solo (hours, optional)<input id="fIh" type="number" inputmode="decimal" step="0.1" min="0" max="24" placeholder="none"></label>` : ""}</div>
+      ${b.kind !== "maintenance" ? logFormHtml({ ...b, lesson: b.lesson_title || "" }, false) : ""}
       <div class="row"><button class="btn pri" id="fGo">Finish</button></div><p class="msg err" id="fMsg"></p></div>` : ""}
+    ${b.status === "done" && (b.instructor_id === ME || c.office) && b.kind !== "maintenance" ? `<div class="row"><button class="btn" id="bkLog">${Object.keys(b.log || {}).some(k2 => !["from", "to"].includes(k2)) ? "Edit logbook details" : "Add logbook details"}</button></div>` : ""}
     <div class="row" style="margin-top:10px">${b.status === "booked" && can ? `<button class="btn" id="bkEdit">Change</button><button class="btn ghost" id="bkCancel">Cancel booking</button>${c.office ? `<button class="btn ghost" id="bkNo">No-show</button>` : ""}` : ""}${b.status === "booked" && (mine || c.office) ? `<a class="btn ghost" id="bkCal" href="${icsHref({ id: b.id, day: dayOf(b.starts), start_time: hhmm(b.starts), hours: (new Date(b.ends) - new Date(b.starts)) / 36e5, kind: b.kind === "discovery" ? "discovery" : "lesson", who: bkWho(b) || BK_KIND[b.kind], aircraft: a ? a.tail : "", notes: b.notes })}" download="flight-${esc(dayOf(b.starts))}.ics">Add to calendar</a>` : ""}<button class="btn ghost" data-close>Close</button></div>`;
   { const rqs = (SCH.reqs || []).filter(r => r.booking_id === b.id), mineAsk = rqs.find(r => r.from_user === ME && ["pending", "countered"].includes(r.status)), toMe = rqs.filter(r => r.to_user === ME && ["pending", "countered"].includes(r.status));
     const canAsk = c.teach && b.status === "booked" && b.instructor_id && b.instructor_id !== ME && new Date(b.ends) > new Date() && !mineAsk;
@@ -7691,6 +7701,9 @@ function openBookingDetail(b) {
       const { error } = await SB.rpc("request_booking_change", { p_booking: b.id, p_note: cleanTitle($("#arN").value).slice(0, 300), p_student: $("#arS").value || null }); if (error) throw new Error(/request_booking_change|function/i.test(error.message || "") ? "This needs the database update (schema.sql)." : errText(error));
       bkToast("Asked. You'll get a notice when they answer."); if (location.hash === "#schedule") renderSchedule(); }, "Send"); }; }
   const ed = $("#bkEdit"); if (ed) ed.onclick = () => openBooking(b);
+  { const lgb = $("#bkLog"); if (lgb) lgb.onclick = () => openLogDetails({ ...b, aircraft: a ? a.tail : "", student: bkWho(b), lesson: b.lesson_title || "" }, () => { if (location.hash === "#schedule") renderSchedule(); }); }
+  { const ul = async (id, k) => { const z = await lastMeters(b.aircraft_id); const v = z ? z[k] : null; const inp = $(id); if (v != null) { inp.value = (+v).toFixed(1); inp.dispatchEvent(new Event("input")); } else if (k === "tach_in" && a && mxNum((a.mx || {}).tach) != null) inp.value = mxNum(a.mx.tach); else alertMsg("No earlier flight with that number for this airplane."); };
+    const h1 = $("#fHoL"), t1 = $("#fToL"); if (h1) h1.onclick = () => ul("#fHo", "hobbs_in"); if (t1) t1.onclick = () => ul("#fTo", "tach_in"); }
   const cn = $("#bkCancel"); if (cn) cn.onclick = async () => { if (cn.dataset.sure !== "1") { cn.dataset.sure = "1"; cn.textContent = "Tap again to cancel"; return; } const { error } = await SB.from("bookings").update({ status: "cancelled" }).eq("id", b.id); if (error) return alertMsg(errText(error)); after(); };
   const ns = $("#bkNo"); if (ns) ns.onclick = async () => { const { error } = await SB.from("bookings").update({ status: "noshow" }).eq("id", b.id); if (error) return alertMsg(errText(error)); after(); };
   const fg = $("#fGo"); if (fg) fg.onclick = async () => { const m = t => $("#fMsg").textContent = t, n = id => { const i = $(id); if (!i || i.value.trim() === "") return null; const v = mxNum(i.value); return v == null ? NaN : v; };
@@ -7700,11 +7713,128 @@ function openBookingDetail(b) {
     if (hi != null && hi < ho || ti != null && ti < to) return m(`The "in" number can't be lower than the "out" number.`);
     if (hi != null && hi - ho > 24 || ti != null && ti - to > 24) return m("That's more than 24 hours. Check the numbers.");
     if (a && hi == null && ti == null && !confirm1(fg)) return m("No Hobbs or tach? Tap Finish again to finish without them.");
+    let lg = {}; try { lg = readLogForm(el); } catch (e) { return m(e.message); }
     fg.disabled = true; const { error } = await SB.rpc("complete_booking", { p_id: b.id, p_hobbs_out: ho, p_hobbs_in: hi, p_tach_out: to, p_tach_in: ti, p_instr: ih });
     fg.disabled = false; if (error) return m(/complete_booking|schema cache|function/i.test(error.message || "") ? "Finishing flights needs the 2.1 database update (schema.sql)." : errText(error));
+    if (Object.keys(lg).length) { const r2 = await SB.rpc("set_flight_log", { p_id: b.id, p_log: lg }); if (r2.error && !/set_flight_log|function/i.test(r2.error.message || "")) bkToast("Finished. The logbook details didn't save: " + esc(errText(r2.error))); }
     if (a && ti != null) { a.mx = { ...(a.mx || {}), tach: ti }; } after(); };
 }
 const confirm1 = b => { if (b.dataset.sure === "1") return true; b.dataset.sure = "1"; return false; };
+
+/* =====================================================================================
+   2.2 Digital logbook. Every finished flight or ground lesson is one entry, read by everyone from the same booking:
+   the instructor's logbook (dual given), the student's (dual received), the renter's own flights, billing and payroll.
+   Only Hobbs/tach are needed to finish a flight; everything else is optional and can be added later.
+   ===================================================================================== */
+const LOG_COLS = ["Date", "Make/model", "Tail number", "Category/class", "From", "Via", "To", "Hobbs out", "Hobbs in", "Tach out", "Tach in", "Total", "PIC", "SIC", "Dual given", "Dual received", "Solo", "Cross-country", "Night", "Actual instrument", "Simulated instrument", "Approaches", "Approach types", "Holding", "Tracking", "Day landings", "Night landings", "Ground given", "Ground received", "Simulator/FTD", "Instructor or student", "Lesson", "What was covered / remarks", "Endorsements"];
+const lr1 = v => v == null || v === "" || isNaN(v) ? "" : Math.round(v * 10) / 10;
+// one booking (as my_flights returns it) -> one logbook row, from the point of view of `role`
+function logRow(f) {
+  const l = f.log || {}, gnd = f.kind === "ground", dur = Math.max(0, (new Date(f.ends) - new Date(f.starts)) / 36e5);
+  const tot = gnd ? 0 : f.hobbs_in != null && f.hobbs_out != null ? f.hobbs_in - f.hobbs_out : f.tach_in != null && f.tach_out != null ? f.tach_in - f.tach_out : dur;
+  const ins = f.instr_hours != null ? +f.instr_hours : 0, given = f.role === "given", recv = f.role === "received";
+  const solo = !given && f.kind === "solo" ? Math.max(0, tot - ins) : 0, gt = gnd ? (ins || dur) : 0;
+  const pic = l.pic != null ? l.pic : given ? tot : f.role === "own" ? tot : solo;
+  return [dayOf(f.starts), f.model || "", f.aircraft || "", gnd ? "" : l.cat || "ASEL", l.from || "", l.via || "", l.to || "", f.hobbs_out ?? "", f.hobbs_in ?? "", f.tach_out ?? "", f.tach_in ?? "",
+    lr1(tot), lr1(pic), lr1(l.sic), given && !gnd ? lr1(ins) : "", recv && !gnd ? lr1(ins) : "", lr1(solo), lr1(l.xc), lr1(l.night), lr1(l.act), lr1(l.sim), l.appr ?? "", l.apprType || "", l.hold ? "yes" : "", l.track ? "yes" : "",
+    l.ldg ?? "", l.nldg ?? "", given && gnd ? lr1(gt) : "", recv && gnd ? lr1(gt) : "", lr1(l.ftd), given ? f.student || "" : f.instructor || "", f.lesson || "", [l.covered, l.rmk].filter(Boolean).join(" · "), l.endorse || ""];
+}
+function logTotals(rows) { const t = LOG_COLS.map(() => ""); t[0] = "Totals"; [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 25, 26, 27, 28, 29].forEach(i => { t[i] = lr1(rows.reduce((n, r) => n + (+r[i] || 0), 0)); }); return t; }
+function logXlsx(name, rows) { const all = [LOG_COLS, ...rows, logTotals(rows)]; return makeXlsx([{ name: "Logbook", rows: all, totals: true }]); }
+async function loadMyFlights2(from, to) { const { data, error } = await SB.rpc("my_flights", { p_from: from || null, p_to: to || null }); if (error) throw new Error(/my_flights|function|schema cache/i.test(error.message || "") ? "The logbook needs the database update (schema.sql)." : errText(error)); return data || []; }
+// the logbook screen (instructors, students and renters); the office opens any instructor's from Payroll
+async function renderLogbook(box, opts) {
+  opts = opts || {}; const st = LOGV[opts.key || "me"] = LOGV[opts.key || "me"] || { from: today().slice(0, 4) + "-01-01", to: today() };
+  box.innerHTML = `<p class="meta">Loading…</p>`; let list = [];
+  try { list = opts.list ? await opts.list(st.from, st.to) : await loadMyFlights2(st.from, st.to); } catch (e) { box.innerHTML = `<p class="msg">${esc(e.message)}</p>`; return; }
+  if (!box.isConnected) return; const rows = list.map(logRow), tot = logTotals(rows), canEdit = f => f.role === "given" || caps().office;
+  box.innerHTML = `<div class="lbtop"><label class="meta">From<input type="date" id="lbF" value="${esc(st.from)}"></label><label class="meta">To<input type="date" id="lbT" value="${esc(st.to)}" max="${today()}"></label>
+      <button class="btn pri" id="lbX">Download Excel</button></div>
+    <div class="lbsum">${[["Total", tot[11]], ["PIC", tot[12]], [opts.student ? "Dual received" : "Dual given", opts.student ? tot[15] : tot[14]], ["Solo", tot[16]], ["Cross-country", tot[17]], ["Night", tot[18]], ["Instrument", lr1((+tot[19] || 0) + (+tot[20] || 0))], [opts.student ? "Ground received" : "Ground given", opts.student ? tot[28] : tot[27]], ["Landings", (+tot[25] || 0) + (+tot[26] || 0)]].filter(z => opts.student || z[0] !== "Solo" || +z[1]).map(([k, v]) => `<div><b>${v === "" ? 0 : v}</b><span>${k}</span></div>`).join("")}</div>
+    <div class="lblist">${list.slice().reverse().map((f, i) => { const r = logRow(f), lg = f.log || {}, missing = f.kind !== "ground" && !Object.keys(lg).some(k => !["from", "to"].includes(k));
+      return `<div class="lbrow"><span class="lbd"><b>${esc(fmtD(r[0]).slice(0, 5))}</b><span class="meta">${esc(r[0].slice(0, 4))}</span></span><span class="lbm"><b>${esc(f.kind === "ground" ? "Ground" : (f.aircraft || "") + (lg.from ? ` · ${lg.from}${lg.to && lg.to !== lg.from ? "–" + lg.to : ""}` : ""))}</b> <span class="meta">${esc([r[30], f.lesson].filter(Boolean).join(" · "))}</span>
+        <span class="meta">${esc([f.kind === "ground" ? fmtH(+(r[27] || r[28] || 0)) + " ground" : fmtH(+r[11] || 0) + " total", +r[14] || +r[15] ? fmtH(+r[14] || +r[15]) + (r[14] !== "" ? " dual given" : " dual received") : "", +r[16] ? fmtH(+r[16]) + " solo" : "", +r[18] ? fmtH(+r[18]) + " night" : "", r[25] !== "" || r[26] !== "" ? `${(+r[25] || 0) + (+r[26] || 0)} ldg` : "", lg.rmk || ""].filter(Boolean).join(" · "))}</span></span>
+        ${canEdit(f) && !opts.readOnly ? `<button class="btn xs ${missing ? "" : "ghost"}" data-lbe="${esc(f.id)}">${missing ? "Add details" : "Edit"}</button>` : ""}</div>`; }).join("") || `<p class="meta">No flights in these dates.</p>`}</div>
+    <p class="meta pfine">${opts.student ? "Flights your instructor logged in the app. Check them against your own logbook." : "Every finished flight and ground lesson, also in your student's logbook. Details are optional: add them now or later."} The Excel file has every column of a standard pilot logbook (14 CFR 61.51) with totals.</p>`;
+  const reload = () => renderLogbook(box, opts);
+  $("#lbF").onchange = e => { if (e.target.value) { st.from = e.target.value; reload(); } }; $("#lbT").onchange = e => { if (e.target.value) { st.to = e.target.value; reload(); } };
+  $("#lbX").onclick = () => { downloadBlob(`Logbook ${opts.who ? safeName(opts.who) + " " : ""}${st.from} to ${st.to}.xlsx`, logXlsx("Logbook", rows)); };
+  box.querySelectorAll("[data-lbe]").forEach(b => b.onclick = () => openLogDetails(list.find(f => f.id === b.dataset.lbe), reload));
+}
+const LOGV = {};
+// the optional details form: used when finishing a flight (inline, folded) and from the logbook later
+function logFormHtml(f, open) {
+  const l = f.log || {}, home = homeCode(), gnd = f.kind === "ground", n = (k, lab, step, max) => `<label class="meta">${lab}<input type="number" inputmode="decimal" data-lg="${k}" min="0" max="${max || 24}" step="${step || 0.1}" value="${l[k] ?? ""}"></label>`;
+  return `<details class="lgdet" ${open || OPEN_ALL() ? "open" : ""}><summary>Add logbook details <span class="meta">(optional)</span></summary><div class="lggrid">
+    ${gnd ? "" : `<label class="meta">From<input data-lg="from" maxlength="6" value="${esc(l.from ?? home)}" placeholder="${esc(home || "KFRG")}" autocapitalize="characters"></label><label class="meta">Stops<input data-lg="via" maxlength="80" value="${esc(l.via || "")}" placeholder="none"></label><label class="meta">To<input data-lg="to" maxlength="6" value="${esc(l.to ?? home)}" placeholder="${esc(home || "KFRG")}" autocapitalize="characters"></label>
+    ${n("ldg", "Day landings", 1, 99)}${n("nldg", "Night landings", 1, 99)}${n("night", "Night")}${n("xc", "Cross-country")}${n("act", "Actual instrument")}${n("sim", "Simulated instrument")}${n("appr", "Approaches", 1, 99)}
+    <label class="meta">Approach types<input data-lg="apprType" maxlength="80" value="${esc(l.apprType || "")}" placeholder="e.g. ILS 26, RNAV 8"></label>
+    <label class="ckl lgck"><input type="checkbox" data-lgb="hold" ${l.hold ? "checked" : ""}> <span>Holding</span></label><label class="ckl lgck"><input type="checkbox" data-lgb="track" ${l.track ? "checked" : ""}> <span>Intercepting and tracking</span></label>
+    ${n("pic", "PIC (if not the usual)")}${n("sic", "SIC")}<label class="meta">Category/class<select data-lg="cat" class="f">${["ASEL", "AMEL", "ASES", "Helicopter", "Glider"].map(c2 => `<option ${(l.cat || "ASEL") === c2 ? "selected" : ""}>${c2}</option>`).join("")}</select></label>`}
+    ${n("ftd", "Simulator/FTD")}
+    <label class="meta lgwide">What was covered<input data-lg="covered" maxlength="600" value="${esc(l.covered ?? (f.lesson || ""))}"></label><label class="meta lgwide">Remarks<input data-lg="rmk" maxlength="600" value="${esc(l.rmk || "")}"></label>
+    <label class="meta lgwide">Endorsements given (if any)<input data-lg="endorse" maxlength="600" value="${esc(l.endorse || "")}" placeholder="e.g. 61.87(n) solo"></label></div></details>`;
+}
+function readLogForm(root) {
+  const out = {}; root.querySelectorAll("[data-lg]").forEach(i => { const k = i.dataset.lg, v = String(i.value || "").trim(); if (v === "") return;
+    if (i.type === "number") { const x = Math.round(+v * 10) / 10; if (!isFinite(x) || x < 0) throw new Error("Logbook numbers can't be negative."); if (["ldg", "nldg", "appr"].includes(k) && (!Number.isInteger(+v) || +v > 99)) throw new Error("Landings and approaches are whole numbers."); if (x > 24 && !["ldg", "nldg", "appr"].includes(k)) throw new Error("Hours are 0 to 24."); out[k] = ["ldg", "nldg", "appr"].includes(k) ? +v : x; }
+    else out[k] = ["from", "to"].includes(k) ? v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6) : v.replace(/[<>]/g, "").slice(0, k === "via" || k === "apprType" || k === "cat" ? 80 : 600); });
+  root.querySelectorAll("[data-lgb]").forEach(c => { if (c.checked) out[c.dataset.lgb] = true; });
+  if (out.cat === "ASEL") delete out.cat; return out;
+}
+function openLogDetails(f, after) {
+  dlgShell(`Logbook: ${esc(fmtD(dayOf(f.starts)))} ${esc(f.aircraft || (f.kind === "ground" ? "ground" : ""))}`, `<p class="meta" style="margin:0">${esc([f.student, f.lesson].filter(Boolean).join(" · "))}. Saving updates both your logbook and your student's. The earlier version is kept.</p>${logFormHtml(f, true)}`, async () => {
+    const lg = readLogForm($("#shareBody")); const { error } = await SB.rpc("set_flight_log", { p_id: f.id, p_log: lg }); if (error) throw new Error(errText(error)); bkToast("Logbook saved."); after && after(); }, "Save");
+}
+// the aircraft's ending Hobbs and tach from its last finished flight
+async function lastMeters(acId) {
+  try { const { data } = await SB.from("bookings").select("hobbs_in, tach_in, starts, status").eq("aircraft_id", acId).eq("status", "done"); const z = (data || []).filter(b => b.hobbs_in != null || b.tach_in != null).sort((a, b) => String(b.starts).localeCompare(String(a.starts)))[0]; return z || null; } catch (e) { return null; }
+}
+/* ---------- student side: prior time and the IACRA "Record of Pilot Time" summary ---------- */
+const PRIOR_F = [["total", "Total time"], ["dual", "Instruction received"], ["solo", "Solo"], ["pic", "PIC"], ["sic", "SIC"], ["xcDual", "Cross-country instruction received"], ["xcSolo", "Cross-country solo"], ["xcPic", "Cross-country PIC"], ["inst", "Instrument"], ["nightDual", "Night instruction received"], ["nightLdg", "Night take-offs/landings"], ["nightPic", "Night PIC"], ["nightLdgPic", "Night take-offs/landings PIC"], ["flights", "Number of flights"]];
+function iacraOf(flights, prior, slog) {
+  const out = {}, add = (k, v) => { if (v == null || v === "" || isNaN(v)) return; out[k] = (out[k] || 0) + +v; }, p = prior || {};
+  PRIOR_F.forEach(([k]) => { if (p[k] != null && p[k] !== "") add(k, p[k]); });
+  flights.filter(f => f.kind !== "ground").forEach(f => { const r = logRow(f), l = f.log || {}, tot = +r[11] || 0, dual = +r[15] || 0, solo = +r[16] || 0, xc = +r[17] || 0, ni = +r[18] || 0;
+    add("total", tot); add("dual", dual); add("solo", solo); add("pic", solo); add("flights", 1); if (xc) { if (dual) add("xcDual", Math.min(xc, dual)); if (solo) { add("xcSolo", Math.min(xc, solo)); add("xcPic", Math.min(xc, solo)); } }
+    add("inst", (+l.act || 0) + (+l.sim || 0)); if (ni) { if (dual) add("nightDual", Math.min(ni, dual)); if (solo) add("nightPic", Math.min(ni, solo)); } if (l.nldg) { add("nightLdg", l.nldg); if (solo) add("nightLdgPic", l.nldg); } });
+  (slog || []).filter(e => e.status === "accepted").forEach(e => { const h = e.hrs || {}; add("total", h.total); add("dual", h.dual); add("solo", h.solo); add("pic", h.solo); add("flights", 1); add("xcDual", h.xc); add("xcSolo", h.soloxc); add("xcPic", h.soloxc); add("inst", h.inst); add("night", 0); if (h.nldg) add("nightLdg", h.nldg); });
+  return out;
+}
+async function renderStuIacra(box) {
+  const sid = STU && STU.student_id; if (!box || !sid) return;
+  const [fl, pr, sl] = await Promise.all([loadMyFlights2(null, null).catch(() => []), SB.from("student_prior").select("*").eq("student_id", sid).maybeSingle(), SB.from("student_log").select("*").eq("student_id", sid)]);
+  if (!box.isConnected) return; const prior = (pr.data || {}).data || {}, sum = iacraOf(fl, prior, sl.data || []), known = Object.keys(prior).length;
+  box.innerHTML = `<div class="stucard"><span class="sk">Flight time from before</span><p class="meta" style="margin:2px 0 8px">Totals from your logbook before you started here. Leave anything you don't know blank.</p>
+      ${known ? `<p style="margin:0 0 6px">${PRIOR_F.filter(([k]) => prior[k] != null).map(([k, t]) => `${esc(t)}: <b>${k === "flights" || /Ldg/i.test(k) ? prior[k] : fmtH(+prior[k])}</b>`).join(" · ")}</p>` : ""}<button class="btn" id="prEdit">${known ? "Change" : "Add my earlier time"}</button></div>
+    <div class="stucard"><span class="sk">IACRA summary</span><p class="meta" style="margin:2px 0 8px">The Record of Pilot Time section of FAA Form 8710-1 (Airplanes), from your earlier time plus every flight here. <b>Check every number against your own logbook before you submit to the FAA.</b> Blank means not entered.</p>
+      <table class="iacra"><thead><tr><th>Record of pilot time</th><th>Airplanes</th></tr></thead><tbody>${PRIOR_F.map(([k, t]) => `<tr><td>${esc(t)}</td><td>${sum[k] != null ? (k === "flights" || /Ldg/i.test(k) ? Math.round(sum[k]) : lr1(sum[k])) : `<span class="meta">not entered</span>`}</td></tr>`).join("")}</tbody></table>
+      <button class="btn" id="iaX" style="margin-top:8px">Download (Excel)</button></div>`;
+  $("#iaX").onclick = () => downloadBlob("IACRA pilot time summary.xlsx", makeXlsx([{ name: "Record of Pilot Time", rows: [["Record of pilot time", "Airplanes"], ...PRIOR_F.map(([k, t]) => [t, sum[k] != null ? lr1(sum[k]) : "not entered"]), ["", ""], ["Check every number against your own logbook before you submit to the FAA.", ""]] }]));
+  $("#prEdit").onclick = () => dlgShell("Flight time from before", `<p class="meta" style="margin:0">From your logbook totals. Every box is optional.</p><div class="sgrid">${PRIOR_F.map(([k, t]) => `<label class="meta">${esc(t)}<input type="number" inputmode="decimal" min="0" max="30000" step="${k === "flights" || /Ldg/i.test(k) ? 1 : 0.1}" data-pr="${k}" value="${prior[k] ?? ""}"></label>`).join("")}</div>`, async () => {
+    const d = {}; document.querySelectorAll("[data-pr]").forEach(i => { const v = String(i.value || "").trim(); if (v === "") return; const x = +v; if (!isFinite(x) || x < 0 || x > 30000) throw new Error("Hours are 0 to 30,000."); d[i.dataset.pr] = Math.round(x * 10) / 10; });
+    if (d.dual != null && d.total != null && d.dual > d.total + 0.05) throw new Error("Instruction received can't be more than total time."); if (d.solo != null && d.total != null && d.solo > d.total + 0.05) throw new Error("Solo can't be more than total time.");
+    const r = pr.data ? await SB.from("student_prior").update({ data: d }).eq("student_id", sid) : await SB.from("student_prior").insert({ student_id: sid, school_id: STU.school_id, data: d });
+    if (r.error) throw new Error(/student_prior|schema cache|does not exist/i.test(r.error.message || "") ? "This needs the database update." : errText(r.error)); renderStuIacra(box); }, "Save");
+}
+/* ---------- office: payroll for the period the school set ---------- */
+async function billPayroll(bb) {
+  const P = BILL.per || periodFor(today()); BILL.per = P; const [from, to] = P;
+  const { data, error } = await SB.from("bookings").select("*").eq("school_id", school().id).eq("status", "done").gte("starts", localIso(from)).lt("starts", localIso(addDays(to, 1)));
+  if (error) { bb.innerHTML = `<div class="warn">${esc(errText(error))}</div>`; return; } if (!MEMBERS.length) { const m = await memberQuery(school().id); if (!m.error) MEMBERS = m.data || []; }
+  const rows = {}, ac = id => (acList().find(a => a.dbId === id) || {}), who = b => b.who || (OF.roster.find(r => r.student_id === b.student_id) || {}).name || "";
+  (data || []).filter(b => b.instructor_id).forEach(b => { const r = rows[b.instructor_id] = rows[b.instructor_id] || { f: 0, g: 0, n: 0, list: [] }, h = +b.instr_hours || (b.kind === "ground" ? (new Date(b.ends) - new Date(b.starts)) / 36e5 : 0); if (b.kind === "ground") r.g += h; else r.f += h; r.n++; r.list.push(b); });
+  const ids = Object.keys(rows).sort((a, b) => mname(a).localeCompare(mname(b)));
+  bb.innerHTML = `<div class="lbtop"><button class="btn ghost" id="prPrev" aria-label="Earlier period">‹</button><b>${esc(fmtD(from))} – ${esc(fmtD(to))}</b><button class="btn ghost" id="prNext" aria-label="Later period">›</button><button class="btn pri" id="prX">Download Excel</button></div>
+    <p class="meta">Pay period from School → Setup (${esc((PERIODS.find(z => z[0] === perOf().every) || ["", ""])[1].toLowerCase())}). Instruction time from finished flights and ground lessons.</p>
+    <div class="roster">${ids.map(u => `<button class="rrow" data-prl="${esc(u)}"><span class="rmain"><b>${esc(mname(u) || "Instructor")}</b><span class="meta">${rows[u].n} flight${rows[u].n === 1 ? "" : "s"} and ground lessons</span></span><span class="rpct"><b>${fmtH(rows[u].f + rows[u].g)}</b><span class="meta">${fmtH(rows[u].f)} flight · ${fmtH(rows[u].g)} ground</span></span></button>`).join("") || `<p class="meta">No finished flights in this period.</p>`}</div>`;
+  $("#prPrev").onclick = () => { BILL.per = periodFor(addDays(from, -1)); billPayroll(bb); }; $("#prNext").onclick = () => { BILL.per = periodFor(addDays(to, 1)); billPayroll(bb); };
+  const flRow = (u, b) => ({ id: b.id, kind: b.kind, starts: b.starts, ends: b.ends, aircraft: ac(b.aircraft_id).tail || "", model: ac(b.aircraft_id).model || "", instructor: mname(u), student: who(b), lesson: b.lesson_title || "", hobbs_out: b.hobbs_out, hobbs_in: b.hobbs_in, tach_out: b.tach_out, tach_in: b.tach_in, instr_hours: b.instr_hours, log: b.log || {}, role: "given" });
+  $("#prX").onclick = () => downloadBlob(`Payroll ${from} to ${to}.xlsx`, makeXlsx([{ name: "Summary", rows: [["Instructor", "Flight instruction h", "Ground instruction h", "Total h", "Entries"], ...ids.map(u => [mname(u), lr1(rows[u].f), lr1(rows[u].g), lr1(rows[u].f + rows[u].g), rows[u].n]), ["Totals", lr1(ids.reduce((n, u) => n + rows[u].f, 0)), lr1(ids.reduce((n, u) => n + rows[u].g, 0)), lr1(ids.reduce((n, u) => n + rows[u].f + rows[u].g, 0)), ids.reduce((n, u) => n + rows[u].n, 0)]], totals: true },
+    ...ids.map(u => ({ name: (mname(u) || "Instructor").slice(0, 31), rows: [LOG_COLS, ...rows[u].list.sort((a, b) => a.starts.localeCompare(b.starts)).map(b => logRow(flRow(u, b))), logTotals(rows[u].list.map(b => logRow(flRow(u, b))))], totals: true }))]));
+  bb.querySelectorAll("[data-prl]").forEach(x => x.onclick = () => { const u = x.dataset.prl, el = $("#shareBody"); el.innerHTML = `<h3 style="font-size:22px;margin:0">${esc(mname(u))}: logbook</h3><div id="prLb"></div><div class="row"><button class="btn" data-close>Close</button></div>`; $("#shareDlg").classList.add("on"); el.querySelectorAll("[data-close]").forEach(z => z.onclick = () => $("#shareDlg").classList.remove("on"));
+    LOGV["of:" + u] = { from, to }; renderLogbook($("#prLb"), { key: "of:" + u, who: mname(u), list: async (f2, t2) => { const { data: d2 } = await SB.from("bookings").select("*").eq("school_id", school().id).eq("status", "done").eq("instructor_id", u).gte("starts", localIso(f2)).lt("starts", localIso(addDays(t2, 1))); return (d2 || []).sort((a, b) => a.starts.localeCompare(b.starts)).map(b => flRow(u, b)); } }); });
+}
 
 /* ---------- billing (office and owners only) ---------- */
 const money = v => (v < 0 ? "−$" : "$") + Math.abs(+v || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -7721,10 +7851,10 @@ function mergeCharges(list, on) {
 }
 async function ofBilling(body) {
   if (!feat("billing")) { body.innerHTML = `<p class="meta">Billing is off. An admin can turn it on in Set up for your operation (School tab).</p>`; return; }
-  const tabs = [["balances", "Balances"], ["rates", "Rates"]];
+  const tabs = [["balances", "Balances"], ["payroll", "Payroll"], ["rates", "Rates"]];
   body.innerHTML = `<div class="seg" style="margin-bottom:8px">${tabs.map(([k, t]) => `<button data-bt="${k}" class="${BILL.tab === k ? "on" : ""}">${t}</button>`).join("")}</div><div id="billBody"><p class="meta">Loading…</p></div>`;
   body.querySelectorAll("[data-bt]").forEach(b => b.onclick = () => { BILL.tab = b.dataset.bt; ofBilling(body); });
-  const bb = $("#billBody"); if (BILL.tab === "rates") return billRates(bb);
+  const bb = $("#billBody"); if (BILL.tab === "rates") return billRates(bb); if (BILL.tab === "payroll") return billPayroll(bb);
   const { data, error } = await SB.rpc("balances", { p_school: school().id });
   if (error) { bb.innerHTML = `<div class="warn">${/balances|schema cache|function/i.test(error.message || "") ? "Billing needs the 2.1 database update: run schema.sql again in Supabase." : esc(errText(error))}</div>`; return; }
   const q = BILL.q.toLowerCase(), rows = (data || []).filter(r => !q || r.name.toLowerCase().includes(q)).sort((a, b) => (+b.balance) - (+a.balance) || a.name.localeCompare(b.name)), owed = rows.reduce((n, r) => n + Math.max(0, +r.balance), 0);
@@ -8309,8 +8439,8 @@ async function renderRenterApp() {
   const mine = RENT.busy.filter(z => z.mine && new Date(z.ends) > new Date()).sort((x, y) => String(x.starts).localeCompare(String(y.starts)));
   const segs = (ac, d) => { const day0 = new Date(d + "T00:00"); return busyOn(ac, d).map(z => { const s = Math.max(H0, (new Date(z.starts) - day0) / 36e5), e = Math.min(H1, (new Date(z.ends) - day0) / 36e5); return e > s ? `<i class="${z.mine ? "mine" : z.hold ? "hold" : ""}" style="left:${(s - H0) / (H1 - H0) * 100}%;width:${(e - s) / (H1 - H0) * 100}%" title="${z.mine ? "Your booking" : z.hold ? "Not available" : "Booked"} ${hhmm(z.starts)}–${hhmm(z.ends)}"></i>` : ""; }).join(""); };
   el.innerHTML = `<div class="stutop"><div class="stubrand"><div><p class="meta" style="margin:0">Aircraft rental</p><h2 style="font-size:26px;margin:0">Hi, ${esc(nm)}</h2></div></div><span class="row" style="flex-wrap:nowrap">${RENT.brand.phone ? `<a class="btn callbtn" href="${telHref(RENT.brand.phone)}">${ICO.phone}Call office</a>` : ""}<button class="btn ghost" id="stuOut">Sign out</button></span></div>
-    <nav class="stutabs"><button data-rtab="book" class="${RENT.tab !== "me" ? "on" : ""}">Book an airplane</button><button data-rtab="me" class="${RENT.tab === "me" ? "on" : ""}">My info</button></nav>
-    ${RENT.tab === "me" ? `<div id="rentMe"><p class="meta">Loading…</p></div>` : `
+    <nav class="stutabs"><button data-rtab="book" class="${RENT.tab !== "me" ? "on" : ""}">Book an airplane</button><button data-rtab="flights" class="${RENT.tab === "flights" ? "on" : ""}">My flights</button><button data-rtab="me" class="${RENT.tab === "me" ? "on" : ""}">My info</button></nav>
+    ${RENT.tab === "me" ? `<div id="rentMe"><p class="meta">Loading…</p></div>` : RENT.tab === "flights" ? `<div class="stucard"><span class="sk">My flights</span><div id="rentLb"></div></div>` : `
     ${RENT.err ? `<div class="warn">${esc(RENT.err)}</div>` : ""}
     ${mine.length ? `<div class="stucard"><span class="sk">Your rentals</span>${mine.map(z => `<div class="rentmine"><span><b>${esc(fmtD(dayOf(z.starts)))}</b> ${hhmm(z.starts)}–${hhmm(z.ends)} · ${esc((RENT.fleet.find(a => a.aircraft_id === z.aircraft_id) || {}).tail || "")}</span><button class="btn xs ghost" data-rcx="${esc(z.booking_id)}">Cancel</button></div>`).join("")}</div>` : ""}
     <div class="stucard"><div class="rentnav"><button class="btn ghost" id="rPrev" ${from <= today() ? "disabled" : ""} aria-label="Earlier">‹</button><b>${esc(new Date(from + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }))} – ${esc(new Date(to + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }))}</b><button class="btn ghost" id="rNext" aria-label="Later">›</button><button class="btn pri" id="rBook">+ Book a rental</button></div>
@@ -8319,6 +8449,7 @@ async function renderRenterApp() {
   $("#stuOut").onclick = () => SB.auth.signOut();
   el.querySelectorAll("[data-rtab]").forEach(b => b.onclick = () => { RENT.tab = b.dataset.rtab; renderRenterApp(); });
   if (RENT.tab === "me") { renderStuMe($("#rentMe")); return; }
+  if (RENT.tab === "flights") { renderLogbook($("#rentLb"), { key: "rent", readOnly: true }); return; }
   $("#rPrev").onclick = () => { RENT.day = addDays(RENT.day, -7) < today() ? today() : addDays(RENT.day, -7); renderRenterApp(); };
   $("#rNext").onclick = () => { RENT.day = addDays(RENT.day, 7); renderRenterApp(); };
   $("#rBook").onclick = () => openRentBook({});

@@ -1649,6 +1649,12 @@ begin
   if p_hobbs_in - p_hobbs_out > 24 or p_tach_in - p_tach_out > 24 then raise exception 'That''s more than 24 hours. Check the numbers.'; end if;
   if p_instr is not null and (p_instr < 0 or p_instr > 24) then raise exception 'Instruction time is 0 to 24 hours.'; end if;
   hrs := coalesce(p_hobbs_in - p_hobbs_out, p_tach_in - p_tach_out);
+  -- a solo where the instructor also gave some dual: the instructor who logs it goes on the flight
+  if b.instructor_id is null and coalesce(p_instr, 0) > 0 then
+    if not public.is_member(b.school_id) then raise exception 'Only an instructor can add dual time.'; end if;
+    begin update bookings set instructor_id = auth.uid() where id = p_id; exception when exclusion_violation then raise exception 'You''re booked on another flight then.'; end;
+    b.instructor_id := auth.uid();
+  end if;
   ihrs := coalesce(p_instr, case when b.instructor_id is not null and b.kind not in ('solo', 'rental', 'maintenance') then coalesce(hrs, extract(epoch from (b.ends - b.starts)) / 3600.0) else 0 end);
   update bookings set status = 'done', hobbs_out = p_hobbs_out, hobbs_in = p_hobbs_in, tach_out = p_tach_out, tach_in = p_tach_in, instr_hours = ihrs, completed_by = auth.uid(), completed_at = now() where id = p_id;
   if b.aircraft_id is not null and p_tach_in is not null then
@@ -2838,3 +2844,108 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.renter_instructors(), public.renter_request_instructor(uuid, uuid, text), public.renter_requests() from public, anon;
 grant execute on function public.renter_instructors(), public.renter_request_instructor(uuid, uuid, text), public.renter_requests() to authenticated;
+
+-- =====================================================================================
+-- Part 13 (2.2): the digital logbook. A finished flight (or ground lesson) is one entry: the basics come from finishing
+-- it (Hobbs, tach, instruction time); the rest (route, landings, night, instrument, approaches...) is optional and can be
+-- added later. It shows in the instructor's logbook (dual given) and the student's (dual received). Corrections keep the
+-- earlier version. Students can also enter their flight time from before, as totals, for the IACRA summary.
+-- =====================================================================================
+alter table public.bookings add column if not exists log jsonb not null default '{}'::jsonb;
+alter table public.bookings drop constraint if exists bookings_log_check;
+alter table public.bookings add constraint bookings_log_check check (jsonb_typeof(log) = 'object' and length(log::text) <= 3000);
+create table if not exists public.flight_log_history (
+  id         bigint generated always as identity primary key,
+  booking_id uuid not null references public.bookings(id) on delete cascade,
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  at         timestamptz not null default now(),
+  by_user    uuid default auth.uid(),
+  before     jsonb not null
+);
+alter table public.flight_log_history enable row level security;
+revoke all on public.flight_log_history from anon;
+revoke insert, update, delete on public.flight_log_history from authenticated;
+grant select on public.flight_log_history to authenticated;
+drop policy if exists flh_select on public.flight_log_history;
+create policy flh_select on public.flight_log_history for select to authenticated using (public.is_office(school_id)
+  or exists (select 1 from bookings b where b.id = booking_id and b.instructor_id = auth.uid()));
+create or replace function public.flight_log_ok(l jsonb) returns boolean
+language plpgsql immutable as $$
+declare k text; v numeric;
+begin
+  if jsonb_typeof(l) <> 'object' then return false; end if;
+  for k in select jsonb_object_keys(l) loop
+    if k not in ('from', 'to', 'via', 'ldg', 'nldg', 'night', 'xc', 'act', 'sim', 'appr', 'apprType', 'hold', 'track', 'pic', 'sic', 'ftd', 'gnd', 'rmk', 'covered', 'endorse', 'cat', 'cx', 'hp', 'tw') then return false; end if;
+    if k in ('from', 'to') and (jsonb_typeof(l->k) <> 'string' or char_length(l->>k) > 6) then return false; end if;
+    if k in ('via', 'apprType', 'cat') and (jsonb_typeof(l->k) <> 'string' or char_length(l->>k) > 80) then return false; end if;
+    if k in ('rmk', 'covered', 'endorse') and (jsonb_typeof(l->k) <> 'string' or char_length(l->>k) > 600) then return false; end if;
+    if k in ('hold', 'track', 'cx', 'hp', 'tw') and jsonb_typeof(l->k) <> 'boolean' then return false; end if;
+    if k in ('ldg', 'nldg', 'appr', 'night', 'xc', 'act', 'sim', 'pic', 'sic', 'ftd', 'gnd') then
+      if jsonb_typeof(l->k) <> 'number' then return false; end if;
+      v := (l->>k)::numeric;
+      if v < 0 or (k in ('ldg', 'nldg', 'appr') and (v > 99 or v <> trunc(v))) or (k not in ('ldg', 'nldg', 'appr') and v > 24) then return false; end if;
+    end if;
+  end loop;
+  return true;
+end $$;
+alter table public.bookings drop constraint if exists bookings_log_ok;
+alter table public.bookings add constraint bookings_log_ok check (public.flight_log_ok(log));
+-- the instructor on the flight, or the office, adds or corrects the logbook details; the earlier version is kept
+create or replace function public.set_flight_log(p_id uuid, p_log jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+declare b bookings;
+begin
+  select * into b from bookings where id = p_id for update;
+  if b.id is null or not (public.is_office(b.school_id) or (b.instructor_id = auth.uid() and public.is_member(b.school_id))) then raise exception 'Only the instructor on the flight or the office can change its logbook entry'; end if;
+  if not public.flight_log_ok(coalesce(p_log, '{}'::jsonb)) then raise exception 'Check the logbook numbers (hours 0 to 24, landings and approaches whole numbers).'; end if;
+  if b.log <> '{}'::jsonb and b.log is distinct from p_log then insert into flight_log_history (booking_id, school_id, before) values (b.id, b.school_id, b.log); end if;
+  update bookings set log = coalesce(p_log, '{}'::jsonb) where id = p_id;
+end $$;
+revoke all on function public.set_flight_log(uuid, jsonb) from public, anon;
+grant execute on function public.set_flight_log(uuid, jsonb) to authenticated;
+-- finished flights for whoever asks: a student's (dual received), a renter's, or an instructor's own (dual given)
+create or replace function public.my_flights(p_from date, p_to date) returns table (id uuid, kind text, starts timestamptz, ends timestamptz, aircraft text, model text, instructor text, student text,
+  lesson text, hobbs_out numeric, hobbs_in numeric, tach_out numeric, tach_in numeric, instr_hours numeric, log jsonb, role text)
+language sql stable security definer set search_path = public as $$
+  select b.id, b.kind, b.starts, b.ends, a.data->>'tail', a.data->>'model', (select display_name from members m where m.school_id = b.school_id and m.user_id = b.instructor_id),
+         coalesce(nullif(b.who, ''), (select name from students where id = b.student_id), (select name from people where id = b.person_id)), b.lesson_title,
+         b.hobbs_out, b.hobbs_in, b.tach_out, b.tach_in, b.instr_hours, b.log,
+         case when b.instructor_id = auth.uid() then 'given' when b.student_id is not null and b.student_id = public.my_student() then 'received' else 'own' end
+  from bookings b left join aircraft a on a.id = b.aircraft_id
+  where b.status = 'done' and (b.starts at time zone 'UTC')::date between coalesce(p_from, '1950-01-01') and coalesce(p_to, '2100-01-01')
+    and (b.instructor_id = auth.uid() or (b.student_id is not null and b.student_id = public.my_student()) or (b.person_id is not null and b.person_id = public.my_person() and public.renter_school() is not null))
+  order by b.starts;
+$$;
+revoke all on function public.my_flights(date, date) from public, anon;
+grant execute on function public.my_flights(date, date) to authenticated;
+-- flight time from before, as totals (every field optional)
+create table if not exists public.student_prior (
+  student_id uuid primary key references public.students(id) on delete cascade,
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  data       jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+create or replace function public.prior_ok(l jsonb) returns boolean
+language plpgsql immutable as $$
+declare k text; v numeric;
+begin
+  if jsonb_typeof(l) <> 'object' then return false; end if;
+  for k in select jsonb_object_keys(l) loop
+    if k not in ('total', 'pic', 'sic', 'dual', 'solo', 'xcDual', 'xcSolo', 'xcPic', 'inst', 'nightDual', 'nightLdg', 'nightPic', 'nightLdgPic', 'flights', 'note') then return false; end if;
+    if k = 'note' then if jsonb_typeof(l->k) <> 'string' or char_length(l->>k) > 300 then return false; end if; continue; end if;
+    if jsonb_typeof(l->k) <> 'number' then return false; end if;
+    v := (l->>k)::numeric; if v < 0 or v > 30000 then return false; end if;
+  end loop;
+  return true;
+end $$;
+alter table public.student_prior drop constraint if exists student_prior_ok;
+alter table public.student_prior add constraint student_prior_ok check (public.prior_ok(data));
+alter table public.student_prior enable row level security;
+revoke all on public.student_prior from anon;
+grant select, insert, update on public.student_prior to authenticated;
+drop policy if exists sp_select on public.student_prior;
+drop policy if exists sp_insert on public.student_prior;
+drop policy if exists sp_update on public.student_prior;
+create policy sp_select on public.student_prior for select to authenticated using (student_id = public.my_student() or public.can_see_student(student_id));
+create policy sp_insert on public.student_prior for insert to authenticated with check (student_id = public.my_student() and school_id = public.student_school());
+create policy sp_update on public.student_prior for update to authenticated using (student_id = public.my_student()) with check (student_id = public.my_student() and school_id = public.student_school());
