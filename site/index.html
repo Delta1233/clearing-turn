@@ -1110,6 +1110,9 @@ button.insl{border:1px solid var(--line);background:var(--sheet);color:var(--ink
 .wt.many .wtlane{background:color-mix(in srgb,var(--lc) 3%,transparent)}
 .wtkey .k-bk{background:color-mix(in srgb,#3b72c0 22%,#fff);box-shadow:inset 3px 0 0 #3b72c0}.wtkey .k-mx{background:repeating-linear-gradient(135deg,#f3d3c0 0 3px,#fae9df 3px 6px)!important;box-shadow:inset 2px 0 0 #d06d33}
 .lgline i{width:12px;height:12px;border-radius:3px;background-clip:padding-box;opacity:.9}
+.grantlist{display:grid;gap:8px}.grantcap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--sheet)}.grantroles{display:grid;gap:2px;min-width:150px}.grantnot{margin:4px 0 0!important;font-style:italic}
+@media(max-width:600px){.grantcap{grid-template-columns:1fr}.grantroles{display:flex;flex-wrap:wrap;gap:2px 12px}}
+.indhub{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.indlink{display:grid;gap:2px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--sheet);color:var(--ink);font:inherit;cursor:pointer}.indlink:hover{border-color:var(--blue)}
 </style>
 </head>
 <body>
@@ -1164,6 +1167,9 @@ button.insl{border:1px solid var(--line);background:var(--sheet);color:var(--ink
     <li><b>Renters</b> see how busy each airplane is on their home; <b>Book a rental</b> or tapping a day opens the week calendar for that airplane to pick an open time.</li>
     <li><b>Who sees what</b> (administrators: School → Setup): a grid of roles (instructors, office, maintenance) and what they may use (Office page, Billing, Fleet and maintenance). Administrators (owner, chief pilot) always have everything and are the only ones who change settings. <b>Can edit syllabi</b> is separate, set per instructor in the staff list.</li>
     <li><b>Schedule filter:</b> tap <b>Filter</b> to pick airplanes, instructors and which lesson types to show. A small key above the week shows only the colors for what you color by.</li>
+    <li><b>Who sees what</b> lists each ability with what it allows and what it's not needed for. Billing comes in two strengths: <b>see what their students owe</b> (instructors see only their own students' balance and unpaid flights, no payment details) and <b>charge and take payments</b> (everyone's accounts). <b>Maintenance records</b> is for editing inspections, holds and tach; nobody needs it to report a squawk or see an airplane's status.</li>
+    <li><b>Billing hold</b> (School → Setup → School details): after the number of unpaid flights you choose, instructors can't book the student again until they pay. The office can still book, and the hold lifts by itself once they pay. Unpaid flights = finished flights not billed yet, plus billed ones the balance still covers.</li>
+    <li><b>Independent students</b> (School → You): once set up, this section links to every owner tool for your private workspace.</li>
     <li><b>Colors:</b> administrators set the app color and a color for each airplane and booking type (School → School → School colors). On the schedule each instructor has a color (shown in the Instructors key above the week), and <b>Color by</b> picks what the colors mean: instructor (the default), airplane, type or course. When you color by something else, each booking keeps a band in its instructor's color and <b>My colors</b> sets your own colors, which only you see. Bookings show the student and instructor to staff; students and renters never see who's flying.</li>
     <li><b>Renter checkouts:</b> on a renter's profile (Office → People), <b>Change checkouts</b>. A renter sees and books only the airplanes ticked there.</li>
     <li><b>Maintenance</b> has its own Dashboard (the fleet board); Aircraft is the full list.</li>
@@ -4711,6 +4717,8 @@ const WN22 = [
   { r: "staff", t: "<b>Color by airplane, instructor, type or course</b> on the schedule, and <b>My colors</b> for your own view only. Bookings show who's aboard." },
   { r: "office", t: "<b>Renter checkouts:</b> on a renter's profile, tick the airplanes they're checked out in. They see and book only those." },
   { r: "teach", t: "<b>Two libraries:</b> the school library (for every rating or just some) and your own. Resources you add per topic go only to your students; school-approved ones can be turned off for yours. <b>My material: what's missing</b> (School → Questions & documents) shows topics and checkride tasks without material." },
+  { r: "admin", t: "<b>Billing in two strengths</b> (Who sees what): instructors can be allowed to see only what their own students owe and how many flights are unpaid, without access to charging or payments. And a <b>billing hold</b> (School details): after a set number of unpaid flights, instructors can't book the student until they pay." },
+  { r: "teach", t: "<b>Independent students</b> (School → You): every owner tool for your private workspace in one place: settings, billing, people, aircraft, schedule, questions." },
   { r: "teach", t: "<b>Add to “What to cover”:</b> in any ground area, add points you also teach. They're yours; other instructors get a nudge to review them and take the ones they like. Syllabus editors can add points for everyone." },
   { r: "teach", t: "<b>Checkride questions by route:</b> in the question editor, pick a checkride route to see only its questions; your own can be tied to one route or every route." },
   { r: "teach", t: "<b>Adding a student</b> asks plainly whether they're a school student or yours independently; you can move them either way later." },
@@ -4849,7 +4857,8 @@ async function renderDashHome(bx) {
         ${homeTile("due", "s3", "–", "Due for a flight", "14+ days since the last one", ICO.clock, "dhDueT")}</div>
       <div class="ofquick">${sch && canBook() ? `<button class="qa" data-hq="book"><span>${ICO.clock}</span>Book a flight</button>` : ""}<button class="qa" data-hq="add"><span>${ICO.person}</span>Add a student</button>${caps().teach ? `<button class="qa" data-hq="log"><span>${ICO.file}</span>My logbook</button>` : ""}${document.querySelector('.tabs a[data-v="weather"]:not([hidden])') ? `<button class="qa" data-hq="wx"><span>${ICO.train}</span>Weather</button>` : ""}</div>
       <div class="ofcols">${sch ? homeSec("Today on your schedule", bkTodayRows(bks, b => [BK_KIND[b.kind], acT(b.aircraft_id)].filter(Boolean).join(" · ")) || `<div class="ofrow meta">Nothing booked for you today.</div>`, `<a class="btn ghost xs" href="#schedule">Open schedule</a>`, "s-sched") : ""}
-        <div class="oftoday">${homeSec("Needs you", `<div class="ofrow meta dhnone">All caught up.</div>`, "", "s-check dhneeds", "dhNeeds")}</div></div>
+        <div class="oftoday">${homeSec("Needs you", `<div class="ofrow meta dhnone">All caught up.</div>`, "", "s-check dhneeds", "dhNeeds")}
+        ${DH.bal && DH.bal.length ? homeSec("Your students' accounts", DH.bal.filter(r => +r.balance > 0.005 || r.unpaid > 0).sort((a, b) => b.unpaid - a.unpaid || b.balance - a.balance).map(r => `<div class="ofrow acctrow"><span><b>${esc(r.name)}</b> <span class="meta">${r.unpaid ? `${r.unpaid} unpaid flight${r.unpaid === 1 ? "" : "s"}` : ""}${r.unpaid && +r.balance > 0.005 ? " · " : ""}${+r.balance > 0.005 ? "owes " + money(r.balance) : ""}</span></span>${r.on_hold ? `<span class="tag t-rose">Billing hold</span>` : ""}</div>`).join("") || `<div class="ofrow meta">Everyone is paid up.</div>`, "", "s-unpaid", "dhAcct") : ""}</div></div>
       <div class="ofsech dhstuh"><h3>Your students</h3></div></div>`;
     const slot = h.querySelector("#dhNeeds .oflist"); { const cn = caps().teach ? coverNew(null) : [], n = cn.reduce((a, z) => a + z.pts.length, 0); if (n) slot.insertAdjacentHTML("afterbegin", `<div class="mxw cvpush"><span><b>${n} new “What to cover” point${n === 1 ? "" : "s"}</b> from other instructors. Take the ones you like.</span><button class="btn xs" data-cvrev="">Review</button></div>`); } if (bx) { slot.appendChild(bx); paintDashNeeds(bx); }
     h.querySelectorAll("[data-hbk]").forEach(b => b.onclick = () => { const bk = DH.bks.find(z => z.id === b.dataset.hbk); if (bk) { SCH.list = SCH.list && SCH.list.length ? SCH.list : DH.bks; openBookingDetail(bk); } });
@@ -4863,7 +4872,8 @@ async function renderDashHome(bx) {
       fi.onkeydown = e => { if (e.key !== "Enter") return; const vis = [...document.querySelectorAll("#overview [data-ov]")].filter(c => !c.hidden); if (vis.length === 1) openStudent(vis[0].dataset.ov, "student"); else $("#overview").scrollIntoView({ behavior: "smooth" }); }; }
     if (DH.due != null) paintDashDue(DH.due); };
   if (!h.innerHTML) paint();
-  DH.bks = sch ? await todayBookings(b => b.instructor_id === ME) : []; try { if (caps().teach) await Promise.all([loadCover(), loadMyPrefs(), loadQB()]); } catch (e) {} if (!h.isConnected) return; paint();
+  DH.bks = sch ? await todayBookings(b => b.instructor_id === ME) : [];
+  if (caps().billview && caps().teach && !caps().billing && feat("billing")) { try { const { data, error } = await SB.rpc("my_student_balances", { p_school: school().id }); DH.bal = error ? null : data || []; } catch (e) { DH.bal = null; } } else DH.bal = null; try { if (caps().teach) await Promise.all([loadCover(), loadMyPrefs(), loadQB()]); } catch (e) {} if (!h.isConnected) return; paint();
 }
 function paintDashNeeds(bx) { const t = $("#dhNeedT"); if (!t || !bx) return; const n = [...bx.querySelectorAll(".mxw, .bknag, .remind")].filter(r => !r.parentElement.closest(".mxw")).length + document.querySelectorAll("#dhNeeds .cvpush").length;
   t.querySelector(".statn").textContent = n; t.querySelector(".stats").textContent = n ? "below" : "all caught up"; const no = document.querySelector("#dhNeeds .dhnone"); if (no) no.hidden = n > 0; const sm = $("#dhSum"); if (sm) sm.textContent = n ? `${n} thing${n === 1 ? "" : "s"} for you below.` : "Nothing waiting on you."; }
@@ -7205,11 +7215,16 @@ const settingsOf = () => ((school() || {}).settings) || {};
 function feats() { const st = settingsOf(), k = KINDS[st.kind] ? st.kind : "full", out = {}; FEATS.forEach(([f]) => out[f] = KINDS[k].f.includes(f)); return { ...out, ...(st.features || {}) }; }
 const feat = k => !!feats()[k];
 // what each role may do beyond its own job is the administrator's call (School → Setup → Who sees what); the database checks the same rules
-const GRANT_ROLES = [["instructor", "Instructors"], ["office", "Office staff"], ["maintenance", "Maintenance"]], GRANT_CAPS = [["office", "Office page", "People, requests, open flights, the office home"], ["billing", "Billing", "Charges, payments, balances, To bill, payroll"], ["maint", "Fleet and maintenance", "Inspections, squawks, holds, tach"]];
-const roleCan = (r, cap, st) => { const v = (((st || {}).grants || {})[r] || {})[cap]; return typeof v === "boolean" ? v : (r === "office" && (cap === "office" || cap === "billing")) || (r === "maintenance" && cap === "maint"); };
+const GRANT_ROLES = [["instructor", "Instructors"], ["office", "Office staff"], ["maintenance", "Maintenance"]];
+const GRANT_CAPS = [
+  ["office", "Office page", "The people directory (contact details, documents, requests), open flights and the office home.", "Not billing: that's separate below."],
+  ["billview", "Billing: see what their students owe", "Only their own students: the balance and how many flights are unpaid, and whether the student is on a billing hold. No charges or payments in detail, no payment details, no other students.", "Office staff with full billing already see this."],
+  ["billing", "Billing: charge and take payments", "Everyone's account: charging flights (To bill), recording payments, receipts, rates, reports and payroll.", "Give this only to people who handle money."],
+  ["maint", "Maintenance records", "Editing inspections, holds, tach times and maintenance records, and booking maintenance.", "Not needed to report a squawk, see whether an airplane is airworthy, or read its status: everyone can already do that."]];
+const roleCan = (r, cap, st) => { const v = (((st || {}).grants || {})[r] || {})[cap]; return typeof v === "boolean" ? v : (r === "office" && (cap === "office" || cap === "billing" || cap === "billview")) || (r === "maintenance" && cap === "maint"); };
 function caps() {
   const s = school(); if (!s) return {}; const al = s.also || [], r = s.role, admin = r === "admin", rs = [r, ...al].filter(z => z !== "admin"), can = cap => admin || rs.some(z => roleCan(z, cap, s.settings));
-  return { admin, teach: r === "instructor" || al.includes("instructor") || (admin && !s.alsoKnown), office: can("office"), billing: can("billing"), maint: can("maint") };
+  return { admin, teach: r === "instructor" || al.includes("instructor") || (admin && !s.alsoKnown), office: can("office"), billing: can("billing"), billview: can("billview") || can("billing"), maint: can("maint") };
 }
 
 /* ================= 2.2: terms, activity log, two-step sign-in, logo, export, moving students, help per plan ================= */
@@ -7342,7 +7357,8 @@ function indepBoxHtml() {
     return `<h3 class="sect">Independent students</h3><div class="panel" id="indepBox"><p style="margin:0 0 6px"><b>This is your private workspace.</b> Students, airplanes, lessons and payments here stay between you and each student. ${par ? esc(par.name) + " never sees them; its schedule only shows you as busy when you fly here." : ""}</p>
       <p class="meta" style="margin:0 0 8px">Bill these students yourself and record payments (Zelle, cash…) on each student's Account. Invite a student from their page to give them the student app.</p>
       <div class="row">${par ? `<button class="btn" id="indCopy" data-from="${esc(par.id)}">Copy ${esc(par.name)}'s syllabus</button><button class="btn ghost" data-indgo="${esc(par.id)}">Back to ${esc(par.name)}</button>` : ""}</div><p class="meta" id="indMsg" style="margin:6px 0 0"></p></div>`; }
-  if (mine) return `<h3 class="sect">Independent students</h3><div class="panel" id="indepBox"><p class="meta" style="margin:0 0 8px">Your independent students have their own private workspace. Switch with the workspace picker at the top, or here.</p><button class="btn" data-indgo="${esc(mine.id)}">Open my independent students</button></div>`;
+  if (mine) return `<h3 class="sect">Independent students</h3><div class="panel" id="indepBox"><p class="meta" style="margin:0 0 8px">Your private workspace for students outside the school. You run it the way an owner runs a school: the same tools, only for your independent students. The school never sees any of it.</p>
+    <div class="indhub">${[["dashboard", "", "Students and today", "Your independent students, your day"], ["school", "setup", "Settings", "Features, what students see, documents they bring, colors"], ["office", "billing", "Billing", "Rates, charges, Zelle and cash payments, balances"], ["office", "students", "People", "Contact details, documents, renters"], ["aircraft", "", "Aircraft", "Your students' own airplanes, inspections, tach"], ["schedule", "", "Schedule", "Your independent flights (the school only sees you as busy)"], ["school", "content", "Questions & documents", "Your own banks and library"]].map(([v, sub, t, d]) => `<button class="indlink" data-indnav="${esc(mine.id)}|${v}|${sub}"><b>${esc(t)}</b><span class="meta">${esc(d)}</span></button>`).join("")}</div></div>`;
   if (!parents.some(p => p.id === sc.id)) return "";
   return `<h3 class="sect">Independent students</h3><div class="panel" id="indepBox"><p style="margin:0 0 6px">${esc(sc.name)} lets instructors also teach students on their own.</p>
     <p class="meta" style="margin:0 0 8px">They get a private workspace of their own: the school never sees those students, their airplanes, lessons or payments. When you fly with one, the school's schedule shows you as busy, nothing more.</p>
@@ -7351,13 +7367,15 @@ function indepBoxHtml() {
 }
 async function makeIndepWorkspace(par, copy) {
   const { data, error } = await SB.rpc("create_school", { p_name: `${String(MYNAME || "My").split(" ")[0]}'s independent students`.slice(0, 80), p_display: cleanName(MYNAME) || "Instructor" }); if (error) throw new Error(errText(error));
-  const u = await SB.from("schools").update({ settings: { kind: "cfi", personal: true, parent: par.id, features: { billing: true }, theme: { preset: "teal" } } }).eq("id", data.id); if (u.error) throw new Error(errText(u.error));
+  const u = await SB.from("schools").update({ settings: { kind: "cfi", personal: true, parent: par.id, features: { billing: true, office: true }, theme: { preset: "teal" } } }).eq("id", data.id); if (u.error) throw new Error(errText(u.error));
   if (copy) { try { await copySyllabi(par.id, data.id); } catch (e) {} } await loadSchools(); return data.id;
 }
 async function copySyllabi(fromId, toId) { const { data, error } = await SB.from("syllabi").select("name, course, data").eq("school_id", fromId); if (error) throw new Error(errText(error)); let n = 0;
   for (const y of data || []) { const r = await SB.from("syllabi").insert({ school_id: toId, name: String(y.name || "Syllabus").slice(0, 80), course: y.course || "", data: y.data, created_by: ME, updated_by: ME }); if (!r.error) n++; } return n; }
 function bindIndepBox() {
   const m = t => { const z = $("#indMsg"); if (z) z.textContent = t; };
+  document.querySelectorAll("[data-indnav]").forEach(b => b.onclick = async () => { const [id, v, sub] = b.dataset.indnav.split("|"); await switchSchool(id); try { await loadSchools(); } catch (e) {} paintTabs();
+    if (v === "school" && sub) store.set("ckr:sct", sub); if (v === "office" && sub) { OF.tab = sub; store.set("ckr:oftab", sub); } location.hash = v; try { show(); } catch (e) {} bkToast("Your independent students (private)."); });
   document.querySelectorAll("[data-indgo]").forEach(b => b.onclick = async () => { await switchSchool(b.dataset.indgo); paintTabs(); location.hash = "dashboard"; try { renderOverview(); } catch (e) {} });
   const mk = $("#indMake"); if (mk) mk.onclick = async () => { if (mk.disabled) return; mk.disabled = true; m("Setting up…"); const par = school();
     try { const copy = $("#indSyl") && $("#indSyl").checked, id2 = await makeIndepWorkspace(par, copy), n = copy ? 1 : 0; const data = { id: id2 };
@@ -7367,9 +7385,9 @@ function bindIndepBox() {
 }
 
 function grantHtml() { const st = settingsOf();
-  return `<p class="meta" style="margin:0 0 8px"><b>Administrators</b> (owner, chief pilot) see and do everything, and are the only ones who change these settings. Everyone else sees what their role allows. Tick to give a role more, untick to take it away. <b>Editing the syllabus</b> is a separate permission, given per instructor in the staff list.</p>
-    <div class="scroll"><table class="grantt"><thead><tr><th></th>${GRANT_CAPS.map(([k, t, d]) => `<th title="${esc(d)}">${esc(t)}</th>`).join("")}</tr></thead><tbody>${GRANT_ROLES.map(([r, rn]) => `<tr><th>${esc(rn)}</th>${GRANT_CAPS.map(([k]) => `<td><input type="checkbox" data-grant="${r}|${k}" ${roleCan(r, k, st) ? "checked" : ""} aria-label="${esc(rn)}: ${esc(k)}"></td>`).join("")}</tr>`).join("")}</tbody></table></div>
-    <p class="meta" style="margin:6px 0 0">${GRANT_CAPS.map(([, t, d]) => `<b>${esc(t)}:</b> ${esc(d)}.`).join(" ")} Instructors always see their own students and the schedule.</p>`; }
+  return `<p class="meta" style="margin:0 0 10px"><b>Administrators</b> (owner, chief pilot) always see and do everything, and are the only ones who change these settings. Each role already has what its job needs: instructors their students, lessons and the schedule; office staff the office and billing; maintenance the maintenance records. Use these to give a role more, or take something away. <b>Editing the syllabus</b> is separate, set per instructor in the staff list.</p>
+    <div class="grantlist">${GRANT_CAPS.map(([k, t, d, not]) => `<div class="grantcap"><div><b>${esc(t)}</b><p class="meta" style="margin:2px 0 0">${esc(d)}</p>${not ? `<p class="meta grantnot">${esc(not)}</p>` : ""}</div>
+      <div class="grantroles">${GRANT_ROLES.map(([r, rn]) => `<label class="ckl"><input type="checkbox" data-grant="${r}|${k}" ${roleCan(r, k, st) ? "checked" : ""}> <span>${esc(rn)}</span></label>`).join("")}</div></div>`).join("")}</div>`; }
 
 /* ---------- what students see: the school turns each part of the student app on when it's ready (billing starts off) ---------- */
 const STU_SHOW = [["account", "Their account (charges, payments, balance)", "billing"], ["schedule", "Their booked lessons", "schedule"], ["docs", "The Documents library", "documents"], ["practice", "Practice questions", "practice"], ["logbook", "Their logbook", ""], ["myinfo", "My info (contact details, required documents, requests)", ""]];
@@ -7729,6 +7747,7 @@ function setupHtml() {
         <label class="meta">Periods start on<input id="setPerStart" type="date" value="${esc(perOf().start)}"></label></div>
       <p class="meta" style="margin:10px 0 4px"><b>Default booking length</b> (hours) for each course. The booking form starts with these; you can always change it.</p>
       <div class="durgrid">${DUR_KEYS.map(([k2, t]) => `<label class="meta">${t}<select class="f" data-dur="${k2}">${[1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6].map(h => `<option value="${h}" ${durOf(k2) === h ? "selected" : ""}>${fmtH(h)}</option>`).join("")}</select></label>`).join("")}</div>
+      <label class="meta" style="display:block;margin-top:10px">Billing hold <select id="setHold" class="f">${[0, 1, 2, 3, 4, 5, 6, 8, 10].map(n => `<option value="${n}" ${(+st.holdAfter || 0) === n ? "selected" : ""}>${n ? `After ${n} unpaid flight${n === 1 ? "" : "s"}` : "Off"}</option>`).join("")}</select><span class="meta" style="display:block">When a student has this many unpaid flights, instructors can't book them again until they pay (the office still can). It lifts by itself once they pay.</span></label>
       <label class="ckl" style="margin-top:10px"><input type="checkbox" id="setIndep" ${st.allowIndep ? "checked" : ""}> <span><b>Instructors may also teach independent students</b> <span class="meta">They get a private workspace for students outside the school. You never see those students; your schedule shows the instructor as busy when they fly there.</span></span></label>
       <p class="meta" style="margin:8px 0 0">The home airport (above) is the default from and to on every logged flight. Anyone based elsewhere can set their own under You.</p></div>
     ${messagingHtml()}`;
@@ -7736,6 +7755,7 @@ function setupHtml() {
 function bindSetup(sc) {
   const box = $("#setupBox"); if (!box) return; const msg = t => $("#setMsg").textContent = t;
   { const sv = async (patch, note) => { const st = { ...(sc.settings || {}), ...patch }; const { error } = await SB.from("schools").update({ settings: st }).eq("id", sc.id); if (error) return alertMsg(errText(error)); sc.settings = st; store.set("ckr:schools", SCHOOLS); bkToast(note || "Saved."); };
+    { const hs = $("#setHold"); if (hs) hs.onchange = e => { const n = +e.target.value; const st2 = { ...(sc.settings || {}) }; if (n) st2.holdAfter = n; else delete st2.holdAfter; SB.from("schools").update({ settings: st2 }).eq("id", sc.id).then(({ error }) => { if (error) return alertMsg(errText(error)); sc.settings = st2; store.set("ckr:schools", SCHOOLS); bkToast(n ? `Billing hold after ${n} unpaid flight${n === 1 ? "" : "s"}.` : "Billing hold off."); }); }; }
     { const ip = $("#setIndep"); if (ip) ip.onchange = e => sv({ allowIndep: e.target.checked }, e.target.checked ? "Instructors can now set up independent students (School → You)." : "Independent students turned off for new set-ups. Existing private workspaces stay with their instructors."); }
     $("#setIns").onchange = e => sv({ insReq: e.target.checked }, e.target.checked ? "Insurance is now on every student's checklist." : "Insurance is no longer required.");
     $("#setPhone").onchange = e => { const v = String(e.target.value || "").replace(/[^0-9+()\-. x]/g, "").trim().slice(0, 30); if (v && v.replace(/\D/g, "").length < 7) return alertMsg("That phone number looks too short."); e.target.value = v; sv({ officePhone: v }, v ? "Office phone saved." : "Office phone removed."); };

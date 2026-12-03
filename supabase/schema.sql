@@ -3103,7 +3103,7 @@ alter table public.schools add constraint schools_grants_ok check (
     jsonb_typeof(settings->'grants') = 'object'
     and ((settings->'grants') - 'instructor' - 'office' - 'maintenance') = '{}'::jsonb
     and not jsonb_path_exists(settings->'grants', '$.* ? (@.type() != "object")')
-    and not jsonb_path_exists(settings->'grants', '$.*.keyvalue() ? (!(@.key == "office" || @.key == "billing" || @.key == "maint") || @.value.type() != "boolean")')));
+    and not jsonb_path_exists(settings->'grants', '$.*.keyvalue() ? (!(@.key == "office" || @.key == "billing" || @.key == "billview" || @.key == "maint") || @.value.type() != "boolean")')));
 
 -- renters fly only the airplanes the office has checked them out in
 alter table public.people add column if not exists checkouts uuid[] not null default '{}';
@@ -3216,3 +3216,57 @@ create policy cp_update on public.cover_points for update to authenticated using
   with check (public.is_member(school_id) and (scope = 'mine' or public.can_edit_syllabus(school_id)));
 create policy cp_delete on public.cover_points for delete to authenticated using (created_by = auth.uid() or public.is_admin(school_id));
 grant select, insert, update, delete on public.cover_points to authenticated;
+
+-- =====================================================================================
+-- Part 22 (2.2): billing in two strengths, and a hold after too many unpaid flights.
+-- "billview" lets an instructor see only what their own students owe and how many flights are unpaid: no charges,
+-- no payments, no payment details, no other students. "billing" is the full office ability (charging, payments).
+-- The owner can set how many unpaid flights a student may have; at that number new bookings for the student stop
+-- (the office can still book, and the hold lifts by itself once they pay).
+-- =====================================================================================
+-- flights flown (finished bookings) that are not paid for yet: unbilled ones, plus the newest billed ones the balance still covers
+create or replace function public.unpaid_flights(p_student uuid) returns integer
+language plpgsql stable security definer set search_path = public as $$
+declare bal numeric; n int := 0; r record; acc numeric := 0;
+begin
+  select coalesce((select sum(amount) from charges where student_id = p_student and not voided), 0) - coalesce((select sum(amount) from payments where student_id = p_student and not voided), 0) into bal;
+  select count(*) into n from bookings b where b.student_id = p_student and b.status = 'done' and b.kind <> 'maintenance' and b.billed_at is null
+    and not exists (select 1 from charges c where c.booking_id = b.id and not c.voided);
+  if bal > 0.005 then
+    for r in select b.id, coalesce((select sum(amount) from charges c where c.booking_id = b.id and not c.voided), 0) amt from bookings b
+             where b.student_id = p_student and b.status = 'done' and exists (select 1 from charges c where c.booking_id = b.id and not c.voided) order by b.starts desc loop
+      exit when acc >= bal - 0.005; acc := acc + r.amt; n := n + 1;
+    end loop;
+  end if;
+  return n;
+end $$;
+revoke all on function public.unpaid_flights(uuid) from public, anon;
+-- an instructor's own students: what they owe and how many flights are unpaid, nothing else
+create or replace function public.my_student_balances(p_school uuid) returns table (student_id uuid, name text, balance numeric, unpaid integer, last_payment date, on_hold boolean)
+language sql stable security definer set search_path = public as $$
+  select s.id, s.name,
+    coalesce((select sum(amount) from charges c where c.student_id = s.id and not c.voided), 0) - coalesce((select sum(amount) from payments p where p.student_id = s.id and not p.voided), 0),
+    public.unpaid_flights(s.id),
+    (select max(day) from payments p where p.student_id = s.id and not p.voided),
+    coalesce((select (settings->>'holdAfter')::int from schools where id = p_school), 0) > 0 and public.unpaid_flights(s.id) >= (select (settings->>'holdAfter')::int from schools where id = p_school)
+  from students s
+  where s.school_id = p_school and (public.is_billing(p_school) or (public.can_do(p_school, 'billview') and (s.created_by = auth.uid() or auth.uid() = any(s.shared_with))));
+$$;
+revoke all on function public.my_student_balances(uuid) from public, anon;
+grant execute on function public.my_student_balances(uuid) to authenticated;
+alter table public.schools drop constraint if exists schools_holdafter_ok;
+alter table public.schools add constraint schools_holdafter_ok check (settings->'holdAfter' is null or jsonb_typeof(settings->'holdAfter') = 'null' or (jsonb_typeof(settings->'holdAfter') = 'number' and (settings->>'holdAfter')::numeric between 1 and 20 and (settings->>'holdAfter')::numeric = floor((settings->>'holdAfter')::numeric)));
+create or replace function public.bookings_unpaid_hold() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare lim int; n int;
+begin
+  if new.student_id is null or new.status <> 'booked' or new.kind = 'maintenance' then return new; end if;
+  if tg_op = 'UPDATE' and old.status = 'booked' and old.student_id is not distinct from new.student_id then return new; end if;
+  select nullif(settings->>'holdAfter', '')::int into lim from schools where id = new.school_id;
+  if lim is null or lim < 1 or public.is_billing(new.school_id) then return new; end if;
+  n := public.unpaid_flights(new.student_id);
+  if n >= lim then raise exception 'Billing hold: % unpaid flight(s). The student needs to pay before booking more (the office can still book).', n; end if;
+  return new;
+end $$;
+drop trigger if exists bookings_unpaid_hold on public.bookings;
+create trigger bookings_unpaid_hold before insert or update on public.bookings for each row execute function public.bookings_unpaid_hold();
