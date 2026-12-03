@@ -598,7 +598,8 @@ body.stumode .tabs, body.stumode #who, body.stumode .topbar nav{display:none!imp
 .sbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.sbar i{display:block;height:100%;background:#2e9e5b;border-radius:5px}
 .stumsg{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:#2e9e5b1a}
 .stuhrs{display:flex;gap:10px}.stuhrs div{flex:1;text-align:center;background:var(--bg);border-radius:10px;padding:8px 4px}.stuhrs b{display:block;font-size:22px}.stuhrs span{font-size:12px;color:var(--mute)}
-.hwitem{border-top:1px solid var(--line);padding:10px 0}.hwitem:first-of-type{border-top:0}.hwitem.note{background:#2e9e5b12;border-radius:10px;padding:10px;border:0;margin:6px 0}
+.setsaved{margin:14px 0 0}.setsec .sect{display:flex;align-items:center;gap:8px;margin-bottom:2px}.setn{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent,#2b5fb8);color:#fff;font-size:12px;letter-spacing:0}.setwhat{margin:0 0 8px}.setrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:8px 20px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}.setsec .panel>.setrow:first-child,.setsec .panel>div>.setrow:first-child{border-top:0;padding-top:0}.setl{display:flex;flex-direction:column;gap:2px}.setc{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.setc>input,.setc>select,.setc>textarea{width:100%;box-sizing:border-box}.setc>select+input{width:100%}.setc .durgrid,.setc.durgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;width:100%}.setc.durgrid label{display:flex;flex-direction:column;gap:2px}.swl{display:inline-flex;gap:8px;align-items:center;font-weight:600}.swl input{width:20px;height:20px}.setfull{grid-template-columns:1fr}.setfull .setc.durgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.sylpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-bottom:6px}.sylpick .kindbtn{display:flex;flex-direction:column;gap:2px;cursor:pointer;text-align:left}.sylpick input{position:absolute;opacity:0;pointer-events:none}.sylpick .kindbtn:has(input:focus-visible){outline:2px solid var(--accent,#2b5fb8)}.setmore{margin-top:10px}.setmore summary{cursor:pointer;color:var(--muted)}@media(max-width:700px){.setrow{grid-template-columns:1fr}}
+.hwitem{border-top:1px solid var(--line);padding:10px 0;display:block}.hwitem:first-of-type{border-top:0}.hwitem.note{background:#2e9e5b12;border-radius:10px;padding:10px;border:0;margin:6px 0;display:flex;gap:10px;align-items:flex-start}.hwhead{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.hwck{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--accent,#2e7d5b)}.hwbody{padding-left:32px}.hwwhy{display:inline-block;margin-left:6px;font-size:12px;padding:1px 7px;border-radius:9px;background:#d9770622;color:light-dark(#8a4b05,#f3b26b)}.hwitem.small{display:flex;gap:10px;align-items:center;padding:6px 0;color:var(--muted)}.hwdone{margin-top:10px}.hwdone summary{cursor:pointer;color:var(--muted);padding:6px 0}
 .hwres a,.hwres .linkbtn{display:inline-flex;align-items:center;gap:4px;min-height:36px;margin:2px 8px 2px 0}
 .reslist2{list-style:none;margin:4px 0 8px;padding:0}.reslist2 li{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}
 .resadd{display:grid;gap:8px;margin-top:6px}.resadd input,.resadd select{min-height:44px}
@@ -1146,7 +1147,8 @@ button.insl{border:1px solid var(--line);background:var(--sheet);color:var(--ink
     <p class="meta" style="margin:4px 0 6px">Version 2.2 · built on the Private Pilot ACS (FAA-S-ACS-6C)</p>
     <nav class="helpnav" aria-label="Help topics"><a href="#h-22">New in 2.2</a><a href="#h-around">Getting around</a><a href="#h-students">Students</a><a href="#h-plan">Training plans</a><a href="#h-grading">Grading</a><a href="#h-ckr">Checkride prep</a><a href="#h-dash">Dashboard</a><a href="#h-stuapp">Student app</a><a href="#h-res">Resources and documents</a><a href="#h-office">Office and maintenance</a><a href="#h-sched">Schedule and billing</a><a href="#h-holds">Holds and squawks</a><a href="#h-setup">Set-up and records</a><a href="#h-offline">No signal</a><a href="#h-ac">Aircraft</a><a href="#h-end">Endorsements</a><a href="#h-admin">For admins</a></nav>
     <h3 id="h-22">New in 2.2</h3>
-    <ul><li><b>Simple View</b> (the Simple switch at the top of every page, for every role): card grids become tidy lists and extras step aside; colors stay the same. The directory becomes a plain A–Z list. It's remembered for you on every device.</li>
+    <ul><li><b>Homework checklist</b> (student app): built only from real grades. A ground area goes on when its quiz was under 100% (or you marked it Review); a flight item when its newest grade is 1-4. A later perfect grade takes it off. Skipped, credited and before-the-app lessons add nothing. It also lists what to read for the next 1-2 lessons; once a lesson is done, its reading goes away and only weak areas stay. Students tick items off; a new weak grade on the same area brings it back.</li>
+    <li><b>Simple View</b> (the Simple switch at the top of every page, for every role): card grids become tidy lists and extras step aside; colors stay the same. The directory becomes a plain A–Z list. It's remembered for you on every device.</li>
     <li><b>Notices</b> (the bell): bookings made, changed or cancelled for you, requests, and reminders. With your OK the phone also pops up a notice while the app is open. Text and email notices can be switched on in School → Setup → Messages once the school has a text/email account.</li>
     <li><b>People and documents</b> (Office → People): each profile has a <b>Required documents</b> list (including pilot certificates already held and, if the school asks, insurance). Tick what's still needed and the student is told. <b>New version</b> on a file keeps the old one in the history.</li>
     <li><b>Requests:</b> students and renters use <b>Ask to change</b> on locked details, or <b>Ask to be removed</b>. The office approves or declines on the office home. Training records are never removed.</li>
@@ -1165,7 +1167,8 @@ button.insl{border:1px solid var(--line);background:var(--sheet);color:var(--ink
     <li><b>What students see</b> (admins: School → Setup): students always see their next lesson, homework and progress. Their account (billing), booked lessons, documents, practice, logbook and My info can each be turned on or off; billing starts off. While a school is getting set up, an instructor can use the app on their own and turn the rest on later.</li>
     <li><b>Independent students:</b> an admin can let instructors also teach on their own (School → Setup → School details). The instructor then sets up a private workspace (School → You → Set up my independent students), optionally with the school's syllabus. Switch between the school and your independent students with the workspace picker at the top. The school never sees those students, airplanes, lessons or payments; its schedule only shows you as busy (grey stripes in the Instructors week view), and nobody can double-book you across the two. Record payments (Zelle, cash) on each independent student's Account.</li>
     <li><b>Renters</b> see how busy each airplane is on their home; <b>Book a rental</b> or tapping a day opens the week calendar for that airplane to pick an open time.</li>
-    <li><b>Who sees what</b> (administrators: School → Setup): a grid of roles (instructors, office, maintenance) and what they may use (Office page, Billing, Fleet and maintenance). Administrators (owner, chief pilot) always have everything and are the only ones who change settings. <b>Can edit syllabi</b> is separate, set per instructor in the staff list.</li>
+    <li><b>Who sees what</b> (administrators: School → Setup): a grid of roles (instructors, office, maintenance) and what they may use (Office page, Billing, Fleet and maintenance). Administrators (owners) always have everything and are the only ones who change settings.</li>
+    <li><b>Who edits the syllabus</b> (School → Set-up): pick <b>Chief instructor only</b> (mark them on People: the role list has Chief instructor) or <b>Every instructor</b>, for a small team of CFIs who share it. Turn off <b>Owners edit</b> if your owners aren't instructors; an owner who teaches can still be marked Chief instructor. The database enforces it.</li>
     <li><b>Schedule filter:</b> tap <b>Filter</b> to pick airplanes, instructors and which lesson types to show. A small key above the week shows only the colors for what you color by.</li>
     <li><b>Who sees what</b> lists each ability with what it allows and what it's not needed for. Billing comes in two strengths: <b>see what their students owe</b> (instructors see only their own students' balance and unpaid flights, no payment details) and <b>charge and take payments</b> (everyone's accounts). <b>Maintenance records</b> is for editing inspections, holds and tach; nobody needs it to report a squawk or see an airplane's status.</li>
     <li><b>Billing hold</b> (School → Setup → School details): after the number of unpaid flights you choose, instructors can't book the student again until they pay. The office can still book, and the hold lifts by itself once they pay. Unpaid flights = finished flights not billed yet, plus billed ones the balance still covers.</li>
@@ -1223,7 +1226,7 @@ button.insl{border:1px solid var(--line);background:var(--sheet);color:var(--ink
     <li>Your flight training in the last 24 hours is shown against the 8-hour limit (61.195(a)).</li>
     <li><b>Weekly / monthly report</b> summarizes every student's strengths, weaknesses and things to note, ready to print.</li>
     <li><b>Milestones</b> lists every student at, or within 3 lessons of, a first solo, cross-country, stage check, mock checkride, or a scheduled checkride, so the closest get flown first. Milestones are picked up from lesson titles automatically; to set one yourself, use the <b>Milestone</b> choice when you add or edit a lesson (in a student's plan or in the syllabus editor): towered-airport solo, short or long solo cross-country, first solo, stage check and more, or <b>Other</b> with your own name. "Not a milestone" turns off an automatic one. Milestone lessons show a Milestone badge in the plan.</li>
-    <li><b>One lesson with someone else</b>: on a milestone lesson, the student's instructor (or an admin) can assign that one lesson to another instructor or the chief pilot. They get the student for that lesson only, and their access ends by itself when it's marked done. Use Share on the student page to hand over more than one lesson.</li></ul>
+    <li><b>One lesson with someone else</b>: on a milestone lesson, the student's instructor (or an admin) can assign that one lesson to another instructor or the chief instructor. They get the student for that lesson only, and their access ends by itself when it's marked done. Use Share on the student page to hand over more than one lesson.</li></ul>
     <h3 id="h-ac">Aircraft and avionics</h3>
     <ul><li>The Cessna 152 (1979 POH) and 1956 Cessna 172 come built in. Admins use <b>+ Add aircraft</b> or <b>Edit</b> to set up each tail number; everything is checked before it saves.</li>
     <li>Give each student an aircraft type; if the school has several airplanes of that type, each lesson has a dropdown to pick the tail number. Questions and numbers then use that airplane.</li>
@@ -1500,7 +1503,11 @@ let SB = null, ME = null, MYNAME = "", STUDENTS = [], MEMBERS = [], SCHOOLS = []
 const cur = () => STUDENTS.find(x => x.id === prefs.sid) || (typeof ARCHIVED !== "undefined" ? ARCHIVED.find(x => x.id === prefs.sid) : undefined);
 const school = () => SCHOOLS.find(s => s.id === prefs.school) || SCHOOLS[0] || null;
 const myRole = () => (school() || {}).role || "instructor";
-const canSyl = () => { const sc = school(); return !!sc && (sc.role === "admin" || !!sc.canSyl); };
+// who edits the syllabus is the owner's choice (School → Set-up; Part 24 of schema.sql enforces it)
+const sylMode = sc => (((sc || school() || {}).settings || {}).sylEdit === "all") ? "all" : "chief";
+const ownerSyl = sc => (((sc || school() || {}).settings || {}).ownerSyl) !== false;
+const memberSyl = (m, sc) => !!m && m.active !== false && (!!m.can_edit_syllabus || (m.role === "admin" && ownerSyl(sc)) || (sylMode(sc) === "all" && (m.role === "instructor" || (m.also || []).includes("instructor"))));
+const canSyl = () => { const sc = school(); return !!sc && (!!sc.canSyl || (sc.role === "admin" && ownerSyl(sc)) || (sylMode(sc) === "all" && (sc.role === "instructor" || (sc.also || []).includes("instructor")))); };
 const pkey = (sid, r) => `ckr:p:${sid}:${r}`;
 function setSync(t) { const el = $("#sync"); if (el) el.textContent = t; }
 const configured = () => !!(CFG.supabaseUrl && CFG.supabaseAnonKey && !/PASTE/.test(CFG.supabaseUrl + CFG.supabaseAnonKey) && window.supabase);
@@ -1554,7 +1561,7 @@ async function loadSchools() {
   if (!error && (data || []).length && !("can_edit_syllabus" in data[0])) NEED_UPDATE = true;
   if (error && /can_edit_syllabus/.test(error.message || "")) { NEED_UPDATE = true; ({ data, error } = await SB.from("members").select("role, display_name, schools(id, name, join_code, home_airport, radius_nm)").eq("user_id", ME)); }
   if (error) { setSync(netFail(error) ? reachText(error) : "Couldn't reach your school's records: " + errText(error)); SCHOOLS = store.get("ckr:schools", []); return; }
-  const all = (data || []).filter(m => m.schools).map(m => ({ ...m.schools, settings: m.schools.settings || {}, role: m.role, also: m.also || [], alsoKnown: "also" in m, active: m.active !== false, myName: m.display_name, canSyl: m.role === "admin" || !!m.can_edit_syllabus }));
+  const all = (data || []).filter(m => m.schools).map(m => ({ ...m.schools, settings: m.schools.settings || {}, role: m.role, also: m.also || [], alsoKnown: "also" in m, active: m.active !== false, myName: m.display_name, canSyl: !!m.can_edit_syllabus }));
   SCHOOLS = all.filter(z => z.active); REMOVED_FROM = all.filter(z => !z.active);
   store.set("ckr:schools", SCHOOLS);
 }
@@ -2864,7 +2871,7 @@ async function renderSchool(skipFetch) {
       ${admin ? backupBoxHtml().replace('<p class="meta" id="bkMsg" role="status"></p>', "").replace('id="bkAll"', 'id="bkAll"') : ""}<div class="row">${admin ? `<span class="meta">Older formats:</span>` : ""}<button class="btn ${admin ? "" : "pri"}" id="bkJson">Download backup</button><button class="btn" id="bkCsv">Download progress report (spreadsheet)</button>${admin ? `<label class="btn ghost" style="display:inline-flex;align-items:center;cursor:pointer">Restore from backup…<input id="bkRestore" type="file" accept=".json,application/json" hidden></label>` : ""}</div>
       <p class="meta" id="bkMsg" style="margin:6px 0 0"></p></div>
     </div>
-    ${admin ? `<div class="sct" data-sct="setup">${setupHtml()}<h3 class="sect">Activity log</h3><div class="panel" id="auditBox"><p class="meta">Loading…</p></div></div>` : ""}
+    ${admin ? `<div class="sct" data-sct="setup">${setupHtml()}<h3 class="sect">Activity log <span class="meta" style="text-transform:none;font-weight:400">who changed what, newest first</span></h3><div class="panel" id="auditBox"><p class="meta">Loading…</p></div></div>` : ""}
     <div class="sct" data-sct="people">${staffHtml(sc, admin)}</div>
     <div class="sct" data-sct="logbook"><h3 class="sect">My logbook</h3><div class="panel" id="myLb"></div></div>
     <div class="sct" data-sct="content">${caps().teach ? `<details class="panel" id="covBox" style="margin-top:18px"><summary><b>My material: what's missing</b> <span class="meta" id="covSum">videos, links and documents per topic</span></summary><div id="covBody"><p class="meta">Loading…</p></div></details>` : ""}<div class="panel" id="bankBox" style="margin-top:18px"><p class="meta">Loading the question bank…</p></div>
@@ -4354,7 +4361,7 @@ function assignHtml(x, l) {
   if (!canEdit && !on.includes(ME)) return on.length ? `<div class="assign"><p class="meta" style="margin:0">This lesson is assigned to ${on.map(u => `<b>${esc(who(u))}</b>`).join(", ")}.</p></div>` : "";
   return `<div class="assign" id="assignBox"><div class="row" style="justify-content:space-between;align-items:baseline"><b>Flying this one with someone else?</b><span class="meta">Milestone lesson</span></div>
     ${on.map(u => `<div class="assignon"><span>${u === ME ? `<b>You're assigned this lesson</b> by ${esc(who(x.createdBy))}` : `Assigned to <b>${esc(who(u))}</b>`} for this lesson only. ${u === ME ? "Your" : "Their"} access to ${esc(x.name)} ends when it's marked done.</span>${canEdit ? `<button class="btn ghost" data-unassign="${esc(u)}">Remove</button>` : ""}</div>`).join("")}
-    ${canEdit ? `<p class="meta" style="margin:6px 0">Give another instructor or the chief pilot ${esc(x.name)} for this lesson only, instead of sharing the whole student. They can see the student and teach and sign off this lesson; access ends automatically when it's marked done.</p>
+    ${canEdit ? `<p class="meta" style="margin:6px 0">Give another instructor or the chief instructor ${esc(x.name)} for this lesson only, instead of sharing the whole student. They can see the student and teach and sign off this lesson; access ends automatically when it's marked done.</p>
     <div class="row"><select id="asWho" class="f" style="flex:1 1 220px;min-height:44px"><option value="">Choose an instructor…</option>${cands.map(m => `<option value="${esc(m.user_id)}" ${full.has(m.user_id) ? "disabled" : ""}>${esc(m.display_name || "Instructor")}${m.role === "admin" ? " (chief instructor)" : ""}${full.has(m.user_id) ? " (already shares this student)" : ""}</option>`).join("")}</select><button class="btn pri" id="asGo">Assign this lesson</button></div><p class="msg" id="asMsg"></p>` : ""}</div>`;
 }
 function bindAssign(x, l, redraw) {
@@ -4738,6 +4745,9 @@ const WN22 = [
   { r: "office", t: "<b>Office home</b> shows what needs you: to bill, unpaid, details to check, requests and missing documents." },
   { r: "student", t: "<b>Call office</b> button, and <b>Ask to change</b> for details the office has locked. You can also ask to be removed (your training record is kept)." },
   { r: "student", t: "<b>Required documents</b> on My info show what the office still needs from you." },
+  { r: "admin", t: "<b>Who edits the syllabus</b> (School → Set-up): Chief instructor only, or every instructor. Owners can be in or out. Chief instructor is now a role on the People tab." },
+  { r: "student", t: "<b>Homework is a checklist:</b> tick each item once you've reviewed it. It lists only areas from your real lessons that weren't at the standard yet, plus what to read for your next one or two lessons. If a later lesson shows an area still needs work, it comes back." },
+  { r: "teach", t: "<b>Homework, smarter:</b> students now get only areas quizzed under 100% or flight items graded under 5 (from lessons they actually flew, never skipped or credited ones), plus prep for their next 1-2 lessons. They tick items off; a new weak grade brings it back." },
   { r: "student", t: "<b>Practice</b> is now multiple choice, so you get a real score. Prefer flashcards? Tick “Flashcards instead”." },
   { r: "renter", t: "<b>Ask for an instructor</b> when you book: pick one and they accept or decline. <b>Call office</b> is one tap away." },
   { r: "renter", t: "<b>Book from a calendar:</b> your home shows how busy each airplane is; Book a rental (or tap a day) opens the week calendar so you can pick an open time." },
@@ -6651,14 +6661,26 @@ async function buildStudentView(x, y, plan) {
   const inPrep0 = ckrTabOn(x), acsOn = !!(inPrep0 || sh.acs);
   const topicTitle = k => acFill((topicOf(k) || {}).title || k, CUR_AC), refs = k => ((topicOf(k) || {}).refs || []).map(r => acFill(r, CUR_AC)).filter(r => acsOn || !/\bACS\b|FAA-S-ACS/i.test(r));
   const practiceLine = (k, flt) => { const t = topicOf(k) || {}; if (flt) return `Chair-fly it at home: the flow, the callouts and what a good one looks like.`; const o = (t.outline || []).filter(p => !/^\[/.test(p)).slice(0, 2).map(p => acFill(p, CUR_AC)); return o.length ? "Be ready to explain: " + o.join("; ") : "Reread the source and be ready to explain it in your own words."; };
-  // homework: ground areas below 80% (or marked Review) and flight items graded 1–2, newest first, one entry per topic
-  const hw = [], seenK = new Set();
-  [...ls].reverse().forEach(l => { const r = L[l.id]; if (!r || !["done", "prog"].includes(r.st) || r.prior) return; const flt = l.kind !== "GND";
+  // homework (a checklist the student ticks off). Only from what actually happened with this student:
+  //  - "fix": the newest grade on each area, if it was under the standard (ground quiz under 100% or marked Review;
+  //    flight item graded 1-4). A later perfect grade clears it. Skipped, credited and before-the-app lessons add nothing.
+  //  - "prep": the areas of the next 1-2 lessons, so the student reads ahead. Once a lesson is done its prep items go;
+  //    only the areas that came out deficient stay (as "fix").
+  //  - instructor notes and focus flags. Each item has an id that changes with a new grade, so a tick never hides a fresh problem.
+  const hw = [], seenK = new Set(), lname = l => studentTitle((l.code ? l.code + ": " : "") + l.title);
+  [...ls].reverse().forEach(l => { const r = L[l.id]; if (!r || !["done", "prog"].includes(r.st) || r.prior) return; const flt = l.kind !== "GND", when = String(r.date || r.at || "");
     (l.items || []).forEach(it => { const k = itemKey(it, l.tasks); if (!k || seenK.has(k)) return; const q = (r.qz || {})[it.id], gm = (r.gm || {})[it.id], g = +((r.g || {})[it.id]);
-      const weak = flt ? (g >= 1 && g <= 2) : ((q && q.pct < 80) || gm === "R"); if (!weak) { seenK.add(k); return; }
-      seenK.add(k); hw.push({ k, title: topicTitle(k), src: refs(k), practice: practiceLine(k, flt), from: studentTitle((l.code ? l.code + ": " : "") + l.title), d: r.date || "" }); });
-    if (r.sn && String(r.sn).trim()) hw.push({ note: String(r.sn).trim().slice(0, 600), from: studentTitle((l.code ? l.code + ": " : "") + l.title), d: r.date || "" }); });
-  Object.entries(plan.F || {}).forEach(([k, f]) => { if (f.on && !seenK.has(k) && topicOf(k)) { seenK.add(k); hw.push({ k, title: topicTitle(k), src: refs(k), practice: practiceLine(k, true), from: "", d: "" }); } });
+      const graded = flt ? (g >= 1 && g <= 5) : ((q && q.pct != null) || !!gm); if (!graded) return; // not graded on this lesson: look further back
+      seenK.add(k); const weak = flt ? g <= 4 : ((q && q.pct != null && q.pct < 100) || gm === "R"); if (!weak) return;
+      // never a score or grade to the student (student-safe rule): just what kind of work it needs
+      const why = flt ? "More practice" : q && q.pct != null ? "Quiz review" : "Review";
+      hw.push({ id: `w|${k}|${flt ? "g" + g : q && q.pct != null ? "q" + Math.round(q.pct) : "r"}|${when}`.slice(0, 200), kind: "fix", k, title: topicTitle(k), src: refs(k), practice: practiceLine(k, flt), why, from: lname(l), d: r.date || "" }); });
+    if (r.sn && String(r.sn).trim() && hw.filter(z => z.note).length < 2) hw.push({ id: `n|${l.id}|${when}`.slice(0, 200), kind: "note", note: String(r.sn).trim().slice(0, 600), from: lname(l), d: r.date || "" }); });
+  Object.entries(plan.F || {}).forEach(([k, f]) => { if (f.on && !hw.some(z => z.k === k) && topicOf(k)) hw.push({ id: `f|${k}`.slice(0, 200), kind: "fix", k, title: topicTitle(k), src: refs(k), practice: practiceLine(k, true), why: "Your instructor wants you to focus on this", from: "", d: "" }); });
+  const open = l => !["done", "credit", "skip"].includes((L[l.id] || {}).st) && !l.endorse, i0 = nx ? ls.findIndex(l => l.id === nx.id) : -1;
+  const ahead = i0 < 0 ? [] : [ls[i0], ...ls.slice(i0 + 1).filter(open)].slice(0, 2);
+  ahead.forEach((l, j) => { const flt = l.kind !== "GND"; (l.items || []).forEach(it => { const k = itemKey(it, l.tasks); if (!k || hw.some(z => z.k === k)) return;
+    hw.push({ id: `p|${l.id}|${k}`.slice(0, 200), kind: "prep", k, title: topicTitle(k), src: refs(k), practice: practiceLine(k, flt), lesson: lname(l), soon: j === 0, d: (L[l.id] || {}).date || "" }); }); });
   // stage readiness: the current stage only (stage 3 only once in checkride prep); never "Ready" until signed off
   let si = nx ? Math.max(0, stages.findIndex(s => s.id === nx.stage.id)) : stages.length - 1; const inPrep = ckrTabOn(x);
   if (si >= 2 && !inPrep) si = 1;
@@ -6685,9 +6707,9 @@ async function buildStudentView(x, y, plan) {
   const lessons = ls.filter(l => !l.endorse).map(l => { const r = L[l.id] || {}, lg = sh.grades && ["done"].includes(r.st) ? lessonWordOf(l, r) : ""; return { code: l.code || "", title: studentTitle(l.title), st: ["done", "credit"].includes(r.st) ? "Done" : r.st === "prog" ? "In progress" : nx && l.id === nx.id ? "Next" : r.st === "skip" ? "" : "Coming up", word: lg }; }).filter(l => l.st);
   const instr = [x.createdBy, ...(x.sharedWith || [])].filter(Boolean).slice(0, 3);
   return { v: 2, at: Date.now(), name: x.name, school: (school() || {}).name || "", instr: instr.map(u => (MEMBERS.find(m => m.user_id === u) || {}).display_name || (u === ME ? MYNAME : "")).filter(Boolean), instrIds: instr, rating: y.course || "Private Pilot ASEL", ratingKey: /instrument/i.test(y.course || "") ? "instrument" : "private",
-    ac: stuType(x), acTail: CUR_AC && CUR_AC.tail ? CUR_AC.tail : "", next: nextLesson, stage, homework: hw.slice(0, 30), wins, heads,
+    ac: stuType(x), acTail: CUR_AC && CUR_AC.tail ? CUR_AC.tail : "", next: nextLesson, stage, homework: [...hw.filter(z => z.kind !== "prep").slice(0, 30), ...hw.filter(z => z.kind === "prep").slice(0, 24)], wins, heads,
     hours: { total: h.total || 0, dual: h.dual || 0, solo: h.solo || 0, xc: (h.xc || 0) + (h.soloxc || 0), soloxc: h.soloxc || 0, night: h.night || 0 },
-    lessons, grades: !!sh.grades, hideRes: [...new Set([...(plan.HR || []), ...(((MYPREF || {}).resOff) || [])])].slice(0, 400), weakTopics: hw.filter(z => z.k).map(z => z.k), nextTopics: nextLesson ? nextLesson.covers.map(c => c.k).filter(Boolean) : [],
+    lessons, grades: !!sh.grades, hideRes: [...new Set([...(plan.HR || []), ...(((MYPREF || {}).resOff) || [])])].slice(0, 400), weakTopics: hw.filter(z => z.k && z.kind !== "prep").map(z => z.k), nextTopics: nextLesson ? nextLesson.covers.map(c => c.k).filter(Boolean) : [],
     briefs: inPrep ? ls.filter(l => l.ckr && !["done", "credit"].includes((L[l.id] || {}).st)).slice(0, 1).map(l => l.ckr.oral) : [],
     acs: acsOn || sh.acsQuiz ? await acsForStudent(!!(sh.acsQuiz || inPrep)) : null, acsOn,
     review: inPrep && sh.ckrReview !== false ? await ckrReviewFor(x, plan, ls, sh) : null,
@@ -6767,6 +6789,21 @@ async function loadStudentView() {
   const { data, error } = await SB.from("student_views").select("data, updated_at").eq("student_id", STU.student_id).maybeSingle();
   if (error) { STU.err = netFail(error) ? reachText(error) : errText(error); STU.view = store.get("ckr:stuview", null); }
   else { STU.err = ""; STU.view = data ? data.data : null; if (STU.view) store.set("ckr:stuview", STU.view); }
+  await loadHwDone();
+}
+/* homework checklist: what the student has ticked (Part 23 of schema.sql). Ticked items drop off the list; a new weak grade
+   makes a new item id, so it comes back by itself. */
+const hwId = z => z.id || ("x|" + (z.k || z.note || z.title || "")).slice(0, 200);
+async function loadHwDone() {
+  if (!STU) return; STU.hwd = new Set(store.get("ckr:hwd", []));
+  try { const { data, error } = await SB.from("homework_done").select("item").eq("student_id", STU.student_id); if (!error) { STU.hwd = new Set((data || []).map(r => r.item)); store.set("ckr:hwd", [...STU.hwd]); } } catch (e) {}
+}
+const hwTicked = z => !!(STU && STU.hwd && STU.hwd.has(hwId(z)));
+const hwOpen = v => ((v && v.homework) || []).filter(z => !hwTicked(z));
+async function hwTick(id, on) {
+  if (!STU) return; STU.hwd = STU.hwd || new Set(); on ? STU.hwd.add(id) : STU.hwd.delete(id); store.set("ckr:hwd", [...STU.hwd]);
+  try { const r = on ? await SB.from("homework_done").insert({ student_id: STU.student_id, item: id }) : await SB.from("homework_done").delete().eq("student_id", STU.student_id).eq("item", id);
+    if (r && r.error && !/duplicate/i.test(r.error.message || "")) bkToast(esc(netFail(r.error) ? "Saved on this device only for now (no connection)." : errText(r.error))); } catch (e) {}
 }
 
 /* =====================================================================================
@@ -6900,10 +6937,10 @@ function ckrReviewHtml(v) {
 /* the student's home, in the same layout as every other home: greeting, tiles, quick actions, then what's next and what to work on */
 function stuHome2Html(v) {
   if (!v) return stuHomeHtml(v);
-  const nx = v.next, s = v.stage || {}, hw = (v.homework || []).filter(z => z.k), hrs = v.hours || {}, rq = s.reqs || [], rd = rq.filter(r => r.done).length, sec = (t, inner, cls, id) => homeSec(t, inner, "", cls, id);
+  const nx = v.next, s = v.stage || {}, hw = hwOpen(v).filter(z => z.k).sort((a, b) => (a.kind === "prep") - (b.kind === "prep")), hrs = v.hours || {}, rq = s.reqs || [], rd = rq.filter(r => r.done).length, sec = (t, inner, cls, id) => homeSec(t, inner, "", cls, id);
   return `<div class="ofhome stuhome2">${homeHero(nx ? `Next lesson: <b>${esc((nx.code ? nx.code + ": " : "") + nx.title)}</b>${nx.date ? ", " + esc(fmtD(nx.date)) : ""}.` : "All lessons complete. Great work!")}
     <div class="ofstats">${homeTile("upcoming", "s1", nx && nx.date ? esc(fmtD(nx.date).slice(0, 5)) : "–", "Next lesson", nx ? `with ${esc(((v.instr || [])[0] || "your instructor").split(" ")[0])}` : "none planned", `<svg viewBox="0 0 24 24">${NAVICO.schedule}</svg>`, "stuNextT")}
-      ${homeTile("homework", "s2", hw.length, "Homework", hw.length ? "to review" : "all done", ICO.file)}
+      ${homeTile("homework", "s2", hw.length, "Homework", hw.length ? "to do" : "all done", ICO.file)}
       ${homeTile(stuSee("logbook") ? "logbook" : "stage", "s4", fmtH(hrs.total), "Flight hours", `${fmtH(hrs.solo)} solo · ${fmtH(hrs.xc)} cross-country`, ICO.train)}
       ${homeTile("stage", "s3", rq.length ? `${rd}/${rq.length}` : esc(String(s.n || 1)), `Stage ${s.n || 1}`, esc(s.name || "requirements"), ICO.shield)}</div>
     <div class="ofquick">${nx ? `<button class="qa" data-stab="upcoming"><span>${ICO.clock}</span>Get ready</button>` : ""}${(v.features || {}).practice === false || !stuSee("practice") ? "" : `<button class="qa" data-stab="practice"><span>${ICO.note}</span>Practice</button>`}${stuSee("logbook") ? `<button class="qa" data-stab="logbook"><span>${ICO.file}</span>My logbook</button>` : ""}${stuSee("myinfo") ? `<button class="qa" data-stab="me"><span>${ICO.person}</span>My info</button>` : ""}</div>
@@ -6924,7 +6961,7 @@ async function fillStuBooked(body) {
 }
 function stuHomeHtml(v, preview) {
   if (!v) return `<div class="card"><h2>Welcome!</h2><p>Your instructor hasn't shared your training plan yet. Check back after your next lesson.</p></div>`;
-  const nx = v.next, s = v.stage || {}, hw = (v.homework || []).filter(z => z.k).slice(0, 3), hrs = v.hours || {};
+  const nx = v.next, s = v.stage || {}, hw = hwOpen(v).filter(z => z.k).sort((a, b) => (a.kind === "prep") - (b.kind === "prep")).slice(0, 3), hrs = v.hours || {};
   return `<div class="stuhome">
     <div class="stucard"><span class="sk">Next lesson</span>${nx ? `<h3>${esc((nx.code ? nx.code + ": " : "") + nx.title)}</h3><p class="meta" style="margin:2px 0 6px">${nx.date ? esc(fmtD(nx.date)) + " · " : ""}with ${esc((v.instr || []).join(", ") || "your instructor")}</p>${nx.covers.length ? `<p style="margin:0">Covers: ${nx.covers.slice(0, 5).map(c => esc(c.t)).join(", ")}${nx.covers.length > 5 ? "…" : ""}</p>` : ""}${preview ? "" : `<button class="btn" data-stab="upcoming" style="margin-top:8px">Get ready →</button>`}` : `<h3>All lessons complete</h3>`}</div>
     ${ckrReviewHtml(v)}
@@ -6962,9 +6999,20 @@ function renderStudentApp() {
 }
 function renderStuHomework(body, v) {
   if (!v) { body.innerHTML = stuHomeHtml(null); return; }
-  const items = v.homework || [];
-  body.innerHTML = `<div class="stucard"><span class="sk">Homework</span><p class="meta" style="margin:2px 0 8px">Things to review before your next lessons, with where to find each one. Everyone has a list like this. It's how good pilots are made.</p>
-    ${items.length ? items.map((z, i) => z.note ? `<div class="hwitem note"><b>Notes from ${esc(z.from)}</b><p style="margin:4px 0 0">${esc(z.note)}</p></div>` : `<div class="hwitem"><b>${esc(z.title)}</b>${z.from ? `<span class="meta"> · from ${esc(z.from)}</span>` : ""}<p style="margin:4px 0 0">Read: ${esc(stuRefs(v, z.src).join("; ") || "Your instructor will point you to a source")}</p><p class="meta" style="margin:2px 0 0">${esc(z.practice || "")}</p><div class="hwres" data-hwres="${esc(z.k)}"></div></div>`).join("") : `<p>Nothing to review right now. Nice work!</p>`}</div>`;
+  const all = v.homework || [], open = all.filter(z => !hwTicked(z)), done = all.filter(hwTicked);
+  const fix = open.filter(z => z.kind !== "prep" && !z.note), notes = open.filter(z => z.note), prep = open.filter(z => z.kind === "prep");
+  const byLesson = [...new Set(prep.map(z => z.lesson || ""))];
+  const box = z => `<input type="checkbox" class="hwck" data-hwck="${esc(hwId(z))}" ${hwTicked(z) ? "checked" : ""} aria-label="Mark ${esc(z.title || "notes")} reviewed">`;
+  const row = z => z.note ? `<label class="hwitem note">${box(z)}<div><b>Notes from ${esc(z.from)}</b><p style="margin:4px 0 0">${esc(z.note)}</p></div></label>`
+    : `<div class="hwitem"><label class="hwhead">${box(z)}<span><b>${esc(z.title)}</b>${z.why ? `<span class="hwwhy">${esc(z.why)}</span>` : ""}${z.from ? `<span class="meta"> · ${esc(z.from)}</span>` : ""}</span></label>
+      <div class="hwbody"><p style="margin:4px 0 0">Read: ${esc(stuRefs(v, z.src).join("; ") || "Your instructor will point you to a source")}</p><p class="meta" style="margin:2px 0 0">${esc(z.practice || "")}</p><div class="hwres" data-hwres="${esc(z.k)}"></div></div></div>`;
+  const nothing = !open.length;
+  body.innerHTML = `<div class="stucard"><span class="sk">Homework</span><p class="meta" style="margin:2px 0 8px">Review each one, then tick it off. If a later lesson shows an area still needs work, it comes back here by itself.</p>
+    ${nothing ? `<p>${all.length ? "All done. Nice work!" : "Nothing to review right now. Nice work!"}</p>` : ""}
+    ${fix.length || notes.length ? `<p class="sk2">Work on${fix.length ? ` (${fix.length})` : ""}</p>${notes.map(row).join("")}${fix.map(row).join("")}` : ""}
+    ${byLesson.map(ln => `<p class="sk2">Get ready: ${esc(ln)}</p>${prep.filter(z => (z.lesson || "") === ln).map(row).join("")}`).join("")}
+    ${done.length ? `<details class="hwdone"><summary>Done (${done.length})</summary>${done.map(z => `<label class="hwitem small">${box(z)}<span>${esc(z.title || "Notes from " + (z.from || "your instructor"))}</span></label>`).join("")}</details>` : ""}</div>`;
+  body.querySelectorAll("[data-hwck]").forEach(c => c.onchange = async () => { await hwTick(c.dataset.hwck, c.checked); const o = body.querySelector(".hwdone"), keep = o && o.open; renderStuHomework(body, v); const n = body.querySelector(".hwdone"); if (n && keep) n.open = true; });
   fillResources(body, v);
 }
 function renderStuUpcoming(body, v) {
@@ -7247,7 +7295,7 @@ function auditLine(r) {
   const t = { joined: `${nm} joined as ${ROLEW(d.role)}`, left: `${nm} left the school`, deleted: `${nm}'s membership was deleted`, removed: `${nm} was removed`, reinstated: `${nm} was reinstated`,
     role: `${nm}: ${d.from !== d.to ? ROLEW(d.from) + " → " + ROLEW(d.to) : "role"}${JSON.stringify(d.also_from || []) !== JSON.stringify(d.also_to || []) ? " · also " + ((d.also_to || []).map(ROLEW).join(", ") || "nothing else") : ""}`,
     syllabus_access: `${nm} ${d.to ? "can now" : "can no longer"} edit syllabi`, renamed: `School renamed from “${d.from}” to “${d.to}”`,
-    settings: d.kind_from !== d.kind_to && d.kind_to ? `Plan changed to ${({ cfi: "Independent CFI", school: "Flight school", full: "Full operation" })[d.kind_to] || d.kind_to}` : `Settings changed${(d.changed || []).length ? " (" + d.changed.join(", ") + ")" : ""}`,
+    settings: d.kind_from !== d.kind_to && d.kind_to ? `Plan changed to ${({ cfi: "Independent CFI", school: "Flight school", full: "Full operation" })[d.kind_to] || d.kind_to}` : `Settings changed${(d.changed || []).length ? ": " + d.changed.map(k => SET_NAMES[k] || k).join(", ") : ""}`,
     logo: "Logo changed", student_moved_in: `${nm} moved in from ${d.from || "another workspace"}`, student_moved_out: `${nm} moved to ${d.to || "another workspace"}` }[r.action] || r.action;
   return `<div class="audrow"><span>${esc(t)}</span><span class="meta">${esc(new Date(r.at).toLocaleString([], { month: "numeric", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }))}${r.action !== "joined" && r.action !== "left" ? " · by " + esc(by) : ""}</span></div>`;
 }
@@ -7385,7 +7433,7 @@ function bindIndepBox() {
 }
 
 function grantHtml() { const st = settingsOf();
-  return `<p class="meta" style="margin:0 0 10px"><b>Administrators</b> (owner, chief pilot) always see and do everything, and are the only ones who change these settings. Each role already has what its job needs: instructors their students, lessons and the schedule; office staff the office and billing; maintenance the maintenance records. Use these to give a role more, or take something away. <b>Editing the syllabus</b> is separate, set per instructor in the staff list.</p>
+  return `<p class="meta" style="margin:0 0 10px"><b>Administrators</b> (owners) always have everything and are the only ones who change settings. Ticked boxes are each role's defaults. <b>Editing the syllabus</b> is set per instructor on the People tab.</p>
     <div class="grantlist">${GRANT_CAPS.map(([k, t, d, not]) => `<div class="grantcap"><div><b>${esc(t)}</b><p class="meta" style="margin:2px 0 0">${esc(d)}</p>${not ? `<p class="meta grantnot">${esc(not)}</p>` : ""}</div>
       <div class="grantroles">${GRANT_ROLES.map(([r, rn]) => `<label class="ckl"><input type="checkbox" data-grant="${r}|${k}" ${roleCan(r, k, st) ? "checked" : ""}> <span>${esc(rn)}</span></label>`).join("")}</div></div>`).join("")}</div>`; }
 
@@ -7726,31 +7774,36 @@ function periodFor(d) { const { every, start } = perOf(); if (every === "month")
 function setupHtml() {
   const st = settingsOf(), k = KINDS[st.kind] ? st.kind : "full", f = feats();
   const routes = ["r1", "r2", "r3", "r4", "r5", "r6"], hide = new Set(st.hideRoutes || []);
-  return `<h3 class="sect">Set up for your operation</h3><div class="panel" id="setupBox">
-    <p class="meta" style="margin:0 0 8px">Pick what fits. It only turns features on or off: nothing is deleted, and you can change it any time.</p>
-    <div class="kindpick">${Object.entries(KINDS).map(([id, v]) => `<button type="button" class="kindbtn ${k === id ? "on" : ""}" data-kind="${id}"><b>${esc(v.label)}</b><span class="meta">${esc(v.sub)}</span></button>`).join("")}</div>
-    <details style="margin-top:8px" ${st.features ? "open" : ""}><summary class="meta">Turn single features on or off</summary>
-      <div class="featlist">${FEATS.map(([id, n, d]) => `<label class="ckl"><input type="checkbox" data-feat="${id}" ${f[id] ? "checked" : ""}> <span><b>${esc(n)}</b> <span class="meta">${esc(d)}</span></span></label>`).join("")}</div></details>
-    <details style="margin-top:8px"><summary class="meta">Built-in mock checkrides (${6 - hide.size} of 6 shown)</summary>
-      <p class="meta" style="margin:4px 0">Untick any you don't use. Your school's own checkrides are added on the Checkride tab or in the syllabus.</p>
-      <div class="featlist">${routes.map(r => `<label class="ckl"><input type="checkbox" data-route="${r}" ${hide.has(r) ? "" : "checked"}> <span>${esc((ROUTE_NAMES[r] || r).replace(/\s*\(.*\)$/, ""))} <span class="meta">oral and flight</span></span></label>`).join("")}</div></details>
-    <details style="margin-top:8px"><summary class="meta">Documents each student must bring</summary>
-      <p class="meta" style="margin:4px 0">One per line. New students start with this checklist.</p>
-      <textarea id="setDocs" rows="4" maxlength="800" style="width:100%">${esc((st.docItems || DEFAULT_DOCS).join("\n"))}</textarea>
-      <label class="ckl"><input type="checkbox" id="setIns" ${st.insReq ? "checked" : ""}> <span><b>Students must have their own insurance</b> <span class="meta">Adds "${esc(INS_DOC)}" to every student's checklist. Leave unticked if the school's insurance covers students.</span></span></label></details>
-    <p class="meta" id="setMsg" style="margin:6px 0 0"></p></div>
-    <h3 class="sect">Who sees what</h3><div class="panel" id="grantBox">${grantHtml()}</div>
-    <h3 class="sect">What students see in their app</h3><div class="panel" id="stuShowBox">${stuShowHtml()}</div>
-    <h3 class="sect">School details</h3><div class="panel schdet">
-      <div class="sgrid"><label class="meta">Office phone <span class="meta">(students and renters get a Call office button)</span><input id="setPhone" type="tel" inputmode="tel" maxlength="30" value="${esc(st.officePhone || "")}" placeholder="(303) 555-0100"></label>
-        <label class="meta">Billing and payroll period<select id="setPer" class="f">${PERIODS.map(([k2, t]) => `<option value="${k2}" ${perOf().every === k2 ? "selected" : ""}>${t}</option>`).join("")}</select></label>
-        <label class="meta">Periods start on<input id="setPerStart" type="date" value="${esc(perOf().start)}"></label></div>
-      <p class="meta" style="margin:10px 0 4px"><b>Default booking length</b> (hours) for each course. The booking form starts with these; you can always change it.</p>
-      <div class="durgrid">${DUR_KEYS.map(([k2, t]) => `<label class="meta">${t}<select class="f" data-dur="${k2}">${[1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6].map(h => `<option value="${h}" ${durOf(k2) === h ? "selected" : ""}>${fmtH(h)}</option>`).join("")}</select></label>`).join("")}</div>
-      <label class="meta" style="display:block;margin-top:10px">Billing hold <select id="setHold" class="f">${[0, 1, 2, 3, 4, 5, 6, 8, 10].map(n => `<option value="${n}" ${(+st.holdAfter || 0) === n ? "selected" : ""}>${n ? `After ${n} unpaid flight${n === 1 ? "" : "s"}` : "Off"}</option>`).join("")}</select><span class="meta" style="display:block">When a student has this many unpaid flights, instructors can't book them again until they pay (the office still can). It lifts by itself once they pay.</span></label>
-      <label class="ckl" style="margin-top:10px"><input type="checkbox" id="setIndep" ${st.allowIndep ? "checked" : ""}> <span><b>Instructors may also teach independent students</b> <span class="meta">They get a private workspace for students outside the school. You never see those students; your schedule shows the instructor as busy when they fly there.</span></span></label>
-      <p class="meta" style="margin:8px 0 0">The home airport (above) is the default from and to on every logged flight. Anyone based elsewhere can set their own under You.</p></div>
-    ${messagingHtml()}`;
+  // every setting is one row: what it is and what it does on the left, the control on the right
+  const row = (title, what, ctl, id) => `<div class="setrow"${id ? ` id="${id}"` : ""}><div class="setl"><b>${title}</b><span class="meta">${what}</span></div><div class="setc">${ctl}</div></div>`;
+  const sec = (n, title, what, inner) => `<section class="setsec"><h3 class="sect"><span class="setn">${n}</span>${title}</h3><p class="meta setwhat">${what}</p><div class="panel">${inner}</div></section>`;
+  const sel = (id, opts, cur, attr) => `<select class="f" ${id ? `id="${id}"` : ""} ${attr || ""}>${opts.map(([v, t]) => `<option value="${v}" ${String(cur) === String(v) ? "selected" : ""}>${t}</option>`).join("")}</select>`;
+  return `<div id="setupBox" class="setwrap"><p class="meta setsaved">Changes save as soon as you make them. Nothing here deletes data: turning something off only hides it.</p>
+    ${sec(1, "Your operation", "Sets which parts of the app your school uses. Pick the closest fit, then fine-tune below.",
+      `<div class="kindpick">${Object.entries(KINDS).map(([id, v]) => `<button type="button" class="kindbtn ${k === id ? "on" : ""}" data-kind="${id}"><b>${esc(v.label)}</b><span class="meta">${esc(v.sub)}</span></button>`).join("")}</div>
+      <details class="setmore" ${st.features ? "open" : ""}><summary>Turn single features on or off</summary>
+        <div class="featlist">${FEATS.map(([id, n, d]) => `<label class="ckl"><input type="checkbox" data-feat="${id}" ${f[id] ? "checked" : ""}> <span><b>${esc(n)}</b> <span class="meta">${esc(d)}</span></span></label>`).join("")}</div></details>
+      <p class="meta" id="setMsg" style="margin:6px 0 0"></p>`)}
+    ${sec(2, "Who sees what", "Gives a role extra access, or takes it away. Each box is enforced by the database, not just hidden on screen.", `<div id="grantBox">${grantHtml()}</div>`)}
+    ${sec(3, "Who edits the syllabus and lessons", "Decide who can change the syllabus, lessons, what to cover and school-wide questions. Everyone else still teaches from it.",
+      `<div class="sylpick">${[["chief", "Chief instructor only", "Only the people you mark as Chief instructor (People tab). Best when one person owns the syllabus."], ["all", "Every instructor", "All CFIs at the school can edit. Good for a small team that shares the work."]].map(([v, t, d]) => `<label class="kindbtn ${sylMode() === v ? "on" : ""}"><input type="radio" name="sylEdit" value="${v}" ${sylMode() === v ? "checked" : ""}><b>${t}</b><span class="meta">${d}</span></label>`).join("")}</div>`
+      + row("Administrators (owners) can edit too", "Turn off if your owners aren't flight instructors. An owner who teaches can still be marked Chief instructor on the People tab.", `<label class="swl"><input type="checkbox" id="setOwnerSyl" ${ownerSyl() ? "checked" : ""}> Owners edit</label>`)
+      + `<p class="meta" id="sylWarn" style="margin:6px 0 0">${sylMode() === "chief" && !MEMBERS.some(m => memberSyl(m)) ? "⚠ Right now nobody can edit the syllabus. Mark someone Chief instructor on the People tab, or pick Every instructor." : ""}</p>`)}
+    ${sec(4, "What students see", "Which parts of the student app are switched on. Students always see their next lesson, homework and progress.", `<div id="stuShowBox">${stuShowHtml().replace(/^<p class="meta"[^>]*>[\s\S]*?<\/p>/, "")}</div>`)}
+    ${sec(5, "Booking and billing", "How bookings start out and when unpaid flights stop new bookings.",
+      `<div class="setrow setfull"><div class="setl"><b>Default booking length</b><span class="meta">The booking form starts with this many hours for each course. You can still change it on any booking.</span></div>
+        <div class="setc durgrid">${DUR_KEYS.map(([k2, t]) => `<label class="meta">${t}${sel("", [1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6].map(h => [h, fmtH(h) + " h"]), durOf(k2), `data-dur="${k2}"`)}</label>`).join("")}</div></div>
+      ${row("Billing hold", "When a student reaches this many unpaid flights, instructors can't book them again until they pay. The office still can. It lifts by itself once they pay.", sel("setHold", [0, 1, 2, 3, 4, 5, 6, 8, 10].map(n => [n, n ? `After ${n} unpaid flight${n === 1 ? "" : "s"}` : "Off"]), +st.holdAfter || 0))}
+      ${row("Billing and payroll period", "How often statements and instructor pay are totaled, and the day the first period starts.", `${sel("setPer", PERIODS, perOf().every)}<input id="setPerStart" type="date" value="${esc(perOf().start)}" aria-label="Periods start on">`)}`)}
+    ${sec(6, "Students and contact", "What new students start with, and how students and renters reach you.",
+      row("Office phone", "Students and renters get a Call office button with this number.", `<input id="setPhone" class="f" type="tel" inputmode="tel" maxlength="30" value="${esc(st.officePhone || "")}" placeholder="(303) 555-0100">`)
+      + row("Documents each student must bring", "One per line. Every new student starts with this checklist; the office ticks them off.", `<textarea id="setDocs" class="f" rows="5" maxlength="800">${esc((st.docItems || DEFAULT_DOCS).join("\n"))}</textarea>`)
+      + row("Students need their own insurance", `Adds "${esc(INS_DOC)}" to every student's checklist. Leave off if the school's insurance covers students.`, `<label class="swl"><input type="checkbox" id="setIns" ${st.insReq ? "checked" : ""}> Required</label>`)
+      + row("Independent students", "Lets instructors also teach students outside the school, in a private workspace. You never see those students; the schedule just shows the instructor as busy.", `<label class="swl"><input type="checkbox" id="setIndep" ${st.allowIndep ? "checked" : ""}> Allowed</label>`))}
+    ${sec(7, "Mock checkrides", "Which built-in mock checkrides appear on the Checkride tab. Your own checkrides are added there or in the syllabus.",
+      `<div class="featlist">${routes.map(r => `<label class="ckl"><input type="checkbox" data-route="${r}" ${hide.has(r) ? "" : "checked"}> <span>${esc((ROUTE_NAMES[r] || r).replace(/\s*\(.*\)$/, ""))} <span class="meta">oral and flight</span></span></label>`).join("")}</div>`)}
+    ${sec(8, "Text and email notices", "In-app notices (the bell) always work. Texts and email are on the way.", messagingHtml().replace(/^<h3[^>]*>.*?<\/h3>/, "").replace(/<p class="meta"[^>]*>In-app[\s\S]*?<\/p>/, ""))}
+    <p class="meta" style="margin:14px 0 0">Home airport, school name, invite link and colors are on the <b>School</b> tab. Staff roles are on <b>People</b>.</p></div>`;
 }
 function bindSetup(sc) {
   const box = $("#setupBox"); if (!box) return; const msg = t => $("#setMsg").textContent = t;
@@ -7762,6 +7815,8 @@ function bindSetup(sc) {
     $("#setPer").onchange = e => sv({ period: { ...perOf(), every: e.target.value } }, "Period saved.");
     $("#setPerStart").onchange = e => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) sv({ period: { ...perOf(), start: e.target.value } }, "Period start saved."); };
     bindMessaging(sc);
+    document.querySelectorAll("input[name=sylEdit]").forEach(r => r.onchange = () => sv({ sylEdit: r.value }, r.value === "all" ? "Every instructor can now edit the syllabus." : "Only Chief instructors (and owners, if on) edit the syllabus now.").then(() => renderSchool(true)));
+    { const os = $("#setOwnerSyl"); if (os) os.onchange = e => sv({ ownerSyl: e.target.checked }, e.target.checked ? "Administrators can edit the syllabus." : "Administrators no longer edit the syllabus (unless marked Chief instructor).").then(() => renderSchool(true)); }
     document.querySelectorAll("[data-grant]").forEach(x => x.onchange = () => { const [r, k] = x.dataset.grant.split("|"), g = JSON.parse(JSON.stringify(settingsOf().grants || {})); g[r] = { ...(g[r] || {}), [k]: x.checked }; sv({ grants: g }, `${GRANT_ROLES.find(z => z[0] === r)[1]} ${x.checked ? "now see" : "no longer see"} ${GRANT_CAPS.find(z => z[0] === k)[1].toLowerCase()}.`).then(() => { try { paintTabs(); } catch (e) {} }); });
     document.querySelectorAll("[data-stushow]").forEach(x => x.onchange = () => { const k = x.dataset.stushow; sv({ stuShow: { ...(settingsOf().stuShow || {}), [k]: x.checked } }, x.checked ? `Students now see ${STU_SHOW.find(z => z[0] === k)[1].toLowerCase()}.` : `Students no longer see ${STU_SHOW.find(z => z[0] === k)[1].toLowerCase()}.`); });
     document.querySelectorAll("[data-dur]").forEach(x => x.onchange = () => sv({ durations: { ...(settingsOf().durations || {}), [x.dataset.dur]: +x.value } }, "Default length saved.")); }
@@ -7773,21 +7828,32 @@ function bindSetup(sc) {
   const ta = $("#setDocs"); ta.onchange = () => { const items = [...new Set(ta.value.split("\n").map(z => cleanTitle(z).slice(0, 60)).filter(Boolean))].slice(0, 20); if (!items.length) return msg("Keep at least one document, or untick the Office tab if you don't track them."); save({ docItems: items }); };
 }
 /* ---------- staff list: roles, extra roles, remove / reinstate ---------- */
+const roleKey = m => m.role === "instructor" && m.can_edit_syllabus ? "chief" : m.role;
+const roleLabel = m => roleKey(m) === "chief" ? "Chief instructor" : m.role === "admin" ? (m.can_edit_syllabus ? "Administrator, chief instructor" : "Administrator (owner)") : (ROLE_NAMES[m.role] || "Instructor");
+function sylCell(m, sc, admin) {
+  if (m.active === false) return `<span class="meta">No</span>`;
+  const teach = m.role === "instructor" || (m.also || []).includes("instructor");
+  if (m.role === "admin") { if (ownerSyl(sc)) return `<span class="meta">Yes (owner)</span>`;
+    return admin && !NEED_UPDATE ? `<label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-sylperm="${esc(m.user_id)}" ${m.can_edit_syllabus ? "checked" : ""} style="width:20px;height:20px"> Chief instructor</label>` : (m.can_edit_syllabus ? "Yes (chief instructor)" : "No"); }
+  if (!teach) return `<span class="meta">No</span>`;
+  if (sylMode(sc) === "all") return `<span class="meta">Yes (all instructors)</span>`;
+  return m.can_edit_syllabus ? "Yes (chief instructor)" : `<span class="meta">No</span>`;
+}
 function staffHtml(sc, admin) {
   const act = MEMBERS.filter(m => m.active !== false), gone = MEMBERS.filter(m => m.active === false), f = feats();
-  const roles = [["instructor", "Instructor"], ["admin", "Administrator (owner, chief pilot)"], ...(f.office ? [["office", "Office"]] : []), ...(f.maintenance ? [["maintenance", "Maintenance"]] : [])];
+  const roles = [["instructor", "Instructor (CFI)"], ["chief", "Chief instructor"], ["admin", "Administrator (owner)"], ...(f.office ? [["office", "Office"]] : []), ...(f.maintenance ? [["maintenance", "Maintenance"]] : [])];
   const alsoOpts = m => [["instructor", "Teaches"], ...(f.office ? [["office", "Office"]] : []), ...(f.maintenance || m.role === "admin" ? [["maintenance", "Maintenance"]] : [])].filter(([k]) => k !== m.role && !(m.role === "admin" && k === "office"));
   const row = m => `<tr><td><span class="mname">${esc(m.display_name || "Instructor")}</span>${m.user_id === ME ? " <span class='meta'>(you)</span>" : ""}${admin && m.user_id !== ME ? ` <button class="linkbtn" data-rename="${esc(m.user_id)}">Rename</button>` : ""}</td>
-    <td>${admin && m.user_id !== ME ? `<select class="f" data-role="${esc(m.user_id)}">${roles.map(([k, n]) => `<option value="${k}" ${m.role === k ? "selected" : ""}>${n}</option>`).join("")}${roles.some(r => r[0] === m.role) ? "" : `<option value="${esc(m.role)}" selected>${esc(ROLE_NAMES[m.role] || m.role)}</option>`}</select>` : esc(ROLE_NAMES[m.role] || "Instructor")}
+    <td>${admin && m.user_id !== ME ? `<select class="f" data-role="${esc(m.user_id)}">${roles.map(([k, n]) => `<option value="${k}" ${roleKey(m) === k ? "selected" : ""}>${n}</option>`).join("")}${roles.some(r => r[0] === roleKey(m)) ? "" : `<option value="${esc(m.role)}" selected>${esc(ROLE_NAMES[m.role] || m.role)}</option>`}</select>` : esc(roleLabel(m))}
       ${admin && sc.alsoKnown ? `<div class="alsorow">${alsoOpts(m).map(([k, n]) => `<label><input type="checkbox" data-also="${esc(m.user_id)}|${k}" ${(m.also || []).includes(k) ? "checked" : ""}> ${n}</label>`).join("")}</div>` : (m.also || []).length ? `<div class="meta">also ${esc(m.also.map(a => (ROLE_NAMES[a] || a).toLowerCase()).join(", "))}</div>` : ""}</td>
-    <td>${!TEACHER(m) ? `<span class="meta">No</span>` : m.role === "admin" ? `<span class="meta">Yes (admin)</span>` : admin && !NEED_UPDATE ? `<label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-sylperm="${esc(m.user_id)}" ${m.can_edit_syllabus ? "checked" : ""} style="width:20px;height:20px"> ${m.can_edit_syllabus ? "Yes" : "No"}</label>` : (m.can_edit_syllabus ? "Yes" : "No")}</td>
+    <td>${sylCell(m, sc, admin)}</td>
     <td>${admin && m.user_id !== ME ? `<button class="btn ghost" data-remove="${esc(m.user_id)}">Remove</button>` : ""}</td></tr>`;
-  return `<h3 class="sect">People</h3><p class="meta" style="margin:-4px 0 8px">One person can hold more than one role (for example an owner who also does maintenance): tick what else they do. <b>Administrators</b> run the school: settings, colors, who sees what, staff. <b>Can edit syllabi</b> only lets an instructor change the syllabus.</p>
-    <div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Role</th><th>Can edit syllabi</th><th></th></tr></thead><tbody>${act.map(row).join("")}</tbody></table></div>
+  return `<h3 class="sect">People</h3><p class="meta" style="margin:-4px 0 8px">One person can hold more than one role (for example an owner who also does maintenance): tick what else they do. <b>Administrators (owners)</b> run the school: settings, colors, who sees what, staff. <b>Chief instructor</b> is a CFI who can also edit the syllabus and lessons. ${sylMode(sc) === "all" ? "Right now <b>every instructor</b> can edit the syllabus" : "Right now <b>only Chief instructors</b> edit the syllabus"}${ownerSyl(sc) ? ", and owners can too" : "; owners can't unless marked Chief instructor"}. Change this in Set-up → Who edits the syllabus.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Role</th><th>Edits syllabus</th><th></th></tr></thead><tbody>${act.map(row).join("")}</tbody></table></div>
     ${gone.length && admin ? `<details style="margin-top:8px" open><summary class="meta">Removed (${gone.length})</summary><ul class="reslist2">${gone.map(m => `<li><span>${esc(m.display_name || "Instructor")} <span class="meta">${esc(ROLE_NAMES[m.role] || "")} · no access</span></span><span class="row" style="flex-wrap:nowrap"><button class="btn xs" data-reinstate="${esc(m.user_id)}">Reinstate</button><button class="btn ghost xs" data-forget="${esc(m.user_id)}">Delete for good</button></span></li>`).join("")}</ul><p class="meta">Removed people can't see anything at the school. Their own records (endorsements and lessons they signed) stay theirs, and the school keeps its copy.</p></details>` : ""}`;
 }
 function bindStaff(sc, el, ym) {
-  el.querySelectorAll("[data-role]").forEach(s => s.onchange = async () => { const { error } = await SB.from("members").update({ role: s.value }).eq("school_id", sc.id).eq("user_id", s.dataset.role); if (error) ym(errText(error)); await loadStudents(); renderSchool(true); });
+  el.querySelectorAll("[data-role]").forEach(s => s.onchange = async () => { const v = s.value, patch = v === "chief" ? { role: "instructor", can_edit_syllabus: true } : v === "instructor" ? { role: "instructor", can_edit_syllabus: false } : { role: v }; const { error } = await SB.from("members").update(patch).eq("school_id", sc.id).eq("user_id", s.dataset.role); if (error) ym(errText(error)); await loadStudents(); renderSchool(true); });
   el.querySelectorAll("[data-also]").forEach(c => c.onchange = async () => { const [u, k] = c.dataset.also.split("|"), m = MEMBERS.find(z => z.user_id === u), al = new Set(m.also || []); c.checked ? al.add(k) : al.delete(k);
     const { error } = await SB.from("members").update({ also: [...al] }).eq("school_id", sc.id).eq("user_id", u); if (error) { ym(errText(error)); c.checked = !c.checked; return; } m.also = [...al]; ym("Saved."); });
   el.querySelectorAll("[data-remove]").forEach(b => b.onclick = () => openRemoveMember(sc, MEMBERS.find(z => z.user_id === b.dataset.remove)));
@@ -8727,7 +8793,8 @@ async function stuBookingsHtml() {
 const TEACH = m => TEACHER(m);
 const staffRole = () => { const c = caps(); return school() && !c.teach && !c.admin ? (c.office ? "office" : "maintenance") : ""; };
 const isOfficeish = () => { const c = caps(); return c.admin || (c.office && feat("office")); };
-const ROLE_NAMES = { admin: "Administrator", instructor: "Instructor", office: "Office", maintenance: "Maintenance" };
+const SET_NAMES = { sylEdit: "who edits the syllabus", ownerSyl: "owners edit the syllabus", grants: "who sees what", stuShow: "what students see", holdAfter: "billing hold", period: "billing period", durations: "booking lengths", officePhone: "office phone", docItems: "student documents", insReq: "insurance required", allowIndep: "independent students", hideRoutes: "mock checkrides", features: "features", theme: "school colors", colors: "calendar colors", kind: "operation" };
+const ROLE_NAMES = { admin: "Administrator", chief: "Chief instructor", instructor: "Instructor", office: "Office", maintenance: "Maintenance" };
 const DEFAULT_DOCS = ["Student pilot certificate", "Medical certificate", "Photo ID", "Proof of citizenship (TSA)", "Pilot certificates and ratings already held (if any)"], INS_DOC = "Renter's/student insurance";
 const docsOf = n => { const d = (n && n.docs) || {}, ins = !!settingsOf().insReq; const req = settingsOf().docItems || DEFAULT_DOCS, own = d.items || []; let items = [...req.map(name => ({ name, have: !!(own.find(z => z.name.toLowerCase() === name.toLowerCase()) || {}).have })), ...own.filter(z => !req.some(n => n.toLowerCase() === z.name.toLowerCase()))]; items = items.filter(z => z.name !== INS_DOC || ins); if (ins && !items.some(z => z.name === INS_DOC)) items = [...items, { name: INS_DOC, have: false }]; return items; };
 const missingDocs = n => docsOf(n).filter(z => !z.have && !/\(if any\)/i.test(z.name)).map(z => z.name);

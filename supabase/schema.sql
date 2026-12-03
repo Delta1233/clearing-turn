@@ -3270,3 +3270,43 @@ begin
 end $$;
 drop trigger if exists bookings_unpaid_hold on public.bookings;
 create trigger bookings_unpaid_hold before insert or update on public.bookings for each row execute function public.bookings_unpaid_hold();
+
+-- =====================================================================================
+-- Part 23 (2.2): homework is a checklist. The student ticks an item when they've reviewed it; their instructors can
+-- see what was ticked. A new weak grade on the same area makes a new item, so ticking never hides a fresh problem.
+-- =====================================================================================
+create table if not exists public.homework_done (
+  student_id uuid not null references public.students(id) on delete cascade,
+  item       text not null check (char_length(item) between 1 and 200),
+  done_at    timestamptz not null default now(),
+  primary key (student_id, item)
+);
+alter table public.homework_done enable row level security;
+drop policy if exists hd_select on public.homework_done;
+drop policy if exists hd_insert on public.homework_done;
+drop policy if exists hd_delete on public.homework_done;
+create policy hd_select on public.homework_done for select to authenticated using (student_id = public.my_student() or public.can_see_student(student_id));
+create policy hd_insert on public.homework_done for insert to authenticated with check (student_id = public.my_student());
+create policy hd_delete on public.homework_done for delete to authenticated using (student_id = public.my_student());
+grant select, insert, delete on public.homework_done to authenticated;
+
+-- =====================================================================================
+-- Part 24 (2.2): who edits the syllabus and lessons is the owner's choice, set in School -> Set-up:
+--   sylEdit = 'chief' (default): only people ticked as Chief instructor (members.can_edit_syllabus)
+--   sylEdit = 'all'           : every instructor at the school
+--   ownerSyl = false          : administrators (owners) don't edit it unless also ticked as Chief instructor
+-- =====================================================================================
+alter table public.schools drop constraint if exists schools_syledit_ok;
+alter table public.schools add constraint schools_syledit_ok check (
+  (settings->'sylEdit' is null or settings->>'sylEdit' in ('chief', 'all'))
+  and (settings->'ownerSyl' is null or jsonb_typeof(settings->'ownerSyl') = 'boolean'));
+create or replace function public.can_edit_syllabus(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from members m join schools s on s.id = m.school_id
+    where m.school_id = p_school and m.user_id = auth.uid() and m.active
+      and (m.can_edit_syllabus
+        or (m.role = 'admin' and coalesce((s.settings->>'ownerSyl')::boolean, true))
+        or (s.settings->>'sylEdit' = 'all' and (m.role = 'instructor' or 'instructor' = any(m.also)))));
+$$;
+revoke all on function public.can_edit_syllabus(uuid) from public, anon;
+grant execute on function public.can_edit_syllabus(uuid) to authenticated;
