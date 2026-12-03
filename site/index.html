@@ -968,6 +968,12 @@ html.simple .chip.on{background:var(--soft);color:var(--ink);border-color:var(--
 .preq{display:grid;gap:8px}.preqrow{display:grid;gap:6px;padding:10px;background:var(--sheet);border:1px solid var(--line);border-radius:12px}.rmlist{display:flex;flex-wrap:wrap;gap:0 12px}
 .durgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .callbtn{display:inline-flex;align-items:center;gap:6px;text-decoration:none}.callbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bkform{display:grid;gap:10px}.bkform select,.bkform input{width:100%;min-height:44px}.bkrow3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}@media(max-width:420px){.bkrow3{grid-template-columns:1fr 1fr}.bkrow3>:first-child{grid-column:1/-1}}.bkme{margin:0}#bkSum{margin:0 0 4px;padding:10px 12px;border-radius:12px;background:var(--soft)}
+.bkles{font-weight:600;opacity:.75;margin-left:4px}.bkms{display:block;font-size:11px;font-weight:600;color:var(--c-rose)}.bkms::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:4px;vertical-align:1px}.bkreq{display:block;font-size:11px;font-weight:700;color:var(--c-amber)}
+.wkopen{display:block;width:100%;text-align:left;font:inherit;font-size:12px;padding:5px 7px;border-radius:8px;border:1px dashed color-mix(in srgb,var(--c-green) 55%,transparent);background:color-mix(in srgb,var(--c-green) 9%,var(--sheet));color:var(--c-green);cursor:pointer}.wkopen:hover{background:color-mix(in srgb,var(--c-green) 18%,var(--sheet))}.wkopen b{font-weight:700}
+html.simple .wkopen{background:none;color:var(--ink);border-color:var(--line)}html.simple .bkms,html.simple .bkreq{color:var(--ink)}.bkask{margin-top:8px}.bkask input{width:100%;margin:6px 0;min-height:42px}
+.bkform input,.bkform select{font:inherit;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--sheet);color:var(--ink)}
+@media(max-width:1400px){.simplebtn .tlabel{display:none}}
 </style>
 </head>
 <body>
@@ -7378,10 +7384,16 @@ async function loadBookings(from, to) {
 }
 async function schedPeople() {
   const c = caps(); if (c.teach && !c.office) return STUDENTS.filter(x => !x.archived).map(x => ({ id: x.id, name: x.name }));
-  if (!SCH.roster) { try { const { data } = await SB.rpc("office_roster", { p_school: school().id }); SCH.roster = (data || []).map(r => ({ id: r.student_id, name: r.name, instructor: r.instructor })); } catch (e) { SCH.roster = []; } }
+  if (!SCH.roster) { try { const { data } = await SB.rpc("office_roster", { p_school: school().id }); SCH.roster = (data || []).map(r => ({ id: r.student_id, name: r.name, instructor: r.instructor, summary: r.summary || {} })); } catch (e) { SCH.roster = []; } }
   return SCH.roster;
 }
 const bkWho = b => b.who || (STUDENTS.find(x => x.id === b.student_id) || (SCH.roster || []).find(x => x.id === b.student_id) || {}).name || (b.kind === "maintenance" ? "Maintenance" : "");
+// free blocks of an hour or more between 07:00 and 19:00 (not before now on today)
+function openGaps(list, d) { const H0 = 7 * 60, H1 = 19 * 60, mins = iso => { const x = new Date(iso); return dayOf(iso) < d ? 0 : dayOf(iso) > d ? 24 * 60 : x.getHours() * 60 + x.getMinutes(); };
+  let t = H0; if (d === today()) { const n = new Date(); t = Math.max(H0, Math.ceil((n.getHours() * 60 + n.getMinutes()) / 30) * 30); }
+  const busy = list.filter(b => b.status !== "cancelled").map(b => [mins(b.starts), mins(b.ends)]).sort((x, y) => x[0] - y[0]), out = [];
+  busy.forEach(([s0, e0]) => { if (s0 - t >= 60 && t < H1) out.push([t, Math.min(s0, H1)]); t = Math.max(t, e0); }); if (H1 - t >= 60) out.push([t, H1]);
+  return out.filter(([a, b2]) => b2 - a >= 60).map(([a, b2]) => ({ s: pad2(Math.floor(a / 60)) + ":" + pad2(a % 60), e: pad2(Math.floor(b2 / 60)) + ":" + pad2(b2 % 60) })); }
 async function renderSchedule() {
   const el = $("#schedBody"); if (!el) return; const c = caps();
   try { await Promise.all([loadAircraft(), loadHolds()]); if (!MEMBERS.length) { const m = await memberQuery(school().id); if (!m.error) MEMBERS = m.data || []; } await schedPeople(); } catch (e) {}
@@ -7390,6 +7402,8 @@ async function renderSchedule() {
   const weekStart = (() => { const d = new Date(SCH.day + "T12:00"); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayOf(d.toISOString()); })();
   const [from, to] = v === "month" ? [gridStart, addDays(gridStart, 41)] : v === "list" ? [SCH.day, addDays(SCH.day, 13)] : [weekStart, addDays(weekStart, 6)];
   SCH.list = await loadBookings(from, to);
+  try { const rq = await SB.from("booking_requests").select("*").eq("school_id", school().id); SCH.reqs = rq.error ? [] : (rq.data || []).filter(r => ["pending", "countered"].includes(r.status) || (r.answered_at && Date.now() - Date.parse(r.answered_at) < 7 * 864e5)); } catch (e) { SCH.reqs = []; }
+  if (c.teach && (!SCH.msAt || Date.now() - SCH.msAt > 300000)) { try { const ms = await msData(); SCH.ms = {}; ms.forEach(z => { const m = msOf(z)[0]; if (!m) return; SCH.ms[z.id] = m.t === "ckr" ? `Checkride ${fmtD(m.date).slice(0, 5)}` : m.away === 0 ? `Next: ${msName(m.l, m.t)}` : `${msName(m.l, m.t)} in ${m.away + 1} lessons`; }); SCH.msAt = Date.now(); } catch (e) { SCH.ms = SCH.ms || {}; } }
   const acs = acList().filter(a => a.dbId && a.tail), teachers = MEMBERS.filter(TEACHER);
   const f = SCH.f || (SCH.f = { ac: "", ins: SCH.mine && c.teach ? ME : "" });
   const shown = SCH.list.filter(b => (!f.ac || b.aircraft_id === f.ac) && (!f.ins || b.instructor_id === f.ins)).sort((a, b) => a.starts.localeCompare(b.starts));
@@ -7399,7 +7413,7 @@ async function renderSchedule() {
     : v === "list" ? "Next two weeks from " + new Date(SCH.day + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" })
     : new Date(SCH.day + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
   const unfinished = SCH.list.filter(b => b.status === "booked" && new Date(b.ends) < new Date() && b.kind !== "maintenance" && (c.office || b.instructor_id === ME));
-  const label = b => esc(bkWho(b) || BK_KIND[b.kind]);
+  const label = b => esc(bkWho(b) || BK_KIND[b.kind]) + (b.lesson_title ? ` <span class="bkles">${esc(b.lesson_title.split(":")[0])}</span>` : "") + (b.student_id && (SCH.ms || {})[b.student_id] ? `<span class="bkms" title="Milestone coming up">${esc(SCH.ms[b.student_id])}</span>` : "") + ((SCH.reqs || []).some(r => r.booking_id === b.id && r.status === "pending" && r.kind === "swap") ? `<span class="bkreq">Change asked</span>` : "");
   const acTail = id => (acs.find(a => a.dbId === id) || {}).tail || "";
   let body = "";
   if (v === "month") {
@@ -7419,8 +7433,9 @@ async function renderSchedule() {
     body = `<div class="wkby seg" role="tablist"><button data-wkby="ac" class="${by === "ac" ? "on" : ""}">By airplane</button><button data-wkby="ins" class="${by === "ins" ? "on" : ""}">By instructor</button></div>
       <div class="wkscroll"><div class="weekgrid wkboard" style="--rows:${rows.length}"><div class="wkcorner"></div>${days.map(d => `<button class="wkhd ${d === today() ? "today" : ""}" data-calday="${d}" data-dropday="${d}"><span>${esc(new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short" }))}</span><b>${+d.slice(8)}</b></button>`).join("")}
       ${rows.map(r => `<div class="wkrow"><b>${esc(r.name)}</b>${r.sub ? `<span class="meta">${esc(r.sub)}</span>` : ""}</div>${days.map(d => { const h = r.held(d), off = r.off ? r.off(d) : [], list = r.list(d);
-        return `<div class="wkcell ${h ? "held" : ""} ${off === "all" ? "off" : ""} ${d === today() ? "today" : ""}" data-dropday="${d}" ${r.drop !== undefined ? `data-dropac="${esc(r.drop)}"` : ""}>${h ? `<span class="wknote">On hold</span>` : ""}${off === "all" ? `<span class="wknote">Not available</span>` : off.length ? `<span class="wknote">Off ${esc(off.join(" & "))}</span>` : ""}${list.map(cellBk).join("")}</div>`; }).join("")}`).join("")}</div></div>
-      ${!rows.length ? `<p class="meta">Nothing to show.</p>` : ""}<p class="meta" style="margin:6px 0 0">${by === "ins" ? "Grey days are when an instructor said they're not available (their Availability on the School tab). " : "Ground lessons have their own row. "}Tap a day to open it.${canBook() ? " Drag a booking to another day to move it." : ""}</p>`;
+        const gaps = by === "ac" && r.drop && !h && d >= today() ? openGaps(list, d) : [], items = [...list.map(x => ({ s: hhmm(x.starts), h: cellBk(x) })), ...gaps.map(g => ({ s: g.s, h: `<button class="wkopen" data-open="${esc(r.drop)}|${d}|${g.s}" ${canBook() ? "" : "disabled"} title="Free: tap to book"><b>Open</b> ${g.s}–${g.e}</button>` }))].sort((x, y) => x.s.localeCompare(y.s));
+        return `<div class="wkcell ${h ? "held" : ""} ${off === "all" ? "off" : ""} ${d === today() ? "today" : ""}" data-dropday="${d}" ${r.drop !== undefined ? `data-dropac="${esc(r.drop)}"` : ""}>${h ? `<span class="wknote">On hold</span>` : ""}${off === "all" ? `<span class="wknote">Not available</span>` : off.length ? `<span class="wknote">Off ${esc(off.join(" & "))}</span>` : ""}${items.map(z => z.h).join("")}</div>`; }).join("")}`).join("")}</div></div>
+      ${!rows.length ? `<p class="meta">Nothing to show.</p>` : ""}<p class="meta" style="margin:6px 0 0">${by === "ac" ? "Green blocks are open time (7:00 to 19:00): tap one to book it. " : ""}${by === "ins" ? "Grey days are when an instructor said they're not available (their Availability on the School tab). " : "Ground lessons have their own row. "}Tap a day to open it.${canBook() ? " Drag a booking to another day to move it." : ""}</p>`;
   } else if (v === "list") {
     const days = [...Array(14)].map((_, i) => addDays(SCH.day, i)).filter(d => shown.some(b => dayOf(b.starts) === d));
     body = days.length ? `<div class="schlist">${days.map(d => `<section><h3 class="sect">${esc(d === today() ? "Today" : d === addDays(today(), 1) ? "Tomorrow" : new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" }))}</h3><div class="hublist">${shown.filter(b => dayOf(b.starts) === d).map(b => `<button class="schrow bk ${b.kind} ${b.instructor_id === ME ? "mine" : ""}" data-bk="${esc(b.id)}"><span class="schtime"><b>${hhmm(b.starts)}</b><span class="meta">${hhmm(b.ends)}</span></span><span><b>${label(b)}</b><span class="meta">${esc([BK_KIND[b.kind], acTail(b.aircraft_id), b.instructor_id ? mname(b.instructor_id) : ""].filter(Boolean).join(" · "))}</span></span></button>`).join("")}</div></section>`).join("")}</div>`
@@ -7457,6 +7472,7 @@ async function renderSchedule() {
   $("#schAc").onchange = e => { f.ac = e.target.value; renderSchedule(); };
   $("#schIns").onchange = e => { f.ins = e.target.value; SCH.mine = f.ins === ME; store.set("ckr:schmine", SCH.mine); renderSchedule(); };
   el.querySelectorAll("[data-calday]").forEach(b => b.onclick = () => { if (Date.now() - BK_DRAGGED < 400) return; SCH.day = b.dataset.calday; SCH.view = "day"; store.set("ckr:schview", "day"); renderSchedule(); });
+  el.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { const [ac, d, t] = b.dataset.open.split("|"); openBooking(null, { aircraft_id: ac, day: d, time: t }); });
   el.querySelectorAll("[data-wkby]").forEach(b => b.onclick = () => { SCH.by = b.dataset.wkby; store.set("ckr:schby", SCH.by); renderSchedule(); });
   el.querySelectorAll("[data-mine]").forEach(b => b.onclick = () => { f.ins = b.dataset.mine === "1" ? ME : ""; SCH.mine = f.ins === ME; store.set("ckr:schmine", SCH.mine); renderSchedule(); });
   // swipe the day view (or the strip) left/right for the next/previous day
@@ -7561,67 +7577,88 @@ function nextFree(acId, d, hrs) {
     if (d === today() && s < new Date()) continue; if (!SCH.list.some(b => (acId ? b.aircraft_id === acId : b.instructor_id === ME) && new Date(b.starts) < e && new Date(b.ends) > s)) return pad2(s.getHours()) + ":" + pad2(s.getMinutes()); }
   return "09:00";
 }
+/* the booking form: one clean column of dropdowns with the right defaults (instructor = you, the student's next lesson
+   by type, the course's usual length), so a normal booking is: pick the student, check, Book. */
+const BK_LENS = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8];
+async function nextLessonsFor(sid) {
+  // the student's open lessons in plan order, split into ground and flight; instructors read the plan, the office the summary
+  try { const x = STUDENTS.find(z => z.id === sid);
+    if (x) { if (!SYL_LOADED) await loadSyllabi(); const pl = await loadPlans(sid), ap = activePlan(sid, pl), y = ap && SYLLABI.find(z => z.id === ap.yid); if (!y) return null;
+      const ls = planLessons(y, ap.data), L = ap.data.L || {}, nx = nextOf(y, ap.data).l, open = ls.filter(l => !l.endorse && !["done", "credit", "skip"].includes((L[l.id] || {}).st)), ord = nx ? [nx, ...open.filter(l => l.id !== nx.id)] : open;
+      const lab = l => (l.code ? l.code + ": " : "") + l.title; return { course: courseKey(y), gnd: ord.filter(l => l.kind === "GND").map(l => ({ id: l.id, t: lab(l) })), flt: ord.filter(l => l.kind !== "GND").map(l => ({ id: l.id, t: lab(l) })) }; }
+    const r = (SCH.roster || []).find(z => z.id === sid), s = (r && r.summary) || {};
+    return s.nextF || s.nextG ? { course: s.course || "other", gnd: s.nextG ? [s.nextG] : [], flt: s.nextF ? [s.nextF] : [] } : null; } catch (e) { return null; }
+}
 async function openBooking(b, pre) {
   pre = pre || {}; const c = caps(), acs = acList().filter(a => a.dbId && a.tail), ppl = await schedPeople(), teachers = MEMBERS.filter(TEACHER);
   const maintOnly = !c.teach && !c.office && c.maint, kinds = maintOnly ? ["maintenance"] : Object.keys(BK_KIND).filter(k => k !== "maintenance" || c.maint || c.office);
-  const d0 = b ? dayOf(b.starts) : pre.day || SCH.day, len0 = b ? Math.round((new Date(b.ends) - new Date(b.starts)) / 36e5 * 10) / 10 : 2;
-  const quick = !b && !!pre.time && !OPEN_ALL(), acPre = acs.find(a => a.dbId === pre.aircraft_id);
+  const renters = c.office ? (DIR.list.length ? DIR.list : await loadPeople().catch(() => [])).filter(p => isRenterP(p) && p.status === "active") : [];
+  const d0 = b ? dayOf(b.starts) : pre.day || SCH.day, k0 = b ? b.kind : pre.kind || (maintOnly ? "maintenance" : "lesson"), insEdit = c.office || !c.teach;
   const recent = ppl.slice().sort((p1, p2) => ((STUDENTS.find(x => x.id === p2.id) || {}).lastAt || 0) - ((STUDENTS.find(x => x.id === p1.id) || {}).lastAt || 0));
-  const curS = cur() && ppl.find(p => p.id === cur().id), whoChips = [...(curS ? [curS] : []), ...recent.filter(p => !curS || p.id !== curS.id)].slice(0, 6);
-  const LENS = [1, 1.5, 2, 2.5, 3], KLEN = { discovery: 1, ground: 1, checkride: 3, maintenance: 2 };
-  const pre0 = b ? b.student_id : (pre.student_id || (quick && curS ? curS.id : ""));
-  dlgShell(b ? "Change booking" : "Book", `${quick ? `<p class="bksum"><b>${acPre ? esc(acPre.tail) : "No airplane"}</b> · ${esc(new Date(d0 + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }))} · <b id="bkSumT">${esc(pre.time)}</b>–<b id="bkSumE"></b></p>` : ""}
-    ${maintOnly ? "" : `<div class="bkq"><span class="meta">Who</span><div class="chips">${whoChips.map(p => `<button type="button" class="chip" data-bkwho="${esc(p.id)}">${esc(p.name)}</button>`).join("")}<button type="button" class="chip" data-bkwho="">Someone else</button></div></div>`}
-    <div class="bkq"><span class="meta">What</span><div class="chips">${kinds.map(k => `<button type="button" class="chip" data-bkkind="${k}">${BK_KIND[k]}</button>`).join("")}</div></div>
-    ${maintOnly ? "" : c.office || c.admin ? `<div class="bkq" id="bkInsQ"><span class="meta">Instructor</span><div class="chips">${teachers.slice(0, 8).map(m => `<button type="button" class="chip" data-bkins="${esc(m.user_id)}">${esc(m.user_id === ME ? "Me" : m.display_name)}</button>`).join("")}<button type="button" class="chip" data-bkins="">No instructor</button></div></div>` : c.teach ? `<p class="meta" id="bkInsQ" style="margin:0">With you as the instructor${b && b.instructor_id && b.instructor_id !== ME ? "" : ""}.</p>` : ""}
-    <div class="bkq"><span class="meta">How long</span><div class="chips">${LENS.map(n => `<button type="button" class="chip" data-bklen="${n}">${n} h</button>`).join("")}</div></div>
-    ${maintOnly ? "" : `<label class="meta" id="bkWl">Who's flying<input id="bkW" maxlength="60" value="${esc(b ? b.who : pre.who || "")}" placeholder="e.g. discovery flight caller"></label>`}
-    <details class="bkmore" ${quick ? "" : "open"}><summary class="meta">More options: day, time, airplane, instructor, note</summary><div class="sgrid" style="margin-top:8px">
-      <label class="meta">What<select id="bkK" class="f">${kinds.map(k => `<option value="${k}" ${(b ? b.kind : pre.kind || (maintOnly ? "maintenance" : "lesson")) === k ? "selected" : ""}>${BK_KIND[k]}</option>`).join("")}</select></label>
-      <label class="meta">Day<input id="bkD" type="date" value="${d0}" min="${b ? "" : today()}" max="${addDays(today(), 365)}"></label>
-      <label class="meta">Start<input id="bkT" type="time" step="900" value="${b ? hhmm(b.starts) : pre.time || nextFree(pre.aircraft_id, d0, len0)}"></label>
-      <label class="meta">Hours<input id="bkL" type="number" inputmode="decimal" min="0.5" max="12" step="0.5" value="${len0}"></label>
-      <label class="meta">Airplane<select id="bkA" class="f"><option value="">None</option>${acs.map(a => `<option value="${esc(a.dbId)}" ${(b ? b.aircraft_id : pre.aircraft_id) === a.dbId ? "selected" : ""}>${esc(a.tail)}</option>`).join("")}</select></label>
-      ${maintOnly ? "" : `<label class="meta">Instructor<select id="bkI" class="f"><option value="">No instructor (solo/rental)</option>${teachers.map(m => `<option value="${esc(m.user_id)}" ${(b ? b.instructor_id : (pre.instructor_id || (c.teach ? ME : ""))) === m.user_id ? "selected" : ""} ${c.office || m.user_id === ME ? "" : "disabled"}>${esc(m.display_name)}</option>`).join("")}</select></label>
-      <label class="meta">Student<select id="bkS" class="f"><option value="">Someone else (type a name)</option>${ppl.map(p => `<option value="${esc(p.id)}" ${pre0 === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select></label>`}</div>
-    <label class="meta">Note<input id="bkN" maxlength="300" value="${esc(b ? b.notes : "")}" placeholder="optional"></label></details><p class="meta" id="bkWarn" style="margin:0"></p>`, async () => {
-    const k = $("#bkK").value, d = $("#bkD").value, t = $("#bkT").value, L = +$("#bkL").value, ac = $("#bkA").value || null, ins = $("#bkI") ? $("#bkI").value || null : null, sid = $("#bkS") ? $("#bkS").value || null : null, who = $("#bkW") ? cleanName($("#bkW").value) : "";
+  const s0 = b ? (b.student_id || (b.person_id ? "p:" + b.person_id : "")) : (pre.student_id || (cur() && ppl.some(p => p.id === cur().id) && !c.office ? cur().id : ""));
+  const len0 = b ? Math.round((new Date(b.ends) - new Date(b.starts)) / 36e5 * 10) / 10 : 2, ins0 = b ? b.instructor_id || "" : pre.instructor_id != null ? pre.instructor_id : (c.teach && !["solo", "rental", "maintenance"].includes(k0) ? ME : "");
+  const lenOpts = [...new Set([...BK_LENS, len0])].sort((x, y) => x - y);
+  dlgShell(b ? "Change booking" : "Book", `<p class="bksum" id="bkSum"></p>
+    <div class="bkform">
+      <label class="meta">What<select id="bkK" class="f">${kinds.map(k => `<option value="${k}" ${k0 === k ? "selected" : ""}>${BK_KIND[k]}</option>`).join("")}</select></label>
+      ${maintOnly ? "" : `<label class="meta" id="bkSl">Student or renter<select id="bkS" class="f"><option value="">Someone else (type a name)</option><optgroup label="Students">${recent.map(p => `<option value="${esc(p.id)}" ${s0 === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</optgroup>${renters.length ? `<optgroup label="Renters">${renters.map(p => `<option value="p:${esc(p.id)}" ${s0 === "p:" + p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</optgroup>` : ""}</select></label>
+      <label class="meta" id="bkWl" hidden>Name<input id="bkW" maxlength="60" value="${esc(b ? b.who : pre.who || "")}" placeholder="e.g. discovery flight caller"></label>
+      <label class="meta" id="bkLesl" hidden>Lesson<select id="bkLes" class="f"></select></label>`}
+      <div class="bkrow3"><label class="meta">Day<input id="bkD" type="date" value="${d0}" min="${b ? "" : today()}" max="${addDays(today(), 365)}"></label>
+        <label class="meta">Start<input id="bkT" type="time" step="900" value="${b ? hhmm(b.starts) : pre.time || nextFree(pre.aircraft_id, d0, len0)}"></label>
+        <label class="meta">How long<select id="bkL" class="f">${lenOpts.map(n => `<option value="${n}" ${n === len0 ? "selected" : ""}>${fmtH(n)}</option>`).join("")}<option value="custom">Other…</option></select><input id="bkLc" type="number" inputmode="decimal" min="0.5" max="12" step="0.1" placeholder="hours" hidden></label></div>
+      <label class="meta">Airplane<select id="bkA" class="f"><option value="">No airplane</option>${acs.map(a => `<option value="${esc(a.dbId)}" ${(b ? b.aircraft_id : pre.aircraft_id) === a.dbId ? "selected" : ""}>${esc(a.tail)}${a.model ? " · " + esc(a.model) : ""}</option>`).join("")}</select></label>
+      ${maintOnly ? "" : `<div id="bkInsW">${insEdit ? "" : `<p class="meta bkme" id="bkMe">Instructor: <b>${ins0 === ME ? "you" : ins0 ? esc(mname(ins0)) : "none"}</b> <button type="button" class="linkbtn" id="bkInsCh">Change</button></p>`}
+        <label class="meta" id="bkIl" ${insEdit ? "" : "hidden"}>Instructor<select id="bkI" class="f"><option value="">No instructor</option>${teachers.map(m => `<option value="${esc(m.user_id)}" ${ins0 === m.user_id ? "selected" : ""} ${c.office || m.user_id === ME ? "" : "disabled"}>${esc(m.user_id === ME ? m.display_name + " (you)" : m.display_name)}</option>`).join("")}</select></label></div>`}
+      <label class="meta">Note (optional)<input id="bkN" maxlength="300" value="${esc(b ? b.notes : "")}"></label>
+    </div><p class="meta" id="bkWarn" style="margin:0"></p>`, async () => {
+    const k = $("#bkK").value, d = $("#bkD").value, t = $("#bkT").value, L = lenNow(), ac = $("#bkA").value || null, ins = $("#bkI") ? $("#bkI").value || null : null, sv = $("#bkS") ? $("#bkS").value : "", who = $("#bkW") ? cleanName($("#bkW").value) : "";
+    const sid = sv && !sv.startsWith("p:") ? sv : null, pid = sv.startsWith("p:") ? sv.slice(2) : null, les = $("#bkLes") && !$("#bkLesl").hidden ? $("#bkLes").value : "";
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) throw new Error("Pick a day."); if (!/^\d{2}:\d{2}$/.test(t)) throw new Error("Pick a start time.");
-    if (!(L >= 0.5 && L <= 12)) throw new Error("Length is 0.5 to 12 hours.");
+    if (!(L >= 0.5 && L <= 12)) throw new Error("Length is half an hour to 12 hours.");
     const s = new Date(d + "T" + t), e = new Date(s.getTime() + L * 36e5); if (!b && s < new Date(Date.now() - 15 * 6e4)) throw new Error("That time has already passed.");
     if (!ac && !ins) throw new Error("Pick an airplane or an instructor.");
-    if (!maintOnly && !sid && !who && k !== "maintenance") throw new Error("Pick the student, or type who's flying.");
-    if (who && !sid) { const bad = nameProblem(who, "who's flying"); if (bad) throw new Error(bad); }
+    if (["lesson", "solo", "checkride", "rental", "discovery"].includes(k) && !ac) throw new Error(`A ${BK_KIND[k].toLowerCase()} needs an airplane.`);
+    if (!maintOnly && !sid && !pid && !who && k !== "maintenance") throw new Error("Pick the student, or type who's flying.");
+    if (who && !sid && !pid) { const bad = nameProblem(who, "who's flying"); if (bad) throw new Error(bad); }
     const clash = SCH.list.find(z => z.id !== (b && b.id) && z.status !== "cancelled" && new Date(z.starts) < e && new Date(z.ends) > s && ((ac && z.aircraft_id === ac) || (ins && z.instructor_id === ins)));
-    if (clash) throw new Error(`${clash.aircraft_id === ac ? "That airplane" : "That instructor"} is already booked ${hhmm(clash.starts)}–${hhmm(clash.ends)}${bkWho(clash) ? " (" + bkWho(clash) + ")" : ""}.`);
-    const row = { school_id: school().id, kind: k, aircraft_id: ac, instructor_id: ins, student_id: sid, who: sid ? "" : who, starts: s.toISOString(), ends: e.toISOString(), notes: cleanTitle($("#bkN").value).slice(0, 300) };
-    const r = b ? await SB.from("bookings").update(row).eq("id", b.id) : await SB.from("bookings").insert(row);
-    if (r.error) throw new Error(/no_double_ac/.test(r.error.message || "") ? "That airplane is already booked then." : /no_double_cfi/.test(r.error.message || "") ? "That instructor is already booked then." : /bookings|schema cache|does not exist/i.test(r.error.message || "") ? "The schedule needs the 2.1 database update (schema.sql)." : errText(r.error));
+    if (clash) throw new Error(`${clash.aircraft_id === ac && ac ? "That airplane" : "That instructor"} is already booked ${hhmm(clash.starts)}–${hhmm(clash.ends)}${bkWho(clash) ? " (" + bkWho(clash) + ")" : ""}.`);
+    const lesT = les ? ($("#bkLes").selectedOptions[0] || {}).dataset.t || "" : "";
+    const row = { school_id: school().id, kind: k, aircraft_id: ac, instructor_id: ins, student_id: sid, who: sid ? "" : pid ? (renters.find(p => p.id === pid) || {}).name || who : who, starts: s.toISOString(), ends: e.toISOString(), notes: cleanTitle($("#bkN").value).slice(0, 300), lesson_id: les || null, lesson_title: lesT.slice(0, 120), ...(pid || (b && b.person_id) ? { person_id: pid } : {}) };
+    let r = b ? await SB.from("bookings").update(row).eq("id", b.id) : await SB.from("bookings").insert(row);
+    if (r.error && /lesson_id|lesson_title|person_id/.test(r.error.message || "")) { delete row.lesson_id; delete row.lesson_title; delete row.person_id; r = b ? await SB.from("bookings").update(row).eq("id", b.id) : await SB.from("bookings").insert(row); }
+    if (r.error) throw new Error(/no_double_ac/.test(r.error.message || "") ? "That airplane is already booked then." : /no_double_cfi/.test(r.error.message || "") ? "That instructor is already booked then." : /bookings|schema cache|does not exist/i.test(r.error.message || "") ? "The schedule needs the database update (schema.sql)." : errText(r.error));
     SCH.day = d; if (location.hash === "#schedule") renderSchedule(); }, b ? "Save" : "Book");
-  const warn = () => { const a = acs.find(z => z.dbId === $("#bkA").value), w = $("#bkWarn"); if (!a) return w.textContent = ""; const m = mxState(a), d = $("#bkD").value, L = +$("#bkL").value || 0, out = [];
+  const el2 = $("#shareBody"), sel = $("#bkS"), lenNow = () => $("#bkL").value === "custom" ? +$("#bkLc").value : +$("#bkL").value;
+  let NX = null, lenTouched = !!b, lesTouched = false;
+  const warn = () => { const a = acs.find(z => z.dbId === $("#bkA").value), w = $("#bkWarn"); if (!a) return w.textContent = ""; const m = mxState(a), d = $("#bkD").value, L = lenNow() || 0, out = [];
     if (m.annual && m.annual < d) out.push(`its annual is due ${fmtD(m.annual)}`); if (m.left != null && m.left < L) out.push(`it's ${m.left.toFixed(1)} h from its 100-hour`);
     w.innerHTML = out.length ? `<span class="badc">${esc(a.tail)}: ${esc(out.join(" and "))}.</span>` : ""; };
-  ["#bkA", "#bkD", "#bkL"].forEach(id => { const i = $(id); if (i) i.onchange = warn; }); warn();
-  const sel = $("#bkS"), el2 = $("#shareBody");
-  const paint = () => { const k = $("#bkK").value, L = +$("#bkL").value, sv = sel ? sel.value : null;
-    el2.querySelectorAll("[data-bkkind]").forEach(c => c.classList.toggle("on", c.dataset.bkkind === k));
-    el2.querySelectorAll("[data-bklen]").forEach(c => c.classList.toggle("on", +c.dataset.bklen === L));
-    const iv = $("#bkI") ? $("#bkI").value : null; el2.querySelectorAll("[data-bkins]").forEach(c => c.classList.toggle("on", c.dataset.bkins === iv));
-    const iq = $("#bkInsQ"); if (iq && iq.tagName === "P") iq.hidden = !(iv === ME);
-    el2.querySelectorAll("[data-bkwho]").forEach(c => c.classList.toggle("on", sel && (c.dataset.bkwho ? c.dataset.bkwho === sv : !sv && (WHO_OTHER || !!$("#bkW").value))));
-    if ($("#bkWl")) $("#bkWl").hidden = !!(sel && sel.value) || !(WHO_OTHER || $("#bkW").value);
-    const t = $("#bkT").value, se = $("#bkSumE"), st = $("#bkSumT"); if (st) st.textContent = t; if (se && /^\d\d:\d\d$/.test(t) && L) { const m = (+t.slice(0, 2)) * 60 + (+t.slice(3)) + Math.round(L * 60); se.textContent = pad2(Math.floor(m / 60) % 24) + ":" + pad2(m % 60); } };
-  let WHO_OTHER = b ? !!(!b.student_id && b.who) : (!quick && !pre0);
-  el2.querySelectorAll("[data-bkwho]").forEach(c => c.onclick = () => { if (!sel) return; sel.value = c.dataset.bkwho; WHO_OTHER = !c.dataset.bkwho; paint(); if (WHO_OTHER) $("#bkW").focus(); });
-  el2.querySelectorAll("[data-bkkind]").forEach(c => c.onclick = () => { const k = c.dataset.bkkind; $("#bkK").value = k; if (!b && KLEN[k]) $("#bkL").value = KLEN[k]; else if (!b && $("#bkL").value === "1" && !KLEN[k]) $("#bkL").value = 2;
-    const ins = $("#bkI"); if (ins && !b && (k === "solo" || k === "rental")) ins.value = ""; else if (ins && !b && !ins.value && c2.teach && !c2.office) ins.value = ME; paint(); warn(); });
-  el2.querySelectorAll("[data-bklen]").forEach(c => c.onclick = () => { $("#bkL").value = c.dataset.bklen; paint(); warn(); });
-  el2.querySelectorAll("[data-bkins]").forEach(c => c.onclick = () => { const ins = $("#bkI"); if (!ins) return; const o = [...ins.options].find(z => z.value === c.dataset.bkins); if (o && !o.disabled) { ins.value = c.dataset.bkins; paint(); } });
-  { const ins = $("#bkI"); if (ins) ins.addEventListener("change", paint); }
-  const c2 = caps(); if (sel) sel.onchange = () => { WHO_OTHER = !sel.value; paint(); };
-  ["#bkK", "#bkL", "#bkT"].forEach(id => { const z = $(id); if (z) z.addEventListener("input", paint); if (z) z.addEventListener("change", paint); });
-  const w0 = $("#bkW"); if (w0) w0.addEventListener("input", paint);
-  paint();
+  const setLen = h => { if (lenTouched) return; const o = [...$("#bkL").options].find(z => +z.value === h); if (o) $("#bkL").value = String(h); };
+  const defLen = k => ({ discovery: 1, ground: 1.5, checkride: 3, maintenance: 2 })[k] || durOf((NX && NX.course) || "ppl");
+  const paint = () => { const k = $("#bkK").value, a = acs.find(z => z.dbId === $("#bkA").value), t = $("#bkT").value, L = lenNow();
+    let end = ""; if (/^\d\d:\d\d$/.test(t) && L) { const m = (+t.slice(0, 2)) * 60 + (+t.slice(3)) + Math.round(L * 60); end = pad2(Math.floor(m / 60) % 24) + ":" + pad2(m % 60); }
+    const sv = sel ? sel.value : "", nm = sv ? (sel.selectedOptions[0] || {}).textContent : $("#bkW") ? $("#bkW").value : "";
+    $("#bkSum").innerHTML = `<b>${esc(BK_KIND[k])}</b>${nm ? " · " + esc(nm) : ""} · ${esc(new Date(($("#bkD").value || today()) + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }))} · <b>${esc(t)}–${esc(end)}</b>${a ? " · " + esc(a.tail) : ""}`;
+    if ($("#bkWl")) $("#bkWl").hidden = !!sv || k === "maintenance";
+    if ($("#bkSl")) $("#bkSl").hidden = k === "maintenance";
+    $("#bkLc").hidden = $("#bkL").value !== "custom"; };
+  const fillLessons = async () => { const lw = $("#bkLesl"), ls = $("#bkLes"); if (!lw) return; const sv = sel.value, k = $("#bkK").value;
+    if (!sv || sv.startsWith("p:") || !["lesson", "ground", "checkride", "solo"].includes(k)) { lw.hidden = true; return; }
+    NX = await nextLessonsFor(sv); if (sel.value !== sv) return; const list = NX ? (k === "ground" ? NX.gnd : NX.flt) : [];
+    if (!list.length) { lw.hidden = true; return; }
+    const keep = lesTouched ? ls.value : b && b.lesson_id ? b.lesson_id : "";
+    ls.innerHTML = list.slice(0, 25).map((l, i) => `<option value="${esc(l.id)}" data-t="${esc(l.t)}">${i === 0 ? "Next: " : ""}${esc(l.t)}</option>`).join("") + `<option value="" data-t="">Something else (no lesson)</option>`;
+    if (keep && [...ls.options].some(o => o.value === keep)) ls.value = keep; lw.hidden = false; setLen(defLen(k)); paint(); };
+  $("#bkK").onchange = () => { const k = $("#bkK").value, ins = $("#bkI"); if (ins && !b) { if (["solo", "rental"].includes(k)) ins.value = ""; else if (!ins.value && c.teach && !c.office) ins.value = ME; const me = $("#bkMe"); if (me) me.querySelector("b").textContent = ins.value === ME ? "you" : ins.value ? mname(ins.value) : "none"; }
+    setLen(defLen(k)); fillLessons(); paint(); warn(); };
+  if (sel) sel.onchange = () => { lesTouched = false; fillLessons(); paint(); };
+  { const ls = $("#bkLes"); if (ls) ls.onchange = () => { lesTouched = true; }; }
+  $("#bkL").onchange = () => { lenTouched = true; paint(); warn(); if ($("#bkL").value === "custom") $("#bkLc").focus(); };
+  ["#bkLc", "#bkT", "#bkD", "#bkW"].forEach(id => { const z = $(id); if (z) { z.addEventListener("input", paint); z.addEventListener("change", () => { paint(); warn(); }); } });
+  $("#bkA").onchange = () => { paint(); warn(); };
+  { const ch = $("#bkInsCh"); if (ch) ch.onclick = () => { $("#bkMe").hidden = true; $("#bkIl").hidden = false; $("#bkI").focus(); }; }
+  if (!b) setLen(defLen(k0)); paint(); warn(); fillLessons();
 }
 function openBookingDetail(b) {
   if (!b) return; const c = caps(), a = acList().find(z => z.dbId === b.aircraft_id), mine = b.instructor_id === ME, can = c.office || (mine && c.teach) || (c.maint && b.kind === "maintenance");
@@ -7635,8 +7672,24 @@ function openBookingDetail(b) {
       ${b.instructor_id ? `<label class="meta">Instruction time (hours)<input id="fIh" type="number" inputmode="decimal" step="0.1" min="0" max="24" placeholder="same as the flight"></label>` : ""}</div>
       <div class="row"><button class="btn pri" id="fGo">Finish</button></div><p class="msg err" id="fMsg"></p></div>` : ""}
     <div class="row" style="margin-top:10px">${b.status === "booked" && can ? `<button class="btn" id="bkEdit">Change</button><button class="btn ghost" id="bkCancel">Cancel booking</button>${c.office ? `<button class="btn ghost" id="bkNo">No-show</button>` : ""}` : ""}${b.status === "booked" && (mine || c.office) ? `<a class="btn ghost" id="bkCal" href="${icsHref({ id: b.id, day: dayOf(b.starts), start_time: hhmm(b.starts), hours: (new Date(b.ends) - new Date(b.starts)) / 36e5, kind: b.kind === "discovery" ? "discovery" : "lesson", who: bkWho(b) || BK_KIND[b.kind], aircraft: a ? a.tail : "", notes: b.notes })}" download="flight-${esc(dayOf(b.starts))}.ics">Add to calendar</a>` : ""}<button class="btn ghost" data-close>Close</button></div>`;
+  { const rqs = (SCH.reqs || []).filter(r => r.booking_id === b.id), mineAsk = rqs.find(r => r.from_user === ME && ["pending", "countered"].includes(r.status)), toMe = rqs.filter(r => r.to_user === ME && ["pending", "countered"].includes(r.status));
+    const canAsk = c.teach && b.status === "booked" && b.instructor_id && b.instructor_id !== ME && new Date(b.ends) > new Date() && !mineAsk;
+    el.insertAdjacentHTML("beforeend", `${toMe.map(r => `<div class="panel bkask" data-brq="${esc(r.id)}"><b>${esc(mname(r.from_user) || "An instructor")}${r.kind === "renter" ? " (renter) asks you to fly with them" : " asks about this flight"}</b>${r.student_id ? ` <span class="meta">for ${esc(bkWho({ student_id: r.student_id }) || "a student")}${(SCH.ms || {})[r.student_id] ? " · " + esc(SCH.ms[r.student_id]) : ""}</span>` : ""}${r.note ? `<p style="margin:4px 0">“${esc(r.note)}”</p>` : ""}
+        <input data-brn maxlength="300" placeholder="Reply (optional; needed to suggest another time)"><div class="row">${r.kind === "renter" ? `<button class="btn xs pri" data-bra="accept">Yes, I'll fly</button>` : `<button class="btn xs pri" data-bra="give">Give up this slot</button><button class="btn xs" data-bra="moved">I moved mine</button>`}<button class="btn xs" data-bra="counter">Suggest another time</button><button class="btn xs ghost" data-bra="decline">Decline</button></div></div>`).join("")}
+      ${mineAsk ? `<p class="meta bkask">You asked about this flight: <b>${mineAsk.status === "countered" ? "they suggest: " + esc(mineAsk.reply) : "waiting for an answer"}</b> <button class="linkbtn" data-brw="${esc(mineAsk.id)}">Withdraw</button></p>` : ""}
+      ${canAsk ? `<div class="row"><button class="btn" id="bkAsk">Ask ${esc((mname(b.instructor_id) || "them").split(" ")[0])} to move it</button></div>` : ""}`); }
   $("#shareDlg").classList.add("on"); const close = () => $("#shareDlg").classList.remove("on"); el.querySelectorAll("[data-close]").forEach(z => z.onclick = close);
   const after = () => { close(); if (location.hash === "#schedule") renderSchedule(); };
+  el.querySelectorAll("[data-brq] [data-bra]").forEach(x => x.onclick = async () => { const box = x.closest("[data-brq]"), note = String(box.querySelector("[data-brn]").value || "").replace(/[<>]/g, "").trim(); if (x.dataset.bra === "counter" && !note) { box.querySelector("[data-brn]").focus(); return alertMsg("Type the other time in the reply."); }
+    if (x.dataset.bra === "give" && !confirm1(x)) { x.textContent = "Tap again: cancel my flight"; return; }
+    const { error } = await SB.rpc("answer_booking_request", { p_id: box.dataset.brq, p_answer: x.dataset.bra, p_note: note }); if (error) return alertMsg(errText(error)); bkToast("Answered. They've been told."); if (x.dataset.bra === "moved") { close(); openBooking(b); } else after(); });
+  el.querySelectorAll("[data-brw]").forEach(x => x.onclick = async () => { const { error } = await SB.rpc("answer_booking_request", { p_id: x.dataset.brw, p_answer: "withdraw", p_note: "" }); if (error) return alertMsg(errText(error)); after(); });
+  { const ask = $("#bkAsk"); if (ask) ask.onclick = () => { const mine = STUDENTS.filter(x => !x.archived);
+    dlgShell(`Ask ${esc(mname(b.instructor_id) || "them")} about ${esc(fmtD(dayOf(b.starts)))} ${hhmm(b.starts)}`, `<p class="meta" style="margin:0">They get a notice and can give up the slot, move their flight, suggest another time or decline. Nothing changes unless they say yes.</p>
+      <label class="meta">For which student<select id="arS" class="f"><option value="">(none)</option>${mine.map(x => `<option value="${esc(x.id)}">${esc(x.name)}${(SCH.ms || {})[x.id] ? " · " + esc(SCH.ms[x.id]) : ""}</option>`).join("")}</select></label>
+      <label class="meta">Why (optional)<input id="arN" maxlength="300" placeholder="e.g. Sam needs N172SP for the solo cross-country before Friday"></label>`, async () => {
+      const { error } = await SB.rpc("request_booking_change", { p_booking: b.id, p_note: cleanTitle($("#arN").value).slice(0, 300), p_student: $("#arS").value || null }); if (error) throw new Error(/request_booking_change|function/i.test(error.message || "") ? "This needs the database update (schema.sql)." : errText(error));
+      bkToast("Asked. You'll get a notice when they answer."); if (location.hash === "#schedule") renderSchedule(); }, "Send"); }; }
   const ed = $("#bkEdit"); if (ed) ed.onclick = () => openBooking(b);
   const cn = $("#bkCancel"); if (cn) cn.onclick = async () => { if (cn.dataset.sure !== "1") { cn.dataset.sure = "1"; cn.textContent = "Tap again to cancel"; return; } const { error } = await SB.from("bookings").update({ status: "cancelled" }).eq("id", b.id); if (error) return alertMsg(errText(error)); after(); };
   const ns = $("#bkNo"); if (ns) ns.onclick = async () => { const { error } = await SB.from("bookings").update({ status: "noshow" }).eq("id", b.id); if (error) return alertMsg(errText(error)); after(); };
@@ -7787,7 +7840,8 @@ function buildOfficeView(x, y, plan) {
   const status = (n.hold || {}).on ? "On hold" : !nx ? "Finished" : ckrTabOn(x) ? "Checkride prep" : s.done ? "Training" : "Just started";
   const instr = [x.createdBy, ...(x.sharedWith || [])].filter(Boolean).slice(0, 3);
   /* the school sees the big picture only: stage and rough progress, never lessons, grades or how the instructor is teaching */
-  return { v: 2, at: Date.now(), status, pct: s.total ? Math.round(s.done / s.total * 10) * 10 : 0, milestone: nx ? `Stage ${Math.min(si, 2) + 1}: working toward ${stageWord(Math.min(si, 2)).toLowerCase()}` : "Course complete", last: s.last || "",
+  const openL = planLessons(y, plan).filter(l => !l.endorse && !["done", "credit", "skip"].includes(((plan.L || {})[l.id] || {}).st)), ord = nx ? [nx, ...openL.filter(l => l.id !== nx.id)] : openL, lb = l => l ? { id: l.id, t: (l.code ? l.code + ": " : "") + l.title } : null;
+  return { nextF: lb(ord.find(l => l.kind !== "GND")), nextG: lb(ord.find(l => l.kind === "GND")), course: courseKey(y), v: 2, at: Date.now(), status, pct: s.total ? Math.round(s.done / s.total * 10) * 10 : 0, milestone: nx ? `Stage ${Math.min(si, 2) + 1}: working toward ${stageWord(Math.min(si, 2)).toLowerCase()}` : "Course complete", last: s.last || "",
     hours: { total: h.total || 0, dual: h.dual || 0, solo: h.solo || 0, xc: (h.xc || 0) + (h.soloxc || 0), night: h.night || 0 },
     instr: instr.map(u => (MEMBERS.find(m => m.user_id === u) || {}).display_name || (u === ME ? MYNAME : "")).filter(Boolean),
     dates: deadlinesOf(x).filter(d => !/retest/i.test(d.label)).map(d => ({ label: d.label, date: d.date })).slice(0, 8) };

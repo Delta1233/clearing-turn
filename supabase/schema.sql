@@ -2658,3 +2658,183 @@ language sql stable security definer set search_path = public as $$
   select jsonb_build_object('name', s.name, 'logo', s.logo, 'phone', s.settings->>'officePhone', 'home', s.home_airport)
   from schools s where s.id = coalesce(public.student_school(), public.renter_school());
 $$;
+
+-- =====================================================================================
+-- Part 12 (2.2): which lesson a booking is for; one in-app notification inbox; requests about someone else's booking
+-- (an instructor asking another to move a flight, or a renter asking for an instructor). Nothing on the schedule
+-- changes until the person asked says yes. Booking changes and cancellations notify the people on the booking.
+-- =====================================================================================
+alter table public.bookings add column if not exists lesson_id text check (lesson_id is null or char_length(lesson_id) <= 60);
+alter table public.bookings add column if not exists lesson_title text not null default '' check (char_length(lesson_title) <= 120);
+
+create table if not exists public.notifications (
+  id         uuid primary key default gen_random_uuid(),
+  school_id  uuid references public.schools(id) on delete cascade,
+  user_id    uuid not null references auth.users(id) on delete cascade,
+  kind       text not null check (char_length(kind) <= 30),
+  title      text not null check (char_length(title) <= 160),
+  body       text not null default '' check (char_length(body) <= 500),
+  ref        jsonb not null default '{}'::jsonb check (length(ref::text) <= 1000),
+  created_at timestamptz not null default now(),
+  read_at    timestamptz
+);
+create index if not exists notifications_user_idx on public.notifications (user_id, created_at desc);
+alter table public.notifications enable row level security;
+revoke all on public.notifications from anon;
+revoke insert on public.notifications from authenticated;
+grant select, update, delete on public.notifications to authenticated;
+drop policy if exists nt_select on public.notifications;
+drop policy if exists nt_update on public.notifications;
+drop policy if exists nt_delete on public.notifications;
+create policy nt_select on public.notifications for select to authenticated using (user_id = auth.uid());
+create policy nt_update on public.notifications for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy nt_delete on public.notifications for delete to authenticated using (user_id = auth.uid());
+create or replace function public.notifications_guard() returns trigger
+language plpgsql as $$
+begin
+  if new.user_id <> old.user_id or new.kind <> old.kind or new.title <> old.title or new.body <> old.body or new.ref <> old.ref or new.created_at <> old.created_at then raise exception 'Only read or unread can change'; end if;
+  return new;
+end $$;
+drop trigger if exists notifications_guard on public.notifications;
+create trigger notifications_guard before update on public.notifications for each row execute function public.notifications_guard();
+-- used only inside the database's own functions
+create or replace function public.notify(p_school uuid, p_user uuid, p_kind text, p_title text, p_body text, p_ref jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if p_user is null or p_user = auth.uid() then return; end if;
+  insert into notifications (school_id, user_id, kind, title, body, ref) values (p_school, p_user, left(p_kind, 30), left(p_title, 160), left(coalesce(p_body, ''), 500), coalesce(p_ref, '{}'::jsonb));
+end $$;
+revoke all on function public.notify(uuid, uuid, text, text, text, jsonb) from public, anon, authenticated;
+
+-- who to tell about a booking: its instructor, the student's app account, the renter's login
+create or replace function public.booking_people(b public.bookings) returns uuid[]
+language sql stable security definer set search_path = public as $$
+  select array_remove(array[b.instructor_id, (select user_id from student_accounts where student_id = b.student_id), (select user_id from renter_accounts where person_id = b.person_id)], null);
+$$;
+revoke all on function public.booking_people(public.bookings) from public, anon, authenticated;
+create or replace function public.bookings_notify() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare u uuid; what text; ac text;
+begin
+  select data->>'tail' into ac from aircraft where id = new.aircraft_id;
+  what := coalesce(nullif(new.lesson_title, ''), initcap(new.kind)) || coalesce(' in ' || ac, '');
+  if tg_op = 'UPDATE' and new.status = 'cancelled' and old.status <> 'cancelled' then
+    foreach u in array public.booking_people(old) loop
+      perform public.notify(new.school_id, u, 'cancelled', 'Cancelled: ' || what, '', jsonb_build_object('booking', new.id, 'starts', old.starts));
+    end loop;
+  elsif tg_op = 'UPDATE' and new.status = 'booked' and (new.starts <> old.starts or new.ends <> old.ends or new.aircraft_id is distinct from old.aircraft_id or new.instructor_id is distinct from old.instructor_id) then
+    foreach u in array (select array_agg(distinct x) from unnest(public.booking_people(new) || public.booking_people(old)) x) loop
+      perform public.notify(new.school_id, u, 'changed', 'Changed: ' || what, '', jsonb_build_object('booking', new.id, 'starts', new.starts, 'was', old.starts));
+    end loop;
+  elsif tg_op = 'INSERT' and new.status = 'booked' then
+    foreach u in array public.booking_people(new) loop
+      perform public.notify(new.school_id, u, 'booked', 'Booked: ' || what, '', jsonb_build_object('booking', new.id, 'starts', new.starts));
+    end loop;
+  end if;
+  return new;
+end $$;
+drop trigger if exists bookings_notify on public.bookings;
+create trigger bookings_notify after insert or update on public.bookings for each row execute function public.bookings_notify();
+
+-- requests about a booking: 'swap' = an instructor asks another instructor to move or give up a flight;
+-- 'renter' = a renter asks an instructor to fly with them. The asked instructor answers.
+create table if not exists public.booking_requests (
+  id          uuid primary key default gen_random_uuid(),
+  school_id   uuid not null references public.schools(id) on delete cascade,
+  booking_id  uuid not null references public.bookings(id) on delete cascade,
+  kind        text not null default 'swap' check (kind in ('swap', 'renter')),
+  from_user   uuid not null default auth.uid(),
+  to_user     uuid not null,
+  student_id  uuid references public.students(id) on delete set null,
+  note        text not null default '' check (char_length(note) <= 300),
+  status      text not null default 'pending' check (status in ('pending', 'accepted', 'declined', 'countered', 'withdrawn')),
+  reply       text not null default '' check (char_length(reply) <= 300),
+  created_at  timestamptz not null default now(),
+  answered_at timestamptz
+);
+create index if not exists booking_requests_idx on public.booking_requests (to_user, status);
+alter table public.booking_requests enable row level security;
+revoke all on public.booking_requests from anon;
+revoke insert, update, delete on public.booking_requests from authenticated;
+grant select on public.booking_requests to authenticated;
+drop policy if exists br_select on public.booking_requests;
+create policy br_select on public.booking_requests for select to authenticated using (from_user = auth.uid() or to_user = auth.uid() or public.is_office(school_id)
+  or (kind = 'swap' and public.is_member(school_id)));
+create or replace function public.request_booking_change(p_booking uuid, p_note text, p_student uuid) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare b bookings; v uuid; who text;
+begin
+  select * into b from bookings where id = p_booking;
+  if b.id is null or not public.is_member(b.school_id) then raise exception 'Not allowed'; end if;
+  if b.instructor_id is null or b.instructor_id = auth.uid() then raise exception 'Ask the office about bookings without another instructor.'; end if;
+  if b.status <> 'booked' or b.ends < now() then raise exception 'That booking has already happened or was cancelled.'; end if;
+  if p_student is not null and not public.can_see_student(p_student) then raise exception 'Pick one of your students'; end if;
+  if exists (select 1 from booking_requests where booking_id = p_booking and from_user = auth.uid() and status = 'pending') then raise exception 'You already asked about this flight.'; end if;
+  insert into booking_requests (school_id, booking_id, kind, to_user, student_id, note) values (b.school_id, b.id, 'swap', b.instructor_id, p_student, left(coalesce(p_note, ''), 300)) returning id into v;
+  select display_name into who from members where school_id = b.school_id and user_id = auth.uid();
+  perform public.notify(b.school_id, b.instructor_id, 'swap', coalesce(who, 'An instructor') || ' asks about your flight',
+    coalesce(p_note, ''), jsonb_build_object('request', v, 'booking', b.id, 'starts', b.starts));
+  return v;
+end $$;
+create or replace function public.answer_booking_request(p_id uuid, p_answer text, p_note text) returns void
+language plpgsql security definer set search_path = public as $$
+declare r booking_requests; b bookings; who text;
+begin
+  select * into r from booking_requests where id = p_id for update;
+  if r.id is null then raise exception 'Not allowed'; end if;
+  if p_answer = 'withdraw' then
+    if r.from_user <> auth.uid() or r.status <> 'pending' then raise exception 'Not allowed'; end if;
+    update booking_requests set status = 'withdrawn', answered_at = now() where id = p_id; return;
+  end if;
+  if r.to_user <> auth.uid() then raise exception 'Only the instructor asked can answer'; end if;
+  if r.status not in ('pending', 'countered') then raise exception 'That request has already been answered.'; end if;
+  select * into b from bookings where id = r.booking_id;
+  if p_answer = 'give' and r.kind = 'swap' then
+    update bookings set status = 'cancelled' where id = b.id;
+    update booking_requests set status = 'accepted', reply = left(coalesce(p_note, ''), 300), answered_at = now() where id = p_id;
+  elsif p_answer = 'moved' and r.kind = 'swap' then
+    update booking_requests set status = 'accepted', reply = left(coalesce(p_note, ''), 300), answered_at = now() where id = p_id;
+  elsif p_answer = 'accept' and r.kind = 'renter' then
+    begin
+      update bookings set instructor_id = auth.uid() where id = b.id and status = 'booked';
+    exception when exclusion_violation then raise exception 'You''re already booked then.';
+    end;
+    update booking_requests set status = 'accepted', reply = left(coalesce(p_note, ''), 300), answered_at = now() where id = p_id;
+  elsif p_answer = 'counter' then
+    if coalesce(btrim(p_note), '') = '' then raise exception 'Say which other time works.'; end if;
+    update booking_requests set status = 'countered', reply = left(p_note, 300), answered_at = now() where id = p_id;
+  elsif p_answer = 'decline' then
+    update booking_requests set status = 'declined', reply = left(coalesce(p_note, ''), 300), answered_at = now() where id = p_id;
+  else raise exception 'Unknown answer';
+  end if;
+  select display_name into who from members where school_id = r.school_id and user_id = auth.uid();
+  perform public.notify(r.school_id, r.from_user, 'answer', coalesce(who, 'The instructor') || case p_answer when 'give' then ' gave you the slot' when 'moved' then ' moved their flight' when 'accept' then ' will fly with you'
+    when 'counter' then ' suggests another time' else ' can''t do it' end, coalesce(p_note, ''), jsonb_build_object('request', p_id, 'booking', r.booking_id, 'starts', b.starts));
+end $$;
+revoke all on function public.request_booking_change(uuid, text, uuid), public.answer_booking_request(uuid, text, text) from public, anon;
+grant execute on function public.request_booking_change(uuid, text, uuid), public.answer_booking_request(uuid, text, text) to authenticated;
+-- renters may ask for an instructor: the booking goes in without one, and the instructor decides
+create or replace function public.renter_instructors() returns table (user_id uuid, name text)
+language sql stable security definer set search_path = public as $$
+  select m.user_id, m.display_name from members m where m.school_id = public.renter_school() and m.active and (m.role in ('admin', 'instructor') or 'instructor' = any(m.also)) order by 2;
+$$;
+create or replace function public.renter_request_instructor(p_booking uuid, p_instructor uuid, p_note text) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare b bookings; v uuid; nm text;
+begin
+  select * into b from bookings where id = p_booking and person_id = public.my_person() and kind = 'rental' and status = 'booked' and school_id = public.renter_school();
+  if b.id is null then raise exception 'Not allowed'; end if;
+  if not exists (select 1 from public.renter_instructors() i where i.user_id = p_instructor) then raise exception 'Pick an instructor'; end if;
+  if exists (select 1 from booking_requests where booking_id = b.id and status = 'pending') then raise exception 'You already asked an instructor for this rental.'; end if;
+  insert into booking_requests (school_id, booking_id, kind, to_user, note) values (b.school_id, b.id, 'renter', p_instructor, left(coalesce(p_note, ''), 300)) returning id into v;
+  select name into nm from people where id = b.person_id;
+  perform public.notify(b.school_id, p_instructor, 'renter', coalesce(nm, 'A renter') || ' asks you to fly with them', coalesce(p_note, ''), jsonb_build_object('request', v, 'booking', b.id, 'starts', b.starts));
+  return v;
+end $$;
+create or replace function public.renter_requests() returns table (id uuid, booking_id uuid, instructor text, status text, reply text, created_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select r.id, r.booking_id, (select display_name from members where school_id = r.school_id and user_id = r.to_user), r.status, r.reply, r.created_at
+  from booking_requests r join bookings b on b.id = r.booking_id where r.kind = 'renter' and b.person_id = public.my_person();
+$$;
+revoke all on function public.renter_instructors(), public.renter_request_instructor(uuid, uuid, text), public.renter_requests() from public, anon;
+grant execute on function public.renter_instructors(), public.renter_request_instructor(uuid, uuid, text), public.renter_requests() to authenticated;
