@@ -1097,6 +1097,10 @@ html.simple .plist .ppct{min-width:0;padding:0}html.simple .plist .ppct .meta{di
 .tlbk.bk[style*="--ic"],.schrow.bk[style*="--ic"]{box-shadow:inset -5px 0 0 var(--ic)}
 .inslegend{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:2px 0 8px}.insl{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}.insl i{width:14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
 button.insl{border:1px solid var(--line);background:var(--sheet);color:var(--ink);border-radius:999px;padding:4px 10px 4px 6px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:32px}button.insl.off{opacity:.45;text-decoration:line-through}button.insl.off i{background:transparent!important;box-shadow:inset 0 0 0 2px var(--mute)}.inslegend .lgsep{margin-left:8px}
+.lgline{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 8px;font-size:12.5px;color:var(--mute)}.lgline span{display:inline-flex;align-items:center;gap:5px}.lgline i{width:10px;height:10px;border-radius:3px}
+.fgrp{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;width:100%;margin:6px 0}.fgrp .meta{width:100%}.fgrp .ckl{font-size:14px}
+.wt .wtb.bk.maintenance,.wt .wtb.bk.col.maintenance{background:repeating-linear-gradient(135deg,#d06d33 0 7px,#b85c27 7px 14px)!important;color:#fff!important}.wtkey .k-mx{background:repeating-linear-gradient(135deg,#d06d33 0 3px,#b85c27 3px 6px)!important}
+.wtkey .k-bk{background:#3b72c0}
 </style>
 </head>
 <body>
@@ -1150,7 +1154,7 @@ button.insl{border:1px solid var(--line);background:var(--sheet);color:var(--ink
     <li><b>Independent students:</b> an admin can let instructors also teach on their own (School → Setup → School details). The instructor then sets up a private workspace (School → You → Set up my independent students), optionally with the school's syllabus. Switch between the school and your independent students with the workspace picker at the top. The school never sees those students, airplanes, lessons or payments; its schedule only shows you as busy (grey stripes in the Instructors week view), and nobody can double-book you across the two. Record payments (Zelle, cash) on each independent student's Account.</li>
     <li><b>Renters</b> see how busy each airplane is on their home; <b>Book a rental</b> or tapping a day opens the week calendar for that airplane to pick an open time.</li>
     <li><b>Who sees what</b> (administrators: School → Setup): a grid of roles (instructors, office, maintenance) and what they may use (Office page, Billing, Fleet and maintenance). Administrators (owner, chief pilot) always have everything and are the only ones who change settings. <b>Can edit syllabi</b> is separate, set per instructor in the staff list.</li>
-    <li><b>Schedule key:</b> above the week, every instructor and lesson type has its color. Tap one to hide it (tap again to show it); <b>Show all</b> brings everything back.</li>
+    <li><b>Schedule filter:</b> tap <b>Filter</b> to pick airplanes, instructors and which lesson types to show. A small key above the week shows only the colors for what you color by.</li>
     <li><b>Colors:</b> administrators set the app color and a color for each airplane and booking type (School → School → School colors). On the schedule each instructor has a color (shown in the Instructors key above the week), and <b>Color by</b> picks what the colors mean: instructor (the default), airplane, type or course. When you color by something else, each booking keeps a band in its instructor's color and <b>My colors</b> sets your own colors, which only you see. Bookings show the student and instructor to staff; students and renters never see who's flying.</li>
     <li><b>Renter checkouts:</b> on a renter's profile (Office → People), <b>Change checkouts</b>. A renter sees and books only the airplanes ticked there.</li>
     <li><b>Maintenance</b> has its own Dashboard (the fleet board); Aircraft is the full list.</li>
@@ -7379,11 +7383,11 @@ function applyTheme(t) {
   document.documentElement.setAttribute("data-brand", "1");
 }
 // each airplane, instructor and booking type gets a color; the administrator can set any of them
-const PAL = ["#2563eb", "#16a34a", "#ea580c", "#9333ea", "#0891b2", "#dc2626", "#ca8a04", "#db2777", "#4f46e5", "#059669", "#7c2d12", "#475569"];
-const KIND_COL = { lesson: "#2563eb", solo: "#65a30d", checkout: "#0d9488", discovery: "#d97706", checkride: "#7c3aed", rental: "#0891b2", ground: "#db2777", maintenance: "#b45309", other: "#475569" };
+const PAL = ["#3b72c0", "#d06d33", "#24927e", "#8a58c2", "#bf9416", "#c4507a", "#5e9c2c", "#2f8db3"];
+const KIND_COL = { lesson: "#3b72c0", solo: "#24927e", checkout: "#2f8db3", discovery: "#bf9416", checkride: "#c4507a", rental: "#5e9c2c", ground: "#8a58c2", maintenance: "#d06d33", other: "#6b7280" };
 const schoolColors = () => settingsOf().colors || {};
 // each person's own colors, seen only by them (saved with their account); the school's colors stay the default for everyone
-const COURSE_COL = { ppl: "#2563eb", ir: "#16a34a", cpl: "#ea580c", cfi: "#9333ea", other: "#64748b" };
+const COURSE_COL = { ppl: "#3b72c0", ir: "#24927e", cpl: "#d06d33", cfi: "#8a58c2", other: "#6b7280" };
 const myCols = () => (MYMETA && MYMETA.myColors) || {};
 const myCol = (g, k) => { const c = (myCols()[g] || {})[k]; return HEX6.test(c || "") ? c : ""; };
 function courseOf(sid) { const x = (STUDENTS || []).find(z => z.id === sid); if (x && (x.goal || x.course)) return courseKey({ course: x.goal || x.course }); const r = (SCH.roster || []).find(z => z.id === sid); return courseKey({ course: ((r || {}).summary || {}).course || "" }); }
@@ -7392,8 +7396,8 @@ function acColor(id) { const mc = myCol("ac", id); if (mc) return mc; const c = 
 function kindColor(k) { const mc = myCol("kind", k); if (mc) return mc; const c = (schoolColors().kind || {})[k]; return HEX6.test(c || "") ? c : KIND_COL[k] || "#475569"; }
 function insColor(u) { const mc = myCol("ins", u); if (mc) return mc; const sc2 = (schoolColors().ins || {})[u]; if (HEX6.test(sc2 || "")) return sc2; const l = (MEMBERS || []).filter(TEACHER).map(m => m.user_id).sort(), i = l.indexOf(u); return i < 0 ? "#64748b" : INS_PAL[i % INS_PAL.length]; }
 // instructor colors never match the colors used for bookings without an instructor (rental, solo, maintenance)
-const INS_PAL = ["#dc2626", "#9333ea", "#16a34a", "#ea580c", "#1e40af", "#ca8a04", "#be185d", "#4d7c0f", "#0f766e", "#7c2d12", "#6d28d9", "#525252"];
-function bkColor(b) { if (b.kind === "maintenance") return kindColor("maintenance"); const by = SCH.colorBy || "ins"; if (by === "kind") return kindColor(b.kind); if (by === "course") return b.student_id ? courseColor(courseOf(b.student_id)) : kindColor(b.kind); if (by === "ins") return b.instructor_id ? insColor(b.instructor_id) : kindColor(b.kind); return b.aircraft_id ? acColor(b.aircraft_id) : kindColor(b.kind); }
+const INS_PAL = PAL;
+function bkColor(b) { if (b.kind === "maintenance") return kindColor("maintenance"); const by = SCH.colorBy || "ins"; if (by === "kind") return kindColor(b.kind); if (by === "course") return b.student_id ? courseColor(courseOf(b.student_id)) : kindColor(b.kind); if (by === "ins") return b.instructor_id ? insColor(b.instructor_id) : "#6b7280"; return b.aircraft_id ? acColor(b.aircraft_id) : kindColor(b.kind); }
 // readable text on any block color: dark text on light colors, white on dark ones
 const txtOn = hex => { const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || ""); if (!m) return "#fff"; const [r, g, b] = [m[1], m[2], m[3]].map(x => parseInt(x, 16) / 255); return 0.299 * r + 0.587 * g + 0.114 * b > 0.62 ? "#111827" : "#ffffff"; };
 const bkStyle = b => { const c = bkColor(b); return `--bc:${c};--bt:${txtOn(c)}${b.instructor_id && b.kind !== "maintenance" && (SCH.colorBy || "ins") !== "ins" ? `;--ic:${insColor(b.instructor_id)}` : ""}`; };
@@ -8008,7 +8012,7 @@ async function renderSchedule() {
   const acs = acList().filter(a => a.dbId && a.tail), teachers = MEMBERS.filter(TEACHER);
   const f = SCH.f || (SCH.f = { ac: "", ins: SCH.mine && c.teach ? ME : "" });
   const hideK = new Set(SCH.hideKeys || (SCH.hideKeys = store.get("ckr:schHide", [])));
-  const shown = SCH.list.filter(b => (!f.ac || b.aircraft_id === f.ac) && (!f.ins || b.instructor_id === f.ins) && !hideK.has("k:" + b.kind) && !(b.instructor_id && hideK.has("i:" + b.instructor_id))).sort((a, b) => a.starts.localeCompare(b.starts));
+  const shown = SCH.list.filter(b => (!f.ac || b.aircraft_id === f.ac) && (!f.ins || b.instructor_id === f.ins) && !hideK.has("k:" + b.kind)).sort((a, b) => a.starts.localeCompare(b.starts));
   const holdOn = (acId, d) => HOLDS.find(h => h.aircraft_id === acId && !h.lifted && h.starts <= d && (!h.ends || h.ends >= d));
   const title = v === "month" ? new Date(SCH.day + "T12:00").toLocaleDateString(undefined, { month: "long", year: "numeric" })
     : v === "week" ? `${new Date(weekStart + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" })} – ${new Date(addDays(weekStart, 6) + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}`
@@ -8050,9 +8054,8 @@ async function renderSchedule() {
     body = `<div class="wtctl"><div class="wkby seg" role="tablist"><button data-wkby="ac" class="${by === "ac" ? "on" : ""}">Airplanes</button><button data-wkby="ins" class="${by === "ins" ? "on" : ""}">Instructors</button></div>
       <label class="meta wtcby">Color by <select id="schCby" class="f"><option value="ins" ${(SCH.colorBy || "ins") === "ins" ? "selected" : ""}>Instructor</option><option value="ac" ${SCH.colorBy === "ac" ? "selected" : ""}>Airplane</option><option value="kind" ${SCH.colorBy === "kind" ? "selected" : ""}>Lesson type</option><option value="course" ${SCH.colorBy === "course" ? "selected" : ""}>Course</option></select></label><button class="btn ghost xs" id="schMyCols">My colors</button>
       <div class="wtres" role="tablist" aria-label="Show">${res.length > 1 ? `<button data-wtres="all" class="${pick === "all" ? "on" : ""}">All</button>` : ""}${res.map(r => `<button data-wtres="${esc(r.key)}" class="${pick === r.key ? "on" : ""}"><i class="cdot" style="background:${r.ins ? insColor(r.key) : r.drop ? acColor(r.drop) : kindColor("ground")}"></i>${esc(r.name)}</button>`).join("")}</div></div>
-      ${(() => { const wk = SCH.list.filter(b => days.includes(dayOf(b.starts)) && b.status !== "cancelled"), ids = [...new Set(wk.filter(b => b.instructor_id).map(b => b.instructor_id))], kinds = Object.keys(BK_KIND).filter(k => wk.some(b => b.kind === k));
-        const chip = (key, col, label) => `<button class="insl ${hideK.has(key) ? "off" : ""}" data-lgk="${esc(key)}" aria-pressed="${!hideK.has(key)}" title="${hideK.has(key) ? "Hidden: tap to show" : "Tap to hide"}"><i style="background:${col}"></i>${esc(label)}</button>`;
-        return `<div class="inslegend">${ids.length ? `<span class="meta">Instructors</span>${ids.map(u => chip("i:" + u, insColor(u), mname(u) || "Instructor")).join("")}` : ""}${kinds.length ? `<span class="meta lgsep">Lesson types</span>${kinds.map(k => chip("k:" + k, kindColor(k), BK_KIND[k])).join("")}` : ""}${hideK.size ? `<button class="linkbtn" data-lgall>Show all</button>` : ""}</div>`; })()}
+      ${(() => { const by = SCH.colorBy || "ins", wk = shown.filter(b => days.includes(dayOf(b.starts))), it = by === "ins" ? [...[...new Set(wk.filter(b => b.instructor_id).map(b => b.instructor_id))].map(u => [insColor(u), mname(u) || "Instructor"]), ...(wk.some(b => !b.instructor_id && b.kind !== "maintenance") ? [["#6b7280", "No instructor (solo, rental)"]] : [])] : by === "kind" ? Object.keys(BK_KIND).filter(k => wk.some(b => b.kind === k)).map(k => [kindColor(k), BK_KIND[k]]) : by === "course" ? DUR_KEYS.map(([k, t]) => [courseColor(k), t]) : [];
+        return it.length ? `<div class="lgline">${it.map(([c, t]) => `<span><i style="background:${c}"></i>${esc(t)}</span>`).join("")}</div>` : ""; })()}
       ${one && lanes[0] ? `<p class="wtwho"><b>${esc(lanes[0].name)}</b>${lanes[0].sub ? ` <span class="meta">${esc(lanes[0].sub)}</span>` : ""}</p>` : ""}
       <div class="wtscroll"><div class="wt ${one ? "one" : "many"}" style="--lanes:${lanes.length}">
         <div class="wthead"><span class="wtcorner"></span>${days.map(d => `<button class="wkhd wtday ${d === today() ? "today" : ""}" data-calday="${d}" data-dropday="${d}"><span>${esc(new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short" }))}</span><b>${+d.slice(8)}</b>${one ? "" : `<span class="wtlab">${lanes.map(r => `<i title="${esc(r.name)}" style="color:${r.ins ? insColor(r.key) : r.drop ? acColor(r.drop) : kindColor("ground")}">${esc(r.short)}</i>`).join("")}</span>`}</button>`).join("")}</div>
@@ -8073,7 +8076,7 @@ async function renderSchedule() {
           ${list.map(b => { const s = new Date(b.starts), e = new Date(b.ends), top = Math.max(0, (s.getHours() + s.getMinutes() / 60 - H0) * 2), len = Math.max(1, ((e - s) / 36e5) * 2); return `<button class="tlbk bk col ${b.kind} ${b.status} ${b.instructor_id === ME ? "mine" : ""}" data-bk="${esc(b.id)}" style="top:calc(${top} * var(--slot));height:calc(${len} * var(--slot) - 2px);${bkStyle(b)}"><b>${hhmm(b.starts)}–${hhmm(b.ends)}</b><span>${label(b)}</span><span class="meta">${esc(b.instructor_id ? mname(b.instructor_id) : BK_KIND[b.kind])}</span></button>`; }).join("")}</div></div>`; }).join("")}</div></div>
       <p class="meta" style="margin:6px 0 0">${canBook() ? "Tap a free time to book it. " : ""}<span class="schswipe">Swipe left or right for another day.</span></p>`;
   }
-  const nF = (f.ac ? 1 : 0) + (f.ins && f.ins !== ME ? 1 : 0), wk = [...Array(7)].map((_, i) => addDays(weekStart, i));
+  const nF = (f.ac ? 1 : 0) + (f.ins && f.ins !== ME ? 1 : 0) + (SCH.hideKeys || []).filter(k => k.startsWith("k:")).length, wk = [...Array(7)].map((_, i) => addDays(weekStart, i));
   el.innerHTML = `<div class="card schedcard">
     <div class="schtop"><h2 style="font-size:clamp(26px,3.2vw,36px);margin:0">Schedule</h2></div>
     <div class="schnav"><div class="schnavl"><button class="btn ghost schar" id="schPrev" aria-label="Earlier">‹</button><label class="schdate"><span>${esc(title)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><input type="date" id="schDay" value="${SCH.day}" aria-label="Pick a day"></label><button class="btn ghost schar" id="schNext" aria-label="Later">›</button>${SCH.day !== today() ? `<button class="btn xs" id="schToday">Today</button>` : `<button class="btn xs" id="schToday" hidden>Today</button>`}</div>
@@ -8081,7 +8084,8 @@ async function renderSchedule() {
     ${v === "day" ? `<div class="daystrip">${wk.map(d => { const n = shown.filter(b => dayOf(b.starts) === d).length; return `<button data-calday="${d}" class="${d === SCH.day && v === "day" ? "sel" : ""} ${d === today() ? "today" : ""}"><span>${new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "narrow" })}</span><b>${+d.slice(8)}</b><i class="${n ? "on" : ""}"></i></button>`; }).join("")}</div>` : ""}
     <div class="schfil">${c.teach ? `<div class="seg"><button data-mine="0" class="${f.ins === ME ? "" : "on"}">Everyone</button><button data-mine="1" class="${f.ins === ME ? "on" : ""}">My flights</button></div>` : ""}
       <details class="schf" ${nF || OPEN_ALL() ? "open" : ""}><summary class="btn ghost xs">Filter${nF ? " (" + nF + ")" : ""}</summary><div class="row" style="margin-top:6px"><select id="schAc" class="f" aria-label="Airplane"><option value="">All airplanes</option>${acs.map(a => `<option value="${esc(a.dbId)}" ${f.ac === a.dbId ? "selected" : ""}>${esc(a.tail)}</option>`).join("")}</select>
-      <select id="schIns" class="f" aria-label="Instructor"><option value="">All instructors</option>${c.teach ? `<option value="${esc(ME)}" ${f.ins === ME ? "selected" : ""}>My flights</option>` : ""}${teachers.filter(m => m.user_id !== ME).map(m => `<option value="${esc(m.user_id)}" ${f.ins === m.user_id ? "selected" : ""}>${esc(m.display_name)}</option>`).join("")}</select></div></details></div>
+      <select id="schIns" class="f" aria-label="Instructor"><option value="">All instructors</option>${c.teach ? `<option value="${esc(ME)}" ${f.ins === ME ? "selected" : ""}>My flights</option>` : ""}${teachers.filter(m => m.user_id !== ME).map(m => `<option value="${esc(m.user_id)}" ${f.ins === m.user_id ? "selected" : ""}>${esc(m.display_name)}</option>`).join("")}</select>
+      ${(() => { const hk = new Set(SCH.hideKeys || []); return `<div class="fgrp"><span class="meta">Lesson types</span>${Object.keys(BK_KIND).map(k => `<label class="ckl"><input type="checkbox" data-fk="k:${k}" ${hk.has("k:" + k) ? "" : "checked"}> <span>${esc(BK_KIND[k])}</span></label>`).join("")}</div>`; })()}</div></details></div>
     ${SCH.err ? `<div class="warn">${esc(SCH.err)}</div>` : ""}
     ${unfinished.length ? `<details class="tofinish"><summary><b>${unfinished.length} flight${unfinished.length === 1 ? "" : "s"} to finish</b> <span class="meta">add Hobbs and tach</span></summary>${unfinished.slice(0, 8).map(b => `<button class="linkbtn" data-bk="${esc(b.id)}">${esc(fmtD(dayOf(b.starts)))} ${hhmm(b.starts)} · ${label(b)}</button>`).join("")}</details>` : ""}
     ${!acs.length ? `<p class="meta">Add your airplanes on the Aircraft tab to book them here.</p>` : ""}
@@ -8100,6 +8104,7 @@ async function renderSchedule() {
     const ins = SCH.by === "ins" && b.closest("[data-lane]") ? b.closest("[data-lane]").dataset.lane : null;
     openBooking(null, { aircraft_id: ac || null, day: d, time: t, ...(ins ? { instructor_id: ins } : {}) }); });
   { const cb = $("#schCby"); if (cb) cb.onchange = () => { SCH.colorBy = cb.value; store.set("ckr:colorBy2", SCH.colorBy); renderSchedule(); }; const mc = $("#schMyCols"); if (mc) mc.onclick = openMyColors; }
+  el.querySelectorAll("[data-fk]").forEach(c => c.onchange = () => { const h = new Set(SCH.hideKeys || []); c.checked ? h.delete(c.dataset.fk) : h.add(c.dataset.fk); SCH.hideKeys = [...h]; store.set("ckr:schHide", SCH.hideKeys); renderSchedule(); });
   el.querySelectorAll("[data-lgk]").forEach(b => b.onclick = () => { const h = new Set(SCH.hideKeys || []), k = b.dataset.lgk; h.has(k) ? h.delete(k) : h.add(k); SCH.hideKeys = [...h]; store.set("ckr:schHide", SCH.hideKeys); renderSchedule(); });
   { const la = el.querySelector("[data-lgall]"); if (la) la.onclick = () => { SCH.hideKeys = []; store.set("ckr:schHide", []); renderSchedule(); }; }
   el.querySelectorAll("[data-wtres]").forEach(b => b.onclick = () => { SCH.res = b.dataset.wtres; store.set("ckr:schres", SCH.res); renderSchedule(); });
