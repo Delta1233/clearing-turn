@@ -1101,6 +1101,15 @@ button.insl{border:1px solid var(--line);background:var(--sheet);color:var(--ink
 .fgrp{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;width:100%;margin:6px 0}.fgrp .meta{width:100%}.fgrp .ckl{font-size:14px}
 .wt .wtb.bk.maintenance,.wt .wtb.bk.col.maintenance{background:repeating-linear-gradient(135deg,#d06d33 0 7px,#b85c27 7px 14px)!important;color:#fff!important}.wtkey .k-mx{background:repeating-linear-gradient(135deg,#d06d33 0 3px,#b85c27 3px 6px)!important}
 .wtkey .k-bk{background:#3b72c0}
+/* default look: soft tinted blocks, a colored edge, and text in a deep shade of the same color (subtle, still easy to read) */
+.wt .wtb.bk,.wt .wtb.bk.col{background:color-mix(in srgb,var(--bc) 20%,var(--sheet))!important;color:light-dark(color-mix(in srgb,var(--bc) 62%,#000),color-mix(in srgb,var(--bc) 45%,#fff))!important;box-shadow:inset 4px 0 0 var(--bc)!important;padding-left:7px!important}
+.wt.many .wtb.bk,.wt.many .wtb.bk.col{box-shadow:inset 3px 0 0 var(--bc)!important;padding-left:4px!important}
+.wt .wtb.bk[style*="--ic"]{box-shadow:inset 4px 0 0 var(--ic)!important}
+.wt .wtb.bk .wtl .wtx{opacity:.8}
+.wt .wtb.bk.maintenance,.wt .wtb.bk.col.maintenance{background:repeating-linear-gradient(135deg,color-mix(in srgb,#d06d33 26%,var(--sheet)) 0 6px,color-mix(in srgb,#d06d33 12%,var(--sheet)) 6px 12px)!important;color:light-dark(#7a3a14,#f4c2a1)!important;box-shadow:inset 4px 0 0 #d06d33!important}
+.wt.many .wtlane{background:color-mix(in srgb,var(--lc) 3%,transparent)}
+.wtkey .k-bk{background:color-mix(in srgb,#3b72c0 22%,#fff);box-shadow:inset 3px 0 0 #3b72c0}.wtkey .k-mx{background:repeating-linear-gradient(135deg,#f3d3c0 0 3px,#fae9df 3px 6px)!important;box-shadow:inset 2px 0 0 #d06d33}
+.lgline i{width:12px;height:12px;border-radius:3px;background-clip:padding-box;opacity:.9}
 </style>
 </head>
 <body>
