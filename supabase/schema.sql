@@ -2949,3 +2949,5 @@ drop policy if exists sp_update on public.student_prior;
 create policy sp_select on public.student_prior for select to authenticated using (student_id = public.my_student() or public.can_see_student(student_id));
 create policy sp_insert on public.student_prior for insert to authenticated with check (student_id = public.my_student() and school_id = public.student_school());
 create policy sp_update on public.student_prior for update to authenticated using (student_id = public.my_student()) with check (student_id = public.my_student() and school_id = public.student_school());
+-- text/email delivery (optional, by the send-notices function): when a notice went out
+alter table public.notifications add column if not exists sent_at timestamptz;

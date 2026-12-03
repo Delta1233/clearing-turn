@@ -979,11 +979,16 @@ html.simple .wkopen{background:none;color:var(--ink);border-color:var(--line)}ht
 .lbtop{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-bottom:10px}.lbtop input{min-height:42px}.lbsum{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin-bottom:10px}.lbsum div{display:grid;padding:8px 10px;border-radius:12px;background:var(--soft)}.lbsum b{font-size:18px}.lbsum span{font-size:12px;color:var(--mute)}
 .lblist{display:grid}.lbrow{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.lbrow:first-child{border-top:0}.lbd{display:grid;line-height:1.2}.lbm{display:grid;min-width:0}
 .iacra{width:100%;border-collapse:collapse}.iacra td,.iacra th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}.iacra td:last-child,.iacra th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.bellbtn{position:relative}.bellbtn svg{width:20px;height:20px}.belln{position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--c-rose);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.ntlist{display:grid;margin-top:6px;max-height:60vh;overflow:auto}.ntrow{display:grid;grid-template-columns:10px minmax(0,1fr);gap:10px;align-items:start;text-align:left;width:100%;padding:10px 4px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;cursor:pointer}.ntrow:first-child{border-top:0}.ntrow:hover{background:var(--soft)}
+.ntrow .ntm{display:grid;gap:1px}.ntk{width:8px;height:8px;border-radius:50%;margin-top:7px;background:var(--line)}.ntrow.new .ntk{background:var(--c-blue)}.ntrow.new b{color:var(--ink)}.ntrow:not(.new) b{font-weight:600;color:var(--mute)}
+html.simple .belln{background:var(--ink)}
 </style>
 </head>
 <body>
 <header class="top">
   <h1 class="logo"><a href="#dashboard" aria-label="Clearing Turn: dashboard"><svg class="lgsw" viewBox="0 0 480 96" aria-hidden="true"><path d="M14,86 Q236,-14 430,58" fill="none" stroke="#E8590C" stroke-width="7" stroke-linecap="round" stroke-dasharray="12 10"/><g transform="translate(446,64) rotate(111) scale(1.25)"><path d="M0,-18 C1.6,-18 2.6,-16 2.6,-13 L2.6,-5 L19,3 L19,7 L2.6,3 L2.6,11 L7,14.5 L7,17 L0,15.5 L-7,17 L-7,14.5 L-2.6,11 L-2.6,3 L-19,7 L-19,3 L-2.6,-5 L-2.6,-13 C-2.6,-16 -1.6,-18 0,-18 Z" fill="currentColor"/></g></svg><span>CLEARING TURN</span></a></h1>
+  <button type="button" class="themebtn bellbtn" id="bellBtn" hidden aria-label="Notices"></button>
   <button type="button" class="themebtn simplebtn" id="simpleBtn" aria-pressed="false" title="Simple view: plain lists, no colors or markings"></button>
   <button type="button" class="themebtn" id="themeBtn" aria-label="Switch to night mode"></button>
   <a href="#home" class="who" id="who">Choose student</a>
@@ -1342,7 +1347,7 @@ async function initStore() {
   SB = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   SB.auth.onAuthStateChange((ev, session) => {
     if (ev === "PASSWORD_RECOVERY") { showGate("newpass"); return; }
-    if (ev === "SIGNED_OUT") { ME = null; STUDENTS = []; SCHOOLS = []; STU = null; STU_RES = null; RENT = null; document.body.classList.remove("stumode", "rentmode"); localStorage.removeItem("ckr:stuview"); showGate("auth"); }
+    if (ev === "SIGNED_OUT") { ME = null; STUDENTS = []; SCHOOLS = []; STU = null; STU_RES = null; RENT = null; NT.list = []; NT.rem = []; try { $("#bellBtn").hidden = true; } catch (e) {} document.body.classList.remove("stumode", "rentmode"); localStorage.removeItem("ckr:stuview"); showGate("auth"); }
   });
   let data = null; try { ({ data } = await SB.auth.getSession()); } catch (e) {}
   if (!data || !data.session) { ready = true; showGate("auth"); return; }
@@ -1374,8 +1379,8 @@ async function afterSignIn(user) {
   if (!SCHOOLS.length) { try { const { data: ra } = await SB.from("renter_accounts").select("person_id, school_id").eq("user_id", ME).maybeSingle(); if (ra) { ready = true; await enterRenterMode(ra); return; } } catch (e) {} }
   if (!SCHOOLS.length) { ready = true; showGate("school"); return; }
   if (!SCHOOLS.some(s => s.id === prefs.school)) { prefs.school = SCHOOLS[0].id; savePrefs(); }
-  if (staffRole()) { ready = true; try { const m = await memberQuery(school().id); if (!m.error) MEMBERS = m.data || []; } catch (e) {} hideGate(); return; }
-  hideGate(); await loadStudents(); flushQueue(); flushPlans();
+  if (staffRole()) { ready = true; try { const m = await memberQuery(school().id); if (!m.error) MEMBERS = m.data || []; } catch (e) {} hideGate(); loadNotices(); return; }
+  hideGate(); await loadStudents(); flushQueue(); flushPlans(); loadNotices();
 }
 async function loadSchools() {
   let { data, error } = await SB.from("members").select("*, schools(*)").eq("user_id", ME);
@@ -6177,6 +6182,7 @@ function paintSimple() { const on = document.documentElement.classList.contains(
 function setSimple(on, keep) { document.documentElement.classList.toggle("simple", !!on); if (keep !== false) { store.set(simpleKey(), !!on); store.set("ckr:simple:last", !!on); try { if (SB && ME) SB.auth.updateUser({ data: { simple: !!on } }); } catch (e) {} } paintSimple(); }
 function loadSimple(meta) { const v = store.get(simpleKey(), null); setSimple(v != null ? v : meta && meta.simple != null ? meta.simple : store.get("ckr:simple:last", false), false); }
 $("#simpleBtn").onclick = () => setSimple(!document.documentElement.classList.contains("simple"));
+$("#bellBtn").onclick = () => openInbox();
 loadSimple();
 // follow the phone's setting live, but only until a mode has been picked here
 try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => { if (!store.get("ckr:theme", null)) { document.documentElement.setAttribute("data-theme", e.matches ? "dark" : "light"); paintTheme(); } }); } catch (e) {}
@@ -6345,7 +6351,7 @@ async function previewAsStudent(x) {
 /* ---------- the student app ---------- */
 async function enterStudentMode(acct) {
   STU = { ...acct, view: null, brand: store.get("ckr:stubrand", null) }; document.body.classList.add("stumode"); hideGate();
-  await loadStudentView(); renderStudentApp();
+  await loadStudentView(); renderStudentApp(); loadNotices();
   loadStuBrand().then(b => { if (b && STU) { STU.brand = b; store.set("ckr:stubrand", b); renderStudentApp(); } });
 }
 async function loadStudentView() {
@@ -7130,7 +7136,8 @@ function setupHtml() {
         <label class="meta">Periods start on<input id="setPerStart" type="date" value="${esc(perOf().start)}"></label></div>
       <p class="meta" style="margin:10px 0 4px"><b>Default booking length</b> (hours) for each course. The booking form starts with these; you can always change it.</p>
       <div class="durgrid">${DUR_KEYS.map(([k2, t]) => `<label class="meta">${t}<select class="f" data-dur="${k2}">${[1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6].map(h => `<option value="${h}" ${durOf(k2) === h ? "selected" : ""}>${fmtH(h)}</option>`).join("")}</select></label>`).join("")}</div>
-      <p class="meta" style="margin:8px 0 0">The home airport (above) is the default from and to on every logged flight. Anyone based elsewhere can set their own under You.</p></div>`;
+      <p class="meta" style="margin:8px 0 0">The home airport (above) is the default from and to on every logged flight. Anyone based elsewhere can set their own under You.</p></div>
+    ${messagingHtml()}`;
 }
 function bindSetup(sc) {
   const box = $("#setupBox"); if (!box) return; const msg = t => $("#setMsg").textContent = t;
@@ -7139,6 +7146,7 @@ function bindSetup(sc) {
     $("#setPhone").onchange = e => { const v = String(e.target.value || "").replace(/[^0-9+()\-. x]/g, "").trim().slice(0, 30); if (v && v.replace(/\D/g, "").length < 7) return alertMsg("That phone number looks too short."); e.target.value = v; sv({ officePhone: v }, v ? "Office phone saved." : "Office phone removed."); };
     $("#setPer").onchange = e => sv({ period: { ...perOf(), every: e.target.value } }, "Period saved.");
     $("#setPerStart").onchange = e => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) sv({ period: { ...perOf(), start: e.target.value } }, "Period start saved."); };
+    bindMessaging(sc);
     document.querySelectorAll("[data-dur]").forEach(x => x.onchange = () => sv({ durations: { ...(settingsOf().durations || {}), [x.dataset.dur]: +x.value } }, "Default length saved.")); }
   const save = async (patch, note) => { const st = { ...(sc.settings || {}), ...patch }; const { error } = await SB.from("schools").update({ settings: st }).eq("id", sc.id);
     if (error) return msg(/settings|schema cache|column/i.test(error.message || "") ? "This needs the 2.0 database update: run schema.sql again in Supabase." : errText(error)); sc.settings = st; store.set("ckr:schools", SCHOOLS); try { syncRoutes(); } catch (e) {} try { paintTabs(); } catch (e) { console.warn(e); } renderSchool(true); setTimeout(() => { const m2 = $("#setMsg"); if (m2) m2.textContent = note || "Saved."; }, 30); };
@@ -7836,6 +7844,74 @@ async function billPayroll(bb) {
     LOGV["of:" + u] = { from, to }; renderLogbook($("#prLb"), { key: "of:" + u, who: mname(u), list: async (f2, t2) => { const { data: d2 } = await SB.from("bookings").select("*").eq("school_id", school().id).eq("status", "done").eq("instructor_id", u).gte("starts", localIso(f2)).lt("starts", localIso(addDays(t2, 1))); return (d2 || []).sort((a, b) => a.starts.localeCompare(b.starts)).map(b => flRow(u, b)); } }); });
 }
 
+/* =====================================================================================
+   2.2 Notifications: one inbox for everyone (bell in the top bar). The database writes notices when a booking is made,
+   changed or cancelled, and for requests and answers. The app adds reminders for anything of yours in the next 24 hours.
+   New ones pop up inside the app, and as phone notifications when the person allows them. Text and email can be
+   switched on later with a messaging service (School → Setup); in-app always works.
+   ===================================================================================== */
+const NT = { list: [], at: 0, shown: new Set(store.get("ckr:ntShown", [])), rem: [] };
+const ntTime = n => { const st = (n.ref || {}).starts; return st ? new Date(st).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : ""; };
+async function loadNotices() {
+  if (!SB || !ME) return; try { const { data, error } = await SB.from("notifications").select("*"); if (!error) NT.list = (data || []).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, 80); } catch (e) {}
+  NT.rem = await remindersFor().catch(() => []); NT.at = Date.now(); paintBell();
+}
+// my own bookings in the next 24 hours
+async function remindersFor() {
+  const now = Date.now(), end = now + 24 * 36e5, mk = (id, starts, title) => ({ id: "rem:" + id + ":" + String(starts).slice(0, 10), kind: "reminder", title, ref: { booking: id, starts }, created_at: new Date().toISOString(), synthetic: true });
+  if (RENT) { const mine = (RENT.busy || []).filter(z => z.mine && Date.parse(z.starts) > now && Date.parse(z.starts) < end); return mine.map(z => mk(z.booking_id, z.starts, "Coming up: your rental " + ((RENT.fleet || []).find(a => a.aircraft_id === z.aircraft_id) || {}).tail)); }
+  const sc = school(); if (STU) { const { data } = await SB.from("bookings").select("*").eq("student_id", STU.student_id); return (data || []).filter(b => b.status === "booked" && Date.parse(b.starts) > now && Date.parse(b.starts) < end).map(b => mk(b.id, b.starts, "Coming up: " + (b.lesson_title || BK_KIND[b.kind]))); }
+  if (!sc) return []; const { data } = await SB.from("bookings").select("*").eq("school_id", sc.id).gte("starts", new Date(now).toISOString()).lt("starts", new Date(end).toISOString());
+  return (data || []).filter(b => b.status === "booked" && b.instructor_id === ME).map(b => mk(b.id, b.starts, "Coming up: " + (b.lesson_title || BK_KIND[b.kind]) + (bkWho(b) ? " with " + bkWho(b) : "")));
+}
+function paintBell() {
+  const b = $("#bellBtn"); if (!b) return; const unread = NT.list.filter(n => !n.read_at).length + NT.rem.filter(r => !NT.shown.has(r.id + ":seen")).length;
+  b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${unread ? `<span class="belln">${unread > 9 ? "9+" : unread}</span>` : ""}`;
+  b.setAttribute("aria-label", unread ? `${unread} new notices` : "Notices"); b.hidden = !ME;
+  // pop up what's new, once each
+  const fresh = [...NT.list.filter(n => !n.read_at), ...NT.rem].filter(n => !NT.shown.has(n.id));
+  if (fresh.length && document.visibilityState === "visible") { const n = fresh[0]; fresh.forEach(z => NT.shown.add(z.id)); store.set("ckr:ntShown", [...NT.shown].slice(-300));
+    bkToast(`<b>${esc(n.title)}</b>${ntTime(n) ? " · " + esc(ntTime(n)) : ""}${fresh.length > 1 ? ` <span class="meta">+${fresh.length - 1} more</span>` : ""} <button class="linkbtn" id="ntOpen">Open</button>`); const o = $("#ntOpen"); if (o) o.onclick = () => openInbox();
+    phoneNotice(n); }
+}
+function phoneNotice(n) { try { if (window.Notification && Notification.permission === "granted" && document.visibilityState !== "visible") new Notification(n.title, { body: [ntTime(n), n.body].filter(Boolean).join(" · "), tag: n.id, icon: "icon-192.png" }); } catch (e) {} }
+function openInbox() {
+  const el = $("#shareBody"), list = [...NT.rem, ...NT.list], canPhone = !!window.Notification && Notification.permission === "default";
+  el.innerHTML = `<div class="row" style="justify-content:space-between"><h3 style="font-size:22px;margin:0">Notices</h3>${NT.list.some(n => !n.read_at) ? `<button class="btn xs ghost" id="ntAll">Mark all read</button>` : ""}</div>
+    ${canPhone ? `<div class="panel" style="padding:10px 12px;margin:8px 0"><span class="meta">Get these on your phone or computer too, while the app is open in the background.</span> <button class="btn xs" id="ntPerm">Allow notifications</button></div>` : ""}
+    <div class="ntlist">${list.map(n => `<button class="ntrow ${n.read_at || (n.synthetic && NT.shown.has(n.id + ":seen")) ? "" : "new"}" data-nt="${esc(n.id)}"><span class="ntk k-${esc(n.kind)}"></span><span class="ntm"><b>${esc(n.title)}</b><span class="meta">${esc([ntTime(n), n.body].filter(Boolean).join(" · "))}</span><span class="meta">${n.synthetic ? "Reminder" : esc(ago(Date.parse(n.created_at)))}</span></span></button>`).join("") || `<p class="meta">Nothing yet. Bookings, changes, cancellations, requests and reminders show up here.</p>`}</div>
+    <div class="row" style="margin-top:8px"><button class="btn" data-close>Close</button></div>`;
+  $("#shareDlg").classList.add("on"); el.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $("#shareDlg").classList.remove("on"));
+  const all = $("#ntAll"); if (all) all.onclick = async () => { const ids = NT.list.filter(n => !n.read_at).map(n => n.id); for (const id of ids) await SB.from("notifications").update({ read_at: new Date().toISOString() }).eq("id", id); NT.list.forEach(n => { if (!n.read_at) n.read_at = new Date().toISOString(); }); NT.rem.forEach(r => NT.shown.add(r.id + ":seen")); store.set("ckr:ntShown", [...NT.shown].slice(-300)); paintBell(); openInbox(); };
+  const pm = $("#ntPerm"); if (pm) pm.onclick = async () => { try { await Notification.requestPermission(); } catch (e) {} openInbox(); };
+  el.querySelectorAll("[data-nt]").forEach(b => b.onclick = async () => { const n = list.find(z => z.id === b.dataset.nt); if (!n) return;
+    if (n.synthetic) { NT.shown.add(n.id + ":seen"); store.set("ckr:ntShown", [...NT.shown].slice(-300)); } else if (!n.read_at) { n.read_at = new Date().toISOString(); SB.from("notifications").update({ read_at: n.read_at }).eq("id", n.id); }
+    paintBell(); $("#shareDlg").classList.remove("on"); const r = n.ref || {};
+    if (STU) { STU_TAB = "upcoming"; renderStudentApp(); } else if (RENT) { RENT.tab = "book"; if (r.starts) RENT.day = dayOf(r.starts) < today() ? today() : dayOf(r.starts); renderRenterApp(); }
+    else if (r.booking) openBookingById(r.booking); });
+}
+async function openBookingById(id) {
+  const { data } = await SB.from("bookings").select("*").eq("id", id).maybeSingle(); if (!data) return alertMsg("That booking isn't on the schedule any more.");
+  if (location.hash !== "#schedule") { SCH.day = dayOf(data.starts); location.hash = "schedule"; await new Promise(r => setTimeout(r, 900)); }
+  try { const rq = await SB.from("booking_requests").select("*").eq("school_id", school().id); SCH.reqs = rq.data || []; } catch (e) {}
+  openBookingDetail(data);
+}
+setInterval(() => { if (ME && document.visibilityState === "visible" && navigator.onLine && Date.now() - NT.at > 55000) loadNotices(); }, 15000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && ME && Date.now() - NT.at > 20000) loadNotices(); });
+/* ---------- text and email notices: ready to switch on with a messaging service ---------- */
+function messagingHtml() {
+  const m = settingsOf().messaging || {};
+  return `<h3 class="sect">Text and email notices</h3><div class="panel"><p class="meta" style="margin:0 0 8px">In-app notices always work. To also send them by text or email (reminders, changes, cancellations), connect a messaging service. It's switched off until you're ready to pay for one.</p>
+    <div class="sgrid"><label class="meta">Service<select id="msgProv" class="f">${[["", "Off (in-app only)"], ["twilio", "Twilio (text messages)"], ["resend", "Resend (email)"], ["both", "Twilio + Resend"]].map(([k, t]) => `<option value="${k}" ${(m.provider || "") === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+      <label class="meta">Send texts from (number)<input id="msgFrom" maxlength="30" value="${esc(m.from || "")}" placeholder="+1 303 555 0100"></label><label class="meta">Send email from<input id="msgEmail" type="email" maxlength="120" value="${esc(m.email || "")}" placeholder="schedule@yourschool.com"></label></div>
+    <p class="meta pfine">Setup steps are in SETUP.md (Messaging): the service keys go into Supabase as secrets, never into the app. Costs are pennies per text at small-school volume.</p></div>`;
+}
+function bindMessaging(sc) {
+  const sv = async () => { const st = { ...(sc.settings || {}), messaging: { provider: $("#msgProv").value, from: String($("#msgFrom").value || "").replace(/[^0-9+ ]/g, "").slice(0, 30), email: String($("#msgEmail").value || "").trim().slice(0, 120) } };
+    if (st.messaging.email && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(st.messaging.email)) return alertMsg("That email doesn't look right."); const { error } = await SB.from("schools").update({ settings: st }).eq("id", sc.id); if (error) return alertMsg(errText(error)); sc.settings = st; bkToast("Saved."); };
+  ["#msgProv", "#msgFrom", "#msgEmail"].forEach(id => { const z = $(id); if (z) z.onchange = sv; });
+}
+
 /* ---------- billing (office and owners only) ---------- */
 const money = v => (v < 0 ? "−$" : "$") + Math.abs(+v || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 const PAY_METHOD = { cash: "Cash", check: "Check", zelle: "Zelle", bank: "Bank transfer", card: "Card", other: "Other" };
@@ -8427,12 +8503,12 @@ async function renderStuMe(body) {
 /* ---------- renters: a login that only shows when the airplanes are free, and books a rental ---------- */
 let RENT = null;
 async function enterRenterMode(acct) {
-  RENT = { ...acct, day: today(), fleet: [], busy: [], err: "" }; document.body.classList.add("stumode", "rentmode"); hideGate(); await renderRenterApp();
+  RENT = { ...acct, day: today(), fleet: [], busy: [], err: "" }; document.body.classList.add("stumode", "rentmode"); hideGate(); await renderRenterApp(); loadNotices();
 }
 async function renderRenterApp() {
   const el = $("#v-stu"); if (!el || !RENT) return; document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-stu"));
   const from = RENT.day, to = addDays(from, 6);
-  const [f, b, me, br] = await Promise.all([SB.rpc("renter_fleet"), SB.rpc("renter_busy", { p_from: addDays(from, -1), p_to: addDays(to, 1) }), SB.from("people").select("name, nickname").maybeSingle(), SB.rpc("my_school_brand")]); RENT.brand = br.data || {};
+  const [f, b, me, br] = await Promise.all([SB.rpc("renter_fleet"), SB.rpc("renter_busy", { p_from: addDays(from, -1), p_to: addDays(to, 1) }), SB.from("people").select("name, nickname").maybeSingle(), SB.rpc("my_school_brand")]); RENT.brand = br.data || {}; if (!RENT.ins) { const ri = await SB.rpc("renter_instructors"); RENT.ins = ri.data || []; } { const rr = await SB.rpc("renter_requests"); RENT.reqs = rr.data || []; }
   RENT.fleet = f.data || []; RENT.busy = b.data || []; RENT.err = f.error ? errText(f.error) : b.error ? (/not allowed/i.test(b.error.message || "") ? "Your renter access is off right now. Call the office." : errText(b.error)) : "";
   const nm = ((me.data || {}).nickname || (me.data || {}).name || "there").split(" ")[0], days = [...Array(7)].map((_, i) => addDays(from, i)), H0 = 6, H1 = 21;
   const busyOn = (ac, d) => RENT.busy.filter(z => z.aircraft_id === ac && new Date(z.starts) < new Date(addDays(d, 1) + "T00:00") && new Date(z.ends) > new Date(d + "T00:00"));
@@ -8442,7 +8518,7 @@ async function renderRenterApp() {
     <nav class="stutabs"><button data-rtab="book" class="${RENT.tab !== "me" ? "on" : ""}">Book an airplane</button><button data-rtab="flights" class="${RENT.tab === "flights" ? "on" : ""}">My flights</button><button data-rtab="me" class="${RENT.tab === "me" ? "on" : ""}">My info</button></nav>
     ${RENT.tab === "me" ? `<div id="rentMe"><p class="meta">Loading…</p></div>` : RENT.tab === "flights" ? `<div class="stucard"><span class="sk">My flights</span><div id="rentLb"></div></div>` : `
     ${RENT.err ? `<div class="warn">${esc(RENT.err)}</div>` : ""}
-    ${mine.length ? `<div class="stucard"><span class="sk">Your rentals</span>${mine.map(z => `<div class="rentmine"><span><b>${esc(fmtD(dayOf(z.starts)))}</b> ${hhmm(z.starts)}–${hhmm(z.ends)} · ${esc((RENT.fleet.find(a => a.aircraft_id === z.aircraft_id) || {}).tail || "")}</span><button class="btn xs ghost" data-rcx="${esc(z.booking_id)}">Cancel</button></div>`).join("")}</div>` : ""}
+    ${mine.length ? `<div class="stucard"><span class="sk">Your rentals</span>${mine.map(z => { const rq = (RENT.reqs || []).filter(r => r.booking_id === z.booking_id).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0]; return `<div class="rentmine"><span><b>${esc(fmtD(dayOf(z.starts)))}</b> ${hhmm(z.starts)}–${hhmm(z.ends)} · ${esc((RENT.fleet.find(a => a.aircraft_id === z.aircraft_id) || {}).tail || "")}${rq ? `<br><span class="meta">Instructor: ${esc(rq.instructor)} · <b>${esc({ pending: "waiting for an answer", accepted: "flying with you", declined: "can't make it", countered: "suggests: " + rq.reply, withdrawn: "withdrawn" }[rq.status] || rq.status)}</b>${rq.reply && rq.status !== "countered" ? " · " + esc(rq.reply) : ""}</span>` : ""}</span><button class="btn xs ghost" data-rcx="${esc(z.booking_id)}">Cancel</button></div>`; }).join("")}</div>` : ""}
     <div class="stucard"><div class="rentnav"><button class="btn ghost" id="rPrev" ${from <= today() ? "disabled" : ""} aria-label="Earlier">‹</button><b>${esc(new Date(from + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }))} – ${esc(new Date(to + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }))}</b><button class="btn ghost" id="rNext" aria-label="Later">›</button><button class="btn pri" id="rBook">+ Book a rental</button></div>
       <p class="meta" style="margin:4px 0 8px">Grey is booked, blue is yours. ${H0}:00 to ${H1}:00. Tap a day to book it.</p>
       ${RENT.fleet.map(a => `<div class="rentac"><b>${esc(a.tail)}</b> <span class="meta">${esc(a.model)}</span><div class="rentdays">${days.map(d => `<button class="rentday" data-rday="${d}" data-rac="${esc(a.aircraft_id)}"><span>${esc(new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric" }))}</span><span class="rentbar">${segs(a.aircraft_id, d)}</span></button>`).join("")}</div></div>`).join("") || `<p class="meta">No rental airplanes listed yet. Call the office.</p>`}</div>`}`;
@@ -8461,14 +8537,18 @@ function openRentBook(pre) {
   dlgShell("Book a rental", `<label class="meta">Airplane<select id="rbAc" class="f">${RENT.fleet.map(a => `<option value="${esc(a.aircraft_id)}" ${pre.ac === a.aircraft_id ? "selected" : ""}>${esc(a.tail)} · ${esc(a.model)}</option>`).join("")}</select></label>
     <div class="sgrid"><label class="meta">Day<input id="rbDay" type="date" min="${today()}" value="${esc(pre.day && pre.day >= today() ? pre.day : today())}"></label><label class="meta">Start<input id="rbT" type="time" step="900" value="${t0}"></label></div>
     <span class="meta">How long</span><div class="chips">${[1, 2, 3, 4, 6, 8].map(h => `<button type="button" class="chip ${h === 2 ? "on" : ""}" data-rbh="${h}">${h} h</button>`).join("")}</div>
-    <p class="meta" id="rbFree" style="margin:0"></p>`, async () => {
+    <p class="meta" id="rbFree" style="margin:0"></p>
+    <label class="meta">Fly with an instructor? (optional)<select id="rbIns" class="f"><option value="">No, just me</option>${(RENT.ins || []).map(i => `<option value="${esc(i.user_id)}">${esc(i.name)}</option>`).join("")}</select></label>
+    <label class="meta" id="rbInsNl" hidden>Note for the instructor<input id="rbInsN" maxlength="300" placeholder="e.g. Flight review, or a checkout in the 172"></label>`, async () => {
     const d = $("#rbDay").value, t = $("#rbT").value, h = +(document.querySelector("[data-rbh].on") || {}).dataset.rbh || 2;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !/^\d{2}:\d{2}$/.test(t)) throw new Error("Pick a day and a start time.");
     const s = new Date(d + "T" + t), e = new Date(s.getTime() + h * 36e5); if (s < new Date()) throw new Error("That time has already passed.");
-    const { error } = await SB.rpc("renter_book", { p_aircraft: $("#rbAc").value, p_starts: s.toISOString(), p_ends: e.toISOString() }); if (error) throw new Error(errText(error));
+    const { data: bid, error } = await SB.rpc("renter_book", { p_aircraft: $("#rbAc").value, p_starts: s.toISOString(), p_ends: e.toISOString() }); if (error) throw new Error(errText(error));
+    const ins = $("#rbIns").value; if (ins && bid) { const r2 = await SB.rpc("renter_request_instructor", { p_booking: bid, p_instructor: ins, p_note: String($("#rbInsN").value || "").replace(/[<>]/g, "").trim().slice(0, 300) }); if (r2.error) bkToast("Booked, but the instructor request didn't go: " + esc(errText(r2.error))); }
     RENT.day = d < RENT.day || d > addDays(RENT.day, 6) ? d : RENT.day; await renderRenterApp(); bkToast(`Booked: ${esc(fmtD(d))} ${t}, ${h} h.`); }, "Book it");
   const free = () => { const ac = $("#rbAc").value, d = $("#rbDay").value, day0 = new Date(d + "T00:00"), bz = RENT.busy.filter(z => z.aircraft_id === ac && new Date(z.starts) < new Date(addDays(d, 1) + "T00:00") && new Date(z.ends) > day0);
     $("#rbFree").textContent = !d ? "" : bz.length ? "Already booked that day: " + bz.map(z => z.hold ? "not available" : `${hhmm(z.starts)}–${hhmm(z.ends)}`).join(", ") + "." : "Free all day (as far as this week's view shows)."; };
+  $("#rbIns").onchange = () => { $("#rbInsNl").hidden = !$("#rbIns").value; };
   document.querySelectorAll("[data-rbh]").forEach(b => b.onclick = () => { document.querySelectorAll("[data-rbh]").forEach(z => z.classList.toggle("on", z === b)); });
   $("#rbAc").onchange = free; $("#rbDay").onchange = async () => { const d = $("#rbDay").value; if (d && (d < addDays(RENT.day, -1) || d > addDays(RENT.day, 7))) { const { data } = await SB.rpc("renter_busy", { p_from: addDays(d, -1), p_to: addDays(d, 1) }); if (data) RENT.busy = [...RENT.busy, ...data]; } free(); }; free();
 }

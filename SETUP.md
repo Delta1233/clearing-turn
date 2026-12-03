@@ -68,6 +68,15 @@ Supabase's built-in email is for testing only. It sends very few messages an hou
 
 If the free allowance runs out, the app shows a plain message ("the app's free email allowance is used up for now") instead of failing silently. Nothing is ever charged. Student invite links in 2.0 don't need email at all, because you share the link yourself.
 
+## Optional: text and email notices (paid service)
+
+In-app notices (the bell) always work. To also send reminders, changes and cancellations by text or email:
+1. Make accounts with Twilio (texts) and/or Resend (email). Both charge per message; small schools pay a few dollars a month.
+2. In Supabase, go to Edge Functions and deploy `supabase/functions/send-notices` (or ask whoever set up your database).
+3. Under Edge Functions > Secrets, add `TWILIO_SID`, `TWILIO_TOKEN` and/or `RESEND_KEY`, and `SCHOOL_TZ` (for example `America/Denver`).
+4. Under Database > Cron, run the function every 5 minutes.
+5. In the app: School > Setup > Text and email notices, pick the service and the number/email to send from.
+
 ## Updating to a new version
 
 When a release says the database changed, open Supabase → **SQL Editor → New query**, paste the new `supabase/schema.sql`, and click **Run**. It's safe to run again; it only adds what's missing.
