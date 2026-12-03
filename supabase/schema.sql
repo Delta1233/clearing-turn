@@ -1848,6 +1848,7 @@ begin
   update student_views set school_id = p_to where student_id = p_student;
   update practice_results set school_id = p_to where student_id = p_student;
   update resources set school_id = p_to where student_id = p_student;
+  perform set_config('ckr.move', st.id::text, true); update student_log set school_id = p_to where student_id = p_student; perform set_config('ckr.move', '', true);
   delete from student_invites where student_id = p_student and used_by is null;
   delete from office_views where student_id = p_student;
   insert into audit_log (school_id, action, target, detail) values (st.school_id, 'student_moved_out', p_student, jsonb_build_object('name', st.name, 'to', (select name from schools where id = p_to)));
@@ -1881,9 +1882,97 @@ begin
     'flight_requests', (select coalesce(jsonb_agg(to_jsonb(f)), '[]') from flight_requests f where school_id = p_school),
     'office_notes', (select coalesce(jsonb_agg(to_jsonb(n)), '[]') from office_notes n where school_id = p_school),
     'documents', (select coalesce(jsonb_agg(to_jsonb(d)), '[]') from documents d where school_id = p_school),
+    'student_log', (select coalesce(jsonb_agg(to_jsonb(g)), '[]') from student_log g where school_id = p_school),
     'audit_log', (select coalesce(jsonb_agg(to_jsonb(l) order by l.at), '[]') from audit_log l where school_id = p_school)
   ) into out;
   return out;
 end $$;
 revoke all on function public.export_school(uuid) from public, anon;
 grant execute on function public.export_school(uuid) to authenticated;
+
+-- =====================================================================================
+-- Part 9 (2.2): the student's own logbook entries. A student types in flights from their paper or app logbook;
+-- they count toward requirements only after an instructor who can see the student accepts them.
+-- =====================================================================================
+create table if not exists public.student_log (
+  id          uuid primary key default gen_random_uuid(),
+  student_id  uuid not null references public.students(id) on delete cascade,
+  school_id   uuid not null references public.schools(id) on delete cascade,
+  entered_by  uuid not null default auth.uid(),
+  day         date not null check (day >= date '1950-01-01'),
+  aircraft    text not null default '' check (char_length(aircraft) <= 40),
+  hrs         jsonb not null default '{}'::jsonb check (length(hrs::text) <= 600),
+  remarks     text not null default '' check (char_length(remarks) <= 300),
+  status      text not null default 'pending' check (status in ('pending', 'accepted', 'declined')),
+  reviewed_by uuid,
+  reviewed_at timestamptz,
+  review_note text not null default '' check (char_length(review_note) <= 300),
+  created_at  timestamptz not null default now()
+);
+create index if not exists student_log_student_idx on public.student_log (student_id, day desc);
+alter table public.student_log enable row level security;
+revoke all on public.student_log from anon;
+grant select, insert, update, delete on public.student_log to authenticated;
+
+-- every hour field a number from 0 to 24 (landings 0 to 99), and the parts no bigger than the flight
+create or replace function public.student_log_hrs_ok(h jsonb) returns boolean
+language plpgsql immutable as $$
+declare k text; v numeric; tot numeric;
+begin
+  if jsonb_typeof(h) <> 'object' then return false; end if;
+  for k in select jsonb_object_keys(h) loop
+    if k not in ('total', 'dual', 'solo', 'xc', 'soloxc', 'night', 'inst', 'ldg', 'nldg') then return false; end if;
+    if jsonb_typeof(h->k) <> 'number' then return false; end if;
+    v := (h->>k)::numeric;
+    if v < 0 or (k in ('ldg', 'nldg') and (v > 99 or v <> trunc(v))) or (k not in ('ldg', 'nldg') and v > 24) then return false; end if;
+  end loop;
+  tot := coalesce((h->>'total')::numeric, 0);
+  if tot <= 0 then return false; end if;
+  if coalesce((h->>'dual')::numeric, 0) + coalesce((h->>'solo')::numeric, 0) > tot + 0.05 then return false; end if;
+  foreach k in array array['xc', 'soloxc', 'night', 'inst'] loop
+    if coalesce((h->>k)::numeric, 0) > tot + 0.05 then return false; end if;
+  end loop;
+  return true;
+end $$;
+alter table public.student_log drop constraint if exists student_log_hrs_check;
+alter table public.student_log add constraint student_log_hrs_check check (public.student_log_hrs_ok(hrs));
+
+drop policy if exists slog_select on public.student_log;
+drop policy if exists slog_insert on public.student_log;
+drop policy if exists slog_update on public.student_log;
+drop policy if exists slog_delete on public.student_log;
+-- the student and the instructors who can see that student; nobody else (not the office)
+create policy slog_select on public.student_log for select to authenticated using (student_id = public.my_student() or public.can_see_student(student_id));
+create policy slog_insert on public.student_log for insert to authenticated
+  with check (student_id = public.my_student() and school_id = public.student_school() and entered_by = auth.uid() and status = 'pending' and day <= current_date + 1);
+-- the student edits or removes an entry only while it's waiting; an instructor only reviews it
+create policy slog_update on public.student_log for update to authenticated
+  using ((student_id = public.my_student() and status = 'pending') or public.can_see_student(student_id))
+  with check ((student_id = public.my_student() and status = 'pending') or public.can_see_student(student_id));
+create policy slog_delete on public.student_log for delete to authenticated using (student_id = public.my_student() and status = 'pending');
+
+create or replace function public.student_log_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.student_id <> old.student_id or (new.school_id <> old.school_id and coalesce(current_setting('ckr.move', true), '') <> old.student_id::text) or new.entered_by <> old.entered_by or new.created_at <> old.created_at then
+    raise exception 'That can''t be changed';
+  end if;
+  if coalesce(current_setting('ckr.move', true), '') = old.student_id::text then return new; end if;
+  if old.student_id = public.my_student() and not public.can_see_student(old.student_id) then
+    -- the student: their own words and numbers, never the review
+    if new.status <> 'pending' or new.reviewed_by is distinct from old.reviewed_by or new.reviewed_at is distinct from old.reviewed_at or new.review_note <> old.review_note then
+      raise exception 'Only an instructor can accept or decline a logbook entry';
+    end if;
+    if new.day > current_date + 1 then raise exception 'That date is in the future'; end if;
+  else
+    -- an instructor: the review only; what the student wrote stays as they wrote it
+    if new.day <> old.day or new.aircraft <> old.aircraft or new.hrs <> old.hrs or new.remarks <> old.remarks then
+      raise exception 'Only the student can change what they entered';
+    end if;
+    if new.status = 'pending' then raise exception 'Accept or decline the entry'; end if;
+    new.reviewed_by := auth.uid(); new.reviewed_at := now();
+  end if;
+  return new;
+end $$;
+drop trigger if exists student_log_guard on public.student_log;
+create trigger student_log_guard before update on public.student_log for each row execute function public.student_log_guard();

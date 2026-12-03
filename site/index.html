@@ -771,6 +771,25 @@ dialog{border:0;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .ckrrev{border-left:4px solid var(--blue)}.revlist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}.revlist>li{border-top:1px solid var(--line);padding-top:10px}
 .revh{display:flex;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;align-items:baseline}.revtag{font-size:12.5px;font-weight:600;border-radius:999px;padding:2px 10px}.revtag.out{background:var(--bdT);color:var(--bdI)}.revtag.edge{background:var(--wnT);color:var(--wnI)}
 .revwhy{margin:2px 0 0;padding-left:18px}
+.schnav{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin:12px 0 8px}.schnavl{display:flex;align-items:center;gap:2px;min-width:0}
+.schar{min-width:40px;font-size:22px;padding:0 8px}.schdate{position:relative;display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:17px;padding:6px 8px;border-radius:10px;cursor:pointer;min-width:0}.schdate:hover{background:var(--soft)}
+.schdate span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.schdate svg{width:16px;height:16px;flex:none;stroke:var(--mute);fill:none;stroke-width:2.2}
+.schdate input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
+.schviews{display:inline-flex!important;flex-wrap:nowrap}.schviews button{min-height:34px;padding:6px 14px}.daystrip{max-width:640px}
+.daystrip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0 0 8px}.daystrip button{display:grid;justify-items:center;gap:1px;padding:6px 0;border:0;border-radius:12px;background:transparent;color:var(--ink);cursor:pointer;font:inherit}
+.daystrip button span{font-size:12px;color:var(--mute);font-weight:600}.daystrip button b{font-size:17px}.daystrip button i{width:5px;height:5px;border-radius:50%;background:transparent}.daystrip button i.on{background:var(--blue)}
+.daystrip button.today b{color:var(--blue)}.daystrip button.sel{background:var(--blue)}.daystrip button.sel b,.daystrip button.sel span{color:#fff}.daystrip button.sel i.on{background:#fff}
+.schfil{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.schfil .seg button{min-height:32px;padding:4px 12px}.schf>summary{list-style:none}.schf>summary::-webkit-details-marker{display:none}.schf select{min-width:150px}
+.nowline{position:absolute;left:0;right:0;height:2px;background:#e5484d;z-index:3;pointer-events:none}.nowline::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:#e5484d}
+.schlist{display:grid;gap:14px;max-width:760px}.schrow{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 16px;color:var(--ink);font:inherit;cursor:pointer}.schrow:first-child{border-top:0}.schrow:hover{background:var(--soft)}
+.schrow>span{display:grid}.schtime{justify-items:start}
+.bksum{margin:0;font-size:16px}.bkq{display:grid;gap:4px}.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1px solid var(--line);background:var(--sheet);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-weight:600;font-size:14.5px;cursor:pointer;min-height:38px}.chip:hover{background:var(--soft)}.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.bkmore>summary{cursor:pointer;padding:6px 0}
+@media(max-width:700px){.schtop{display:none}.schnav{margin-top:0}#schNew{min-height:40px;padding:6px 14px}.schnavl{flex:1}.tlcols{grid-auto-columns:minmax(104px,1fr)}.schviews{width:100%;display:flex}.schviews button{flex:1}.tl{max-height:62vh}.schswipe{display:inline}}
+@media(min-width:701px){.schswipe{display:none}}
+.sllist{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}.sllist>li{border-top:1px solid var(--line);padding-top:10px}.slh{display:flex;gap:6px 10px;flex-wrap:wrap;align-items:baseline}
+.slst{margin-left:auto;font-size:12.5px;font-weight:600;border-radius:999px;padding:2px 10px}.slst.ok{background:var(--okT);color:var(--okI)}.slst.wait{background:var(--soft);color:var(--mute)}.slst.no{background:var(--bdT);color:var(--bdI)}
+.slwhy{margin:4px 0 0;padding:6px 10px;border-radius:10px;background:var(--wnT);color:var(--wnI);font-size:14px}.slrev{border-left-color:#d9a400}
 /* phone: bottom tab bar */
 .bnav{display:none}
 body.stumode .bnav,body.stumode .bmore{display:none!important}
@@ -874,8 +893,9 @@ body.stumode .bnav,body.stumode .bmore{display:none!important}
     <li>Students see their next lesson, homework (topics they were weak on, with where to read and your resources), stage progress, wins, hours, dates and documents to bring. They <b>never</b> see letter grades, scores, percentages, anything marked Private, hazardous-attitude remarks or the instructor question bank.</li>
     <li>Each lesson has two note boxes: <b>Student sees this</b> (goes to their Homework) and <b>Instructors only</b>. Remarks have the same Shared/Private switch; hazardous attitudes are always private. Locked notes from the last 60 days show at the top of the student's next lesson as a reminder for you.</li>
     <li><b>Preview as student</b> shows exactly what they see. Tick <b>Show lesson grades as words</b> to show "Getting there / Solid / Strong", and <b>Signed off</b> when they're ready for the stage (the app never says "Ready" without it).</li>
+    <li><b>Logbook</b>: students add flights straight from their logbook (date, airplane, total, dual or solo, and optional cross-country, night, instrument, landings and remarks). Each one waits for you: you'll see "Student logbook" on your dashboard and a "flights to check" card on the student's page. <b>Accept</b> adds the time to their training plan hours; <b>Decline</b> asks for a short reason they'll see. If you already logged a lesson that day, the card warns you so the time isn't counted twice. Students can edit or delete an entry only while it's waiting, and the office never sees these entries.</li>
     <li><b>Practice</b> gives students self-check questions from a separate student bank. It never counts toward a grade; you see their results on their page.</li>
-    <li><b>ACS</b>: students don't see the ACS during normal training. Lesson questions and homework talk about what a good maneuver looks like, not the checkride standards. When a student reaches <b>checkride prep</b> (Checkride mode, or the checkride stage), the ACS tab and ACS practice turn on by themselves, and the student app shows an honest look at their latest mock checkride: each task outside ACS standards, the ACS element missed, and your grading note. In the <b>Student app</b> section you can show the ACS earlier, or keep your grading notes out of the checkride review.</li>
+    <li><b>ACS</b>: students don't see the ACS during normal training. Lesson questions and homework talk about what a good maneuver looks like, not the checkride standards. When a student reaches <b>checkride prep</b> (Checkride mode, or the checkride stage), the ACS tab and ACS practice turn on by themselves, and the student app shows an honest look at their latest mock checkride: each task outside ACS standards and why, straight from your quick scoring on the scorecard (the taps and the ACS elements you marked missed). In the <b>Student app</b> section you can show the ACS earlier, or keep your grading notes out of the checkride review.</li>
     <h3 id="h-res">Resources and documents</h3>
     <ul><li>Tap <b>Resources</b> on any ground area or flight item to add YouTube or web links, or a document. Yours show to your students, <b>school-wide</b> ones (syllabus editors) to everyone, <b>Just this student</b> to one. They appear automatically in Homework for students weak on that topic: your own first, then school-wide. <b>Hide</b> one for a student who doesn't need it.</li>
     <li>The <b>Documents</b> library (School tab) holds PDFs: POHs, handouts, checklists. Shared ones show in students' Documents for their rating and airplane; private ones (answer keys) stay with instructors. 50 MB per file, 1 GB for the school.</li></ul>
@@ -889,7 +909,8 @@ body.stumode .bnav,body.stumode .bmore{display:none!important}
     <li><b>Maintenance</b> sees only the Aircraft tab and logs tach, 100-hour and annual. Office staff can log them too.</li>
     <li>The dashboard shows a <b>Missing documents</b> banner for your students until the office ticks them off.</li></ul>
     <h3 id="h-sched">Schedule and billing</h3>
-    <ul><li>The <b>Schedule</b> tab has <b>Month</b>, <b>Week</b> and <b>Day</b> views. Tap a day in the month to see it; in Day view tap an empty time next to an airplane to book it. Filter by airplane or instructor (<b>My flights</b>). <b>Flights to finish</b> lists past flights still waiting for Hobbs and tach.</li>
+    <ul><li>The <b>Schedule</b> tab opens on <b>Day</b>: one column per airplane, a red line at the current time. Tap a day in the strip at the top, swipe left or right for the next or previous day, or tap the date to pick any day. <b>Week</b>, <b>Month</b> and <b>List</b> (the next two weeks) are one tap away, and <b>My flights</b> shows only yours.</li>
+    <li><b>Booking:</b> tap a free time. The airplane, day and time are already filled in; tap who, what and how long, then <b>Book</b>. <b>More options</b> has the day, time, airplane, instructor and a note.</li>
     <li>The <b>Schedule</b> tab shows each airplane's day or week. Tap <b>+ Book</b> next to an airplane: pick the student (or type a name for a discovery caller), the time and the length. The app won't let an airplane or an instructor be booked twice at once, or book an airplane that's on hold, and warns when an inspection could come due first.</li>
     <li>Instructors book their own flights; the office books for anyone; maintenance books maintenance blocks. Students see their own bookings in Upcoming.</li>
     <li>After the flight, open the booking and tap <b>Finish</b> with the Hobbs and tach out and in. That logs the tach on the airplane and, with billing on, makes the charges.</li>
@@ -2158,14 +2179,15 @@ async function renderDash() {
     const recent = ls.filter(l => (L[l.id] || {}).st && (L[l.id] || {}).st !== "skip").sort((p, q) => String((L[q.id] || {}).date || "").localeCompare(String((L[p.id] || {}).date || ""))).slice(0, 3);
     const lrow = (l, right) => `<button type="button" class="hubrow" data-dl="${esc(l.id)}"><span><b>${esc(l.code || "")}</b> ${esc(l.title)}</span><span class="meta">${right}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
     const pct = ls.length ? Math.round(100 * n / ls.length) : 0;
-    box.innerHTML = `<div class="hub">
+    if (cur() === x && ap) PLAN = { yid: ap.yid, data: ap.data };
+    box.innerHTML = `<div class="hub"><div id="slogBox"></div>
       ${nx ? `<div class="hubnext"><span class="meta">Next lesson${nxo.pin ? " · set by " + esc(who(nxo.pin.by)) : ""}</span><h3>${esc((nx.code ? nx.code + ": " : "") + nx.title)}</h3>${nxo.pin && nxo.pin.note ? `<p class="pinnote" style="margin:0">${esc(nxo.pin.note)}</p>` : ""}<div class="row"><button class="btn pri" data-dl="${esc(nx.id)}">Open lesson</button><a class="btn" href="#training" style="text-decoration:none;display:inline-flex;align-items:center">Training plan</a></div></div>`
         : `<div class="hubnext"><span class="meta">Training plan</span><h3>All lessons complete</h3><div class="row"><a class="btn" href="#training" style="text-decoration:none;display:inline-flex;align-items:center">Training plan</a></div></div>`}
       <div class="hubprog"><div class="row" style="justify-content:space-between"><span><b>${n}/${ls.length}</b> lessons</span><span><b>${fmtH(h.total)}</b> flight hours</span></div><div class="hubbar"><i style="width:${pct}%"></i></div><span class="meta">${esc(y.name)}</span></div>
       ${coming.length > (nx ? 1 : 0) ? `<section><h3 class="sect">Coming up</h3><div class="hublist">${coming.slice(nx ? 1 : 0).map(l => lrow(l, stLabel(l))).join("")}</div></section>` : ""}
       ${recent.length ? `<section><h3 class="sect">Recent lessons</h3><div class="hublist">${recent.map(l => lrow(l, stLabel(l) + ((L[l.id] || {}).date ? " · " + esc(fmtD(L[l.id].date)) : ""))).join("")}</div></section>` : ""}
     </div>`;
-    box.querySelectorAll("[data-dl]").forEach(b => b.onclick = () => openStudent(x.id, "training", false, { kind: "L", id: b.dataset.dl })); })();
+    box.querySelectorAll("[data-dl]").forEach(b => b.onclick = () => openStudent(x.id, "training", false, { kind: "L", id: b.dataset.dl })); renderSlogReview(x).catch(() => {}); })();
   $("#dManage").onclick = () => openManage(x.id);
   if (tok === dashTok && DASH_BACK) { DASH_BACK(); DASH_BACK = null; }
   renderNotesBox(); gradeTabs(); renderStudentAccess().catch(() => {}); loadResources().catch(() => {});
@@ -2782,7 +2804,10 @@ function mergePlan(a, b) {
   new Set([...Object.keys(a.R || {}), ...Object.keys(b.R || {})]).forEach(k => { const x = (a.R || {})[k], y = (b.R || {})[k]; R[k] = !x ? y : !y ? x : ((y.at || 0) >= (x.at || 0) ? y : x); });
   [...(a.U || []), ...(b.U || [])].forEach(u => { if (!U[u.id] || (u.at || 0) >= (U[u.id].at || 0)) U[u.id] = u; });
   const newer = (b.oat || 0) >= (a.oat || 0) ? b : a;
-  return { L, R, F, U: Object.values(U).sort((p, q) => (p.date || "").localeCompare(q.date || "") || (p.at || 0) - (q.at || 0)), C: Object.values(C), acId: ((b.acAt || 0) >= (a.acAt || 0) ? b.acId : a.acId) || null, acAt: Math.max(a.acAt || 0, b.acAt || 0), acLast: ((b.at || 0) >= (a.at || 0) ? b.acLast : a.acLast) || a.acLast || b.acLast || null, order: newer.order || null, oat: newer.oat || 0, next: ((b.next || {}).at || 0) >= ((a.next || {}).at || 0) ? b.next || null : a.next || null, P: ((b.P || {}).at || 0) >= ((a.P || {}).at || 0) ? b.P || null : a.P || null, noPrior: ((b.noPrior || {}).at || 0) >= ((a.noPrior || {}).at || 0) ? b.noPrior || null : a.noPrior || null, M: mergeAttempts(a.M, b.M), at: Math.max(a.at || 0, b.at || 0) };
+  // fields not merged one by one below (stage sign-offs, hidden resources, and anything added later) are kept, newer copy first
+  const SL = {}; [...(a.SL || []), ...(b.SL || [])].forEach(e => { if (!SL[e.id] || (e.at || 0) >= (SL[e.id].at || 0)) SL[e.id] = e; });
+  const base = (b.at || 0) >= (a.at || 0) ? { ...a, ...b } : { ...b, ...a };
+  return { ...base, SL: Object.values(SL), L, R, F, U: Object.values(U).sort((p, q) => (p.date || "").localeCompare(q.date || "") || (p.at || 0) - (q.at || 0)), C: Object.values(C), acId: ((b.acAt || 0) >= (a.acAt || 0) ? b.acId : a.acId) || null, acAt: Math.max(a.acAt || 0, b.acAt || 0), acLast: ((b.at || 0) >= (a.at || 0) ? b.acLast : a.acLast) || a.acLast || b.acLast || null, order: newer.order || null, oat: newer.oat || 0, next: ((b.next || {}).at || 0) >= ((a.next || {}).at || 0) ? b.next || null : a.next || null, P: ((b.P || {}).at || 0) >= ((a.P || {}).at || 0) ? b.P || null : a.P || null, noPrior: ((b.noPrior || {}).at || 0) >= ((a.noPrior || {}).at || 0) ? b.noPrior || null : a.noPrior || null, M: mergeAttempts(a.M, b.M), at: Math.max(a.at || 0, b.at || 0) };
 }
 // each call builds its own list, so two screens loading at once can't wipe each other's plans
 async function loadPlans(sid) {
@@ -2834,6 +2859,7 @@ function planHours(y, plan) {
   const add = (hrs, prep) => { HOURS.forEach(k => h[k[0]] += +((hrs || {})[k[0]]) || 0); if (prep) h.prep += (+(hrs || {}).dual || 0); };
   sylLessons(y, plan).forEach(l => { const r = (plan.L || {})[l.id]; if (r && (r.st === "done" || r.st === "credit") && r.hrs) add(r.hrs, l.prep); });
   (plan.U || []).filter(u => !u.del).forEach(u => add(u.hrs, u.prep));
+  (plan.SL || []).forEach(e => add(e.hrs, false)); // flights from the student's logbook that an instructor accepted
   if (plan.P && plan.P.hrs) { add(plan.P.hrs, false); h.other = +plan.P.hrs.other || 0; }
   h.total = h.dual + h.solo + (h.other || 0); return h;
 }
@@ -3470,7 +3496,7 @@ function evalOral(rt, p) {
 function evalFlight(rt, p) {
   p = p || blank(); const qs = buildSteps(rt).filter(z => z.k === "q"), rec = z => (p.q || {})[z.id] || {}, graded = qs.filter(z => rec(z).g);
   const score = graded.length ? Math.round(graded.reduce((a, z) => a + (GSCORE[rec(z).g] ?? 0), 0) / graded.length) : null;
-  const def = qs.filter(z => ["M", "U"].includes(rec(z).g)).map(z => ({ code: z.t.code, name: z.t.name, g: rec(z).g, cx: (rec(z).cx || []).map(i => (z.q.crit || [])[i]).filter(Boolean), qn: qnText(rec(z).qn) }));
+  const def = qs.filter(z => ["M", "U"].includes(rec(z).g)).map(z => ({ code: z.t.code, name: z.t.name, g: rec(z).g, cx: (rec(z).cx || []).map(i => (z.q.crit || [])[i]).filter(Boolean), qn: qnText(rec(z).qn), qnRaw: rec(z).qn || null, note: rec(z).n || "" }));
   return { score, total: qs.length, done: graded.length, def, complete: graded.length === qs.length, pass: graded.length === qs.length && score != null && score >= PASS_SCORE && !def.length };
 }
 async function ckrStatus(x, ck) {
@@ -4166,6 +4192,8 @@ const WHATS_NEW = ["<b>Student app:</b> invite a student from their page. They s
   "<b>For admins:</b> an activity log (role changes, removals, reinstates, settings), Export everything, and your school's logo on the student app.",
   "<b>Moving a student:</b> on the student's page, More → Move to another workspace (for example from your own CFI workspace into a school). Their training record goes with them.",
   "<b>Cleaner screens:</b> the student page, School tab, training plan and lessons now show one part at a time. Extra lesson actions sit under <b>More</b>, finished stages fold away, and hours open when you need them.",
+  "<b>Student logbook:</b> students can add flights from their own logbook (solo time, time from before, anything not logged here). You get a note on your dashboard; accept or decline on the student's page. Only accepted flights count toward their hours.",
+  "<b>Faster schedule:</b> a day strip you can swipe, a line at the current time, a List view, and booking by taps: tap a free time, then who, what and how long.",
   "<b>The ACS waits for checkride prep:</b> early lessons, homework and practice no longer point students at the ACS. In checkride prep, students get the ACS plus a straight, task-by-task look at each mock checkride: what's outside ACS standards and why.",
   "<b>Schedule and billing:</b> month, week and day calendar; book airplanes and instructors with no double-booking, finish flights with Hobbs and tach, and (office and owners only) rates, balances, payments and receipts.",
   "<b>Holds by request:</b> the office or owner decides, with a pop-up. Also squawks, one-tap inspections, and a tach reminder after a missed end-of-day entry.",
@@ -4181,7 +4209,7 @@ async function renderOverview() {
   const wn = whatsNewHtml(); let wb = $("#wnBox"); if (!wb) { wb = document.createElement("div"); wb.id = "wnBox"; el.parentNode.insertBefore(wb, el); }
   wb.innerHTML = wn; const wk = $("#wnOk"); if (wk) wk.onclick = () => { store.set("ct:seenVer", NEW_VER); wb.innerHTML = ""; };
   let bx = $("#dashAlerts"); if (!bx) { bx = document.createElement("div"); bx.id = "dashAlerts"; el.parentNode.insertBefore(bx, el); }
-  loadAircraft(true).then(async () => { let sa = "", ha = "", rn = ""; try { await loadHolds(true); } catch (e) {} try { sa = await staffAlertsHtml(); } catch (e) {} try { ha = await holdAlertsHtml(); } catch (e) {} try { rn = await recordsNagHtml(); } catch (e) {} if (!bx.isConnected) return; let mn = ""; try { mn = await mfaNagHtml(); } catch (e) {} if (!bx.isConnected) return; bx.innerHTML = backupNagHtml() + ha + sa + rn + (feat("aircraft") ? mxWarnHtml() : "") + mn; bindMxWarn(bx); bindMfaNag(bx); bindStaffAlerts(bx); bindHoldAlerts(bx); bindRecordsNag(bx); holdRequestPopup().catch(() => {}); compactAlerts(bx); const bn = $("#bkNag"); if (bn) bn.onclick = () => backupJSON(t => { const m = $("#bkNagMsg"); if (m) m.textContent = t; }); const bl = $("#bkLater"); if (bl) bl.onclick = () => { store.set("ct:bkLater:" + school().id, Date.now()); bx.querySelector(".bknag").remove(); }; }).catch(() => {});
+  loadAircraft(true).then(async () => { let sa = "", ha = "", rn = ""; try { await loadHolds(true); } catch (e) {} try { sa = await staffAlertsHtml(); } catch (e) {} try { ha = await holdAlertsHtml(); } catch (e) {} try { rn = await recordsNagHtml(); } catch (e) {} if (!bx.isConnected) return; let mn = "", sl = ""; try { mn = await mfaNagHtml(); } catch (e) {} try { sl = await slogPendingAlert(); } catch (e) {} if (!bx.isConnected) return; bx.innerHTML = backupNagHtml() + ha + sa + sl + rn + (feat("aircraft") ? mxWarnHtml() : "") + mn; bindMxWarn(bx); bindMfaNag(bx); bx.querySelectorAll("[data-slgo]").forEach(z => z.onclick = () => openStudent(z.dataset.slgo, "student")); bindStaffAlerts(bx); bindHoldAlerts(bx); bindRecordsNag(bx); holdRequestPopup().catch(() => {}); compactAlerts(bx); const bn = $("#bkNag"); if (bn) bn.onclick = () => backupJSON(t => { const m = $("#bkNagMsg"); if (m) m.textContent = t; }); const bl = $("#bkLater"); if (bl) bl.onclick = () => { store.set("ct:bkLater:" + school().id, Date.now()); bx.querySelector(".bknag").remove(); }; }).catch(() => {});
   const tabs = `<div class="segtabs ovtabs" role="tablist"><button data-ovtab="students" role="tab" class="${OV_TAB !== "ms" ? "on" : ""}">Students</button><button data-ovtab="ms" role="tab" class="${OV_TAB === "ms" ? "on" : ""}">Milestones</button></div>`;
   if (OV_TAB === "ms") return renderMilestones(el, tabs);
   const list = visibleStudents();
@@ -5973,8 +6001,15 @@ async function ckrReviewFor(x, plan, ls, sh) {
   try {
     const s = await ckrStatus(x, l0.ckr), prog = await allProgress(x.id), po = prog[l0.ckr.oral] || blank(), sts = buildSteps(s.ro), notes = sh.ckrNotes !== false;
     const out = [];
-    s.flight.def.forEach(d => out.push({ part: "Flight", code: d.code, name: d.name, level: d.g === "U" ? "out" : "edge",
-      why: [...(d.cx || []).map(c => (c && (c.t || c)) || ""), notes ? d.qn : ""].filter(Boolean).map(t => String(t).slice(0, 240)).slice(0, 4) }));
+    // the why is the instructor's quick scoring: the taps on the scorecard (altitude, heading, airspeed…), the tap chips,
+    // and the ACS elements ticked as missed. Typed notes only if the instructor allows them.
+    const GOOD = /^(Perfect|On |Good|Smooth|Within|Correct|Stable|Coordinated|Yes$)/i;
+    s.flight.def.forEach(d => { const q = d.qnRaw || {}, taps = [];
+      Object.entries(q.g || {}).forEach(([k, o]) => { if (o && !GOOD.test(o)) taps.push(`${(q.l || {})[k] || k.replace(/^c:/, "")}: ${o}`); });
+      (q.i || []).forEach(t => t && taps.push(String(t)));
+      const missed = (d.cx || []).map(c => (c && (c.t || c)) || "").filter(Boolean).map(t => "Missed: " + t);
+      out.push({ part: "Flight", code: d.code, name: d.name, level: d.g === "U" ? "out" : "edge",
+        why: [...taps, ...missed, ...(notes && d.note ? [d.note] : [])].map(t => String(t).slice(0, 240)).slice(0, 6) }); });
     s.oral.def.forEach(t => { const qs = sts.filter(z => z.k === "q" && acsOf(z.t, {}) === t.code);
       const nn = notes ? qs.map(z => ((po.q || {})[z.id] || {})).filter(r => r.g && isWeak(r.g) && r.rec !== "y" && r.n).map(r => String(r.n).slice(0, 240)).slice(0, 3) : [];
       out.push({ part: "Oral", code: t.code, name: t.name, level: "out", why: nn.length ? nn : ["Some answers in this area weren't to the ACS standard yet."] }); });
@@ -6072,7 +6107,7 @@ async function renderStudentAccess() {
     <p class="meta" style="margin:10px 0 2px"><b>The ACS</b> appears for ${esc(x.name.split(" ")[0])} automatically in checkride prep, with an honest task-by-task look at each mock checkride. Before that, ACS references are left out.</p>
     <label class="ckl"><input type="checkbox" id="saAcs" ${sh.acs ? "checked" : ""}> <span>Show the ACS now, before checkride prep.</span></label>
     <label class="ckl"><input type="checkbox" id="saAcsQ" ${sh.acsQuiz ? "checked" : ""}> <span>Practice questions by ACS task now, before checkride prep.</span></label>
-    <label class="ckl"><input type="checkbox" id="saCkrN" ${sh.ckrNotes !== false ? "checked" : ""}> <span>In checkride prep, include my grading notes with what's outside ACS standards.</span></label>
+    <label class="ckl"><input type="checkbox" id="saCkrN" ${sh.ckrNotes !== false ? "checked" : ""}> <span>In checkride prep, also include anything I typed. (Your quick scoring always shows, so the student knows why.)</span></label>
     <label class="ckl" style="margin-top:8px"><input type="checkbox" id="saGrades" ${sh.grades ? "checked" : ""}> <span>Show lesson grades as words ("Getting there", "Solid", "Strong"). Never letter grades or scores.</span></label>
     ${PLAN ? (() => { const y = SYLLABI.find(z => z.id === PLAN.yid); if (!y) return ""; const nx = nextOf(y, PLAN.data).l, st = (y.data.stages || []), si = nx ? Math.max(0, st.findIndex(s => s.id === nx.stage.id)) : st.length - 1, sid = (st[si] || {}).id || "s" + si, on = ((PLAN.data.SO || {})[sid] || {}).on;
       return `<label class="ckl"><input type="checkbox" id="saSign" data-sid="${esc(sid)}" ${on ? "checked" : ""}> <span>Signed off: ${esc(x.name.split(" ")[0])} is ready for ${esc(stageWord(Math.min(si, 2)).toLowerCase())} (the student app shows "Ready" only when this is ticked)</span></label>`; })() : ""}
@@ -6106,6 +6141,120 @@ async function loadStudentView() {
   if (error) { STU.err = netFail(error) ? reachText(error) : errText(error); STU.view = store.get("ckr:stuview", null); }
   else { STU.err = ""; STU.view = data ? data.data : null; if (STU.view) store.set("ckr:stuview", STU.view); }
 }
+
+/* =====================================================================================
+   2.2 Student logbook: the student types in flights from their own logbook (solo time, time from before, anything
+   their instructor didn't log). Each entry waits for an instructor; only accepted entries count toward hours.
+   The database enforces who can do what (Part 9 of schema.sql).
+   ===================================================================================== */
+const SL_FIELDS = [["total", "Total time"], ["dual", "Dual received"], ["solo", "Solo"], ["xcAny", "Cross-country"], ["night", "Night"], ["inst", "Simulated instrument"], ["ldg", "Day landings"], ["nldg", "Night landings"]];
+const slNum = v => { const n = +String(v == null ? "" : v).replace(",", "."); return isFinite(n) ? Math.round(n * 10) / 10 : NaN; };
+const slHrsText = h => { h = h || {}; const xc = (+h.xc || 0) + (+h.soloxc || 0); return [`${fmtH(+h.total || 0)} total`, +h.dual ? `${fmtH(+h.dual)} dual` : "", +h.solo ? `${fmtH(+h.solo)} solo` : "", xc ? `${fmtH(xc)} XC` : "", +h.night ? `${fmtH(+h.night)} night` : "", +h.inst ? `${fmtH(+h.inst)} instrument` : "", +h.ldg ? `${h.ldg} landing${+h.ldg === 1 ? "" : "s"}` : "", +h.nldg ? `${h.nldg} night landing${+h.nldg === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · "); };
+// checks the same rules the database does, with plain messages
+function slBuild(f) {
+  const day = f.day, tot = slNum(f.total); if (!/^\d{4}-\d{2}-\d{2}$/.test(day || "")) throw new Error("Pick the date of the flight.");
+  if (day > addDays(today(), 1)) throw new Error("That date is in the future."); if (day < "1950-01-01") throw new Error("Check the year.");
+  if (!(tot > 0)) throw new Error("Enter the total time, for example 1.4."); if (tot > 24) throw new Error("Total time is more than 24 hours. Check the number.");
+  const h = { total: tot }; let dual = 0, solo = 0;
+  if (f.kind === "solo") solo = tot; else if (f.kind === "dual") dual = tot; else { dual = slNum(f.dual) || 0; solo = slNum(f.solo) || 0; }
+  for (const [k, lab] of [["dual", "Dual"], ["solo", "Solo"]]) { const v = k === "dual" ? dual : solo; if (!(v >= 0)) throw new Error(`${lab} must be a number.`); }
+  if (dual + solo > tot + 0.05) throw new Error("Dual and solo together are more than the total time.");
+  if (dual) h.dual = dual; if (solo) h.solo = solo;
+  for (const [k, lab] of [["xcAny", "Cross-country"], ["night", "Night"], ["inst", "Simulated instrument"]]) { if (f[k] === "" || f[k] == null) continue; const v = slNum(f[k]);
+    if (!(v >= 0)) throw new Error(`${lab} must be a number.`); if (v > tot + 0.05) throw new Error(`${lab} time is more than the total time.`); if (!v) continue;
+    if (k === "xcAny") { if (solo && !dual) h.soloxc = v; else h.xc = v; } else h[k] = v; }
+  for (const [k, lab] of [["ldg", "Day landings"], ["nldg", "Night landings"]]) { if (f[k] === "" || f[k] == null) continue; const v = +f[k];
+    if (!(Number.isInteger(v) && v >= 0 && v <= 99)) throw new Error(`${lab}: a whole number from 0 to 99.`); if (v) h[k] = v; }
+  return { day, aircraft: cleanTitle(f.aircraft || "").slice(0, 40), hrs: h, remarks: cleanTitle(f.remarks || "").slice(0, 300) };
+}
+const slErr = e => netFail(e) ? "No signal. Try again when you're online." : /student_log|schema cache|does not exist/i.test((e && e.message) || "") ? "The logbook needs the 2.2 database update. Ask your instructor." : /hrs_check|student_log_hrs/i.test((e && e.message) || "") ? "One of the numbers doesn't add up. Check the times." : errText(e);
+
+/* ---------- student side ---------- */
+let SL_EDIT = null;
+async function renderStuLogbook(body, v) {
+  body.innerHTML = `<div class="stucard"><p class="meta">Loading your logbook…</p></div>`;
+  const { data, error } = await SB.from("student_log").select("*").order("day", { ascending: false }).limit(300);
+  if (STU_TAB !== "logbook" || !body.isConnected) return;
+  if (error) { body.innerHTML = `<div class="stucard"><p>${esc(slErr(error))}</p></div>`; return; }
+  const rows = (data || []).sort((a, b) => String(b.day).localeCompare(String(a.day)) || String(b.created_at).localeCompare(String(a.created_at)));
+  const pend = rows.filter(r => r.status === "pending").length, acc = rows.filter(r => r.status === "accepted");
+  const tag = r => r.status === "accepted" ? `<span class="slst ok">Added to your hours</span>` : r.status === "declined" ? `<span class="slst no">Not added</span>` : `<span class="slst wait">Waiting for your instructor</span>`;
+  body.innerHTML = `<div class="stucard"><span class="sk">Your logbook</span>
+      <p style="margin:4px 0 8px">Add flights from your logbook: solo flights, time from before you started here, or anything your instructor didn't log. Your instructor checks each one before it counts toward your hours.</p>
+      <button class="btn pri" id="slAdd">+ Add a flight</button>${pend ? `<p class="meta" style="margin:8px 0 0">${pend} waiting for your instructor.</p>` : ""}</div>
+    <div id="slForm"></div>
+    ${rows.length ? `<div class="stucard"><span class="sk">Flights you've added</span><ul class="sllist">${rows.map(r => `<li><div class="slh"><b>${esc(fmtD(r.day))}</b>${r.aircraft ? ` <span class="meta">${esc(r.aircraft)}</span>` : ""}${tag(r)}</div>
+        <p style="margin:2px 0 0">${esc(slHrsText(r.hrs))}</p>${r.remarks ? `<p class="meta" style="margin:2px 0 0">${esc(r.remarks)}</p>` : ""}
+        ${r.status === "declined" && r.review_note ? `<p class="slwhy">${esc(r.review_note)}</p>` : ""}
+        ${r.status === "pending" ? `<div class="row" style="margin-top:4px"><button class="linkbtn" data-sledit="${esc(r.id)}">Edit</button><button class="linkbtn" data-sldel="${esc(r.id)}">Delete</button></div>` : ""}</li>`).join("")}</ul>
+      ${acc.length ? `<p class="meta" style="margin:8px 0 0">Accepted entries add ${esc(fmtH(acc.reduce((a, r) => a + (+(r.hrs || {}).dual || 0) + (+(r.hrs || {}).solo || 0), 0)))} to the hours on your Home page.</p>` : ""}</div>` : ""}`;
+  const form = r => { SL_EDIT = r || null; const h = (r && r.hrs) || {}, kind = r ? (h.solo && !h.dual ? "solo" : h.dual && !h.solo ? "dual" : "both") : "dual";
+    $("#slForm").innerHTML = `<div class="stucard slform"><span class="sk">${r ? "Edit flight" : "Add a flight"}</span>
+      <div class="sgrid"><label class="meta">Date<input type="date" id="slDay" value="${esc(r ? r.day : today())}" max="${addDays(today(), 1)}"></label>
+        <label class="meta">Airplane<input id="slAc" maxlength="40" value="${esc(r ? r.aircraft : [v && v.acTail, v && v.ac].filter(Boolean).join(" ") || "")}" placeholder="e.g. C152 N152AB"></label>
+        <label class="meta">Total time<input id="slTot" inputmode="decimal" value="${h.total != null ? esc(h.total) : ""}" placeholder="e.g. 1.4"></label></div>
+      <div class="chips" style="margin-top:8px">${[["dual", "With an instructor"], ["solo", "Solo"], ["both", "Some of each"]].map(([k, t]) => `<button type="button" class="chip ${kind === k ? "on" : ""}" data-slk="${k}">${t}</button>`).join("")}</div>
+      <div class="sgrid" id="slBoth" ${kind === "both" ? "" : "hidden"}><label class="meta">Dual received<input id="slDual" inputmode="decimal" value="${h.dual != null ? esc(h.dual) : ""}"></label><label class="meta">Solo<input id="slSolo" inputmode="decimal" value="${h.solo != null ? esc(h.solo) : ""}"></label></div>
+      <details ${r && (h.xc || h.soloxc || h.night || h.inst || h.ldg || h.nldg || r.remarks) ? "open" : ""} style="margin-top:6px"><summary class="meta">Cross-country, night, instrument, landings, remarks</summary>
+        <div class="sgrid"><label class="meta">Cross-country<input id="slXc" inputmode="decimal" value="${esc((+h.xc || 0) + (+h.soloxc || 0) || "")}"></label><label class="meta">Night<input id="slNight" inputmode="decimal" value="${esc(h.night || "")}"></label>
+          <label class="meta">Simulated instrument<input id="slInst" inputmode="decimal" value="${esc(h.inst || "")}"></label><label class="meta">Day landings<input id="slLdg" inputmode="numeric" value="${esc(h.ldg || "")}"></label><label class="meta">Night landings<input id="slNldg" inputmode="numeric" value="${esc(h.nldg || "")}"></label></div>
+        <label class="meta">Remarks<input id="slRem" maxlength="300" value="${esc(r ? r.remarks : "")}" placeholder="e.g. solo XC to KABC, 3 full-stop landings"></label></details>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="slSave">${r ? "Save" : "Add flight"}</button><button class="btn ghost" id="slCancel">Cancel</button></div><p class="msg" id="slMsg"></p></div>`;
+    let k0 = kind; $("#slForm").querySelectorAll("[data-slk]").forEach(c => c.onclick = () => { k0 = c.dataset.slk; $("#slForm").querySelectorAll("[data-slk]").forEach(z => z.classList.toggle("on", z === c)); $("#slBoth").hidden = k0 !== "both"; });
+    $("#slCancel").onclick = () => { $("#slForm").innerHTML = ""; SL_EDIT = null; };
+    $("#slSave").onclick = async () => { const m = $("#slMsg"), btn = $("#slSave"); try {
+        const row = slBuild({ day: $("#slDay").value, aircraft: $("#slAc").value, total: $("#slTot").value, kind: k0, dual: $("#slDual").value, solo: $("#slSolo").value, xcAny: $("#slXc").value, night: $("#slNight").value, inst: $("#slInst").value, ldg: $("#slLdg").value, nldg: $("#slNldg").value, remarks: $("#slRem").value });
+        btn.disabled = true;
+        const res = SL_EDIT ? await SB.from("student_log").update(row).eq("id", SL_EDIT.id) : await SB.from("student_log").insert({ ...row, student_id: STU.student_id, school_id: STU.school_id });
+        btn.disabled = false; if (res.error) throw new Error(slErr(res.error)); SL_EDIT = null; renderStuLogbook(body, v);
+      } catch (e) { btn.disabled = false; m.textContent = e.message; } };
+    $("#slTot").focus(); };
+  $("#slAdd").onclick = () => form(null);
+  body.querySelectorAll("[data-sledit]").forEach(b => b.onclick = () => { form(rows.find(r => r.id === b.dataset.sledit)); $("#slForm").scrollIntoView({ block: "start", behavior: "smooth" }); });
+  body.querySelectorAll("[data-sldel]").forEach(b => b.onclick = async () => { if (!confirm2(b, "Tap again to delete")) return; const { error } = await SB.from("student_log").delete().eq("id", b.dataset.sldel); if (error) return alert(slErr(error)); renderStuLogbook(body, v); });
+}
+
+/* ---------- instructor side: review on the student's page; accepted entries go into the training plan's hours ---------- */
+async function renderSlogReview(x) {
+  const box = $("#slogBox"); if (!box || !SB || !caps().teach) return;
+  const { data, error } = await SB.from("student_log").select("*").eq("student_id", x.id).order("day", { ascending: false });
+  if (!box.isConnected || cur() !== x) return;
+  if (error) { box.innerHTML = ""; return; }
+  const rows = data || [], pend = rows.filter(r => r.status === "pending"); if (!pend.length) { box.innerHTML = ""; return; }
+  const ap = PLAN && PLAN.data, y = PLAN && SYLLABI.find(z => z.id === PLAN.yid), ls = ap && y ? planLessons(y, ap) : [];
+  const sameDay = d => ls.filter(l => ((ap.L || {})[l.id] || {}).date === d && ["done", "credit", "prog"].includes(((ap.L || {})[l.id] || {}).st)).map(l => l.code || l.title);
+  box.innerHTML = `<div class="hubnext slrev"><span class="meta">From ${esc(x.name.split(" ")[0])}'s logbook</span><h3>${pend.length} flight${pend.length === 1 ? "" : "s"} to check</h3>
+    <p class="meta" style="margin:0">Accepted flights count toward ${esc(x.name.split(" ")[0])}'s hours. Check them against the logbook.</p>
+    <ul class="sllist">${pend.map(r => { const dup = sameDay(r.day); return `<li><div class="slh"><b>${esc(fmtD(r.day))}</b>${r.aircraft ? ` <span class="meta">${esc(r.aircraft)}</span>` : ""}</div><p style="margin:2px 0 0">${esc(slHrsText(r.hrs))}</p>${r.remarks ? `<p class="meta" style="margin:2px 0 0">${esc(r.remarks)}</p>` : ""}
+      ${dup.length ? `<p class="slwhy">You already logged ${esc(dup.join(", "))} that day. Accepting would count that time twice if it's the same flight.</p>` : ""}
+      <div class="row" style="margin-top:6px"><button class="btn pri xs" data-slok="${esc(r.id)}">Accept</button><button class="btn ghost xs" data-slno="${esc(r.id)}">Decline…</button></div></li>`; }).join("")}</ul><p class="msg" id="slrMsg"></p></div>`;
+  const msg = t => { const m = $("#slrMsg"); if (m) m.textContent = t; };
+  box.querySelectorAll("[data-slok]").forEach(b => b.onclick = async () => { const r = rows.find(z => z.id === b.dataset.slok); if (!r) return; b.disabled = true;
+    try { await slAccept(x, r); renderSlogReview(x); renderDash(); } catch (e) { b.disabled = false; msg(e.message); } });
+  box.querySelectorAll("[data-slno]").forEach(b => b.onclick = () => { const r = rows.find(z => z.id === b.dataset.slno);
+    dlgShell("Not adding this flight", `<p style="margin:0">${esc(fmtD(r.day))} · ${esc(slHrsText(r.hrs))}</p><label class="meta">Tell ${esc(x.name.split(" ")[0])} why (they'll see this)<input id="slNo" maxlength="300" placeholder="e.g. Already logged as FLT 6; or: doesn't match your logbook"></label>`, async () => {
+      const note = cleanTitle($("#slNo").value).slice(0, 300); if (!note) throw new Error("Add a short reason so they know what to fix.");
+      const { error: e2 } = await SB.from("student_log").update({ status: "declined", review_note: note }).eq("id", r.id); if (e2) throw new Error(slErr(e2)); renderSlogReview(x); }, "Don't add it"); });
+}
+async function slAccept(x, r) {
+  if (!PLAN) throw new Error("Start a training plan for this student first, so the hours have somewhere to go.");
+  const h = r.hrs || {}, hrs = {}; ["dual", "solo", "xc", "soloxc", "night", "inst"].forEach(k => { if (+h[k]) hrs[k] = +h[k]; });
+  PLAN.data.SL = (PLAN.data.SL || []).filter(z => z.id !== r.id).concat([{ id: r.id, day: r.day, ac: r.aircraft || "", hrs, ldg: +h.ldg || 0, nldg: +h.nldg || 0, rem: r.remarks || "", by: ME, at: Date.now() }]);
+  savePlan(); await flushPlans();
+  const { error } = await SB.from("student_log").update({ status: "accepted", review_note: "" }).eq("id", r.id);
+  if (error) { PLAN.data.SL = PLAN.data.SL.filter(z => z.id !== r.id); savePlan(); await flushPlans(); throw new Error(slErr(error)); }
+  publishStudentView(true).catch(() => {});
+}
+async function slogPendingAlert() {
+  if (!SB || !caps().teach) return "";
+  try { const { data, error } = await SB.from("student_log").select("student_id").eq("status", "pending"); if (error || !(data || []).length) return "";
+    const by = {}; data.forEach(r => by[r.student_id] = (by[r.student_id] || 0) + 1);
+    const names = Object.keys(by).map(id => STUDENTS.find(s => s.id === id)).filter(Boolean);
+    if (!names.length) return "";
+    return `<div class="mxw yellow slal"><span><b>Student logbook:</b> ${names.slice(0, 3).map(s => `<button class="linkbtn" data-slgo="${esc(s.id)}">${esc(s.name)} (${by[s.id]})</button>`).join(", ")}${names.length > 3 ? ` and ${names.length - 3} more` : ""} added flights to check.</span></div>`;
+  } catch (e) { return ""; }
+}
+
 // ACS references stay out of a student's view until the ACS is on for them (older saved views included)
 const stuRefs = (v, a) => (a || []).filter(r => (v && (v.acsOn || v.review)) || !/\bACS\b|FAA-S-ACS/i.test(r));
 function ckrReviewHtml(v) {
@@ -6138,7 +6287,7 @@ function stuHomeHtml(v, preview) {
 function renderStudentApp() {
   const el = $("#v-stu"); if (!el) return; const v = STU && STU.view;
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-stu"));
-  const fz = (v && v.features) || {}, tabs = [["home", "Home"], ["homework", "Homework"], ["upcoming", "Upcoming"], ...(fz.docs === false ? [] : [["docs", "Docs"]]), ...(fz.practice === false ? [] : [["practice", "Practice"]]), ...(v && v.acs ? [["acs", "ACS"]] : []), ...(fz.billing ? [["account", "Account"]] : [])]; if (!tabs.some(t => t[0] === STU_TAB)) STU_TAB = "home";
+  const fz = (v && v.features) || {}, tabs = [["home", "Home"], ["homework", "Homework"], ["upcoming", "Upcoming"], ...(fz.docs === false ? [] : [["docs", "Docs"]]), ...(fz.practice === false ? [] : [["practice", "Practice"]]), ...(v && v.acs ? [["acs", "ACS"]] : []), ["logbook", "Logbook"], ...(fz.billing ? [["account", "Account"]] : [])]; if (!tabs.some(t => t[0] === STU_TAB)) STU_TAB = "home";
   const br = STU.brand || {}, lg = safeLogo(br.logo);
   el.innerHTML = `<div class="stutop"><div class="stubrand">${lg ? `<img class="schlogo" alt="" src="${lg}">` : ""}<div><p class="meta" style="margin:0">${esc(br.name || (v && v.school) || "")}</p><h2 style="font-size:26px;margin:0">Hi, ${esc(((v && v.name) || "there").split(" ")[0])}</h2></div></div><button class="btn ghost" id="stuOut">Sign out</button></div>
     <nav class="stutabs">${tabs.map(([k, t]) => `<button data-stab="${k}" class="${STU_TAB === k ? "on" : ""}">${t}</button>`).join("")}</nav>
@@ -6152,6 +6301,7 @@ function renderStudentApp() {
   else if (STU_TAB === "docs") renderStuDocs(body, v);
   else if (STU_TAB === "practice") renderStuPractice(body, v);
   else if (STU_TAB === "account") renderStuAccount(body);
+  else if (STU_TAB === "logbook") renderStuLogbook(body, v);
   else if (STU_TAB === "acs") renderStuAcs(body, v);
   if (STU_TAB === "upcoming" && (v && v.features || {}).schedule) stuBookingsHtml().then(h => { if (h && body.isConnected && STU_TAB === "upcoming") body.insertAdjacentHTML("afterbegin", h); });
 }
@@ -6560,7 +6710,7 @@ const TEACHER = m => !!m && m.active !== false && (m.role === "admin" || m.role 
 document.addEventListener("click", e => { if (OPEN_ALL()) return; const act = e.target.closest && e.target.closest(".lmenu .btn, .tpmenu .btn"); document.querySelectorAll("details.lmore[open], details.tpmore[open]").forEach(d => { if (act || !d.contains(e.target)) d.open = false; }); });
 setTimeout(() => { try { OPEN_ALL(); } catch (e) {} }, 0);
 function OPEN_ALL() { const v = !!((window.__CKR_TEST || window.__CKR_OPENALL) && !window.__CKR_TABS); if (v) document.documentElement.classList.add("openall"); return v; }
-function compactAlerts(bx) { if (OPEN_ALL()) return; const rows = [...bx.querySelectorAll(".mxw, .bknag, .remind")].filter(r => !r.closest(".mxw") || r.matches(".mxw")); if (rows.length <= 3) return; const urgent = r => r.matches(".red, .hqalert, .ofl") || !!r.querySelector(".red"), keep = new Set(rows.filter(urgent)); rows.forEach(r => { if (keep.size < 3) keep.add(r); }); const hid = rows.filter(r => !keep.has(r)); if (!hid.length) return; hid.forEach(r => r.hidden = true);
+function compactAlerts(bx) { if (OPEN_ALL()) return; const rows = [...bx.querySelectorAll(".mxw, .bknag, .remind")].filter(r => !r.closest(".mxw") || r.matches(".mxw")); if (rows.length <= 3) return; const urgent = r => r.matches(".red, .hqalert, .ofl, .slal") || !!r.querySelector(".red"), keep = new Set(rows.filter(urgent)); rows.forEach(r => { if (keep.size < 3) keep.add(r); }); const hid = rows.filter(r => !keep.has(r)); if (!hid.length) return; hid.forEach(r => r.hidden = true);
   const b = document.createElement("button"); b.className = "btn ghost xs alertmore"; b.textContent = `Show ${hid.length} more`; b.onclick = () => { rows.forEach(r => r.hidden = false); b.remove(); }; bx.appendChild(b); }
 /* ---------- School tab: split into short pages so nothing is buried ---------- */
 const SCT = [["you", "You"], ["school", "School"], ["setup", "Set-up"], ["people", "People"], ["content", "Questions & documents"]];
@@ -6849,10 +6999,10 @@ const bkWho = b => b.who || (STUDENTS.find(x => x.id === b.student_id) || (SCH.r
 async function renderSchedule() {
   const el = $("#schedBody"); if (!el) return; const c = caps();
   try { await Promise.all([loadAircraft(), loadHolds()]); if (!MEMBERS.length) { const m = await memberQuery(school().id); if (!m.error) MEMBERS = m.data || []; } await schedPeople(); } catch (e) {}
-  const v = ["month", "week", "day"].includes(SCH.view) ? SCH.view : "day";
+  const v = ["month", "week", "day", "list"].includes(SCH.view) ? SCH.view : "day";
   const monthStart = SCH.day.slice(0, 8) + "01", gridStart = (() => { const d = new Date(monthStart + "T12:00"); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayOf(d.toISOString()); })();
   const weekStart = (() => { const d = new Date(SCH.day + "T12:00"); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayOf(d.toISOString()); })();
-  const [from, to] = v === "month" ? [gridStart, addDays(gridStart, 41)] : v === "week" ? [weekStart, addDays(weekStart, 6)] : [SCH.day, SCH.day];
+  const [from, to] = v === "month" ? [gridStart, addDays(gridStart, 41)] : v === "list" ? [SCH.day, addDays(SCH.day, 13)] : [weekStart, addDays(weekStart, 6)];
   SCH.list = await loadBookings(from, to);
   const acs = acList().filter(a => a.dbId && a.tail), teachers = MEMBERS.filter(TEACHER);
   const f = SCH.f || (SCH.f = { ac: "", ins: SCH.mine && c.teach ? ME : "" });
@@ -6860,7 +7010,8 @@ async function renderSchedule() {
   const holdOn = (acId, d) => HOLDS.find(h => h.aircraft_id === acId && !h.lifted && h.starts <= d && (!h.ends || h.ends >= d));
   const title = v === "month" ? new Date(SCH.day + "T12:00").toLocaleDateString(undefined, { month: "long", year: "numeric" })
     : v === "week" ? `${new Date(weekStart + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" })} – ${new Date(addDays(weekStart, 6) + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}`
-    : new Date(SCH.day + "T12:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+    : v === "list" ? "Next two weeks from " + new Date(SCH.day + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" })
+    : new Date(SCH.day + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
   const unfinished = SCH.list.filter(b => b.status === "booked" && new Date(b.ends) < new Date() && b.kind !== "maintenance" && (c.office || b.instructor_id === ME));
   const label = b => esc(bkWho(b) || BK_KIND[b.kind]);
   const acTail = id => (acs.find(a => a.dbId === id) || {}).tail || "";
@@ -6873,22 +7024,30 @@ async function renderSchedule() {
     const days = [...Array(7)].map((_, i) => addDays(weekStart, i));
     body = `<div class="weekgrid">${days.map(d => { const list = shown.filter(b => dayOf(b.starts) === d);
       return `<div class="wkday ${d === today() ? "today" : ""}"><button class="wkhead" data-calday="${d}">${new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}</button>${list.map(b => `<button class="bk ${b.kind} ${b.status} ${b.instructor_id === ME ? "mine" : ""}" data-bk="${esc(b.id)}"><b>${hhmm(b.starts)}–${hhmm(b.ends)}</b><span>${label(b)}</span><span class="meta">${esc([acTail(b.aircraft_id), b.instructor_id ? mname(b.instructor_id) : ""].filter(Boolean).join(" · "))}</span></button>`).join("") || `<span class="meta">Nothing booked</span>`}</div>`; }).join("")}</div>`;
+  } else if (v === "list") {
+    const days = [...Array(14)].map((_, i) => addDays(SCH.day, i)).filter(d => shown.some(b => dayOf(b.starts) === d));
+    body = days.length ? `<div class="schlist">${days.map(d => `<section><h3 class="sect">${esc(d === today() ? "Today" : d === addDays(today(), 1) ? "Tomorrow" : new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" }))}</h3><div class="hublist">${shown.filter(b => dayOf(b.starts) === d).map(b => `<button class="schrow bk ${b.kind} ${b.instructor_id === ME ? "mine" : ""}" data-bk="${esc(b.id)}"><span class="schtime"><b>${hhmm(b.starts)}</b><span class="meta">${hhmm(b.ends)}</span></span><span><b>${label(b)}</b><span class="meta">${esc([BK_KIND[b.kind], acTail(b.aircraft_id), b.instructor_id ? mname(b.instructor_id) : ""].filter(Boolean).join(" · "))}</span></span></button>`).join("")}</div></section>`).join("")}</div>`
+      : `<div class="ofempty"><b>Nothing booked in the next two weeks${f.ins === ME ? " for you" : ""}.</b>${canBook() ? `<p class="meta">Tap + Book, or switch to Day and tap a free time.</p>` : ""}</div>`;
   } else {
-    const H0 = 6, H1 = 22, cols = [...acs.filter(a => !f.ac || a.dbId === f.ac).map(a => ({ id: a.dbId, name: a.tail, hold: holdOn(a.dbId, SCH.day) })), ...(f.ac ? [] : [{ id: "", name: "No airplane" }])];
+    const noAcToday = shown.some(b => dayOf(b.starts) === SCH.day && !b.aircraft_id);
+    const H0 = 6, H1 = 22, cols = [...acs.filter(a => !f.ac || a.dbId === f.ac).map(a => ({ id: a.dbId, name: a.tail, hold: holdOn(a.dbId, SCH.day) })), ...(f.ac || (!noAcToday && acs.length) ? [] : [{ id: "", name: "Ground / no airplane" }])];
     const avail = f.ins ? ((OF.avail || []).find(a => a.user_id === f.ins) || {}).data : null;
     body = `<div class="tl" style="--rows:${(H1 - H0) * 2}"><div class="tlhours"><span></span>${[...Array(H1 - H0)].map((_, i) => `<span>${pad2(H0 + i)}:00</span>`).join("")}</div>
       <div class="tlcols">${cols.map(col => { const list = shown.filter(b => dayOf(b.starts) === SCH.day && (col.id ? b.aircraft_id === col.id : !b.aircraft_id));
         return `<div class="tlcol ${col.hold ? "held" : ""}"><div class="tlname">${esc(col.name)}${col.hold ? ` <span class="hchip due">On hold</span>` : ""}</div><div class="tlbody">
           ${[...Array((H1 - H0) * 2)].map((_, i) => { const hh = H0 + Math.floor(i / 2), mm = i % 2 ? 30 : 0; return `<button class="tlslot ${i % 2 ? "half" : ""}" data-slot="${col.id}|${pad2(hh)}:${pad2(mm)}" ${col.hold || !canBook() ? "disabled" : ""} aria-label="Book ${esc(col.name)} at ${pad2(hh)}:${pad2(mm)}"></button>`; }).join("")}
           ${list.map(b => { const s = new Date(b.starts), e = new Date(b.ends), top = Math.max(0, (s.getHours() + s.getMinutes() / 60 - H0) * 2), len = Math.max(1, ((e - s) / 36e5) * 2); return `<button class="tlbk bk ${b.kind} ${b.status} ${b.instructor_id === ME ? "mine" : ""}" data-bk="${esc(b.id)}" style="top:calc(${top} * var(--slot));height:calc(${len} * var(--slot) - 2px)"><b>${hhmm(b.starts)}–${hhmm(b.ends)}</b><span>${label(b)}</span><span class="meta">${esc(b.instructor_id ? mname(b.instructor_id) : BK_KIND[b.kind])}</span></button>`; }).join("")}</div></div>`; }).join("")}</div></div>
-      <p class="meta" style="margin:6px 0 0">Tap an empty time to book it.${avail ? "" : ""}</p>`;
+      <p class="meta" style="margin:6px 0 0">${canBook() ? "Tap a free time to book it. " : ""}<span class="schswipe">Swipe left or right for another day.</span></p>`;
   }
+  const nF = (f.ac ? 1 : 0) + (f.ins && f.ins !== ME ? 1 : 0), wk = [...Array(7)].map((_, i) => addDays(weekStart, i));
   el.innerHTML = `<div class="card schedcard">
-    <div class="schtop"><div><h2 style="font-size:clamp(26px,3.2vw,36px);margin:0">Schedule</h2><p class="meta" style="margin:2px 0 0">${esc(title)}</p></div>${canBook() ? `<button class="btn pri" id="schNew">+ Book</button>` : ""}</div>
-    <div class="schbar"><div class="seg">${[["month", "Month"], ["week", "Week"], ["day", "Day"]].map(([k, t]) => `<button data-schv="${k}" class="${v === k ? "on" : ""}">${t}</button>`).join("")}</div>
-      <div class="row" style="gap:6px"><button class="btn xs" id="schPrev" aria-label="Earlier">‹</button><button class="btn xs" id="schToday">Today</button><button class="btn xs" id="schNext" aria-label="Later">›</button><input type="date" id="schDay" value="${SCH.day}" aria-label="Pick a day"></div></div>
-    <div class="schbar"><select id="schAc" class="f" aria-label="Airplane"><option value="">All airplanes</option>${acs.map(a => `<option value="${esc(a.dbId)}" ${f.ac === a.dbId ? "selected" : ""}>${esc(a.tail)}</option>`).join("")}</select>
-      <select id="schIns" class="f" aria-label="Instructor"><option value="">All instructors</option>${c.teach ? `<option value="${esc(ME)}" ${f.ins === ME ? "selected" : ""}>My flights</option>` : ""}${teachers.filter(m => m.user_id !== ME).map(m => `<option value="${esc(m.user_id)}" ${f.ins === m.user_id ? "selected" : ""}>${esc(m.display_name)}</option>`).join("")}</select></div>
+    <div class="schtop"><h2 style="font-size:clamp(26px,3.2vw,36px);margin:0">Schedule</h2></div>
+    <div class="schnav"><div class="schnavl"><button class="btn ghost schar" id="schPrev" aria-label="Earlier">‹</button><label class="schdate"><span>${esc(title)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><input type="date" id="schDay" value="${SCH.day}" aria-label="Pick a day"></label><button class="btn ghost schar" id="schNext" aria-label="Later">›</button>${SCH.day !== today() ? `<button class="btn xs" id="schToday">Today</button>` : `<button class="btn xs" id="schToday" hidden>Today</button>`}</div>
+      ${canBook() ? `<button class="btn pri" id="schNew">+ Book</button>` : ""}<div class="seg schviews">${[["day", "Day"], ["week", "Week"], ["month", "Month"], ["list", "List"]].map(([k, t]) => `<button data-schv="${k}" class="${v === k ? "on" : ""}">${t}</button>`).join("")}</div></div>
+    ${v === "day" || v === "week" ? `<div class="daystrip">${wk.map(d => { const n = shown.filter(b => dayOf(b.starts) === d).length; return `<button data-calday="${d}" class="${d === SCH.day && v === "day" ? "sel" : ""} ${d === today() ? "today" : ""}"><span>${new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "narrow" })}</span><b>${+d.slice(8)}</b><i class="${n ? "on" : ""}"></i></button>`; }).join("")}</div>` : ""}
+    <div class="schfil">${c.teach ? `<div class="seg"><button data-mine="0" class="${f.ins === ME ? "" : "on"}">Everyone</button><button data-mine="1" class="${f.ins === ME ? "on" : ""}">My flights</button></div>` : ""}
+      <details class="schf" ${nF || OPEN_ALL() ? "open" : ""}><summary class="btn ghost xs">Filter${nF ? " (" + nF + ")" : ""}</summary><div class="row" style="margin-top:6px"><select id="schAc" class="f" aria-label="Airplane"><option value="">All airplanes</option>${acs.map(a => `<option value="${esc(a.dbId)}" ${f.ac === a.dbId ? "selected" : ""}>${esc(a.tail)}</option>`).join("")}</select>
+      <select id="schIns" class="f" aria-label="Instructor"><option value="">All instructors</option>${c.teach ? `<option value="${esc(ME)}" ${f.ins === ME ? "selected" : ""}>My flights</option>` : ""}${teachers.filter(m => m.user_id !== ME).map(m => `<option value="${esc(m.user_id)}" ${f.ins === m.user_id ? "selected" : ""}>${esc(m.display_name)}</option>`).join("")}</select></div></details></div>
     ${SCH.err ? `<div class="warn">${esc(SCH.err)}</div>` : ""}
     ${unfinished.length ? `<details class="tofinish"><summary><b>${unfinished.length} flight${unfinished.length === 1 ? "" : "s"} to finish</b> <span class="meta">add Hobbs and tach</span></summary>${unfinished.slice(0, 8).map(b => `<button class="linkbtn" data-bk="${esc(b.id)}">${esc(fmtD(dayOf(b.starts)))} ${hhmm(b.starts)} · ${label(b)}</button>`).join("")}</details>` : ""}
     ${!acs.length ? `<p class="meta">Add your airplanes on the Aircraft tab to book them here.</p>` : ""}
@@ -6902,6 +7061,13 @@ async function renderSchedule() {
   $("#schAc").onchange = e => { f.ac = e.target.value; renderSchedule(); };
   $("#schIns").onchange = e => { f.ins = e.target.value; SCH.mine = f.ins === ME; store.set("ckr:schmine", SCH.mine); renderSchedule(); };
   el.querySelectorAll("[data-calday]").forEach(b => b.onclick = () => { SCH.day = b.dataset.calday; SCH.view = "day"; store.set("ckr:schview", "day"); renderSchedule(); });
+  el.querySelectorAll("[data-mine]").forEach(b => b.onclick = () => { f.ins = b.dataset.mine === "1" ? ME : ""; SCH.mine = f.ins === ME; store.set("ckr:schmine", SCH.mine); renderSchedule(); });
+  // swipe the day view (or the strip) left/right for the next/previous day
+  const sw = el.querySelector(".tl") || el.querySelector(".daystrip"); if (sw && (v === "day" || v === "week")) { let x0 = null, y0 = 0;
+    sw.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    sw.addEventListener("touchend", e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(addDays(SCH.day, (dx < 0 ? 1 : -1) * (v === "week" ? 7 : 1))); }, { passive: true }); }
+  // a line at the current time
+  if (v === "day" && SCH.day === today()) { const nw = new Date(), pos = (nw.getHours() + nw.getMinutes() / 60 - 6) * 2; if (pos > 0 && pos < 32) el.querySelectorAll(".tlbody").forEach(tb => tb.insertAdjacentHTML("beforeend", `<span class="nowline" style="top:calc(${pos} * var(--slot))"></span>`)); }
   el.querySelectorAll("[data-slot]").forEach(b => b.onclick = () => { const [ac, t] = b.dataset.slot.split("|"); openBooking(null, { aircraft_id: ac || null, day: SCH.day, time: t }); });
   el.querySelectorAll("[data-bk]").forEach(b => b.onclick = () => openBookingDetail(SCH.list.find(z => z.id === b.dataset.bk)));
   const nb = $("#schNew"); if (nb) nb.onclick = () => openBooking(null, { day: SCH.day < today() ? today() : SCH.day, aircraft_id: f.ac || null });
@@ -6918,16 +7084,26 @@ async function openBooking(b, pre) {
   pre = pre || {}; const c = caps(), acs = acList().filter(a => a.dbId && a.tail), ppl = await schedPeople(), teachers = MEMBERS.filter(TEACHER);
   const maintOnly = !c.teach && !c.office && c.maint, kinds = maintOnly ? ["maintenance"] : Object.keys(BK_KIND).filter(k => k !== "maintenance" || c.maint || c.office);
   const d0 = b ? dayOf(b.starts) : pre.day || SCH.day, len0 = b ? Math.round((new Date(b.ends) - new Date(b.starts)) / 36e5 * 10) / 10 : 2;
-  dlgShell(b ? "Change booking" : "Book a flight", `<div class="sgrid">
+  const quick = !b && !!pre.time && !OPEN_ALL(), acPre = acs.find(a => a.dbId === pre.aircraft_id);
+  const recent = ppl.slice().sort((p1, p2) => ((STUDENTS.find(x => x.id === p2.id) || {}).lastAt || 0) - ((STUDENTS.find(x => x.id === p1.id) || {}).lastAt || 0));
+  const curS = cur() && ppl.find(p => p.id === cur().id), whoChips = [...(curS ? [curS] : []), ...recent.filter(p => !curS || p.id !== curS.id)].slice(0, 6);
+  const LENS = [1, 1.5, 2, 2.5, 3], KLEN = { discovery: 1, ground: 1, checkride: 3, maintenance: 2 };
+  const pre0 = b ? b.student_id : (pre.student_id || (quick && curS ? curS.id : ""));
+  dlgShell(b ? "Change booking" : "Book", `${quick ? `<p class="bksum"><b>${acPre ? esc(acPre.tail) : "No airplane"}</b> · ${esc(new Date(d0 + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }))} · <b id="bkSumT">${esc(pre.time)}</b>–<b id="bkSumE"></b></p>` : ""}
+    ${maintOnly ? "" : `<div class="bkq"><span class="meta">Who</span><div class="chips">${whoChips.map(p => `<button type="button" class="chip" data-bkwho="${esc(p.id)}">${esc(p.name)}</button>`).join("")}<button type="button" class="chip" data-bkwho="">Someone else</button></div></div>`}
+    <div class="bkq"><span class="meta">What</span><div class="chips">${kinds.map(k => `<button type="button" class="chip" data-bkkind="${k}">${BK_KIND[k]}</button>`).join("")}</div></div>
+    ${maintOnly ? "" : c.office || c.admin ? `<div class="bkq" id="bkInsQ"><span class="meta">Instructor</span><div class="chips">${teachers.slice(0, 8).map(m => `<button type="button" class="chip" data-bkins="${esc(m.user_id)}">${esc(m.user_id === ME ? "Me" : m.display_name)}</button>`).join("")}<button type="button" class="chip" data-bkins="">No instructor</button></div></div>` : c.teach ? `<p class="meta" id="bkInsQ" style="margin:0">With you as the instructor${b && b.instructor_id && b.instructor_id !== ME ? "" : ""}.</p>` : ""}
+    <div class="bkq"><span class="meta">How long</span><div class="chips">${LENS.map(n => `<button type="button" class="chip" data-bklen="${n}">${n} h</button>`).join("")}</div></div>
+    ${maintOnly ? "" : `<label class="meta" id="bkWl">Who's flying<input id="bkW" maxlength="60" value="${esc(b ? b.who : pre.who || "")}" placeholder="e.g. discovery flight caller"></label>`}
+    <details class="bkmore" ${quick ? "" : "open"}><summary class="meta">More options: day, time, airplane, instructor, note</summary><div class="sgrid" style="margin-top:8px">
       <label class="meta">What<select id="bkK" class="f">${kinds.map(k => `<option value="${k}" ${(b ? b.kind : pre.kind || (maintOnly ? "maintenance" : "lesson")) === k ? "selected" : ""}>${BK_KIND[k]}</option>`).join("")}</select></label>
       <label class="meta">Day<input id="bkD" type="date" value="${d0}" min="${b ? "" : today()}" max="${addDays(today(), 365)}"></label>
       <label class="meta">Start<input id="bkT" type="time" step="900" value="${b ? hhmm(b.starts) : pre.time || nextFree(pre.aircraft_id, d0, len0)}"></label>
       <label class="meta">Hours<input id="bkL" type="number" inputmode="decimal" min="0.5" max="12" step="0.5" value="${len0}"></label>
       <label class="meta">Airplane<select id="bkA" class="f"><option value="">None</option>${acs.map(a => `<option value="${esc(a.dbId)}" ${(b ? b.aircraft_id : pre.aircraft_id) === a.dbId ? "selected" : ""}>${esc(a.tail)}</option>`).join("")}</select></label>
-      ${maintOnly ? "" : `<label class="meta">Instructor<select id="bkI" class="f"><option value="">No instructor (solo/rental)</option>${teachers.map(m => `<option value="${esc(m.user_id)}" ${(b ? b.instructor_id : (pre.instructor_id || (c.teach && !c.office ? ME : ""))) === m.user_id ? "selected" : ""} ${c.office || m.user_id === ME ? "" : "disabled"}>${esc(m.display_name)}</option>`).join("")}</select></label>
-      <label class="meta">Student<select id="bkS" class="f"><option value="">Someone else (type a name)</option>${ppl.map(p => `<option value="${esc(p.id)}" ${(b ? b.student_id : pre.student_id) === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select></label>
-      <label class="meta" id="bkWl">Name<input id="bkW" maxlength="60" value="${esc(b ? b.who : pre.who || "")}" placeholder="e.g. discovery flight caller"></label>`}</div>
-    <label class="meta">Note<input id="bkN" maxlength="300" value="${esc(b ? b.notes : "")}" placeholder="optional"></label><p class="meta" id="bkWarn" style="margin:0"></p>`, async () => {
+      ${maintOnly ? "" : `<label class="meta">Instructor<select id="bkI" class="f"><option value="">No instructor (solo/rental)</option>${teachers.map(m => `<option value="${esc(m.user_id)}" ${(b ? b.instructor_id : (pre.instructor_id || (c.teach ? ME : ""))) === m.user_id ? "selected" : ""} ${c.office || m.user_id === ME ? "" : "disabled"}>${esc(m.display_name)}</option>`).join("")}</select></label>
+      <label class="meta">Student<select id="bkS" class="f"><option value="">Someone else (type a name)</option>${ppl.map(p => `<option value="${esc(p.id)}" ${pre0 === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select></label>`}</div>
+    <label class="meta">Note<input id="bkN" maxlength="300" value="${esc(b ? b.notes : "")}" placeholder="optional"></label></details><p class="meta" id="bkWarn" style="margin:0"></p>`, async () => {
     const k = $("#bkK").value, d = $("#bkD").value, t = $("#bkT").value, L = +$("#bkL").value, ac = $("#bkA").value || null, ins = $("#bkI") ? $("#bkI").value || null : null, sid = $("#bkS") ? $("#bkS").value || null : null, who = $("#bkW") ? cleanName($("#bkW").value) : "";
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) throw new Error("Pick a day."); if (!/^\d{2}:\d{2}$/.test(t)) throw new Error("Pick a start time.");
     if (!(L >= 0.5 && L <= 12)) throw new Error("Length is 0.5 to 12 hours.");
@@ -6945,7 +7121,26 @@ async function openBooking(b, pre) {
     if (m.annual && m.annual < d) out.push(`its annual is due ${fmtD(m.annual)}`); if (m.left != null && m.left < L) out.push(`it's ${m.left.toFixed(1)} h from its 100-hour`);
     w.innerHTML = out.length ? `<span class="badc">${esc(a.tail)}: ${esc(out.join(" and "))}.</span>` : ""; };
   ["#bkA", "#bkD", "#bkL"].forEach(id => { const i = $(id); if (i) i.onchange = warn; }); warn();
-  const sel = $("#bkS"); if (sel) { const tog = () => { $("#bkWl").hidden = !!sel.value; }; sel.onchange = tog; tog(); }
+  const sel = $("#bkS"), el2 = $("#shareBody");
+  const paint = () => { const k = $("#bkK").value, L = +$("#bkL").value, sv = sel ? sel.value : null;
+    el2.querySelectorAll("[data-bkkind]").forEach(c => c.classList.toggle("on", c.dataset.bkkind === k));
+    el2.querySelectorAll("[data-bklen]").forEach(c => c.classList.toggle("on", +c.dataset.bklen === L));
+    const iv = $("#bkI") ? $("#bkI").value : null; el2.querySelectorAll("[data-bkins]").forEach(c => c.classList.toggle("on", c.dataset.bkins === iv));
+    const iq = $("#bkInsQ"); if (iq && iq.tagName === "P") iq.hidden = !(iv === ME);
+    el2.querySelectorAll("[data-bkwho]").forEach(c => c.classList.toggle("on", sel && (c.dataset.bkwho ? c.dataset.bkwho === sv : !sv && (WHO_OTHER || !!$("#bkW").value))));
+    if ($("#bkWl")) $("#bkWl").hidden = !!(sel && sel.value) || !(WHO_OTHER || $("#bkW").value);
+    const t = $("#bkT").value, se = $("#bkSumE"), st = $("#bkSumT"); if (st) st.textContent = t; if (se && /^\d\d:\d\d$/.test(t) && L) { const m = (+t.slice(0, 2)) * 60 + (+t.slice(3)) + Math.round(L * 60); se.textContent = pad2(Math.floor(m / 60) % 24) + ":" + pad2(m % 60); } };
+  let WHO_OTHER = b ? !!(!b.student_id && b.who) : (!quick && !pre0);
+  el2.querySelectorAll("[data-bkwho]").forEach(c => c.onclick = () => { if (!sel) return; sel.value = c.dataset.bkwho; WHO_OTHER = !c.dataset.bkwho; paint(); if (WHO_OTHER) $("#bkW").focus(); });
+  el2.querySelectorAll("[data-bkkind]").forEach(c => c.onclick = () => { const k = c.dataset.bkkind; $("#bkK").value = k; if (!b && KLEN[k]) $("#bkL").value = KLEN[k]; else if (!b && $("#bkL").value === "1" && !KLEN[k]) $("#bkL").value = 2;
+    const ins = $("#bkI"); if (ins && !b && (k === "solo" || k === "rental")) ins.value = ""; else if (ins && !b && !ins.value && c2.teach && !c2.office) ins.value = ME; paint(); warn(); });
+  el2.querySelectorAll("[data-bklen]").forEach(c => c.onclick = () => { $("#bkL").value = c.dataset.bklen; paint(); warn(); });
+  el2.querySelectorAll("[data-bkins]").forEach(c => c.onclick = () => { const ins = $("#bkI"); if (!ins) return; const o = [...ins.options].find(z => z.value === c.dataset.bkins); if (o && !o.disabled) { ins.value = c.dataset.bkins; paint(); } });
+  { const ins = $("#bkI"); if (ins) ins.addEventListener("change", paint); }
+  const c2 = caps(); if (sel) sel.onchange = () => { WHO_OTHER = !sel.value; paint(); };
+  ["#bkK", "#bkL", "#bkT"].forEach(id => { const z = $(id); if (z) z.addEventListener("input", paint); if (z) z.addEventListener("change", paint); });
+  const w0 = $("#bkW"); if (w0) w0.addEventListener("input", paint);
+  paint();
 }
 function openBookingDetail(b) {
   if (!b) return; const c = caps(), a = acList().find(z => z.dbId === b.aircraft_id), mine = b.instructor_id === ME, can = c.office || (mine && c.teach) || (c.maint && b.kind === "maintenance");
