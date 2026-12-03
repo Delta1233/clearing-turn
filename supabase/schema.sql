@@ -3148,7 +3148,7 @@ alter table public.schools drop constraint if exists schools_colors_ok;
 alter table public.schools add constraint schools_colors_ok check (
   settings->'colors' is null or jsonb_typeof(settings->'colors') = 'null' or (
     jsonb_typeof(settings->'colors') = 'object'
-    and ((settings->'colors') - 'ac' - 'kind') = '{}'::jsonb
+    and ((settings->'colors') - 'ac' - 'kind' - 'ins') = '{}'::jsonb
     and not jsonb_path_exists(settings->'colors', '$.*.* ? (@.type() != "string" || !(@ like_regex "^#[0-9a-fA-F]{6}$"))')
     and not jsonb_path_exists(settings->'colors', '$.* ? (@.type() != "object")')));
 
