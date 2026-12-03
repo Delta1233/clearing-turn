@@ -964,6 +964,10 @@ html.simple .plist .ppct{min-width:0;padding:0}html.simple .plist .ppct .meta{di
 html.simple .pci,html.simple .static,html.simple .qa span,html.simple .fic{background:none!important;color:var(--mute)!important}html.simple .tdbar{background:var(--line)!important}html.simple .chip.on span{color:var(--mute)}html.simple .stat{--sc:var(--ink)}
 html.simple .chip.on{background:var(--soft);color:var(--ink);border-color:var(--ink)}
 .c-docs{--pc:var(--c-rose)}.reqdocs{display:grid;gap:4px}.reqdoc{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;cursor:pointer}.reqdoc:hover{background:var(--soft)}.reqdoc input{width:20px;height:20px}
+.reqrow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.reqrow:first-of-type{border-top:0}.reqlink{margin-left:8px;font-size:13px}.disclose{font-size:13.5px;margin:0;padding:8px 10px;border-radius:10px;background:var(--soft);color:var(--ink)}
+.preq{display:grid;gap:8px}.preqrow{display:grid;gap:6px;padding:10px;background:var(--sheet);border:1px solid var(--line);border-radius:12px}.rmlist{display:flex;flex-wrap:wrap;gap:0 12px}
+.durgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.callbtn{display:inline-flex;align-items:center;gap:6px;text-decoration:none}.callbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -6485,7 +6489,7 @@ function renderStudentApp() {
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-stu"));
   const fz = (v && v.features) || {}, tabs = [["home", "Home"], ["homework", "Homework"], ["upcoming", "Upcoming"], ...(fz.docs === false ? [] : [["docs", "Docs"]]), ...(fz.practice === false ? [] : [["practice", "Practice"]]), ...(v && v.acs ? [["acs", "ACS"]] : []), ["logbook", "Logbook"], ...(fz.billing ? [["account", "Account"]] : []), ["me", "My info"]]; if (!tabs.some(t => t[0] === STU_TAB)) STU_TAB = "home";
   const br = STU.brand || {}, lg = safeLogo(br.logo);
-  el.innerHTML = `<div class="stutop"><div class="stubrand">${lg ? `<img class="schlogo" alt="" src="${lg}">` : ""}<div><p class="meta" style="margin:0">${esc(br.name || (v && v.school) || "")}</p><h2 style="font-size:26px;margin:0">Hi, ${esc(((v && v.name) || "there").split(" ")[0])}</h2></div></div><button class="btn ghost" id="stuOut">Sign out</button></div>
+  el.innerHTML = `<div class="stutop"><div class="stubrand">${lg ? `<img class="schlogo" alt="" src="${lg}">` : ""}<div><p class="meta" style="margin:0">${esc(br.name || (v && v.school) || "")}</p><h2 style="font-size:26px;margin:0">Hi, ${esc(((v && v.name) || "there").split(" ")[0])}</h2></div></div><span class="row" style="flex-wrap:nowrap">${br.phone ? `<a class="btn callbtn" href="${telHref(br.phone)}">${ICO.phone}Call office</a>` : ""}<button class="btn ghost" id="stuOut">Sign out</button></span></div>
     <nav class="stutabs">${tabs.map(([k, t]) => `<button data-stab="${k}" class="${STU_TAB === k ? "on" : ""}">${t}</button>`).join("")}</nav>
     ${STU.err ? `<p class="msg">${esc(STU.err)}</p>` : ""}<div id="stuBody"></div>`;
   $("#stuOut").onclick = () => SB.auth.signOut();
@@ -7080,6 +7084,16 @@ function bindSchoolTabs(el, admin) {
   if (OPEN_ALL()) el.querySelectorAll(".sct").forEach(d => d.hidden = false); // older function tests see every section at once
 }
 /* ---------- School tab: set up for your operation (admin) ---------- */
+/* school settings read by booking, billing and payroll */
+const DUR_KEYS = [["ppl", "Private pilot"], ["ir", "Instrument"], ["cpl", "Commercial"], ["cfi", "Flight instructor"], ["other", "Everything else"]];
+const durOf = k => +((settingsOf().durations || {})[k]) || (k === "ir" ? 3 : 2);
+const courseKey = y => { const c = String((y && (y.course || y.name)) || ""); return /instrument/i.test(c) ? "ir" : /commercial/i.test(c) ? "cpl" : /instructor|cfi/i.test(c) ? "cfi" : /private|ppl|sport|recreational/i.test(c) ? "ppl" : "other"; };
+const PERIODS = [["week", "Every week"], ["2weeks", "Every 2 weeks"], ["semi", "Twice a month (1st and 16th)"], ["month", "Every month"]];
+const perOf = () => { const p = settingsOf().period || {}; return { every: p.every || "2weeks", start: p.start || "2026-01-05" }; };
+// the pay/billing period that contains a day: [first day, last day]
+function periodFor(d) { const { every, start } = perOf(); if (every === "month") return [d.slice(0, 8) + "01", addDays((() => { const x = new Date(d.slice(0, 8) + "01T12:00"); x.setMonth(x.getMonth() + 1); return dayOf(x.toISOString()); })(), -1)];
+  if (every === "semi") { const dd = +d.slice(8); if (dd <= 15) return [d.slice(0, 8) + "01", d.slice(0, 8) + "15"]; const e = addDays((() => { const x = new Date(d.slice(0, 8) + "01T12:00"); x.setMonth(x.getMonth() + 1); return dayOf(x.toISOString()); })(), -1); return [d.slice(0, 8) + "16", e]; }
+  const len = every === "week" ? 7 : 14, n = Math.floor((new Date(d + "T12:00") - new Date(start + "T12:00")) / 864e5 / len), s0 = addDays(start, n * len); return [s0, addDays(s0, len - 1)]; }
 function setupHtml() {
   const st = settingsOf(), k = KINDS[st.kind] ? st.kind : "full", f = feats();
   const routes = ["r1", "r2", "r3", "r4", "r5", "r6"], hide = new Set(st.hideRoutes || []);
@@ -7093,11 +7107,25 @@ function setupHtml() {
       <div class="featlist">${routes.map(r => `<label class="ckl"><input type="checkbox" data-route="${r}" ${hide.has(r) ? "" : "checked"}> <span>${esc((ROUTE_NAMES[r] || r).replace(/\s*\(.*\)$/, ""))} <span class="meta">oral and flight</span></span></label>`).join("")}</div></details>
     <details style="margin-top:8px"><summary class="meta">Documents each student must bring</summary>
       <p class="meta" style="margin:4px 0">One per line. New students start with this checklist.</p>
-      <textarea id="setDocs" rows="4" maxlength="800" style="width:100%">${esc((st.docItems || DEFAULT_DOCS).join("\n"))}</textarea></details>
-    <p class="meta" id="setMsg" style="margin:6px 0 0"></p></div>`;
+      <textarea id="setDocs" rows="4" maxlength="800" style="width:100%">${esc((st.docItems || DEFAULT_DOCS).join("\n"))}</textarea>
+      <label class="ckl"><input type="checkbox" id="setIns" ${st.insReq ? "checked" : ""}> <span><b>Students must have their own insurance</b> <span class="meta">Adds "${esc(INS_DOC)}" to every student's checklist. Leave unticked if the school's insurance covers students.</span></span></label></details>
+    <p class="meta" id="setMsg" style="margin:6px 0 0"></p></div>
+    <h3 class="sect">School details</h3><div class="panel schdet">
+      <div class="sgrid"><label class="meta">Office phone <span class="meta">(students and renters get a Call office button)</span><input id="setPhone" type="tel" inputmode="tel" maxlength="30" value="${esc(st.officePhone || "")}" placeholder="(303) 555-0100"></label>
+        <label class="meta">Billing and payroll period<select id="setPer" class="f">${PERIODS.map(([k2, t]) => `<option value="${k2}" ${perOf().every === k2 ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+        <label class="meta">Periods start on<input id="setPerStart" type="date" value="${esc(perOf().start)}"></label></div>
+      <p class="meta" style="margin:10px 0 4px"><b>Default booking length</b> (hours) for each course. The booking form starts with these; you can always change it.</p>
+      <div class="durgrid">${DUR_KEYS.map(([k2, t]) => `<label class="meta">${t}<select class="f" data-dur="${k2}">${[1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6].map(h => `<option value="${h}" ${durOf(k2) === h ? "selected" : ""}>${fmtH(h)}</option>`).join("")}</select></label>`).join("")}</div>
+      <p class="meta" style="margin:8px 0 0">The home airport (above) is the default from and to on every logged flight. Anyone based elsewhere can set their own under You.</p></div>`;
 }
 function bindSetup(sc) {
   const box = $("#setupBox"); if (!box) return; const msg = t => $("#setMsg").textContent = t;
+  { const sv = async (patch, note) => { const st = { ...(sc.settings || {}), ...patch }; const { error } = await SB.from("schools").update({ settings: st }).eq("id", sc.id); if (error) return alertMsg(errText(error)); sc.settings = st; store.set("ckr:schools", SCHOOLS); bkToast(note || "Saved."); };
+    $("#setIns").onchange = e => sv({ insReq: e.target.checked }, e.target.checked ? "Insurance is now on every student's checklist." : "Insurance is no longer required.");
+    $("#setPhone").onchange = e => { const v = String(e.target.value || "").replace(/[^0-9+()\-. x]/g, "").trim().slice(0, 30); if (v && v.replace(/\D/g, "").length < 7) return alertMsg("That phone number looks too short."); e.target.value = v; sv({ officePhone: v }, v ? "Office phone saved." : "Office phone removed."); };
+    $("#setPer").onchange = e => sv({ period: { ...perOf(), every: e.target.value } }, "Period saved.");
+    $("#setPerStart").onchange = e => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) sv({ period: { ...perOf(), start: e.target.value } }, "Period start saved."); };
+    document.querySelectorAll("[data-dur]").forEach(x => x.onchange = () => sv({ durations: { ...(settingsOf().durations || {}), [x.dataset.dur]: +x.value } }, "Default length saved.")); }
   const save = async (patch, note) => { const st = { ...(sc.settings || {}), ...patch }; const { error } = await SB.from("schools").update({ settings: st }).eq("id", sc.id);
     if (error) return msg(/settings|schema cache|column/i.test(error.message || "") ? "This needs the 2.0 database update: run schema.sql again in Supabase." : errText(error)); sc.settings = st; store.set("ckr:schools", SCHOOLS); try { syncRoutes(); } catch (e) {} try { paintTabs(); } catch (e) { console.warn(e); } renderSchool(true); setTimeout(() => { const m2 = $("#setMsg"); if (m2) m2.textContent = note || "Saved."; }, 30); };
   box.querySelectorAll("[data-kind]").forEach(b => b.onclick = () => save({ kind: b.dataset.kind, features: null }, `Set up as ${KINDS[b.dataset.kind].label}.`));
@@ -7779,6 +7807,7 @@ async function loadOffice() {
   OF.roster = (r.data || []).sort((a2, b) => a2.name.localeCompare(b.name));
   try { const n = await SB.from("office_notes").select("*").eq("school_id", sc.id); OF.notes = (n.data || []).filter(z => !z.done); } catch (e) { OF.notes = []; }
   try { await loadPeople(); } catch (e) { DIR.err = errText(e); }
+  try { const rq = await SB.from("office_requests").select("*").eq("school_id", sc.id); OF.reqs = rq.error ? [] : (rq.data || []).filter(z => z.status === "pending"); } catch (e) { OF.reqs = []; }
   try { const tb = await SB.from("bookings").select("*").eq("school_id", sc.id).gte("starts", localIso(today())).lt("starts", localIso(addDays(today(), 1))); OF.todayBk = tb.error ? [] : tb.data || []; } catch (e) { OF.todayBk = []; }
   if (feat("billing")) { try { const bl = await SB.rpc("balances", { p_school: sc.id }); OF.bal = bl.error ? [] : bl.data || []; } catch (e) { OF.bal = []; } } OF.pros = p.data || []; OF.flights = f.data || []; OF.avail = a.data || [];
 }
@@ -7850,8 +7879,8 @@ function personMatches(p, q) {
     ...DIR.files.filter(f => f.person_id === p.id).map(f => f.name), ...(s.instr || []), r ? mname(r.instructor) : "", P_STATUS[p.status]].join(" ").toLowerCase();
   return q.split(/\s+/).every(w => hay.includes(w)) || (dq.length >= 3 && [p.phone, p.phone2].some(ph => String(ph || "").replace(/\D/g, "").includes(dq)));
 }
-const DIR_F = [["all", "Everyone"], ["student", "Students"], ["renter", "Renters"], ["discovery", "Discovery"], ["check", "Needs check"], ["former", "Former & inactive"]];
-const dirFilter = (p, f) => f === "all" ? p.status === "active" : f === "former" ? p.status !== "active" : f === "check" ? (p.needs_check || []).length > 0 : p.status === "active" && (p.tags || []).some(t => String(t).toLowerCase() === f);
+const DIR_F = [["all", "Everyone"], ["student", "Students"], ["renter", "Renters"], ["discovery", "Discovery"], ["check", "To check"], ["former", "Former & inactive"]];
+const dirFilter = (p, f) => f === "all" ? p.status === "active" : f === "former" ? p.status !== "active" : f === "check" ? (p.needs_check || []).length > 0 || (OF.reqs || []).some(q => q.person_id === p.id) : p.status === "active" && (p.tags || []).some(t => String(t).toLowerCase() === f);
 
 function ofPeople(body) {
   if (OF.person) return renderPerson(body, OF.person);
@@ -7927,6 +7956,7 @@ async function renderPerson(body, pid) {
       <div class="pchecklist">${nc.map(k => `<div class="pchk"><span><b>${esc(fieldWord(k))}</b> <span class="meta">${esc(k.startsWith("id_") ? "see ID numbers below" : k === "address" ? addrText(p.address) : k === "emergency" ? [em.name, em.phone].filter(Boolean).join(", ") : k === "billing" ? [bl.name, bl.email, bl.method].filter(Boolean).join(", ") : k === "birthday" ? fmtD(p.birthday || "") : String(p[k] == null ? "" : p[k]))}</span></span>
         ${k.startsWith("id_") ? `<button class="btn xs" data-gochk="ids">Check number</button>` : `<button class="btn xs pri" data-verify="${esc(k)}">Looks right · lock</button>`}</div>`).join("")}</div>
       ${nc.filter(k => !k.startsWith("id_")).length > 1 ? `<button class="btn xs" id="pVerifyAll">Lock all ${nc.filter(k => !k.startsWith("id_")).length}</button>` : ""}</section>` : ""}
+    ${officeReqsHtml((OF.reqs || []).filter(q => q.person_id === p.id))}
     <div class="pgrid">
       ${r ? `<section class="pcard c-train"><h3><span class="pci">${ICO.train}</span>Training</h3><p style="margin:0"><b>${esc(r.hold ? "On hold" + (r.hold.back ? " until " + fmtD(r.hold.back) : "") : s.status || "Not started")}</b>${s.pct != null ? ` · about ${s.pct}% of the course` : ""}</p>
         <p class="meta" style="margin:2px 0 8px">${esc(s.milestone || "No training plan yet")}${(s.instr || []).length ? " · with " + esc(s.instr.join(", ")) : r.instructor ? " · with " + esc(mname(r.instructor)) : ""}</p>
@@ -7966,6 +7996,7 @@ async function renderPerson(body, pid) {
   body.querySelectorAll("[data-rqd]").forEach(c => c.onchange = async () => { const items = docsOf({ docs: r.docs }).map(z => ({ ...z })); items[+c.dataset.rqd].have = !c.checked; const docs = { items, at: Date.now(), by: ME };
     const { error } = await SB.rpc("set_student_docs", { p_student: p.student_id, p_docs: docs }); if (error) { c.checked = !c.checked; return alertMsg(errText(error)); } r.docs = docs;
     const lab = c.closest(".reqdoc"); lab.classList.toggle("miss", c.checked); const t = lab.querySelector(".tag"); t.className = "tag " + (c.checked ? "t-check" : "t-green"); t.textContent = c.checked ? "Still needed" : "On file"; bkToast(c.checked ? `${esc(first)} will see a reminder to bring it.` : "Marked as on file."); });
+  bindOfficeReqs(body, async () => { await loadOffice(); renderOffice(true); });
   renderIdsBox($("#pIdsBody"), p, "office"); renderFilesBox($("#pFilesBody"), p, "office");
   $("#pHist").ontoggle = () => { if ($("#pHist").open) renderPersonHistory($("#pHistBody"), p); };
   if (OPEN_ALL()) { $("#pHist").open = true; renderPersonHistory($("#pHistBody"), p); }
@@ -8066,10 +8097,11 @@ async function renderIdsBox(box, p, mode) {
   box.innerHTML = `${kinds.map(([k, t]) => { const z = list.find(q => q.kind === k); return `<div class="idrow"><div><b>${t}</b><br>${z ? `<span class="idnum" data-idn="${k}">${esc(z.masked)}</span> <span class="meta">${esc([z.issuer, z.expires ? "exp. " + fmtD(z.expires) : ""].filter(Boolean).join(" · "))}</span>` : `<span class="meta">Not on file</span>`}</div>
       <div class="idacts">${z ? (z.verified ? `<span class="lkchip">${LOCK_SVG}Checked</span>` : `<span class="tag t-check">${office ? "Needs check" : "Waiting for the office"}</span>`) : ""}
       ${office && z ? `<button class="btn xs" data-idshow="${k}">Show</button>${z.verified ? `<button class="btn xs ghost" data-idunv="${k}">Unlock</button>` : `<button class="btn xs pri" data-idok="${k}">Matches the document · lock</button>`}` : ""}
-      ${office || !z || !z.verified ? `<button class="btn xs ghost" data-idedit="${k}">${z ? "Change" : "Add"}</button>` : ""}</div></div>`; }).join("")}
+      ${office || !z || !z.verified ? `<button class="btn xs ghost" data-idedit="${k}">${z ? "Change" : "Add"}</button>` : `<button class="btn xs ghost" data-ureq="id_${k}">Ask to change</button>`}</div></div>`; }).join("")}
     <p class="meta pfine">${LOCK_SVG} Kept apart from everything else. ${office ? "Seeing a full number is written to the audit log." : "Only shown to you masked. The office checks it against your document."}</p>
     ${office && myRole() === "admin" ? `<label class="meta">Who can see full numbers <select id="idWho" class="f"><option value="office">Office staff and admins</option><option value="admins" ${settingsOf().idView === "admins" ? "selected" : ""}>Admins only</option></select></label>` : ""}`;
   const iw = $("#idWho"); if (iw) iw.onchange = async () => { const sc = school(), st = { ...(sc.settings || {}), idView: iw.value }; const { error } = await SB.from("schools").update({ settings: st }).eq("id", sc.id); if (error) return alertMsg(errText(error)); sc.settings = st; bkToast(iw.value === "admins" ? "Only admins can see full ID numbers now." : "Office staff and admins can see full ID numbers."); };
+  box.querySelectorAll("[data-ureq]").forEach(b => b.onclick = () => openUpdateRequest(p, b.dataset.ureq, () => renderStuMe()));
   box.querySelectorAll("[data-idshow]").forEach(b => b.onclick = async () => { const k = b.dataset.idshow; const { data: v, error: e2 } = await SB.rpc("reveal_person_id", { p_person: p.id, p_kind: k }); if (e2) return alertMsg(errText(e2));
     const s = box.querySelector(`[data-idn="${k}"]`), old = s.textContent; s.textContent = v || ""; s.classList.add("shown"); b.disabled = true; setTimeout(() => { if (s.isConnected) { s.textContent = old; s.classList.remove("shown"); b.disabled = false; } }, 20000); });
   box.querySelectorAll("[data-idok],[data-idunv]").forEach(b => b.onclick = async () => { const k = b.dataset.idok || b.dataset.idunv; const { error: e2 } = await SB.rpc("verify_person_id", { p_person: p.id, p_kind: k, p_ok: !!b.dataset.idok }); if (e2) return alertMsg(errText(e2)); await loadPeople(); if (mode === "office") renderOffice(true); else renderIdsBox(box, p, mode); });
@@ -8133,21 +8165,78 @@ async function renderPersonHistory(box, p) {
       ${(h.changed || []).filter(k => ["name", "nickname", "birthday", "email", "phone", "phone2", "address", "emergency", "billing", "tags", "status"].includes(k)).map(k => `<div class="meta hbef">${esc(fieldWord(k))} was: ${esc(bv(h, k))}</div>`).join("")}</li>`).join("") || `<li class="meta">No changes yet.</li>`}</ol>`;
 }
 
+/* ---------- 2.2 one office review queue: update requests (for locked details) and removal requests ---------- */
+const REQ_FIELDS = ["phone", "phone2", "email", "address", "emergency", "billing", "nickname", "birthday", "name", "id_license", "id_passport"];
+const REM_FIELDS = ["phone", "phone2", "email", "birthday", "address", "emergency", "billing", "nickname", "id_license", "id_passport"];
+const reqWord = r => r.kind === "removal" ? "Remove personal information" : "Change " + fieldWord(r.fields[0]).toLowerCase();
+const reqVal = (f, v) => v == null ? "" : f === "address" ? addrText(v) : typeof v === "object" ? Object.values(v).filter(Boolean).join(", ") : f === "birthday" ? fmtD(v) : String(v);
+function openUpdateRequest(p, f, after) {
+  const isId = f.startsWith("id_"), a = (p.address || {}), cur = reqVal(f, p[f]);
+  const input = isId ? `<p class="meta" style="margin:0">Got a new ${f === "id_license" ? "driver's license" : "passport"}? When the office approves, you can type the new number, and they check it against the new document. Add a photo of it under My documents.</p>`
+    : f === "address" ? `<input id="urA1" maxlength="100" placeholder="Street"><div class="sgrid3"><input id="urCity" maxlength="60" placeholder="City"><input id="urSt" maxlength="40" placeholder="State"><input id="urZip" maxlength="12" placeholder="ZIP"></div>`
+    : f === "emergency" ? `<div class="sgrid3"><input id="urN" maxlength="60" placeholder="Name"><input id="urP" type="tel" maxlength="30" placeholder="Phone"><input id="urR" maxlength="30" placeholder="Relation"></div>`
+    : f === "billing" ? `<div class="sgrid"><input id="urN" maxlength="80" placeholder="Bill to (name)"><input id="urE" type="email" maxlength="120" placeholder="Email"></div><input id="urM" maxlength="40" placeholder="Pays by">`
+    : `<input id="urV" ${f === "birthday" ? `type="date" max="${today()}"` : f === "email" ? `type="email" maxlength="120"` : /phone/.test(f) ? `type="tel" maxlength="30"` : `maxlength="80"`} placeholder="New ${esc(fieldWord(f).toLowerCase())}">`;
+  dlgShell(`Ask to change your ${esc(fieldWord(f).toLowerCase())}`, `${cur ? `<p class="meta" style="margin:0">Now: <b>${esc(cur)}</b></p>` : ""}${input}<label class="meta">Note for the office (optional)<input id="urNote" maxlength="300" placeholder="e.g. New license from the DMV"></label>
+    <p class="meta" style="margin:0">The office checks it against your documents. Nothing changes until they approve, and the old detail stays on record.</p>`, async () => {
+    let v = null; const val = id => String(($("#" + id) || {}).value || "").replace(/[<>]/g, "").trim();
+    if (!isId) { if (f === "address") v = Object.fromEntries(Object.entries({ line1: val("urA1"), city: val("urCity"), state: val("urSt"), zip: val("urZip") }).filter(z => z[1])); else if (f === "emergency") v = Object.fromEntries(Object.entries({ name: val("urN"), phone: val("urP"), relation: val("urR") }).filter(z => z[1])); else if (f === "billing") v = Object.fromEntries(Object.entries({ name: val("urN"), email: val("urE"), method: val("urM") }).filter(z => z[1])); else v = val("urV");
+      if (!v || (typeof v === "object" && !Object.keys(v).length)) throw new Error("Type the new " + fieldWord(f).toLowerCase() + ".");
+      if (f === "email" && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(v)) throw new Error("That email doesn't look right."); if (/phone/.test(f) && String(v).replace(/\D/g, "").length < 7) throw new Error("That phone number looks too short.");
+      if (f === "birthday" && (v > today() || ageOf(v) > 110 || ageOf(v) < 10)) throw new Error("Check the birthday."); if (cardLike(JSON.stringify(v))) throw new Error("No card or bank numbers here, please."); }
+    const { error } = await SB.from("office_requests").insert({ school_id: p.school_id, person_id: p.id, kind: "update", fields: [f], details: isId ? {} : { [f]: v }, note: val("urNote").slice(0, 300) });
+    if (error) throw new Error(/row-level|policy/i.test(error.message || "") ? "You already asked about that. Wait for the office to answer." : errText(error)); bkToast("Sent to the office."); after && after(); }, "Send request");
+}
+function openRemovalRequest(p, after) {
+  const has = REM_FIELDS.filter(f => f.startsWith("id_") || (p[f] && (typeof p[f] !== "object" || Object.keys(p[f]).length)));
+  dlgShell("Remove my personal information", `<p class="disclose"><b>Please note:</b> some information has to be kept as part of your training records (lessons, logbook, endorsements, bills and required documents). Those are never removed. The office decides what can be removed and tells you when it's done.</p>
+    <span class="meta">What would you like removed?</span>${REM_FIELDS.map(f => `<label class="ckl"><input type="checkbox" data-rmf="${f}" ${has.includes(f) ? "checked" : ""}> <span>${esc(fieldWord(f))}</span></label>`).join("")}
+    <label class="meta">Note (optional)<input id="rmNote" maxlength="300" placeholder="e.g. I finished training and moved away"></label>`, async () => {
+    const fs = [...document.querySelectorAll("[data-rmf]:checked")].map(c => c.dataset.rmf); if (!fs.length) throw new Error("Tick at least one thing to remove.");
+    const { error } = await SB.from("office_requests").insert({ school_id: p.school_id, person_id: p.id, kind: "removal", fields: fs, note: String($("#rmNote").value || "").replace(/[<>]/g, "").trim().slice(0, 300) });
+    if (error) throw new Error(/row-level|policy/i.test(error.message || "") ? "You already asked to remove some of these. Wait for the office to answer." : errText(error)); bkToast("Sent. The office will let you know."); after && after(); }, "Send request");
+}
+function myRequestsHtml(list) {
+  if (!list.length) return "";
+  return `<div class="stucard"><span class="sk">My requests</span>${list.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, 10).map(r => `<div class="reqrow"><span><b>${esc(reqWord(r))}</b>${r.kind === "removal" ? ` <span class="meta">${esc(r.fields.map(fieldWord).join(", "))}</span>` : ""}<br><span class="meta">${esc(fmtD(String(r.created_at).slice(0, 10)))}${r.decision_note ? " · office: " + esc(r.decision_note) : ""}${r.status === "approved" && r.kind === "removal" && r.done_fields.length < r.fields.length ? " · kept: " + esc(r.fields.filter(f => !r.done_fields.includes(f)).map(fieldWord).join(", ")) : ""}</span></span>
+    <span class="row" style="flex-wrap:nowrap"><span class="tag ${r.status === "approved" ? "t-green" : r.status === "pending" ? "t-check" : "t-gray"}">${({ pending: "Waiting", approved: r.kind === "removal" ? "Done" : "Approved", declined: "Declined", withdrawn: "Withdrawn" })[r.status]}</span>${r.status === "pending" ? `<button class="btn xs ghost" data-rqx="${esc(r.id)}">Withdraw</button>` : ""}</span></div>`).join("")}</div>`;
+}
+// the office side: pending requests on a profile, approve (all or some) or decline
+function officeReqsHtml(list) {
+  return list.length ? `<section class="pcheck preq">${list.map(r => `<div class="preqrow" data-req="${esc(r.id)}"><div><b>${esc(reqWord(r))}</b> <span class="meta">asked ${esc(fmtD(String(r.created_at).slice(0, 10)))}${r.note ? " · “" + esc(r.note) + "”" : ""}</span>
+      ${r.kind === "update" ? `<div class="meta">${r.fields[0].startsWith("id_") ? "Unlocks the number so they can type the new one; you check it again." : `New: <b>${esc(reqVal(r.fields[0], (r.details || {})[r.fields[0]]))}</b>`}</div>` : `<div class="rmlist">${r.fields.map(f => `<label class="ckl"><input type="checkbox" data-rqf="${f}" ${f.startsWith("id_") ? "" : "checked"}> <span>${esc(fieldWord(f))}</span></label>`).join("")}<p class="meta" style="margin:0">Untick anything you must keep for training records. Lessons, logbook, endorsements, bills and documents are always kept.</p></div>`}</div>
+      <div class="row"><input data-rqn maxlength="300" placeholder="Note back (optional)" style="flex:1 1 180px"><button class="btn xs pri" data-rqok>${r.kind === "removal" ? "Remove ticked" : "Approve"}</button><button class="btn xs ghost" data-rqno>Decline</button></div></div>`).join("")}</section>` : "";
+}
+function bindOfficeReqs(box, after) {
+  box.querySelectorAll(".preqrow").forEach(row => { const go = async ok2 => { const fs = [...row.querySelectorAll("[data-rqf]")]; const sel = fs.length ? fs.filter(c => c.checked).map(c => c.dataset.rqf) : null;
+      if (ok2 && fs.length && !sel.length) return alertMsg("Tick what to remove, or Decline."); const b = row.querySelector(ok2 ? "[data-rqok]" : "[data-rqno]"); if (b.dataset.sure !== "1" && ok2 && fs.length) { b.dataset.sure = "1"; b.textContent = "Tap again: remove for good"; return; }
+      const { error } = await SB.rpc("decide_office_request", { p_id: row.dataset.req, p_ok: ok2, p_note: String(row.querySelector("[data-rqn]").value || "").replace(/[<>]/g, "").trim().slice(0, 300), p_fields: sel }); if (error) return alertMsg(errText(error));
+      bkToast(ok2 ? "Done. They'll see it in their app." : "Declined."); after && after(); };
+    row.querySelector("[data-rqok]").onclick = () => go(true); row.querySelector("[data-rqno]").onclick = () => go(false); });
+}
 /* ---------- the student's own details (student app "My info" tab) ---------- */
 async function renderStuMe(body) {
-  body = body || $("#stuBody"); if (!body || STU_TAB !== "me") return;
-  const { data, error } = await SB.from("people").select("*").maybeSingle(); if (!body.isConnected) return;
+  body = body || $("#stuBody") || $("#rentMe"); if (!body || (STU && STU_TAB !== "me")) return;
+  const [{ data, error }, rq] = await Promise.all([SB.from("people").select("*").maybeSingle(), SB.from("office_requests").select("*")]); if (!body.isConnected) return;
   if (error || !data) { body.innerHTML = `<div class="stucard"><span class="sk">My info</span><p>${error && !/people|schema cache|does not exist/i.test(error.message || "") ? esc(errText(error)) : "Your school hasn't turned this on yet."}</p></div>`; return; }
   const p = data, lk = new Set(p.locked || []), nc = p.needs_check || [], a = addrText(p.address), em = p.emergency || {};
-  const st = k => lk.has(k) ? `<span class="lkchip">${LOCK_SVG}Checked</span>` : nc.includes(k) ? `<span class="tag t-check">Waiting for the office</span>` : "";
+  const reqs = rq.error ? [] : rq.data || [], pend = new Set(reqs.filter(r => r.status === "pending" && r.kind === "update").map(r => r.fields[0]));
+  const st = k => lk.has(k) ? `<span class="lkchip">${LOCK_SVG}Checked</span>${pend.has(k) ? `<span class="tag t-check">Change asked</span>` : `<button class="linkbtn reqlink" data-ureq="${k}">Ask to change</button>`}` : nc.includes(k) ? `<span class="tag t-check">Waiting for the office</span>` : "";
   body.innerHTML = `<div class="stucard mecard"><div class="mehead">${avatar(p.name, "lg")}<div><span class="sk">My info</span><h3 style="margin:0">${esc(p.name)}</h3><p class="meta" style="margin:2px 0 0">Keep this up to date. The office checks new details against your documents, then locks them.</p></div></div>
     <dl class="pdl"><dt>Nickname</dt><dd>${esc(p.nickname || "")}${st("nickname")}</dd><dt>Birthday</dt><dd>${esc(p.birthday ? fmtD(p.birthday) : "")}${st("birthday")}</dd>
       <dt>Phone</dt><dd>${esc(p.phone || "")}${st("phone")}</dd><dt>Email</dt><dd>${esc(p.email || "")}${st("email")}</dd><dt>Address</dt><dd>${esc(a)}${st("address")}</dd>
       <dt>Emergency</dt><dd>${esc([em.name, em.phone, em.relation].filter(Boolean).join(" · "))}${st("emergency")}</dd></dl>
     <button class="btn pri" id="meEdit">Update my details</button></div>
     <div class="stucard"><span class="sk">ID numbers</span><div id="meIds"><p class="meta">Loading…</p></div></div>
-    <div class="stucard"><span class="sk">My documents</span><p class="meta" style="margin:2px 0 6px">Add a photo or PDF of your license, medical or certificates. Only you and the office can see them.</p><div id="meFiles"></div></div>`;
+    <div class="stucard"><span class="sk">My documents</span><p class="meta" style="margin:2px 0 6px">Add a photo or PDF of your license, medical or certificates. Only you and the office can see them.</p><div id="meFiles"></div></div>
+    ${myRequestsHtml(reqs)}
+    <div class="stucard"><span class="sk">Your information</span><p class="meta" style="margin:2px 0 8px">Done with training, or moving on? You can ask the office to remove your personal details.</p><button class="btn" id="meRemove">Request removal of my information</button>
+      <p class="disclose" style="margin-top:8px">Some information has to be kept as part of training records and can't be removed.</p></div>`;
   $("#meEdit").onclick = () => openPersonEdit(p, "self");
+  const again = () => renderStuMe(body);
+  body.querySelectorAll("[data-ureq]").forEach(b => b.onclick = () => openUpdateRequest(p, b.dataset.ureq, again));
+  body.querySelectorAll("[data-rqx]").forEach(b => b.onclick = async () => { const { error: e2 } = await SB.rpc("withdraw_office_request", { p_id: b.dataset.rqx }); if (e2) return alertMsg(errText(e2)); again(); });
+  $("#meRemove").onclick = () => openRemovalRequest(p, again);
   renderIdsBox($("#meIds"), p, "self"); renderFilesBox($("#meFiles"), p, "self");
 }
 
@@ -8159,19 +8248,23 @@ async function enterRenterMode(acct) {
 async function renderRenterApp() {
   const el = $("#v-stu"); if (!el || !RENT) return; document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-stu"));
   const from = RENT.day, to = addDays(from, 6);
-  const [f, b, me] = await Promise.all([SB.rpc("renter_fleet"), SB.rpc("renter_busy", { p_from: addDays(from, -1), p_to: addDays(to, 1) }), SB.from("people").select("name, nickname").maybeSingle()]);
+  const [f, b, me, br] = await Promise.all([SB.rpc("renter_fleet"), SB.rpc("renter_busy", { p_from: addDays(from, -1), p_to: addDays(to, 1) }), SB.from("people").select("name, nickname").maybeSingle(), SB.rpc("my_school_brand")]); RENT.brand = br.data || {};
   RENT.fleet = f.data || []; RENT.busy = b.data || []; RENT.err = f.error ? errText(f.error) : b.error ? (/not allowed/i.test(b.error.message || "") ? "Your renter access is off right now. Call the office." : errText(b.error)) : "";
   const nm = ((me.data || {}).nickname || (me.data || {}).name || "there").split(" ")[0], days = [...Array(7)].map((_, i) => addDays(from, i)), H0 = 6, H1 = 21;
   const busyOn = (ac, d) => RENT.busy.filter(z => z.aircraft_id === ac && new Date(z.starts) < new Date(addDays(d, 1) + "T00:00") && new Date(z.ends) > new Date(d + "T00:00"));
   const mine = RENT.busy.filter(z => z.mine && new Date(z.ends) > new Date()).sort((x, y) => String(x.starts).localeCompare(String(y.starts)));
   const segs = (ac, d) => { const day0 = new Date(d + "T00:00"); return busyOn(ac, d).map(z => { const s = Math.max(H0, (new Date(z.starts) - day0) / 36e5), e = Math.min(H1, (new Date(z.ends) - day0) / 36e5); return e > s ? `<i class="${z.mine ? "mine" : z.hold ? "hold" : ""}" style="left:${(s - H0) / (H1 - H0) * 100}%;width:${(e - s) / (H1 - H0) * 100}%" title="${z.mine ? "Your booking" : z.hold ? "Not available" : "Booked"} ${hhmm(z.starts)}–${hhmm(z.ends)}"></i>` : ""; }).join(""); };
-  el.innerHTML = `<div class="stutop"><div class="stubrand"><div><p class="meta" style="margin:0">Aircraft rental</p><h2 style="font-size:26px;margin:0">Hi, ${esc(nm)}</h2></div></div><button class="btn ghost" id="stuOut">Sign out</button></div>
+  el.innerHTML = `<div class="stutop"><div class="stubrand"><div><p class="meta" style="margin:0">Aircraft rental</p><h2 style="font-size:26px;margin:0">Hi, ${esc(nm)}</h2></div></div><span class="row" style="flex-wrap:nowrap">${RENT.brand.phone ? `<a class="btn callbtn" href="${telHref(RENT.brand.phone)}">${ICO.phone}Call office</a>` : ""}<button class="btn ghost" id="stuOut">Sign out</button></span></div>
+    <nav class="stutabs"><button data-rtab="book" class="${RENT.tab !== "me" ? "on" : ""}">Book an airplane</button><button data-rtab="me" class="${RENT.tab === "me" ? "on" : ""}">My info</button></nav>
+    ${RENT.tab === "me" ? `<div id="rentMe"><p class="meta">Loading…</p></div>` : `
     ${RENT.err ? `<div class="warn">${esc(RENT.err)}</div>` : ""}
     ${mine.length ? `<div class="stucard"><span class="sk">Your rentals</span>${mine.map(z => `<div class="rentmine"><span><b>${esc(fmtD(dayOf(z.starts)))}</b> ${hhmm(z.starts)}–${hhmm(z.ends)} · ${esc((RENT.fleet.find(a => a.aircraft_id === z.aircraft_id) || {}).tail || "")}</span><button class="btn xs ghost" data-rcx="${esc(z.booking_id)}">Cancel</button></div>`).join("")}</div>` : ""}
     <div class="stucard"><div class="rentnav"><button class="btn ghost" id="rPrev" ${from <= today() ? "disabled" : ""} aria-label="Earlier">‹</button><b>${esc(new Date(from + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }))} – ${esc(new Date(to + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }))}</b><button class="btn ghost" id="rNext" aria-label="Later">›</button><button class="btn pri" id="rBook">+ Book a rental</button></div>
       <p class="meta" style="margin:4px 0 8px">Grey is booked, blue is yours. ${H0}:00 to ${H1}:00. Tap a day to book it.</p>
-      ${RENT.fleet.map(a => `<div class="rentac"><b>${esc(a.tail)}</b> <span class="meta">${esc(a.model)}</span><div class="rentdays">${days.map(d => `<button class="rentday" data-rday="${d}" data-rac="${esc(a.aircraft_id)}"><span>${esc(new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric" }))}</span><span class="rentbar">${segs(a.aircraft_id, d)}</span></button>`).join("")}</div></div>`).join("") || `<p class="meta">No rental airplanes listed yet. Call the office.</p>`}</div>`;
+      ${RENT.fleet.map(a => `<div class="rentac"><b>${esc(a.tail)}</b> <span class="meta">${esc(a.model)}</span><div class="rentdays">${days.map(d => `<button class="rentday" data-rday="${d}" data-rac="${esc(a.aircraft_id)}"><span>${esc(new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric" }))}</span><span class="rentbar">${segs(a.aircraft_id, d)}</span></button>`).join("")}</div></div>`).join("") || `<p class="meta">No rental airplanes listed yet. Call the office.</p>`}</div>`}`;
   $("#stuOut").onclick = () => SB.auth.signOut();
+  el.querySelectorAll("[data-rtab]").forEach(b => b.onclick = () => { RENT.tab = b.dataset.rtab; renderRenterApp(); });
+  if (RENT.tab === "me") { renderStuMe($("#rentMe")); return; }
   $("#rPrev").onclick = () => { RENT.day = addDays(RENT.day, -7) < today() ? today() : addDays(RENT.day, -7); renderRenterApp(); };
   $("#rNext").onclick = () => { RENT.day = addDays(RENT.day, 7); renderRenterApp(); };
   $("#rBook").onclick = () => openRentBook({});
@@ -8217,7 +8310,7 @@ function ofToday(body) {
   OF.flights.filter(f => f.status === "taken" && f.day >= t && f.day <= soon).forEach(f => dates.push({ d: f.day, t: `${f.who}: ${f.kind === "discovery" ? "discovery flight" : f.kind} with ${mname(f.taken_by) || "an instructor"}${f.start_time ? " at " + f.start_time : ""}` }));
   DIR.list.filter(p => p.status === "active" && /^\d{4}-\d{2}-\d{2}$/.test(p.birthday || "")).forEach(p => { let d = t.slice(0, 4) + p.birthday.slice(4); if (d < t) d = (+t.slice(0, 4) + 1) + p.birthday.slice(4); if (d <= soon) dates.push({ d, t: `${p.nickname || p.name.split(" ")[0]}'s birthday`, bday: true }); });
   dates.sort((a, b) => a.d.localeCompare(b.d));
-  const pendHq = HREQ.filter(q => q.status === "pending").length, check = DIR.list.filter(p => (p.needs_check || []).length), bks = (OF.todayBk || []).filter(b => b.status !== "cancelled").sort((a, b) => a.starts.localeCompare(b.starts));
+  const pendHq = HREQ.filter(q => q.status === "pending").length, check = DIR.list.filter(p => (p.needs_check || []).length || (OF.reqs || []).some(q => q.person_id === p.id)), bks = (OF.todayBk || []).filter(b => b.status !== "cancelled").sort((a, b) => a.starts.localeCompare(b.starts));
   const nowIso = new Date().toISOString(), nextBk = bks.find(b => b.ends > nowIso), owed = (OF.bal || []).filter(b => +b.balance > 0.005), owedSum = owed.reduce((n, b) => n + +b.balance, 0);
   const acT = id => ((acList().find(a => a.dbId === id) || {}).tail || ""), who = b => b.who || (OF.roster.find(r => r.student_id === b.student_id) || {}).name || (b.kind === "maintenance" ? "Maintenance" : BK_KIND[b.kind] || "");
   const hr = new Date().getHours(), hi = hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
@@ -8225,7 +8318,7 @@ function ofToday(body) {
   const sec = (title, inner, act, cls) => `<section class="ofsec ${cls || ""}"><div class="ofsech"><h3>${title}</h3>${act || ""}</div><div class="oflist">${inner}</div></section>`;
   const parts = [];
   if (pendHq) parts.push(`<div class="mxw red"><span><b>${pendHq} hold request${pendHq === 1 ? "" : "s"} waiting</b></span><button class="btn pri xs" id="ofHq">Answer</button></div>`);
-  if (check.length) parts.push(sec("Profiles to check", check.slice(0, 5).map(p => `<button class="ofrow ofprow" data-gop="${esc(p.id)}">${avatar(p.name, "sm")}<span><b>${esc(p.name)}</b> <span class="meta">updated ${esc(p.needs_check.map(fieldWord).join(", ").toLowerCase())}</span></span></button>`).join(""), check.length > 5 ? `<button class="btn ghost xs" data-ofstat="check">All ${check.length}</button>` : "", "s-check"));
+  if (check.length) parts.push(sec("Profiles to check", check.slice(0, 5).map(p => `<button class="ofrow ofprow" data-gop="${esc(p.id)}">${avatar(p.name, "sm")}<span><b>${esc(p.name)}</b> <span class="meta">${[(p.needs_check || []).length ? "updated " + p.needs_check.map(fieldWord).join(", ").toLowerCase() : "", ...(OF.reqs || []).filter(q => q.person_id === p.id).map(q => q.kind === "removal" ? "asks to remove personal information" : "asks to change " + fieldWord(q.fields[0]).toLowerCase())].filter(Boolean).map(esc).join(" · ")}</span></span></button>`).join(""), check.length > 5 ? `<button class="btn ghost xs" data-ofstat="check">All ${check.length}</button>` : "", "s-check"));
   if (open.length) parts.push(sec("Open flights", open.slice(0, 4).map(f => { const cl = callList(f).slice(0, 3); return `<div class="ofrow"><div><b>${esc(fmtD(f.day))}${f.start_time ? " " + esc(f.start_time) : ""}</b> · ${esc(f.who)} <span class="meta">${esc(kindWord(f.kind))} · ${fmtH(+f.hours)}</span></div>
       <details class="ofcall"><summary class="meta">Who to call${cl.length ? " (" + cl.length + ")" : ""}</summary><p class="meta" style="margin:4px 0 0">${cl.map(c => `<b>${esc(c.m.display_name)}</b> (${esc(c.why.slice(0, 2).join(", ") || "available")})`).join(" · ") || "Nobody marked available"}</p></details></div>`; }).join(""), `<button class="btn ghost xs" data-ofgo="flights">+ Post a flight</button>`, "s-open"));
   if (due.length) parts.push(sec("Reach out today", due.slice(0, 6).map(p => `<div class="ofrow"><b>${esc(p.name)}</b> ${p.phone ? `<a href="${telHref(p.phone)}">${esc(p.phone)}</a>` : ""} <span class="meta">${esc(PRO_ST[p.status] || p.status)}${p.goal ? " · " + esc(p.goal) : ""}</span></div>`).join(""), `<button class="btn ghost xs" data-ofgo="students">Prospects</button>`, "s-call"));
@@ -8241,7 +8334,7 @@ function ofToday(body) {
       <p class="ofsum">${bks.length ? `${bks.length} on the schedule today${nextBk ? `; next at <b>${hhmm(nextBk.starts)}</b>` : ""}.` : "A quiet day on the schedule."} ${check.length + open.length + due.length + pendHq ? `${check.length + open.length + due.length + pendHq} thing${check.length + open.length + due.length + pendHq === 1 ? "" : "s"} for you below.` : "Nothing waiting on you."}</p></div>
       <div class="dirsearch big"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="ofFind" type="search" placeholder="Find anyone: name, phone, email, tag…" maxlength="60" aria-label="Find a person"></div></section>
     <div class="ofstats">${feat("schedule") ? tile("sched", "s1", bks.length, "Flights today", nextBk ? `next ${hhmm(nextBk.starts)}` : "none left", `<svg viewBox="0 0 24 24">${NAVICO.schedule}</svg>`) : ""}
-      ${tile("check", "s2", check.length, "Profiles to check", check.length ? "new details from students" : "all checked", ICO.shield)}
+      ${tile("check", "s2", check.length, "Profiles to check", check.length ? "new details and requests" : "all checked", ICO.shield)}
       ${feat("flights") ? tile("flights", "s3", open.length, "Open flights", open.length ? "need an instructor" : "all taken", ICO.train) : tile("people", "s3", DIR.list.filter(p => p.status === "active").length, "People", "in the directory", ICO.person)}
       ${feat("billing") ? tile("billing", "s4", owed.length ? "$" + Math.round(owedSum).toLocaleString() : "$0", "Owed to the school", owed.length ? `${owed.length} account${owed.length === 1 ? "" : "s"}` : "all paid up", ICO.bill) : ""}</div>
     <div class="ofquick"><button class="qa" data-ofq="person"><span>${ICO.person}</span>Add a person</button>${feat("schedule") ? `<button class="qa" data-ofq="book"><span>${ICO.clock}</span>Book a flight</button>` : ""}${feat("flights") ? `<button class="qa" data-ofq="post"><span>${ICO.train}</span>Post an open flight</button>` : ""}${feat("billing") ? `<button class="qa" data-ofq="pay"><span>${ICO.bill}</span>Record a payment</button>` : ""}</div>

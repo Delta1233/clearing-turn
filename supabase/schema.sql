@@ -2554,3 +2554,107 @@ begin
   end if;
   return old;
 end $$;
+
+-- =====================================================================================
+-- Part 11 (2.2): one office review queue. A person asks to change a detail the office has locked, or to have their
+-- personal information removed. Nothing changes until the office approves; training records are never removed.
+-- =====================================================================================
+create table if not exists public.office_requests (
+  id            uuid primary key default gen_random_uuid(),
+  school_id     uuid not null references public.schools(id) on delete cascade,
+  person_id     uuid not null references public.people(id) on delete cascade,
+  kind          text not null check (kind in ('update', 'removal')),
+  fields        text[] not null default '{}' check (cardinality(fields) between 1 and 12),
+  details       jsonb not null default '{}'::jsonb check (jsonb_typeof(details) = 'object' and length(details::text) <= 3000),
+  note          text not null default '' check (char_length(note) <= 500),
+  status        text not null default 'pending' check (status in ('pending', 'approved', 'declined', 'withdrawn')),
+  created_by    uuid not null default auth.uid(),
+  created_at    timestamptz not null default now(),
+  decided_by    uuid,
+  decided_at    timestamptz,
+  decision_note text not null default '' check (char_length(decision_note) <= 500),
+  done_fields   text[] not null default '{}'
+);
+create index if not exists office_requests_idx on public.office_requests (school_id, status);
+alter table public.office_requests enable row level security;
+revoke all on public.office_requests from anon;
+revoke update, delete on public.office_requests from authenticated;
+grant select, insert on public.office_requests to authenticated;
+drop policy if exists oreq_select on public.office_requests;
+drop policy if exists oreq_insert on public.office_requests;
+create policy oreq_select on public.office_requests for select to authenticated using (public.is_office(school_id) or person_id = public.my_person());
+create policy oreq_insert on public.office_requests for insert to authenticated with check (person_id = public.my_person() and created_by = auth.uid() and status = 'pending'
+  and school_id = (select school_id from people where id = person_id)
+  and fields <@ array['name', 'nickname', 'birthday', 'email', 'phone', 'phone2', 'address', 'emergency', 'billing', 'id_passport', 'id_license']::text[]
+  and (kind = 'removal' or cardinality(fields) = 1)
+  and not exists (select 1 from office_requests o where o.person_id = office_requests.person_id and o.status = 'pending' and o.kind = office_requests.kind and o.fields && office_requests.fields));
+-- the person can take back a request that's still waiting
+create or replace function public.withdraw_office_request(p_id uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  update office_requests set status = 'withdrawn', decided_at = now() where id = p_id and person_id = public.my_person() and status = 'pending';
+  if not found then raise exception 'That request has already been answered.'; end if;
+end $$;
+-- the office approves (all or some fields) or declines
+create or replace function public.decide_office_request(p_id uuid, p_ok boolean, p_note text, p_fields text[]) returns void
+language plpgsql security definer set search_path = public as $$
+declare r office_requests; f text; v jsonb; done text[] := '{}';
+begin
+  select * into r from office_requests where id = p_id for update;
+  if r.id is null or not public.is_office(r.school_id) then raise exception 'Not allowed'; end if;
+  if r.status <> 'pending' then raise exception 'Someone already answered that request.'; end if;
+  if p_ok then
+    perform set_config('ckr.people', 'on', true);
+    foreach f in array (case when p_fields is null then r.fields else (select coalesce(array_agg(x), '{}') from unnest(p_fields) x where x = any(r.fields)) end) loop
+      if r.kind = 'update' then
+        if f like 'id_%' then
+          -- a new license or passport: unlock it so the person types the new number; the office checks it again
+          update person_ids set verified = false, verified_by = null, verified_at = null where person_id = r.person_id and kind = substr(f, 4);
+          update people set locked = array_remove(locked, f), updated_at = now() where id = r.person_id;
+        else
+          v := r.details->f;
+          insert into people_history (person_id, school_id, changed, before) select id, school_id, array[f], jsonb_build_object(f, to_jsonb(p) -> f) from people p where id = r.person_id;
+          update people set
+            name = case when f = 'name' then coalesce(nullif(btrim(v #>> '{}'), ''), name) else name end,
+            nickname = case when f = 'nickname' then left(coalesce(v #>> '{}', ''), 40) else nickname end,
+            birthday = case when f = 'birthday' then nullif(v #>> '{}', '')::date else birthday end,
+            email = case when f = 'email' then left(coalesce(v #>> '{}', ''), 120) else email end,
+            phone = case when f = 'phone' then left(coalesce(v #>> '{}', ''), 30) else phone end,
+            phone2 = case when f = 'phone2' then left(coalesce(v #>> '{}', ''), 30) else phone2 end,
+            address = case when f = 'address' and jsonb_typeof(v) = 'object' then v else address end,
+            emergency = case when f = 'emergency' and jsonb_typeof(v) = 'object' then v else emergency end,
+            billing = case when f = 'billing' and jsonb_typeof(v) = 'object' then v else billing end,
+            needs_check = array_remove(needs_check, f), updated_at = now(), updated_by = auth.uid()
+          where id = r.person_id;
+        end if;
+      else
+        -- removal: clear the detail and scrub it from the change history; training records stay
+        if f like 'id_%' then
+          delete from person_ids where person_id = r.person_id and kind = substr(f, 4);
+        else
+          update people set
+            nickname = case when f = 'nickname' then '' else nickname end, birthday = case when f = 'birthday' then null else birthday end,
+            email = case when f = 'email' then '' else email end, phone = case when f = 'phone' then '' else phone end, phone2 = case when f = 'phone2' then '' else phone2 end,
+            address = case when f = 'address' then '{}'::jsonb else address end, emergency = case when f = 'emergency' then '{}'::jsonb else emergency end,
+            billing = case when f = 'billing' then '{}'::jsonb else billing end,
+            locked = array_remove(locked, f), needs_check = array_remove(needs_check, f), updated_at = now(), updated_by = auth.uid()
+          where id = r.person_id;
+        end if;
+        update people_history set before = before - f where person_id = r.person_id;
+      end if;
+      done := done || f;
+    end loop;
+    perform set_config('ckr.people', '', true);
+  end if;
+  update office_requests set status = case when p_ok then 'approved' else 'declined' end, decided_by = auth.uid(), decided_at = now(), decision_note = left(coalesce(p_note, ''), 500), done_fields = done,
+    details = case when r.kind = 'update' and p_ok then '{}'::jsonb else details end where id = p_id;
+  insert into audit_log (school_id, action, target, detail) values (r.school_id, case when r.kind = 'removal' then 'removal_' else 'update_' end || case when p_ok then 'approved' else 'declined' end, r.person_id, jsonb_build_object('fields', done, 'asked', r.fields));
+end $$;
+revoke all on function public.withdraw_office_request(uuid), public.decide_office_request(uuid, boolean, text, text[]) from public, anon;
+grant execute on function public.withdraw_office_request(uuid), public.decide_office_request(uuid, boolean, text, text[]) to authenticated;
+-- the student app and renter portal show the school's name, logo and office phone
+create or replace function public.my_school_brand() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('name', s.name, 'logo', s.logo, 'phone', s.settings->>'officePhone', 'home', s.home_airport)
+  from schools s where s.id = coalesce(public.student_school(), public.renter_school());
+$$;
