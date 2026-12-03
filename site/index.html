@@ -988,6 +988,11 @@ html.simple .belln{background:var(--ink)}
 .stat.s5{--sc:var(--c-teal)}.s-bill{--sd:var(--c-teal)}.s-unpaid{--sd:var(--c-rose)}.s-docs{--sd:var(--c-orange)}
 @media(max-width:600px){.tbbridge{grid-template-columns:1fr}.tbbridge svg{transform:rotate(90deg);justify-self:center}}
 .billseg{display:flex!important;flex-wrap:nowrap;overflow-x:auto;width:max-content;max-width:100%}.billseg button{flex:0 0 auto;white-space:nowrap}
+.bqseg{margin:8px 0;display:flex!important;flex-wrap:wrap}.bqcats{display:grid;gap:6px;margin-top:8px;max-height:60vh;overflow:auto}.bqcat{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--sheet);color:var(--ink);font:inherit;cursor:pointer}.bqcat:hover{border-color:color-mix(in srgb,var(--blue) 35%,var(--line))}
+.bqcrumb{margin:8px 0;font-size:15px}.bqlist{display:grid;gap:8px;padding-left:22px}.bqlist li{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.bqlist li>div{flex:1 1 240px;min-width:0}.bqlist li .btn{white-space:nowrap}.bqseg button{flex:1 1 auto}@media (max-width:560px){.bqlist li{flex-direction:column;gap:4px}.bqlist li>div{flex:none;width:100%}.bqlist li>.row,.bqlist li>.btn{align-self:flex-end}}.bqlist li.gone{opacity:.7}.bqhid{margin-top:10px}
+.mcopts{display:grid;gap:8px;margin:8px 0}.mcopt{text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:inherit;cursor:pointer;min-height:48px}.mcopt:hover:not(:disabled){border-color:var(--blue)}.mcopt.right{border-color:var(--c-green);background:color-mix(in srgb,var(--c-green) 12%,var(--sheet))}.mcopt.wrong{border-color:var(--c-rose);background:color-mix(in srgb,var(--c-rose) 10%,var(--sheet))}.mcres{font-weight:700;margin:4px 0}.mcres.ok{color:var(--c-green)}.mcres.no{color:var(--c-rose)}
+.pqsum{margin:4px 0 8px}.pqfold{margin:6px 0}.pqfold summary{cursor:pointer;font-weight:600;padding:6px 0}.pqfold .reslist2 li{display:flex;justify-content:space-between;gap:10px}.pqlow{color:var(--c-rose);font-weight:700}
+.wncard{max-width:540px!important}.wncard>.row{position:sticky;bottom:-22px;background:var(--sheet);padding:10px 0 4px;margin-bottom:-4px}.wnlist{margin:0;padding-left:20px;display:grid;gap:8px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -1017,7 +1022,22 @@ html.simple .belln{background:var(--ink)}
   <section id="v-help" class="view"><div class="card help">
     <h2 style="font-size:clamp(28px,3.4vw,40px)">How Clearing Turn works</h2>
     <p class="meta" style="margin:4px 0 6px">Version 2.2 · built on the Private Pilot ACS (FAA-S-ACS-6C)</p>
-    <nav class="helpnav" aria-label="Help topics"><a href="#h-around">Getting around</a><a href="#h-students">Students</a><a href="#h-plan">Training plans</a><a href="#h-grading">Grading</a><a href="#h-ckr">Checkride prep</a><a href="#h-dash">Dashboard</a><a href="#h-stuapp">Student app</a><a href="#h-res">Resources and documents</a><a href="#h-office">Office and maintenance</a><a href="#h-sched">Schedule and billing</a><a href="#h-holds">Holds and squawks</a><a href="#h-setup">Set-up and records</a><a href="#h-offline">No signal</a><a href="#h-ac">Aircraft</a><a href="#h-end">Endorsements</a><a href="#h-admin">For admins</a></nav>
+    <nav class="helpnav" aria-label="Help topics"><a href="#h-22">New in 2.2</a><a href="#h-around">Getting around</a><a href="#h-students">Students</a><a href="#h-plan">Training plans</a><a href="#h-grading">Grading</a><a href="#h-ckr">Checkride prep</a><a href="#h-dash">Dashboard</a><a href="#h-stuapp">Student app</a><a href="#h-res">Resources and documents</a><a href="#h-office">Office and maintenance</a><a href="#h-sched">Schedule and billing</a><a href="#h-holds">Holds and squawks</a><a href="#h-setup">Set-up and records</a><a href="#h-offline">No signal</a><a href="#h-ac">Aircraft</a><a href="#h-end">Endorsements</a><a href="#h-admin">For admins</a></nav>
+    <h3 id="h-22">New in 2.2</h3>
+    <ul><li><b>Simple View</b> (the Simple view button at the top of every page, for every role): larger text and fewer extras. The directory becomes a plain A–Z list. It's remembered for you on every device.</li>
+    <li><b>Notices</b> (the bell): bookings made, changed or cancelled for you, requests, and reminders. With your OK the phone also pops up a notice while the app is open. Text and email notices can be switched on in School → Setup → Messages once the school has a text/email account.</li>
+    <li><b>People and documents</b> (Office → People): each profile has a <b>Required documents</b> list (including pilot certificates already held and, if the school asks, insurance). Tick what's still needed and the student is told. <b>New version</b> on a file keeps the old one in the history.</li>
+    <li><b>Requests:</b> students and renters use <b>Ask to change</b> on locked details, or <b>Ask to be removed</b>. The office approves or declines on the office home. Training records are never removed.</li>
+    <li><b>Backups</b> (School → Setup → Backups): one tap downloads a ZIP with Excel lists, a folder of documents per person and a read-me, password-protected if you like. Choose how often; the app shows the last backup date and warns when one is due. Store the ZIP somewhere outside the app.</li>
+    <li><b>School details</b> (School → Setup): office phone (students and renters get a <b>Call office</b> button), default lesson lengths per course, billing and payroll periods, insurance requirement, and home airport (the default route in logbooks).</li>
+    <li><b>Booking:</b> choose the type, then the student and the next lesson from lists; the length comes from the school's defaults. In week view, open time is shaded: tap it to book. On another instructor's booking, <b>Ask … to move it</b> sends them a change request; they can give it to you, move it or decline.</li>
+    <li><b>Finishing a flight:</b> <b>Use last</b> fills Hobbs and tach from the airplane's last flight. A solo can carry dual time. The logbook details (route, landings, conditions, everything in 61.51) are folded and all optional.</li>
+    <li><b>Logbooks:</b> one entry fills the instructor's and the student's logbook. School → Logbook shows your flights with totals and Excel export by dates. A student's page shows their logbook, prior hours and an IACRA summary. The office sees every logbook, and Billing → Payroll exports instructor time per pay period. Changes keep the earlier version.</li>
+    <li><b>Renters</b> can ask for an instructor when booking; the instructor accepts or declines.</li>
+    <li><b>Billing</b> (office): <b>To bill</b> lists finished flights not billed yet, shows the last billed flight, and bills several at once. <b>Balances</b> shows Paid up or Balance due per student. <b>Reports</b> and <b>Payroll</b> go by period and export to Excel.</li>
+    <li><b>Questions</b> (School → Questions &amp; documents): one editor for lesson, checkride and student practice questions. Pick a bank, open a topic to see every question with Edit and Remove, or Add one. Removed built-ins can be put back; you can also turn off all built-ins in a bank.</li>
+    <li><b>Practice scores:</b> student practice is multiple choice and scored (students can pick unscored flashcards instead). On the student's Student app panel you see when they practiced, their average, the score per topic and the most-missed questions.</li>
+    <li><b>What's new</b> shows once per person per update, with only the parts for your role.</li></ul>
     <h3 id="h-around">Getting around</h3>
     <ul><li>On a phone the main tabs sit at the bottom of the screen; <b>More</b> holds the rest. Extra actions on a row or page are under <b>More</b> too, so screens stay short.</li><li><b>Dashboard</b> (the start page): every student you can see at a glance (score, last flight, last remark, next lesson, holds), plus the <b>Milestones</b> tab: who is close to a solo, cross-country, stage check or checkride, for the whole school.</li>
     <li><b>Students</b>: add a student or pick one. The box at the top right of every page shows the <b>current student</b>; tap it to switch.</li>
@@ -1334,7 +1354,7 @@ function savePrefs() { store.set("ckr:prefs", prefs); }
 const inviteLink = code => location.origin + location.pathname.replace(/index\.html$/, "") + "?join=" + encodeURIComponent(code);
 /* ---------- storage: Supabase (accounts, schools, private students), with an offline save queue ---------- */
 const CFG = window.CKR_CONFIG || {};
-let NEED_UPDATE = false, MYMETA = {};
+let NEED_UPDATE = false, MYMETA = {}, USER_NEW = false;
 let SB = null, ME = null, MYNAME = "", STUDENTS = [], MEMBERS = [], SCHOOLS = [], ready = false, online = true;
 const cur = () => STUDENTS.find(x => x.id === prefs.sid) || (typeof ARCHIVED !== "undefined" ? ARCHIVED.find(x => x.id === prefs.sid) : undefined);
 const school = () => SCHOOLS.find(s => s.id === prefs.school) || SCHOOLS[0] || null;
@@ -1362,6 +1382,7 @@ async function afterSignIn(user) {
   if (await needMfaStep()) { MFA_USER = user; ready = true; showGate("mfa"); return; }
   ME = user.id; MYNAME = (user.user_metadata && user.user_metadata.name) || (user.email || "").split("@")[0];
   MYMETA = { ...(user.user_metadata || {}) }; try { loadSimple(MYMETA); } catch (e) {}
+  USER_NEW = !!(user.created_at && Date.now() - Date.parse(user.created_at) < 2 * 864e5);
   await loadSchools();
   const pending = store.get("ckr:join", "");
   if (pending) {
@@ -1384,8 +1405,8 @@ async function afterSignIn(user) {
   if (!SCHOOLS.length) { try { const { data: ra } = await SB.from("renter_accounts").select("person_id, school_id").eq("user_id", ME).maybeSingle(); if (ra) { ready = true; await enterRenterMode(ra); return; } } catch (e) {} }
   if (!SCHOOLS.length) { ready = true; showGate("school"); return; }
   if (!SCHOOLS.some(s => s.id === prefs.school)) { prefs.school = SCHOOLS[0].id; savePrefs(); }
-  if (staffRole()) { ready = true; try { const m = await memberQuery(school().id); if (!m.error) MEMBERS = m.data || []; } catch (e) {} hideGate(); loadNotices(); return; }
-  hideGate(); await loadStudents(); flushQueue(); flushPlans(); loadNotices();
+  if (staffRole()) { ready = true; try { const m = await memberQuery(school().id); if (!m.error) MEMBERS = m.data || []; } catch (e) {} hideGate(); loadNotices(); setTimeout(showWhatsNew, 600); return; }
+  hideGate(); await loadStudents(); flushQueue(); flushPlans(); loadNotices(); setTimeout(showWhatsNew, 600);
 }
 async function loadSchools() {
   let { data, error } = await SB.from("members").select("*, schools(*)").eq("user_id", ME);
@@ -1528,8 +1549,9 @@ function buildSteps(rt) {
   const out = [];
   rt.areas.forEach((a, ai) => a.tasks.forEach((t, ti) => {
     let n = 0, sits = [];
-    t.items.forEach(it => {
+    t.items.forEach((it, ix) => {
       if (it.t === "sit" || it.t === "note") { sits.push(it); return; }
+      if (it.t === "q" && !rt.flt && /^r[1-6]$/.test(rt.id || "") && qbHidden("checkride", `${rt.id}|${t.code}|${ix}`)) { n++; return; }
       const q = it.t === "score" ? { t: "q", e: it.c, q: it.n, a: it.s, r: [], m: [], d: [], score: true } : it.t === "fscore" ? { t: "q", e: it.c, q: it.n, a: "", r: [], m: [], d: [], score: true, crit: it.crit } : it;
       out.push({ k: "q", ai, ti, a, t, q, id: `${t.code}|${t.name}#${n++}`, ctx: sits.slice() });
     });
@@ -3811,7 +3833,7 @@ async function loadSQ(force) {
 const itemKey = (it, lessonTasks) => { const k = topicKeyOf(it); if (k) return k; const t = String(it.text || "").trim(); if (!t) return ""; const sk = "t:" + t.toLowerCase(); SYN[sk] = SYN[sk] || { title: t, acs: (it.tasks || []).length ? it.tasks : (it.task ? [it.task] : (lessonTasks || [])), refs: [], q: [] }; return sk; };
 const topicOf = k => (QB && QB[k]) || SYN[k] || null;
 const schoolQs = k => (SQ || []).filter(z => z.topic === k);
-function allQs(k) { const t = topicOf(k); if (!t) return []; return [...t.q.map((q, i) => ({ ...q, key: String(i) })), ...schoolQs(k).map(z => ({ ...z.data, key: "c:" + z.id, row: z }))].filter(q => avShow(q.need)); }
+function allQs(k) { const t = topicOf(k); if (!t) return []; return [...t.q.map((q, i) => ({ ...q, key: String(i) })).filter(q => !qbHidden("lesson", "t:" + k + ":" + q.key)), ...schoolQs(k).map(z => ({ ...z.data, key: "c:" + z.id, row: z }))].filter(q => avShow(q.need)); }
 function qbBadge(r, k) {
   if (!k || !topicOf(k)) return ""; const qs = allQs(k), n = qs.length, d = qdOf(r, k), done = qs.filter(q => (d[q.key] || {}).v).length;
   return `<button class="qbbtn ${n && done >= n ? "full" : done ? "part" : ""}" data-qb="${esc(k)}" title="Open-ended questions for this topic">${!n ? "Add questions" : done ? done + "/" + n : n + " questions"}</button>${n ? `<button class="qbadd" data-qbadd="${esc(k)}" title="Add your own question to this topic" aria-label="Add a question">+ Q</button>` : ""}`;
@@ -3913,9 +3935,9 @@ function areaQs(k) {
 }
 const dedupe = a => a.filter((q, i) => a.findIndex(z => z.q.trim().toLowerCase() === q.q.trim().toLowerCase()) === i);
 // an area quiz: only that area's questions. A lesson quiz: every area of the lesson in turn, so each gets asked.
-async function areaPool(k) { await loadBank(); await loadSQ(); return dedupe(shuffle(areaQs(k))); }
+async function areaPool(k) { try { await loadMyPrefs(); } catch (e) {} await loadBank(); await loadSQ(); return dedupe(shuffle(areaQs(k))); }
 async function lessonPool(l, items) {
-  await loadBank(); await loadSQ(); const lists = [];
+  try { await loadMyPrefs(); } catch (e) {} await loadBank(); await loadSQ(); const lists = [];
   for (const it of items) { const k = itemKey(it, l.tasks), t = topicOf(k); lists.push(shuffle(t && QB && QB[k] ? areaQs(k) : await quizPool(itemTasks(it).length ? itemTasks(it) : (l.tasks || []), it.text, null))); }
   const out = []; while (lists.some(z => z.length)) lists.forEach(z => { if (z.length) out.push(z.shift()); });
   return dedupe(out);
@@ -3924,7 +3946,7 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 // questions for some ACS codes, most relevant to the area's words first (randomised within each band), with the topic's own questions mixed in
 async function quizPool(codes, text, topicKey) {
   // lesson bank only: areas that share an ACS task with this item, best word matches first
-  await loadSQ(); await loadQB(); const ws = qzWords(text), pool = [];
+  try { await loadMyPrefs(); } catch (e) {} await loadSQ(); await loadQB(); const ws = qzWords(text), pool = [];
   Object.keys(QB || {}).forEach(k => { const t = QB[k]; if (k !== topicKey && !(t.acs || []).some(c => codes.includes(c))) return; areaQs(k).forEach(q => pool.push(q)); });
   const scored = pool.map(q => { const qw = qzWords(q.q + " " + q.a); let sc = 0; ws.forEach(w => { if (qw.has(w)) sc++; }); return { q, s: sc + (q.id.startsWith("t:" + topicKey + ":") ? 5 : 0) }; });
   const hi = shuffle(scored.filter(z => z.s >= 2)).map(z => z.q), rest = shuffle(scored.filter(z => z.s < 2)).map(z => z.q);
@@ -3984,21 +4006,93 @@ function lessonGrade(l, r) {
 }
 
 /* ---------- School → Question bank: instructors add to the shared checkride question bank ---------- */
-async function renderBankBox() {
-  const box = $("#bankBox"); if (!box) return;
-  await loadBank(); await loadSQ(true); await loadQB(); const mine = schoolBank(), tasks = await acsTasks(); tasks.forEach(t => { TASK_NAMES[t.code] = TASK_NAMES[t.code] || t.name; });
-  if (!box.isConnected) return; /* the School page was redrawn while this loaded; the newer draw fills the box */
-  const f = (box.dataset.f || "").toLowerCase(), list = mine.filter(q => !f || (q.q + " " + q.a + " " + q.acs.join(" ") + " " + q.src).toLowerCase().includes(f));
-  box.innerHTML = `<h3 style="font-size:22px;margin:0">Question bank</h3>
-    <p class="meta" style="margin:4px 0 10px">Two separate banks that never mix. <b>Lesson quiz</b> questions belong to one syllabus area and are only asked in that area's quiz. <b>Checkride oral</b> questions (${BANK.length.toLocaleString()} built in${mine.filter(q => q.bank === "checkride").length ? ` plus ${mine.filter(q => q.bank === "checkride").length} from your school` : ""}) are only asked in the mock checkride orals.${mine.filter(q => q.bank === "lesson").length ? ` Your school has added ${mine.filter(q => q.bank === "lesson").length} lesson quiz question${mine.filter(q => q.bank === "lesson").length === 1 ? "" : "s"}.` : ""}</p>
-    <div class="row"><button class="btn pri" id="bankAdd">+ Add a question</button>${mine.length ? `<input id="bankFind" type="search" placeholder="Search your school's questions" value="${esc(box.dataset.f || "")}" style="flex:1 1 220px;min-height:44px">` : ""}</div>
-    ${SQ_ERR ? `<p class="msg err">${esc(SQ_ERR)}</p>` : ""}
-    ${mine.length ? `<ul class="banklist">${list.map(q => `<li><div><p style="margin:0"><b>${esc(q.q)}</b></p><p style="margin:2px 0">${esc(q.a)}</p><p class="meta" style="margin:0">${q.acs.map(c => `<span class="acschip" title="${esc(TASK_NAMES[c] || "")}">ACS ${esc(c)}</span>`).join(" ")} · ${q.bank === "lesson" ? `<span class="bkchip l">Lesson quiz</span> ` + q.topics.map(k => esc(acFill((QB && QB[k] || {}).title || k, CUR_AC))).join(", ") : `<span class="bkchip c">Checkride oral</span>`} · ${esc(q.src)} · ${esc(q.from)}</p></div>${q.row.created_by === ME || myRole() === "admin" ? `<div class="row" style="flex-wrap:nowrap"><button class="btn ghost xs" data-bedit="${esc(q.row.id)}">Edit</button><button class="btn ghost xs" data-bdel="${esc(q.row.id)}">Delete</button></div>` : ""}</li>`).join("") || `<li class="meta">No matches.</li>`}</ul>` : ""}`;
-  box.querySelector("#bankAdd").onclick = () => openBankQ(null);
-  const fd = box.querySelector("#bankFind"); if (fd) fd.oninput = e => { box.dataset.f = e.target.value; clearTimeout(fd._t); fd._t = setTimeout(() => { renderBankBox().then(() => { const n = $("#bankFind"); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }, 250); };
-  box.querySelectorAll("[data-bedit]").forEach(b => b.onclick = () => openBankQ(SQ.find(z => z.id === b.dataset.bedit)));
-  box.querySelectorAll("[data-bdel]").forEach(b => b.onclick = async () => { if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again to delete"; return; } const { error } = await SB.from("topic_questions").delete().eq("id", b.dataset.bdel); if (error) return alertMsg(errText(error)); await loadSQ(true); renderBankBox(); });
+/* =====================================================================================
+   2.2 One question bank editor (School → Questions & documents). Three banks: lesson questions, checkride questions
+   and the student practice bank. Pick a bank, open a category and every question is listed with Edit and Remove, plus
+   Add question. Built-in questions can be removed one by one, or all at once (turn the built-in set off); editing a
+   built-in one saves your own copy in its place. Removing is per instructor; your students get your practice bank.
+   ===================================================================================== */
+const BQ = { bank: store.get("ckr:bqBank", "lesson"), cat: null, f: "" };
+const qbHidden = (bank, id) => { const p = MYPREF || {}; if (bank === "practice") { const d = p.pq || {}; return !!d.off || (d.hide || []).includes(id); } return !!((p.qbOff || {})[bank]) || ((p.qbHide || {})[bank] || []).includes(id); };
+const BANK_NAMES = { lesson: "Lesson questions", checkride: "Checkride questions", practice: "Student practice" };
+async function bankCats(bank) {
+  await loadQB(); try { await loadMyPrefs(); } catch (e) {}
+  if (bank === "practice") { const P = await loadPractice(), pq = MYPREF.pq || {}, mine = pq.items || [];
+    const keys = [...new Set([...Object.keys(P), ...mine.map(z => z.k)])];
+    return keys.map(k => ({ k, t: k === "*" ? "Every lesson (always included)" : acFill((topicOf(k) || {}).title || k, CUR_AC), qs: [...(P[k] || []).map((q, i) => ({ id: k + "#" + i, q: q.q, a: q.a, src: q.src || "", built: true })), ...mine.filter(z => z.k === k).map(z => ({ id: "m:" + z.id, q: z.q, a: z.a, wrong: z.wrong || [], src: "Yours", mine: z }))] })).sort((a, b) => a.k === "*" ? -1 : b.k === "*" ? 1 : a.t.localeCompare(b.t)); }
+  await loadBank(); await loadSQ(true);
+  if (bank === "lesson") return Object.keys(QB || {}).map(k => { const t = QB[k]; return { k, t: acFill(t.title, CUR_AC), qs: [...(t.q || []).map((q, i) => ({ id: "t:" + k + ":" + i, q: q.q, a: (q.look || []).join(" · "), src: q.src || (t.refs || []).join("; "), built: true })), ...schoolBank("lesson").filter(q => q.topics.includes(k)).map(q => ({ id: q.id, q: q.q, a: q.a, src: q.src, school: SQ.find(z => "c:" + z.id === q.id) }))] }; }).sort((a, b) => a.t.localeCompare(b.t));
+  const tasks = await acsTasks(); return tasks.map(t => ({ k: t.code, t: `${t.code} ${t.name}`, area: t.area, qs: [...BANK.filter(q => q.acs.includes(t.code)).map(q => ({ id: q.id, q: q.q, a: q.a, src: q.src, built: true })), ...schoolBank("checkride").filter(q => q.acs.includes(t.code)).map(q => ({ id: q.id, q: q.q, a: q.a, src: q.src, school: SQ.find(z => "c:" + z.id === q.id) }))] }));
 }
+async function renderBankBox() {
+  const box = $("#bankBox"); if (!box) return; const bank = BQ.bank; let cats = [];
+  try { cats = await bankCats(bank); } catch (e) { box.innerHTML = `<p class="msg">${esc(errText(e))}</p>`; return; }
+  if (!box.isConnected) return; const off = bank === "practice" ? !!((MYPREF.pq || {}).off) : !!((MYPREF.qbOff || {})[bank]), f = BQ.f.trim().toLowerCase();
+  const seg = `<div class="seg bqseg" role="tablist">${Object.entries(BANK_NAMES).map(([k, t]) => `<button data-bqb="${k}" class="${bank === k ? "on" : ""}" role="tab">${t}</button>`).join("")}</div>`;
+  const usedBy = { lesson: "Asked in lesson quizzes for that syllabus area.", checkride: "Asked in the mock checkride orals for that ACS task.", practice: "Your students' at-home practice (multiple choice) for topics that are next or need review." }[bank];
+  const cat = BQ.cat && cats.find(c => c.k === BQ.cat);
+  if (!cat) {
+    const list = cats.filter(c => !f || (c.t + " " + c.qs.map(q => q.q).join(" ")).toLowerCase().includes(f));
+    box.innerHTML = `<h3 style="font-size:22px;margin:0">Question banks</h3>${seg}
+      <p class="meta" style="margin:6px 0">${esc(usedBy)}</p>
+      <label class="mergesw panel"><input type="checkbox" id="bqBuilt" ${off ? "" : "checked"}> <span><b>Use the built-in ${esc(BANK_NAMES[bank].toLowerCase())}</b><br><span class="meta">Untick to use only your own${bank === "practice" ? " (and your school's)" : " and your school's"}. You can also remove built-in questions one by one inside a category.</span></span></label>
+      <div class="row"><input id="bqFind2" type="search" placeholder="Find a category or question" value="${esc(BQ.f)}" style="flex:1 1 220px;min-height:44px"><button class="btn pri" id="${bank === "practice" ? "bqAddTop" : "bankAdd"}">+ Add question</button></div>
+      <div class="bqcats">${list.map(c => { const vis = c.qs.filter(q => !(q.built && qbHidden(bank, q.id))).length, hid = c.qs.length - vis; return `<button class="bqcat" data-bqc="${esc(c.k)}"><span><b>${esc(c.t)}</b>${c.area ? `<span class="meta"> · ${esc(c.area)}</span>` : ""}</span><span class="meta">${vis} question${vis === 1 ? "" : "s"}${hid ? ` · ${hid} removed` : ""}</span></button>`; }).join("") || `<p class="meta">Nothing matches.</p>`}</div>`;
+  } else {
+    const vis = cat.qs.filter(q => !(q.built && qbHidden(bank, q.id))), hid = cat.qs.filter(q => q.built && qbHidden(bank, q.id));
+    box.innerHTML = `<h3 style="font-size:22px;margin:0">Question banks</h3>${seg}
+      <p class="bqcrumb"><button class="linkbtn" id="bqBack">${esc(BANK_NAMES[bank])}</button> › <b>${esc(cat.t)}</b></p>
+      <div class="row"><button class="btn pri" id="bqAdd">+ Add question</button>${off ? `<span class="meta">Built-in questions are off for this bank.</span>` : ""}</div>
+      <ol class="bqlist">${vis.map(q => `<li><div><b>${esc(q.q)}</b><p class="meta" style="margin:2px 0">${esc(q.a)}</p>${q.wrong && q.wrong.length ? `<p class="meta" style="margin:0">Wrong choices: ${esc(q.wrong.join(" · "))}</p>` : ""}<span class="tag ${q.built ? "t-gray" : q.mine ? "t-blue" : "t-violet"}">${q.built ? "Built in" : q.mine ? "Yours" : "Your school"}</span>${q.school ? ` <span class="meta">Added by ${esc(q.school.created_by === ME ? "you" : mname(q.school.created_by) || "an instructor")}</span>` : ""}${q.src && !q.mine ? ` <span class="meta">${esc(q.src)}</span>` : ""}</div>
+        ${q.school && q.school.created_by !== ME && myRole() !== "admin" ? "" : `<span class="row" style="flex-wrap:nowrap"><button class="btn xs ghost" data-bqe="${esc(q.id)}">Edit</button><button class="btn xs ghost" data-bqr="${esc(q.id)}">Remove</button></span>`}</li>`).join("") || `<li class="meta">No questions here yet.</li>`}</ol>
+      ${hid.length ? `<details class="bqhid"><summary class="meta">Removed built-in questions (${hid.length})</summary><ol class="bqlist">${hid.map(q => `<li class="gone"><div><b>${esc(q.q)}</b><p class="meta" style="margin:2px 0">${esc(q.a)}</p></div><button class="btn xs ghost" data-bqu="${esc(q.id)}">Put back</button></li>`).join("")}</ol></details>` : ""}`;
+  }
+  const again = () => renderBankBox();
+  box.querySelectorAll("[data-bqb]").forEach(b => b.onclick = () => { BQ.bank = b.dataset.bqb; BQ.cat = null; store.set("ckr:bqBank", BQ.bank); again(); });
+  box.querySelectorAll("[data-bqc]").forEach(b => b.onclick = () => { BQ.cat = b.dataset.bqc; again(); box.scrollIntoView({ block: "start" }); });
+  const bk = $("#bqBack"); if (bk) bk.onclick = () => { BQ.cat = null; again(); };
+  const bu = $("#bqBuilt"); if (bu) bu.onchange = async () => { if (bank === "practice") { MYPREF.pq = { ...(MYPREF.pq || {}), off: !bu.checked }; } else { MYPREF.qbOff = { ...(MYPREF.qbOff || {}), [bank]: !bu.checked }; } await saveMyPrefs(); bkToast(bu.checked ? "Built-in questions are back on." : "Built-in questions are off. Only yours and your school's are used."); again(); };
+  const fd = $("#bqFind2"); if (fd) fd.oninput = () => { BQ.f = fd.value; clearTimeout(fd._t); fd._t = setTimeout(() => { again().then(() => { const n = $("#bqFind2"); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }, 250); };
+  const hide = async (id, on) => { if (bank === "practice") { const d = MYPREF.pq = MYPREF.pq || {}; d.hide = on ? [...new Set([...(d.hide || []), id])] : (d.hide || []).filter(z => z !== id); } else { const h = MYPREF.qbHide = MYPREF.qbHide || {}; h[bank] = on ? [...new Set([...(h[bank] || []), id])] : (h[bank] || []).filter(z => z !== id); } await saveMyPrefs(); if (cur()) schedulePublish(); };
+  box.querySelectorAll("[data-bqu]").forEach(b => b.onclick = async () => { await hide(b.dataset.bqu, false); again(); });
+  box.querySelectorAll("[data-bqr]").forEach(b => b.onclick = async () => { if (!confirm2(b, "Tap again")) return; const q = cat.qs.find(z => z.id === b.dataset.bqr);
+    if (q.built) { await hide(q.id, true); bkToast("Removed. Find it under Removed built-in questions to put it back."); }
+    else if (q.mine) { const d = MYPREF.pq; d.items = (d.items || []).filter(z => z.id !== q.mine.id); await saveMyPrefs(); if (cur()) schedulePublish(); }
+    else if (q.school) { const { error } = await SB.from("topic_questions").delete().eq("id", q.school.id); if (error) return alertMsg(/row-level|policy/i.test(error.message || "") ? "Only the instructor who added it, or an admin, can remove it." : errText(error)); await loadSQ(true); }
+    again(); });
+  const add = $("#bqAdd") || $("#bqAddTop"); if (add) add.onclick = () => bankQEdit(bank, cat || null, null, cats, again);
+  const addF = $("#bankAdd"); if (addF) addF.onclick = () => openBankQ(null); // lesson/checkride from the top: the full form (bank, ACS task, area suggestions)
+  box.querySelectorAll("[data-bqe]").forEach(b => b.onclick = () => { const q = cat.qs.find(z => z.id === b.dataset.bqe); if (q.school) return openBankQ(q.school); bankQEdit(bank, cat, q, cats, again); });
+}
+// add or edit a question; a built-in one becomes your own copy (the original is removed)
+function bankQEdit(bank, cat, q, cats, after) {
+  const pick = !cat, srcNeed = bank !== "practice";
+  dlgShell(`${q ? "Edit" : "Add"} question · ${esc(BANK_NAMES[bank])}${cat ? " › " + esc(cat.t) : ""}`, `${q && q.built ? `<p class="meta" style="margin:0">Saving makes ${bank === "practice" ? "your own" : "your school's"} copy and removes the built-in one.</p>` : ""}
+    ${pick ? `<label class="meta">Category<select id="beCat" class="f">${cats.map(c => `<option value="${esc(c.k)}">${esc(c.t)}</option>`).join("")}</select></label>` : ""}
+    <label class="meta">Question<textarea id="beQ" class="f" rows="2" maxlength="600">${esc(q ? q.q : "")}</textarea></label>
+    <label class="meta">Answer<textarea id="beA" class="f" rows="3" maxlength="1500">${esc(q ? q.a : "")}</textarea></label>
+    ${bank === "practice" ? `<label class="meta">Wrong choices for the multiple choice (optional, one per line; otherwise the app picks believable ones)<textarea id="beW" class="f" rows="3" maxlength="600">${esc((q && q.wrong || []).join("\n"))}</textarea></label>` : ""}
+    ${srcNeed ? `<label class="meta">Source (regulation or FAA document)<input id="beS" maxlength="300" value="${esc(q ? q.src : "")}" placeholder="e.g. 14 CFR 91.155; PHAK ch. 12"></label>` : ""}`, async () => {
+    const k = pick ? $("#beCat").value : cat.k, qq = cleanTitle($("#beQ").value).slice(0, 600), aa = String($("#beA").value || "").replace(/[<>]/g, "").trim().slice(0, 1500);
+    if (qq.length < 5) throw new Error("Type the question."); if (!aa) throw new Error("Type the answer.");
+    if (bank === "practice") { const wr = String(($("#beW") || {}).value || "").split("\n").map(z => cleanTitle(z).slice(0, 200)).filter(Boolean).slice(0, 5), d = MYPREF.pq = MYPREF.pq || {}; d.items = d.items || [];
+      if (q && q.mine) Object.assign(d.items.find(z => z.id === q.mine.id), { q: qq, a: aa, wrong: wr }); else { if (d.items.length >= 300) throw new Error("That's 300 questions, the most for one bank."); d.items.push({ id: uid8(), k, q: qq, a: aa, wrong: wr, at: Date.now() }); if (q && q.built) d.hide = [...new Set([...(d.hide || []), q.id])]; }
+      await saveMyPrefs(); if (cur()) schedulePublish(); after(); return; }
+    const src = cleanTitle($("#beS").value).slice(0, 300); if (!src) throw new Error("Add the source, so instructors can check it.");
+    const acs = bank === "lesson" ? ((topicOf(k) || {}).acs || []).slice(0, 6) : [k]; if (!acs.length) throw new Error("This area has no ACS task linked; add it from the full question editor.");
+    const { error } = await SB.from("topic_questions").insert({ school_id: school().id, topic: "bank", created_by: ME, data: { q: qq, look: aa.split(/\n| · /).map(z => z.trim()).filter(Boolean).slice(0, 12), src, acs, bank, ...(bank === "lesson" ? { topics: [k] } : {}) } });
+    if (error) throw new Error(errText(error)); if (q && q.built) { const h = MYPREF.qbHide = MYPREF.qbHide || {}; h[bank] = [...new Set([...(h[bank] || []), q.id])]; await saveMyPrefs(); }
+    await loadSQ(true); after(); }, q ? "Save" : "Add");
+}
+/* ---------- multiple-choice practice: honest scores; flashcards are self-graded and never scored ---------- */
+function mcChoices(q, pool) {
+  const norm = s => String(s || "").trim().toLowerCase(), right = q.a, have = new Set([norm(right)]), out = [];
+  (q.wrong || []).forEach(w => { if (!have.has(norm(w)) && out.length < 3) { have.add(norm(w)); out.push(w); } });
+  const len = String(right).length, cands = shuffle(pool.filter(z => z !== q && z.a && !have.has(norm(z.a)))).sort((a, b) => (a.k === q.k ? 0 : 1) - (b.k === q.k ? 0 : 1) || Math.abs(String(a.a).length - len) - Math.abs(String(b.a).length - len));
+  for (const z of cands) { if (out.length >= 3) break; if (!have.has(norm(z.a))) { have.add(norm(z.a)); out.push(z.a); } }
+  return shuffle([right, ...out]);
+}
+
 // where each syllabus area is taught (lesson codes from this school's syllabi)
 function areaWhere() { const m = {}; (SYLLABI || []).forEach(y => ((y.data || {}).stages || []).forEach(st => (st.lessons || []).forEach(l => (l.items || []).forEach(it => { const k = topicKeyOf(it); if (k) { m[k] = m[k] || []; const c = l.code || l.title; if (!m[k].includes(c)) m[k].push(c); } })))); return m; }
 // suggest areas for a question from its wording (the same terms the built-in bank was sorted with) and its ACS tasks
@@ -4010,7 +4104,7 @@ function suggestAreas(text, codes) {
 async function openBankQ(z) {
   await loadQB(); if (!SYL_LOADED) await loadSyllabi();
   const tasks = await acsTasks(), dd = (z && z.data) || { q: "", look: [], src: "", acs: [] }, sel = new Set(dd.acs || []), el = $("#shareBody"), tsel = new Set(dd.topics || []), where = areaWhere();
-  let none = false, bk = z ? bankOf(z) : "lesson";
+  let none = false, bk = z ? bankOf(z) : (BQ.bank === "checkride" ? "checkride" : "lesson");
   const areas = [...new Set(tasks.map(x => x.area))];
   el.innerHTML = `<h3 style="font-size:22px">${z ? "Edit question" : "Add a question to the bank"}</h3><p class="meta" style="margin:2px 0 8px">Every instructor at ${esc((school() || {}).name || "your school")} will see it. The two banks never mix.</p>
     <div style="display:grid;gap:10px">
@@ -4383,6 +4477,21 @@ async function renderMilestones(el, tabs) {
   el.querySelectorAll("[data-msgo]").forEach(c => { const go = () => openStudent(c.dataset.msgo, "student"); c.onclick = go; c.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; });
 }
 
+/* instructor view of a student's at-home practice: when, scores per quiz, per topic, most missed */
+function practiceScoresHtml(rows) {
+  if (!rows.length) return `<p class="sk2">At-home practice</p><p class="meta">No practice yet.</p>`;
+  const rs = rows.slice().sort((a, b) => String(b.at).localeCompare(String(a.at))), quiz = rs.filter(r => (r.mode || "quiz") !== "cards");
+  const tName = t => acFill(t === "*" ? "General" : ((QB || {})[t] || topicOf(t) || {}).title || t, CUR_AC), per = {}, miss = {};
+  quiz.forEach(r => { const d = r.detail || {}; Object.entries(d.topics || {}).forEach(([k, v]) => { const z = per[k] = per[k] || [0, 0]; z[0] += +v[0] || 0; z[1] += +v[1] || 0; }); (d.missed || []).forEach(q => miss[q] = (miss[q] || 0) + 1); });
+  const R = quiz.reduce((a, r) => a + (+r.right_n || 0), 0), T = quiz.reduce((a, r) => a + (+r.total_n || 0), 0), avg = T ? Math.round(100 * R / T) : null;
+  const tops = Object.entries(per).filter(([, v]) => v[1]).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]).slice(0, 8), ms = Object.entries(miss).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const pc = v => Math.round(100 * v[0] / v[1]);
+  return `<p class="sk2">At-home practice</p><p class="pqsum"><b>${rs.length}</b> session${rs.length === 1 ? "" : "s"} · last ${esc(fmtD(String(rs[0].at).slice(0, 10)))}${avg != null ? ` · average <b>${avg}%</b> on quizzes` : ""}</p>
+  ${tops.length ? `<details class="pqfold" open><summary>By topic (weakest first)</summary><ul class="reslist2">${tops.map(([k, v]) => `<li><span>${esc(tName(k))}</span><span class="${pc(v) < 70 ? "pqlow" : ""}">${v[0]} of ${v[1]} (${pc(v)}%)</span></li>`).join("")}</ul></details>` : ""}
+  ${ms.length ? `<details class="pqfold"><summary>Most missed questions</summary><ul class="reslist2">${ms.map(([q, n]) => `<li><span>${esc(acFill(q, CUR_AC))}</span><span class="meta">missed ${n}×</span></li>`).join("")}</ul></details>` : ""}
+  <details class="pqfold"><summary>Each session</summary><ul class="reslist2">${rs.slice(0, 12).map(r => `<li><span>${esc(fmtD(String(r.at).slice(0, 10)))} <span class="meta">${esc((r.topics || []).map(tName).slice(0, 3).join(", "))}</span></span><span>${(r.mode || "quiz") === "cards" ? `<span class="meta">Flashcards, not scored</span>` : `${r.right_n} of ${r.total_n} (${r.total_n ? Math.round(100 * r.right_n / r.total_n) : 0}%)`}</span></li>`).join("")}</ul></details>`;
+}
+
 /* a short note about the latest update, shown once per instructor (per device) and closed with one tap */
 const NEW_VER = "2.2";
 const WHATS_NEW = ["<b>People directory</b> (Office → People): one profile per person, students, renters, discovery flyers, with contact, address, billing contact, birthday, tags, files and the history of every change. Search finds anyone by name, phone, email, tag or file. Former students stay findable under <b>Former & inactive</b>; nothing is ever deleted.",
@@ -4409,7 +4518,43 @@ const WHATS_NEW = ["<b>People directory</b> (Office → People): one profile per
   "<b>Holds by request:</b> the office or owner decides, with a pop-up. Also squawks, one-tap inspections, and a tach reminder after a missed end-of-day entry.",
   "<b>Set up for your operation</b> (independent CFI, flight school, full school), combined roles, remove and reinstate staff, and <b>My records</b> you always keep. Works with no signal in the airplane.",
   "Every ground lesson now teaches its topics in a clear start-to-finish order (weather theory goes from what drives the weather through fronts, moisture and the hazards); each area quiz asks only what that area covered, and the lesson quiz mixes them all. Lesson and checkride question banks kept separate; your own syllabus versions; checkride Part 1/Part 2; aircraft tach, 100-hour and annual warnings."];
+/* 2.2: one pop-up per person per update, only the parts that matter to their role (r: all, teach, office, student, renter) */
+const WN22 = [
+  { r: "all", t: "<b>Simple View</b> (the Simple view button at the top): bigger text, fewer extras, on any page. The app remembers it for you." },
+  { r: "all", t: "<b>Notices</b> (the bell): bookings made, changed or cancelled, requests and reminders, all in one place. Tap a notice to open it." },
+  { r: "teach", t: "<b>Booking is faster:</b> pick the type, the student and the next lesson from lists; the length comes from the school's defaults and you're set as instructor." },
+  { r: "teach", t: "<b>Open time stands out</b> in the week view: tap a free block to book it. Milestones (stage checks, solo, checkride) show on bookings." },
+  { r: "teach", t: "<b>Ask for a change</b> on another instructor's booking; they can give it to you, move it or say no." },
+  { r: "teach", t: "<b>Finishing a flight:</b> “Use last” fills Hobbs and tach, a solo can carry dual time, and the logbook fields (all optional) fill from the booking." },
+  { r: "teach", t: "<b>Your logbook</b> (School → Logbook): every flight you gave, with totals and an Excel export by dates. Students' logbooks and prior hours sit on their page, with an IACRA summary." },
+  { r: "teach", t: "<b>One question editor</b> (School → Questions &amp; documents): lesson, checkride and student practice questions in one place. Open a topic to see every question, then Edit, Remove or Add. Built-ins can be removed and put back." },
+  { r: "teach", t: "<b>Practice scores:</b> student practice is now multiple choice and scored. On a student's Student app panel, see when they practiced, their score per topic and the questions they miss most." },
+  { r: "office", t: "<b>Required documents</b> on each profile, with tick boxes for what's still needed; the student gets a notice. Upload a new version and the old one is kept." },
+  { r: "office", t: "<b>Backups:</b> one tap downloads everything (Excel lists, a folder of documents per person, password optional). Set how often and the app tells you when one is due." },
+  { r: "office", t: "<b>Requests:</b> students and renters ask to change locked details or to be removed. Approve or decline from the office home; training records are always kept." },
+  { r: "office", t: "<b>School details</b> (School → Setup): office phone, default lesson lengths per course, billing and payroll periods, insurance requirement and home airport." },
+  { r: "office", t: "<b>Billing:</b> a To bill list (bill several at once), Paid up / Balance due per student, period reports and payroll by pay period, all exportable to Excel." },
+  { r: "office", t: "<b>Office home</b> shows what needs you: to bill, unpaid, details to check, requests and missing documents." },
+  { r: "student", t: "<b>Call office</b> button, and <b>Ask to change</b> for details the office has locked. You can also ask to be removed (your training record is kept)." },
+  { r: "student", t: "<b>Required documents</b> on My info show what the office still needs from you." },
+  { r: "student", t: "<b>Practice</b> is now multiple choice, so you get a real score. Prefer flashcards? Tick “Flashcards instead”." },
+  { r: "renter", t: "<b>Ask for an instructor</b> when you book: pick one and they accept or decline. <b>Call office</b> is one tap away." },
+  { r: "renter", t: "<b>My info:</b> ask the office to change locked details, or to remove your account." }];
+function wnRoles() { if (RENT) return ["all", "renter"]; if (STU) return ["all", "student"]; const c = typeof caps === "function" && school() ? caps() : {}; const r = ["all"]; if (c.teach || c.admin) r.push("teach"); if (c.office || c.admin) r.push("office"); return r; }
+function wnSeen() { return (ME && store.get("ct:seen:" + ME, "") === NEW_VER) || MYMETA.seenVer === NEW_VER; }
+function wnMark() { if (ME) store.set("ct:seen:" + ME, NEW_VER); store.set("ct:seenVer", NEW_VER); if (MYMETA.seenVer !== NEW_VER) { MYMETA.seenVer = NEW_VER; try { SB && SB.auth.updateUser({ data: { seenVer: NEW_VER } }); } catch (e) {} } }
+function showWhatsNew() {
+  if (!ME || wnSeen()) return; if ((window.__CKR_TEST || navigator.webdriver) && !store.get("ct:wnTest", "")) return; // automated browsers skip it unless a test asks for it
+  if (!MYMETA.seenVer && store.get("ct:seenVer", "") === NEW_VER && !store.get("ct:wnTest", "")) { wnMark(); return; } // already read it on this device before 2.2's pop-up
+  const rs = wnRoles(), items = WN22.filter(z => rs.includes(z.r)); if (!items.length) return wnMark();
+  let d = $("#wnDlg"); if (!d) { d = document.createElement("div"); d.className = "dlg"; d.id = "wnDlg"; document.body.appendChild(d); }
+  d.innerHTML = `<div class="card wncard" role="dialog" aria-labelledby="wnT"><h3 id="wnT" style="margin:0 0 6px">What's new in ${NEW_VER}</h3><ul class="wnlist">${items.map(z => `<li>${z.t}</li>`).join("")}</ul><div class="row" style="margin-top:12px"><button class="btn pri" id="wnOk">Got it</button>${rs.includes("teach") || rs.includes("office") ? `<button class="btn" id="wnHelp">Open Help</button>` : ""}</div></div>`;
+  d.classList.add("on", "ontop"); const close = () => { wnMark(); d.classList.remove("on", "ontop"); };
+  $("#wnOk").onclick = close; const h = $("#wnHelp"); if (h) h.onclick = () => { close(); location.hash = "help"; };
+  d.onclick = e => { if (e.target === d) close(); };
+}
 function whatsNewHtml() {
+  return ""; // 2.2: replaced by the role-based pop-up (showWhatsNew)
   if (store.get("ct:seenVer", "") === NEW_VER) return "";
   if (!store.get("ct:seenVer", "") && !STUDENTS.length) { store.set("ct:seenVer", NEW_VER); return ""; } // brand-new instructors don't need it
   return `<div class="wnew" role="status"><div><b>What's new in ${NEW_VER}</b><ul>${WHATS_NEW.map(t => `<li>${t}</li>`).join("")}</ul></div><button class="btn pri" id="wnOk">Got it</button></div>`;
@@ -6286,7 +6431,7 @@ async function buildStudentView(x, y, plan) {
     briefs: inPrep ? ls.filter(l => l.ckr && !["done", "credit"].includes((L[l.id] || {}).st)).slice(0, 1).map(l => l.ckr.oral) : [],
     acs: acsOn || sh.acsQuiz ? await acsForStudent(!!(sh.acsQuiz || inPrep)) : null, acsOn,
     review: inPrep && sh.ckrReview !== false ? await ckrReviewFor(x, plan, ls, sh) : null,
-    pq: (() => { const d = x.createdBy === ME ? (MYPREF || {}).pq : OTHERPQ[x.createdBy]; return d && (d.off || (d.items || []).length) ? { off: !!d.off, items: (d.items || []).slice(0, 300).map(z => ({ k: z.k, q: z.q, a: z.a })) } : null; })() };
+    pq: (() => { const d = x.createdBy === ME ? (MYPREF || {}).pq : OTHERPQ[x.createdBy]; return d && (d.off || (d.items || []).length || (d.hide || []).length) ? { off: !!d.off, hide: (d.hide || []).slice(0, 2000), items: (d.items || []).slice(0, 300).map(z => ({ k: z.k, q: z.q, a: z.a, wrong: z.wrong || [] })) } : null; })() };
 }
 /* the ACS, shown to a student only when their instructor turns it on: tasks by area, each linked to the student practice topics */
 async function acsForStudent(quiz) {
@@ -6336,8 +6481,7 @@ async function renderStudentAccess() {
     <div id="saPq"></div><p class="msg" id="saMsg"></p></div>`;
   { const b = $("#saPqM"); if (b) b.onclick = () => openPqManager(); }
   const msg = t => { const m = $("#saMsg"); if (m) m.textContent = t; };
-  if (k.acct) SB.from("practice_results").select("*").eq("student_id", x.id).then(({ data }) => { const el = $("#saPq"); if (!el || !(data || []).length) return; const rs = data.sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 5);
-    el.innerHTML = `<p class="sk2">At-home practice</p><ul class="reslist2">${rs.map(r => `<li><span>${esc(fmtD(String(r.at).slice(0, 10)))}: ${r.right_n} of ${r.total_n} known <span class="meta">${esc((r.topics || []).map(t => acFill((topicOf(t) || {}).title || t, CUR_AC)).slice(0, 3).join(", "))}</span></span></li>`).join("")}</ul>`; }, () => {});
+  if (k.acct) SB.from("practice_results").select("*").eq("student_id", x.id).then(async ({ data }) => { try { await loadQB(); } catch (e) {} const el = $("#saPq"); if (el) el.innerHTML = practiceScoresHtml(data || []); }, () => {});
   const nw = $("#saNew"); if (nw) nw.onclick = async () => { nw.disabled = true; const { data, error } = await SB.rpc("create_student_invite", { p_student: x.id }); if (error) { nw.disabled = false; return msg(/create_student_invite|function|schema cache/i.test(error.message || "") ? "The student app needs the 2.0 database update: run schema.sql again in Supabase." : errText(error)); } await publishStudentView(true); renderStudentAccess(); };
   const cp = $("#saCopy"); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText($("#saLink").value); cp.textContent = "Copied"; } catch (e) { $("#saLink").select(); msg("Select the link and copy it."); } };
   const off = $("#saOff"); if (off) off.onclick = async () => { if (off.dataset.sure !== "1") { off.dataset.sure = "1"; off.textContent = "Tap again: remove access"; return; } const { error } = await SB.from("student_accounts").delete().eq("student_id", x.id); if (error) return msg(errText(error)); await SB.from("student_views").delete().eq("student_id", x.id); renderStudentAccess(); };
@@ -6356,7 +6500,7 @@ async function previewAsStudent(x) {
 /* ---------- the student app ---------- */
 async function enterStudentMode(acct) {
   STU = { ...acct, view: null, brand: store.get("ckr:stubrand", null) }; document.body.classList.add("stumode"); hideGate();
-  await loadStudentView(); renderStudentApp(); loadNotices();
+  await loadStudentView(); renderStudentApp(); loadNotices(); setTimeout(showWhatsNew, 600);
   loadStuBrand().then(b => { if (b && STU) { STU.brand = b; store.set("ckr:stubrand", b); renderStudentApp(); } });
 }
 async function loadStudentView() {
@@ -6613,30 +6757,40 @@ async function openPqManager() {
 let PRACTICE = null;
 async function loadPractice() { if (PRACTICE) return PRACTICE; try { PRACTICE = (await (await fetch("practice-ppl.json")).json()).topics || {}; } catch (e) { PRACTICE = {}; } return PRACTICE; }
 async function renderStuPractice(body, v) {
-  const P0 = await loadPractice(), pq = (v && v.pq) || null, P = pq && pq.off ? {} : { ...P0 };
-  if (pq) { (pq.items || []).forEach(z => { if (z.k === "*") return; P[z.k] = [...(P[z.k] || []), { q: z.q, a: z.a, src: "Your instructor" }]; }); const gen = (pq.items || []).filter(z => z.k === "*").map(z => ({ q: z.q, a: z.a, src: "Your instructor" })); if (gen.length) { P["*"] = gen; if (v) { v = { ...v, nextTopics: [...(v.nextTopics || []), "*"] }; } } }
+  const P0 = await loadPractice(), pq = (v && v.pq) || null, hid = new Set((pq && pq.hide) || []), P = {};
+  if (!(pq && pq.off)) Object.entries(P0).forEach(([k, qs]) => { const keep = qs.filter((q, i) => !hid.has(k + "#" + i)); if (keep.length) P[k] = keep; });
+  if (pq) { (pq.items || []).forEach(z => { if (z.k === "*") return; P[z.k] = [...(P[z.k] || []), { q: z.q, a: z.a, wrong: z.wrong || [], src: "Your instructor" }]; }); const gen = (pq.items || []).filter(z => z.k === "*").map(z => ({ q: z.q, a: z.a, wrong: z.wrong || [], src: "Your instructor" })); if (gen.length) { P["*"] = gen; if (v) { v = { ...v, nextTopics: [...(v.nextTopics || []), "*"] }; } } }
   const weak = (v && v.weakTopics || []).filter(k => P[k]), next = (v && v.nextTopics || []).filter(k => P[k] && !weak.includes(k));
   const title = k => k === "*" ? "From your instructor" : acFill(((QB || {})[k] || {}).title || k, CUR_AC);
   try { await loadQB(); } catch (e) {}
-  body.innerHTML = `<div class="stucard"><span class="sk">Practice at home</span><p class="meta" style="margin:2px 0 8px">Quick self-check questions. Just for you: they never count toward any grade.</p>
+  body.innerHTML = `<div class="stucard"><span class="sk">Practice at home</span><p class="meta" style="margin:2px 0 8px">Quick multiple-choice questions. Your instructor sees how you did, so they know what to go over; it never counts toward a grade.</p>
     ${weak.length || next.length ? `<div class="row" style="margin-bottom:8px">${weak.length ? `<button class="btn pri" data-pq="weak">Practice my review topics (${weak.length})</button>` : ""}${next.length ? `<button class="btn" data-pq="next">Get ready for my next lesson</button>` : ""}</div>` : `<p>Nothing to practice yet. After your next lesson, your topics show up here.</p>`}
     <div id="pqBox"></div></div>`;
-  body.querySelectorAll("[data-pq]").forEach(b => b.onclick = () => runPractice($("#pqBox"), b.dataset.pq === "weak" ? weak : next, P, title));
+  { const sw = document.createElement("label"); sw.className = "ckl"; sw.innerHTML = `<input type="checkbox" id="pqCards"> <span>Flashcards instead <span class="meta">(you mark yourself; not scored)</span></span>`; const row = body.querySelector(".stucard .row"); if (row) row.after(sw); }
+  body.querySelectorAll("[data-pq]").forEach(b => b.onclick = () => runPractice($("#pqBox"), b.dataset.pq === "weak" ? weak : next, P, title, ($("#pqCards") || {}).checked ? "cards" : "quiz"));
 }
-function runPractice(box, keys, P, title) {
-  const pool = shuffle(keys.flatMap(k => (P[k] || []).map(q => ({ ...q, k })))).slice(0, 8); let i = 0, right = 0; const miss = new Set();
+function runPractice(box, keys, P, title, mode) {
+  mode = mode || "quiz"; const everyQ = Object.entries(P).flatMap(([k, qs]) => qs.map(q => ({ ...q, k })));
+  const pool = shuffle(keys.flatMap(k => (P[k] || []).map(q => ({ ...q, k })))).slice(0, 8); let i = 0, right = 0; const miss = new Set(), missQ = [], per = {};
+  if (!pool.length) { box.innerHTML = `<p class="meta">No questions for these topics yet.</p>`; return; }
+  const save = () => { if (STU && SB) SB.from("practice_results").insert({ student_id: STU.student_id, school_id: STU.school_id, user_id: ME, topics: [...new Set(pool.map(q => q.k))].slice(0, 20), right_n: right, total_n: pool.length, mode, detail: { topics: per, missed: missQ.slice(0, 10) } }).then(r => { if (r && r.error && /mode|detail/.test(r.error.message || "")) SB.from("practice_results").insert({ student_id: STU.student_id, school_id: STU.school_id, user_id: ME, topics: [...new Set(pool.map(q => q.k))].slice(0, 20), right_n: right, total_n: pool.length }); }, () => {}); };
+  const tally = (q, ok2) => { const t = per[q.k] = per[q.k] || [0, 0]; t[1]++; if (ok2) { t[0]++; right++; } else { miss.add(q.k); missQ.push(String(q.q).slice(0, 200)); } };
   const step = () => {
     if (i >= pool.length) {
-      const rest = [...miss].map(title).slice(0, 2);
-      box.innerHTML = `<div class="pqdone"><h3 style="margin:0">${right} right${pool.length - right ? `, ${pool.length - right} to keep working on` : ""}. Nice work!</h3><p style="margin:6px 0 0">${rest.length ? `Keep going on ${esc(rest.join(" and "))}.` : "Everything clicked. Great prep!"}</p><button class="btn" id="pqAgain" style="margin-top:8px">Practice again</button></div>`;
-      $("#pqAgain").onclick = () => runPractice(box, keys, P, title);
-      if (STU && SB) SB.from("practice_results").insert({ student_id: STU.student_id, school_id: STU.school_id, user_id: ME, topics: [...new Set(pool.map(q => q.k))].slice(0, 20), right_n: right, total_n: pool.length }).then(() => {}, () => {});
-      return;
+      const rest = [...miss].map(title).slice(0, 2), pct = Math.round(100 * right / pool.length);
+      box.innerHTML = `<div class="pqdone"><h3 style="margin:0">${mode === "quiz" ? `${right} of ${pool.length} right (${pct}%)` : `${right} right${pool.length - right ? `, ${pool.length - right} to keep working on` : ""}`}. ${pct >= 80 ? "Nice work!" : "Good practice."}</h3><p style="margin:6px 0 0">${rest.length ? `Keep going on ${esc(rest.join(" and "))}.` : "Everything clicked. Great prep!"}</p>${mode === "cards" ? `<p class="meta" style="margin:4px 0 0">Flashcards aren't scored.</p>` : ""}<button class="btn" id="pqAgain" style="margin-top:8px">Practice again</button></div>`;
+      $("#pqAgain").onclick = () => runPractice(box, keys, P, title, mode); save(); return;
     }
-    const q = pool[i];
-    box.innerHTML = `<div class="pqcard"><p class="meta" style="margin:0">${i + 1} of ${pool.length} · ${esc(title(q.k))}</p><p class="pqq">${esc(acFill(q.q, CUR_AC))}</p><button class="btn pri" id="pqShow">Show answer</button></div>`;
-    $("#pqShow").onclick = () => { box.querySelector(".pqcard").insertAdjacentHTML("beforeend", `<p class="pqa">${esc(acFill(q.a, CUR_AC))}</p>${q.src && (!/\bACS\b/i.test(q.src) || (STU && STU.view && STU.view.acsOn) || !STU) ? `<p class="meta" style="margin:0">Source: ${esc(q.src)}</p>` : ""}<div class="row" style="margin-top:8px"><button class="btn pri" id="pqYes">I knew it</button><button class="btn" id="pqNo">Not yet</button></div>`); $("#pqShow").remove();
-      $("#pqYes").onclick = () => { right++; i++; step(); }; $("#pqNo").onclick = () => { miss.add(q.k); i++; step(); }; };
+    const q = pool[i], head = `<p class="meta" style="margin:0">${i + 1} of ${pool.length} · ${esc(title(q.k))}</p><p class="pqq">${esc(acFill(q.q, CUR_AC))}</p>`;
+    const srcLine = q.src && (!/\bACS\b/i.test(q.src) || (STU && STU.view && STU.view.acsOn) || !STU) ? `<p class="meta" style="margin:0">Source: ${esc(q.src)}</p>` : "";
+    if (mode === "quiz") { const ch = mcChoices(q, everyQ);
+      box.innerHTML = `<div class="pqcard">${head}<div class="mcopts">${ch.map((c, n) => `<button class="mcopt" data-mc="${n}">${esc(acFill(c, CUR_AC))}</button>`).join("")}</div><div id="pqAfter"></div></div>`;
+      box.querySelectorAll("[data-mc]").forEach(b => b.onclick = () => { if (box.querySelector(".mcopt.picked")) return; const ok2 = ch[+b.dataset.mc] === q.a; b.classList.add("picked", ok2 ? "right" : "wrong"); box.querySelectorAll("[data-mc]").forEach(z => { if (ch[+z.dataset.mc] === q.a) z.classList.add("right"); z.disabled = true; }); tally(q, ok2);
+        $("#pqAfter").innerHTML = `<p class="mcres ${ok2 ? "ok" : "no"}">${ok2 ? "Right!" : "Not quite. The answer is highlighted."}</p>${srcLine}<button class="btn pri" id="pqNext">${i + 1 < pool.length ? "Next" : "See how I did"}</button>`; $("#pqNext").onclick = () => { i++; step(); }; });
+      return; }
+    box.innerHTML = `<div class="pqcard">${head}<button class="btn pri" id="pqShow">Show answer</button></div>`;
+    $("#pqShow").onclick = () => { box.querySelector(".pqcard").insertAdjacentHTML("beforeend", `<p class="pqa">${esc(acFill(q.a, CUR_AC))}</p>${srcLine}<div class="row" style="margin-top:8px"><button class="btn pri" id="pqYes">I knew it</button><button class="btn" id="pqNo">Not yet</button></div>`); $("#pqShow").remove();
+      $("#pqYes").onclick = () => { tally(q, true); i++; step(); }; $("#pqNo").onclick = () => { tally(q, false); i++; step(); }; };
   };
   step();
 }
@@ -8563,7 +8717,7 @@ async function renderStuMe(body) {
 /* ---------- renters: a login that only shows when the airplanes are free, and books a rental ---------- */
 let RENT = null;
 async function enterRenterMode(acct) {
-  RENT = { ...acct, day: today(), fleet: [], busy: [], err: "" }; document.body.classList.add("stumode", "rentmode"); hideGate(); await renderRenterApp(); loadNotices();
+  RENT = { ...acct, day: today(), fleet: [], busy: [], err: "" }; document.body.classList.add("stumode", "rentmode"); hideGate(); await renderRenterApp(); loadNotices(); setTimeout(showWhatsNew, 600);
 }
 async function renderRenterApp() {
   const el = $("#v-stu"); if (!el || !RENT) return; document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-stu"));

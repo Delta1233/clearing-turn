@@ -2980,3 +2980,12 @@ begin
 end $$;
 revoke all on function public.mark_billed(uuid[], boolean) from public, anon;
 grant execute on function public.mark_billed(uuid[], boolean) to authenticated;
+
+-- =====================================================================================
+-- Part 15 (2.2): at-home practice is multiple choice and scored honestly; the result keeps each topic's score and the
+-- questions missed, so the instructor sees what to work on. Flashcard runs (self-graded) are marked and never scored.
+-- =====================================================================================
+alter table public.practice_results add column if not exists mode text not null default 'quiz' check (mode in ('quiz', 'cards'));
+alter table public.practice_results add column if not exists detail jsonb not null default '{}'::jsonb;
+alter table public.practice_results drop constraint if exists practice_results_detail_check;
+alter table public.practice_results add constraint practice_results_detail_check check (jsonb_typeof(detail) = 'object' and length(detail::text) <= 6000);
