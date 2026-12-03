@@ -2427,7 +2427,7 @@ function renderGate() {
       <button class="btn pri big" type="submit">${authTab === "up" ? "Create account" : "Sign in"}</button>
       <p class="msg" id="gMsg"></p>
       ${authTab === "in" ? `<button class="linkbtn" type="button" id="aForgot">Forgot password?</button>` : ""}
-    </form><p class="privnote">${authTab === "up" ? "By creating an account you agree to the " : ""}<button class="linkbtn" type="button" id="aPriv">${authTab === "up" ? "terms and privacy" : "Terms and privacy"}</button></p>`;
+    </form>${window.__CKR_DEMO ? `<p class="meta" style="text-align:center;margin:0">Test version: tap <b>TEST</b> at the bottom left and pick who you are. No password needed.</p>` : ""}<p class="privnote">${authTab === "up" ? "By creating an account you agree to the " : ""}<button class="linkbtn" type="button" id="aPriv">${authTab === "up" ? "terms and privacy" : "Terms and privacy"}</button></p>`;
   el.querySelectorAll(".seg button").forEach(b => b.onclick = () => { authTab = b.dataset.t; renderGate(); });
   $("#aPriv").onclick = openTerms;
   $("#authF").onsubmit = async e => {
