@@ -2989,3 +2989,84 @@ alter table public.practice_results add column if not exists mode text not null 
 alter table public.practice_results add column if not exists detail jsonb not null default '{}'::jsonb;
 alter table public.practice_results drop constraint if exists practice_results_detail_check;
 alter table public.practice_results add constraint practice_results_detail_check check (jsonb_typeof(detail) = 'object' and length(detail::text) <= 6000);
+
+-- =====================================================================================
+-- Part 16 (2.2): school colors. An admin picks a ready-made scheme or the school's own color; every instructor,
+-- office user, student and renter at the school sees it. Only a known scheme name or a plain #rrggbb color is stored.
+-- =====================================================================================
+alter table public.schools drop constraint if exists schools_theme_ok;
+alter table public.schools add constraint schools_theme_ok check (
+  settings->'theme' is null or jsonb_typeof(settings->'theme') = 'null' or (
+    jsonb_typeof(settings->'theme') = 'object'
+    and coalesce(settings->'theme'->>'preset', 'classic') in ('classic', 'sky', 'navy', 'teal', 'forest', 'crimson', 'sunset', 'violet', 'slate', 'custom')
+    and (settings->'theme'->>'accent' is null or settings->'theme'->>'accent' ~ '^#[0-9a-fA-F]{6}$')
+    and ((settings->'theme') - 'preset' - 'accent') = '{}'::jsonb));
+create or replace function public.my_school_brand() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('name', s.name, 'logo', s.logo, 'phone', s.settings->>'officePhone', 'home', s.home_airport,
+    'theme', case when jsonb_typeof(s.settings->'theme') = 'object' then jsonb_build_object('preset', s.settings->'theme'->>'preset', 'accent', s.settings->'theme'->>'accent') end)
+  from schools s where s.id = coalesce(public.student_school(), public.renter_school());
+$$;
+revoke all on function public.my_school_brand() from public, anon;
+grant execute on function public.my_school_brand() to authenticated;
+
+-- =====================================================================================
+-- Part 17 (2.2): the school decides what students see in their app. While a school is still getting set up, an
+-- instructor can use the app on their own and students see only their training. Billing stays hidden from students
+-- until the school turns it on; the schedule, documents, practice, logbook and My info can each be switched off.
+-- Billing and the schedule are enforced here (students simply can't read them when they're off).
+-- =====================================================================================
+alter table public.schools drop constraint if exists schools_stushow_ok;
+alter table public.schools add constraint schools_stushow_ok check (
+  settings->'stuShow' is null or jsonb_typeof(settings->'stuShow') = 'null' or (
+    jsonb_typeof(settings->'stuShow') = 'object'
+    and ((settings->'stuShow') - 'account' - 'schedule' - 'docs' - 'practice' - 'logbook' - 'myinfo') = '{}'::jsonb
+    and not jsonb_path_exists(settings->'stuShow', '$.* ? (@.type() != "boolean")')));
+create or replace function public.school_shows(p_school uuid, p_key text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select case when p_key = 'account' then coalesce(s.settings->'stuShow'->'account' = 'true'::jsonb, false)
+              else coalesce(s.settings->'stuShow'->p_key <> 'false'::jsonb, true) end
+  from schools s where s.id = p_school;
+$$;
+revoke all on function public.school_shows(uuid, text) from public, anon;
+grant execute on function public.school_shows(uuid, text) to authenticated;
+drop policy if exists bk_select on public.bookings;
+create policy bk_select on public.bookings for select to authenticated using (public.is_staff(school_id) or (student_id is not null and student_id = public.my_student() and public.school_shows(school_id, 'schedule')));
+drop policy if exists ch_select on public.charges;
+create policy ch_select on public.charges for select to authenticated using (public.is_billing(school_id) or (student_id = public.my_student() and public.school_shows(school_id, 'account')));
+drop policy if exists pm_select on public.payments;
+create policy pm_select on public.payments for select to authenticated using (public.is_billing(school_id) or (student_id = public.my_student() and public.school_shows(school_id, 'account')));
+create or replace function public.my_school_brand() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('name', s.name, 'logo', s.logo, 'phone', s.settings->>'officePhone', 'home', s.home_airport,
+    'theme', case when jsonb_typeof(s.settings->'theme') = 'object' then jsonb_build_object('preset', s.settings->'theme'->>'preset', 'accent', s.settings->'theme'->>'accent') end,
+    'show', jsonb_build_object('account', public.school_shows(s.id, 'account'), 'schedule', public.school_shows(s.id, 'schedule'), 'docs', public.school_shows(s.id, 'docs'),
+      'practice', public.school_shows(s.id, 'practice'), 'logbook', public.school_shows(s.id, 'logbook'), 'myinfo', public.school_shows(s.id, 'myinfo')))
+  from schools s where s.id = coalesce(public.student_school(), public.renter_school());
+$$;
+revoke all on function public.my_school_brand() from public, anon;
+grant execute on function public.my_school_brand() to authenticated;
+
+-- =====================================================================================
+-- Part 18 (2.2): independent students. A school can let its instructors also teach on their own. The instructor's
+-- independent students live in the instructor's own private workspace (a school of their own), so nothing about them
+-- reaches the school. The one thing that crosses over is time: each side sees only when the instructor is busy on the
+-- other side, with no student, airplane or notes. The same-instructor double-booking rule already spans every school.
+-- =====================================================================================
+create or replace function public.outside_busy(p_school uuid, p_from timestamptz, p_to timestamptz) returns table (user_id uuid, starts timestamptz, ends timestamptz)
+language sql stable security definer set search_path = public as $$
+  select b.instructor_id, b.starts, b.ends
+  from bookings b
+  where public.is_member(p_school)
+    and b.school_id <> p_school
+    and b.status in ('booked', 'done')
+    and b.starts < p_to and b.ends > p_from
+    and p_to - p_from <= interval '62 days'
+    and b.instructor_id in (select m.user_id from members m where m.school_id = p_school and m.active is not false);
+$$;
+revoke all on function public.outside_busy(uuid, timestamptz, timestamptz) from public, anon;
+grant execute on function public.outside_busy(uuid, timestamptz, timestamptz) to authenticated;
+alter table public.schools drop constraint if exists schools_indep_ok;
+alter table public.schools add constraint schools_indep_ok check (
+  (settings->'allowIndep' is null or jsonb_typeof(settings->'allowIndep') = 'boolean')
+  and (settings->'personal' is null or jsonb_typeof(settings->'personal') = 'boolean'));

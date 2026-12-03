@@ -785,7 +785,7 @@ dialog{border:0;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .schrow>span{display:grid}.schtime{justify-items:start}
 .bksum{margin:0;font-size:16px}.bkq{display:grid;gap:4px}.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1px solid var(--line);background:var(--sheet);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-weight:600;font-size:14.5px;cursor:pointer;min-height:38px}.chip:hover{background:var(--soft)}.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .bkmore>summary{cursor:pointer;padding:6px 0}
-@media(max-width:700px){.schtop{display:none}.schnav{margin-top:0}#schNew{min-height:40px;padding:6px 14px}.schnavl{flex:1}.tlcols{grid-auto-columns:minmax(104px,1fr)}.schviews{width:100%;display:flex}.schviews button{flex:1}.tl{max-height:62vh}.schswipe{display:inline}}
+@media(max-width:700px){.schtop{display:none}.schnav{margin-top:0}#schNew{min-height:40px;padding:6px 14px}.schnavl{flex:1}.tlcols{grid-auto-columns:minmax(78px,1fr)}.schviews{width:100%;display:flex}.schviews button{flex:1}.tl{max-height:62vh}.schswipe{display:inline}}
 @media(min-width:701px){.schswipe{display:none}}
 .sllist{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}.sllist>li{border-top:1px solid var(--line);padding-top:10px}.slh{display:flex;gap:6px 10px;flex-wrap:wrap;align-items:baseline}
 .slst{margin-left:auto;font-size:12.5px;font-weight:600;border-radius:999px;padding:2px 10px}.slst.ok{background:var(--okT);color:var(--okI)}.slst.wait{background:var(--soft);color:var(--mute)}.slst.no{background:var(--bdT);color:var(--bdI)}
@@ -940,29 +940,34 @@ h2{color:var(--ink)}
 .stuhero{padding:16px 18px;border-radius:20px;background:var(--hero);border:1px solid var(--line);margin-bottom:6px}.stuheroin{display:flex;gap:14px;align-items:center;min-width:0}@media(max-width:600px){.stuheroin .av.lg{width:48px;height:48px;font-size:17px}}
 @media(max-width:600px){.weekgrid.wkboard{grid-template-columns:84px repeat(7,minmax(112px,1fr));min-width:870px}.wkrow{padding:6px 8px}}
 /* ===== Simple view: plain and quiet, same content ===== */
-.simplebtn[aria-pressed=true]{background:var(--ink);color:var(--sheet)}
-html.simple{--hero:var(--sheet);--sh:none}
-html.simple .phero,html.simple .ofhero,html.simple .stutop,html.simple .stuhero{background:var(--sheet)}
-html.simple .av,html.simple .pcard::before,html.simple .stat::after,html.simple .ofsec .ofsech h3::before,html.simple .shcount,html.simple .bkok svg,html.simple .savednote svg,html.simple .lk{display:none!important}
-html.simple .tag,html.simple .lkchip,html.simple .duest,html.simple .hchip,html.simple .vis{background:none!important;color:var(--mute)!important;box-shadow:none!important;padding:0 4px!important;font-weight:500}
-html.simple .tag+.tag::before{content:"· ";color:var(--mute)}
-html.simple .statn,html.simple .ppct b,html.simple .ofdate,html.simple .bkok,html.simple .lkchip{color:var(--ink)!important}
-html.simple .ppct,html.simple .pcheck,html.simple .savednote,html.simple .idnum.shown{background:none!important;border-color:var(--line)!important}
-html.simple .btn.pri{background:var(--ink);box-shadow:none;color:var(--sheet)}
-html.simple .bk,html.simple .bk.lesson,html.simple .bk.ground,html.simple .bk.rental,html.simple .bk.discovery,html.simple .bk.checkride,html.simple .bk.solo,html.simple .bk.maintenance{border-left:1px solid var(--line)!important;background:var(--sheet)!important}
-html.simple .tdrow.now,html.simple .wkcell.today,html.simple .wkcell.held,html.simple .wkcell.off{background:none}
-html.simple .pbar i,html.simple .stackbar i{background:var(--mute)!important}
-html.simple .mxw,html.simple .remind{border-left-width:1px!important}
-html.simple .rentbar{background:var(--soft)}
+.simplebtn{display:inline-flex;align-items:center;gap:7px}.simplebtn[aria-pressed=true]{background:color-mix(in srgb,var(--blue) 14%,var(--soft));color:var(--ink)}
+.simsw{position:relative;display:inline-block;width:30px;height:18px;border-radius:999px;background:color-mix(in srgb,var(--mute) 40%,transparent);transition:background .15s;flex:none}.simsw i{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .15s}
+.simplebtn[aria-pressed=true] .simsw{background:var(--blue)}.simplebtn[aria-pressed=true] .simsw i{left:14px}
+html.simple .av,html.simple .shcount,html.simple .lk,html.simple .fchev{display:none!important}
 /* the directory becomes a plain alphabetical list, one name per line */
+/* Simple View: the same colors, a tidier layout. Card grids become plain lists, extras step aside, one thing per line. */
+html.simple .ovgrid,html.simple #stuCards,html.simple .acgrid{display:block!important;border:1px solid var(--line);border-radius:14px;background:var(--sheet);overflow:hidden}
+html.simple .ovcard,html.simple #stuCards .scard,html.simple .acgrid .accard{border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:10px 14px!important;align-items:center}
+html.simple .ovcard:first-child,html.simple #stuCards .scard:first-child,html.simple .acgrid .accard:first-child{border-top:0!important}
+html.simple .ovcard{grid-template-columns:minmax(0,1fr) auto!important}
+html.simple .ovrmk2,html.simple .ovacts2,html.simple .pinnote,html.simple .ovav,html.simple .ovflags .dlchip,html.simple .ovgo svg{display:none!important}
+html.simple .ovname h4{font-size:15.5px}html.simple .ovnext{margin:2px 0 0;font-size:14px}html.simple .ovgo{font-size:14px}
+html.simple .ovside{display:flex!important;gap:8px;align-items:center}
+html.simple .ovscore,html.simple .ovstat{flex-direction:row!important;gap:6px;padding:4px 10px!important;min-width:0!important;border-width:1px!important;border-top-width:1px!important;border-radius:999px!important;white-space:nowrap}
+html.simple .ovscore span,html.simple .ovstat span{display:none}html.simple .ovscore span:first-child,html.simple .ovstat span:first-child{display:inline;font-size:11.5px}html.simple .ovscore b,html.simple .ovstat b{font-size:15px!important}
+html.simple .ofstats{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}html.simple .stat{padding:10px 14px;grid-template-columns:1fr}html.simple .static,html.simple .stat::after{display:none}html.simple .statn{font-size:22px}html.simple .stats{display:none}
+html.simple .ofhero{padding:16px 18px}html.simple .ofhero h2{font-size:24px}
+html.simple .qa>span:first-child{display:none}html.simple .qa{padding:8px 14px}
+html.simple .tdbar{width:3px}html.simple .ofsec .oflist>.ofrow,html.simple .oflist>details{padding:10px 14px}
+html.simple .stuhome .stucard,html.simple .stuhome2 .ofsec{break-inside:avoid}html.simple .stuhome{display:grid;grid-template-columns:1fr!important}
+html.simple .ofcols{grid-template-columns:1fr}html.simple .oftoday{max-width:none}
+html.simple .remind,html.simple .mxw{box-shadow:none}html.simple .ovlegend{display:none}
 html.simple .plist{gap:0;border:1px solid var(--line);border-radius:10px;background:var(--sheet);overflow:hidden}
 html.simple .plist .prow{border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:9px 14px;grid-template-columns:minmax(0,1fr) auto}
 html.simple .plist .prow:first-child{border-top:0}
 html.simple .plist .ptags,html.simple .plist .fchev{display:none}
 html.simple .plist .pname b{font-size:15.5px;font-weight:600}
 html.simple .plist .ppct{min-width:0;padding:0}html.simple .plist .ppct .meta{display:none}
-html.simple .pci,html.simple .static,html.simple .qa span,html.simple .fic{background:none!important;color:var(--mute)!important}html.simple .tdbar{background:var(--line)!important}html.simple .chip.on span{color:var(--mute)}html.simple .stat{--sc:var(--ink)}
-html.simple .chip.on{background:var(--soft);color:var(--ink);border-color:var(--ink)}
 .c-docs{--pc:var(--c-rose)}.reqdocs{display:grid;gap:4px}.reqdoc{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;cursor:pointer}.reqdoc:hover{background:var(--soft)}.reqdoc input{width:20px;height:20px}
 .reqrow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.reqrow:first-of-type{border-top:0}.reqlink{margin-left:8px;font-size:13px}.disclose{font-size:13.5px;margin:0;padding:8px 10px;border-radius:10px;background:var(--soft);color:var(--ink)}
 .preq{display:grid;gap:8px}.preqrow{display:grid;gap:6px;padding:10px;background:var(--sheet);border:1px solid var(--line);border-radius:12px}.rmlist{display:flex;flex-wrap:wrap;gap:0 12px}
@@ -971,7 +976,7 @@ html.simple .chip.on{background:var(--soft);color:var(--ink);border-color:var(--
 .bkform{display:grid;gap:10px}.bkform select,.bkform input{width:100%;min-height:44px}.bkrow3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}@media(max-width:420px){.bkrow3{grid-template-columns:1fr 1fr}.bkrow3>:first-child{grid-column:1/-1}}.bkme{margin:0}#bkSum{margin:0 0 4px;padding:10px 12px;border-radius:12px;background:var(--soft)}
 .bkles{font-weight:600;opacity:.75;margin-left:4px}.bkms{display:block;font-size:11px;font-weight:600;color:var(--c-rose)}.bkms::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:4px;vertical-align:1px}.bkreq{display:block;font-size:11px;font-weight:700;color:var(--c-amber)}
 .wkopen{display:block;width:100%;text-align:left;font:inherit;font-size:12px;padding:5px 7px;border-radius:8px;border:1px dashed color-mix(in srgb,var(--c-green) 55%,transparent);background:color-mix(in srgb,var(--c-green) 9%,var(--sheet));color:var(--c-green);cursor:pointer}.wkopen:hover{background:color-mix(in srgb,var(--c-green) 18%,var(--sheet))}.wkopen b{font-weight:700}
-html.simple .wkopen{background:none;color:var(--ink);border-color:var(--line)}html.simple .bkms,html.simple .bkreq{color:var(--ink)}.bkask{margin-top:8px}.bkask input{width:100%;margin:6px 0;min-height:42px}
+.bkask{margin-top:8px}.bkask input{width:100%;margin:6px 0;min-height:42px}
 .bkform input,.bkform select{font:inherit;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--sheet);color:var(--ink)}
 @media(max-width:1400px){.simplebtn .tlabel{display:none}}
 .uselast{display:flex;gap:4px;align-items:center}.uselast input{flex:1;min-width:0}
@@ -982,7 +987,6 @@ html.simple .wkopen{background:none;color:var(--ink);border-color:var(--line)}ht
 .bellbtn{position:relative}.bellbtn svg{width:20px;height:20px}.belln{position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--c-rose);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}
 .ntlist{display:grid;margin-top:6px;max-height:60vh;overflow:auto}.ntrow{display:grid;grid-template-columns:10px minmax(0,1fr);gap:10px;align-items:start;text-align:left;width:100%;padding:10px 4px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;cursor:pointer}.ntrow:first-child{border-top:0}.ntrow:hover{background:var(--soft)}
 .ntrow .ntm{display:grid;gap:1px}.ntk{width:8px;height:8px;border-radius:50%;margin-top:7px;background:var(--line)}.ntrow.new .ntk{background:var(--c-blue)}.ntrow.new b{color:var(--ink)}.ntrow:not(.new) b{font-weight:600;color:var(--mute)}
-html.simple .belln{background:var(--ink)}
 .tbbridge{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;padding:14px 16px;border-radius:16px;background:var(--hero);border:1px solid var(--line);margin:12px 0 6px}.tbbridge>div{display:grid;gap:2px}.tbbridge svg{width:22px;height:22px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round}
 .tblist{display:grid;gap:6px}.tbrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--sheet);cursor:pointer}.tbrow.chk{grid-template-columns:minmax(0,1fr) auto auto;cursor:default}.tbrow input{width:20px;height:20px}.tbw{display:grid;min-width:0}.tbamt{font-weight:700;font-variant-numeric:tabular-nums}.tbbar{margin:4px 0 8px;align-items:center}
 .stat.s5{--sc:var(--c-teal)}.s-bill{--sd:var(--c-teal)}.s-unpaid{--sd:var(--c-rose)}.s-docs{--sd:var(--c-orange)}
@@ -993,17 +997,62 @@ html.simple .belln{background:var(--ink)}
 .mcopts{display:grid;gap:8px;margin:8px 0}.mcopt{text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:inherit;cursor:pointer;min-height:48px}.mcopt:hover:not(:disabled){border-color:var(--blue)}.mcopt.right{border-color:var(--c-green);background:color-mix(in srgb,var(--c-green) 12%,var(--sheet))}.mcopt.wrong{border-color:var(--c-rose);background:color-mix(in srgb,var(--c-rose) 10%,var(--sheet))}.mcres{font-weight:700;margin:4px 0}.mcres.ok{color:var(--c-green)}.mcres.no{color:var(--c-rose)}
 .pqsum{margin:4px 0 8px}.pqfold{margin:6px 0}.pqfold summary{cursor:pointer;font-weight:600;padding:6px 0}.pqfold .reslist2 li{display:flex;justify-content:space-between;gap:10px}.pqlow{color:var(--c-rose);font-weight:700}
 .wncard{max-width:540px!important}.wncard>.row{position:sticky;bottom:-22px;background:var(--sheet);padding:10px 0 4px;margin-bottom:-4px}.wnlist{margin:0;padding-left:20px;display:grid;gap:8px;line-height:1.45}
+.wtctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 8px}.wtres{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1 1 240px;padding:2px}.wtres::-webkit-scrollbar{display:none}
+.wtres button{flex:none;min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:inherit;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}.wtres button.on{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.wtwho{margin:0 0 6px}
+.wtscroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--sheet)}
+.wt{--hr:26px;--lw:minmax(14px,1fr);min-width:100%}.wt.many{min-width:calc(44px + 7 * max(96px, var(--lanes) * 20px))}
+.wthead{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr));position:sticky;top:0;z-index:3;background:var(--sheet);border-bottom:1px solid var(--line)}
+.wtday{display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 2px;border:0;border-left:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer;min-width:0}.wtday span{font-size:12px;color:var(--mute)}.wtday b{font-size:17px}.wtday.today b{color:var(--sheet);background:var(--blue);border-radius:999px;min-width:28px;padding:0 6px}
+.wtlab{display:flex!important;width:100%;margin-top:3px}.wtlab i{flex:1;font-style:normal;font-size:10px;font-weight:700;color:var(--mute);text-align:center;overflow:hidden;white-space:nowrap}
+.wtbody{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr));height:calc(24 * var(--hr));position:relative;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--hr) - 1px),color-mix(in srgb,var(--line) 70%,transparent) calc(var(--hr) - 1px),color-mix(in srgb,var(--line) 70%,transparent) var(--hr))}
+.wthours{display:grid;grid-template-rows:repeat(24,var(--hr))}.wthours span{font-size:10.5px;color:var(--mute);padding:1px 4px 0 0;text-align:right;transform:translateY(-6px)}.wthours span:first-child{transform:none}
+.wtcol{display:flex;border-left:1px solid var(--line);min-width:0}.wtcol.today{background:color-mix(in srgb,var(--blue) 4%,transparent)}
+.wtlane{position:relative;flex:1 1 0;min-width:0;border-left:1px dotted color-mix(in srgb,var(--line) 80%,transparent)}.wtlane:first-child{border-left:0}
+.wtlane.held{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c-rose) 10%,transparent) 0 6px,transparent 6px 12px)}
+.wtfree{position:absolute;left:2px;right:2px;border:0;border-radius:6px;background:color-mix(in srgb,var(--c-green) 13%,transparent);cursor:pointer;padding:0;color:var(--c-green);font:inherit;display:flex;align-items:flex-start;justify-content:center;overflow:hidden}.wtfree:hover:not(:disabled){background:color-mix(in srgb,var(--c-green) 24%,transparent);outline:1px dashed var(--c-green)}.wtfree:disabled{cursor:default}
+.wtfree span{font-size:10.5px;font-weight:700;line-height:1.2;padding-top:4px;text-align:center}
+.wtb.bk{position:absolute;left:2px;right:2px;min-height:0;padding:1px 3px;border-radius:6px;border-width:0 0 0 3px;overflow:hidden;gap:0;z-index:1;box-shadow:0 1px 2px rgba(0,0,0,.12);background:color-mix(in srgb,var(--c-blue) 16%,var(--sheet))}
+.wtb.bk b{font-size:10.5px;line-height:1.25}.wtb.bk span{font-size:10.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.wt.many .wtb.bk{left:1px;right:1px;border-left-width:0;border-radius:3px}
+.wtb.bk.lesson{background:color-mix(in srgb,var(--c-blue) 22%,var(--sheet))}.wtb.bk.solo,.wtb.bk.checkride{background:color-mix(in srgb,var(--c-indigo) 22%,var(--sheet))}.wtb.bk.rental{background:color-mix(in srgb,var(--c-teal) 24%,var(--sheet))}.wtb.bk.ground{background:color-mix(in srgb,var(--c-violet) 22%,var(--sheet))}.wtb.bk.discovery{background:color-mix(in srgb,var(--c-amber,#d97706) 24%,var(--sheet))}.wtb.bk.maintenance{background:color-mix(in srgb,var(--mute) 30%,var(--sheet))}.wtb.bk.done{opacity:.75}
+.wtpast{position:absolute;left:0;right:0;top:0;background:color-mix(in srgb,var(--mute) 9%,transparent);pointer-events:none}.wtoff{position:absolute;left:0;right:0;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--mute) 14%,transparent) 0 5px,transparent 5px 10px);pointer-events:none}
+.wtheld{position:absolute;top:4px;left:0;right:0;text-align:center;font-size:10px;font-weight:700;color:var(--c-rose)}
+.wtlane .nowline{position:absolute;left:0;right:0;height:2px;background:var(--c-rose);z-index:2;pointer-events:none}
+.wtkey{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 0}.wtkey i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}.k-free{background:color-mix(in srgb,var(--c-green) 25%,transparent)}.k-bk{background:color-mix(in srgb,var(--c-blue) 30%,var(--sheet))}.k-past{background:color-mix(in srgb,var(--mute) 18%,transparent)}.k-off{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--mute) 30%,transparent) 0 3px,transparent 3px 6px)}.k-held{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c-rose) 30%,transparent) 0 3px,transparent 3px 6px)}
+@media(max-width:600px){.wt{--hr:22px}.wthead,.wtbody{grid-template-columns:34px repeat(7,minmax(0,1fr))}.wthours span{font-size:9.5px}.wtday b{font-size:15px}.wtb.bk span{display:none}.wtfree span{font-size:9px}}
+#dashHome{margin-bottom:6px}.dhome .dhstuh{margin:6px 4px 0}.dhome .dhstuh h3::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c-blue);margin-right:8px;vertical-align:1px}
+.dhneeds .oflist{padding:0}#dhNeeds #dashAlerts{display:grid}#dhNeeds .mxwarn{margin:0;gap:0}
+#dhNeeds .mxw,#dhNeeds .remind,#dhNeeds .bknag{margin:0!important;border:0!important;border-top:1px solid var(--line)!important;border-left:3px solid #d9a400!important;border-radius:0!important;box-shadow:none!important;padding:12px 16px}
+#dhNeeds .mxw.red{border-left-color:var(--bdI)!important}#dhNeeds #dashAlerts>:first-child,#dhNeeds .mxwarn:first-child>.mxw:first-child{border-top:0!important}
+#v-dashboard>#dashHome+#wnBox:empty{display:none}
+.ofhome .fleet{display:grid;gap:0}.ofhome .fleet .frow{border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;margin:0;padding:12px 16px}.ofhome .fleet .frow:first-child{border-top:0}
+.fleetal .oflist{padding:0}.fleetal .mxwarn{margin:0;gap:0}.fleetal .mxw{border:0!important;border-top:1px solid var(--line)!important;border-left:3px solid #d9a400!important;border-radius:0!important;box-shadow:none!important}.fleetal .mxw.red{border-left-color:var(--bdI)!important}.fleetal .mxw:first-child{border-top:0!important}
+.ofsech{min-height:30px}
+.stuhome2{margin-top:4px}.stuhome2 .stage .reqs{margin:0 0 6px;padding:0;list-style:none}.stuhome2 .stage .reqs li.ok{color:var(--c-green)}.stuhome2 .ofsec .stucard{margin:0}
+.renthome{gap:14px}.renthome .stucard{margin:0}.renthrs{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mute);margin:0 0 2px}
+@media(max-width:600px){.stutop{flex-wrap:wrap;gap:8px}.stutop>.row{flex-wrap:wrap!important;gap:6px}.stutop .btn{min-height:40px;padding:6px 12px}}
+.themegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}.themesw{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--sheet);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;min-height:44px}
+.themesw i{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}.themesw.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}.themesw input[type=color]{width:26px;height:26px;border:0;padding:0;background:none;cursor:pointer;flex:none}
+.wtmarks{position:absolute;top:1px;right:2px;display:flex!important;gap:1px}.wtmarks i{font-style:normal;font-size:10px;line-height:1;font-weight:800;color:var(--c-amber,#b45309);background:none;padding:0}.wtmarks .bkreq{color:var(--c-rose)}
+.rentcal{display:grid;gap:4px}.rentbk{cursor:default}.wt .wtb.bk.booked{background:color-mix(in srgb,var(--mute) 28%,var(--sheet));border-left-color:var(--mute)}.wt .wtb.bk.rental.mine{background:color-mix(in srgb,var(--blue) 30%,var(--sheet));border-left-color:var(--blue)}.wtcol.sel{background:color-mix(in srgb,var(--blue) 7%,transparent)}
+.wtout{position:absolute;left:2px;right:2px;border-radius:6px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink) 16%,var(--sheet)) 0 5px,color-mix(in srgb,var(--ink) 8%,var(--sheet)) 5px 10px);z-index:1;pointer-events:auto;display:flex;justify-content:center}.wtout span{font-size:10px;font-weight:700;color:var(--ink);padding-top:3px}
+.k-out{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink) 30%,transparent) 0 3px,transparent 3px 6px)}
+.wsbar{display:none}@media(max-width:600px){.top #wsSel{display:none}.wsbar:not([hidden]){display:flex;align-items:center;gap:8px;padding:6px 14px;background:var(--sheet);border-bottom:1px solid var(--line)}.wsbar .wssel{flex:1;max-width:none}}
+.wssel{max-width:200px;min-height:40px;border-radius:999px;padding:6px 12px;font:inherit;font-weight:600;font-size:14px;background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+@media(max-width:600px){.wssel{max-width:130px;font-size:13px}}
 </style>
 </head>
 <body>
 <header class="top">
   <h1 class="logo"><a href="#dashboard" aria-label="Clearing Turn: dashboard"><svg class="lgsw" viewBox="0 0 480 96" aria-hidden="true"><path d="M14,86 Q236,-14 430,58" fill="none" stroke="#E8590C" stroke-width="7" stroke-linecap="round" stroke-dasharray="12 10"/><g transform="translate(446,64) rotate(111) scale(1.25)"><path d="M0,-18 C1.6,-18 2.6,-16 2.6,-13 L2.6,-5 L19,3 L19,7 L2.6,3 L2.6,11 L7,14.5 L7,17 L0,15.5 L-7,17 L-7,14.5 L-2.6,11 L-2.6,3 L-19,7 L-19,3 L-2.6,-5 L-2.6,-13 C-2.6,-16 -1.6,-18 0,-18 Z" fill="currentColor"/></g></svg><span>CLEARING TURN</span></a></h1>
   <button type="button" class="themebtn bellbtn" id="bellBtn" hidden aria-label="Notices"></button>
-  <button type="button" class="themebtn simplebtn" id="simpleBtn" aria-pressed="false" title="Simple view: plain lists, no colors or markings"></button>
+  <button type="button" class="themebtn simplebtn" id="simpleBtn" aria-pressed="false" title="Simple View: tidy lists, fewer extras"></button>
   <button type="button" class="themebtn" id="themeBtn" aria-label="Switch to night mode"></button>
+  <select id="wsSel" class="wssel" hidden aria-label="Workspace: your school or your independent students"></select>
   <a href="#home" class="who" id="who">Choose student</a>
   <nav class="tabs"><a href="#dashboard" data-v="dashboard">Dashboard</a><a href="#office" data-v="office" hidden>Office</a><a href="#schedule" data-v="schedule" hidden>Schedule</a><a href="#home" data-v="home">Students</a><a href="#training" data-v="training">Training</a><a href="#lesson" data-v="lesson" hidden>Checkride</a><a href="#weather" data-v="weather">Weather</a><a href="#aircraft" data-v="aircraft">Aircraft</a><a href="#school" data-v="school">School</a><a href="#help" data-v="help" aria-label="Help">?</a></nav>
 </header>
+<div id="wsBar" class="wsbar" hidden><span class="meta">Workspace</span><select id="wsSel2" class="wssel" aria-label="Workspace"></select></div>
 
 <section id="gate" class="gate" hidden>
   <div class="gatebox">
@@ -1024,7 +1073,7 @@ html.simple .belln{background:var(--ink)}
     <p class="meta" style="margin:4px 0 6px">Version 2.2 · built on the Private Pilot ACS (FAA-S-ACS-6C)</p>
     <nav class="helpnav" aria-label="Help topics"><a href="#h-22">New in 2.2</a><a href="#h-around">Getting around</a><a href="#h-students">Students</a><a href="#h-plan">Training plans</a><a href="#h-grading">Grading</a><a href="#h-ckr">Checkride prep</a><a href="#h-dash">Dashboard</a><a href="#h-stuapp">Student app</a><a href="#h-res">Resources and documents</a><a href="#h-office">Office and maintenance</a><a href="#h-sched">Schedule and billing</a><a href="#h-holds">Holds and squawks</a><a href="#h-setup">Set-up and records</a><a href="#h-offline">No signal</a><a href="#h-ac">Aircraft</a><a href="#h-end">Endorsements</a><a href="#h-admin">For admins</a></nav>
     <h3 id="h-22">New in 2.2</h3>
-    <ul><li><b>Simple View</b> (the Simple view button at the top of every page, for every role): larger text and fewer extras. The directory becomes a plain A–Z list. It's remembered for you on every device.</li>
+    <ul><li><b>Simple View</b> (the Simple switch at the top of every page, for every role): card grids become tidy lists and extras step aside; colors stay the same. The directory becomes a plain A–Z list. It's remembered for you on every device.</li>
     <li><b>Notices</b> (the bell): bookings made, changed or cancelled for you, requests, and reminders. With your OK the phone also pops up a notice while the app is open. Text and email notices can be switched on in School → Setup → Messages once the school has a text/email account.</li>
     <li><b>People and documents</b> (Office → People): each profile has a <b>Required documents</b> list (including pilot certificates already held and, if the school asks, insurance). Tick what's still needed and the student is told. <b>New version</b> on a file keeps the old one in the history.</li>
     <li><b>Requests:</b> students and renters use <b>Ask to change</b> on locked details, or <b>Ask to be removed</b>. The office approves or declines on the office home. Training records are never removed.</li>
@@ -1037,6 +1086,12 @@ html.simple .belln{background:var(--ink)}
     <li><b>Billing</b> (office): <b>To bill</b> lists finished flights not billed yet, shows the last billed flight, and bills several at once. <b>Balances</b> shows Paid up or Balance due per student. <b>Reports</b> and <b>Payroll</b> go by period and export to Excel.</li>
     <li><b>Questions</b> (School → Questions &amp; documents): one editor for lesson, checkride and student practice questions. Pick a bank, open a topic to see every question with Edit and Remove, or Add one. Removed built-ins can be put back; you can also turn off all built-ins in a bank.</li>
     <li><b>Practice scores:</b> student practice is multiple choice and scored (students can pick unscored flashcards instead). On the student's Student app panel you see when they practiced, their average, the score per topic and the most-missed questions.</li>
+    <li><b>Schedule:</b> Week is the first view. Each day runs from midnight to midnight, top to bottom; green is open time, colored blocks are bookings, grey is past. Pick one airplane (or instructor) with the buttons above the week, or <b>All</b> to see them side by side. Tap open time to book that airplane at the hour you tapped. Any number of airplanes fits; the chips scroll.</li>
+    <li><b>Home pages</b> for instructors, maintenance, students and renters now follow the office home: greeting, tiles you can tap, quick actions, today's schedule and what needs you.</li>
+    <li><b>School colors</b> (admins: School → School → School colors): choose a scheme, pick your own color, or tap <b>Match our logo</b>. Everyone at the school sees it.</li>
+    <li><b>What students see</b> (admins: School → Setup): students always see their next lesson, homework and progress. Their account (billing), booked lessons, documents, practice, logbook and My info can each be turned on or off; billing starts off. While a school is getting set up, an instructor can use the app on their own and turn the rest on later.</li>
+    <li><b>Independent students:</b> an admin can let instructors also teach on their own (School → Setup → School details). The instructor then sets up a private workspace (School → You → Set up my independent students), optionally with the school's syllabus. Switch between the school and your independent students with the workspace picker at the top. The school never sees those students, airplanes, lessons or payments; its schedule only shows you as busy (grey stripes in the Instructors week view), and nobody can double-book you across the two. Record payments (Zelle, cash) on each independent student's Account.</li>
+    <li><b>Renters</b> see how busy each airplane is on their home; <b>Book a rental</b> or tapping a day opens the week calendar for that airplane to pick an open time.</li>
     <li><b>What's new</b> shows once per person per update, with only the parts for your role.</li></ul>
     <h3 id="h-around">Getting around</h3>
     <ul><li>On a phone the main tabs sit at the bottom of the screen; <b>More</b> holds the rest. Extra actions on a row or page are under <b>More</b> too, so screens stay short.</li><li><b>Dashboard</b> (the start page): every student you can see at a glance (score, last flight, last remark, next lesson, holds), plus the <b>Milestones</b> tab: who is close to a solo, cross-country, stage check or checkride, for the whole school.</li>
@@ -1372,7 +1427,7 @@ async function initStore() {
   SB = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   SB.auth.onAuthStateChange((ev, session) => {
     if (ev === "PASSWORD_RECOVERY") { showGate("newpass"); return; }
-    if (ev === "SIGNED_OUT") { ME = null; STUDENTS = []; SCHOOLS = []; STU = null; STU_RES = null; RENT = null; NT.list = []; NT.rem = []; try { $("#bellBtn").hidden = true; } catch (e) {} document.body.classList.remove("stumode", "rentmode"); localStorage.removeItem("ckr:stuview"); showGate("auth"); }
+    if (ev === "SIGNED_OUT") { try { applyTheme(null); } catch (e) {} ME = null; STUDENTS = []; SCHOOLS = []; STU = null; STU_RES = null; RENT = null; NT.list = []; NT.rem = []; try { $("#bellBtn").hidden = true; } catch (e) {} document.body.classList.remove("stumode", "rentmode"); localStorage.removeItem("ckr:stuview"); showGate("auth"); }
   });
   let data = null; try { ({ data } = await SB.auth.getSession()); } catch (e) {}
   if (!data || !data.session) { ready = true; showGate("auth"); return; }
@@ -2148,7 +2203,7 @@ function visibleStudents() { return STUDENTS.filter(x => !x.archived).sort((a, b
 const ckrStageMap = () => store.get("ckr:ckrStage", {});
 function setCkrStage(sid, on) { const m = ckrStageMap(); if (!!m[sid] === !!on) return; if (on) m[sid] = 1; else delete m[sid]; store.set("ckr:ckrStage", m); paintTabs(); }
 const ckrTabOn = x => !!x && (ckrMode(x) || !!ckrStageMap()[x.id]);
-function paintTabs() { const on = ckrTabOn(cur()), a = document.querySelector('.tabs a[data-v="lesson"]'), w = document.querySelector('.tabs a[data-v="weather"]'); if (a) a.hidden = !on; if (w) w.hidden = on;
+function paintTabs() { paintSchoolTheme(); try { paintWs(); } catch (e) {} const on = ckrTabOn(cur()), a = document.querySelector('.tabs a[data-v="lesson"]'), w = document.querySelector('.tabs a[data-v="weather"]'); if (a) a.hidden = !on; if (w) w.hidden = on;
   const sr = typeof staffRole === "function" && school() ? staffRole() : "", ofc = document.querySelector('.tabs a[data-v="office"]'); document.body.classList.toggle("staffmode", !!sr); document.body.dataset.role = sr;
   const ok = allowedTabs(); document.querySelectorAll(".tabs a").forEach(t => { const v = t.dataset.v; if (v === "lesson" || v === "weather") { if (!ok.has(v)) t.hidden = true; return; } t.hidden = !ok.has(v); }); if (ofc) ofc.hidden = !ok.has("office"); }
 const STAFF_TABS = { office: ["office", "aircraft", "school", "help"], maintenance: ["aircraft", "school", "help"] };
@@ -2710,7 +2765,7 @@ async function renderSchool(skipFetch) {
       <div class="panel"><h3 style="font-size:20px">Invite instructors</h3>
         ${admin ? `<p class="meta" style="margin:4px 0 8px">Send this link to your instructors. They open it, create an account, and they're in. Students stay private to whoever adds them until they're shared.</p><div class="linkbox" id="scLink">${esc(inviteLink(sc.join_code))}</div><div class="row" style="margin-top:8px"><button class="btn pri" id="scCopy">Copy invite link</button>${navigator.share ? `<button class="btn" id="scShare">Send…</button>` : ""}<button class="btn ghost" id="scNew">Make a new link</button></div><p class="meta" style="margin:6px 0 0">Join code if someone needs to type it: <b>${esc(sc.join_code)}</b>. A new link stops the old one working; current instructors stay.</p>`
           : `<p class="meta" style="margin:4px 0 0">Ask an admin for the join code.</p>`}</div>
-      ${admin && feat("studentApp") ? logoBoxHtml(sc) : ""}
+      ${admin && feat("studentApp") ? logoBoxHtml(sc) : ""}${admin ? themeBoxHtml(sc) : ""}
     </div>
     ${NEED_UPDATE ? `<div class="warn" style="margin-top:16px"><b>One-time database update needed.</b> ${admin ? "Open Supabase → SQL Editor → New query, paste the contents of <b>schema.sql</b> and click Run. Then reload the app." : "Ask your admin to run the syllabus update in Supabase."} Syllabi and training plans switch on after that.</div>` : `<h3 class="sect">Syllabi</h3><div class="panel"><p class="meta" style="margin:0 0 8px">${sc.role === "admin" || sc.canSyl ? "You can build and edit this school's syllabi." : "Only admins and instructors an admin approves can edit syllabi."}</p><div class="row"><a class="btn pri" href="#syllabus" style="text-decoration:none;display:inline-flex;align-items:center">${sc.role === "admin" || sc.canSyl ? "Build or edit syllabi" : "View syllabi"}</a></div></div>`}
     <h3 class="sect">Backups and reports</h3>
@@ -2723,7 +2778,7 @@ async function renderSchool(skipFetch) {
     <div class="sct" data-sct="logbook"><h3 class="sect">My logbook</h3><div class="panel" id="myLb"></div></div>
     <div class="sct" data-sct="content"><div class="panel" id="bankBox" style="margin-top:18px"><p class="meta">Loading the question bank…</p></div>
     ${feat("documents") ? `<div class="panel" id="docsBox" style="margin-top:18px"><p class="meta">Loading documents…</p></div>` : ""}</div>
-    <div class="sct" data-sct="you">
+    <div class="sct" data-sct="you">${indepBoxHtml()}
     ${feat("availability") && caps().teach ? `<div class="panel" id="availBox" style="margin-top:18px"><p class="meta">Loading your availability…</p></div>` : ""}
     <h3 class="sect">My records</h3><div class="panel"><p class="meta" style="margin:0 0 8px">Every endorsement you've given and lesson you've signed (14 CFR 61.189). They stay yours even if you leave this school, and nothing is ever deleted automatically.</p><div class="row"><button class="btn" id="myRecs">Download my records (spreadsheet)</button></div><p class="meta" id="recMsg" style="margin:6px 0 0"></p></div>
     <h3 class="sect">Your instructor certificate and signature</h3>
@@ -2737,7 +2792,7 @@ async function renderSchool(skipFetch) {
   </div>`;
   bindSchoolTabs(el, admin);
   const m = t => $("#scMsg").textContent = t, ym = t => $("#youMsg").textContent = t, bm = t => $("#bkMsg").textContent = t;
-  renderProfileBox(); renderBankBox(); renderDocsBox().catch(() => {}); renderAvailBox().catch(() => {}); renderMfaBox().catch(() => {}); if (admin) { renderAuditBox().catch(() => {}); bindLogoBox(sc); }
+  try { bindIndepBox(); } catch (e) {} renderProfileBox(); renderBankBox(); renderDocsBox().catch(() => {}); renderAvailBox().catch(() => {}); renderMfaBox().catch(() => {}); if (admin) { renderAuditBox().catch(() => {}); bindLogoBox(sc); bindThemeBox(sc); }
   $("#bkJson").onclick = () => backupJSON(bm); if ($("#bkEvery")) bindBackupBox();
   $("#bkCsv").onclick = () => reportCSV(bm);
   const rs = $("#bkRestore"); if (rs) rs.onchange = () => { const f = rs.files && rs.files[0]; if (f) restoreBackup(f, bm); rs.value = ""; };
@@ -4520,8 +4575,14 @@ const WHATS_NEW = ["<b>People directory</b> (Office → People): one profile per
   "Every ground lesson now teaches its topics in a clear start-to-finish order (weather theory goes from what drives the weather through fronts, moisture and the hazards); each area quiz asks only what that area covered, and the lesson quiz mixes them all. Lesson and checkride question banks kept separate; your own syllabus versions; checkride Part 1/Part 2; aircraft tach, 100-hour and annual warnings."];
 /* 2.2: one pop-up per person per update, only the parts that matter to their role (r: all, teach, office, student, renter) */
 const WN22 = [
-  { r: "all", t: "<b>Simple View</b> (the Simple view button at the top): bigger text, fewer extras, on any page. The app remembers it for you." },
+  { r: "all", t: "<b>Simple View</b> (the Simple switch at the top): tidy lists and fewer extras on every page, same colors. The app remembers it for you." },
   { r: "all", t: "<b>Notices</b> (the bell): bookings made, changed or cancelled, requests and reminders, all in one place. Tap a notice to open it." },
+  { r: "all", t: "<b>A cleaner home page</b> for everyone, laid out like the office home: a greeting, the numbers that matter, one-tap actions, today's schedule and what needs you." },
+  { r: "staff", t: "<b>Schedule, week view first:</b> each day runs midnight to midnight, so open time (green) stands out at a glance. Pick one airplane or see them all side by side; tap open time to book it at that hour. Works for any number of airplanes." },
+  { r: "admin", t: "<b>School colors</b> (School → School): pick a color scheme, your own color, or match your logo. Everyone at the school sees it, students and renters too." },
+  { r: "admin", t: "<b>What students see</b> (School → Setup): turn on each part of the student app when your school is ready. Billing stays hidden from students until you turn it on." },
+  { r: "admin", t: "<b>Independent students</b> (School → Setup → School details): let instructors also teach students on their own, in a private workspace the school never sees." },
+  { r: "teach", t: "<b>Independent students</b> (if your school allows it, School → You): a private workspace for students outside the school, with the same syllabus if you like. Switch with the workspace picker at the top. The school only sees that you're busy." },
   { r: "teach", t: "<b>Booking is faster:</b> pick the type, the student and the next lesson from lists; the length comes from the school's defaults and you're set as instructor." },
   { r: "teach", t: "<b>Open time stands out</b> in the week view: tap a free block to book it. Milestones (stage checks, solo, checkride) show on bookings." },
   { r: "teach", t: "<b>Ask for a change</b> on another instructor's booking; they can give it to you, move it or say no." },
@@ -4539,8 +4600,9 @@ const WN22 = [
   { r: "student", t: "<b>Required documents</b> on My info show what the office still needs from you." },
   { r: "student", t: "<b>Practice</b> is now multiple choice, so you get a real score. Prefer flashcards? Tick “Flashcards instead”." },
   { r: "renter", t: "<b>Ask for an instructor</b> when you book: pick one and they accept or decline. <b>Call office</b> is one tap away." },
+  { r: "renter", t: "<b>Book from a calendar:</b> your home shows how busy each airplane is; Book a rental (or tap a day) opens the week calendar so you can pick an open time." },
   { r: "renter", t: "<b>My info:</b> ask the office to change locked details, or to remove your account." }];
-function wnRoles() { if (RENT) return ["all", "renter"]; if (STU) return ["all", "student"]; const c = typeof caps === "function" && school() ? caps() : {}; const r = ["all"]; if (c.teach || c.admin) r.push("teach"); if (c.office || c.admin) r.push("office"); return r; }
+function wnRoles() { if (RENT) return ["all", "renter"]; if (STU) return ["all", "student"]; const c = typeof caps === "function" && school() ? caps() : {}; const r = ["all", "staff"]; if (c.teach || c.admin) r.push("teach"); if (c.office || c.admin) r.push("office"); if (c.admin) r.push("admin"); return r; }
 function wnSeen() { return (ME && store.get("ct:seen:" + ME, "") === NEW_VER) || MYMETA.seenVer === NEW_VER; }
 function wnMark() { if (ME) store.set("ct:seen:" + ME, NEW_VER); store.set("ct:seenVer", NEW_VER); if (MYMETA.seenVer !== NEW_VER) { MYMETA.seenVer = NEW_VER; try { SB && SB.auth.updateUser({ data: { seenVer: NEW_VER } }); } catch (e) {} } }
 function showWhatsNew() {
@@ -4564,7 +4626,8 @@ async function renderOverview() {
   const wn = whatsNewHtml(); let wb = $("#wnBox"); if (!wb) { wb = document.createElement("div"); wb.id = "wnBox"; el.parentNode.insertBefore(wb, el); }
   wb.innerHTML = wn; const wk = $("#wnOk"); if (wk) wk.onclick = () => { store.set("ct:seenVer", NEW_VER); wb.innerHTML = ""; };
   let bx = $("#dashAlerts"); if (!bx) { bx = document.createElement("div"); bx.id = "dashAlerts"; el.parentNode.insertBefore(bx, el); }
-  loadAircraft(true).then(async () => { let sa = "", ha = "", rn = ""; try { await loadHolds(true); } catch (e) {} try { sa = await staffAlertsHtml(); } catch (e) {} try { ha = await holdAlertsHtml(); } catch (e) {} try { rn = await recordsNagHtml(); } catch (e) {} if (!bx.isConnected) return; let mn = "", sl = ""; try { mn = await mfaNagHtml(); } catch (e) {} try { sl = await slogPendingAlert(); } catch (e) {} if (!bx.isConnected) return; bx.innerHTML = backupNagHtml() + ha + sa + sl + rn + (feat("aircraft") ? mxWarnHtml() : "") + mn; bindMxWarn(bx); bindMfaNag(bx); bx.querySelectorAll("[data-slgo]").forEach(z => z.onclick = () => openStudent(z.dataset.slgo, "student")); bindStaffAlerts(bx); bindHoldAlerts(bx); bindRecordsNag(bx); holdRequestPopup().catch(() => {}); compactAlerts(bx); const bn = $("#bkNag"); if (bn) bn.onclick = () => { setTimeout(() => { const b = $("#bkEvery"); if (b) b.scrollIntoView({ block: "center" }); }, 700); }; const bl = $("#bkLater"); if (bl) bl.onclick = () => { store.set("ct:bkLater:" + school().id, Date.now()); bx.querySelector(".bknag").remove(); }; }).catch(() => {});
+  try { renderDashHome(bx); } catch (e) {}
+  loadAircraft(true).then(async () => { let sa = "", ha = "", rn = ""; try { await loadHolds(true); } catch (e) {} try { sa = await staffAlertsHtml(); } catch (e) {} try { ha = await holdAlertsHtml(); } catch (e) {} try { rn = await recordsNagHtml(); } catch (e) {} if (!bx.isConnected) return; let mn = "", sl = ""; try { mn = await mfaNagHtml(); } catch (e) {} try { sl = await slogPendingAlert(); } catch (e) {} if (!bx.isConnected) return; bx.innerHTML = backupNagHtml() + ha + sa + sl + rn + (feat("aircraft") ? mxWarnHtml() : "") + mn; bindMxWarn(bx); bindMfaNag(bx); bx.querySelectorAll("[data-slgo]").forEach(z => z.onclick = () => openStudent(z.dataset.slgo, "student")); bindStaffAlerts(bx); bindHoldAlerts(bx); bindRecordsNag(bx); holdRequestPopup().catch(() => {}); compactAlerts(bx); paintDashNeeds(bx); const bn = $("#bkNag"); if (bn) bn.onclick = () => { setTimeout(() => { const b = $("#bkEvery"); if (b) b.scrollIntoView({ block: "center" }); }, 700); }; const bl = $("#bkLater"); if (bl) bl.onclick = () => { store.set("ct:bkLater:" + school().id, Date.now()); bx.querySelector(".bknag").remove(); }; }).catch(() => {});
   const tabs = `<div class="segtabs ovtabs" role="tablist"><button data-ovtab="students" role="tab" class="${OV_TAB !== "ms" ? "on" : ""}">Students</button><button data-ovtab="ms" role="tab" class="${OV_TAB === "ms" ? "on" : ""}">Milestones</button></div>`;
   if (OV_TAB === "ms") return renderMilestones(el, tabs);
   const list = visibleStudents();
@@ -4587,6 +4650,7 @@ async function renderOverview() {
   const sorters = { days: (a, b) => (!!a.h - !!b.h) || (b.d ?? -1) - (a.d ?? -1), name: (a, b) => a.x.name.localeCompare(b.x.name), avg: (a, b) => (a.s && a.s.avg != null ? a.s.avg : 9) - (b.s && b.s.avg != null ? b.s.avg : 9), recent: (a, b) => (b.x.lastAt || 0) - (a.x.lastAt || 0), hold: (a, b) => (!!b.h - !!a.h) || ((a.h || {}).back || "9").localeCompare((b.h || {}).back || "9") };
   rows.sort(sorters[OV_SORT] || sorters.days);
   const act = rows.filter(r => !r.h), cnt = c => act.filter(r => dayClass(r.d) === c).length, held = rows.length - act.length;
+  try { paintDashDue(act.filter(r => r.d == null || r.d > 14).length); } catch (e) {}
   const avgCls = v => v == null ? "none" : v >= 3 ? "ok" : v >= 2 ? "warn" : "bad";
   const due = rows.filter(r => holdDue(r.h)), dls = rows.flatMap(r => deadlinesOf(r.x).filter(d => d.st !== "ok").map(d => ({ ...d, x: r.x })));
   await loadMyFlights(); const duty = dutyHtml(), pr = passRate(ME);
@@ -4629,6 +4693,48 @@ async function renderOverview() {
   el.querySelectorAll("[data-ov]").forEach(c => { const go2 = () => openStudent(c.dataset.ov, "student"); c.onclick = go2; c.onkeydown = e => { if (e.key === "Enter" && e.target === c) go2(); }; });
   updateRemindBadge();
 }
+
+/* ---------- one home layout for every role (the office home's look): greeting, tiles, quick actions, today + what needs you ---------- */
+function homeTile(k, cls, n, label, sub, ico, id) { return `<button class="stat ${cls}" data-home="${esc(k)}" ${id ? `id="${id}"` : ""}><span class="static">${ico}</span><span class="statn">${n}</span><span class="statl">${esc(label)}</span><span class="stats">${sub}</span></button>`; }
+function homeSec(title, inner, act, cls, id) { return `<section class="ofsec ${cls || ""}" ${id ? `id="${id}"` : ""}><div class="ofsech"><h3>${title}</h3>${act || ""}</div><div class="oflist">${inner}</div></section>`; }
+function homeHero(sum, search) { const hr = new Date().getHours(), hi = hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
+  return `<section class="ofhero"><div class="ofhero-t"><p class="ofdate">${esc(new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }))}</p><h2>${hi}, ${esc(String(MYNAME || "").split(" ")[0] || "there")}</h2><p class="ofsum">${sum}</p></div>${search ? `<div class="dirsearch big"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="${search.id}" type="search" placeholder="${esc(search.ph)}" maxlength="60" aria-label="${esc(search.ph)}"></div>` : ""}</section>`; }
+function bkTodayRows(bks, who2) { const nowIso = new Date().toISOString();
+  return bks.map(b => `<button class="ofrow ofprow tdrow ${b.ends < nowIso ? "past" : b.starts <= nowIso ? "now" : ""} k-${esc(b.kind)}" data-hbk="${esc(b.id)}"><span class="tdtime"><b>${hhmm(b.starts)}</b><span class="meta">${hhmm(b.ends)}</span></span><span class="tdbar"></span><span><b>${esc(bkWho(b) || BK_KIND[b.kind] || "")}</b><span class="meta">${esc(who2(b))}</span></span>${b.starts <= nowIso && b.ends > nowIso ? `<span class="tag t-green" style="margin-left:auto">Flying now</span>` : ""}</button>`).join(""); }
+async function todayBookings(filter) { const sc = school(); if (!sc || !SB) return []; try { const { data } = await SB.from("bookings").select("*").eq("school_id", sc.id).gte("starts", localIso(today())).lt("starts", localIso(addDays(today(), 1))); return (data || []).filter(b => b.status !== "cancelled" && (!filter || filter(b))).sort((a, b) => a.starts.localeCompare(b.starts)); } catch (e) { return []; } }
+const DH = { bks: [] };
+async function renderDashHome(bx) {
+  const v = $("#v-dashboard"), ov = $("#overview"); if (!v || !ov) return; let h = $("#dashHome");
+  if (!h) { h = document.createElement("div"); h.id = "dashHome"; v.insertBefore(h, v.firstChild); }
+  const list = visibleStudents(), held = list.filter(x => holdOf(x)).length, act = list.length - held, sch = feat("schedule");
+  const acT = id => ((acList().find(a => a.dbId === id) || {}).tail || "");
+  const paint = () => { const bks = DH.bks, nowIso = new Date().toISOString(), nx = bks.find(b => b.ends > nowIso); bx = bx || $("#dashAlerts"); if (bx && bx.parentNode) bx.remove();
+    h.innerHTML = `<div class="ofhome dhome">${homeHero(`${sch ? (bks.length ? `${bks.length} on your schedule today${nx ? `; next at <b>${hhmm(nx.starts)}</b>${bkWho(nx) ? " with " + esc(bkWho(nx).split(" ")[0]) : ""}` : ""}.` : "Nothing on your schedule today.") : ""} <span id="dhSum"></span>`, list.length ? { id: "dhFind", ph: "Find a student…" } : null)}
+      <div class="ofstats">${sch ? homeTile("sched", "s1", bks.length, "Flights today", nx ? `next ${hhmm(nx.starts)}` : bks.length ? "all done" : "none booked", `<svg viewBox="0 0 24 24">${NAVICO.schedule}</svg>`) : ""}
+        ${homeTile("students", "s4", act, "Active students", held ? `${held} on hold` : "none on hold", ICO.person)}
+        ${homeTile("needs", "s2", "–", "Need you", "checking…", ICO.shield, "dhNeedT")}
+        ${homeTile("due", "s3", "–", "Due for a flight", "14+ days since the last one", ICO.clock, "dhDueT")}</div>
+      <div class="ofquick">${sch && canBook() ? `<button class="qa" data-hq="book"><span>${ICO.clock}</span>Book a flight</button>` : ""}<button class="qa" data-hq="add"><span>${ICO.person}</span>Add a student</button>${caps().teach ? `<button class="qa" data-hq="log"><span>${ICO.file}</span>My logbook</button>` : ""}${document.querySelector('.tabs a[data-v="weather"]:not([hidden])') ? `<button class="qa" data-hq="wx"><span>${ICO.train}</span>Weather</button>` : ""}</div>
+      <div class="ofcols">${sch ? homeSec("Today on your schedule", bkTodayRows(bks, b => [BK_KIND[b.kind], acT(b.aircraft_id)].filter(Boolean).join(" · ")) || `<div class="ofrow meta">Nothing booked for you today.</div>`, `<a class="btn ghost xs" href="#schedule">Open schedule</a>`, "s-sched") : ""}
+        <div class="oftoday">${homeSec("Needs you", `<div class="ofrow meta dhnone">All caught up.</div>`, "", "s-check dhneeds", "dhNeeds")}</div></div>
+      <div class="ofsech dhstuh"><h3>Your students</h3></div></div>`;
+    const slot = h.querySelector("#dhNeeds .oflist"); if (bx) { slot.appendChild(bx); paintDashNeeds(bx); }
+    h.querySelectorAll("[data-hbk]").forEach(b => b.onclick = () => { const bk = DH.bks.find(z => z.id === b.dataset.hbk); if (bk) { SCH.list = SCH.list && SCH.list.length ? SCH.list : DH.bks; openBookingDetail(bk); } });
+    h.querySelectorAll("[data-home]").forEach(b => b.onclick = () => { const k = b.dataset.home;
+      if (k === "sched") location.hash = "schedule"; else if (k === "needs") $("#dhNeeds").scrollIntoView({ behavior: "smooth", block: "start" });
+      else { if (k === "due") { OV_SORT = "days"; store.set("ckr:ovSort", OV_SORT); OV_TAB = "students"; renderOverview(); } setTimeout(() => $("#overview").scrollIntoView({ behavior: "smooth", block: "start" }), 50); } });
+    h.querySelectorAll("[data-hq]").forEach(b => b.onclick = () => { const k = b.dataset.hq;
+      if (k === "book") openBooking(null, { day: today() }); else if (k === "add") { location.hash = "home"; setTimeout(() => { const n = $("#newName"); if (n) n.focus(); }, 300); }
+      else if (k === "log") { store.set("ckr:sct", "logbook"); location.hash = "school"; } else if (k === "wx") location.hash = "weather"; });
+    const fi = $("#dhFind"); if (fi) { fi.oninput = () => { const q = fi.value.trim().toLowerCase(); document.querySelectorAll("#overview [data-ov]").forEach(c => { c.hidden = !!q && !((c.querySelector("h4") || {}).textContent || "").toLowerCase().includes(q); }); };
+      fi.onkeydown = e => { if (e.key !== "Enter") return; const vis = [...document.querySelectorAll("#overview [data-ov]")].filter(c => !c.hidden); if (vis.length === 1) openStudent(vis[0].dataset.ov, "student"); else $("#overview").scrollIntoView({ behavior: "smooth" }); }; }
+    if (DH.due != null) paintDashDue(DH.due); };
+  if (!h.innerHTML) paint();
+  DH.bks = sch ? await todayBookings(b => b.instructor_id === ME) : []; if (!h.isConnected) return; paint();
+}
+function paintDashNeeds(bx) { const t = $("#dhNeedT"); if (!t || !bx) return; const n = [...bx.querySelectorAll(".mxw, .bknag, .remind")].filter(r => !r.parentElement.closest(".mxw")).length;
+  t.querySelector(".statn").textContent = n; t.querySelector(".stats").textContent = n ? "below" : "all caught up"; const no = document.querySelector("#dhNeeds .dhnone"); if (no) no.hidden = n > 0; const sm = $("#dhSum"); if (sm) sm.textContent = n ? `${n} thing${n === 1 ? "" : "s"} for you below.` : "Nothing waiting on you."; }
+function paintDashDue(n) { DH.due = n; const t = $("#dhDueT"); if (!t) return; t.querySelector(".statn").textContent = n; t.querySelector(".stats").textContent = n ? "14+ days since the last one" : "everyone flew lately"; }
 
 /* ---------- holds (why a student isn't flying), reach-out reminders, instructor remarks ---------- */
 const HOLD_REASONS = ["Illness / medical", "Financial", "Out of town / travel", "Work or school schedule", "Weather / scheduling", "Aircraft unavailable", "Waiting on medical certificate", "Waiting on paperwork (TSA, IACRA, student cert.)", "Personal / family", "Taking a break", "Other"];
@@ -5367,10 +5473,18 @@ async function renderFleet(el, list) {
     return { x, items, worst, m, nextOk };
   }).sort((p, q) => rank[p.worst] - rank[q.worst] || p.x.tail.localeCompare(q.x.tail));
   const need = rows.filter(r => r.worst !== "ok").length;
-  el.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><h2 style="font-size:clamp(28px,3.4vw,40px)">Fleet</h2><p class="meta" style="margin:2px 0 0">${rows.length} airplane${rows.length === 1 ? "" : "s"} · ${need ? need + " need" + (need === 1 ? "s" : "") + " a look" : "all good"}</p></div><button class="btn ghost" id="fleetAll">All aircraft</button></div>
-    ${alerts ? `<div class="mxwarn" style="margin-top:12px" id="fleetAlerts">${alerts}</div>` : ""}
-    ${rows.length ? `<div class="fleet">${rows.map(r => `<div class="frow" data-s="${r.worst}"><button type="button" class="fopen" data-fleet="${esc(r.x.id)}" aria-label="Open ${esc(r.x.tail)} maintenance"><span class="fdot" data-s="${r.worst}" aria-hidden="true"></span><span class="fmain"><b>${esc(r.x.tail)}</b> <span class="meta">${esc(r.x.model)}${r.m.tach != null ? " · Tach " + r.m.tach.toFixed(1) : ""}</span>
-      <span class="fitems">${r.items.length ? r.items.map(i => `<span class="duest ${i[0]}">${esc(i[1])}</span>`).join("") : `<span class="meta">${r.nextOk ? "Next: " + esc(r.nextOk.txt) : "Nothing due"}</span>`}</span></span></button><button type="button" class="btn ghost xs" data-acmx="${esc(r.x.id)}">Tach</button><svg class="fchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>`).join("")}</div>` : `<p class="meta" style="margin-top:12px">No airplanes with a tail number yet.</p>`}</div>`;
+  const bks = feat("schedule") ? await todayBookings() : [], nsq = sq.length, held = rows.filter(r => r.m.hold).length, acT = id => ((list.find(a => a.dbId === id) || {}).tail || "");
+  const frow = r => `<div class="frow ofrow" data-s="${r.worst}"><button type="button" class="fopen" data-fleet="${esc(r.x.id)}" aria-label="Open ${esc(r.x.tail)} maintenance"><span class="fdot" data-s="${r.worst}" aria-hidden="true"></span><span class="fmain"><b>${esc(r.x.tail)}</b> <span class="meta">${esc(r.x.model)}${r.m.tach != null ? " · Tach " + r.m.tach.toFixed(1) : ""}</span>
+      <span class="fitems">${r.items.length ? r.items.map(i => `<span class="duest ${i[0]}">${esc(i[1])}</span>`).join("") : `<span class="meta">${r.nextOk ? "Next: " + esc(r.nextOk.txt) : "Nothing due"}</span>`}</span></span></button><button type="button" class="btn ghost xs" data-acmx="${esc(r.x.id)}">Tach</button><svg class="fchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>`;
+  el.innerHTML = `<div class="ofhome">${homeHero(`Fleet: ${rows.length} airplane${rows.length === 1 ? "" : "s"} · ${need ? need + " need" + (need === 1 ? "s" : "") + " a look" : "all good"}.${bks.length ? ` ${bks.length} booking${bks.length === 1 ? "" : "s"} today.` : ""}`)}
+    <div class="ofstats">${homeTile("all", "s1", rows.length, "Airplanes", held ? `${held} on hold` : "none on hold", ICO.train)}${homeTile("need", "s2", need, "Need a look", need ? "inspections, squawks, tach" : "all good", ICO.shield)}${feat("squawks") ? homeTile("sq", "s3", nsq, "Open squawks", nsq ? "to fix" : "none open", ICO.note) : ""}${feat("schedule") ? homeTile("sched", "s4", bks.length, "Booked today", bks.length ? "see the list" : "nothing booked", `<svg viewBox="0 0 24 24">${NAVICO.schedule}</svg>`) : ""}</div>
+    <div class="ofquick">${rows.length ? `<button class="qa" data-fq="tach"><span>${ICO.clock}</span>Log tach</button>` : ""}${feat("schedule") ? `<button class="qa" data-fq="book"><span>${ICO.clock}</span>Book maintenance</button>` : ""}<button class="qa" id="fleetAll"><span>${ICO.train}</span>All aircraft</button></div>
+    <div class="ofcols">${feat("schedule") ? homeSec("Today on the schedule", bkTodayRows(bks, b => [BK_KIND[b.kind], acT(b.aircraft_id), b.instructor_id ? mname(b.instructor_id) : ""].filter(Boolean).join(" · ")) || `<div class="ofrow meta">Nothing booked today.</div>`, `<a class="btn ghost xs" href="#schedule">Open schedule</a>`, "s-sched") : ""}
+      <div class="oftoday">${alerts ? homeSec("Holds and alerts", `<div class="mxwarn" id="fleetAlerts">${alerts}</div>`, "", "s-unpaid fleetal") : ""}
+      ${homeSec("Airplanes, worst first", rows.length ? `<div class="fleet">${rows.map(frow).join("")}</div>` : `<div class="ofrow meta">No airplanes with a tail number yet.</div>`, "", "s-docs")}</div></div></div>`;
+  el.querySelectorAll("[data-home]").forEach(b => b.onclick = () => { const k = b.dataset.home; if (k === "sched") location.hash = "schedule"; else if (k === "all") { AC_ALL = true; AC_FLEET = false; renderAircraft(); } else { const f = el.querySelector(".fleet"); if (f) f.scrollIntoView({ behavior: "smooth", block: "center" }); } });
+  el.querySelectorAll("[data-fq]").forEach(b => b.onclick = () => { if (b.dataset.fq === "book") openBooking(null, { day: today(), kind: "maintenance" }); else { const r = rows.find(z => z.worst !== "ok") || rows[0]; if (r) openMx(r.x, () => renderAircraft()); } });
+  el.querySelectorAll("[data-hbk]").forEach(b => b.onclick = () => { const bk = bks.find(z => z.id === b.dataset.hbk); if (bk) { SCH.list = bks; openBookingDetail(bk); } });
   const fa = el.querySelector("#fleetAlerts"); if (fa) bindHoldAlerts(fa);
   el.querySelector("#fleetAll").onclick = () => { AC_ALL = true; AC_FLEET = false; renderAircraft(); };
   el.querySelectorAll("[data-fleet]").forEach(b => b.onclick = () => { ACV = { id: b.dataset.fleet, tab: "mx" }; renderAircraft(); scrollTo(0, 0); });
@@ -6328,7 +6442,7 @@ function setTheme(t) { document.documentElement.setAttribute("data-theme", t); s
 $("#themeBtn").onclick = () => setTheme(themeNow() === "dark" ? "light" : "dark");
 /* Simple view: the same screens and buttons, without colors, badges and decoration. Each person picks; remembered per account. */
 const simpleKey = () => "ckr:simple:" + (typeof ME !== "undefined" && ME ? ME : "anon");
-function paintSimple() { const on = document.documentElement.classList.contains("simple"), b = $("#simpleBtn"); if (!b) return; b.setAttribute("aria-pressed", on); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="tlabel">${on ? "Simple on" : "Simple"}</span>`; b.setAttribute("aria-label", on ? "Simple view is on. Switch back to the normal view" : "Switch to simple view"); }
+function paintSimple() { const on = document.documentElement.classList.contains("simple"), b = $("#simpleBtn"); if (!b) return; b.setAttribute("aria-pressed", on); b.innerHTML = `<span class="simsw" aria-hidden="true"><i></i></span><span class="tlabel">Simple</span>`; b.title = on ? "Simple View is on: tap for the full view" : "Simple View: tidy lists, fewer extras"; b.setAttribute("aria-label", on ? "Simple view is on. Switch back to the normal view" : "Switch to simple view"); }
 function setSimple(on, keep) { document.documentElement.classList.toggle("simple", !!on); if (keep !== false) { store.set(simpleKey(), !!on); store.set("ckr:simple:last", !!on); try { if (SB && ME) SB.auth.updateUser({ data: { simple: !!on } }); } catch (e) {} } paintSimple(); }
 function loadSimple(meta) { const v = store.get(simpleKey(), null); setSimple(v != null ? v : meta && meta.simple != null ? meta.simple : store.get("ckr:simple:last", false), false); }
 $("#simpleBtn").onclick = () => setSimple(!document.documentElement.classList.contains("simple"));
@@ -6501,7 +6615,7 @@ async function previewAsStudent(x) {
 async function enterStudentMode(acct) {
   STU = { ...acct, view: null, brand: store.get("ckr:stubrand", null) }; document.body.classList.add("stumode"); hideGate();
   await loadStudentView(); renderStudentApp(); loadNotices(); setTimeout(showWhatsNew, 600);
-  loadStuBrand().then(b => { if (b && STU) { STU.brand = b; store.set("ckr:stubrand", b); renderStudentApp(); } });
+  loadStuBrand().then(b => { if (b && STU) { STU.brand = b; store.set("ckr:stubrand", b); paintSchoolTheme(); renderStudentApp(); } }); paintSchoolTheme();
 }
 async function loadStudentView() {
   const { data, error } = await SB.from("student_views").select("data, updated_at").eq("student_id", STU.student_id).maybeSingle();
@@ -6637,6 +6751,31 @@ function ckrReviewHtml(v) {
       ${(o.why || []).length ? `<p class="meta" style="margin:4px 0 0">Why</p><ul class="revwhy">${o.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ul>${v.acs ? `<button class="btn" data-stab="acs" style="margin-top:8px">Open the ACS</button>` : ""}` : ""}
   </div>`;
 }
+/* the student's home, in the same layout as every other home: greeting, tiles, quick actions, then what's next and what to work on */
+function stuHome2Html(v) {
+  if (!v) return stuHomeHtml(v);
+  const nx = v.next, s = v.stage || {}, hw = (v.homework || []).filter(z => z.k), hrs = v.hours || {}, rq = s.reqs || [], rd = rq.filter(r => r.done).length, sec = (t, inner, cls, id) => homeSec(t, inner, "", cls, id);
+  return `<div class="ofhome stuhome2">${homeHero(nx ? `Next lesson: <b>${esc((nx.code ? nx.code + ": " : "") + nx.title)}</b>${nx.date ? ", " + esc(fmtD(nx.date)) : ""}.` : "All lessons complete. Great work!")}
+    <div class="ofstats">${homeTile("upcoming", "s1", nx && nx.date ? esc(fmtD(nx.date).slice(0, 5)) : "–", "Next lesson", nx ? `with ${esc(((v.instr || [])[0] || "your instructor").split(" ")[0])}` : "none planned", `<svg viewBox="0 0 24 24">${NAVICO.schedule}</svg>`, "stuNextT")}
+      ${homeTile("homework", "s2", hw.length, "Homework", hw.length ? "to review" : "all done", ICO.file)}
+      ${homeTile(stuSee("logbook") ? "logbook" : "stage", "s4", fmtH(hrs.total), "Flight hours", `${fmtH(hrs.solo)} solo · ${fmtH(hrs.xc)} cross-country`, ICO.train)}
+      ${homeTile("stage", "s3", rq.length ? `${rd}/${rq.length}` : esc(String(s.n || 1)), `Stage ${s.n || 1}`, esc(s.name || "requirements"), ICO.shield)}</div>
+    <div class="ofquick">${nx ? `<button class="qa" data-stab="upcoming"><span>${ICO.clock}</span>Get ready</button>` : ""}${(v.features || {}).practice === false || !stuSee("practice") ? "" : `<button class="qa" data-stab="practice"><span>${ICO.note}</span>Practice</button>`}${stuSee("logbook") ? `<button class="qa" data-stab="logbook"><span>${ICO.file}</span>My logbook</button>` : ""}${stuSee("myinfo") ? `<button class="qa" data-stab="me"><span>${ICO.person}</span>My info</button>` : ""}</div>
+    <div class="ofcols"><div class="oftoday">${(v.features || {}).schedule !== false && stuSee("schedule") ? sec("Booked", `<div class="ofrow meta" id="stuBkList">Loading…</div>`, "s-sched") : ""}
+      ${sec("Next lesson", nx ? `<div class="ofrow"><b>${esc((nx.code ? nx.code + ": " : "") + nx.title)}</b><div class="meta">${nx.date ? esc(fmtD(nx.date)) + " · " : ""}with ${esc((v.instr || []).join(", ") || "your instructor")}</div>${nx.covers.length ? `<p style="margin:6px 0 0">Covers: ${nx.covers.slice(0, 5).map(c => esc(c.t)).join(", ")}${nx.covers.length > 5 ? "…" : ""}</p>` : ""}</div>` : `<div class="ofrow">All lessons complete.</div>`, "s-open")}</div>
+      <div class="oftoday">${ckrReviewHtml(v)}
+      ${sec("Homework", hw.length ? hw.slice(0, 4).map(z => `<div class="ofrow"><b>${esc(z.title)}</b> <span class="meta">${esc(stuRefs(v, z.src).slice(0, 2).join("; "))}</span></div>`).join("") + (hw.length > 4 ? `<button class="ofrow ofprow linkbtn" data-stab="homework">All ${hw.length} →</button>` : "") : `<div class="ofrow">Nothing to review right now. Nice work!</div>`, "s-docs")}
+      ${sec(`Stage ${s.n || 1}${s.name ? " · " + esc(s.name) : ""}`, `<div class="ofrow stage"><ul class="reqs">${rq.map(r => `<li class="${r.done ? "ok" : ""}">${r.done ? "✓" : "○"} ${esc(r.t)}</li>`).join("")}</ul><p class="sk2">Skills</p><div class="sbar"><i style="width:${s.skill == null ? 0 : Math.max(6, Math.min(100, s.skill))}%"></i></div><p style="margin:4px 0 0"><b>${esc(s.word || "Getting started")}</b>${!s.signed && (s.polish || []).length ? `: ${esc(s.polish.join(" and "))} to polish` : ""}</p>${s.msg ? `<p class="stumsg">${esc(s.msg)}</p>` : ""}</div>`, "s-check")}
+      ${(v.wins || []).length ? sec("Recent wins", v.wins.slice(0, 2).map(w => `<div class="ofrow">${esc(w.text)} <span class="meta">${esc(fmtD(w.d))}</span></div>`).join(""), "s-note") : ""}
+      ${(v.heads || []).length ? sec("Heads up", v.heads.map(hd => `<div class="ofrow">${esc(hd.t)}</div>`).join(""), "s-unpaid") : ""}</div></div></div>`;
+}
+async function fillStuBooked(body) {
+  const el = body.querySelector("#stuBkList"); if (!el) return; const sid = STU && STU.student_id; let up = [];
+  try { const { data } = await SB.from("bookings").select("*").eq("student_id", sid); up = (data || []).filter(b => b.status === "booked" && b.ends > new Date().toISOString()).sort((a, b) => a.starts.localeCompare(b.starts)).slice(0, 5); } catch (e) {}
+  if (!el.isConnected) return; const box = el.parentElement;
+  box.innerHTML = up.length ? up.map(b => `<div class="ofrow tdrow k-${esc(b.kind)}"><span class="tdtime"><b>${esc(fmtD(dayOf(b.starts)).slice(0, 5))}</b><span class="meta">${hhmm(b.starts)}</span></span><span class="tdbar"></span><span><b>${esc(b.lesson_title || BK_KIND[b.kind])}</b><span class="meta">${hhmm(b.starts)}–${hhmm(b.ends)}${b.instructor_id ? "" : ""}</span></span></div>`).join("") : `<div class="ofrow meta">Nothing booked yet. The office or your instructor books your lessons.</div>`;
+  const t = $("#stuNextT"); if (t && up[0]) { t.querySelector(".statn").textContent = fmtD(dayOf(up[0].starts)).slice(0, 5); t.querySelector(".stats").textContent = "at " + hhmm(up[0].starts); }
+}
 function stuHomeHtml(v, preview) {
   if (!v) return `<div class="card"><h2>Welcome!</h2><p>Your instructor hasn't shared your training plan yet. Check back after your next lesson.</p></div>`;
   const nx = v.next, s = v.stage || {}, hw = (v.homework || []).filter(z => z.k).slice(0, 3), hrs = v.hours || {};
@@ -6656,15 +6795,15 @@ function stuHomeHtml(v, preview) {
 function renderStudentApp() {
   const el = $("#v-stu"); if (!el) return; const v = STU && STU.view;
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-stu"));
-  const fz = (v && v.features) || {}, tabs = [["home", "Home"], ["homework", "Homework"], ["upcoming", "Upcoming"], ...(fz.docs === false ? [] : [["docs", "Docs"]]), ...(fz.practice === false ? [] : [["practice", "Practice"]]), ...(v && v.acs ? [["acs", "ACS"]] : []), ["logbook", "Logbook"], ...(fz.billing ? [["account", "Account"]] : []), ["me", "My info"]]; if (!tabs.some(t => t[0] === STU_TAB)) STU_TAB = "home";
+  const fz = (v && v.features) || {}, tabs = [["home", "Home"], ["homework", "Homework"], ["upcoming", "Upcoming"], ...(fz.docs === false || !stuSee("docs") ? [] : [["docs", "Docs"]]), ...(fz.practice === false || !stuSee("practice") ? [] : [["practice", "Practice"]]), ...(v && v.acs ? [["acs", "ACS"]] : []), ...(stuSee("logbook") ? [["logbook", "Logbook"]] : []), ...(fz.billing && stuSee("account") ? [["account", "Account"]] : []), ...(stuSee("myinfo") ? [["me", "My info"]] : [])]; if (!tabs.some(t => t[0] === STU_TAB)) STU_TAB = "home";
   const br = STU.brand || {}, lg = safeLogo(br.logo);
-  el.innerHTML = `<div class="stutop"><div class="stubrand">${lg ? `<img class="schlogo" alt="" src="${lg}">` : ""}<div><p class="meta" style="margin:0">${esc(br.name || (v && v.school) || "")}</p><h2 style="font-size:26px;margin:0">Hi, ${esc(((v && v.name) || "there").split(" ")[0])}</h2></div></div><span class="row" style="flex-wrap:nowrap">${br.phone ? `<a class="btn callbtn" href="${telHref(br.phone)}">${ICO.phone}Call office</a>` : ""}<button class="btn ghost" id="stuOut">Sign out</button></span></div>
+  el.innerHTML = `<div class="stutop"><div class="stubrand">${lg ? `<img class="schlogo" alt="" src="${lg}">` : ""}<div><p class="meta" style="margin:0">Student</p><h2 style="font-size:20px;margin:0">${esc(br.name || (v && v.school) || "Your flight school")}</h2></div></div><span class="row" style="flex-wrap:nowrap">${br.phone ? `<a class="btn callbtn" href="${telHref(br.phone)}">${ICO.phone}Call office</a>` : ""}<button class="btn ghost" id="stuOut">Sign out</button></span></div>
     <nav class="stutabs">${tabs.map(([k, t]) => `<button data-stab="${k}" class="${STU_TAB === k ? "on" : ""}">${t}</button>`).join("")}</nav>
     ${STU.err ? `<p class="msg">${esc(STU.err)}</p>` : ""}<div id="stuBody"></div>`;
   $("#stuOut").onclick = () => SB.auth.signOut();
   el.querySelectorAll(".stutabs [data-stab]").forEach(b => b.onclick = () => { STU_TAB = b.dataset.stab; renderStudentApp(); scrollTo(0, 0); });
   const body = $("#stuBody");
-  if (STU_TAB === "home") { body.innerHTML = stuHomeHtml(v); body.querySelectorAll("[data-stab]").forEach(b => b.onclick = () => { STU_TAB = b.dataset.stab; renderStudentApp(); scrollTo(0, 0); }); }
+  if (STU_TAB === "home") { body.innerHTML = stuHome2Html(v); fillStuBooked(body); body.querySelectorAll("[data-home]").forEach(b => b.onclick = () => { const k = b.dataset.home; STU_TAB = k === "stage" ? "home" : k; if (k === "stage") { const z = body.querySelector(".s-check"); if (z) z.scrollIntoView({ behavior: "smooth" }); return; } renderStudentApp(); scrollTo(0, 0); }); body.querySelectorAll("[data-stab]").forEach(b => b.onclick = () => { STU_TAB = b.dataset.stab; renderStudentApp(); scrollTo(0, 0); }); }
   else if (STU_TAB === "homework") renderStuHomework(body, v);
   else if (STU_TAB === "upcoming") renderStuUpcoming(body, v);
   else if (STU_TAB === "docs") renderStuDocs(body, v);
@@ -6673,7 +6812,7 @@ function renderStudentApp() {
   else if (STU_TAB === "logbook") renderStuLogbook(body, v);
   else if (STU_TAB === "acs") renderStuAcs(body, v);
   else if (STU_TAB === "me") { body.innerHTML = `<p class="meta">Loading…</p>`; renderStuMe(body); }
-  if (STU_TAB === "upcoming" && (v && v.features || {}).schedule) stuBookingsHtml().then(h => { if (h && body.isConnected && STU_TAB === "upcoming") body.insertAdjacentHTML("afterbegin", h); });
+  if (STU_TAB === "upcoming" && (v && v.features || {}).schedule && stuSee("schedule")) stuBookingsHtml().then(h => { if (h && body.isConnected && STU_TAB === "upcoming") body.insertAdjacentHTML("afterbegin", h); });
 }
 function renderStuHomework(body, v) {
   if (!v) { body.innerHTML = stuHomeHtml(null); return; }
@@ -7023,9 +7162,82 @@ function logoBoxHtml(sc) {
 function bindLogoBox(sc) {
   const m = t => { const z = $("#logoMsg"); if (z) z.textContent = t; };
   const f = $("#logoFile"); if (f) f.onchange = async () => { const file = f.files && f.files[0]; f.value = ""; if (!file) return;
-    try { const d = await shrinkImage(file); const { error } = await SB.from("schools").update({ logo: d }).eq("id", sc.id); if (error) throw new Error(/logo|column/i.test(error.message || "") ? "The logo needs the 2.2 database update (run schema.sql again in Supabase)." : errText(error)); sc.logo = d; $("#logoBox").outerHTML = logoBoxHtml(sc); bindLogoBox(sc); m("Saved. Students see it next time they open the app."); } catch (e) { m(e.message); } };
-  const d = $("#logoDel"); if (d) d.onclick = async () => { const { error } = await SB.from("schools").update({ logo: null }).eq("id", sc.id); if (error) return m(errText(error)); sc.logo = null; $("#logoBox").outerHTML = logoBoxHtml(sc); bindLogoBox(sc); };
+    try { const d = await shrinkImage(file); const { error } = await SB.from("schools").update({ logo: d }).eq("id", sc.id); if (error) throw new Error(/logo|column/i.test(error.message || "") ? "The logo needs the 2.2 database update (run schema.sql again in Supabase)." : errText(error)); sc.logo = d; $("#logoBox").outerHTML = logoBoxHtml(sc); bindLogoBox(sc); bindThemeBox(sc); m("Saved. Students see it next time they open the app."); } catch (e) { m(e.message); } };
+  const d = $("#logoDel"); if (d) d.onclick = async () => { const { error } = await SB.from("schools").update({ logo: null }).eq("id", sc.id); if (error) return m(errText(error)); sc.logo = null; $("#logoBox").outerHTML = logoBoxHtml(sc); bindLogoBox(sc); bindThemeBox(sc); };
 }
+/* ---------- independent students: the instructor's own private workspace, walled off from the school ---------- */
+const isPersonal = sc => !!(sc && (sc.settings || {}).personal);
+function paintWs() { const el = $("#wsSel"), el2 = $("#wsSel2"), bar = $("#wsBar"); if (!el) return; const show = !!ME && !STU && !RENT && SCHOOLS.length > 1 && !!school(); el.hidden = !show; if (bar) bar.hidden = !show; if (!show) return;
+  [el, el2].filter(Boolean).forEach(z => { z.innerHTML = SCHOOLS.map(s => `<option value="${esc(s.id)}" ${s.id === school().id ? "selected" : ""}>${esc(isPersonal(s) ? "My independent students" : s.name)}</option>`).join(""); z.onchange = () => wsGo(z.value); }); }
+async function wsGo(v) { { if (!v || v === school().id) return; await switchSchool(v); try { await loadSchools(); } catch (e) {} paintTabs(); location.hash = "dashboard"; try { renderOverview(); } catch (e) {} bkToast(isPersonal(school()) ? "Your independent students. The school can't see anything here." : `Back to ${esc(school().name)}.`); } }
+function indepBoxHtml() {
+  const sc = school(); if (!sc || !caps().teach) return ""; const mine = SCHOOLS.find(s => isPersonal(s) && s.role === "admin"), parents = SCHOOLS.filter(s => !isPersonal(s) && (s.settings || {}).allowIndep);
+  if (isPersonal(sc)) { const par = SCHOOLS.find(s => s.id === (sc.settings || {}).parent) || SCHOOLS.find(s => !isPersonal(s));
+    return `<h3 class="sect">Independent students</h3><div class="panel" id="indepBox"><p style="margin:0 0 6px"><b>This is your private workspace.</b> Students, airplanes, lessons and payments here stay between you and each student. ${par ? esc(par.name) + " never sees them; its schedule only shows you as busy when you fly here." : ""}</p>
+      <p class="meta" style="margin:0 0 8px">Bill these students yourself and record payments (Zelle, cash…) on each student's Account. Invite a student from their page to give them the student app.</p>
+      <div class="row">${par ? `<button class="btn" id="indCopy" data-from="${esc(par.id)}">Copy ${esc(par.name)}'s syllabus</button><button class="btn ghost" data-indgo="${esc(par.id)}">Back to ${esc(par.name)}</button>` : ""}</div><p class="meta" id="indMsg" style="margin:6px 0 0"></p></div>`; }
+  if (mine) return `<h3 class="sect">Independent students</h3><div class="panel" id="indepBox"><p class="meta" style="margin:0 0 8px">Your independent students have their own private workspace. Switch with the workspace picker at the top, or here.</p><button class="btn" data-indgo="${esc(mine.id)}">Open my independent students</button></div>`;
+  if (!parents.some(p => p.id === sc.id)) return "";
+  return `<h3 class="sect">Independent students</h3><div class="panel" id="indepBox"><p style="margin:0 0 6px">${esc(sc.name)} lets instructors also teach students on their own.</p>
+    <p class="meta" style="margin:0 0 8px">They get a private workspace of their own: the school never sees those students, their airplanes, lessons or payments. When you fly with one, the school's schedule shows you as busy, nothing more.</p>
+    <label class="ckl"><input type="checkbox" id="indSyl" checked> <span>Start with the same syllabus as ${esc(sc.name)}</span></label>
+    <button class="btn pri" id="indMake" style="margin-top:8px">Set up my independent students</button><p class="meta" id="indMsg" style="margin:6px 0 0"></p></div>`;
+}
+async function copySyllabi(fromId, toId) { const { data, error } = await SB.from("syllabi").select("name, course, data").eq("school_id", fromId); if (error) throw new Error(errText(error)); let n = 0;
+  for (const y of data || []) { const r = await SB.from("syllabi").insert({ school_id: toId, name: String(y.name || "Syllabus").slice(0, 80), course: y.course || "", data: y.data, created_by: ME, updated_by: ME }); if (!r.error) n++; } return n; }
+function bindIndepBox() {
+  const m = t => { const z = $("#indMsg"); if (z) z.textContent = t; };
+  document.querySelectorAll("[data-indgo]").forEach(b => b.onclick = async () => { await switchSchool(b.dataset.indgo); paintTabs(); location.hash = "dashboard"; try { renderOverview(); } catch (e) {} });
+  const mk = $("#indMake"); if (mk) mk.onclick = async () => { if (mk.disabled) return; mk.disabled = true; m("Setting up…"); const par = school();
+    try { const { data, error } = await SB.rpc("create_school", { p_name: `${String(MYNAME || "My").split(" ")[0]}'s independent students`.slice(0, 80), p_display: cleanName(MYNAME) || "Instructor" }); if (error) throw new Error(errText(error));
+      const u = await SB.from("schools").update({ settings: { kind: "cfi", personal: true, parent: par.id, features: { billing: true }, theme: { preset: "teal" } } }).eq("id", data.id); if (u.error) throw new Error(errText(u.error));
+      let n = 0; if ($("#indSyl") && $("#indSyl").checked) { try { n = await copySyllabi(par.id, data.id); } catch (e) {} }
+      await loadSchools(); await switchSchool(data.id); paintTabs(); location.hash = "dashboard"; try { renderOverview(); } catch (e) {} bkToast(`Your independent students are set up${n ? ", with " + par.name + "'s syllabus" : ""}. Add a student from Students.`);
+    } catch (e) { mk.disabled = false; m(e.message); } };
+  const cp = $("#indCopy"); if (cp) cp.onclick = async () => { cp.disabled = true; try { const n = await copySyllabi(cp.dataset.from, school().id); SYL_LOADED = false; m(n ? `Copied ${n} syllabus${n === 1 ? "" : "es"}.` : "Nothing to copy."); } catch (e) { m(e.message); } cp.disabled = false; };
+}
+
+/* ---------- what students see: the school turns each part of the student app on when it's ready (billing starts off) ---------- */
+const STU_SHOW = [["account", "Their account (charges, payments, balance)", "billing"], ["schedule", "Their booked lessons", "schedule"], ["docs", "The Documents library", "documents"], ["practice", "Practice questions", "practice"], ["logbook", "Their logbook", ""], ["myinfo", "My info (contact details, required documents, requests)", ""]];
+const stuShows = (k, st) => { const v = ((st || settingsOf()).stuShow) || {}; return k === "account" ? v.account === true : v[k] !== false; };
+function stuShowHtml() { return `<p class="meta" style="margin:0 0 8px">Students always see their next lesson, homework and progress. Turn the rest on when your school is ready; until then an instructor can use the app on their own. Billing stays hidden from students until you turn it on.</p>
+  <div class="featlist">${STU_SHOW.map(([k, t, f]) => `<label class="ckl"><input type="checkbox" data-stushow="${k}" ${stuShows(k) ? "checked" : ""} ${f && !feat(f) ? "disabled" : ""}> <span>${esc(t)}${f && !feat(f) ? ` <span class="meta">(turn on ${esc((FEATS.find(z => z[0] === f) || [f, f])[1])} first)</span>` : ""}</span></label>`).join("")}</div>`; }
+// in the student app: the school's live setting (from the school brand), falling back to what the instructor last published
+const stuSee = k => { const sh = ((STU && STU.brand) || {}).show; return sh && k in sh ? !!sh[k] : k === "account" ? false : true; };
+
+/* ---------- school colors: a few ready-made schemes or the school's own color; everyone at the school (students and renters too) sees it ---------- */
+const THEMES = [["classic", "Classic blue", "#1d4ed8"], ["sky", "Sky", "#0284c7"], ["navy", "Navy", "#1e3a8a"], ["teal", "Teal", "#0f766e"], ["forest", "Forest", "#15803d"], ["crimson", "Crimson", "#b91c1c"], ["sunset", "Sunset", "#ea580c"], ["violet", "Violet", "#6d28d9"], ["slate", "Slate", "#334155"]];
+const HEX6 = /^#[0-9a-f]{6}$/i;
+function themeAccent(t) { if (!t) return ""; if (t.preset === "custom" && HEX6.test(t.accent || "")) return t.accent.toLowerCase(); const p = THEMES.find(z => z[0] === t.preset); return p && p[0] !== "classic" ? p[2] : ""; }
+function applyTheme(t) {
+  const a = themeAccent(t), r = document.documentElement.style, keys = ["--blue", "--blue2", "--hero", "--c-blue", "--c-indigo"];
+  if (!a) { keys.forEach(k => r.removeProperty(k)); document.documentElement.removeAttribute("data-brand"); return; }
+  r.setProperty("--blue", `light-dark(${a}, color-mix(in srgb, ${a} 78%, white))`); r.setProperty("--c-blue", `light-dark(${a}, color-mix(in srgb, ${a} 70%, white))`); r.setProperty("--c-indigo", `light-dark(color-mix(in srgb, ${a} 85%, black), color-mix(in srgb, ${a} 55%, white))`);
+  r.setProperty("--blue2", `light-dark(color-mix(in srgb, ${a} 9%, white), color-mix(in srgb, ${a} 22%, #0b0f14))`);
+  r.setProperty("--hero", `linear-gradient(135deg, light-dark(color-mix(in srgb, ${a} 11%, white), color-mix(in srgb, ${a} 20%, #131920)) 0%, light-dark(color-mix(in srgb, ${a} 5%, white), color-mix(in srgb, ${a} 9%, #131920)) 60%, light-dark(#ffffff, #131920) 100%)`);
+  document.documentElement.setAttribute("data-brand", "1");
+}
+function paintSchoolTheme() { try { applyTheme(RENT ? (RENT.brand || {}).theme : STU ? (STU.brand || {}).theme : school() ? settingsOf().theme : null); } catch (e) {} }
+function themeBoxHtml(sc) { const t = (sc.settings || {}).theme || {}, cur2 = t.preset === "custom" && HEX6.test(t.accent || "") ? "custom" : THEMES.some(z => z[0] === t.preset) ? t.preset : "classic";
+  return `<div class="panel" id="themeBox"><h3 style="font-size:20px">School colors</h3><p class="meta" style="margin:4px 0 8px">Pick a color scheme for everyone at ${esc(sc.name || "your school")}: instructors, office, students and renters.</p>
+    <div class="themegrid" role="radiogroup" aria-label="Color scheme">${THEMES.map(([k, n, c]) => `<button type="button" class="themesw ${cur2 === k ? "on" : ""}" data-theme-p="${k}" role="radio" aria-checked="${cur2 === k}"><i style="background:${c}"></i><span>${esc(n)}</span></button>`).join("")}
+      <label class="themesw ${cur2 === "custom" ? "on" : ""}"><input type="color" id="themeCustom" value="${HEX6.test(t.accent || "") ? esc(t.accent) : "#1d4ed8"}" aria-label="Your school's own color"><span>Your color</span></label></div>
+    ${safeLogo(sc.logo) ? `<button class="btn ghost xs" id="themeLogo" style="margin-top:8px">Match our logo</button>` : ""}<p class="meta" id="themeMsg" style="margin:6px 0 0"></p></div>`; }
+function bindThemeBox(sc) {
+  const box = $("#themeBox"); if (!box) return; const m = t => { const z = $("#themeMsg"); if (z) z.textContent = t; };
+  const save = async th => { applyTheme(th); const st = { ...(sc.settings || {}), theme: th }; const { error } = await SB.from("schools").update({ settings: st }).eq("id", sc.id);
+    if (error) { applyTheme((sc.settings || {}).theme); return m(/theme|check/i.test(error.message || "") ? "That color can't be used. Pick another." : errText(error)); }
+    sc.settings = st; store.set("ckr:schools", SCHOOLS); box.outerHTML = themeBoxHtml(sc); bindThemeBox(sc); m("Saved. Everyone sees it the next time they open the app."); };
+  box.querySelectorAll("[data-theme-p]").forEach(b => b.onclick = () => save({ preset: b.dataset.themeP }));
+  const c = $("#themeCustom"); if (c) { c.oninput = () => { if (HEX6.test(c.value)) applyTheme({ preset: "custom", accent: c.value }); }; c.onchange = () => { if (HEX6.test(c.value)) save({ preset: "custom", accent: c.value.toLowerCase() }); }; }
+  const lg = $("#themeLogo"); if (lg) lg.onclick = async () => { const hex = await logoColor(safeLogo(sc.logo)); if (!hex) return m("Couldn't find a strong color in the logo. Pick one instead."); save({ preset: "custom", accent: hex }); };
+}
+// the most common strong color in the logo (ignores white, black and greys), darkened if it's too light to read on white
+function logoColor(src) { return new Promise(res => { if (!src) return res(""); const im = new Image(); im.onload = () => { try { const W = 64, cv = document.createElement("canvas"); cv.width = cv.height = W; const g = cv.getContext("2d"); g.drawImage(im, 0, 0, W, W); const d = g.getImageData(0, 0, W, W).data, bins = {};
+    for (let i = 0; i < d.length; i += 4) { const [r, gg, b, a] = [d[i], d[i + 1], d[i + 2], d[i + 3]]; if (a < 200) continue; const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b); if (mx - mn < 40 || mx < 40) continue; const k = (r >> 4) + "," + (gg >> 4) + "," + (b >> 4); bins[k] = (bins[k] || 0) + 1; }
+    const top = Object.entries(bins).sort((a, b) => b[1] - a[1])[0]; if (!top) return res(""); let [r, gg, b] = top[0].split(",").map(v => v * 16 + 8);
+    const lum = (0.299 * r + 0.587 * gg + 0.114 * b) / 255; if (lum > 0.55) { const f = 0.55 / lum; r = Math.round(r * f); gg = Math.round(gg * f); b = Math.round(b * f); }
+    res("#" + [r, gg, b].map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, "0")).join("")); } catch (e) { res(""); } }; im.onerror = () => res(""); im.src = src; }); }
 async function loadStuBrand() { try { const { data } = await SB.rpc("my_school_brand"); return data || null; } catch (e) { return null; } }
 
 /* ---------- export everything (admin) ---------- */
@@ -7289,23 +7501,27 @@ function setupHtml() {
       <textarea id="setDocs" rows="4" maxlength="800" style="width:100%">${esc((st.docItems || DEFAULT_DOCS).join("\n"))}</textarea>
       <label class="ckl"><input type="checkbox" id="setIns" ${st.insReq ? "checked" : ""}> <span><b>Students must have their own insurance</b> <span class="meta">Adds "${esc(INS_DOC)}" to every student's checklist. Leave unticked if the school's insurance covers students.</span></span></label></details>
     <p class="meta" id="setMsg" style="margin:6px 0 0"></p></div>
+    <h3 class="sect">What students see in their app</h3><div class="panel" id="stuShowBox">${stuShowHtml()}</div>
     <h3 class="sect">School details</h3><div class="panel schdet">
       <div class="sgrid"><label class="meta">Office phone <span class="meta">(students and renters get a Call office button)</span><input id="setPhone" type="tel" inputmode="tel" maxlength="30" value="${esc(st.officePhone || "")}" placeholder="(303) 555-0100"></label>
         <label class="meta">Billing and payroll period<select id="setPer" class="f">${PERIODS.map(([k2, t]) => `<option value="${k2}" ${perOf().every === k2 ? "selected" : ""}>${t}</option>`).join("")}</select></label>
         <label class="meta">Periods start on<input id="setPerStart" type="date" value="${esc(perOf().start)}"></label></div>
       <p class="meta" style="margin:10px 0 4px"><b>Default booking length</b> (hours) for each course. The booking form starts with these; you can always change it.</p>
       <div class="durgrid">${DUR_KEYS.map(([k2, t]) => `<label class="meta">${t}<select class="f" data-dur="${k2}">${[1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6].map(h => `<option value="${h}" ${durOf(k2) === h ? "selected" : ""}>${fmtH(h)}</option>`).join("")}</select></label>`).join("")}</div>
+      <label class="ckl" style="margin-top:10px"><input type="checkbox" id="setIndep" ${st.allowIndep ? "checked" : ""}> <span><b>Instructors may also teach independent students</b> <span class="meta">They get a private workspace for students outside the school. You never see those students; your schedule shows the instructor as busy when they fly there.</span></span></label>
       <p class="meta" style="margin:8px 0 0">The home airport (above) is the default from and to on every logged flight. Anyone based elsewhere can set their own under You.</p></div>
     ${messagingHtml()}`;
 }
 function bindSetup(sc) {
   const box = $("#setupBox"); if (!box) return; const msg = t => $("#setMsg").textContent = t;
   { const sv = async (patch, note) => { const st = { ...(sc.settings || {}), ...patch }; const { error } = await SB.from("schools").update({ settings: st }).eq("id", sc.id); if (error) return alertMsg(errText(error)); sc.settings = st; store.set("ckr:schools", SCHOOLS); bkToast(note || "Saved."); };
+    { const ip = $("#setIndep"); if (ip) ip.onchange = e => sv({ allowIndep: e.target.checked }, e.target.checked ? "Instructors can now set up independent students (School → You)." : "Independent students turned off for new set-ups. Existing private workspaces stay with their instructors."); }
     $("#setIns").onchange = e => sv({ insReq: e.target.checked }, e.target.checked ? "Insurance is now on every student's checklist." : "Insurance is no longer required.");
     $("#setPhone").onchange = e => { const v = String(e.target.value || "").replace(/[^0-9+()\-. x]/g, "").trim().slice(0, 30); if (v && v.replace(/\D/g, "").length < 7) return alertMsg("That phone number looks too short."); e.target.value = v; sv({ officePhone: v }, v ? "Office phone saved." : "Office phone removed."); };
     $("#setPer").onchange = e => sv({ period: { ...perOf(), every: e.target.value } }, "Period saved.");
     $("#setPerStart").onchange = e => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) sv({ period: { ...perOf(), start: e.target.value } }, "Period start saved."); };
     bindMessaging(sc);
+    document.querySelectorAll("[data-stushow]").forEach(x => x.onchange = () => { const k = x.dataset.stushow; sv({ stuShow: { ...(settingsOf().stuShow || {}), [k]: x.checked } }, x.checked ? `Students now see ${STU_SHOW.find(z => z[0] === k)[1].toLowerCase()}.` : `Students no longer see ${STU_SHOW.find(z => z[0] === k)[1].toLowerCase()}.`); });
     document.querySelectorAll("[data-dur]").forEach(x => x.onchange = () => sv({ durations: { ...(settingsOf().durations || {}), [x.dataset.dur]: +x.value } }, "Default length saved.")); }
   const save = async (patch, note) => { const st = { ...(sc.settings || {}), ...patch }; const { error } = await SB.from("schools").update({ settings: st }).eq("id", sc.id);
     if (error) return msg(/settings|schema cache|column/i.test(error.message || "") ? "This needs the 2.0 database update: run schema.sql again in Supabase." : errText(error)); sc.settings = st; store.set("ckr:schools", SCHOOLS); try { syncRoutes(); } catch (e) {} try { paintTabs(); } catch (e) { console.warn(e); } renderSchool(true); setTimeout(() => { const m2 = $("#setMsg"); if (m2) m2.textContent = note || "Saved."; }, 30); };
@@ -7546,7 +7762,7 @@ function bindRecordsNag(bx) { const d = bx.querySelector("#recDl"); if (d) d.onc
    the school's rates in the database. Rates and money are only for the office and owners; instructors never see them.
    ===================================================================================== */
 const BK_KIND = { lesson: "Lesson", solo: "Solo", discovery: "Discovery flight", checkride: "Checkride", rental: "Rental", ground: "Ground", maintenance: "Maintenance", other: "Other" };
-let SCH = { day: today(), view: store.get("ckr:schview", "day"), mine: store.get("ckr:schmine", false), list: [], roster: null, err: "", by: store.get("ckr:schby", "ac") };
+let SCH = { day: today(), view: store.get("ckr:schview2", "week"), res: store.get("ckr:schres", "all"), mine: store.get("ckr:schmine", false), list: [], roster: null, err: "", by: store.get("ckr:schby", "ac") };
 const pad2 = n => String(n).padStart(2, "0");
 const hhmm = iso => { const d = new Date(iso); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); };
 const dayOf = iso => { const d = new Date(iso); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); };
@@ -7572,11 +7788,12 @@ function openGaps(list, d) { const H0 = 7 * 60, H1 = 19 * 60, mins = iso => { co
 async function renderSchedule() {
   const el = $("#schedBody"); if (!el) return; const c = caps();
   try { await Promise.all([loadAircraft(), loadHolds()]); if (!MEMBERS.length) { const m = await memberQuery(school().id); if (!m.error) MEMBERS = m.data || []; } await schedPeople(); } catch (e) {}
-  const v = ["month", "week", "day", "list"].includes(SCH.view) ? SCH.view : "day";
+  const v = ["month", "week", "day", "list"].includes(SCH.view) ? SCH.view : "week";
   const monthStart = SCH.day.slice(0, 8) + "01", gridStart = (() => { const d = new Date(monthStart + "T12:00"); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayOf(d.toISOString()); })();
   const weekStart = (() => { const d = new Date(SCH.day + "T12:00"); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayOf(d.toISOString()); })();
   const [from, to] = v === "month" ? [gridStart, addDays(gridStart, 41)] : v === "list" ? [SCH.day, addDays(SCH.day, 13)] : [weekStart, addDays(weekStart, 6)];
   SCH.list = await loadBookings(from, to);
+  try { const ob = await SB.rpc("outside_busy", { p_school: school().id, p_from: localIso(addDays(from, -1)), p_to: localIso(addDays(to, 1)) }); SCH.out = ob.error ? [] : (ob.data || []); } catch (e) { SCH.out = []; }
   try { const rq = await SB.from("booking_requests").select("*").eq("school_id", school().id); SCH.reqs = rq.error ? [] : (rq.data || []).filter(r => ["pending", "countered"].includes(r.status) || (r.answered_at && Date.now() - Date.parse(r.answered_at) < 7 * 864e5)); } catch (e) { SCH.reqs = []; }
   if (c.teach && (!SCH.msAt || Date.now() - SCH.msAt > 300000)) { try { const ms = await msData(); SCH.ms = {}; ms.forEach(z => { const m = msOf(z)[0]; if (!m) return; SCH.ms[z.id] = m.t === "ckr" ? `Checkride ${fmtD(m.date).slice(0, 5)}` : m.away === 0 ? `Next: ${msName(m.l, m.t)}` : `${msName(m.l, m.t)} in ${m.away + 1} lessons`; }); SCH.msAt = Date.now(); } catch (e) { SCH.ms = SCH.ms || {}; } }
   const acs = acList().filter(a => a.dbId && a.tail), teachers = MEMBERS.filter(TEACHER);
@@ -7596,21 +7813,36 @@ async function renderSchedule() {
     body = `<div class="cal"><div class="calhead">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(d => `<span>${d}</span>`).join("")}</div><div class="calgrid">${days.map(d => { const list = shown.filter(b => dayOf(b.starts) === d), held = acs.some(a => holdOn(a.dbId, d));
       return `<button class="calday ${d.slice(0, 7) !== m ? "out" : ""} ${d === today() ? "today" : ""} ${d === SCH.day ? "sel" : ""}" data-calday="${d}"><span class="calnum">${+d.slice(8)}</span>${list.slice(0, 3).map(b => `<span class="calpill ${b.kind}" data-bkd="${esc(b.id)}">${hhmm(b.starts)} ${label(b)}</span>`).join("")}${list.length > 3 ? `<span class="meta">+${list.length - 3} more</span>` : ""}${held ? `<span class="calhold">hold</span>` : ""}</button>`; }).join("")}</div></div>`;
   } else if (v === "week") {
-    // the whole week at a glance: one row per airplane (plus ground lessons), or one row per instructor with when they're off
+    // the week as a timeline: days across, midnight to midnight down, so open time is plain to see. One airplane (or instructor) at a time, or all side by side.
     const days = [...Array(7)].map((_, i) => addDays(weekStart, i)), by = SCH.by === "ins" ? "ins" : "ac";
     if (by === "ins" && !SCH.avail) { try { const { data } = await SB.from("availability").select("*").eq("school_id", school().id); SCH.avail = data || []; } catch (e) { SCH.avail = []; } }
-    const cellBk = b => `<button class="bk wkbk ${b.kind} ${b.status} ${b.instructor_id === ME ? "mine" : ""}" data-bk="${esc(b.id)}" title="${esc(BK_KIND[b.kind])}"><b>${hhmm(b.starts)}–${hhmm(b.ends)}</b><span>${label(b)}</span><span class="meta">${esc(by === "ac" ? (b.instructor_id ? mname(b.instructor_id) : BK_KIND[b.kind]) : (b.aircraft_id ? acTail(b.aircraft_id) : BK_KIND[b.kind] === "Ground" ? "Ground lesson" : "No airplane"))}</span></button>`;
-    const slotW = { am: "morning", pm: "afternoon", eve: "evening" };
-    const offOf = (u, d) => { const bl = ((((SCH.avail || []).find(a => a.user_id === u) || {}).data || {}).blocks || {})[DAYS[dowOf(d)]] || {}; const no = ["am", "pm", "eve"].filter(k => bl[k] === "no"); return no.length === 3 ? "all" : no.map(k => slotW[k]); };
-    const rows = by === "ac" ? [...acs.filter(a => !f.ac || a.dbId === f.ac).map(a => ({ key: a.dbId, name: a.tail, sub: a.model || "", list: d => shown.filter(b => dayOf(b.starts) === d && b.aircraft_id === a.dbId), held: d => holdOn(a.dbId, d), drop: a.dbId })),
-        ...(f.ac ? [] : [{ key: "ground", name: "Ground lessons", sub: "no airplane", list: d => shown.filter(b => dayOf(b.starts) === d && !b.aircraft_id), held: () => null, drop: "" }])]
-      : teachers.filter(m => !f.ins || m.user_id === f.ins).map(m => ({ key: m.user_id, name: m.display_name, sub: m.user_id === ME ? "you" : "", list: d => shown.filter(b => dayOf(b.starts) === d && b.instructor_id === m.user_id), held: () => null, off: d => offOf(m.user_id, d) }));
-    body = `<div class="wkby seg" role="tablist"><button data-wkby="ac" class="${by === "ac" ? "on" : ""}">By airplane</button><button data-wkby="ins" class="${by === "ins" ? "on" : ""}">By instructor</button></div>
-      <div class="wkscroll"><div class="weekgrid wkboard" style="--rows:${rows.length}"><div class="wkcorner"></div>${days.map(d => `<button class="wkhd ${d === today() ? "today" : ""}" data-calday="${d}" data-dropday="${d}"><span>${esc(new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short" }))}</span><b>${+d.slice(8)}</b></button>`).join("")}
-      ${rows.map(r => `<div class="wkrow"><b>${esc(r.name)}</b>${r.sub ? `<span class="meta">${esc(r.sub)}</span>` : ""}</div>${days.map(d => { const h = r.held(d), off = r.off ? r.off(d) : [], list = r.list(d);
-        const gaps = by === "ac" && r.drop && !h && d >= today() ? openGaps(list, d) : [], items = [...list.map(x => ({ s: hhmm(x.starts), h: cellBk(x) })), ...gaps.map(g => ({ s: g.s, h: `<button class="wkopen" data-open="${esc(r.drop)}|${d}|${g.s}" ${canBook() ? "" : "disabled"} title="Free: tap to book"><b>Open</b> ${g.s}–${g.e}</button>` }))].sort((x, y) => x.s.localeCompare(y.s));
-        return `<div class="wkcell ${h ? "held" : ""} ${off === "all" ? "off" : ""} ${d === today() ? "today" : ""}" data-dropday="${d}" ${r.drop !== undefined ? `data-dropac="${esc(r.drop)}"` : ""}>${h ? `<span class="wknote">On hold</span>` : ""}${off === "all" ? `<span class="wknote">Not available</span>` : off.length ? `<span class="wknote">Off ${esc(off.join(" & "))}</span>` : ""}${items.map(z => z.h).join("")}</div>`; }).join("")}`).join("")}</div></div>
-      ${!rows.length ? `<p class="meta">Nothing to show.</p>` : ""}<p class="meta" style="margin:6px 0 0">${by === "ac" ? "Green blocks are open time (7:00 to 19:00): tap one to book it. " : ""}${by === "ins" ? "Grey days are when an instructor said they're not available (their Availability on the School tab). " : "Ground lessons have their own row. "}Tap a day to open it.${canBook() ? " Drag a booking to another day to move it." : ""}</p>`;
+    const slotH = { am: [6, 12], pm: [12, 17], eve: [17, 22] };
+    const offOf = (u, d) => { const bl = ((((SCH.avail || []).find(a => a.user_id === u) || {}).data || {}).blocks || {})[DAYS[dowOf(d)]] || {}; return ["am", "pm", "eve"].filter(k => bl[k] === "no").map(k => slotH[k]); };
+    const res = by === "ac" ? [...acs.filter(a => !f.ac || a.dbId === f.ac).map(a => ({ key: a.dbId, name: a.tail, short: String(a.tail).replace(/^N/i, "").slice(0, 4), sub: a.model || "", list: d => shown.filter(b => dayOf(b.starts) === d && b.aircraft_id === a.dbId), held: d => holdOn(a.dbId, d), drop: a.dbId })),
+        ...(f.ac ? [] : [{ key: "ground", name: "Ground", short: "Gnd", sub: "lessons with no airplane", list: d => shown.filter(b => dayOf(b.starts) === d && !b.aircraft_id), held: () => null, drop: "" }])]
+      : teachers.filter(m => !f.ins || m.user_id === f.ins).map(m => ({ key: m.user_id, name: m.display_name, short: initials(m.display_name), sub: m.user_id === ME ? "you" : "", list: d => shown.filter(b => dayOf(b.starts) === d && b.instructor_id === m.user_id), held: () => null, off: d => offOf(m.user_id, d), ins: m.user_id,
+        out: d => (SCH.out || []).filter(z => z.user_id === m.user_id && new Date(z.starts) < new Date(addDays(d, 1) + "T00:00") && new Date(z.ends) > new Date(d + "T00:00")) }));
+    const pick = res.find(r => r.key === SCH.res) ? SCH.res : res.length === 1 ? res[0].key : "all", lanes = pick === "all" ? res : res.filter(r => r.key === pick), one = lanes.length === 1;
+    const mOf = (iso, d) => { const x = new Date(iso); return dayOf(iso) < d ? 0 : dayOf(iso) > d ? 1440 : x.getHours() * 60 + x.getMinutes(); }, pct = m => (100 * m / 1440).toFixed(3) + "%", tm = m => pad2(Math.floor(m / 60) % 24) + ":" + pad2(m % 60);
+    const nowM = (() => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); })();
+    const lane = (r, d) => { const h = r.held(d), list = r.list(d), past = d < today() ? 1440 : d === today() ? nowM : 0, off = r.off ? r.off(d) : [];
+      const outs = r.out ? r.out(d) : [], busy = [...list, ...outs].map(b => [mOf(b.starts, d), mOf(b.ends, d)]).sort((x, y) => x[0] - y[0]), free = []; let t = Math.ceil(past / 30) * 30;
+      if (!h) { busy.forEach(([a, e]) => { if (a - t >= 30) free.push([t, a]); t = Math.max(t, e); }); if (1440 - t >= 30) free.push([t, 1440]); }
+      const bk = b => { const a = mOf(b.starts, d), e = Math.max(a + 15, mOf(b.ends, d)), tall = (e - a) >= (one ? 50 : 9999);
+        const rq = (SCH.reqs || []).some(z => z.booking_id === b.id && z.status === "pending" && z.kind === "swap"), ms = b.student_id && (SCH.ms || {})[b.student_id];
+        return `<button class="wtb bk ${b.kind} ${b.status} ${b.instructor_id === ME ? "mine" : ""}" data-bk="${esc(b.id)}" style="top:${pct(a)};height:${pct(e - a)}" title="${esc(hhmm(b.starts) + "–" + hhmm(b.ends) + " " + (bkWho(b) || BK_KIND[b.kind]) + (r.ins ? (b.aircraft_id ? " · " + acTail(b.aircraft_id) : "") : b.instructor_id ? " · " + mname(b.instructor_id) : "") + (b.lesson_title ? " · " + b.lesson_title : "") + (ms ? " · " + ms : "") + (rq ? " · change asked" : ""))}">${one ? `<b>${hhmm(b.starts)}</b>${tall ? `<span>${esc(String(bkWho(b) || BK_KIND[b.kind]).split(" ")[0])}</span>` : ""}` : ""}${rq || ms ? `<span class="wtmarks">${ms ? `<i class="bkms" title="${esc(ms)}">★</i>` : ""}${rq ? `<i class="bkreq" title="Change asked">⇄</i>` : ""}</span>` : ""}</button>`; };
+      return `<div class="wtlane ${h ? "held" : ""}" data-dropday="${d}" ${r.drop !== undefined ? `data-dropac="${esc(r.drop)}"` : ""} data-lane="${esc(r.key)}">
+        ${past ? `<span class="wtpast" style="height:${pct(past)}"></span>` : ""}${off.map(([a, e]) => `<span class="wtoff" style="top:${pct(a * 60)};height:${pct((e - a) * 60)}"></span>`).join("")}
+        ${free.map(([a, e]) => `<button class="wtfree" data-open="${esc(r.drop !== undefined ? r.drop : "")}|${d}|${tm(a)}" data-free="${a}|${e}" ${canBook() && r.drop !== undefined ? "" : "disabled"} style="top:${pct(a)};height:${pct(e - a)}" title="Open ${tm(a)}–${tm(e)}${canBook() ? ": tap to book" : ""}" aria-label="${esc(r.name)} open ${tm(a)} to ${tm(e)} on ${esc(fmtD(d))}">${one && e - a >= 90 ? `<span>Open<br>${tm(a)}–${e === 1440 ? "24:00" : tm(e)}</span>` : ""}</button>`).join("")}
+        ${list.map(bk).join("")}${outs.map(z => { const a = mOf(z.starts, d), e = Math.max(a + 15, mOf(z.ends, d)); return `<span class="wtout" style="top:${pct(a)};height:${pct(e - a)}" title="${esc(r.name)} is busy ${hhmm(z.starts)}–${hhmm(z.ends)} outside ${esc((school() || {}).name || "the school")}">${one && e - a >= 50 ? `<span>Busy</span>` : ""}</span>`; }).join("")}${h ? `<span class="wtheld">On hold</span>` : ""}${d === today() ? `<span class="nowline" style="top:${pct(nowM)}"></span>` : ""}</div>`; };
+    body = `<div class="wtctl"><div class="wkby seg" role="tablist"><button data-wkby="ac" class="${by === "ac" ? "on" : ""}">Airplanes</button><button data-wkby="ins" class="${by === "ins" ? "on" : ""}">Instructors</button></div>
+      <div class="wtres" role="tablist" aria-label="Show">${res.length > 1 ? `<button data-wtres="all" class="${pick === "all" ? "on" : ""}">All</button>` : ""}${res.map(r => `<button data-wtres="${esc(r.key)}" class="${pick === r.key ? "on" : ""}">${esc(r.name)}</button>`).join("")}</div></div>
+      ${one && lanes[0] ? `<p class="wtwho"><b>${esc(lanes[0].name)}</b>${lanes[0].sub ? ` <span class="meta">${esc(lanes[0].sub)}</span>` : ""}</p>` : ""}
+      <div class="wtscroll"><div class="wt ${one ? "one" : "many"}" style="--lanes:${lanes.length}">
+        <div class="wthead"><span class="wtcorner"></span>${days.map(d => `<button class="wkhd wtday ${d === today() ? "today" : ""}" data-calday="${d}" data-dropday="${d}"><span>${esc(new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short" }))}</span><b>${+d.slice(8)}</b>${one ? "" : `<span class="wtlab">${lanes.map(r => `<i title="${esc(r.name)}">${esc(r.short)}</i>`).join("")}</span>`}</button>`).join("")}</div>
+        <div class="wtbody"><div class="wthours">${[...Array(24)].map((_, h) => `<span>${h % 3 === 0 ? pad2(h) + ":00" : ""}</span>`).join("")}</div>
+        ${days.map(d => `<div class="wtcol ${d === today() ? "today" : ""}">${lanes.map(r => lane(r, d)).join("")}</div>`).join("")}</div></div></div>
+      ${!res.length ? `<p class="meta">Nothing to show.</p>` : ""}<p class="meta wtkey"><span><i class="k-free"></i>Open: tap to book</span><span><i class="k-bk"></i>Booked</span><span><i class="k-past"></i>Past</span>${by === "ins" ? `<span><i class="k-off"></i>Not available</span><span><i class="k-out"></i>Busy outside ${esc((school() || {}).name || "the school")}</span>` : `<span><i class="k-held"></i>On hold</span>`}${canBook() ? `<span>Drag a booking to another day to move it.</span>` : ""}</p>`;
   } else if (v === "list") {
     const days = [...Array(14)].map((_, i) => addDays(SCH.day, i)).filter(d => shown.some(b => dayOf(b.starts) === d));
     body = days.length ? `<div class="schlist">${days.map(d => `<section><h3 class="sect">${esc(d === today() ? "Today" : d === addDays(today(), 1) ? "Tomorrow" : new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" }))}</h3><div class="hublist">${shown.filter(b => dayOf(b.starts) === d).map(b => `<button class="schrow bk ${b.kind} ${b.instructor_id === ME ? "mine" : ""}" data-bk="${esc(b.id)}"><span class="schtime"><b>${hhmm(b.starts)}</b><span class="meta">${hhmm(b.ends)}</span></span><span><b>${label(b)}</b><span class="meta">${esc([BK_KIND[b.kind], acTail(b.aircraft_id), b.instructor_id ? mname(b.instructor_id) : ""].filter(Boolean).join(" · "))}</span></span></button>`).join("")}</div></section>`).join("")}</div>`
@@ -7629,8 +7861,8 @@ async function renderSchedule() {
   el.innerHTML = `<div class="card schedcard">
     <div class="schtop"><h2 style="font-size:clamp(26px,3.2vw,36px);margin:0">Schedule</h2></div>
     <div class="schnav"><div class="schnavl"><button class="btn ghost schar" id="schPrev" aria-label="Earlier">‹</button><label class="schdate"><span>${esc(title)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><input type="date" id="schDay" value="${SCH.day}" aria-label="Pick a day"></label><button class="btn ghost schar" id="schNext" aria-label="Later">›</button>${SCH.day !== today() ? `<button class="btn xs" id="schToday">Today</button>` : `<button class="btn xs" id="schToday" hidden>Today</button>`}</div>
-      ${canBook() ? `<button class="btn pri" id="schNew">+ Book</button>` : ""}<div class="seg schviews">${[["day", "Day"], ["week", "Week"], ["month", "Month"], ["list", "List"]].map(([k, t]) => `<button data-schv="${k}" class="${v === k ? "on" : ""}">${t}</button>`).join("")}</div></div>
-    ${v === "day" || v === "week" ? `<div class="daystrip">${wk.map(d => { const n = shown.filter(b => dayOf(b.starts) === d).length; return `<button data-calday="${d}" class="${d === SCH.day && v === "day" ? "sel" : ""} ${d === today() ? "today" : ""}"><span>${new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "narrow" })}</span><b>${+d.slice(8)}</b><i class="${n ? "on" : ""}"></i></button>`; }).join("")}</div>` : ""}
+      ${canBook() ? `<button class="btn pri" id="schNew">+ Book</button>` : ""}<div class="seg schviews">${[["week", "Week"], ["day", "Day"], ["month", "Month"], ["list", "List"]].map(([k, t]) => `<button data-schv="${k}" class="${v === k ? "on" : ""}">${t}</button>`).join("")}</div></div>
+    ${v === "day" ? `<div class="daystrip">${wk.map(d => { const n = shown.filter(b => dayOf(b.starts) === d).length; return `<button data-calday="${d}" class="${d === SCH.day && v === "day" ? "sel" : ""} ${d === today() ? "today" : ""}"><span>${new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "narrow" })}</span><b>${+d.slice(8)}</b><i class="${n ? "on" : ""}"></i></button>`; }).join("")}</div>` : ""}
     <div class="schfil">${c.teach ? `<div class="seg"><button data-mine="0" class="${f.ins === ME ? "" : "on"}">Everyone</button><button data-mine="1" class="${f.ins === ME ? "on" : ""}">My flights</button></div>` : ""}
       <details class="schf" ${nF || OPEN_ALL() ? "open" : ""}><summary class="btn ghost xs">Filter${nF ? " (" + nF + ")" : ""}</summary><div class="row" style="margin-top:6px"><select id="schAc" class="f" aria-label="Airplane"><option value="">All airplanes</option>${acs.map(a => `<option value="${esc(a.dbId)}" ${f.ac === a.dbId ? "selected" : ""}>${esc(a.tail)}</option>`).join("")}</select>
       <select id="schIns" class="f" aria-label="Instructor"><option value="">All instructors</option>${c.teach ? `<option value="${esc(ME)}" ${f.ins === ME ? "selected" : ""}>My flights</option>` : ""}${teachers.filter(m => m.user_id !== ME).map(m => `<option value="${esc(m.user_id)}" ${f.ins === m.user_id ? "selected" : ""}>${esc(m.display_name)}</option>`).join("")}</select></div></details></div>
@@ -7643,11 +7875,15 @@ async function renderSchedule() {
   $("#schNext").onclick = () => go(v === "month" ? (() => { const d = new Date(monthStart + "T12:00"); d.setMonth(d.getMonth() + 1); return dayOf(d.toISOString()); })() : addDays(SCH.day, step));
   $("#schToday").onclick = () => go(today());
   $("#schDay").onchange = e => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) go(e.target.value); };
-  el.querySelectorAll("[data-schv]").forEach(b => b.onclick = () => { SCH.view = b.dataset.schv; store.set("ckr:schview", SCH.view); renderSchedule(); });
+  el.querySelectorAll("[data-schv]").forEach(b => b.onclick = () => { SCH.view = b.dataset.schv; store.set("ckr:schview2", SCH.view); renderSchedule(); });
   $("#schAc").onchange = e => { f.ac = e.target.value; renderSchedule(); };
   $("#schIns").onchange = e => { f.ins = e.target.value; SCH.mine = f.ins === ME; store.set("ckr:schmine", SCH.mine); renderSchedule(); };
-  el.querySelectorAll("[data-calday]").forEach(b => b.onclick = () => { if (Date.now() - BK_DRAGGED < 400) return; SCH.day = b.dataset.calday; SCH.view = "day"; store.set("ckr:schview", "day"); renderSchedule(); });
-  el.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { const [ac, d, t] = b.dataset.open.split("|"); openBooking(null, { aircraft_id: ac, day: d, time: t }); });
+  el.querySelectorAll("[data-calday]").forEach(b => b.onclick = () => { if (Date.now() - BK_DRAGGED < 400) return; SCH.day = b.dataset.calday; SCH.view = "day"; store.set("ckr:schview2", "day"); renderSchedule(); });
+  el.querySelectorAll("[data-open]").forEach(b => b.onclick = e => { let [ac, d, t] = b.dataset.open.split("|");
+    if (b.dataset.free && e && e.clientY) { const [a0, e0] = b.dataset.free.split("|").map(Number), r = b.getBoundingClientRect(), m = a0 + Math.floor(((e.clientY - r.top) / Math.max(1, r.height)) * (e0 - a0) / 30) * 30, mm = Math.max(a0, Math.min(e0 - 30, m)); t = pad2(Math.floor(mm / 60)) + ":" + pad2(mm % 60); }
+    const ins = SCH.by === "ins" && b.closest("[data-lane]") ? b.closest("[data-lane]").dataset.lane : null;
+    openBooking(null, { aircraft_id: ac || null, day: d, time: t, ...(ins ? { instructor_id: ins } : {}) }); });
+  el.querySelectorAll("[data-wtres]").forEach(b => b.onclick = () => { SCH.res = b.dataset.wtres; store.set("ckr:schres", SCH.res); renderSchedule(); });
   el.querySelectorAll("[data-wkby]").forEach(b => b.onclick = () => { SCH.by = b.dataset.wkby; store.set("ckr:schby", SCH.by); renderSchedule(); });
   el.querySelectorAll("[data-mine]").forEach(b => b.onclick = () => { f.ins = b.dataset.mine === "1" ? ME : ""; SCH.mine = f.ins === ME; store.set("ckr:schmine", SCH.mine); renderSchedule(); });
   // swipe the day view (or the strip) left/right for the next/previous day
@@ -7797,12 +8033,14 @@ async function openBooking(b, pre) {
     if (!maintOnly && !sid && !pid && !who && k !== "maintenance") throw new Error("Pick the student, or type who's flying.");
     if (who && !sid && !pid) { const bad = nameProblem(who, "who's flying"); if (bad) throw new Error(bad); }
     const clash = SCH.list.find(z => z.id !== (b && b.id) && z.status !== "cancelled" && new Date(z.starts) < e && new Date(z.ends) > s && ((ac && z.aircraft_id === ac) || (ins && z.instructor_id === ins)));
+    const outC = ins && (SCH.out || []).find(z => z.user_id === ins && new Date(z.starts) < e && new Date(z.ends) > s);
+    if (!clash && outC) throw new Error(`${ins === ME ? "You're" : (mname(ins) || "That instructor").split(" ")[0] + " is"} busy ${hhmm(outC.starts)}–${hhmm(outC.ends)} outside ${(school() || {}).name || "the school"}.`);
     if (clash) throw new Error(`${clash.aircraft_id === ac && ac ? "That airplane" : "That instructor"} is already booked ${hhmm(clash.starts)}–${hhmm(clash.ends)}${bkWho(clash) ? " (" + bkWho(clash) + ")" : ""}.`);
     const lesT = les ? ($("#bkLes").selectedOptions[0] || {}).dataset.t || "" : "";
     const row = { school_id: school().id, kind: k, aircraft_id: ac, instructor_id: ins, student_id: sid, who: sid ? "" : pid ? (renters.find(p => p.id === pid) || {}).name || who : who, starts: s.toISOString(), ends: e.toISOString(), notes: cleanTitle($("#bkN").value).slice(0, 300), lesson_id: les || null, lesson_title: lesT.slice(0, 120), ...(pid || (b && b.person_id) ? { person_id: pid } : {}) };
     let r = b ? await SB.from("bookings").update(row).eq("id", b.id) : await SB.from("bookings").insert(row);
     if (r.error && /lesson_id|lesson_title|person_id/.test(r.error.message || "")) { delete row.lesson_id; delete row.lesson_title; delete row.person_id; r = b ? await SB.from("bookings").update(row).eq("id", b.id) : await SB.from("bookings").insert(row); }
-    if (r.error) throw new Error(/no_double_ac/.test(r.error.message || "") ? "That airplane is already booked then." : /no_double_cfi/.test(r.error.message || "") ? "That instructor is already booked then." : /bookings|schema cache|does not exist/i.test(r.error.message || "") ? "The schedule needs the database update (schema.sql)." : errText(r.error));
+    if (r.error) throw new Error(/no_double_ac/.test(r.error.message || "") ? "That airplane is already booked then." : /no_double_cfi/.test(r.error.message || "") ? "That instructor is already booked then (here or outside the school)." : /bookings|schema cache|does not exist/i.test(r.error.message || "") ? "The schedule needs the database update (schema.sql)." : errText(r.error));
     SCH.day = d; if (location.hash === "#schedule") renderSchedule(); }, b ? "Save" : "Book");
   const el2 = $("#shareBody"), sel = $("#bkS"), lenNow = () => $("#bkL").value === "custom" ? +$("#bkLc").value : +$("#bkL").value;
   let NX = null, lenTouched = !!b, lesTouched = false;
@@ -8719,35 +8957,65 @@ let RENT = null;
 async function enterRenterMode(acct) {
   RENT = { ...acct, day: today(), fleet: [], busy: [], err: "" }; document.body.classList.add("stumode", "rentmode"); hideGate(); await renderRenterApp(); loadNotices(); setTimeout(showWhatsNew, 600);
 }
+/* the renter's calendar: one airplane at a time, the week across, midnight to midnight down; tap open time to book it */
+async function renderRentCal() {
+  const el = $("#v-stu"); if (!el || !RENT || !RENT.cal) return; const C = RENT.cal; if (!C.ac || !RENT.fleet.some(a => a.aircraft_id === C.ac)) C.ac = (RENT.fleet[0] || {}).aircraft_id;
+  const from = C.from < today() ? today() : C.from, days = [...Array(7)].map((_, i) => addDays(from, i)); let busy = [];
+  try { const r = await SB.rpc("renter_busy", { p_from: addDays(from, -1), p_to: addDays(from, 8) }); busy = r.data || []; } catch (e) {}
+  const ac = RENT.fleet.find(a => a.aircraft_id === C.ac) || {}, nowM = (() => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); })();
+  const mOf = (iso, d) => { const x = new Date(iso); return dayOf(iso) < d ? 0 : dayOf(iso) > d ? 1440 : x.getHours() * 60 + x.getMinutes(); }, pct = m => (100 * m / 1440).toFixed(3) + "%", tm = m => m >= 1440 ? "24:00" : pad2(Math.floor(m / 60)) + ":" + pad2(m % 60);
+  const lane = d => { const list = busy.filter(z => z.aircraft_id === C.ac && new Date(z.starts) < new Date(addDays(d, 1) + "T00:00") && new Date(z.ends) > new Date(d + "T00:00")), past = d < today() ? 1440 : d === today() ? nowM : 0;
+    const bz = list.map(z => [mOf(z.starts, d), mOf(z.ends, d)]).sort((x, y) => x[0] - y[0]), free = []; let t = Math.ceil(past / 30) * 30; bz.forEach(([a, e]) => { if (a - t >= 30) free.push([t, a]); t = Math.max(t, e); }); if (1440 - t >= 30) free.push([t, 1440]);
+    return `<div class="wtlane">${past ? `<span class="wtpast" style="height:${pct(past)}"></span>` : ""}${free.map(([a, e]) => `<button class="wtfree" data-rfree="${d}|${a}|${e}" style="top:${pct(a)};height:${pct(e - a)}" aria-label="${esc(ac.tail || "")} open ${tm(a)} to ${tm(e)} on ${esc(fmtD(d))}">${e - a >= 90 ? `<span>Open<br>${tm(a)}–${tm(e)}</span>` : ""}</button>`).join("")}
+      ${list.map(z => { const a = mOf(z.starts, d), e = Math.max(a + 15, mOf(z.ends, d)); return `<span class="wtb bk ${z.mine ? "rental mine" : z.hold ? "maintenance" : "booked"} rentbk" style="top:${pct(a)};height:${pct(e - a)}" title="${esc((z.mine ? "Your rental " : z.hold ? "Not available " : "Booked ") + hhmm(z.starts) + "–" + hhmm(z.ends))}"><b>${hhmm(z.starts)}</b>${e - a >= 50 ? `<span>${z.mine ? "Yours" : z.hold ? "Not avail." : "Booked"}</span>` : ""}</span>`; }).join("")}${d === today() ? `<span class="nowline" style="top:${pct(nowM)}"></span>` : ""}</div>`; };
+  el.innerHTML = `<div class="rentcal"><div class="row" style="justify-content:space-between;align-items:center"><button class="btn ghost" id="rcBack">‹ Back</button><h2 style="margin:0;font-size:22px">Pick a time</h2><span></span></div>
+    <div class="wtres" role="tablist" aria-label="Airplane" style="margin:10px 0 6px">${RENT.fleet.map(a => `<button data-rcac="${esc(a.aircraft_id)}" class="${a.aircraft_id === C.ac ? "on" : ""}">${esc(a.tail)}</button>`).join("")}</div>
+    <p class="wtwho"><b>${esc(ac.tail || "")}</b> <span class="meta">${esc(ac.model || "")}</span></p>
+    <div class="rentnav"><button class="btn ghost" id="rcPrev" ${from <= today() ? "disabled" : ""} aria-label="Earlier">‹</button><b>${esc(new Date(from + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }))} – ${esc(new Date(days[6] + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }))}</b><button class="btn ghost" id="rcNext" aria-label="Later">›</button></div>
+    <div class="wtscroll"><div class="wt one"><div class="wthead"><span class="wtcorner"></span>${days.map(d => `<div class="wkhd wtday ${d === today() ? "today" : ""} ${d === C.day ? "sel" : ""}"><span>${esc(new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short" }))}</span><b>${+d.slice(8)}</b></div>`).join("")}</div>
+      <div class="wtbody"><div class="wthours">${[...Array(24)].map((_, h) => `<span>${h % 3 === 0 ? pad2(h) + ":00" : ""}</span>`).join("")}</div>${days.map(d => `<div class="wtcol ${d === today() ? "today" : ""}">${lane(d)}</div>`).join("")}</div></div></div>
+    <p class="meta wtkey"><span><i class="k-free"></i>Open: tap to book</span><span><i class="k-bk"></i>Yours</span><span><i class="k-past"></i>Booked or past</span></p></div>`;
+  $("#rcBack").onclick = () => { RENT.cal = null; renderRenterApp(); scrollTo(0, 0); };
+  $("#rcPrev").onclick = () => { C.from = addDays(from, -7); renderRentCal(); }; $("#rcNext").onclick = () => { C.from = addDays(from, 7); renderRentCal(); };
+  el.querySelectorAll("[data-rcac]").forEach(b => b.onclick = () => { C.ac = b.dataset.rcac; renderRentCal(); });
+  el.querySelectorAll("[data-rfree]").forEach(b => b.onclick = e => { const [d, a0, e0] = b.dataset.rfree.split("|"), A = +a0, E = +e0, r = b.getBoundingClientRect(); let m = A + Math.floor(((e.clientY - r.top) / Math.max(1, r.height)) * (E - A) / 30) * 30; m = Math.max(A, Math.min(E - 30, m)); openRentBook({ day: d, ac: C.ac, time: tm(m) }); });
+  if (C.day) { const i = days.indexOf(C.day); const col = el.querySelectorAll(".wtcol")[i]; if (col) col.classList.add("sel"); }
+}
 async function renderRenterApp() {
   const el = $("#v-stu"); if (!el || !RENT) return; document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-stu"));
+  if (RENT.cal && RENT.tab !== "me" && RENT.tab !== "flights") { if (!RENT.fleet.length) { try { const f0 = await SB.rpc("renter_fleet"); RENT.fleet = f0.data || []; } catch (e) {} } return renderRentCal(); }
   const from = RENT.day, to = addDays(from, 6);
-  const [f, b, me, br] = await Promise.all([SB.rpc("renter_fleet"), SB.rpc("renter_busy", { p_from: addDays(from, -1), p_to: addDays(to, 1) }), SB.from("people").select("name, nickname").maybeSingle(), SB.rpc("my_school_brand")]); RENT.brand = br.data || {}; if (!RENT.ins) { const ri = await SB.rpc("renter_instructors"); RENT.ins = ri.data || []; } { const rr = await SB.rpc("renter_requests"); RENT.reqs = rr.data || []; }
+  const [f, b, me, br] = await Promise.all([SB.rpc("renter_fleet"), SB.rpc("renter_busy", { p_from: addDays(from, -1), p_to: addDays(to, 1) }), SB.from("people").select("name, nickname").maybeSingle(), SB.rpc("my_school_brand")]); RENT.brand = br.data || {}; paintSchoolTheme(); if (!RENT.ins) { const ri = await SB.rpc("renter_instructors"); RENT.ins = ri.data || []; } { const rr = await SB.rpc("renter_requests"); RENT.reqs = rr.data || []; }
   RENT.fleet = f.data || []; RENT.busy = b.data || []; RENT.err = f.error ? errText(f.error) : b.error ? (/not allowed/i.test(b.error.message || "") ? "Your renter access is off right now. Call the office." : errText(b.error)) : "";
-  const nm = ((me.data || {}).nickname || (me.data || {}).name || "there").split(" ")[0], days = [...Array(7)].map((_, i) => addDays(from, i)), H0 = 6, H1 = 21;
+  const nm = ((me.data || {}).nickname || (me.data || {}).name || "there").split(" ")[0], days = [...Array(7)].map((_, i) => addDays(from, i)), H0 = 0, H1 = 24;
   const busyOn = (ac, d) => RENT.busy.filter(z => z.aircraft_id === ac && new Date(z.starts) < new Date(addDays(d, 1) + "T00:00") && new Date(z.ends) > new Date(d + "T00:00"));
   const mine = RENT.busy.filter(z => z.mine && new Date(z.ends) > new Date()).sort((x, y) => String(x.starts).localeCompare(String(y.starts)));
   const segs = (ac, d) => { const day0 = new Date(d + "T00:00"); return busyOn(ac, d).map(z => { const s = Math.max(H0, (new Date(z.starts) - day0) / 36e5), e = Math.min(H1, (new Date(z.ends) - day0) / 36e5); return e > s ? `<i class="${z.mine ? "mine" : z.hold ? "hold" : ""}" style="left:${(s - H0) / (H1 - H0) * 100}%;width:${(e - s) / (H1 - H0) * 100}%" title="${z.mine ? "Your booking" : z.hold ? "Not available" : "Booked"} ${hhmm(z.starts)}–${hhmm(z.ends)}"></i>` : ""; }).join(""); };
-  el.innerHTML = `<div class="stutop"><div class="stubrand"><div><p class="meta" style="margin:0">Aircraft rental</p><h2 style="font-size:26px;margin:0">Hi, ${esc(nm)}</h2></div></div><span class="row" style="flex-wrap:nowrap">${RENT.brand.phone ? `<a class="btn callbtn" href="${telHref(RENT.brand.phone)}">${ICO.phone}Call office</a>` : ""}<button class="btn ghost" id="stuOut">Sign out</button></span></div>
+  el.innerHTML = `<div class="stutop"><div class="stubrand"><div><p class="meta" style="margin:0">Aircraft rental</p><h2 style="font-size:20px;margin:0">${esc(RENT.brand.name || "Your flight school")}</h2></div></div><span class="row" style="flex-wrap:nowrap">${RENT.brand.phone ? `<a class="btn callbtn" href="${telHref(RENT.brand.phone)}">${ICO.phone}Call office</a>` : ""}<button class="btn ghost" id="stuOut">Sign out</button></span></div>
     <nav class="stutabs"><button data-rtab="book" class="${RENT.tab !== "me" ? "on" : ""}">Book an airplane</button><button data-rtab="flights" class="${RENT.tab === "flights" ? "on" : ""}">My flights</button><button data-rtab="me" class="${RENT.tab === "me" ? "on" : ""}">My info</button></nav>
     ${RENT.tab === "me" ? `<div id="rentMe"><p class="meta">Loading…</p></div>` : RENT.tab === "flights" ? `<div class="stucard"><span class="sk">My flights</span><div id="rentLb"></div></div>` : `
     ${RENT.err ? `<div class="warn">${esc(RENT.err)}</div>` : ""}
+    <div class="ofhome renthome">${(() => { const nx = mine[0]; return homeHero(nx ? `Your next rental: <b>${esc(fmtD(dayOf(nx.starts)))} ${hhmm(nx.starts)}</b> in ${esc((RENT.fleet.find(a => a.aircraft_id === nx.aircraft_id) || {}).tail || "")}.` : "No rentals booked. Pick a free time below.")
+      + `<div class="ofstats">${homeTile("next", "s1", nx ? esc(fmtD(dayOf(nx.starts)).slice(0, 5)) : "–", "Next rental", nx ? "at " + hhmm(nx.starts) : "none booked", `<svg viewBox="0 0 24 24">${NAVICO.schedule}</svg>`)}${homeTile("mine", "s4", mine.length, "Booked", mine.length ? "upcoming rentals" : "nothing yet", ICO.clock)}${homeTile("fleet", "s3", RENT.fleet.length, "Airplanes", "to rent", ICO.train)}</div>
+      <div class="ofquick"><button class="qa" data-rq="book"><span>${ICO.clock}</span>Book a rental</button><button class="qa" data-rtab="flights"><span>${ICO.file}</span>My flights</button><button class="qa" data-rtab="me"><span>${ICO.person}</span>My info</button></div>`; })()}
     ${mine.length ? `<div class="stucard"><span class="sk">Your rentals</span>${mine.map(z => { const rq = (RENT.reqs || []).filter(r => r.booking_id === z.booking_id).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0]; return `<div class="rentmine"><span><b>${esc(fmtD(dayOf(z.starts)))}</b> ${hhmm(z.starts)}–${hhmm(z.ends)} · ${esc((RENT.fleet.find(a => a.aircraft_id === z.aircraft_id) || {}).tail || "")}${rq ? `<br><span class="meta">Instructor: ${esc(rq.instructor)} · <b>${esc({ pending: "waiting for an answer", accepted: "flying with you", declined: "can't make it", countered: "suggests: " + rq.reply, withdrawn: "withdrawn" }[rq.status] || rq.status)}</b>${rq.reply && rq.status !== "countered" ? " · " + esc(rq.reply) : ""}</span>` : ""}</span><button class="btn xs ghost" data-rcx="${esc(z.booking_id)}">Cancel</button></div>`; }).join("")}</div>` : ""}
     <div class="stucard"><div class="rentnav"><button class="btn ghost" id="rPrev" ${from <= today() ? "disabled" : ""} aria-label="Earlier">‹</button><b>${esc(new Date(from + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }))} – ${esc(new Date(to + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }))}</b><button class="btn ghost" id="rNext" aria-label="Later">›</button><button class="btn pri" id="rBook">+ Book a rental</button></div>
-      <p class="meta" style="margin:4px 0 8px">Grey is booked, blue is yours. ${H0}:00 to ${H1}:00. Tap a day to book it.</p>
-      ${RENT.fleet.map(a => `<div class="rentac"><b>${esc(a.tail)}</b> <span class="meta">${esc(a.model)}</span><div class="rentdays">${days.map(d => `<button class="rentday" data-rday="${d}" data-rac="${esc(a.aircraft_id)}"><span>${esc(new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric" }))}</span><span class="rentbar">${segs(a.aircraft_id, d)}</span></button>`).join("")}</div></div>`).join("") || `<p class="meta">No rental airplanes listed yet. Call the office.</p>`}</div>`}`;
+      <p class="meta" style="margin:4px 0 8px">How busy each airplane is this week. Each bar is a whole day, midnight to midnight: grey is booked, blue is yours, green is open. Tap a day to see its calendar and pick a time.</p>
+      ${RENT.fleet.map(a => `<div class="rentac"><b>${esc(a.tail)}</b> <span class="meta">${esc(a.model)}</span><div class="rentdays">${days.map(d => `<button class="rentday" data-rday="${d}" data-rac="${esc(a.aircraft_id)}"><span>${esc(new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric" }))}</span><span class="rentbar">${segs(a.aircraft_id, d)}</span></button>`).join("")}</div></div>`).join("") || `<p class="meta">No rental airplanes listed yet. Call the office.</p>`}</div></div>`}`;
   $("#stuOut").onclick = () => SB.auth.signOut();
-  el.querySelectorAll("[data-rtab]").forEach(b => b.onclick = () => { RENT.tab = b.dataset.rtab; renderRenterApp(); });
+  el.querySelectorAll("[data-rtab]").forEach(b => b.onclick = () => { RENT.tab = b.dataset.rtab; RENT.cal = null; renderRenterApp(); });
   if (RENT.tab === "me") { renderStuMe($("#rentMe")); return; }
   if (RENT.tab === "flights") { renderLogbook($("#rentLb"), { key: "rent", readOnly: true }); return; }
   $("#rPrev").onclick = () => { RENT.day = addDays(RENT.day, -7) < today() ? today() : addDays(RENT.day, -7); renderRenterApp(); };
   $("#rNext").onclick = () => { RENT.day = addDays(RENT.day, 7); renderRenterApp(); };
-  $("#rBook").onclick = () => openRentBook({});
-  el.querySelectorAll("[data-rday]").forEach(b => b.onclick = () => openRentBook({ day: b.dataset.rday, ac: b.dataset.rac }));
+  const toCal = (ac, day) => { RENT.cal = { from: RENT.day, ac: ac || (mine[0] || {}).aircraft_id || (RENT.fleet[0] || {}).aircraft_id, day: day || "" }; renderRenterApp(); scrollTo(0, 0); };
+  $("#rBook").onclick = () => toCal(); el.querySelectorAll("[data-rq]").forEach(b => b.onclick = () => toCal());
+  el.querySelectorAll("[data-home]").forEach(b => b.onclick = () => { const k = b.dataset.home, t = k === "mine" || k === "next" ? el.querySelector(".rentmine") : el.querySelector(".rentnav"); if (t) t.scrollIntoView({ behavior: "smooth", block: "center" }); });
+  el.querySelectorAll("[data-rday]").forEach(b => b.onclick = () => toCal(b.dataset.rac, b.dataset.rday));
   el.querySelectorAll("[data-rcx]").forEach(b => b.onclick = async () => { if (!confirm2(b, "Tap again to cancel")) return; const { error } = await SB.rpc("renter_cancel", { p_booking: b.dataset.rcx }); if (error) return alertMsg(errText(error)); bkToast("Rental cancelled."); renderRenterApp(); });
 }
 function openRentBook(pre) {
-  const t0 = pre.day && pre.day > today() ? "09:00" : (() => { const n = new Date(); n.setMinutes(0); n.setHours(Math.max(7, n.getHours() + 1)); return pad2(n.getHours()) + ":00"; })();
+  const t0 = /^\d{2}:\d{2}$/.test(pre.time || "") ? pre.time : pre.day && pre.day > today() ? "09:00" : (() => { const n = new Date(); n.setMinutes(0); n.setHours(Math.max(7, n.getHours() + 1)); return pad2(n.getHours()) + ":00"; })();
   dlgShell("Book a rental", `<label class="meta">Airplane<select id="rbAc" class="f">${RENT.fleet.map(a => `<option value="${esc(a.aircraft_id)}" ${pre.ac === a.aircraft_id ? "selected" : ""}>${esc(a.tail)} · ${esc(a.model)}</option>`).join("")}</select></label>
     <div class="sgrid"><label class="meta">Day<input id="rbDay" type="date" min="${today()}" value="${esc(pre.day && pre.day >= today() ? pre.day : today())}"></label><label class="meta">Start<input id="rbT" type="time" step="900" value="${t0}"></label></div>
     <span class="meta">How long</span><div class="chips">${[1, 2, 3, 4, 6, 8].map(h => `<button type="button" class="chip ${h === 2 ? "on" : ""}" data-rbh="${h}">${h} h</button>`).join("")}</div>
@@ -9034,12 +9302,12 @@ function renderStaffSchool() {
   const el = $("#schoolBody"), sc = school(), me = MEMBERS.find(m => m.user_id === ME) || {};
   el.innerHTML = `<div class="card"><h2 style="font-size:clamp(28px,3.4vw,40px)">${esc(sc.name)}</h2><p class="meta">You're signed in as <b>${esc(ROLE_NAMES[myRole()])}</b>. ${myRole() === "maintenance" ? "You see the Aircraft tab: tach times, the next 100-hour and the annual." : "You see the Office tab and the Aircraft tab. Grades and instructor notes stay with the instructors."}</p>
     <h3 class="sect">You</h3><div class="row"><input id="myName" type="text" value="${esc(me.display_name || MYNAME)}" maxlength="40" style="flex:1 1 220px"><button class="btn" id="saveMyName">Save name</button></div>
-    ${sc.role === "admin" ? `${feat("studentApp") ? logoBoxHtml(sc) : ""}<h3 class="sect">Activity</h3><div class="panel" id="auditBox" style="margin-top:10px"><p class="meta">Loading…</p></div>` : ""}
+    ${sc.role === "admin" ? `${feat("studentApp") ? logoBoxHtml(sc) : ""}${themeBoxHtml(sc)}<h3 class="sect">Activity</h3><div class="panel" id="auditBox" style="margin-top:10px"><p class="meta">Loading…</p></div>` : ""}
     <h3 class="sect">Two-step sign-in</h3><div class="panel" id="mfaBox"><p class="meta">Checking…</p></div>
     <div class="row" style="margin-top:10px"><button class="btn ghost" id="signOut">Sign out</button><button class="btn ghost" id="privBtn">Terms and privacy</button><a class="btn ghost" href="#help" style="text-decoration:none;display:inline-flex;align-items:center">Help</a></div><p class="meta" id="youMsg"></p></div>${caps().admin ? setupHtml() + staffHtml(sc, true) : ""}`; if (caps().admin) { bindSetup(sc); bindStaff(sc, el, t => $("#youMsg").textContent = t); }
   $("#saveMyName").onclick = async () => { const n = cleanName($("#myName").value), bad = nameProblem(n, "your name"), ym = t => $("#youMsg").textContent = t; if (bad) return ym(bad); const { error } = await SB.from("members").update({ display_name: n }).eq("school_id", sc.id).eq("user_id", ME); ym(error ? errText(error) : "Name updated."); if (!error) MYNAME = n; };
   $("#signOut").onclick = () => SB.auth.signOut(); $("#privBtn").onclick = openTerms;
-  renderMfaBox().catch(() => {}); if (sc.role === "admin") { renderAuditBox().catch(() => {}); if ($("#logoBox")) bindLogoBox(sc);  }
+  renderMfaBox().catch(() => {}); if (sc.role === "admin") { renderAuditBox().catch(() => {}); if ($("#logoBox")) bindLogoBox(sc); bindThemeBox(sc);  }
 }
 
 let LAST_VIEW = "";
@@ -9058,7 +9326,7 @@ function show() {
   if (name !== "lesson" && running) setRunning(false);
   if (name === "help") fitHelp();
   if (LAST_VIEW && LAST_VIEW !== name) document.querySelectorAll(".dlg.on").forEach(d => { if (d.id !== "dlg") d.classList.remove("on", "ontop"); }); LAST_VIEW = name;
-  $("#overview").hidden = name !== "dashboard"; $("#dash").hidden = name !== "student"; ["#dashAlerts", "#wnBox"].forEach(q => { const z = $(q); if (z) z.hidden = name !== "dashboard"; });
+  $("#overview").hidden = name !== "dashboard"; $("#dash").hidden = name !== "student"; ["#dashAlerts", "#wnBox", "#dashHome"].forEach(q => { const z = $(q); if (z) z.hidden = name !== "dashboard"; });
   if (name === "student") renderDash();
   if (name === "dashboard") renderOverview();
   if (name === "office") renderOffice();
