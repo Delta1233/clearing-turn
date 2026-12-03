@@ -768,6 +768,9 @@ dialog{border:0;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .hublist{background:var(--sheet);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);overflow:hidden}
 .hubrow{display:grid;grid-template-columns:minmax(0,1fr) auto 18px;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:13px 16px;color:var(--ink);font:inherit;cursor:pointer}.hubrow:first-child{border-top:0}.hubrow:hover{background:var(--soft)}
 .hubrow svg{width:18px;height:18px;stroke:var(--mute);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ckrrev{border-left:4px solid var(--blue)}.revlist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}.revlist>li{border-top:1px solid var(--line);padding-top:10px}
+.revh{display:flex;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;align-items:baseline}.revtag{font-size:12.5px;font-weight:600;border-radius:999px;padding:2px 10px}.revtag.out{background:var(--bdT);color:var(--bdI)}.revtag.edge{background:var(--wnT);color:var(--wnI)}
+.revwhy{margin:2px 0 0;padding-left:18px}
 /* phone: bottom tab bar */
 .bnav{display:none}
 body.stumode .bnav,body.stumode .bmore{display:none!important}
@@ -872,7 +875,7 @@ body.stumode .bnav,body.stumode .bmore{display:none!important}
     <li>Each lesson has two note boxes: <b>Student sees this</b> (goes to their Homework) and <b>Instructors only</b>. Remarks have the same Shared/Private switch; hazardous attitudes are always private. Locked notes from the last 60 days show at the top of the student's next lesson as a reminder for you.</li>
     <li><b>Preview as student</b> shows exactly what they see. Tick <b>Show lesson grades as words</b> to show "Getting there / Solid / Strong", and <b>Signed off</b> when they're ready for the stage (the app never says "Ready" without it).</li>
     <li><b>Practice</b> gives students self-check questions from a separate student bank. It never counts toward a grade; you see their results on their page.</li>
-    <li><b>ACS</b>: in the student's <b>Student app</b> section, tick <b>see the ACS</b> to give them an ACS tab (each task with the FAA's ACS link), and <b>practice questions by ACS task</b> to add self-check questions on each task. Both are off until you turn them on, and you can turn them off any time.</li></ul>
+    <li><b>ACS</b>: students don't see the ACS during normal training. Lesson questions and homework talk about what a good maneuver looks like, not the checkride standards. When a student reaches <b>checkride prep</b> (Checkride mode, or the checkride stage), the ACS tab and ACS practice turn on by themselves, and the student app shows an honest look at their latest mock checkride: each task outside ACS standards, the ACS element missed, and your grading note. In the <b>Student app</b> section you can show the ACS earlier, or keep your grading notes out of the checkride review.</li>
     <h3 id="h-res">Resources and documents</h3>
     <ul><li>Tap <b>Resources</b> on any ground area or flight item to add YouTube or web links, or a document. Yours show to your students, <b>school-wide</b> ones (syllabus editors) to everyone, <b>Just this student</b> to one. They appear automatically in Homework for students weak on that topic: your own first, then school-wide. <b>Hide</b> one for a student who doesn't need it.</li>
     <li>The <b>Documents</b> library (School tab) holds PDFs: POHs, handouts, checklists. Shared ones show in students' Documents for their rating and airplane; private ones (answer keys) stay with instructors. 50 MB per file, 1 GB for the school.</li></ul>
@@ -1989,7 +1992,7 @@ async function renderLessonGrades(x, ap, y) {
   ev.sort((a, b) => a.d.localeCompare(b.d) || a.at - b.at);
   const by = {}; ev.forEach(e => { const k = e.t.trim().toLowerCase(); (by[k] = by[k] || { t: e.t, task: e.task, h: [] }).h.push(e); });
   const items = Object.values(by).map(i => ({ ...i, last: i.h[i.h.length - 1].g }));
-  const flags = Object.values(plan.F || {}).filter(f => f.on).map(f => f.text.trim().toLowerCase());
+  const flags = Object.values(plan.F || {}).filter(f => f.on).map(f => String(f.text || "").trim().toLowerCase());
   const well = items.filter(i => i.last >= 4).sort((a, b) => b.last - a.last || b.h.length - a.h.length).slice(0, 10);
   const poor = items.filter(i => i.last <= 2 || flags.includes(i.t.trim().toLowerCase())).sort((a, b) => a.last - b.last).slice(0, 10);
   const avg = ev.length ? ev.reduce((a, b) => a + b.g, 0) / ev.length : null, done = ls.filter(l => ["done", "credit", "skip"].includes((L[l.id] || {}).st)).length;
@@ -4163,7 +4166,7 @@ const WHATS_NEW = ["<b>Student app:</b> invite a student from their page. They s
   "<b>For admins:</b> an activity log (role changes, removals, reinstates, settings), Export everything, and your school's logo on the student app.",
   "<b>Moving a student:</b> on the student's page, More → Move to another workspace (for example from your own CFI workspace into a school). Their training record goes with them.",
   "<b>Cleaner screens:</b> the student page, School tab, training plan and lessons now show one part at a time. Extra lesson actions sit under <b>More</b>, finished stages fold away, and hours open when you need them.",
-  "<b>ACS for students:</b> on a student's Student app section, choose whether they can see the ACS, and whether they can practise questions on it. Off until you turn it on.",
+  "<b>The ACS waits for checkride prep:</b> early lessons, homework and practice no longer point students at the ACS. In checkride prep, students get the ACS plus a straight, task-by-task look at each mock checkride: what's outside ACS standards and why.",
   "<b>Schedule and billing:</b> month, week and day calendar; book airplanes and instructors with no double-booking, finish flights with Hobbs and tach, and (office and owners only) rates, balances, payments and receipts.",
   "<b>Holds by request:</b> the office or owner decides, with a pop-up. Also squawks, one-tap inspections, and a tach reminder after a missed end-of-day entry.",
   "<b>Set up for your operation</b> (independent CFI, flight school, full school), combined roles, remove and reinstate staff, and <b>My records</b> you always keep. Works with no signal in the airplane.",
@@ -5960,12 +5963,34 @@ const gradeWord = p => p == null ? "" : p >= 85 ? "Strong" : p >= 60 ? "Solid" :
 const studentTitle = t => String(t || "").replace(/,?\s*attempt \d+$/i, "").replace(/^(practice|repeat|review)\s*[:·-]\s*/i, "").replace(/\s*\((repeat|practice|retry)\)\s*$/i, "");
 const stageWord = n => ["First solo", "Solo cross-country", "Checkride"][Math.min(2, Math.max(0, n))];
 
+
+/* checkride prep only: an honest look at the latest mock checkride, task by task against the ACS, with why.
+   Never the instructor question bank itself; the "why" is the ACS element missed and the instructor's grading note. */
+async function ckrReviewFor(x, plan, ls, sh) {
+  const L = plan.L || {};
+  const tried = ls.filter(l => l.ckr && (L[l.id] || {}).st && !(L[l.id] || {}).prior).sort((a, b) => ((L[b.id] || {}).at || 0) - ((L[a.id] || {}).at || 0) || String((L[b.id] || {}).date || "").localeCompare(String((L[a.id] || {}).date || "")));
+  const l0 = tried[0]; if (!l0) return null;
+  try {
+    const s = await ckrStatus(x, l0.ckr), prog = await allProgress(x.id), po = prog[l0.ckr.oral] || blank(), sts = buildSteps(s.ro), notes = sh.ckrNotes !== false;
+    const out = [];
+    s.flight.def.forEach(d => out.push({ part: "Flight", code: d.code, name: d.name, level: d.g === "U" ? "out" : "edge",
+      why: [...(d.cx || []).map(c => (c && (c.t || c)) || ""), notes ? d.qn : ""].filter(Boolean).map(t => String(t).slice(0, 240)).slice(0, 4) }));
+    s.oral.def.forEach(t => { const qs = sts.filter(z => z.k === "q" && acsOf(z.t, {}) === t.code);
+      const nn = notes ? qs.map(z => ((po.q || {})[z.id] || {})).filter(r => r.g && isWeak(r.g) && r.rec !== "y" && r.n).map(r => String(r.n).slice(0, 240)).slice(0, 3) : [];
+      out.push({ part: "Oral", code: t.code, name: t.name, level: "out", why: nn.length ? nn : ["Some answers in this area weren't to the ACS standard yet."] }); });
+    const met = Math.max(0, (s.oral.total - s.oral.def.length)) + Math.max(0, (s.flight.done - s.flight.def.length));
+    return { title: studentTitle((l0.code ? l0.code + ": " : "") + l0.title), d: (L[l0.id] || {}).date || "", oral: { score: s.oral.score, done: s.oral.done, total: s.oral.total },
+      flight: { score: s.flight.score, done: s.flight.done, total: s.flight.total }, pass: !!(s.oral.pass && s.flight.pass), complete: !!(s.oral.complete && s.flight.complete), out, met };
+  } catch (e) { return null; }
+}
 /* ---------- builder (instructor side) ---------- */
 async function buildStudentView(x, y, plan) {
   await loadQB(); const ls = planLessons(y, plan), L = plan.L || {}, n = notesOf(x), h = planHours(y, plan);
   const nx = nextOf(y, plan).l, sh = (n.share || {}), stages = (y.data.stages || []);
-  const topicTitle = k => acFill((topicOf(k) || {}).title || k, CUR_AC), refs = k => ((topicOf(k) || {}).refs || []).map(r => acFill(r, CUR_AC));
-  const practiceLine = (k, flt) => { const t = topicOf(k) || {}; if (flt) return `Chair-fly it at home: the flow, the callouts and what the standard looks like.`; const o = (t.outline || []).filter(p => !/^\[/.test(p)).slice(0, 2).map(p => acFill(p, CUR_AC)); return o.length ? "Be ready to explain: " + o.join("; ") : "Reread the source and be ready to explain it in your own words."; };
+  // the ACS reaches a student only in checkride prep, or earlier if their instructor turns it on
+  const inPrep0 = ckrTabOn(x), acsOn = !!(inPrep0 || sh.acs);
+  const topicTitle = k => acFill((topicOf(k) || {}).title || k, CUR_AC), refs = k => ((topicOf(k) || {}).refs || []).map(r => acFill(r, CUR_AC)).filter(r => acsOn || !/\bACS\b|FAA-S-ACS/i.test(r));
+  const practiceLine = (k, flt) => { const t = topicOf(k) || {}; if (flt) return `Chair-fly it at home: the flow, the callouts and what a good one looks like.`; const o = (t.outline || []).filter(p => !/^\[/.test(p)).slice(0, 2).map(p => acFill(p, CUR_AC)); return o.length ? "Be ready to explain: " + o.join("; ") : "Reread the source and be ready to explain it in your own words."; };
   // homework: ground areas below 80% (or marked Review) and flight items graded 1–2, newest first, one entry per topic
   const hw = [], seenK = new Set();
   [...ls].reverse().forEach(l => { const r = L[l.id]; if (!r || !["done", "prog"].includes(r.st) || r.prior) return; const flt = l.kind !== "GND";
@@ -6004,7 +6029,8 @@ async function buildStudentView(x, y, plan) {
     hours: { total: h.total || 0, dual: h.dual || 0, solo: h.solo || 0, xc: (h.xc || 0) + (h.soloxc || 0), soloxc: h.soloxc || 0, night: h.night || 0 },
     lessons, grades: !!sh.grades, hideRes: (plan.HR || []).slice(0, 200), weakTopics: hw.filter(z => z.k).map(z => z.k), nextTopics: nextLesson ? nextLesson.covers.map(c => c.k).filter(Boolean) : [],
     briefs: inPrep ? ls.filter(l => l.ckr && !["done", "credit"].includes((L[l.id] || {}).st)).slice(0, 1).map(l => l.ckr.oral) : [],
-    acs: sh.acs || sh.acsQuiz ? await acsForStudent(!!sh.acsQuiz) : null };
+    acs: acsOn || sh.acsQuiz ? await acsForStudent(!!(sh.acsQuiz || inPrep)) : null, acsOn,
+    review: inPrep && sh.ckrReview !== false ? await ckrReviewFor(x, plan, ls, sh) : null };
 }
 /* the ACS, shown to a student only when their instructor turns it on: tasks by area, each linked to the student practice topics */
 async function acsForStudent(quiz) {
@@ -6043,8 +6069,10 @@ async function renderStudentAccess() {
     ${k.acct ? `<div class="row"><button class="btn" id="saPrev">Preview as student</button><button class="btn" id="saSync">Update now</button><button class="btn ghost" id="saOff">Remove access</button></div>`
       : k.inv ? `<div class="invbox"><input readonly id="saLink" value="${esc(studentLink(k.inv.code))}" style="flex:1 1 260px;min-height:44px"><button class="btn pri" id="saCopy">Copy link</button></div><p class="meta" style="margin:4px 0 0">Works once, until ${esc(new Date(k.inv.expires_at).toLocaleDateString())}. Send it by text or email. <button class="linkbtn" id="saNew">Make a new link</button> · <button class="linkbtn" id="saPrev">Preview as student</button></p>`
       : `<div class="row"><button class="btn pri" id="saNew">Invite ${esc(x.name.split(" ")[0])} to the student app</button><button class="btn ghost" id="saPrev">Preview as student</button></div>`}
-    <label class="ckl" style="margin-top:8px"><input type="checkbox" id="saAcs" ${sh.acs ? "checked" : ""}> <span>Let ${esc(x.name.split(" ")[0])} see the ACS (the checkride standards) as a study resource.</span></label>
-    <label class="ckl"><input type="checkbox" id="saAcsQ" ${sh.acsQuiz ? "checked" : ""}> <span>Let ${esc(x.name.split(" ")[0])} practice questions by ACS task.</span></label>
+    <p class="meta" style="margin:10px 0 2px"><b>The ACS</b> appears for ${esc(x.name.split(" ")[0])} automatically in checkride prep, with an honest task-by-task look at each mock checkride. Before that, ACS references are left out.</p>
+    <label class="ckl"><input type="checkbox" id="saAcs" ${sh.acs ? "checked" : ""}> <span>Show the ACS now, before checkride prep.</span></label>
+    <label class="ckl"><input type="checkbox" id="saAcsQ" ${sh.acsQuiz ? "checked" : ""}> <span>Practice questions by ACS task now, before checkride prep.</span></label>
+    <label class="ckl"><input type="checkbox" id="saCkrN" ${sh.ckrNotes !== false ? "checked" : ""}> <span>In checkride prep, include my grading notes with what's outside ACS standards.</span></label>
     <label class="ckl" style="margin-top:8px"><input type="checkbox" id="saGrades" ${sh.grades ? "checked" : ""}> <span>Show lesson grades as words ("Getting there", "Solid", "Strong"). Never letter grades or scores.</span></label>
     ${PLAN ? (() => { const y = SYLLABI.find(z => z.id === PLAN.yid); if (!y) return ""; const nx = nextOf(y, PLAN.data).l, st = (y.data.stages || []), si = nx ? Math.max(0, st.findIndex(s => s.id === nx.stage.id)) : st.length - 1, sid = (st[si] || {}).id || "s" + si, on = ((PLAN.data.SO || {})[sid] || {}).on;
       return `<label class="ckl"><input type="checkbox" id="saSign" data-sid="${esc(sid)}" ${on ? "checked" : ""}> <span>Signed off: ${esc(x.name.split(" ")[0])} is ready for ${esc(stageWord(Math.min(si, 2)).toLowerCase())} (the student app shows "Ready" only when this is ticked)</span></label>`; })() : ""}
@@ -6057,7 +6085,7 @@ async function renderStudentAccess() {
   const off = $("#saOff"); if (off) off.onclick = async () => { if (off.dataset.sure !== "1") { off.dataset.sure = "1"; off.textContent = "Tap again: remove access"; return; } const { error } = await SB.from("student_accounts").delete().eq("student_id", x.id); if (error) return msg(errText(error)); await SB.from("student_views").delete().eq("student_id", x.id); renderStudentAccess(); };
   const sy = $("#saSync"); if (sy) sy.onclick = async () => { sy.disabled = true; await publishStudentView(true); msg("Updated."); sy.disabled = false; };
   const pv = $("#saPrev"); if (pv) pv.onclick = () => previewAsStudent(x);
-  [["#saAcs", "acs"], ["#saAcsQ", "acsQuiz"]].forEach(([id, k]) => { const c = $(id); if (c) c.onchange = async e => { try { await changeNotes(x, n2 => { n2.share = { ...(n2.share || {}), [k]: e.target.checked, at: Date.now(), by: ME }; }); publishStudentView(true).catch(() => {}); } catch (er) { msg(er.message); } }; });
+  [["#saAcs", "acs"], ["#saAcsQ", "acsQuiz"], ["#saCkrN", "ckrNotes"]].forEach(([id, k]) => { const c = $(id); if (c) c.onchange = async e => { try { await changeNotes(x, n2 => { n2.share = { ...(n2.share || {}), [k]: e.target.checked, at: Date.now(), by: ME }; }); publishStudentView(true).catch(() => {}); } catch (er) { msg(er.message); } }; });
   $("#saGrades").onchange = async e => { try { await changeNotes(x, n2 => { n2.share = { ...(n2.share || {}), grades: e.target.checked, at: Date.now(), by: ME }; }); schedulePublish(); } catch (er) { msg(er.message); } };
   const sg = $("#saSign"); if (sg) sg.onchange = () => { const so = PLAN.data.SO = PLAN.data.SO || {}; so[sg.dataset.sid] = { on: sg.checked, by: ME, at: Date.now() }; savePlan(); };
 }
@@ -6078,12 +6106,26 @@ async function loadStudentView() {
   if (error) { STU.err = netFail(error) ? reachText(error) : errText(error); STU.view = store.get("ckr:stuview", null); }
   else { STU.err = ""; STU.view = data ? data.data : null; if (STU.view) store.set("ckr:stuview", STU.view); }
 }
+// ACS references stay out of a student's view until the ACS is on for them (older saved views included)
+const stuRefs = (v, a) => (a || []).filter(r => (v && (v.acsOn || v.review)) || !/\bACS\b|FAA-S-ACS/i.test(r));
+function ckrReviewHtml(v) {
+  const R = v && v.review; if (!R) return "";
+  const sc = e => e && e.score != null ? e.score + "%" : "not started", out = R.out || [];
+  const head = R.pass ? "Everything on this mock checkride met the ACS standards." : out.length ? `${out.length} task${out.length === 1 ? "" : "s"} outside ACS standards${R.complete ? "" : " so far"}.` : R.complete ? "No tasks outside ACS standards." : "In progress. Nothing outside ACS standards so far.";
+  return `<div class="stucard ckrrev"><span class="sk">Checkride prep · ${esc(R.title)}${R.d ? " · " + esc(fmtD(R.d)) : ""}</span>
+    <h3 style="margin:4px 0 2px">${esc(head)}</h3><p class="meta" style="margin:0">Oral ${sc(R.oral)} · Flight ${sc(R.flight)}</p>
+    <p class="meta" style="margin:8px 0 0">This is the straight version, graded the way an examiner would, so you know exactly what to work on before the real checkride.</p>
+    ${out.length ? `<ul class="revlist">${out.map(o => `<li><div class="revh"><b>${esc(o.part)} · ${esc(o.code)} ${esc(o.name)}</b><span class="revtag ${o.level === "edge" ? "edge" : "out"}">${o.level === "edge" ? "At the edge of the standard" : "Outside ACS standards"}</span></div>
+      ${(o.why || []).length ? `<p class="meta" style="margin:4px 0 0">Why</p><ul class="revwhy">${o.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ul>${v.acs ? `<button class="btn" data-stab="acs" style="margin-top:8px">Open the ACS</button>` : ""}` : ""}
+  </div>`;
+}
 function stuHomeHtml(v, preview) {
   if (!v) return `<div class="card"><h2>Welcome!</h2><p>Your instructor hasn't shared your training plan yet. Check back after your next lesson.</p></div>`;
   const nx = v.next, s = v.stage || {}, hw = (v.homework || []).filter(z => z.k).slice(0, 3), hrs = v.hours || {};
   return `<div class="stuhome">
     <div class="stucard"><span class="sk">Next lesson</span>${nx ? `<h3>${esc((nx.code ? nx.code + ": " : "") + nx.title)}</h3><p class="meta" style="margin:2px 0 6px">${nx.date ? esc(fmtD(nx.date)) + " · " : ""}with ${esc((v.instr || []).join(", ") || "your instructor")}</p>${nx.covers.length ? `<p style="margin:0">Covers: ${nx.covers.slice(0, 5).map(c => esc(c.t)).join(", ")}${nx.covers.length > 5 ? "…" : ""}</p>` : ""}${preview ? "" : `<button class="btn" data-stab="upcoming" style="margin-top:8px">Get ready →</button>`}` : `<h3>All lessons complete</h3>`}</div>
-    <div class="stucard"><span class="sk">Homework</span>${hw.length ? `<ul class="stulist">${hw.map(z => `<li><b>${esc(z.title)}</b><span class="meta">${esc((z.src || []).slice(0, 2).join("; "))}</span></li>`).join("")}</ul>${preview ? "" : `<button class="btn" data-stab="homework">All homework →</button>`}` : `<p style="margin:0">Nothing to review right now. Nice work!</p>`}</div>
+    ${ckrReviewHtml(v)}
+    <div class="stucard"><span class="sk">Homework</span>${hw.length ? `<ul class="stulist">${hw.map(z => `<li><b>${esc(z.title)}</b><span class="meta">${esc(stuRefs(v, z.src).slice(0, 2).join("; "))}</span></li>`).join("")}</ul>${preview ? "" : `<button class="btn" data-stab="homework">All homework →</button>`}` : `<p style="margin:0">Nothing to review right now. Nice work!</p>`}</div>
     <div class="stucard stage"><span class="sk">Stage ${s.n || 1} · ${esc(s.name || "")}</span>
       <p class="sk2">Requirements</p><ul class="reqs">${(s.reqs || []).map(r => `<li class="${r.done ? "ok" : ""}">${r.done ? "✓" : "○"} ${esc(r.t)}</li>`).join("")}</ul>
       <p class="sk2">Skills</p><div class="sbar"><i style="width:${s.skill == null ? 0 : Math.max(6, Math.min(100, s.skill))}%"></i></div><p style="margin:4px 0 0"><b>${esc(s.word || "Getting started")}</b>${!s.signed && (s.polish || []).length ? `: ${esc(s.polish.join(" and "))} to polish` : ""}</p>
@@ -6117,14 +6159,14 @@ function renderStuHomework(body, v) {
   if (!v) { body.innerHTML = stuHomeHtml(null); return; }
   const items = v.homework || [];
   body.innerHTML = `<div class="stucard"><span class="sk">Homework</span><p class="meta" style="margin:2px 0 8px">Things to review before your next lessons, with where to find each one. Everyone has a list like this. It's how good pilots are made.</p>
-    ${items.length ? items.map((z, i) => z.note ? `<div class="hwitem note"><b>Notes from ${esc(z.from)}</b><p style="margin:4px 0 0">${esc(z.note)}</p></div>` : `<div class="hwitem"><b>${esc(z.title)}</b>${z.from ? `<span class="meta"> · from ${esc(z.from)}</span>` : ""}<p style="margin:4px 0 0">Read: ${esc((z.src || []).join("; ") || "Your instructor will point you to a source")}</p><p class="meta" style="margin:2px 0 0">${esc(z.practice || "")}</p><div class="hwres" data-hwres="${esc(z.k)}"></div></div>`).join("") : `<p>Nothing to review right now. Nice work!</p>`}</div>`;
+    ${items.length ? items.map((z, i) => z.note ? `<div class="hwitem note"><b>Notes from ${esc(z.from)}</b><p style="margin:4px 0 0">${esc(z.note)}</p></div>` : `<div class="hwitem"><b>${esc(z.title)}</b>${z.from ? `<span class="meta"> · from ${esc(z.from)}</span>` : ""}<p style="margin:4px 0 0">Read: ${esc(stuRefs(v, z.src).join("; ") || "Your instructor will point you to a source")}</p><p class="meta" style="margin:2px 0 0">${esc(z.practice || "")}</p><div class="hwres" data-hwres="${esc(z.k)}"></div></div>`).join("") : `<p>Nothing to review right now. Nice work!</p>`}</div>`;
   fillResources(body, v);
 }
 function renderStuUpcoming(body, v) {
   const nx = v && v.next; if (!nx) { body.innerHTML = `<div class="stucard"><p>No upcoming lesson yet.</p></div>`; return; }
   body.innerHTML = `<div class="stucard"><span class="sk">Coming up</span><h3>${esc((nx.code ? nx.code + ": " : "") + nx.title)}</h3>${nx.objective ? `<p style="margin:4px 0 8px"><b>Goal:</b> ${esc(nx.objective)}</p>` : ""}
     ${nx.covers.length ? `<p class="sk2">What we'll cover</p><ul class="stulist">${nx.covers.map(c => `<li>${esc(c.t)}<div class="hwres" data-hwres="${esc(c.k || "")}"></div></li>`).join("")}</ul>` : ""}
-    ${nx.read.length ? `<p class="sk2">Read ahead</p><ul class="stulist">${nx.read.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
+    ${stuRefs(v, nx.read).length ? `<p class="sk2">Read ahead</p><ul class="stulist">${stuRefs(v, nx.read).map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
     <div id="stuBrief"></div></div>`;
   fillResources(body, v);
   if ((v.briefs || []).length) getRoute(v.briefs[0]).then(R => { const b = $("#stuBrief"); if (b && R) b.innerHTML = `<p class="sk2">Your checkride scenario</p>${studentBriefHtml(R)}`; }).catch(() => {});
@@ -6190,7 +6232,7 @@ function runPractice(box, keys, P, title) {
     }
     const q = pool[i];
     box.innerHTML = `<div class="pqcard"><p class="meta" style="margin:0">${i + 1} of ${pool.length} · ${esc(title(q.k))}</p><p class="pqq">${esc(acFill(q.q, CUR_AC))}</p><button class="btn pri" id="pqShow">Show answer</button></div>`;
-    $("#pqShow").onclick = () => { box.querySelector(".pqcard").insertAdjacentHTML("beforeend", `<p class="pqa">${esc(acFill(q.a, CUR_AC))}</p><p class="meta" style="margin:0">Source: ${esc(q.src)}</p><div class="row" style="margin-top:8px"><button class="btn pri" id="pqYes">I knew it</button><button class="btn" id="pqNo">Not yet</button></div>`); $("#pqShow").remove();
+    $("#pqShow").onclick = () => { box.querySelector(".pqcard").insertAdjacentHTML("beforeend", `<p class="pqa">${esc(acFill(q.a, CUR_AC))}</p>${q.src && (!/\bACS\b/i.test(q.src) || (STU && STU.view && STU.view.acsOn) || !STU) ? `<p class="meta" style="margin:0">Source: ${esc(q.src)}</p>` : ""}<div class="row" style="margin-top:8px"><button class="btn pri" id="pqYes">I knew it</button><button class="btn" id="pqNo">Not yet</button></div>`); $("#pqShow").remove();
       $("#pqYes").onclick = () => { right++; i++; step(); }; $("#pqNo").onclick = () => { miss.add(q.k); i++; step(); }; };
   };
   step();
