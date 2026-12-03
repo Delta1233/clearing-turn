@@ -686,6 +686,7 @@ html{scroll-padding-top:var(--toph,57px)}
 .fnav{top:var(--toph,57px)}
 .running .top{position:static}
 .card{border:0;box-shadow:none;background:transparent;padding:0}
+.dlg .card,.gate .card{background:var(--sheet)!important;border:1px solid var(--line);border-radius:20px;padding:22px 20px;box-shadow:0 24px 64px rgba(0,0,0,.28)}
 .view>div>.card,.view>.card{background:transparent}
 .panel,.ofcard,.ovcard,.accard{background:var(--sheet);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh)}
 .btn{border-radius:10px;border-color:var(--line);font-weight:600;transition:background .12s,border-color .12s}
@@ -759,6 +760,14 @@ dialog{border:0;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .stubrand{display:flex;gap:12px;align-items:center}
 .dlg{z-index:100}.dlg.ontop{z-index:110}.gate{z-index:90}#reportView{z-index:95}
 @media(max-width:700px){#timerPill{bottom:calc(76px + env(safe-area-inset-bottom))}}
+.ovgo{background:none;border:0;padding:0;color:var(--blue);font:inherit;font-weight:600;text-align:left;cursor:pointer;display:inline-flex;align-items:center;gap:2px}.ovgo svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.hub{display:grid;gap:16px;margin-top:14px;max-width:760px}
+.hubnext{background:var(--sheet);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:16px;padding:16px;box-shadow:var(--sh);display:grid;gap:8px}.hubnext h3{font-size:21px;margin:0}
+.hubprog{background:var(--sheet);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--sh);display:grid;gap:8px}
+.hubbar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.hubbar i{display:block;height:100%;background:var(--blue);border-radius:99px}
+.hublist{background:var(--sheet);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);overflow:hidden}
+.hubrow{display:grid;grid-template-columns:minmax(0,1fr) auto 18px;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:13px 16px;color:var(--ink);font:inherit;cursor:pointer}.hubrow:first-child{border-top:0}.hubrow:hover{background:var(--soft)}
+.hubrow svg{width:18px;height:18px;stroke:var(--mute);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* phone: bottom tab bar */
 .bnav{display:none}
 body.stumode .bnav,body.stumode .bmore{display:none!important}
@@ -1417,8 +1426,8 @@ async function fillReadiness(x, rts, prog) {
     else sts.filter(z => z.k === "end").forEach(z => { const k = tkey(z), code = acsOf(z.t, {}), v = (p.t || {})[k]; if (!code || !v) return; keep(oral, code, { v, at: ((p.ta || {})[k] || {}).at || p.at || 0, where: ROUTE_NAMES[rid] || rt.title }); });
   });
   try {
-    if (!SYL_LOADED) await loadSyllabi(); await loadPlans(x.id); await loadQB();
-    const ap = activePlan(x.id), y = ap && SYLLABI.find(z => z.id === ap.yid);
+    if (!SYL_LOADED) await loadSyllabi(); const pl0 = await loadPlans(x.id); await loadQB();
+    const ap = activePlan(x.id, pl0), y = ap && SYLLABI.find(z => z.id === ap.yid);
     if (y) { const plan = ap.data; planLessons(y, plan).forEach(l => { const r = (plan.L || {})[l.id]; if (!r || l.kind !== "GND") return; (l.items || []).forEach(it => { const v = (r.g || {})[it.id]; if (v !== "C" && v !== "R") return; const acs = itemTasks(it).length ? itemTasks(it) : ((topicOf(itemKey(it, l.tasks)) || {}).acs || []); acs.forEach(c => keep(gnd, c, { v, at: r.at || 0, where: l.code || l.title })); }); }); }
   } catch (e) {}
   const kt = ((notesOf(x).kt || {}).missed || []).filter(m => !m.done).map(m => ktCodeTask(m.code)).filter(Boolean);
@@ -1935,8 +1944,8 @@ const ckrChip = x => ckrMode(x) ? `<span class="hchip ckrm" title="Checkride mod
 async function setCkrMode(x, on) { await changeNotes(x, n => { n.mode = { v: on ? "checkride" : "training", at: Date.now(), by: ME }; }); }
 // where "Resume lesson" goes: the lesson last worked on if it's still in progress, otherwise the next one
 async function resumePoint(x) {
-  if (NEED_UPDATE || !SB) return null; if (!SYL_LOADED) await loadSyllabi(); await loadPlans(x.id);
-  const ap = activePlan(x.id), y = ap && SYLLABI.find(z => z.id === ap.yid); if (!y) return null;
+  if (NEED_UPDATE || !SB) return null; if (!SYL_LOADED) await loadSyllabi(); const pl0 = await loadPlans(x.id);
+  const ap = activePlan(x.id, pl0), y = ap && SYLLABI.find(z => z.id === ap.yid); if (!y) return null;
   const plan = ap.data, L = plan.L || {}, ls = planLessons(y, plan); let last = null;
   ls.forEach(l => { const r = L[l.id]; if (r && r.at && !r.prior && r.st && (!last || r.at > L[last.id].at)) last = l; });
   if (last && L[last.id].st === "prog") return { l: last, how: "Resume" };
@@ -2083,7 +2092,7 @@ async function renderDash() {
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <div><h2 style="font-size:clamp(28px,3.4vw,40px)">${esc(x.name)}</h2>
       <p class="meta" style="margin:4px 0 0">${x.goal ? "Checkride target: " + esc(x.goal) + " · " : ""}${x.createdBy ? "Added by " + esc(who(x.createdBy)) : "Added"}${x.createdAt ? " " + new Date(x.createdAt).toLocaleDateString() : ""}${lastAny ? " · last lesson " + ago(lastAny) : ""}</p></div>
-      <div class="row">${ckrMode(x) ? `<button class="btn pri" id="dCkr">Resume checkride prep</button><button class="btn" id="dResume">Resume lesson</button>` : `<button class="btn pri" id="dResume">Resume lesson</button><button class="btn" id="dCkr">Checkride prep</button>`}<details class="lmore" ${OPEN_ALL() ? "open" : ""}><summary class="btn ghost">More</summary><div class="lmenu"><label class="modesw" title="In checkride mode, Resume goes to checkride prep first"><input type="checkbox" id="dMode" ${ckrMode(x) ? "checked" : ""}> Checkride mode</label><button class="btn ghost" id="dShare">${x.createdBy === ME || myRole() === "admin" ? "Share / hand off" : "Sharing"}</button><button class="btn ghost" id="dCopy">Copy summary</button>${x.createdBy === ME || myRole() === "admin" ? `<button class="btn ghost" id="dMove">Move to another workspace…</button>` : ""}<button class="btn ghost" id="dManage">Edit student…</button></div></details></div>
+      <div class="row">${ckrMode(x) ? `<button class="btn pri" id="dCkr">Resume checkride prep</button>` : `<button class="btn" id="dCkr">Checkride prep</button>`}<details class="lmore" ${OPEN_ALL() ? "open" : ""}><summary class="btn ghost">More</summary><div class="lmenu"><button class="btn ghost" id="dResume">Resume where we left off</button><label class="modesw" title="In checkride mode, Resume goes to checkride prep first"><input type="checkbox" id="dMode" ${ckrMode(x) ? "checked" : ""}> Checkride mode</label><button class="btn ghost" id="dShare">${x.createdBy === ME || myRole() === "admin" ? "Share / hand off" : "Sharing"}</button><button class="btn ghost" id="dCopy">Copy summary</button>${x.createdBy === ME || myRole() === "admin" ? `<button class="btn ghost" id="dMove">Move to another workspace…</button>` : ""}<button class="btn ghost" id="dManage">Edit student…</button></div></details></div>
     </div>
     <p class="meta" id="dMsg" style="margin:4px 0 0"></p>
     <nav class="segtabs scnav dnav" role="tablist">${[["over", "Overview"], ["notes", "Remarks"], ["records", "Endorsements"], ["grades", "Grades"], ...(feat("studentApp") ? [["app", "Student app"]] : [])].map(([k, t]) => `<button role="tab" data-dst-go="${k}">${t}</button>`).join("")}</nav>
@@ -2141,7 +2150,19 @@ async function renderDash() {
   $("#dMode").onchange = async e => { try { await setCkrMode(x, e.target.checked); renderDash(); } catch (er) { e.target.checked = !e.target.checked; $("#dMsg").textContent = er.message; } };
   resumePoint(x).then(rp => { const b = $("#dResume"); if (b && rp) { b.textContent = rpLabel(rp); b.title = (rp.l.code ? rp.l.code + ": " : "") + rp.l.title; } });
   $("#dShare").onclick = () => openShare(x.id); { const mv = $("#dMove"); if (mv) mv.onclick = () => openMoveStudent(x); }
-  (async () => { if (NEED_UPDATE) { const g0 = $("#gLes"); if (g0) g0.innerHTML = `<p class="empty">Lesson grades need the one-time database update.</p>`; return; } if (!SYL_LOADED) await loadSyllabi(); await loadPlans(x.id); const ap = activePlan(x.id), y = ap && SYLLABI.find(z => z.id === ap.yid), box = $("#dTrain"); renderCertBox(x, ap && ap.data, y); renderLessonGrades(x, ap, y); if (!box || !y) return; const ls = planLessons(y, ap.data), L = ap.data.L || {}, n = ls.filter(l => ["done", "credit", "skip"].includes((L[l.id] || {}).st)).length, nxo = nextOf(y, ap.data), nx = nxo.l, h = planHours(y, ap.data); box.innerHTML = `<div class="nextup" style="margin-top:12px"><span class="meta">Training plan · ${esc(y.name)}</span><b>${n} of ${ls.length} lessons complete · ${fmtH(h.total)} flight hours logged${nx ? " · next: " + esc((nx.code ? nx.code + ": " : "") + nx.title) : ""}</b>${nxo.pin ? `<span class="pinnote">Set as next by ${esc(who(nxo.pin.by))} ${esc(fmtD(nxo.pin.d || ""))}${nxo.pin.note ? ": " + esc(nxo.pin.note) : ""}</span>` : ""}<div class="row" style="margin-top:6px"><a class="btn" href="#training" style="text-decoration:none;display:inline-flex;align-items:center">Open training plan</a></div></div>`; })();
+  (async () => { if (NEED_UPDATE) { const g0 = $("#gLes"); if (g0) g0.innerHTML = `<p class="empty">Lesson grades need the one-time database update.</p>`; return; } if (!SYL_LOADED) await loadSyllabi(); const myPlans = await loadPlans(x.id); const ap = activePlan(x.id, myPlans), y = ap && SYLLABI.find(z => z.id === ap.yid), box = $("#dTrain"); renderCertBox(x, ap && ap.data, y); renderLessonGrades(x, ap, y); if (box && !y) { box.innerHTML = `<div class="hub"><div class="hubnext"><span class="meta">Training plan</span><h3>No training plan yet</h3><p class="meta" style="margin:0">Pick a syllabus and ${esc(x.name.split(" ")[0])}\u2019s lessons appear here.</p><div class="row"><a class="btn pri" href="#training" style="text-decoration:none;display:inline-flex;align-items:center">Set up the training plan</a></div></div></div>`; return; } if (!box || !y) return; const ls = planLessons(y, ap.data), L = ap.data.L || {}, n = ls.filter(l => ["done", "credit", "skip"].includes((L[l.id] || {}).st)).length, nxo = nextOf(y, ap.data), nx = nxo.l, h = planHours(y, ap.data); const done = l => ["done", "credit", "skip"].includes((L[l.id] || {}).st), stLabel = l => ({ done: "Done", credit: "Credit", skip: "Skipped", prog: "In progress" })[(L[l.id] || {}).st] || "";
+    const coming = (nx ? [nx] : []).concat(ls.filter(l => !done(l) && (!nx || l.id !== nx.id))).slice(0, 4);
+    const recent = ls.filter(l => (L[l.id] || {}).st && (L[l.id] || {}).st !== "skip").sort((p, q) => String((L[q.id] || {}).date || "").localeCompare(String((L[p.id] || {}).date || ""))).slice(0, 3);
+    const lrow = (l, right) => `<button type="button" class="hubrow" data-dl="${esc(l.id)}"><span><b>${esc(l.code || "")}</b> ${esc(l.title)}</span><span class="meta">${right}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
+    const pct = ls.length ? Math.round(100 * n / ls.length) : 0;
+    box.innerHTML = `<div class="hub">
+      ${nx ? `<div class="hubnext"><span class="meta">Next lesson${nxo.pin ? " · set by " + esc(who(nxo.pin.by)) : ""}</span><h3>${esc((nx.code ? nx.code + ": " : "") + nx.title)}</h3>${nxo.pin && nxo.pin.note ? `<p class="pinnote" style="margin:0">${esc(nxo.pin.note)}</p>` : ""}<div class="row"><button class="btn pri" data-dl="${esc(nx.id)}">Open lesson</button><a class="btn" href="#training" style="text-decoration:none;display:inline-flex;align-items:center">Training plan</a></div></div>`
+        : `<div class="hubnext"><span class="meta">Training plan</span><h3>All lessons complete</h3><div class="row"><a class="btn" href="#training" style="text-decoration:none;display:inline-flex;align-items:center">Training plan</a></div></div>`}
+      <div class="hubprog"><div class="row" style="justify-content:space-between"><span><b>${n}/${ls.length}</b> lessons</span><span><b>${fmtH(h.total)}</b> flight hours</span></div><div class="hubbar"><i style="width:${pct}%"></i></div><span class="meta">${esc(y.name)}</span></div>
+      ${coming.length > (nx ? 1 : 0) ? `<section><h3 class="sect">Coming up</h3><div class="hublist">${coming.slice(nx ? 1 : 0).map(l => lrow(l, stLabel(l))).join("")}</div></section>` : ""}
+      ${recent.length ? `<section><h3 class="sect">Recent lessons</h3><div class="hublist">${recent.map(l => lrow(l, stLabel(l) + ((L[l.id] || {}).date ? " · " + esc(fmtD(L[l.id].date)) : ""))).join("")}</div></section>` : ""}
+    </div>`;
+    box.querySelectorAll("[data-dl]").forEach(b => b.onclick = () => openStudent(x.id, "training", false, { kind: "L", id: b.dataset.dl })); })();
   $("#dManage").onclick = () => openManage(x.id);
   if (tok === dashTok && DASH_BACK) { DASH_BACK(); DASH_BACK = null; }
   renderNotesBox(); gradeTabs(); renderStudentAccess().catch(() => {}); loadResources().catch(() => {});
@@ -2288,7 +2309,7 @@ async function openShare(id) {
   await refreshMembers();
   const el = $("#shareBody"), canEdit = x.createdBy === ME || myRole() === "admin", sc = school();
   let plan = null, ls = [];
-  try { if (!NEED_UPDATE) { if (!SYL_LOADED) await loadSyllabi(); await loadPlans(x.id); const ap = activePlan(x.id), y = ap && SYLLABI.find(z => z.id === ap.yid); if (y) { plan = ap.data; ls = planLessons(y, plan); } } } catch (e) {}
+  try { if (!NEED_UPDATE) { if (!SYL_LOADED) await loadSyllabi(); const pl0 = await loadPlans(x.id); const ap = activePlan(x.id, pl0), y = ap && SYLLABI.find(z => z.id === ap.yid); if (y) { plan = ap.data; ls = planLessons(y, plan); } } } catch (e) {}
   if (!canEdit) {
     const se = shareEnd(x, ME, plan, ls);
     el.innerHTML = `<h3 style="font-size:24px">${esc(x.name)}</h3><p>${esc(who(x.createdBy))} is ${esc(x.name)}'s primary instructor and shared ${esc(x.name)} with you${se ? ` <b>${esc(se.text)}</b>` : ""}. You can grade lessons and see the dashboard; your work saves to the same record.${se ? " After that, the student drops off your list automatically; everything you graded stays in the record." : ""} Only ${esc(who(x.createdBy))} or a school admin can change who sees ${esc(x.name)}.</p><div class="row"><button class="btn" data-close>Close</button></div>`;
@@ -2760,16 +2781,19 @@ function mergePlan(a, b) {
   const newer = (b.oat || 0) >= (a.oat || 0) ? b : a;
   return { L, R, F, U: Object.values(U).sort((p, q) => (p.date || "").localeCompare(q.date || "") || (p.at || 0) - (q.at || 0)), C: Object.values(C), acId: ((b.acAt || 0) >= (a.acAt || 0) ? b.acId : a.acId) || null, acAt: Math.max(a.acAt || 0, b.acAt || 0), acLast: ((b.at || 0) >= (a.at || 0) ? b.acLast : a.acLast) || a.acLast || b.acLast || null, order: newer.order || null, oat: newer.oat || 0, next: ((b.next || {}).at || 0) >= ((a.next || {}).at || 0) ? b.next || null : a.next || null, P: ((b.P || {}).at || 0) >= ((a.P || {}).at || 0) ? b.P || null : a.P || null, noPrior: ((b.noPrior || {}).at || 0) >= ((a.noPrior || {}).at || 0) ? b.noPrior || null : a.noPrior || null, M: mergeAttempts(a.M, b.M), at: Math.max(a.at || 0, b.at || 0) };
 }
+// each call builds its own list, so two screens loading at once can't wipe each other's plans
 async function loadPlans(sid) {
-  PLANS = []; if (!SB || NEED_UPDATE) return;
+  if (!SB || NEED_UPDATE) { PLANS = []; return PLANS; }
   const { data, error } = await SB.from("student_plans").select("syllabus_id, data, updated_at").eq("student_id", sid);
-  PLANS = (error ? [] : data || []).map(p => ({ yid: p.syllabus_id, data: mergePlan(p.data, store.get(ppkey(sid, p.syllabus_id), null)) }));
+  const list = (error ? [] : data || []).map(p => ({ yid: p.syllabus_id, data: mergePlan(p.data, store.get(ppkey(sid, p.syllabus_id), null)) }));
   // plans started offline that haven't uploaded yet
-  Object.keys(localStorage).filter(k => k.startsWith(`ckr:plan:${sid}:`)).forEach(k => { const yid = k.split(":")[3]; if (!PLANS.some(p => p.yid === yid)) PLANS.push({ yid, data: store.get(k, {}) }); });
+  Object.keys(localStorage).filter(k => k.startsWith(`ckr:plan:${sid}:`)).forEach(k => { const yid = k.split(":")[3]; if (!list.some(p => p.yid === yid)) list.push({ yid, data: store.get(k, {}) }); });
+  if (!cur() || cur().id === sid) PLANS = list;
+  return list;
 }
-function activePlan(sid) {
-  const pick = (store.get("ckr:activePlan", {}) || {})[sid];
-  return PLANS.find(p => p.yid === pick) || PLANS.slice().sort((a, b) => (b.data.at || 0) - (a.data.at || 0))[0] || null;
+function activePlan(sid, list) {
+  const L0 = list || PLANS, pick = (store.get("ckr:activePlan", {}) || {})[sid];
+  return L0.find(p => p.yid === pick) || L0.slice().sort((a, b) => (b.data.at || 0) - (a.data.at || 0))[0] || null;
 }
 let ptimer = null, pwriting = false;
 function savePlan() {
@@ -2970,7 +2994,7 @@ async function renderTraining0() {
   if (NEED_UPDATE) { el.innerHTML = `<div class="card"><div class="warn"><b>One-time database update needed.</b> ${myRole() === "admin" ? "Open Supabase → SQL Editor → New query, paste <b>schema.sql</b> and click Run, then reload." : "Ask your admin to run the syllabus update in Supabase."}</div></div>`; return; }
   if (!TR_SAME) el.innerHTML = `<p class="meta">Loading ${esc(x.name)}'s training plan…</p>`;
   if (!SYL_LOADED) await loadSyllabi();
-  await loadPlans(x.id);
+  PLANS = await loadPlans(x.id);
   const ap = activePlan(x.id); PLAN = ap ? { yid: ap.yid, data: ap.data } : null;
   const y = PLAN && SYLLABI.find(z => z.id === PLAN.yid);
   const live = SYLLABI.filter(z => !z.archived && (!z.owner || z.owner === ME)).sort((a, b) => (b.owner === ME) - (a.owner === ME)); // my own version first
@@ -4193,7 +4217,7 @@ async function renderOverview() {
     <div class="ovgrid ${OV_SCORE === "30" ? "d30" : ""}">${rows.map(({ x, y, s, d, h, sc }) => { const cm = ckrMode(x), rs = remarksOf(x), lr = rs[0], n = rmCounts(rs); return `<article class="ovcard ${h ? "held" : ""} ${cm ? "ckrcard" : ""}" data-ov="${esc(x.id)}" tabindex="0">
       <div class="ovmain">${cm ? `<span class="ovmode" title="Checkride mode: the score is the mock checkride score, and Resume goes to checkride prep">Checkride prep</span>` : ""}<div class="ovname"><h4>${esc(x.name)}</h4></div>
         ${availOf(x) ? `<div class="ovav" data-avail="${esc(x.id)}" title="Change availability">${availChip(x)}</div>` : ""}
-        <p class="ovnext">${s ? (s.next ? esc((s.next.code ? s.next.code + ": " : "") + s.next.title) : "All lessons complete") : `<span class="meta">No training plan yet</span>`}</p>${s && s.pin && s.next ? `<p class="pinnote" title="${esc(s.pin.note || "")}">Next set by ${esc(who(s.pin.by))}${s.pin.note ? ": " + esc(s.pin.note.length > 90 ? s.pin.note.slice(0, 88) + "…" : s.pin.note) : ""}</p>` : ""}
+        <p class="ovnext">${s ? (s.next ? `<button type="button" class="ovgo" data-ovgo="${esc(x.id)}" title="Open this lesson">${esc((s.next.code ? s.next.code + ": " : "") + s.next.title)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>` : "All lessons complete") : `<span class="meta">No training plan yet</span>`}</p>${s && s.pin && s.next ? `<p class="pinnote" title="${esc(s.pin.note || "")}">Next set by ${esc(who(s.pin.by))}${s.pin.note ? ": " + esc(s.pin.note.length > 90 ? s.pin.note.slice(0, 88) + "…" : s.pin.note) : ""}</p>` : ""}
         <p class="meta" style="margin:0">${s ? `${s.done}/${s.total} lessons` : ""}${x.createdBy !== ME && x.createdBy ? `${s ? " · " : ""}with ${esc(who(x.createdBy))}` : ""}</p>
         ${(() => { const w = deadlinesOf(x).filter(d => d.st !== "ok")[0]; return w || h ? `<div class="ovflags">${holdChip(h)}${w ? `<span class="dlchip ${w.st}">${esc(w.label)} ${w.d < 0 ? "expired" : "· " + w.d + "d"}</span>` : ""}</div>` : ""; })()}
         ${rs.length ? `<div class="ovrmk2" title="${lr ? esc("Last remark " + fmtD(lr.d) + ": " + rmShort(lr)) : ""}">${rmDots(n, true)}${lr ? `<span class="ovrmkt ${esc(rmColor(lr))}">Last remark: ${esc(rmShort(lr))}</span>` : ""}</div>` : ""}
@@ -4214,6 +4238,7 @@ async function renderOverview() {
   el.querySelectorAll("[data-avail]").forEach(b => b.onclick = e => { e.stopPropagation(); openAvail(b.dataset.avail); });
   el.querySelectorAll("[data-ovgo]").forEach(b => b.onclick = e => { e.stopPropagation(); openStudent(b.dataset.ovgo, "student"); });
   el.querySelectorAll("[data-qh]").forEach(b => b.onclick = e => { e.stopPropagation(); const [id, w] = b.dataset.qh.split("|"); quickHold(id, w); });
+  el.querySelectorAll("[data-ovgo]").forEach(b => b.onclick = e => { e.stopPropagation(); resumeLesson(b.dataset.ovgo); });
   el.querySelectorAll("[data-ov]").forEach(c => { const go2 = () => openStudent(c.dataset.ov, "student"); c.onclick = go2; c.onkeydown = e => { if (e.key === "Enter" && e.target === c) go2(); }; });
   updateRemindBadge();
 }
@@ -4573,8 +4598,8 @@ function openKT(x) {
     });
 }
 async function withPlan(x, fn) {
-  if (NEED_UPDATE) return; if (!SYL_LOADED) await loadSyllabi(); await loadPlans(x.id);
-  const ap = activePlan(x.id), y = ap && SYLLABI.find(z => z.id === ap.yid); if (!ap || !y) return;
+  if (NEED_UPDATE) return; if (!SYL_LOADED) await loadSyllabi(); const pl0 = await loadPlans(x.id);
+  const ap = activePlan(x.id, pl0), y = ap && SYLLABI.find(z => z.id === ap.yid); if (!ap || !y) return;
   PLAN = { yid: ap.yid, data: ap.data }; fn(y, PLAN.data); savePlan(); await flushPlans();
 }
 async function openCkr(x) {
@@ -7346,6 +7371,8 @@ function renderStaffSchool() {
   renderMfaBox().catch(() => {}); if (sc.role === "admin") { renderAuditBox().catch(() => {}); if ($("#logoBox")) bindLogoBox(sc); const ba = $("#bkAll"); if (ba) ba.onclick = () => exportSchool(t => { $("#bkMsg").textContent = t; }); }
 }
 
+let LAST_VIEW = "";
+document.addEventListener("keydown", e => { if (e.key !== "Escape") return; const d = [...document.querySelectorAll(".dlg.on")].pop(); if (d) { d.classList.remove("on", "ontop"); e.preventDefault(); } });
 function show() {
   if (STU) { if (location.hash === "#help") return; renderStudentApp(); return; }
   const v = (location.hash || "#dashboard").slice(1);
@@ -7358,6 +7385,7 @@ function show() {
   document.querySelectorAll(".tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.v === (name === "student" ? "dashboard" : name === "weather" && ckrOn ? "lesson" : name) ? "page" : "false"));
   if (name !== "lesson" && running) setRunning(false);
   if (name === "help") fitHelp();
+  if (LAST_VIEW && LAST_VIEW !== name) document.querySelectorAll(".dlg.on").forEach(d => { if (d.id !== "dlg") d.classList.remove("on", "ontop"); }); LAST_VIEW = name;
   $("#overview").hidden = name !== "dashboard"; $("#dash").hidden = name !== "student"; ["#dashAlerts", "#wnBox"].forEach(q => { const z = $(q); if (z) z.hidden = name !== "dashboard"; });
   if (name === "student") renderDash();
   if (name === "dashboard") renderOverview();
