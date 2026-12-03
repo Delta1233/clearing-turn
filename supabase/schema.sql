@@ -3070,3 +3070,149 @@ alter table public.schools drop constraint if exists schools_indep_ok;
 alter table public.schools add constraint schools_indep_ok check (
   (settings->'allowIndep' is null or jsonb_typeof(settings->'allowIndep') = 'boolean')
   and (settings->'personal' is null or jsonb_typeof(settings->'personal') = 'boolean'));
+
+-- =====================================================================================
+-- Part 19 (2.2): who sees what, renter checkouts, checkout flights.
+-- Administrators (owner, chief pilot) decide what each role may do beyond its own job: give instructors the Office
+-- page, take billing away from the office, let maintenance see the office, and so on. Administrators always can do
+-- everything; only they change school settings. Editing the syllabus stays a separate, per-instructor permission.
+-- =====================================================================================
+create or replace function public.role_can(p_role text, p_cap text, p_settings jsonb) returns boolean
+language sql immutable set search_path = public as $$
+  select case when jsonb_typeof(p_settings->'grants'->p_role->p_cap) = 'boolean' then (p_settings->'grants'->p_role->>p_cap)::boolean
+              else (p_role = 'office' and p_cap in ('office', 'billing')) or (p_role = 'maintenance' and p_cap = 'maint') end;
+$$;
+create or replace function public.can_do(p_school uuid, p_cap text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from members m join schools s on s.id = m.school_id
+    where m.school_id = p_school and m.user_id = auth.uid() and m.active
+      and ((m.role = 'admin' and public.aal_ok())
+        or exists (select 1 from unnest(array[m.role] || coalesce(m.also, '{}'::text[])) r where r <> 'admin' and public.role_can(r, p_cap, s.settings))));
+$$;
+revoke all on function public.can_do(uuid, text) from public, anon;
+grant execute on function public.can_do(uuid, text) to authenticated;
+create or replace function public.is_office(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$ select public.can_do(p_school, 'office'); $$;
+create or replace function public.is_maint(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$ select public.can_do(p_school, 'maint'); $$;
+create or replace function public.is_billing(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$ select public.can_do(p_school, 'billing'); $$;
+alter table public.schools drop constraint if exists schools_grants_ok;
+alter table public.schools add constraint schools_grants_ok check (
+  settings->'grants' is null or jsonb_typeof(settings->'grants') = 'null' or (
+    jsonb_typeof(settings->'grants') = 'object'
+    and ((settings->'grants') - 'instructor' - 'office' - 'maintenance') = '{}'::jsonb
+    and not jsonb_path_exists(settings->'grants', '$.* ? (@.type() != "object")')
+    and not jsonb_path_exists(settings->'grants', '$.*.keyvalue() ? (!(@.key == "office" || @.key == "billing" || @.key == "maint") || @.value.type() != "boolean")')));
+
+-- renters fly only the airplanes the office has checked them out in
+alter table public.people add column if not exists checkouts uuid[] not null default '{}';
+create or replace function public.people_checkouts_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.checkouts is distinct from old.checkouts and not public.is_office(new.school_id) then raise exception 'Only the office marks checkouts'; end if;
+  if cardinality(new.checkouts) > 50 then raise exception 'Too many airplanes'; end if;
+  return new;
+end $$;
+drop trigger if exists people_checkouts_guard on public.people;
+create trigger people_checkouts_guard before update on public.people for each row execute function public.people_checkouts_guard();
+create or replace function public.renter_fleet() returns table (aircraft_id uuid, tail text, model text)
+language sql stable security definer set search_path = public as $$
+  select a.id, a.data->>'tail', coalesce(a.data->>'model', '') from aircraft a
+  where a.school_id = public.renter_school() and not a.archived and coalesce(a.data->>'tail', '') <> '' and coalesce(a.data->>'hiddenMarker', '') <> 'true' and coalesce(a.data->>'noRent', '') <> 'true'
+    and a.id = any(coalesce((select p.checkouts from people p where p.id = public.my_person()), '{}'::uuid[]))
+  order by 2;
+$$;
+create or replace function public.renter_busy(p_from date, p_to date) returns table (aircraft_id uuid, starts timestamptz, ends timestamptz, mine boolean, booking_id uuid, hold boolean)
+language plpgsql stable security definer set search_path = public as $$
+declare sc uuid := public.renter_school(); me uuid := public.my_person();
+begin
+  if sc is null then raise exception 'Not allowed'; end if;
+  if p_to < p_from or p_to - p_from > 62 then raise exception 'Pick up to two months at a time'; end if;
+  return query
+    select b.aircraft_id, b.starts, b.ends, b.person_id = me and b.kind = 'rental', case when b.person_id = me and b.kind = 'rental' then b.id end, false
+      from bookings b where b.school_id = sc and b.aircraft_id is not null and b.status in ('booked', 'done') and b.starts < (p_to + 1)::timestamptz and b.ends > p_from::timestamptz
+        and (b.aircraft_id in (select f.aircraft_id from public.renter_fleet() f) or (b.person_id = me and b.kind = 'rental'))
+    union all
+    select h.aircraft_id, greatest(h.starts, p_from)::timestamptz, (least(coalesce(h.ends, p_to), p_to) + 1)::timestamptz, false, null::uuid, true
+      from aircraft_holds h where h.school_id = sc and not h.lifted and h.starts <= p_to and (h.ends is null or h.ends >= p_from) and h.aircraft_id in (select f.aircraft_id from public.renter_fleet() f);
+end $$;
+-- (renter_book already refuses any airplane not in renter_fleet(), so checkouts are enforced there too)
+
+-- a checkout flight is its own booking type, so it can have its own color
+alter table public.bookings drop constraint if exists bookings_kind_check;
+alter table public.bookings add constraint bookings_kind_check check (kind in ('lesson', 'solo', 'discovery', 'checkride', 'rental', 'ground', 'maintenance', 'other', 'checkout'));
+
+-- the school's own colors for each airplane and each booking type (#rrggbb only)
+alter table public.schools drop constraint if exists schools_colors_ok;
+alter table public.schools add constraint schools_colors_ok check (
+  settings->'colors' is null or jsonb_typeof(settings->'colors') = 'null' or (
+    jsonb_typeof(settings->'colors') = 'object'
+    and ((settings->'colors') - 'ac' - 'kind') = '{}'::jsonb
+    and not jsonb_path_exists(settings->'colors', '$.*.* ? (@.type() != "string" || !(@ like_regex "^#[0-9a-fA-F]{6}$"))')
+    and not jsonb_path_exists(settings->'colors', '$.* ? (@.type() != "object")')));
+
+-- =====================================================================================
+-- Part 20 (2.2): two libraries. The school library (POHs, weight and balance, forms) is kept by administrators and
+-- syllabus editors, for every rating or just some. Each instructor also has their own library and their own
+-- resources per topic, which reach only their own students (including students shared with them).
+-- =====================================================================================
+alter table public.documents add column if not exists scope text not null default 'school' check (scope in ('school', 'mine'));
+alter table public.documents add column if not exists ratings text[] not null default '{}';
+alter table public.documents drop constraint if exists documents_ratings_ok;
+alter table public.documents add constraint documents_ratings_ok check (ratings <@ array['private', 'instrument', 'commercial', 'cfi']::text[]);
+-- the instructors a signed-in student flies with
+create or replace function public.my_instructors() returns uuid[]
+language sql stable security definer set search_path = public as $$
+  select coalesce((select array[s.created_by] || s.shared_with from students s where s.id = public.my_student()), '{}'::uuid[]);
+$$;
+revoke all on function public.my_instructors() from public, anon;
+grant execute on function public.my_instructors() to authenticated;
+drop policy if exists doc_select on public.documents;
+drop policy if exists doc_insert on public.documents;
+create policy doc_select on public.documents for select to authenticated using (
+  (public.is_member(school_id) and (scope = 'school' or owner = auth.uid() or public.is_admin(school_id)))
+  or (shared and school_id = public.student_school() and (scope = 'school' or owner = any(public.my_instructors()))));
+create policy doc_insert on public.documents for insert to authenticated with check (
+  public.is_member(school_id) and owner = auth.uid() and (scope = 'mine' or public.can_edit_syllabus(school_id)));
+drop policy if exists res_select on public.resources;
+create policy res_select on public.resources for select to authenticated using (
+  public.is_member(school_id)
+  or (school_id = public.student_school() and (scope = 'school' or (scope = 'mine' and owner = any(public.my_instructors())) or student_id = public.my_student())));
+do $$ begin
+  if exists (select 1 from information_schema.tables where table_schema = 'storage' and table_name = 'objects') then
+    execute 'drop policy if exists docs_read on storage.objects';
+    execute $p$create policy docs_read on storage.objects for select to authenticated using (bucket_id = 'docs' and exists (
+      select 1 from public.documents d where d.path = objects.name and (
+        (public.is_member(d.school_id) and (d.scope = 'school' or d.owner = auth.uid() or public.is_admin(d.school_id)))
+        or (d.shared and d.school_id = public.student_school() and (d.scope = 'school' or d.owner = any(public.my_instructors()))))))$p$;
+  end if;
+exception when insufficient_privilege then null;
+end $$;
+
+-- =====================================================================================
+-- Part 21 (2.2): an instructor can add their own points to an area's "What to cover" (they see them; other
+-- instructors may review and take them). Syllabus editors can add points for everyone at the school.
+-- =====================================================================================
+create table if not exists public.cover_points (
+  id         uuid primary key default gen_random_uuid(),
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  topic      text not null check (char_length(topic) between 1 and 60),
+  scope      text not null default 'mine' check (scope in ('mine', 'school')),
+  points     text[] not null check (cardinality(points) between 1 and 20 and char_length(array_to_string(points, '|')) <= 4000),
+  created_by uuid default auth.uid() references auth.users(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (school_id, topic, scope, created_by)
+);
+alter table public.cover_points enable row level security;
+drop policy if exists cp_select on public.cover_points;
+drop policy if exists cp_insert on public.cover_points;
+drop policy if exists cp_update on public.cover_points;
+drop policy if exists cp_delete on public.cover_points;
+create policy cp_select on public.cover_points for select to authenticated using (public.is_member(school_id));
+create policy cp_insert on public.cover_points for insert to authenticated with check (public.is_member(school_id) and created_by = auth.uid() and (scope = 'mine' or public.can_edit_syllabus(school_id)));
+create policy cp_update on public.cover_points for update to authenticated using (created_by = auth.uid() or public.is_admin(school_id))
+  with check (public.is_member(school_id) and (scope = 'mine' or public.can_edit_syllabus(school_id)));
+create policy cp_delete on public.cover_points for delete to authenticated using (created_by = auth.uid() or public.is_admin(school_id));
+grant select, insert, update, delete on public.cover_points to authenticated;

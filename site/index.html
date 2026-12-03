@@ -1040,6 +1040,19 @@ html.simple .plist .ppct{min-width:0;padding:0}html.simple .plist .ppct .meta{di
 .wsbar{display:none}@media(max-width:600px){.top #wsSel{display:none}.wsbar:not([hidden]){display:flex;align-items:center;gap:8px;padding:6px 14px;background:var(--sheet);border-bottom:1px solid var(--line)}.wsbar .wssel{flex:1;max-width:none}}
 .wssel{max-width:200px;min-height:40px;border-radius:999px;padding:6px 12px;font:inherit;font-weight:600;font-size:14px;background:var(--soft);color:var(--ink);border:1px solid var(--line)}
 @media(max-width:600px){.wssel{max-width:130px;font-size:13px}}
+.bk.col,.wt .wtb.bk.col{border-left:4px solid var(--bc)!important;background:color-mix(in srgb,var(--bc) 20%,var(--sheet))!important}.calpill.col{background:color-mix(in srgb,var(--bc) 22%,var(--sheet));border-left:3px solid var(--bc)}
+.cdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}.wtini{font-size:9.5px!important;font-weight:700;writing-mode:vertical-rl;transform:rotate(180deg);margin:2px auto 0}
+.wtcby{display:inline-flex;align-items:center;gap:6px}.wtcby select{min-height:36px}
+.soonlist{display:grid;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}.soonrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}.soonrow:first-child{border-top:0}.soonrow>span:first-child{display:grid}.soontag{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.colgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}.colsw{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-weight:600}.colsw input{width:28px;height:28px;border:0;padding:0;background:none;cursor:pointer}
+.colsw.mine{border-color:var(--ink)}
+.grantt{border-collapse:collapse;width:100%}.grantt th,.grantt td{padding:8px 10px;border-top:1px solid var(--line);text-align:center;font-size:14px}.grantt thead th{font-weight:600;color:var(--mute);border-top:0}.grantt tbody th{text-align:left}.grantt input{width:20px;height:20px}
+.wspick{display:grid;gap:6px;margin:4px 0}.wsopt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--sheet)}.wsopt.on{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}.wsopt input{margin-top:3px;width:18px;height:18px}.wsopt>span{display:grid}
+.doclib{margin-top:10px;padding-top:6px;border-top:1px solid var(--line)}.doclib:first-of-type{border-top:0}.dfrat{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:6px 0}
+.covrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.covrow:first-child{border-top:0}.covsum{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}.covsum b{font-size:20px}
+.bqroute{display:flex;align-items:center;gap:8px;margin:6px 0 0}.bqroute select{min-height:40px}
+.cvx{margin:4px 0 0}.cvx li{margin:2px 0}.cvadd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 2px}.cvadd input{flex:1 1 200px;min-height:38px}.cvnew{margin:6px 0 0;padding:6px 10px;border-radius:10px;background:var(--blue2)}.cvdot{font-size:11px;font-weight:700;color:#fff;background:var(--blue);border-radius:999px;padding:1px 7px;margin-left:6px}.cvrevb{border-top:1px solid var(--line);padding-top:4px}
+#dhNeeds .cvpush{border-left-color:var(--blue)!important}
 </style>
 </head>
 <body>
@@ -1092,6 +1105,14 @@ html.simple .plist .ppct{min-width:0;padding:0}html.simple .plist .ppct .meta{di
     <li><b>What students see</b> (admins: School → Setup): students always see their next lesson, homework and progress. Their account (billing), booked lessons, documents, practice, logbook and My info can each be turned on or off; billing starts off. While a school is getting set up, an instructor can use the app on their own and turn the rest on later.</li>
     <li><b>Independent students:</b> an admin can let instructors also teach on their own (School → Setup → School details). The instructor then sets up a private workspace (School → You → Set up my independent students), optionally with the school's syllabus. Switch between the school and your independent students with the workspace picker at the top. The school never sees those students, airplanes, lessons or payments; its schedule only shows you as busy (grey stripes in the Instructors week view), and nobody can double-book you across the two. Record payments (Zelle, cash) on each independent student's Account.</li>
     <li><b>Renters</b> see how busy each airplane is on their home; <b>Book a rental</b> or tapping a day opens the week calendar for that airplane to pick an open time.</li>
+    <li><b>Who sees what</b> (administrators: School → Setup): a grid of roles (instructors, office, maintenance) and what they may use (Office page, Billing, Fleet and maintenance). Administrators (owner, chief pilot) always have everything and are the only ones who change settings. <b>Can edit syllabi</b> is separate, set per instructor in the staff list.</li>
+    <li><b>Colors:</b> administrators set the app color and a color for each airplane and booking type (School → School → School colors). On the schedule, <b>Color by</b> picks what the colors mean (airplane, instructor, type, course) and <b>My colors</b> sets your own colors, which only you see. Bookings show the student and instructor to staff; students and renters never see who's flying.</li>
+    <li><b>Renter checkouts:</b> on a renter's profile (Office → People), <b>Change checkouts</b>. A renter sees and books only the airplanes ticked there.</li>
+    <li><b>Maintenance</b> has its own Dashboard (the fleet board); Aircraft is the full list.</li>
+    <li><b>Libraries:</b> School → Questions & documents has the <b>School library</b> (kept by administrators and syllabus editors; for every rating or chosen ratings) and <b>My library</b> (yours). Resources per topic: yours go only to your students (and students shared with you); school-approved ones go to everyone unless you tap <b>Don't use for my students</b>. Students never see the same video twice. <b>My material: what's missing</b> lists ground topics and checkride tasks with nothing yet, each with + Add.</li>
+    <li><b>What to cover</b>: open an area's list in a ground lesson and type a point under it to add your own (only you see it). Other instructors see a nudge on their Dashboard and can review your points and take the ones they like. Syllabus editors can tick <b>for everyone</b> to add a point for the whole school.</li>
+    <li><b>Checkride questions</b> belong to a route (each mock checkride has its own scenario). In the question editor pick the route to see only its questions; when you add one, choose its route or Every route.</li>
+    <li><b>Texts and email</b> are coming soon; in-app notices work now.</li>
     <li><b>What's new</b> shows once per person per update, with only the parts for your role.</li></ul>
     <h3 id="h-around">Getting around</h3>
     <ul><li>On a phone the main tabs sit at the bottom of the screen; <b>More</b> holds the rest. Extra actions on a row or page are under <b>More</b> too, so screens stay short.</li><li><b>Dashboard</b> (the start page): every student you can see at a glance (score, last flight, last remark, next lesson, holds), plus the <b>Milestones</b> tab: who is close to a solo, cross-country, stage check or checkride, for the whole school.</li>
@@ -1236,6 +1257,7 @@ html.simple .plist .ppct{min-width:0;padding:0}html.simple .plist .ppct .meta{di
       <form class="addbox" id="addForm">
         <h3>Add a new student</h3>
         <input id="newName" type="text" placeholder="Full name" autocomplete="off" maxlength="40">
+        <div id="newWs"></div>
         <input id="newGoal" type="text" placeholder="Rough checkride target (optional), e.g. March 2027" maxlength="60">
         <select id="newAc" class="f" aria-label="Aircraft type"></select>
         <button class="btn pri" type="submit">Add student</button>
@@ -1610,7 +1632,7 @@ function buildSteps(rt) {
       const q = it.t === "score" ? { t: "q", e: it.c, q: it.n, a: it.s, r: [], m: [], d: [], score: true } : it.t === "fscore" ? { t: "q", e: it.c, q: it.n, a: "", r: [], m: [], d: [], score: true, crit: it.crit } : it;
       out.push({ k: "q", ai, ti, a, t, q, id: `${t.code}|${t.name}#${n++}`, ctx: sits.slice() });
     });
-    if (!rt.flt && /^r[1-6]$/.test(rt.id || "") && SQ) (SQ || []).filter(z => z.topic === "bank" && bankOf(z) === "checkride" && (z.data.acs || []).includes(t.code)).forEach(z => { out.push({ k: "q", ai, ti, a, t, q: { t: "q", e: "School", q: z.data.q, a: (z.data.look || []).join(" · "), r: [z.data.src], m: [], d: [], bank: true }, id: `${t.code}|${t.name}#b:${z.id}`, ctx: [] }); n++; });
+    if (!rt.flt && /^r[1-6]$/.test(rt.id || "") && SQ) (SQ || []).filter(z => z.topic === "bank" && bankOf(z) === "checkride" && (z.data.acs || []).includes(t.code) && (!z.data.route || z.data.route === rt.id)).forEach(z => { out.push({ k: "q", ai, ti, a, t, q: { t: "q", e: "School", q: z.data.q, a: (z.data.look || []).join(" · "), r: [z.data.src], m: [], d: [], bank: true }, id: `${t.code}|${t.name}#b:${z.id}`, ctx: [] }); n++; });
     if (n) out.push({ k: "end", ai, ti, a, t, id: `${t.code}|${t.name}` });
   }));
   return out;
@@ -2225,7 +2247,12 @@ function renderInstall() {
   const di = $("#doInstall"); if (di) di.onclick = async () => { installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; renderInstall(); };
   $("#noInstall").onclick = () => { store.set("ckr:noInstall", true); renderInstall(); };
 }
-function renderHome() {
+// when an instructor teaches both at a school and on their own, the add form asks, plainly, which one this student belongs to
+function newWsHtml() { const sc = school(); if (!sc || !caps().teach) return ""; const mine = SCHOOLS.find(s => isPersonal(s) && s.role === "admin"), par = isPersonal(sc) ? SCHOOLS.find(s => s.id === (sc.settings || {}).parent) || SCHOOLS.find(s => !isPersonal(s)) : sc;
+  const allow = par && !isPersonal(par) && (par.settings || {}).allowIndep; if (!mine && !allow) return ""; if (!par) return "";
+  const opt = (v, t, d, on) => `<label class="wsopt ${on ? "on" : ""}"><input type="radio" name="newWs" value="${v}" ${on ? "checked" : ""}><span><b>${esc(t)}</b><span class="meta">${esc(d)}</span></span></label>`;
+  return `<div class="wspick" role="radiogroup" aria-label="Who is this student with?"><span class="meta"><b>This student is with</b></span>${opt(par.id, par.name, "A school student: the school sees them", !isPersonal(sc))}${opt(mine ? mine.id : "new", "Me, independently", mine ? "Private: only you and the student" : "Sets up your private workspace", isPersonal(sc))}</div>`; }
+function renderHome() { try { const nw = $("#newWs"); if (nw) { nw.innerHTML = newWsHtml(); nw.querySelectorAll("[name=newWs]").forEach(r => r.onchange = () => nw.querySelectorAll(".wsopt").forEach(l => l.classList.toggle("on", l.querySelector("input").checked))); } } catch (e) {}
   renderArchived(); renderInstall();
   const list = visibleStudents();
   $("#pick").innerHTML = list.length ? list.map(x => `<option value="${esc(x.id)}" ${x.id === prefs.sid ? "selected" : ""}>${esc(stuLabel(x))}</option>`).join("") : `<option value="">No students yet: add one</option>`;
@@ -2394,7 +2421,7 @@ async function renderDash() {
     <div class="row stuhero" style="justify-content:space-between;align-items:center">
       <div class="stuheroin">${avatar(x.name, "lg")}<div><h2 style="font-size:clamp(28px,3.4vw,40px)">${esc(x.name)}</h2><p class="meta" id="dContact" style="margin:2px 0 0"></p>
       <p class="meta" style="margin:4px 0 0">${x.goal ? "Checkride target: " + esc(x.goal) + " · " : ""}${x.createdBy ? "Added by " + esc(who(x.createdBy)) : "Added"}${x.createdAt ? " " + new Date(x.createdAt).toLocaleDateString() : ""}${lastAny ? " · last lesson " + ago(lastAny) : ""}</p></div></div>
-      <div class="row"><button class="btn sharebtn" id="dShare" title="Share with another instructor or hand off"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>${x.createdBy === ME || myRole() === "admin" ? "Share" : "Sharing"}${(x.sharedAll || (x.sharedWith || []).length) ? `<span class="shcount">${x.sharedAll ? "all" : x.sharedWith.length}</span>` : ""}</button>${ckrMode(x) ? `<button class="btn pri" id="dCkr">Resume checkride prep</button>` : `<button class="btn" id="dCkr">Checkride prep</button>`}<details class="lmore" ${OPEN_ALL() ? "open" : ""}><summary class="btn ghost">More</summary><div class="lmenu"><button class="btn ghost" id="dResume">Resume where we left off</button><label class="modesw" title="In checkride mode, Resume goes to checkride prep first"><input type="checkbox" id="dMode" ${ckrMode(x) ? "checked" : ""}> Checkride mode</label><button class="btn ghost" id="dCopy">Copy summary</button>${x.createdBy === ME || myRole() === "admin" ? `<button class="btn ghost" id="dMove">Move to another workspace…</button>` : ""}<button class="btn ghost" id="dManage">Edit student…</button></div></details></div>
+      <div class="row"><button class="btn sharebtn" id="dShare" title="Share with another instructor or hand off"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>${x.createdBy === ME || myRole() === "admin" ? "Share" : "Sharing"}${(x.sharedAll || (x.sharedWith || []).length) ? `<span class="shcount">${x.sharedAll ? "all" : x.sharedWith.length}</span>` : ""}</button>${ckrMode(x) ? `<button class="btn pri" id="dCkr">Resume checkride prep</button>` : `<button class="btn" id="dCkr">Checkride prep</button>`}<details class="lmore" ${OPEN_ALL() ? "open" : ""}><summary class="btn ghost">More</summary><div class="lmenu"><button class="btn ghost" id="dResume">Resume where we left off</button><label class="modesw" title="In checkride mode, Resume goes to checkride prep first"><input type="checkbox" id="dMode" ${ckrMode(x) ? "checked" : ""}> Checkride mode</label><button class="btn ghost" id="dCopy">Copy summary</button>${x.createdBy === ME || myRole() === "admin" ? `<button class="btn ghost" id="dMove">${isPersonal(school()) ? "Move to the school…" : SCHOOLS.some(isPersonal) ? "Make independent / move…" : "Move to another workspace…"}</button>` : ""}<button class="btn ghost" id="dManage">Edit student…</button></div></details></div>
     </div>
     <p class="meta" id="dMsg" style="margin:4px 0 0"></p>
     <nav class="segtabs scnav dnav" role="tablist">${[["over", "Overview"], ["notes", "Remarks"], ["records", "Endorsements"], ["grades", "Grades"], ...(feat("studentApp") ? [["app", "Student app"]] : [])].map(([k, t]) => `<button role="tab" data-dst-go="${k}">${t}</button>`).join("")}</nav>
@@ -2776,7 +2803,7 @@ async function renderSchool(skipFetch) {
     ${admin ? `<div class="sct" data-sct="setup">${setupHtml()}<h3 class="sect">Activity log</h3><div class="panel" id="auditBox"><p class="meta">Loading…</p></div></div>` : ""}
     <div class="sct" data-sct="people">${staffHtml(sc, admin)}</div>
     <div class="sct" data-sct="logbook"><h3 class="sect">My logbook</h3><div class="panel" id="myLb"></div></div>
-    <div class="sct" data-sct="content"><div class="panel" id="bankBox" style="margin-top:18px"><p class="meta">Loading the question bank…</p></div>
+    <div class="sct" data-sct="content">${caps().teach ? `<details class="panel" id="covBox" style="margin-top:18px"><summary><b>My material: what's missing</b> <span class="meta" id="covSum">videos, links and documents per topic</span></summary><div id="covBody"><p class="meta">Loading…</p></div></details>` : ""}<div class="panel" id="bankBox" style="margin-top:18px"><p class="meta">Loading the question bank…</p></div>
     ${feat("documents") ? `<div class="panel" id="docsBox" style="margin-top:18px"><p class="meta">Loading documents…</p></div>` : ""}</div>
     <div class="sct" data-sct="you">${indepBoxHtml()}
     ${feat("availability") && caps().teach ? `<div class="panel" id="availBox" style="margin-top:18px"><p class="meta">Loading your availability…</p></div>` : ""}
@@ -2792,7 +2819,7 @@ async function renderSchool(skipFetch) {
   </div>`;
   bindSchoolTabs(el, admin);
   const m = t => $("#scMsg").textContent = t, ym = t => $("#youMsg").textContent = t, bm = t => $("#bkMsg").textContent = t;
-  try { bindIndepBox(); } catch (e) {} renderProfileBox(); renderBankBox(); renderDocsBox().catch(() => {}); renderAvailBox().catch(() => {}); renderMfaBox().catch(() => {}); if (admin) { renderAuditBox().catch(() => {}); bindLogoBox(sc); bindThemeBox(sc); }
+  try { bindIndepBox(); } catch (e) {} { const cv = $("#covBox"); if (cv) cv.addEventListener("toggle", () => { if (cv.open) renderCoverage(); }, { once: false }); } renderProfileBox(); renderBankBox(); renderDocsBox().catch(() => {}); renderAvailBox().catch(() => {}); renderMfaBox().catch(() => {}); if (admin) { renderAuditBox().catch(() => {}); bindLogoBox(sc); bindThemeBox(sc); }
   $("#bkJson").onclick = () => backupJSON(bm); if ($("#bkEvery")) bindBackupBox();
   $("#bkCsv").onclick = () => reportCSV(bm);
   const rs = $("#bkRestore"); if (rs) rs.onchange = () => { const f = rs.files && rs.files[0]; if (f) restoreBackup(f, bm); rs.value = ""; };
@@ -3881,7 +3908,7 @@ let SQ = null, SQ_ERR = "", SYN = {};
 async function loadSQ(force) {
   if (SQ && !force) return SQ; const sc = school(); SQ = []; SQ_ERR = "";
   if (!SB || !sc) return SQ;
-  const { data, error } = await SB.from("topic_questions").select("*").eq("school_id", sc.id);
+  const [{ data, error }] = await Promise.all([SB.from("topic_questions").select("*").eq("school_id", sc.id), loadCover(true)]);
   if (error) { SQ_ERR = /topic_questions|does not exist|schema cache/i.test(error.message || "") ? "Adding questions needs the database setup in schema.sql (run it again in Supabase; it is safe to rerun)." : errText(error); return SQ; }
   SQ = data || []; return SQ;
 }
@@ -3976,7 +4003,7 @@ async function loadBank() {
 /* two banks that never mix: "lesson" questions belong to exactly one syllabus area and are only asked in lesson quizzes;
    "checkride" questions are tied to ACS tasks and only asked in the mock checkride orals. Older rows: with an area = lesson, without = checkride. */
 const bankOf = z => (z.data || {}).bank || (((z.data || {}).topics || []).length ? "lesson" : "checkride");
-const schoolBank = kind => (SQ || []).filter(z => z.topic === "bank" && (!kind || bankOf(z) === kind)).map(z => ({ id: "c:" + z.id, bank: bankOf(z), acs: z.data.acs || [], topics: z.data.topics || [], q: z.data.q, a: (z.data.look || []).join(" · "), src: z.data.src, from: "Added by " + (who(z.created_by) || "an instructor"), row: z }));
+const schoolBank = kind => (SQ || []).filter(z => z.topic === "bank" && (!kind || bankOf(z) === kind)).map(z => ({ id: "c:" + z.id, bank: bankOf(z), route: z.data.route || "", acs: z.data.acs || [], topics: z.data.topics || [], q: z.data.q, a: (z.data.look || []).join(" · "), src: z.data.src, from: "Added by " + (who(z.created_by) || "an instructor"), row: z }));
 // syllabus questions that need a handout or a previous question: kept in the outline, left out of quizzes
 const NEEDS_HANDOUT = /\bthis (METAR|TAF)\b|\[destination\]|\bdestination\b|today's (conditions|wind)|\bfor today\b|\byour nav log\b|^\s*(and|then)\b|^\s*using the (POH|chart)\b|^\s*(look up|find three)\b/i;
 // bank questions that quote Cessna 152 numbers are only asked when the lesson's airplane is a 152
@@ -4050,9 +4077,41 @@ function openQuiz({ title, sub, pool, min = 4, max = 10, onSave }) {
 }
 // what an area covers: every point a full answer to its topic questions includes
 function topicPoints(k) { const t = topicOf(k); if (!t) return []; if ((t.outline || []).length) return t.outline.map(p => { const m = /^\[(\w+)\]\s*/.exec(p); return !m ? p : avShow(m[1]) ? p.slice(m[0].length) : null; }).filter(Boolean); /* the lesson's ordered teaching path; [need] lines follow the airplane's avionics */ const out = []; allQs(k).forEach(q => (q.look || []).forEach(p => { if (!out.some(z => z.toLowerCase() === p.toLowerCase())) out.push(p); })); return out; }
+/* extra "What to cover" points: the school's (syllabus editors), the instructor's own, and others' to review and take */
+let COVER = [], COVER_SC = null;
+async function loadCover(force) { const sc = school(); if (!sc || !SB) return []; if (COVER_SC === sc.id && !force) return COVER; try { const { data, error } = await SB.from("cover_points").select("*").eq("school_id", sc.id); COVER = error ? [] : data || []; } catch (e) { COVER = []; } COVER_SC = sc.id; return COVER; }
+const coverMine = k => (COVER.find(z => z.topic === k && z.scope === "mine" && z.created_by === ME) || {}).points || [];
+const coverSchool = k => COVER.filter(z => z.topic === k && z.scope === "school").flatMap(z => z.points);
+function coverNew(k) { const seen = ((MYPREF || {}).coverSeen) || {}, have = new Set([...topicPoints(k), ...coverMine(k), ...coverSchool(k)].map(p => String(p).trim().toLowerCase()));
+  return COVER.filter(z => (!k || z.topic === k) && z.scope === "mine" && z.created_by !== ME && seen[z.id] !== z.updated_at).map(z => ({ row: z, pts: z.points.filter(p => !have.has(String(p).trim().toLowerCase())) })).filter(z => z.pts.length); }
+function coverExtraHtml(k) { if (!caps().teach || !k) return ""; const sch = coverSchool(k), mine = coverMine(k), nw = coverNew(k), F = x => esc(acFill(x, CUR_AC));
+  return `${sch.length || mine.length ? `<ul class="cvx">${sch.map(p => `<li>${F(p)} <span class="tag t-violet">School</span></li>`).join("")}${mine.map((p, i) => `<li>${F(p)} <span class="tag t-blue">Yours</span> <button class="linkbtn" data-cvdel="${esc(k)}|${i}" aria-label="Remove this point">Remove</button></li>`).join("")}</ul>` : ""}
+    ${nw.length ? `<p class="cvnew"><b>${esc(nw.map(z => (who(z.row.created_by) || "An instructor").split(" ")[0]).filter((v, i, a) => a.indexOf(v) === i).join(", "))}</b> added ${nw.reduce((n, z) => n + z.pts.length, 0)} point${nw.reduce((n, z) => n + z.pts.length, 0) === 1 ? "" : "s"} here. <button class="btn ghost xs" data-cvrev="${esc(k)}">Review</button></p>` : ""}
+    <div class="cvadd"><input data-cvin="${esc(k)}" maxlength="200" placeholder="Add a point you also teach here"><button class="btn xs" data-cvadd="${esc(k)}">Add</button>${canSyl() ? `<label class="meta"><input type="checkbox" data-cvall="${esc(k)}"> for everyone</label>` : ""}</div>`; }
+async function saveCoverMine(k, pts) { const row = COVER.find(z => z.topic === k && z.scope === "mine" && z.created_by === ME), sc = school();
+  const r = row ? (pts.length ? await SB.from("cover_points").update({ points: pts, updated_at: new Date().toISOString() }).eq("id", row.id) : await SB.from("cover_points").delete().eq("id", row.id)) : pts.length ? await SB.from("cover_points").insert({ school_id: sc.id, topic: k, scope: "mine", points: pts, created_by: ME }) : { error: null };
+  if (r.error) throw new Error(/cover_points|does not exist|schema cache/i.test(r.error.message || "") ? "This needs the database update (run schema.sql again)." : errText(r.error)); await loadCover(true); }
+async function addCoverSchool(k, p) { const row = COVER.find(z => z.topic === k && z.scope === "school" && z.created_by === ME), pts = [...((row || {}).points || []), p].slice(0, 20);
+  const r = row ? await SB.from("cover_points").update({ points: pts, updated_at: new Date().toISOString() }).eq("id", row.id) : await SB.from("cover_points").insert({ school_id: school().id, topic: k, scope: "school", points: pts, created_by: ME }); if (r.error) throw new Error(errText(r.error)); await loadCover(true); }
+function openCoverReview(k) {
+  const nw = coverNew(k); if (!nw.length) return bkToast("Nothing new to review.");
+  dlgShell(k ? `New points for ${esc(acFill((topicOf(k) || {}).title || k, CUR_AC))}` : "New “What to cover” points", `<p class="meta" style="margin:0">Other instructors added these. Tick the ones you want in your own lessons; the rest stay theirs.</p>
+    ${nw.map(z => `<div class="cvrevb"><p class="sk2">${esc(acFill((topicOf(z.row.topic) || {}).title || z.row.topic, CUR_AC))} · from ${esc(who(z.row.created_by) || "an instructor")}</p>${z.pts.map((p, i) => `<label class="ckl"><input type="checkbox" data-cvtake="${esc(z.row.id)}|${i}" checked> <span>${esc(acFill(p, CUR_AC))}</span></label>`).join("")}</div>`).join("")}`, async () => {
+    const take = {}; document.querySelectorAll("[data-cvtake]:checked").forEach(c => { const [id, i] = c.dataset.cvtake.split("|"), z = nw.find(q => q.row.id === id); (take[z.row.topic] = take[z.row.topic] || []).push(z.pts[+i]); });
+    for (const [tk, ps] of Object.entries(take)) await saveCoverMine(tk, [...new Set([...coverMine(tk), ...ps])].slice(0, 20));
+    MYPREF.coverSeen = { ...(MYPREF.coverSeen || {}) }; nw.forEach(z => { MYPREF.coverSeen[z.row.id] = z.row.updated_at; }); await saveMyPrefs();
+    bkToast(Object.keys(take).length ? "Added to your lessons." : "Marked as reviewed."); try { if (cur() && PLAN_OPEN) renderPlanLesson(cur(), SYLLABI.find(z => z.id === PLAN.yid)); } catch (e) {} try { if (location.hash === "#dashboard") renderOverview(); } catch (e) {} }, "Save");
+}
+document.addEventListener("click", async e => { const t = e.target.closest("[data-cvadd],[data-cvdel],[data-cvrev]"); if (!t) return; e.preventDefault(); e.stopPropagation();
+  try { if (t.dataset.cvrev !== undefined) return openCoverReview(t.dataset.cvrev || null);
+    if (t.dataset.cvadd) { const k = t.dataset.cvadd, inp = document.querySelector(`[data-cvin="${CSS.escape(k)}"]`), v = cleanTitle(inp ? inp.value : "").slice(0, 200); if (v.length < 3) return bkToast("Type the point first.");
+      const all = document.querySelector(`[data-cvall="${CSS.escape(k)}"]`); if (all && all.checked) await addCoverSchool(k, v); else { const m = coverMine(k); if (m.length >= 20) return bkToast("20 points at most."); await saveCoverMine(k, [...m, v]); } bkToast(all && all.checked ? "Added for everyone at the school." : "Added to your lessons."); }
+    if (t.dataset.cvdel) { const [k, i] = t.dataset.cvdel.split("|"), m = coverMine(k).slice(); m.splice(+i, 1); await saveCoverMine(k, m); }
+    const box = t.closest(".gtopics"); if (box) { const k = t.dataset.cvadd || (t.dataset.cvdel || "").split("|")[0]; const ex = box.querySelector(".cvwrap"); if (ex) { ex.innerHTML = coverExtraHtml(k); } }
+  } catch (err) { alertMsg(err.message || errText(err)); } });
 function gndAreaHtml(r, it, key, rowKey, quiz, extraMeta) {
-  const k = itemKey(it, null), t = topicOf(k), pts = topicPoints(k), F = x => acFill(x, CUR_AC);
-  return `<details class="gtopics"><summary>What to cover${pts.length ? ` (${pts.length})` : ""}</summary>${pts.length ? `<ul>${pts.map(p => `<li>${esc(F(p))}</li>`).join("")}</ul>` : `<p class="meta">No outline for this area yet; teach it from the reference.</p>`}${t && (t.refs || []).length ? `<p class="meta">Reference: ${esc(t.refs.join(" · "))}</p>` : ""}</details>
+  const k = itemKey(it, null), t = topicOf(k), pts = topicPoints(k), F = x => acFill(x, CUR_AC), ex = coverSchool(k).length + coverMine(k).length;
+  return `<details class="gtopics"><summary>What to cover${pts.length + ex ? ` (${pts.length + ex})` : ""}${coverNew(k).length ? ` <span class="cvdot" title="New points from other instructors">new</span>` : ""}</summary>${pts.length ? `<ul>${pts.map(p => `<li>${esc(F(p))}</li>`).join("")}</ul>` : `<p class="meta">No outline for this area yet; teach it from the reference.</p>`}<div class="cvwrap">${coverExtraHtml(k)}</div>${t && (t.refs || []).length ? `<p class="meta">Reference: ${esc(t.refs.join(" · "))}</p>` : ""}</details>
     <div class="gquiz"><button class="btn" data-aquiz="${esc(rowKey)}">${quiz ? "Quiz again" : "Quiz this area"}</button>${qzChip(quiz)}${extraMeta || ""}${k ? `<button class="btn ghost xs" data-res="${esc(k)}" title="Your videos, links and documents for this topic: they show in a student's homework when they need it">Resources${resCount(k)}</button>` : ""}</div>`;
 }
 function lessonGrade(l, r) {
@@ -4067,7 +4126,7 @@ function lessonGrade(l, r) {
    Add question. Built-in questions can be removed one by one, or all at once (turn the built-in set off); editing a
    built-in one saves your own copy in its place. Removing is per instructor; your students get your practice bank.
    ===================================================================================== */
-const BQ = { bank: store.get("ckr:bqBank", "lesson"), cat: null, f: "" };
+const BQ = { bank: store.get("ckr:bqBank", "lesson"), cat: null, f: "", route: store.get("ckr:bqRoute", "all") };
 const qbHidden = (bank, id) => { const p = MYPREF || {}; if (bank === "practice") { const d = p.pq || {}; return !!d.off || (d.hide || []).includes(id); } return !!((p.qbOff || {})[bank]) || ((p.qbHide || {})[bank] || []).includes(id); };
 const BANK_NAMES = { lesson: "Lesson questions", checkride: "Checkride questions", practice: "Student practice" };
 async function bankCats(bank) {
@@ -4077,32 +4136,35 @@ async function bankCats(bank) {
     return keys.map(k => ({ k, t: k === "*" ? "Every lesson (always included)" : acFill((topicOf(k) || {}).title || k, CUR_AC), qs: [...(P[k] || []).map((q, i) => ({ id: k + "#" + i, q: q.q, a: q.a, src: q.src || "", built: true })), ...mine.filter(z => z.k === k).map(z => ({ id: "m:" + z.id, q: z.q, a: z.a, wrong: z.wrong || [], src: "Yours", mine: z }))] })).sort((a, b) => a.k === "*" ? -1 : b.k === "*" ? 1 : a.t.localeCompare(b.t)); }
   await loadBank(); await loadSQ(true);
   if (bank === "lesson") return Object.keys(QB || {}).map(k => { const t = QB[k]; return { k, t: acFill(t.title, CUR_AC), qs: [...(t.q || []).map((q, i) => ({ id: "t:" + k + ":" + i, q: q.q, a: (q.look || []).join(" · "), src: q.src || (t.refs || []).join("; "), built: true })), ...schoolBank("lesson").filter(q => q.topics.includes(k)).map(q => ({ id: q.id, q: q.q, a: q.a, src: q.src, school: SQ.find(z => "c:" + z.id === q.id) }))] }; }).sort((a, b) => a.t.localeCompare(b.t));
-  const tasks = await acsTasks(); return tasks.map(t => ({ k: t.code, t: `${t.code} ${t.name}`, area: t.area, qs: [...BANK.filter(q => q.acs.includes(t.code)).map(q => ({ id: q.id, q: q.q, a: q.a, src: q.src, built: true })), ...schoolBank("checkride").filter(q => q.acs.includes(t.code)).map(q => ({ id: q.id, q: q.q, a: q.a, src: q.src, school: SQ.find(z => "c:" + z.id === q.id) }))] }));
+  const tasks = await acsTasks(), rf = BQ.route || "all", allB = Object.values(BANK_ID), rtOf = id => String(id).split("|")[0], rn = r => String(ROUTE_NAMES[r] || r).replace(/^Route \d oral: /, "");
+  return tasks.map(t => ({ k: t.code, t: `${t.code} ${t.name}`, area: t.area, qs: [...(rf === "all" ? BANK : allB.filter(q => rtOf(q.id) === rf)).filter(q => q.acs.includes(t.code)).map(q => ({ id: q.id, q: q.q, a: q.a, src: q.src, built: true, route: rn(rtOf(q.id)) })), ...schoolBank("checkride").filter(q => q.acs.includes(t.code) && (rf === "all" || !q.route || q.route === rf)).map(q => ({ id: q.id, q: q.q, a: q.a, src: q.src, route: q.route ? rn(q.route) : "Every route", school: SQ.find(z => "c:" + z.id === q.id) }))] })).filter(c => rf === "all" || c.qs.length);
 }
 async function renderBankBox() {
   const box = $("#bankBox"); if (!box) return; const bank = BQ.bank; let cats = [];
   try { cats = await bankCats(bank); } catch (e) { box.innerHTML = `<p class="msg">${esc(errText(e))}</p>`; return; }
   if (!box.isConnected) return; const off = bank === "practice" ? !!((MYPREF.pq || {}).off) : !!((MYPREF.qbOff || {})[bank]), f = BQ.f.trim().toLowerCase();
   const seg = `<div class="seg bqseg" role="tablist">${Object.entries(BANK_NAMES).map(([k, t]) => `<button data-bqb="${k}" class="${bank === k ? "on" : ""}" role="tab">${t}</button>`).join("")}</div>`;
+  const rpick = bank === "checkride" ? `<label class="meta bqroute">Checkride route <select id="bqRoute" class="f"><option value="all">All routes</option>${ORALS.map(r => `<option value="${r}" ${BQ.route === r ? "selected" : ""}>${esc(String(ROUTE_NAMES[r] || r).replace(/^Route (\d) oral: /, "Route $1: "))}</option>`).join("")}</select></label><p class="meta" style="margin:2px 0 6px">${BQ.route === "all" ? "Each mock checkride has its own scenario, so many questions only make sense on their route. Pick a route to see just its questions." : "Showing only this route's questions, plus your school's questions for every route."}</p>` : "";
   const usedBy = { lesson: "Asked in lesson quizzes for that syllabus area.", checkride: "Asked in the mock checkride orals for that ACS task.", practice: "Your students' at-home practice (multiple choice) for topics that are next or need review." }[bank];
   const cat = BQ.cat && cats.find(c => c.k === BQ.cat);
   if (!cat) {
     const list = cats.filter(c => !f || (c.t + " " + c.qs.map(q => q.q).join(" ")).toLowerCase().includes(f));
     box.innerHTML = `<h3 style="font-size:22px;margin:0">Question banks</h3>${seg}
-      <p class="meta" style="margin:6px 0">${esc(usedBy)}</p>
+      <p class="meta" style="margin:6px 0">${esc(usedBy)}</p>${rpick}
       <label class="mergesw panel"><input type="checkbox" id="bqBuilt" ${off ? "" : "checked"}> <span><b>Use the built-in ${esc(BANK_NAMES[bank].toLowerCase())}</b><br><span class="meta">Untick to use only your own${bank === "practice" ? " (and your school's)" : " and your school's"}. You can also remove built-in questions one by one inside a category.</span></span></label>
       <div class="row"><input id="bqFind2" type="search" placeholder="Find a category or question" value="${esc(BQ.f)}" style="flex:1 1 220px;min-height:44px"><button class="btn pri" id="${bank === "practice" ? "bqAddTop" : "bankAdd"}">+ Add question</button></div>
       <div class="bqcats">${list.map(c => { const vis = c.qs.filter(q => !(q.built && qbHidden(bank, q.id))).length, hid = c.qs.length - vis; return `<button class="bqcat" data-bqc="${esc(c.k)}"><span><b>${esc(c.t)}</b>${c.area ? `<span class="meta"> · ${esc(c.area)}</span>` : ""}</span><span class="meta">${vis} question${vis === 1 ? "" : "s"}${hid ? ` · ${hid} removed` : ""}</span></button>`; }).join("") || `<p class="meta">Nothing matches.</p>`}</div>`;
   } else {
     const vis = cat.qs.filter(q => !(q.built && qbHidden(bank, q.id))), hid = cat.qs.filter(q => q.built && qbHidden(bank, q.id));
     box.innerHTML = `<h3 style="font-size:22px;margin:0">Question banks</h3>${seg}
-      <p class="bqcrumb"><button class="linkbtn" id="bqBack">${esc(BANK_NAMES[bank])}</button> › <b>${esc(cat.t)}</b></p>
+      ${rpick}<p class="bqcrumb"><button class="linkbtn" id="bqBack">${esc(BANK_NAMES[bank])}</button>${bank === "checkride" && BQ.route !== "all" ? ` › ${esc(String(ROUTE_NAMES[BQ.route] || BQ.route).replace(/^Route (\d) oral: /, "Route $1: "))}` : ""} › <b>${esc(cat.t)}</b></p>
       <div class="row"><button class="btn pri" id="bqAdd">+ Add question</button>${off ? `<span class="meta">Built-in questions are off for this bank.</span>` : ""}</div>
-      <ol class="bqlist">${vis.map(q => `<li><div><b>${esc(q.q)}</b><p class="meta" style="margin:2px 0">${esc(q.a)}</p>${q.wrong && q.wrong.length ? `<p class="meta" style="margin:0">Wrong choices: ${esc(q.wrong.join(" · "))}</p>` : ""}<span class="tag ${q.built ? "t-gray" : q.mine ? "t-blue" : "t-violet"}">${q.built ? "Built in" : q.mine ? "Yours" : "Your school"}</span>${q.school ? ` <span class="meta">Added by ${esc(q.school.created_by === ME ? "you" : mname(q.school.created_by) || "an instructor")}</span>` : ""}${q.src && !q.mine ? ` <span class="meta">${esc(q.src)}</span>` : ""}</div>
+      <ol class="bqlist">${vis.map(q => `<li><div><b>${esc(q.q)}</b><p class="meta" style="margin:2px 0">${esc(q.a)}</p>${q.wrong && q.wrong.length ? `<p class="meta" style="margin:0">Wrong choices: ${esc(q.wrong.join(" · "))}</p>` : ""}<span class="tag ${q.built ? "t-gray" : q.mine ? "t-blue" : "t-violet"}">${q.built ? "Built in" : q.mine ? "Yours" : "Your school"}</span>${q.route ? ` <span class="tag t-violet">${esc(q.route)}</span>` : ""}${q.school ? ` <span class="meta">Added by ${esc(q.school.created_by === ME ? "you" : mname(q.school.created_by) || "an instructor")}</span>` : ""}${q.src && !q.mine ? ` <span class="meta">${esc(q.src)}</span>` : ""}</div>
         ${q.school && q.school.created_by !== ME && myRole() !== "admin" ? "" : `<span class="row" style="flex-wrap:nowrap"><button class="btn xs ghost" data-bqe="${esc(q.id)}">Edit</button><button class="btn xs ghost" data-bqr="${esc(q.id)}">Remove</button></span>`}</li>`).join("") || `<li class="meta">No questions here yet.</li>`}</ol>
       ${hid.length ? `<details class="bqhid"><summary class="meta">Removed built-in questions (${hid.length})</summary><ol class="bqlist">${hid.map(q => `<li class="gone"><div><b>${esc(q.q)}</b><p class="meta" style="margin:2px 0">${esc(q.a)}</p></div><button class="btn xs ghost" data-bqu="${esc(q.id)}">Put back</button></li>`).join("")}</ol></details>` : ""}`;
   }
   const again = () => renderBankBox();
+  { const rs = $("#bqRoute"); if (rs) rs.onchange = () => { BQ.route = rs.value; store.set("ckr:bqRoute", BQ.route); if (BQ.cat) { BQ.cat = BQ.cat; } again(); }; }
   box.querySelectorAll("[data-bqb]").forEach(b => b.onclick = () => { BQ.bank = b.dataset.bqb; BQ.cat = null; store.set("ckr:bqBank", BQ.bank); again(); });
   box.querySelectorAll("[data-bqc]").forEach(b => b.onclick = () => { BQ.cat = b.dataset.bqc; again(); box.scrollIntoView({ block: "start" }); });
   const bk = $("#bqBack"); if (bk) bk.onclick = () => { BQ.cat = null; again(); };
@@ -4127,6 +4189,7 @@ function bankQEdit(bank, cat, q, cats, after) {
     <label class="meta">Question<textarea id="beQ" class="f" rows="2" maxlength="600">${esc(q ? q.q : "")}</textarea></label>
     <label class="meta">Answer<textarea id="beA" class="f" rows="3" maxlength="1500">${esc(q ? q.a : "")}</textarea></label>
     ${bank === "practice" ? `<label class="meta">Wrong choices for the multiple choice (optional, one per line; otherwise the app picks believable ones)<textarea id="beW" class="f" rows="3" maxlength="600">${esc((q && q.wrong || []).join("\n"))}</textarea></label>` : ""}
+    ${bank === "checkride" ? `<label class="meta">Which checkride route?<select id="beR" class="f"><option value="">Every route (a general question, no scenario)</option>${ORALS.map(r => `<option value="${r}" ${(q && q.school && q.school.data.route === r) || (!q && BQ.route === r) || (q && q.built && String(q.id).split("|")[0] === r) ? "selected" : ""}>${esc(String(ROUTE_NAMES[r] || r).replace(/^Route (\d) oral: /, "Route $1: "))}</option>`).join("")}</select></label>` : ""}
     ${srcNeed ? `<label class="meta">Source (regulation or FAA document)<input id="beS" maxlength="300" value="${esc(q ? q.src : "")}" placeholder="e.g. 14 CFR 91.155; PHAK ch. 12"></label>` : ""}`, async () => {
     const k = pick ? $("#beCat").value : cat.k, qq = cleanTitle($("#beQ").value).slice(0, 600), aa = String($("#beA").value || "").replace(/[<>]/g, "").trim().slice(0, 1500);
     if (qq.length < 5) throw new Error("Type the question."); if (!aa) throw new Error("Type the answer.");
@@ -4135,7 +4198,7 @@ function bankQEdit(bank, cat, q, cats, after) {
       await saveMyPrefs(); if (cur()) schedulePublish(); after(); return; }
     const src = cleanTitle($("#beS").value).slice(0, 300); if (!src) throw new Error("Add the source, so instructors can check it.");
     const acs = bank === "lesson" ? ((topicOf(k) || {}).acs || []).slice(0, 6) : [k]; if (!acs.length) throw new Error("This area has no ACS task linked; add it from the full question editor.");
-    const { error } = await SB.from("topic_questions").insert({ school_id: school().id, topic: "bank", created_by: ME, data: { q: qq, look: aa.split(/\n| · /).map(z => z.trim()).filter(Boolean).slice(0, 12), src, acs, bank, ...(bank === "lesson" ? { topics: [k] } : {}) } });
+    const { error } = await SB.from("topic_questions").insert({ school_id: school().id, topic: "bank", created_by: ME, data: { q: qq, look: aa.split(/\n| · /).map(z => z.trim()).filter(Boolean).slice(0, 12), src, acs, bank, ...(bank === "lesson" ? { topics: [k] } : {}), ...(bank === "checkride" && $("#beR") && $("#beR").value ? { route: $("#beR").value } : {}) } });
     if (error) throw new Error(errText(error)); if (q && q.built) { const h = MYPREF.qbHide = MYPREF.qbHide || {}; h[bank] = [...new Set([...(h[bank] || []), q.id])]; await saveMyPrefs(); }
     await loadSQ(true); after(); }, q ? "Save" : "Add");
 }
@@ -4170,6 +4233,7 @@ async function openBankQ(z) {
     <label class="meta">Question <span class="reqstar">*</span><textarea id="bqQ" rows="2" maxlength="600" style="width:100%;margin-top:4px" placeholder="e.g. What are the VFR weather minimums in Class E airspace below 10,000 ft MSL?">${esc(dd.q)}</textarea></label>
     <label class="meta">Answer <span class="reqstar">*</span> <span class="meta">(one point per line)</span><textarea id="bqA" rows="3" maxlength="1500" style="width:100%;margin-top:4px" placeholder="3 SM visibility&#10;500 ft below, 1,000 ft above, 2,000 ft horizontal from clouds">${esc((dd.look || []).join("\n"))}</textarea></label>
     <label class="meta">Source <span class="reqstar">*</span> <span class="meta">(regulation or FAA document, e.g. 14 CFR 91.155(a); PHAK ch. 12; AIM 3-2-3)</span><input id="bqSrc" type="text" maxlength="300" value="${esc(dd.src)}" style="width:100%;margin-top:4px"></label>
+    <label class="meta" id="bqRouteBox">Which checkride route? <select id="bqRt" class="f" style="width:100%;margin-top:4px"><option value="">Every route (a general question, no scenario)</option>${ORALS.map(r => `<option value="${r}" ${(dd.route || (!z && BQ.route !== "all" ? BQ.route : "")) === r ? "selected" : ""}>${esc(String(ROUTE_NAMES[r] || r).replace(/^Route (\d) oral: /, "Route $1: "))}</option>`).join("")}</select></label>
     <div id="bqAreaBox"><p class="meta" style="margin:0 0 4px">Syllabus area it belongs to <span class="reqstar">*</span> <span class="meta">Pick the one area that teaches this. Only that area's quiz asks it.</span></p>
       <div id="bqSug"></div><input id="bqTFind" type="search" placeholder="Find an area: e.g. four forces, fog, steep turn" style="width:100%;margin:6px 0"><div class="cktasks" id="bqTopics"></div>
       <input type="checkbox" id="bqNone" hidden></div>
@@ -4189,7 +4253,7 @@ async function openBankQ(z) {
   };
   let tmr = null; ["bqQ", "bqA"].forEach(id => $("#" + id).addEventListener("input", () => { clearTimeout(tmr); tmr = setTimeout(paintTopics, 300); }));
   $("#bqTFind").oninput = paintTopics; el.querySelectorAll("[data-bq]").forEach(b => b.addEventListener("click", paintTopics));
-  const paintBank = () => { el.querySelectorAll("[data-bk]").forEach(b => b.classList.toggle("on", b.dataset.bk === bk)); $("#bqAreaBox").hidden = bk !== "lesson";
+  const paintBank = () => { el.querySelectorAll("[data-bk]").forEach(b => b.classList.toggle("on", b.dataset.bk === bk)); $("#bqAreaBox").hidden = bk !== "lesson"; $("#bqRouteBox").hidden = bk !== "checkride";
     $("#bqBankHelp").textContent = bk === "lesson" ? "Asked only in the quiz for one syllabus area, after that area is taught. ACS tasks are optional here." : "Asked only in the mock checkride orals, under the ACS task you pick. Never in lesson quizzes."; };
   el.querySelectorAll("[data-bk]").forEach(b => b.onclick = () => { bk = b.dataset.bk; paintBank(); });
   if (tsel.size > 1) { const first = [...tsel][0]; tsel.clear(); tsel.add(first); }
@@ -4207,7 +4271,7 @@ async function openBankQ(z) {
     if (schoolBank().some(o => (!z || (o.id !== z.id && o.id !== "c:" + z.id)) && norm(o.q) === norm(q))) { $("#bqMsg").textContent = "Your school's bank already has this question."; return; }
     const sb = $("#bqSave"); if (sb.disabled) return; sb.disabled = true; setTimeout(() => { if (sb.isConnected) sb.disabled = false; }, 4000);
     const sc = school(); if (!sc || !SB) return;
-    const data = { q, look, src, acs: [...sel], topics: lesson ? [...tsel].slice(0, 1) : [], bank: bk };
+    const data = { q, look, src, acs: [...sel], topics: lesson ? [...tsel].slice(0, 1) : [], bank: bk, ...(!lesson && $("#bqRt").value ? { route: $("#bqRt").value } : {}) };
     const res = z ? await SB.from("topic_questions").update({ data }).eq("id", z.id) : await SB.from("topic_questions").insert({ school_id: sc.id, topic: "bank", data, created_by: ME });
     if (res.error) { $("#bqMsg").textContent = /topic_questions|does not exist|schema cache/i.test(res.error.message || "") ? "Adding questions needs the database setup in schema.sql (run it again in Supabase; it is safe to rerun)." : errText(res.error); return; }
     $("#shareDlg").classList.remove("on", "wide"); await loadSQ(true); renderBankBox(); setSync(z ? "Question saved." : "Question added to the bank.");
@@ -4285,6 +4349,7 @@ async function renderPlanLesson(x, y) {
   return keepPlace(el0, key, prev, () => renderPlanLesson0(x, y));
 }
 async function renderPlanLesson0(x, y) {
+  try { if (COVER_SC !== (school() || {}).id) await Promise.all([loadCover(), loadMyPrefs()]); } catch (e) {}
   const el = $("#trainBody"), plan = PLAN.data, isU = PLAN_OPEN.kind === "U";
   const l = isU ? (plan.U || []).find(u => u.id === PLAN_OPEN.id) : sylLessons(y, plan).find(z => z.id === PLAN_OPEN.id);
   if (!l) { PLAN_OPEN = null; return renderTraining(); }
@@ -4583,6 +4648,14 @@ const WN22 = [
   { r: "admin", t: "<b>What students see</b> (School → Setup): turn on each part of the student app when your school is ready. Billing stays hidden from students until you turn it on." },
   { r: "admin", t: "<b>Independent students</b> (School → Setup → School details): let instructors also teach students on their own, in a private workspace the school never sees." },
   { r: "teach", t: "<b>Independent students</b> (if your school allows it, School → You): a private workspace for students outside the school, with the same syllabus if you like. Switch with the workspace picker at the top. The school only sees that you're busy." },
+  { r: "admin", t: "<b>Who sees what</b> (School → Setup): give a role more (for example the Office page for instructors) or take something away (billing from the office). Administrators always see everything; editing the syllabus is a separate permission." },
+  { r: "admin", t: "<b>Colors for every airplane and booking type</b> (School → School → School colors), including the new <b>Checkout flight</b> type." },
+  { r: "staff", t: "<b>Color by airplane, instructor, type or course</b> on the schedule, and <b>My colors</b> for your own view only. Bookings show who's aboard." },
+  { r: "office", t: "<b>Renter checkouts:</b> on a renter's profile, tick the airplanes they're checked out in. They see and book only those." },
+  { r: "teach", t: "<b>Two libraries:</b> the school library (for every rating or just some) and your own. Resources you add per topic go only to your students; school-approved ones can be turned off for yours. <b>My material: what's missing</b> (School → Questions & documents) shows topics and checkride tasks without material." },
+  { r: "teach", t: "<b>Add to “What to cover”:</b> in any ground area, add points you also teach. They're yours; other instructors get a nudge to review them and take the ones they like. Syllabus editors can add points for everyone." },
+  { r: "teach", t: "<b>Checkride questions by route:</b> in the question editor, pick a checkride route to see only its questions; your own can be tied to one route or every route." },
+  { r: "teach", t: "<b>Adding a student</b> asks plainly whether they're a school student or yours independently; you can move them either way later." },
   { r: "teach", t: "<b>Booking is faster:</b> pick the type, the student and the next lesson from lists; the length comes from the school's defaults and you're set as instructor." },
   { r: "teach", t: "<b>Open time stands out</b> in the week view: tap a free block to book it. Milestones (stage checks, solo, checkride) show on bookings." },
   { r: "teach", t: "<b>Ask for a change</b> on another instructor's booking; they can give it to you, move it or say no." },
@@ -4590,6 +4663,7 @@ const WN22 = [
   { r: "teach", t: "<b>Your logbook</b> (School → Logbook): every flight you gave, with totals and an Excel export by dates. Students' logbooks and prior hours sit on their page, with an IACRA summary." },
   { r: "teach", t: "<b>One question editor</b> (School → Questions &amp; documents): lesson, checkride and student practice questions in one place. Open a topic to see every question, then Edit, Remove or Add. Built-ins can be removed and put back." },
   { r: "teach", t: "<b>Practice scores:</b> student practice is now multiple choice and scored. On a student's Student app panel, see when they practiced, their score per topic and the questions they miss most." },
+  { r: "maint", t: "<b>Your own Dashboard:</b> the fleet board with what needs a look, today's schedule and one-tap tach logging. Aircraft is the full aircraft list." },
   { r: "office", t: "<b>Required documents</b> on each profile, with tick boxes for what's still needed; the student gets a notice. Upload a new version and the old one is kept." },
   { r: "office", t: "<b>Backups:</b> one tap downloads everything (Excel lists, a folder of documents per person, password optional). Set how often and the app tells you when one is due." },
   { r: "office", t: "<b>Requests:</b> students and renters ask to change locked details or to be removed. Approve or decline from the office home; training records are always kept." },
@@ -4602,7 +4676,7 @@ const WN22 = [
   { r: "renter", t: "<b>Ask for an instructor</b> when you book: pick one and they accept or decline. <b>Call office</b> is one tap away." },
   { r: "renter", t: "<b>Book from a calendar:</b> your home shows how busy each airplane is; Book a rental (or tap a day) opens the week calendar so you can pick an open time." },
   { r: "renter", t: "<b>My info:</b> ask the office to change locked details, or to remove your account." }];
-function wnRoles() { if (RENT) return ["all", "renter"]; if (STU) return ["all", "student"]; const c = typeof caps === "function" && school() ? caps() : {}; const r = ["all", "staff"]; if (c.teach || c.admin) r.push("teach"); if (c.office || c.admin) r.push("office"); if (c.admin) r.push("admin"); return r; }
+function wnRoles() { if (RENT) return ["all", "renter"]; if (STU) return ["all", "student"]; const c = typeof caps === "function" && school() ? caps() : {}; const r = ["all", "staff"]; if (c.maint && !c.teach && !c.office) r.push("maint"); if (c.teach || c.admin) r.push("teach"); if (c.office || c.admin) r.push("office"); if (c.admin) r.push("admin"); return r; }
 function wnSeen() { return (ME && store.get("ct:seen:" + ME, "") === NEW_VER) || MYMETA.seenVer === NEW_VER; }
 function wnMark() { if (ME) store.set("ct:seen:" + ME, NEW_VER); store.set("ct:seenVer", NEW_VER); if (MYMETA.seenVer !== NEW_VER) { MYMETA.seenVer = NEW_VER; try { SB && SB.auth.updateUser({ data: { seenVer: NEW_VER } }); } catch (e) {} } }
 function showWhatsNew() {
@@ -4623,6 +4697,7 @@ function whatsNewHtml() {
 }
 async function renderOverview() {
   const el = $("#overview"); if (!el) return;
+  if (maintMode()) { ["#dashHome", "#dashAlerts", "#wnBox"].forEach(q => { const z = $(q); if (z) z.innerHTML = ""; }); const list = await loadAircraft(); try { await loadHolds(); } catch (e) {} return renderFleet(el, list); }
   const wn = whatsNewHtml(); let wb = $("#wnBox"); if (!wb) { wb = document.createElement("div"); wb.id = "wnBox"; el.parentNode.insertBefore(wb, el); }
   wb.innerHTML = wn; const wk = $("#wnOk"); if (wk) wk.onclick = () => { store.set("ct:seenVer", NEW_VER); wb.innerHTML = ""; };
   let bx = $("#dashAlerts"); if (!bx) { bx = document.createElement("div"); bx.id = "dashAlerts"; el.parentNode.insertBefore(bx, el); }
@@ -4700,7 +4775,7 @@ function homeSec(title, inner, act, cls, id) { return `<section class="ofsec ${c
 function homeHero(sum, search) { const hr = new Date().getHours(), hi = hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
   return `<section class="ofhero"><div class="ofhero-t"><p class="ofdate">${esc(new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }))}</p><h2>${hi}, ${esc(String(MYNAME || "").split(" ")[0] || "there")}</h2><p class="ofsum">${sum}</p></div>${search ? `<div class="dirsearch big"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="${search.id}" type="search" placeholder="${esc(search.ph)}" maxlength="60" aria-label="${esc(search.ph)}"></div>` : ""}</section>`; }
 function bkTodayRows(bks, who2) { const nowIso = new Date().toISOString();
-  return bks.map(b => `<button class="ofrow ofprow tdrow ${b.ends < nowIso ? "past" : b.starts <= nowIso ? "now" : ""} k-${esc(b.kind)}" data-hbk="${esc(b.id)}"><span class="tdtime"><b>${hhmm(b.starts)}</b><span class="meta">${hhmm(b.ends)}</span></span><span class="tdbar"></span><span><b>${esc(bkWho(b) || BK_KIND[b.kind] || "")}</b><span class="meta">${esc(who2(b))}</span></span>${b.starts <= nowIso && b.ends > nowIso ? `<span class="tag t-green" style="margin-left:auto">Flying now</span>` : ""}</button>`).join(""); }
+  return bks.map(b => `<button class="ofrow ofprow tdrow ${b.ends < nowIso ? "past" : b.starts <= nowIso ? "now" : ""} k-${esc(b.kind)}" data-hbk="${esc(b.id)}"><span class="tdtime"><b>${hhmm(b.starts)}</b><span class="meta">${hhmm(b.ends)}</span></span><span class="tdbar" style="background:${bkColor(b)}"></span><span><b>${esc(bkWho(b) || BK_KIND[b.kind] || "")}</b><span class="meta">${esc(who2(b))}</span></span>${b.starts <= nowIso && b.ends > nowIso ? `<span class="tag t-green" style="margin-left:auto">Flying now</span>` : ""}</button>`).join(""); }
 async function todayBookings(filter) { const sc = school(); if (!sc || !SB) return []; try { const { data } = await SB.from("bookings").select("*").eq("school_id", sc.id).gte("starts", localIso(today())).lt("starts", localIso(addDays(today(), 1))); return (data || []).filter(b => b.status !== "cancelled" && (!filter || filter(b))).sort((a, b) => a.starts.localeCompare(b.starts)); } catch (e) { return []; } }
 const DH = { bks: [] };
 async function renderDashHome(bx) {
@@ -4718,7 +4793,7 @@ async function renderDashHome(bx) {
       <div class="ofcols">${sch ? homeSec("Today on your schedule", bkTodayRows(bks, b => [BK_KIND[b.kind], acT(b.aircraft_id)].filter(Boolean).join(" · ")) || `<div class="ofrow meta">Nothing booked for you today.</div>`, `<a class="btn ghost xs" href="#schedule">Open schedule</a>`, "s-sched") : ""}
         <div class="oftoday">${homeSec("Needs you", `<div class="ofrow meta dhnone">All caught up.</div>`, "", "s-check dhneeds", "dhNeeds")}</div></div>
       <div class="ofsech dhstuh"><h3>Your students</h3></div></div>`;
-    const slot = h.querySelector("#dhNeeds .oflist"); if (bx) { slot.appendChild(bx); paintDashNeeds(bx); }
+    const slot = h.querySelector("#dhNeeds .oflist"); { const cn = caps().teach ? coverNew(null) : [], n = cn.reduce((a, z) => a + z.pts.length, 0); if (n) slot.insertAdjacentHTML("afterbegin", `<div class="mxw cvpush"><span><b>${n} new “What to cover” point${n === 1 ? "" : "s"}</b> from other instructors. Take the ones you like.</span><button class="btn xs" data-cvrev="">Review</button></div>`); } if (bx) { slot.appendChild(bx); paintDashNeeds(bx); }
     h.querySelectorAll("[data-hbk]").forEach(b => b.onclick = () => { const bk = DH.bks.find(z => z.id === b.dataset.hbk); if (bk) { SCH.list = SCH.list && SCH.list.length ? SCH.list : DH.bks; openBookingDetail(bk); } });
     h.querySelectorAll("[data-home]").forEach(b => b.onclick = () => { const k = b.dataset.home;
       if (k === "sched") location.hash = "schedule"; else if (k === "needs") $("#dhNeeds").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -4730,9 +4805,9 @@ async function renderDashHome(bx) {
       fi.onkeydown = e => { if (e.key !== "Enter") return; const vis = [...document.querySelectorAll("#overview [data-ov]")].filter(c => !c.hidden); if (vis.length === 1) openStudent(vis[0].dataset.ov, "student"); else $("#overview").scrollIntoView({ behavior: "smooth" }); }; }
     if (DH.due != null) paintDashDue(DH.due); };
   if (!h.innerHTML) paint();
-  DH.bks = sch ? await todayBookings(b => b.instructor_id === ME) : []; if (!h.isConnected) return; paint();
+  DH.bks = sch ? await todayBookings(b => b.instructor_id === ME) : []; try { if (caps().teach) await Promise.all([loadCover(), loadMyPrefs(), loadQB()]); } catch (e) {} if (!h.isConnected) return; paint();
 }
-function paintDashNeeds(bx) { const t = $("#dhNeedT"); if (!t || !bx) return; const n = [...bx.querySelectorAll(".mxw, .bknag, .remind")].filter(r => !r.parentElement.closest(".mxw")).length;
+function paintDashNeeds(bx) { const t = $("#dhNeedT"); if (!t || !bx) return; const n = [...bx.querySelectorAll(".mxw, .bknag, .remind")].filter(r => !r.parentElement.closest(".mxw")).length + document.querySelectorAll("#dhNeeds .cvpush").length;
   t.querySelector(".statn").textContent = n; t.querySelector(".stats").textContent = n ? "below" : "all caught up"; const no = document.querySelector("#dhNeeds .dhnone"); if (no) no.hidden = n > 0; const sm = $("#dhSum"); if (sm) sm.textContent = n ? `${n} thing${n === 1 ? "" : "s"} for you below.` : "Nothing waiting on you."; }
 function paintDashDue(n) { DH.due = n; const t = $("#dhDueT"); if (!t) return; t.querySelector(".statn").textContent = n; t.querySelector(".stats").textContent = n ? "14+ days since the last one" : "everyone flew lately"; }
 
@@ -5448,7 +5523,9 @@ function bindMxWarn(box) {
 /* maintenance home: one row per airplane, worst problem first; tap a row for its maintenance page */
 let AC_ALL = false, AC_FLEET = false;
 // the fleet board is home for maintenance people (a maintenance role, or owner + maintenance); teaching owners keep the aircraft cards, with the board one tap away
-function fleetHome() { const sc = school(); if (!sc) return false; const c = caps(); return (sc.role === "maintenance" || (sc.also || []).includes("maintenance")) || (c.admin && !c.teach); }
+function fleetHome() { const sc = school(); if (!sc) return false; const c = caps(); if (maintMode()) return false; return (sc.role === "maintenance" || (sc.also || []).includes("maintenance")) || (c.admin && !c.teach); }
+// maintenance staff (not teaching, not office) get their own Dashboard: the fleet board; Aircraft is then the plain aircraft list
+function maintMode() { const c = caps(); return !!school() && c.maint && !c.teach && !c.office && !c.admin; }
 function inspStatus(a) {
   const t = mxNum((a.mx || {}).tach);
   return inspList(a).filter(z => !z.off).map(z => { const d = z.due ? Math.round((new Date(z.due + "T12:00") - new Date(today() + "T12:00")) / 864e5) : null, h = z.dueTach != null && t != null ? Math.round((z.dueTach - t) * 10) / 10 : null;
@@ -5482,14 +5559,15 @@ async function renderFleet(el, list) {
     <div class="ofcols">${feat("schedule") ? homeSec("Today on the schedule", bkTodayRows(bks, b => [BK_KIND[b.kind], acT(b.aircraft_id), b.instructor_id ? mname(b.instructor_id) : ""].filter(Boolean).join(" · ")) || `<div class="ofrow meta">Nothing booked today.</div>`, `<a class="btn ghost xs" href="#schedule">Open schedule</a>`, "s-sched") : ""}
       <div class="oftoday">${alerts ? homeSec("Holds and alerts", `<div class="mxwarn" id="fleetAlerts">${alerts}</div>`, "", "s-unpaid fleetal") : ""}
       ${homeSec("Airplanes, worst first", rows.length ? `<div class="fleet">${rows.map(frow).join("")}</div>` : `<div class="ofrow meta">No airplanes with a tail number yet.</div>`, "", "s-docs")}</div></div></div>`;
-  el.querySelectorAll("[data-home]").forEach(b => b.onclick = () => { const k = b.dataset.home; if (k === "sched") location.hash = "schedule"; else if (k === "all") { AC_ALL = true; AC_FLEET = false; renderAircraft(); } else { const f = el.querySelector(".fleet"); if (f) f.scrollIntoView({ behavior: "smooth", block: "center" }); } });
-  el.querySelectorAll("[data-fq]").forEach(b => b.onclick = () => { if (b.dataset.fq === "book") openBooking(null, { day: today(), kind: "maintenance" }); else { const r = rows.find(z => z.worst !== "ok") || rows[0]; if (r) openMx(r.x, () => renderAircraft()); } });
+  el.querySelectorAll("[data-home]").forEach(b => b.onclick = () => { const k = b.dataset.home; if (k === "sched") location.hash = "schedule"; else if (k === "all") { AC_ALL = true; AC_FLEET = false; if (el.id === "overview") location.hash = "aircraft"; else renderAircraft(); } else { const f = el.querySelector(".fleet"); if (f) f.scrollIntoView({ behavior: "smooth", block: "center" }); } });
+  el.querySelectorAll("[data-fq]").forEach(b => b.onclick = () => { if (b.dataset.fq === "book") openBooking(null, { day: today(), kind: "maintenance" }); else { const r = rows.find(z => z.worst !== "ok") || rows[0]; if (r) openMx(r.x, () => (el.id === "overview" ? renderOverview() : renderAircraft())); } });
   el.querySelectorAll("[data-hbk]").forEach(b => b.onclick = () => { const bk = bks.find(z => z.id === b.dataset.hbk); if (bk) { SCH.list = bks; openBookingDetail(bk); } });
   const fa = el.querySelector("#fleetAlerts"); if (fa) bindHoldAlerts(fa);
-  el.querySelector("#fleetAll").onclick = () => { AC_ALL = true; AC_FLEET = false; renderAircraft(); };
-  el.querySelectorAll("[data-fleet]").forEach(b => b.onclick = () => { ACV = { id: b.dataset.fleet, tab: "mx" }; renderAircraft(); scrollTo(0, 0); });
+  el.querySelector("#fleetAll").onclick = () => { AC_ALL = true; AC_FLEET = false; if (el.id === "overview") location.hash = "aircraft"; else renderAircraft(); };
+  const inDash = el.id === "overview", toAc = () => { if (inDash) location.hash = "aircraft"; else renderAircraft(); };
+  el.querySelectorAll("[data-fleet]").forEach(b => b.onclick = () => { ACV = { id: b.dataset.fleet, tab: "mx" }; toAc(); scrollTo(0, 0); });
   el.querySelectorAll(".frow").forEach(r => r.onclick = e => { if (!e.target.closest("button")) r.querySelector("[data-fleet]").click(); });
-  el.querySelectorAll("[data-acmx]").forEach(b => b.onclick = e => { e.stopPropagation(); openMx(acById(b.dataset.acmx), () => renderAircraft()); });
+  el.querySelectorAll("[data-acmx]").forEach(b => b.onclick = e => { e.stopPropagation(); openMx(acById(b.dataset.acmx), () => (el.id === "overview" ? renderOverview() : renderAircraft())); });
 }
 async function renderAircraft() {
   const el = $("#acBody"); if (!el) return;
@@ -6541,7 +6619,7 @@ async function buildStudentView(x, y, plan) {
   return { v: 2, at: Date.now(), name: x.name, school: (school() || {}).name || "", instr: instr.map(u => (MEMBERS.find(m => m.user_id === u) || {}).display_name || (u === ME ? MYNAME : "")).filter(Boolean), instrIds: instr, rating: y.course || "Private Pilot ASEL", ratingKey: /instrument/i.test(y.course || "") ? "instrument" : "private",
     ac: stuType(x), acTail: CUR_AC && CUR_AC.tail ? CUR_AC.tail : "", next: nextLesson, stage, homework: hw.slice(0, 30), wins, heads,
     hours: { total: h.total || 0, dual: h.dual || 0, solo: h.solo || 0, xc: (h.xc || 0) + (h.soloxc || 0), soloxc: h.soloxc || 0, night: h.night || 0 },
-    lessons, grades: !!sh.grades, hideRes: (plan.HR || []).slice(0, 200), weakTopics: hw.filter(z => z.k).map(z => z.k), nextTopics: nextLesson ? nextLesson.covers.map(c => c.k).filter(Boolean) : [],
+    lessons, grades: !!sh.grades, hideRes: [...new Set([...(plan.HR || []), ...(((MYPREF || {}).resOff) || [])])].slice(0, 400), weakTopics: hw.filter(z => z.k).map(z => z.k), nextTopics: nextLesson ? nextLesson.covers.map(c => c.k).filter(Boolean) : [],
     briefs: inPrep ? ls.filter(l => l.ckr && !["done", "credit"].includes((L[l.id] || {}).st)).slice(0, 1).map(l => l.ckr.oral) : [],
     acs: acsOn || sh.acsQuiz ? await acsForStudent(!!(sh.acsQuiz || inPrep)) : null, acsOn,
     review: inPrep && sh.ckrReview !== false ? await ckrReviewFor(x, plan, ls, sh) : null,
@@ -6843,8 +6921,12 @@ async function loadStuResources(v) {
   const mine = new Set(v.instrIds || []), hide = new Set(v.hideRes || []);
   STU_RES = (data || []).filter(r => !hide.has(r.id) && (r.scope === "school" || (r.scope === "mine" && mine.has(r.owner)) || (r.scope === "student" && r.student_id === STU.student_id)))
     .sort((a, b) => (a.scope === "student" ? 0 : a.scope === "mine" ? 1 : 2) - (b.scope === "student" ? 0 : b.scope === "mine" ? 1 : 2));
+  const seen = new Set(); STU_RES = STU_RES.filter(r => { const k = r.topic + "|" + resKey(r); if (seen.has(k)) return false; seen.add(k); return true; }); // the same video or document only once
   return STU_RES;
 }
+// one key per video, link or document, so the same YouTube video shared twice (or with a different link form) shows once
+function resKey(r) { if (r.doc_id) return "d:" + r.doc_id; const u = String(r.url || "").trim(); const yt = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/i.exec(u); if (yt) return "yt:" + yt[1];
+  try { const x = new URL(u); return "u:" + x.hostname.replace(/^www\./, "") + x.pathname.replace(/\/$/, "") + (x.search || ""); } catch (e) { return "u:" + u.toLowerCase(); } }
 const resIcon = r => `<span class="vis s">${r.doc_id ? "PDF" : /youtu\.?be/i.test(r.url || "") ? "Video" : "Link"}</span>`;
 function resLink(r) { return r.doc_id ? `<button class="linkbtn" data-opendoc="${esc(r.doc_id)}">${resIcon(r)} ${esc(r.title || "Document")}</button>` : `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${resIcon(r)} ${esc(r.title || r.url)}</a>`; }
 async function fillResources(body, v) {
@@ -6860,9 +6942,10 @@ async function openDoc(id) {
 }
 async function renderStuDocs(body, v) {
   body.innerHTML = `<div class="stucard"><span class="sk">Documents</span><p class="meta">Loading…</p></div>`;
-  const { data, error } = await SB.from("documents").select("id, name, folder, rating, aircraft").eq("school_id", STU.school_id);
-  const ok = d => (d.rating === "any" || d.rating === (v && v.ratingKey || "private")) && (!d.aircraft || (v && (d.aircraft === v.ac || d.aircraft === v.acTail)));
-  const list = (data || []).filter(ok), folders = [...new Set(list.map(d => d.folder || "General"))].sort();
+  let { data, error } = await SB.from("documents").select("id, name, folder, rating, aircraft, scope, ratings").eq("school_id", STU.school_id);
+  if (error && /scope|ratings/.test(error.message || "")) ({ data, error } = await SB.from("documents").select("id, name, folder, rating, aircraft").eq("school_id", STU.school_id));
+  const rk = (v && v.ratingKey) || "private", ok = d => ((d.ratings || []).length ? d.ratings.includes(rk) : d.rating === "any" || d.rating === rk) && (!d.aircraft || (v && (d.aircraft === v.ac || d.aircraft === v.acTail)));
+  const list = (data || []).filter(ok).map(d => ({ ...d, folder: (d.scope === "mine" ? "From your instructor" : "From the school") + (d.folder ? " · " + d.folder : "") })), folders = [...new Set(list.map(d => d.folder || "General"))].sort();
   body.innerHTML = `<div class="stucard"><span class="sk">Documents</span><p class="meta" style="margin:2px 0 8px">From your instructors: manuals and handouts for your rating${v && v.ac ? " and your " + esc(v.ac) : ""}.</p>
     ${error ? `<p class="msg">${esc(errText(error))}</p>` : list.length ? folders.map(f => `<p class="sk2">${esc(f)}</p><div class="reslist">${list.filter(d => (d.folder || "General") === f).map(d => `<button class="linkbtn" data-opendoc="${esc(d.id)}">${esc(d.name)}</button>`).join("")}</div>`).join("") : `<p>No documents shared yet.</p>`}</div>`;
   body.querySelectorAll("[data-opendoc]").forEach(b => b.onclick = () => openDoc(b.dataset.opendoc));
@@ -6943,21 +7026,37 @@ function inotesHtml(x) {
 let RES = null, RES_SC = null;
 async function loadResources(force) { const sc = school(); if (!sc || !SB) return []; if (RES && RES_SC === sc.id && !force) return RES; const { data, error } = await SB.from("resources").select("*").eq("school_id", sc.id); RES = error ? [] : (data || []); RES_SC = sc.id; return RES; }
 const resCount = k => { const n = (RES || []).filter(r => r.topic === k && (r.scope === "school" || r.owner === ME || (r.scope === "student" && cur() && r.student_id === cur().id))).length; return n ? ` <span class="rescount">${n}</span>` : ""; };
+const ACS_NAME = {};
+/* which ground topics and checkride tasks have material for my students (school-approved that I use, plus my own) */
+async function renderCoverage() {
+  const box = $("#covBody"); if (!box) return; try { await Promise.all([loadResources(true), loadQB(), loadMyPrefs()]); } catch (e) {}
+  let tasks = []; try { tasks = await acsTasks(); } catch (e) {} tasks.forEach(t => { ACS_NAME[t.code] = t.name; });
+  const off = new Set((MYPREF || {}).resOff || []), has = k => (RES || []).some(r => r.topic === k && ((r.scope === "school" && !off.has(r.id)) || (r.scope === "mine" && r.owner === ME)));
+  const ground = Object.keys(QB || {}).map(k => ({ k, t: acFill(QB[k].title, CUR_AC) })), ck = tasks.map(t => ({ k: t.code, t: `${t.code} ${t.name}` }));
+  const part = (nm, list) => { const miss = list.filter(z => !has(z.k)); return { nm, list, n: list.length, got: list.length - miss.length, miss }; };
+  const G = part("Ground topics", ground), C = part("Checkride tasks", ck);
+  const sm = $("#covSum"); if (sm) sm.textContent = `${G.got} of ${G.n} ground topics · ${C.got} of ${C.n} checkride tasks`;
+  box.innerHTML = `<p class="meta" style="margin:6px 0">Your students get these in their homework when they're weak on a topic, and before the lesson that covers it. School-approved material counts unless you turned it off for your students.</p>
+    <div class="covsum"><span class="tag"><b>${G.got}/${G.n}</b> ground topics</span><span class="tag"><b>${C.got}/${C.n}</b> checkride tasks</span></div>
+    ${[G, C].map(P => `<details ${P.miss.length && P.miss.length <= 8 ? "open" : ""}><summary class="meta"><b>${esc(P.nm)}</b>: ${P.miss.length ? P.miss.length + " without material" : "all covered"}</summary><div>${P.miss.map(z => `<div class="covrow"><span>${esc(z.t)}</span><button class="btn ghost xs" data-covadd="${esc(z.k)}">+ Add</button></div>`).join("")}</div></details>
+      ${P.got ? `<details><summary class="meta">${esc(P.nm)} with material (${P.got})</summary><div>${P.list.filter(z => has(z.k)).map(z => `<div class="covrow"><span>${esc(z.t)}</span><button class="btn ghost xs" data-covadd="${esc(z.k)}">Edit</button></div>`).join("")}</div></details>` : ""}`).join("")}`;
+  box.querySelectorAll("[data-covadd]").forEach(b => b.onclick = () => openResources(b.dataset.covadd, null));
+}
 async function openResources(k, x) {
-  await loadResources(true); await loadDocs(); const el = $("#shareBody"), t = acFill((topicOf(k) || {}).title || k, CUR_AC), plan = PLAN && PLAN.data, hidden = new Set((plan && plan.HR) || []);
+  await loadResources(true); await loadDocs(); const el = $("#shareBody"), t = ACS_NAME[k] ? `${k} ${ACS_NAME[k]}` : acFill((topicOf(k) || {}).title || k, CUR_AC), plan = PLAN && PLAN.data, hidden = new Set((plan && plan.HR) || []);
   let uses = null; try { const { data } = await SB.from("student_views").select("student_id, data").eq("school_id", school().id); uses = (data || []).filter(v => ((v.data || {}).weakTopics || []).includes(k)).length; } catch (e) {}
   const list = RES.filter(r => r.topic === k && (r.scope !== "student" || (x && r.student_id === x.id))), canSchool = canSyl();
-  const row = r => `<li><span>${resIcon(r)} ${r.doc_id ? esc(r.title || "Document") : `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.title || r.url)}</a>`} <span class="meta">${r.scope === "school" ? "school-wide" : r.scope === "student" ? "just for " + esc(x ? x.name : "this student") : r.owner === ME ? "yours" : esc(who(r.owner) || "another instructor") + "'s"}</span></span>
-    <span class="row" style="flex-wrap:nowrap">${x && r.scope !== "student" ? `<button class="btn ghost xs" data-rhide="${esc(r.id)}">${hidden.has(r.id) ? "Show to " + esc(x.name.split(" ")[0]) : "Hide for " + esc(x.name.split(" ")[0])}</button>` : ""}${r.owner === ME || myRole() === "admin" ? `<button class="btn ghost xs" data-rdel="${esc(r.id)}">Remove</button>` : ""}</span></li>`;
+  const row = r => `<li><span>${resIcon(r)} ${r.doc_id ? esc(r.title || "Document") : `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.title || r.url)}</a>`} <span class="meta">${r.scope === "school" ? `school-approved${((MYPREF || {}).resOff || []).includes(r.id) ? " · <b>not used for your students</b>" : ""}` : r.scope === "student" ? "just for " + esc(x ? x.name : "this student") : r.owner === ME ? "yours" : esc(who(r.owner) || "another instructor") + "'s"}</span></span>
+    <span class="row" style="flex-wrap:nowrap">${r.scope === "school" ? `<button class="btn ghost xs" data-roff="${esc(r.id)}">${((MYPREF || {}).resOff || []).includes(r.id) ? "Use for my students" : "Don't use for my students"}</button>` : ""}${x && r.scope !== "student" ? `<button class="btn ghost xs" data-rhide="${esc(r.id)}">${hidden.has(r.id) ? "Show to " + esc(x.name.split(" ")[0]) : "Hide for " + esc(x.name.split(" ")[0])}</button>` : ""}${r.owner === ME || myRole() === "admin" ? `<button class="btn ghost xs" data-rdel="${esc(r.id)}">Remove</button>` : ""}</span></li>`;
   el.innerHTML = `<h3 style="font-size:22px">Resources: ${esc(t)}</h3><p class="meta" style="margin:2px 0 8px">Videos, links and documents you like for this topic. Set them once: they show automatically in the Homework of any of your students who are weak on it${uses != null ? ` (right now: in ${uses} student${uses === 1 ? "'s" : "s'"} homework)` : ""}, and in Upcoming before the lesson.</p>
     <ul class="reslist2">${list.map(row).join("") || `<li class="meta">None yet.</li>`}</ul>
     <div class="resadd"><input id="resUrl" type="url" inputmode="url" placeholder="Paste a YouTube or web link" maxlength="500"><input id="resTitle" type="text" maxlength="120" placeholder="Title (optional)">
-      ${DOCS.length ? `<select id="resDoc" class="f"><option value="">…or pick a document</option>${DOCS.map(d => `<option value="${esc(d.id)}">${esc(d.name)}${d.shared ? "" : " (locked: students can't open it)"}</option>`).join("")}</select>` : ""}
-      <div class="seg resscope"><button type="button" data-rsc="mine" class="on">For my students</button>${canSchool ? `<button type="button" data-rsc="school">School-wide</button>` : ""}${x ? `<button type="button" data-rsc="student">Just ${esc(x.name.split(" ")[0])}</button>` : ""}</div>
+      ${DOCS.length ? `<select id="resDoc" class="f"><option value="">…or pick a document</option>${DOCS.map(d => `<option value="${esc(d.id)}">${esc(d.name)}${(d.scope || "school") === "mine" ? " (my library)" : ""}${d.shared ? "" : " (locked: students can't open it)"}</option>`).join("")}</select>` : ""}
+      <div class="seg resscope"><button type="button" data-rsc="mine" class="on">For my students</button>${canSchool ? `<button type="button" data-rsc="school">School-approved (everyone)</button>` : ""}${x ? `<button type="button" data-rsc="student">Just ${esc(x.name.split(" ")[0])}</button>` : ""}</div>
       <button class="btn pri" id="resAdd">Add</button><p class="msg err" id="resMsg"></p></div>
     <div class="row" style="margin-top:8px"><button class="btn" data-close>Done</button></div>`;
   $("#shareDlg").classList.add("on"); let scope = "mine";
-  const close = () => { $("#shareDlg").classList.remove("on"); if (PLAN_OPEN && cur()) renderPlanLesson(cur(), SYLLABI.find(z => z.id === PLAN.yid)); };
+  const close = () => { $("#shareDlg").classList.remove("on"); { const cv = $("#covBox"); if (cv && cv.open) renderCoverage(); } if (PLAN_OPEN && cur()) renderPlanLesson(cur(), SYLLABI.find(z => z.id === PLAN.yid)); };
   el.querySelectorAll("[data-close]").forEach(b => b.onclick = close);
   el.querySelectorAll("[data-rsc]").forEach(b => b.onclick = () => { scope = b.dataset.rsc; el.querySelectorAll("[data-rsc]").forEach(z => z.classList.toggle("on", z === b)); });
   const url = $("#resUrl"); url.onchange = async () => { const u = url.value.trim(); if (!$("#resTitle").value && /youtu\.?be/i.test(u)) { try { const r = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(u)); if (r.ok) { const j = await r.json(); if (j.title && !$("#resTitle").value) $("#resTitle").value = String(j.title).slice(0, 120); } } catch (e) {} } };
@@ -6973,6 +7072,7 @@ async function openResources(k, x) {
     openResources(k, x);
   };
   el.querySelectorAll("[data-rdel]").forEach(b => b.onclick = async () => { if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again"; return; } await SB.from("resources").delete().eq("id", b.dataset.rdel); openResources(k, x); });
+  el.querySelectorAll("[data-roff]").forEach(b => b.onclick = async () => { const s2 = new Set((MYPREF || {}).resOff || []), id = b.dataset.roff; s2.has(id) ? s2.delete(id) : s2.add(id); MYPREF.resOff = [...s2]; await saveMyPrefs(); if (cur()) schedulePublish(); openResources(k, x); });
   el.querySelectorAll("[data-rhide]").forEach(b => b.onclick = () => { if (!plan) return alertMsg("Open the student's training plan first."); const id = b.dataset.rhide, s2 = new Set(plan.HR || []); s2.has(id) ? s2.delete(id) : s2.add(id); plan.HR = [...s2]; savePlan(); openResources(k, x); });
 }
 const cleanTitle = v => String(v || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 120);
@@ -6986,12 +7086,15 @@ const fmtMB = b => (b / 1048576).toFixed(b < 10485760 ? 1 : 0) + " MB";
 async function renderDocsBox() {
   const box = $("#docsBox"); if (!box) return; await loadDocs(true); if (!box.isConnected) return;
   let used = 0; try { const { data } = await SB.rpc("docs_usage", { p_school: school().id }); used = +data || 0; } catch (e) {}
+  const ratingTxt = d => (d.ratings || []).length ? d.ratings.map(r => (RATINGS.find(z => z[0] === r) || ["", r])[1]).join(", ") : d.rating && d.rating !== "any" && !d.scope ? (RATINGS.find(r => r[0] === d.rating) || ["", ""])[1] : "Every rating";
+  const libs = [["school", "School library", "For everyone at the school: POHs, weight and balance, forms you print for briefings. Kept by administrators and syllabus editors."], ["mine", "My library", "Yours: handouts and worksheets you link to topics. They go only to your own students."]];
+  const docRow = d => `<li><span>${d.shared ? '<span class="vis s">Students</span>' : '<span class="vis p">Instructors only</span>'} <button class="linkbtn" data-opendoc="${esc(d.id)}">${esc(d.name)}</button> <span class="meta">${esc(ratingTxt(d))}${d.aircraft ? " · " + esc(d.aircraft) : ""} · ${fmtMB(d.size_bytes || 0)}${(d.scope || "school") === "mine" && d.owner !== ME ? " · " + esc(who(d.owner) || "another instructor") + "'s" : ""}</span></span><span class="row" style="flex-wrap:nowrap">${d.owner === ME || myRole() === "admin" ? `<button class="btn ghost xs" data-dshare="${esc(d.id)}">${d.shared ? "Make instructors-only" : "Share with students"}</button><button class="btn ghost xs" data-ddel="${esc(d.id)}">Delete</button>` : ""}</span></li>`;
   const folders = [...new Set(DOCS.map(d => d.folder || "General"))];
-  box.innerHTML = `<h3 style="font-size:22px;margin:0">Documents</h3><p class="meta" style="margin:4px 0 8px">POHs, handouts and checklists. Shared documents show in your students' Documents tab (only for their rating and airplane) and can be linked from homework. Private ones (answer keys, rubrics) stay with instructors. ${fmtMB(used)} of 1 GB used.</p>
+  box.innerHTML = `<h3 style="font-size:22px;margin:0">Documents</h3><p class="meta" style="margin:4px 0 8px">Two libraries. Students see shared documents for their rating (and airplane). ${fmtMB(used)} of 1 GB used.</p>
     ${DOCS.err ? `<p class="msg">${/documents|schema cache|does not exist/i.test(DOCS.err) ? "The document library needs the 2.0 database update: run schema.sql again in Supabase." : esc(DOCS.err)}</p>` : ""}
     <label class="btn pri" style="display:inline-flex;align-items:center;cursor:pointer">+ Upload a PDF<input type="file" id="docFile" accept="application/pdf,.pdf" hidden></label><span class="meta" id="docMsg" style="margin-left:8px"></span>
     <div id="docForm"></div>
-    ${folders.map(f => `<p class="sk2">${esc(f)}</p><ul class="reslist2">${DOCS.filter(d => (d.folder || "General") === f).map(d => `<li><span>${d.shared ? '<span class="vis s">Shared</span>' : '<span class="vis p">Private</span>'} <button class="linkbtn" data-opendoc="${esc(d.id)}">${esc(d.name)}</button> <span class="meta">${esc((RATINGS.find(r => r[0] === d.rating) || ["", ""])[1])}${d.aircraft ? " · " + esc(d.aircraft) : ""} · ${fmtMB(d.size_bytes || 0)}</span></span><span class="row" style="flex-wrap:nowrap">${d.owner === ME || myRole() === "admin" ? `<button class="btn ghost xs" data-dshare="${esc(d.id)}">${d.shared ? "Lock (instructors only)" : "Share with students"}</button><button class="btn ghost xs" data-ddel="${esc(d.id)}">Delete</button>` : ""}</span></li>`).join("")}</ul>`).join("")}`;
+    ${libs.map(([sc2, nm, why]) => { const L = DOCS.filter(d => (d.scope || "school") === sc2), fs = [...new Set(L.map(d => d.folder || "General"))].sort(); return `<div class="doclib"><p class="sk2">${esc(nm)}</p><p class="meta" style="margin:0 0 4px">${esc(why)}</p>${fs.map(f => `<p class="meta" style="margin:6px 0 2px"><b>${esc(f)}</b></p><ul class="reslist2">${L.filter(d => (d.folder || "General") === f).map(docRow).join("")}</ul>`).join("") || `<p class="meta">Nothing here yet.</p>`}</div>`; }).join("")}`;
   box.querySelectorAll("[data-opendoc]").forEach(b => b.onclick = () => openDoc(b.dataset.opendoc));
   box.querySelectorAll("[data-dshare]").forEach(b => b.onclick = async () => { const d = DOCS.find(z => z.id === b.dataset.dshare); const { error } = await SB.from("documents").update({ shared: !d.shared }).eq("id", d.id); if (error) return alertMsg(errText(error)); renderDocsBox(); });
   box.querySelectorAll("[data-ddel]").forEach(b => b.onclick = async () => { if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again to delete"; return; } const d = DOCS.find(z => z.id === b.dataset.ddel); await SB.storage.from("docs").remove([d.path]); const { error } = await SB.from("documents").delete().eq("id", d.id); if (error) return alertMsg(errText(error)); renderDocsBox(); });
@@ -7002,15 +7105,17 @@ async function renderDocsBox() {
     const acs = acList().filter(a => a.dbId && a.tail), types = [...new Set(acList().map(a => a.model))];
     const sugName = niceName(f.name), sugAc = (acs.find(a => new RegExp(a.model.replace(/[^a-z0-9]+/gi, ".?"), "i").test(f.name)) || {}).model || "", sugFolder = (sugAc || (/(poh|afm|checklist)/i.test(f.name) ? "Aircraft" : "Private")) + (/poh|afm/i.test(f.name) ? " · Manuals" : /checklist/i.test(f.name) ? " · Checklists" : " · Handouts");
     $("#docForm").innerHTML = `<div class="panel" style="margin-top:8px"><div class="sgrid"><label class="meta">Name<input id="dfName" type="text" maxlength="120" value="${esc(sugName)}"></label><label class="meta">Folder<input id="dfFolder" type="text" maxlength="80" value="${esc(sugFolder)}"></label>
-      <label class="meta">Rating<select id="dfRating" class="f">${RATINGS.map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select></label><label class="meta">Airplane (optional)<select id="dfAc" class="f"><option value="">Any airplane</option>${types.map(t => `<option ${t === sugAc ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label></div>
-      <label class="ckl"><input type="checkbox" id="dfShare"> <span>Share with students (leave unticked to keep it private to instructors)</span></label>
+      <label class="meta">Put it in<select id="dfScope" class="f">${canSyl() ? `<option value="school">School library (everyone)</option>` : ""}<option value="mine" ${canSyl() ? "" : "selected"}>My library (my students)</option></select></label><label class="meta">Airplane (optional)<select id="dfAc" class="f"><option value="">Any airplane</option>${types.map(t => `<option ${t === sugAc ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label></div>
+      <div class="dfrat"><span class="meta">For which ratings?</span><label class="ckl"><input type="checkbox" id="dfAll" checked> <span>Every rating</span></label>${RATINGS.filter(r => r[0] !== "any").map(([k2, n]) => `<label class="ckl"><input type="checkbox" data-dfr="${k2}"> <span>${n}</span></label>`).join("")}</div>
+      <label class="ckl"><input type="checkbox" id="dfShare" checked> <span>Students can open it (untick for answer keys and rubrics)</span></label>
       <div class="row"><button class="btn pri" id="dfGo">Upload ${esc(fmtMB(f.size))}</button><button class="btn ghost" id="dfNo">Cancel</button></div></div>`;
     $("#dfNo").onclick = () => $("#docForm").innerHTML = "";
+    document.querySelectorAll("[data-dfr]").forEach(c => c.onchange = () => { $("#dfAll").checked = ![...document.querySelectorAll("[data-dfr]")].some(z => z.checked); }); $("#dfAll").onchange = () => { if ($("#dfAll").checked) document.querySelectorAll("[data-dfr]").forEach(z => z.checked = false); };
     $("#dfGo").onclick = async () => { const b = $("#dfGo"); if (b.disabled) return; const name = cleanTitle($("#dfName").value); if (!name) return m("Give it a name.");
       b.disabled = true; m("Uploading…"); const path = `${school().id}/${uid8()}${uid8()}-${name.replace(/[^a-z0-9]+/gi, "-").slice(0, 60)}.pdf`;
       const up = await SB.storage.from("docs").upload(path, f, { contentType: "application/pdf", upsert: false });
       if (up.error) { b.disabled = false; return m(/bucket|not found|policy/i.test(up.error.message || "") ? "Uploads need the 2.0 database update (schema.sql) so the docs storage exists." : errText(up.error)); }
-      const { error } = await SB.from("documents").insert({ school_id: school().id, owner: ME, name, folder: cleanTitle($("#dfFolder").value).slice(0, 80), rating: $("#dfRating").value, aircraft: $("#dfAc").value, shared: $("#dfShare").checked, path, size_bytes: f.size });
+      const { error } = await SB.from("documents").insert({ school_id: school().id, owner: ME, name, folder: cleanTitle($("#dfFolder").value).slice(0, 80), rating: "any", ratings: [...document.querySelectorAll("[data-dfr]:checked")].map(z => z.dataset.dfr), scope: $("#dfScope").value, aircraft: $("#dfAc").value, shared: $("#dfShare").checked, path, size_bytes: f.size });
       if (error) { await SB.storage.from("docs").remove([path]); b.disabled = false; return m(errText(error)); }
       m("Uploaded."); renderDocsBox(); };
   };
@@ -7041,9 +7146,12 @@ const KINDS = {
 const settingsOf = () => ((school() || {}).settings) || {};
 function feats() { const st = settingsOf(), k = KINDS[st.kind] ? st.kind : "full", out = {}; FEATS.forEach(([f]) => out[f] = KINDS[k].f.includes(f)); return { ...out, ...(st.features || {}) }; }
 const feat = k => !!feats()[k];
+// what each role may do beyond its own job is the administrator's call (School → Setup → Who sees what); the database checks the same rules
+const GRANT_ROLES = [["instructor", "Instructors"], ["office", "Office staff"], ["maintenance", "Maintenance"]], GRANT_CAPS = [["office", "Office page", "People, requests, open flights, the office home"], ["billing", "Billing", "Charges, payments, balances, To bill, payroll"], ["maint", "Fleet and maintenance", "Inspections, squawks, holds, tach"]];
+const roleCan = (r, cap, st) => { const v = (((st || {}).grants || {})[r] || {})[cap]; return typeof v === "boolean" ? v : (r === "office" && (cap === "office" || cap === "billing")) || (r === "maintenance" && cap === "maint"); };
 function caps() {
-  const s = school(); if (!s) return {}; const al = s.also || [], r = s.role, admin = r === "admin";
-  return { admin, teach: r === "instructor" || al.includes("instructor") || (admin && !s.alsoKnown), office: admin || r === "office" || al.includes("office"), maint: admin || r === "maintenance" || al.includes("maintenance") };
+  const s = school(); if (!s) return {}; const al = s.also || [], r = s.role, admin = r === "admin", rs = [r, ...al].filter(z => z !== "admin"), can = cap => admin || rs.some(z => roleCan(z, cap, s.settings));
+  return { admin, teach: r === "instructor" || al.includes("instructor") || (admin && !s.alsoKnown), office: can("office"), billing: can("billing"), maint: can("maint") };
 }
 
 /* ================= 2.2: terms, activity log, two-step sign-in, logo, export, moving students, help per plan ================= */
@@ -7183,19 +7291,27 @@ function indepBoxHtml() {
     <label class="ckl"><input type="checkbox" id="indSyl" checked> <span>Start with the same syllabus as ${esc(sc.name)}</span></label>
     <button class="btn pri" id="indMake" style="margin-top:8px">Set up my independent students</button><p class="meta" id="indMsg" style="margin:6px 0 0"></p></div>`;
 }
+async function makeIndepWorkspace(par, copy) {
+  const { data, error } = await SB.rpc("create_school", { p_name: `${String(MYNAME || "My").split(" ")[0]}'s independent students`.slice(0, 80), p_display: cleanName(MYNAME) || "Instructor" }); if (error) throw new Error(errText(error));
+  const u = await SB.from("schools").update({ settings: { kind: "cfi", personal: true, parent: par.id, features: { billing: true }, theme: { preset: "teal" } } }).eq("id", data.id); if (u.error) throw new Error(errText(u.error));
+  if (copy) { try { await copySyllabi(par.id, data.id); } catch (e) {} } await loadSchools(); return data.id;
+}
 async function copySyllabi(fromId, toId) { const { data, error } = await SB.from("syllabi").select("name, course, data").eq("school_id", fromId); if (error) throw new Error(errText(error)); let n = 0;
   for (const y of data || []) { const r = await SB.from("syllabi").insert({ school_id: toId, name: String(y.name || "Syllabus").slice(0, 80), course: y.course || "", data: y.data, created_by: ME, updated_by: ME }); if (!r.error) n++; } return n; }
 function bindIndepBox() {
   const m = t => { const z = $("#indMsg"); if (z) z.textContent = t; };
   document.querySelectorAll("[data-indgo]").forEach(b => b.onclick = async () => { await switchSchool(b.dataset.indgo); paintTabs(); location.hash = "dashboard"; try { renderOverview(); } catch (e) {} });
   const mk = $("#indMake"); if (mk) mk.onclick = async () => { if (mk.disabled) return; mk.disabled = true; m("Setting up…"); const par = school();
-    try { const { data, error } = await SB.rpc("create_school", { p_name: `${String(MYNAME || "My").split(" ")[0]}'s independent students`.slice(0, 80), p_display: cleanName(MYNAME) || "Instructor" }); if (error) throw new Error(errText(error));
-      const u = await SB.from("schools").update({ settings: { kind: "cfi", personal: true, parent: par.id, features: { billing: true }, theme: { preset: "teal" } } }).eq("id", data.id); if (u.error) throw new Error(errText(u.error));
-      let n = 0; if ($("#indSyl") && $("#indSyl").checked) { try { n = await copySyllabi(par.id, data.id); } catch (e) {} }
-      await loadSchools(); await switchSchool(data.id); paintTabs(); location.hash = "dashboard"; try { renderOverview(); } catch (e) {} bkToast(`Your independent students are set up${n ? ", with " + par.name + "'s syllabus" : ""}. Add a student from Students.`);
+    try { const copy = $("#indSyl") && $("#indSyl").checked, id2 = await makeIndepWorkspace(par, copy), n = copy ? 1 : 0; const data = { id: id2 };
+      await switchSchool(data.id); paintTabs(); location.hash = "dashboard"; try { renderOverview(); } catch (e) {} bkToast(`Your independent students are set up${n ? ", with " + par.name + "'s syllabus" : ""}. Add a student from Students.`);
     } catch (e) { mk.disabled = false; m(e.message); } };
   const cp = $("#indCopy"); if (cp) cp.onclick = async () => { cp.disabled = true; try { const n = await copySyllabi(cp.dataset.from, school().id); SYL_LOADED = false; m(n ? `Copied ${n} syllabus${n === 1 ? "" : "es"}.` : "Nothing to copy."); } catch (e) { m(e.message); } cp.disabled = false; };
 }
+
+function grantHtml() { const st = settingsOf();
+  return `<p class="meta" style="margin:0 0 8px"><b>Administrators</b> (owner, chief pilot) see and do everything, and are the only ones who change these settings. Everyone else sees what their role allows. Tick to give a role more, untick to take it away. <b>Editing the syllabus</b> is a separate permission, given per instructor in the staff list.</p>
+    <div class="scroll"><table class="grantt"><thead><tr><th></th>${GRANT_CAPS.map(([k, t, d]) => `<th title="${esc(d)}">${esc(t)}</th>`).join("")}</tr></thead><tbody>${GRANT_ROLES.map(([r, rn]) => `<tr><th>${esc(rn)}</th>${GRANT_CAPS.map(([k]) => `<td><input type="checkbox" data-grant="${r}|${k}" ${roleCan(r, k, st) ? "checked" : ""} aria-label="${esc(rn)}: ${esc(k)}"></td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    <p class="meta" style="margin:6px 0 0">${GRANT_CAPS.map(([, t, d]) => `<b>${esc(t)}:</b> ${esc(d)}.`).join(" ")} Instructors always see their own students and the schedule.</p>`; }
 
 /* ---------- what students see: the school turns each part of the student app on when it's ready (billing starts off) ---------- */
 const STU_SHOW = [["account", "Their account (charges, payments, balance)", "billing"], ["schedule", "Their booked lessons", "schedule"], ["docs", "The Documents library", "documents"], ["practice", "Practice questions", "practice"], ["logbook", "Their logbook", ""], ["myinfo", "My info (contact details, required documents, requests)", ""]];
@@ -7217,12 +7333,49 @@ function applyTheme(t) {
   r.setProperty("--hero", `linear-gradient(135deg, light-dark(color-mix(in srgb, ${a} 11%, white), color-mix(in srgb, ${a} 20%, #131920)) 0%, light-dark(color-mix(in srgb, ${a} 5%, white), color-mix(in srgb, ${a} 9%, #131920)) 60%, light-dark(#ffffff, #131920) 100%)`);
   document.documentElement.setAttribute("data-brand", "1");
 }
+// each airplane, instructor and booking type gets a color; the administrator can set any of them
+const PAL = ["#2563eb", "#16a34a", "#ea580c", "#9333ea", "#0891b2", "#dc2626", "#ca8a04", "#db2777", "#4f46e5", "#059669", "#7c2d12", "#475569"];
+const KIND_COL = { lesson: "#2563eb", solo: "#4f46e5", checkout: "#0d9488", discovery: "#d97706", checkride: "#7c3aed", rental: "#0891b2", ground: "#9333ea", maintenance: "#64748b", other: "#475569" };
+const schoolColors = () => settingsOf().colors || {};
+// each person's own colors, seen only by them (saved with their account); the school's colors stay the default for everyone
+const COURSE_COL = { ppl: "#2563eb", ir: "#16a34a", cpl: "#ea580c", cfi: "#9333ea", other: "#64748b" };
+const myCols = () => (MYMETA && MYMETA.myColors) || {};
+const myCol = (g, k) => { const c = (myCols()[g] || {})[k]; return HEX6.test(c || "") ? c : ""; };
+function courseOf(sid) { const x = (STUDENTS || []).find(z => z.id === sid); if (x && (x.goal || x.course)) return courseKey({ course: x.goal || x.course }); const r = (SCH.roster || []).find(z => z.id === sid); return courseKey({ course: ((r || {}).summary || {}).course || "" }); }
+function courseColor(k) { return myCol("course", k) || COURSE_COL[k] || "#64748b"; }
+function acColor(id) { const mc = myCol("ac", id); if (mc) return mc; const c = (schoolColors().ac || {})[id]; if (HEX6.test(c || "")) return c; const l = acList().filter(a => a.dbId), i = l.findIndex(a => a.dbId === id); return i < 0 ? "#64748b" : PAL[i % PAL.length]; }
+function kindColor(k) { const mc = myCol("kind", k); if (mc) return mc; const c = (schoolColors().kind || {})[k]; return HEX6.test(c || "") ? c : KIND_COL[k] || "#475569"; }
+function insColor(u) { const mc = myCol("ins", u); if (mc) return mc; const l = (MEMBERS || []).filter(TEACHER).map(m => m.user_id).sort(), i = l.indexOf(u); return i < 0 ? "#64748b" : PAL[(i + 3) % PAL.length]; }
+function bkColor(b) { const by = SCH.colorBy || "ac"; if (by === "kind") return kindColor(b.kind); if (by === "course") return b.student_id ? courseColor(courseOf(b.student_id)) : kindColor(b.kind); if (by === "ins") return b.instructor_id ? insColor(b.instructor_id) : kindColor(b.kind); return b.aircraft_id ? acColor(b.aircraft_id) : kindColor(b.kind); }
+const bkStyle = b => `--bc:${bkColor(b)}`;
+// who's on board, for staff: the student (or renter) and the instructor, shortest form that fits
+function bkWhoLine(b, short) { const st = bkWho(b) || "", ins = b.instructor_id ? mname(b.instructor_id) || "" : ""; if (!short) return [st, ins].filter(Boolean).join(" · ");
+  const ini = n => String(n).split(/\s+/).filter(Boolean).map(w => w[0]).join("").slice(0, 2).toUpperCase(); return [st && ini(st), ins && ini(ins)].filter(Boolean).join("/"); }
+function openMyColors() {
+  const sw = (g, k, label, cur2) => `<label class="colsw ${myCol(g, k) ? "mine" : ""}"><input type="color" data-myc="${g}|${esc(k)}" value="${cur2}"><span>${esc(label)}</span></label>`;
+  const acs = acList().filter(a => a.dbId && a.tail), ins = (MEMBERS || []).filter(TEACHER);
+  dlgShell("My colors", `<p class="meta" style="margin:0">Only you see these. Everyone else keeps seeing ${esc((school() || {}).name || "the school")}'s colors. Pick <b>Color by</b> on the schedule to choose what the colors stand for.</p>
+    <p class="sk2">Courses</p><div class="colgrid">${DUR_KEYS.map(([k, t]) => sw("course", k, t, courseColor(k))).join("")}</div>
+    <p class="sk2">Airplanes</p><div class="colgrid">${acs.map(a => sw("ac", a.dbId, a.tail, acColor(a.dbId))).join("") || `<span class="meta">No airplanes yet.</span>`}</div>
+    <p class="sk2">Booking types</p><div class="colgrid">${Object.keys(BK_KIND).map(k => sw("kind", k, BK_KIND[k], kindColor(k))).join("")}</div>
+    ${ins.length ? `<p class="sk2">Instructors</p><div class="colgrid">${ins.map(m => sw("ins", m.user_id, m.display_name || "Instructor", insColor(m.user_id))).join("")}</div>` : ""}
+    <label class="ckl"><input type="checkbox" id="mcReset"> <span>Go back to the school's colors</span></label>`, async () => {
+    let mc = {}; if (!$("#mcReset").checked) { mc = JSON.parse(JSON.stringify(myCols())); document.querySelectorAll("[data-myc]").forEach(x => { if (!x.dataset.touched) return; const [g, k] = x.dataset.myc.split("|"); if (HEX6.test(x.value)) { mc[g] = mc[g] || {}; mc[g][k] = x.value.toLowerCase(); } }); }
+    MYMETA.myColors = mc; try { await SB.auth.updateUser({ data: { myColors: mc } }); } catch (e) {} renderSchedule(); bkToast($("#mcReset").checked ? "Back to the school's colors." : "Your colors are saved. Only you see them."); }, "Save my colors");
+  document.querySelectorAll("[data-myc]").forEach(x => x.oninput = () => { x.dataset.touched = "1"; x.closest(".colsw").classList.add("mine"); });
+}
 function paintSchoolTheme() { try { applyTheme(RENT ? (RENT.brand || {}).theme : STU ? (STU.brand || {}).theme : school() ? settingsOf().theme : null); } catch (e) {} }
 function themeBoxHtml(sc) { const t = (sc.settings || {}).theme || {}, cur2 = t.preset === "custom" && HEX6.test(t.accent || "") ? "custom" : THEMES.some(z => z[0] === t.preset) ? t.preset : "classic";
   return `<div class="panel" id="themeBox"><h3 style="font-size:20px">School colors</h3><p class="meta" style="margin:4px 0 8px">Pick a color scheme for everyone at ${esc(sc.name || "your school")}: instructors, office, students and renters.</p>
     <div class="themegrid" role="radiogroup" aria-label="Color scheme">${THEMES.map(([k, n, c]) => `<button type="button" class="themesw ${cur2 === k ? "on" : ""}" data-theme-p="${k}" role="radio" aria-checked="${cur2 === k}"><i style="background:${c}"></i><span>${esc(n)}</span></button>`).join("")}
       <label class="themesw ${cur2 === "custom" ? "on" : ""}"><input type="color" id="themeCustom" value="${HEX6.test(t.accent || "") ? esc(t.accent) : "#1d4ed8"}" aria-label="Your school's own color"><span>Your color</span></label></div>
-    ${safeLogo(sc.logo) ? `<button class="btn ghost xs" id="themeLogo" style="margin-top:8px">Match our logo</button>` : ""}<p class="meta" id="themeMsg" style="margin:6px 0 0"></p></div>`; }
+    ${safeLogo(sc.logo) ? `<button class="btn ghost xs" id="themeLogo" style="margin-top:8px">Match our logo</button>` : ""}
+    <details class="colfold" style="margin-top:10px"><summary><b>Colors for each airplane and booking type</b> <span class="meta">used on the schedule</span></summary>
+      <p class="meta" style="margin:6px 0">Every airplane gets its own color on the schedule (and every booking type, when someone colors by type). Pick any color you like.</p>
+      <p class="sk2">Airplanes</p><div class="colgrid">${acList().filter(a => a.dbId && a.tail).map(a => `<label class="colsw"><input type="color" data-colac="${esc(a.dbId)}" value="${acColor(a.dbId)}"><span>${esc(a.tail)}</span></label>`).join("") || `<span class="meta">Add airplanes on the Aircraft tab first.</span>`}</div>
+      <p class="sk2">Booking types</p><div class="colgrid">${Object.keys(BK_KIND).map(k => `<label class="colsw"><input type="color" data-colkind="${k}" value="${kindColor(k)}"><span>${esc(BK_KIND[k])}</span></label>`).join("")}</div>
+      <button class="btn ghost xs" id="colReset" style="margin-top:8px">Back to the default colors</button></details>
+    <p class="meta" id="themeMsg" style="margin:6px 0 0"></p></div>`; }
 function bindThemeBox(sc) {
   const box = $("#themeBox"); if (!box) return; const m = t => { const z = $("#themeMsg"); if (z) z.textContent = t; };
   const save = async th => { applyTheme(th); const st = { ...(sc.settings || {}), theme: th }; const { error } = await SB.from("schools").update({ settings: st }).eq("id", sc.id);
@@ -7230,6 +7383,9 @@ function bindThemeBox(sc) {
     sc.settings = st; store.set("ckr:schools", SCHOOLS); box.outerHTML = themeBoxHtml(sc); bindThemeBox(sc); m("Saved. Everyone sees it the next time they open the app."); };
   box.querySelectorAll("[data-theme-p]").forEach(b => b.onclick = () => save({ preset: b.dataset.themeP }));
   const c = $("#themeCustom"); if (c) { c.oninput = () => { if (HEX6.test(c.value)) applyTheme({ preset: "custom", accent: c.value }); }; c.onchange = () => { if (HEX6.test(c.value)) save({ preset: "custom", accent: c.value.toLowerCase() }); }; }
+  const saveCols = async cols => { const st = { ...(sc.settings || {}), colors: cols }; const { error } = await SB.from("schools").update({ settings: st }).eq("id", sc.id); if (error) return m(errText(error)); sc.settings = st; store.set("ckr:schools", SCHOOLS); m("Schedule colors saved."); };
+  box.querySelectorAll("[data-colac],[data-colkind]").forEach(x => x.onchange = () => { if (!HEX6.test(x.value)) return; const c = JSON.parse(JSON.stringify((sc.settings || {}).colors || {})); const g = x.dataset.colac ? "ac" : "kind"; c[g] = { ...(c[g] || {}), [x.dataset.colac || x.dataset.colkind]: x.value.toLowerCase() }; saveCols(c); });
+  const cr = $("#colReset"); if (cr) cr.onclick = async () => { await saveCols({}); box.outerHTML = themeBoxHtml(sc); bindThemeBox(sc); };
   const lg = $("#themeLogo"); if (lg) lg.onclick = async () => { const hex = await logoColor(safeLogo(sc.logo)); if (!hex) return m("Couldn't find a strong color in the logo. Pick one instead."); save({ preset: "custom", accent: hex }); };
 }
 // the most common strong color in the logo (ignores white, black and greys), darkened if it's too light to read on white
@@ -7394,7 +7550,7 @@ function openMoveStudent(x) {
   el.innerHTML = t.length ? `<h3 style="font-size:22px">Move ${esc(x.name)} to another workspace</h3>
     <p style="margin:0">For when an independent CFI's student joins a school, or the other way round. ${esc(x.name.split(" ")[0])}'s training record goes along: the training plan, grades, remarks, practice and their student app. You become the primary instructor there.</p>
     <p class="meta" style="margin:0">${esc(school().name)} keeps its own history (bookings, bills and payments, holds, office notes). Upcoming bookings need to be cancelled first.</p>
-    <label class="meta">Move to <select id="mvTo" class="f" style="width:100%;margin-top:4px">${t.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}</select></label>
+    <label class="meta">Move to <select id="mvTo" class="f" style="width:100%;margin-top:4px">${t.map(s => `<option value="${esc(s.id)}">${esc(isPersonal(s) ? "My independent students (private)" : s.name + " (school student)")}</option>`).join("")}</select></label>
     <div class="row" style="margin-top:6px"><button class="btn pri" id="mvGo">Move ${esc(x.name.split(" ")[0])}</button><button class="btn ghost" data-close>Cancel</button></div><p class="msg" id="mvMsg"></p>`
     : `<h3 style="font-size:22px">Move to another workspace</h3><p style="margin:0">You only teach in one workspace right now. To move ${esc(x.name.split(" ")[0])}, first join the other school (School tab → Join or start another school), then come back here.</p><div class="row"><button class="btn pri" data-close>OK</button></div>`;
   $("#shareDlg").classList.add("on"); el.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $("#shareDlg").classList.remove("on"));
@@ -7451,9 +7607,10 @@ if (document.getElementById("gate")) new MutationObserver(() => buildBnav()).obs
 function allowedTabs() {
   const c = caps(), f = feats(), t = new Set(["school", "help"]); if (!school()) return new Set(["dashboard", "home", "student", "training", "lesson", "weather", "syllabus", "aircraft", "school", "help"]);
   if (c.teach) ["dashboard", "home", "student", "training", "lesson", "weather", "syllabus"].forEach(v => t.add(v));
+  if (maintMode()) t.add("dashboard");
   if (c.admin) t.add("syllabus");
   if ((f.aircraft && (c.teach || c.admin || c.office)) || (c.maint && (f.maintenance || c.admin))) t.add("aircraft");
-  if ((c.office && f.office) || (c.admin && !c.teach)) t.add("office");
+  if (((c.office || c.billing) && f.office) || (c.admin && !c.teach) || (c.admin && c.teach && f.office)) t.add("office");
   if (f.schedule && (c.teach || c.office || c.admin || (c.maint && (f.maintenance || c.admin)))) t.add("schedule");
   return t;
 }
@@ -7501,6 +7658,7 @@ function setupHtml() {
       <textarea id="setDocs" rows="4" maxlength="800" style="width:100%">${esc((st.docItems || DEFAULT_DOCS).join("\n"))}</textarea>
       <label class="ckl"><input type="checkbox" id="setIns" ${st.insReq ? "checked" : ""}> <span><b>Students must have their own insurance</b> <span class="meta">Adds "${esc(INS_DOC)}" to every student's checklist. Leave unticked if the school's insurance covers students.</span></span></label></details>
     <p class="meta" id="setMsg" style="margin:6px 0 0"></p></div>
+    <h3 class="sect">Who sees what</h3><div class="panel" id="grantBox">${grantHtml()}</div>
     <h3 class="sect">What students see in their app</h3><div class="panel" id="stuShowBox">${stuShowHtml()}</div>
     <h3 class="sect">School details</h3><div class="panel schdet">
       <div class="sgrid"><label class="meta">Office phone <span class="meta">(students and renters get a Call office button)</span><input id="setPhone" type="tel" inputmode="tel" maxlength="30" value="${esc(st.officePhone || "")}" placeholder="(303) 555-0100"></label>
@@ -7521,6 +7679,7 @@ function bindSetup(sc) {
     $("#setPer").onchange = e => sv({ period: { ...perOf(), every: e.target.value } }, "Period saved.");
     $("#setPerStart").onchange = e => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) sv({ period: { ...perOf(), start: e.target.value } }, "Period start saved."); };
     bindMessaging(sc);
+    document.querySelectorAll("[data-grant]").forEach(x => x.onchange = () => { const [r, k] = x.dataset.grant.split("|"), g = JSON.parse(JSON.stringify(settingsOf().grants || {})); g[r] = { ...(g[r] || {}), [k]: x.checked }; sv({ grants: g }, `${GRANT_ROLES.find(z => z[0] === r)[1]} ${x.checked ? "now see" : "no longer see"} ${GRANT_CAPS.find(z => z[0] === k)[1].toLowerCase()}.`).then(() => { try { paintTabs(); } catch (e) {} }); });
     document.querySelectorAll("[data-stushow]").forEach(x => x.onchange = () => { const k = x.dataset.stushow; sv({ stuShow: { ...(settingsOf().stuShow || {}), [k]: x.checked } }, x.checked ? `Students now see ${STU_SHOW.find(z => z[0] === k)[1].toLowerCase()}.` : `Students no longer see ${STU_SHOW.find(z => z[0] === k)[1].toLowerCase()}.`); });
     document.querySelectorAll("[data-dur]").forEach(x => x.onchange = () => sv({ durations: { ...(settingsOf().durations || {}), [x.dataset.dur]: +x.value } }, "Default length saved.")); }
   const save = async (patch, note) => { const st = { ...(sc.settings || {}), ...patch }; const { error } = await SB.from("schools").update({ settings: st }).eq("id", sc.id);
@@ -7533,14 +7692,14 @@ function bindSetup(sc) {
 /* ---------- staff list: roles, extra roles, remove / reinstate ---------- */
 function staffHtml(sc, admin) {
   const act = MEMBERS.filter(m => m.active !== false), gone = MEMBERS.filter(m => m.active === false), f = feats();
-  const roles = [["instructor", "Instructor"], ["admin", "Admin / owner"], ...(f.office ? [["office", "Office"]] : []), ...(f.maintenance ? [["maintenance", "Maintenance"]] : [])];
+  const roles = [["instructor", "Instructor"], ["admin", "Administrator (owner, chief pilot)"], ...(f.office ? [["office", "Office"]] : []), ...(f.maintenance ? [["maintenance", "Maintenance"]] : [])];
   const alsoOpts = m => [["instructor", "Teaches"], ...(f.office ? [["office", "Office"]] : []), ...(f.maintenance || m.role === "admin" ? [["maintenance", "Maintenance"]] : [])].filter(([k]) => k !== m.role && !(m.role === "admin" && k === "office"));
   const row = m => `<tr><td><span class="mname">${esc(m.display_name || "Instructor")}</span>${m.user_id === ME ? " <span class='meta'>(you)</span>" : ""}${admin && m.user_id !== ME ? ` <button class="linkbtn" data-rename="${esc(m.user_id)}">Rename</button>` : ""}</td>
     <td>${admin && m.user_id !== ME ? `<select class="f" data-role="${esc(m.user_id)}">${roles.map(([k, n]) => `<option value="${k}" ${m.role === k ? "selected" : ""}>${n}</option>`).join("")}${roles.some(r => r[0] === m.role) ? "" : `<option value="${esc(m.role)}" selected>${esc(ROLE_NAMES[m.role] || m.role)}</option>`}</select>` : esc(ROLE_NAMES[m.role] || "Instructor")}
       ${admin && sc.alsoKnown ? `<div class="alsorow">${alsoOpts(m).map(([k, n]) => `<label><input type="checkbox" data-also="${esc(m.user_id)}|${k}" ${(m.also || []).includes(k) ? "checked" : ""}> ${n}</label>`).join("")}</div>` : (m.also || []).length ? `<div class="meta">also ${esc(m.also.map(a => (ROLE_NAMES[a] || a).toLowerCase()).join(", "))}</div>` : ""}</td>
     <td>${!TEACHER(m) ? `<span class="meta">No</span>` : m.role === "admin" ? `<span class="meta">Yes (admin)</span>` : admin && !NEED_UPDATE ? `<label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-sylperm="${esc(m.user_id)}" ${m.can_edit_syllabus ? "checked" : ""} style="width:20px;height:20px"> ${m.can_edit_syllabus ? "Yes" : "No"}</label>` : (m.can_edit_syllabus ? "Yes" : "No")}</td>
     <td>${admin && m.user_id !== ME ? `<button class="btn ghost" data-remove="${esc(m.user_id)}">Remove</button>` : ""}</td></tr>`;
-  return `<h3 class="sect">People</h3><p class="meta" style="margin:-4px 0 8px">One person can hold more than one role (for example an owner who also does maintenance): tick what else they do.</p>
+  return `<h3 class="sect">People</h3><p class="meta" style="margin:-4px 0 8px">One person can hold more than one role (for example an owner who also does maintenance): tick what else they do. <b>Administrators</b> run the school: settings, colors, who sees what, staff. <b>Can edit syllabi</b> only lets an instructor change the syllabus.</p>
     <div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Role</th><th>Can edit syllabi</th><th></th></tr></thead><tbody>${act.map(row).join("")}</tbody></table></div>
     ${gone.length && admin ? `<details style="margin-top:8px" open><summary class="meta">Removed (${gone.length})</summary><ul class="reslist2">${gone.map(m => `<li><span>${esc(m.display_name || "Instructor")} <span class="meta">${esc(ROLE_NAMES[m.role] || "")} · no access</span></span><span class="row" style="flex-wrap:nowrap"><button class="btn xs" data-reinstate="${esc(m.user_id)}">Reinstate</button><button class="btn ghost xs" data-forget="${esc(m.user_id)}">Delete for good</button></span></li>`).join("")}</ul><p class="meta">Removed people can't see anything at the school. Their own records (endorsements and lessons they signed) stay theirs, and the school keeps its copy.</p></details>` : ""}`;
 }
@@ -7761,8 +7920,8 @@ function bindRecordsNag(bx) { const d = bx.querySelector("#recDl"); if (d) d.onc
    held airplanes can't be booked, finishing a flight logs Hobbs/tach and (with billing on) makes the charges from
    the school's rates in the database. Rates and money are only for the office and owners; instructors never see them.
    ===================================================================================== */
-const BK_KIND = { lesson: "Lesson", solo: "Solo", discovery: "Discovery flight", checkride: "Checkride", rental: "Rental", ground: "Ground", maintenance: "Maintenance", other: "Other" };
-let SCH = { day: today(), view: store.get("ckr:schview2", "week"), res: store.get("ckr:schres", "all"), mine: store.get("ckr:schmine", false), list: [], roster: null, err: "", by: store.get("ckr:schby", "ac") };
+const BK_KIND = { lesson: "Lesson", solo: "Solo", checkout: "Checkout flight", discovery: "Discovery flight", checkride: "Checkride", rental: "Rental", ground: "Ground", maintenance: "Maintenance", other: "Other" };
+let SCH = { day: today(), view: store.get("ckr:schview2", "week"), colorBy: store.get("ckr:colorBy", "ac"), res: store.get("ckr:schres", "all"), mine: store.get("ckr:schmine", false), list: [], roster: null, err: "", by: store.get("ckr:schby", "ac") };
 const pad2 = n => String(n).padStart(2, "0");
 const hhmm = iso => { const d = new Date(iso); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); };
 const dayOf = iso => { const d = new Date(iso); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); };
@@ -7811,7 +7970,7 @@ async function renderSchedule() {
   if (v === "month") {
     const days = [...Array(42)].map((_, i) => addDays(gridStart, i)), m = SCH.day.slice(0, 7);
     body = `<div class="cal"><div class="calhead">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(d => `<span>${d}</span>`).join("")}</div><div class="calgrid">${days.map(d => { const list = shown.filter(b => dayOf(b.starts) === d), held = acs.some(a => holdOn(a.dbId, d));
-      return `<button class="calday ${d.slice(0, 7) !== m ? "out" : ""} ${d === today() ? "today" : ""} ${d === SCH.day ? "sel" : ""}" data-calday="${d}"><span class="calnum">${+d.slice(8)}</span>${list.slice(0, 3).map(b => `<span class="calpill ${b.kind}" data-bkd="${esc(b.id)}">${hhmm(b.starts)} ${label(b)}</span>`).join("")}${list.length > 3 ? `<span class="meta">+${list.length - 3} more</span>` : ""}${held ? `<span class="calhold">hold</span>` : ""}</button>`; }).join("")}</div></div>`;
+      return `<button class="calday ${d.slice(0, 7) !== m ? "out" : ""} ${d === today() ? "today" : ""} ${d === SCH.day ? "sel" : ""}" data-calday="${d}"><span class="calnum">${+d.slice(8)}</span>${list.slice(0, 3).map(b => `<span class="calpill col ${b.kind}" style="${bkStyle(b)}" data-bkd="${esc(b.id)}">${hhmm(b.starts)} ${label(b)}</span>`).join("")}${list.length > 3 ? `<span class="meta">+${list.length - 3} more</span>` : ""}${held ? `<span class="calhold">hold</span>` : ""}</button>`; }).join("")}</div></div>`;
   } else if (v === "week") {
     // the week as a timeline: days across, midnight to midnight down, so open time is plain to see. One airplane (or instructor) at a time, or all side by side.
     const days = [...Array(7)].map((_, i) => addDays(weekStart, i)), by = SCH.by === "ins" ? "ins" : "ac";
@@ -7830,31 +7989,32 @@ async function renderSchedule() {
       if (!h) { busy.forEach(([a, e]) => { if (a - t >= 30) free.push([t, a]); t = Math.max(t, e); }); if (1440 - t >= 30) free.push([t, 1440]); }
       const bk = b => { const a = mOf(b.starts, d), e = Math.max(a + 15, mOf(b.ends, d)), tall = (e - a) >= (one ? 50 : 9999);
         const rq = (SCH.reqs || []).some(z => z.booking_id === b.id && z.status === "pending" && z.kind === "swap"), ms = b.student_id && (SCH.ms || {})[b.student_id];
-        return `<button class="wtb bk ${b.kind} ${b.status} ${b.instructor_id === ME ? "mine" : ""}" data-bk="${esc(b.id)}" style="top:${pct(a)};height:${pct(e - a)}" title="${esc(hhmm(b.starts) + "–" + hhmm(b.ends) + " " + (bkWho(b) || BK_KIND[b.kind]) + (r.ins ? (b.aircraft_id ? " · " + acTail(b.aircraft_id) : "") : b.instructor_id ? " · " + mname(b.instructor_id) : "") + (b.lesson_title ? " · " + b.lesson_title : "") + (ms ? " · " + ms : "") + (rq ? " · change asked" : ""))}">${one ? `<b>${hhmm(b.starts)}</b>${tall ? `<span>${esc(String(bkWho(b) || BK_KIND[b.kind]).split(" ")[0])}</span>` : ""}` : ""}${rq || ms ? `<span class="wtmarks">${ms ? `<i class="bkms" title="${esc(ms)}">★</i>` : ""}${rq ? `<i class="bkreq" title="Change asked">⇄</i>` : ""}</span>` : ""}</button>`; };
+        return `<button class="wtb bk col ${b.kind} ${b.status} ${b.instructor_id === ME ? "mine" : ""}" data-bk="${esc(b.id)}" style="top:${pct(a)};height:${pct(e - a)};${bkStyle(b)}" title="${esc(hhmm(b.starts) + "–" + hhmm(b.ends) + " " + (bkWho(b) || BK_KIND[b.kind]) + (r.ins ? (b.aircraft_id ? " · " + acTail(b.aircraft_id) : "") : b.instructor_id ? " · " + mname(b.instructor_id) : "") + (b.lesson_title ? " · " + b.lesson_title : "") + (ms ? " · " + ms : "") + (rq ? " · change asked" : ""))}">${one ? `<b>${hhmm(b.starts)}</b>${tall ? `<span>${esc(bkWhoLine(b) || BK_KIND[b.kind])}</span>` : ""}` : e - a >= 45 ? `<span class="wtini">${esc(bkWhoLine(b, true))}</span>` : ""}${rq || ms ? `<span class="wtmarks">${ms ? `<i class="bkms" title="${esc(ms)}">★</i>` : ""}${rq ? `<i class="bkreq" title="Change asked">⇄</i>` : ""}</span>` : ""}</button>`; };
       return `<div class="wtlane ${h ? "held" : ""}" data-dropday="${d}" ${r.drop !== undefined ? `data-dropac="${esc(r.drop)}"` : ""} data-lane="${esc(r.key)}">
         ${past ? `<span class="wtpast" style="height:${pct(past)}"></span>` : ""}${off.map(([a, e]) => `<span class="wtoff" style="top:${pct(a * 60)};height:${pct((e - a) * 60)}"></span>`).join("")}
         ${free.map(([a, e]) => `<button class="wtfree" data-open="${esc(r.drop !== undefined ? r.drop : "")}|${d}|${tm(a)}" data-free="${a}|${e}" ${canBook() && r.drop !== undefined ? "" : "disabled"} style="top:${pct(a)};height:${pct(e - a)}" title="Open ${tm(a)}–${tm(e)}${canBook() ? ": tap to book" : ""}" aria-label="${esc(r.name)} open ${tm(a)} to ${tm(e)} on ${esc(fmtD(d))}">${one && e - a >= 90 ? `<span>Open<br>${tm(a)}–${e === 1440 ? "24:00" : tm(e)}</span>` : ""}</button>`).join("")}
         ${list.map(bk).join("")}${outs.map(z => { const a = mOf(z.starts, d), e = Math.max(a + 15, mOf(z.ends, d)); return `<span class="wtout" style="top:${pct(a)};height:${pct(e - a)}" title="${esc(r.name)} is busy ${hhmm(z.starts)}–${hhmm(z.ends)} outside ${esc((school() || {}).name || "the school")}">${one && e - a >= 50 ? `<span>Busy</span>` : ""}</span>`; }).join("")}${h ? `<span class="wtheld">On hold</span>` : ""}${d === today() ? `<span class="nowline" style="top:${pct(nowM)}"></span>` : ""}</div>`; };
     body = `<div class="wtctl"><div class="wkby seg" role="tablist"><button data-wkby="ac" class="${by === "ac" ? "on" : ""}">Airplanes</button><button data-wkby="ins" class="${by === "ins" ? "on" : ""}">Instructors</button></div>
-      <div class="wtres" role="tablist" aria-label="Show">${res.length > 1 ? `<button data-wtres="all" class="${pick === "all" ? "on" : ""}">All</button>` : ""}${res.map(r => `<button data-wtres="${esc(r.key)}" class="${pick === r.key ? "on" : ""}">${esc(r.name)}</button>`).join("")}</div></div>
+      <label class="meta wtcby">Color by <select id="schCby" class="f"><option value="ac" ${(SCH.colorBy || "ac") === "ac" ? "selected" : ""}>Airplane</option><option value="ins" ${SCH.colorBy === "ins" ? "selected" : ""}>Instructor</option><option value="kind" ${SCH.colorBy === "kind" ? "selected" : ""}>Type</option><option value="course" ${SCH.colorBy === "course" ? "selected" : ""}>Course</option></select></label><button class="btn ghost xs" id="schMyCols">My colors</button>
+      <div class="wtres" role="tablist" aria-label="Show">${res.length > 1 ? `<button data-wtres="all" class="${pick === "all" ? "on" : ""}">All</button>` : ""}${res.map(r => `<button data-wtres="${esc(r.key)}" class="${pick === r.key ? "on" : ""}"><i class="cdot" style="background:${r.ins ? insColor(r.key) : r.drop ? acColor(r.drop) : kindColor("ground")}"></i>${esc(r.name)}</button>`).join("")}</div></div>
       ${one && lanes[0] ? `<p class="wtwho"><b>${esc(lanes[0].name)}</b>${lanes[0].sub ? ` <span class="meta">${esc(lanes[0].sub)}</span>` : ""}</p>` : ""}
       <div class="wtscroll"><div class="wt ${one ? "one" : "many"}" style="--lanes:${lanes.length}">
-        <div class="wthead"><span class="wtcorner"></span>${days.map(d => `<button class="wkhd wtday ${d === today() ? "today" : ""}" data-calday="${d}" data-dropday="${d}"><span>${esc(new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short" }))}</span><b>${+d.slice(8)}</b>${one ? "" : `<span class="wtlab">${lanes.map(r => `<i title="${esc(r.name)}">${esc(r.short)}</i>`).join("")}</span>`}</button>`).join("")}</div>
+        <div class="wthead"><span class="wtcorner"></span>${days.map(d => `<button class="wkhd wtday ${d === today() ? "today" : ""}" data-calday="${d}" data-dropday="${d}"><span>${esc(new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short" }))}</span><b>${+d.slice(8)}</b>${one ? "" : `<span class="wtlab">${lanes.map(r => `<i title="${esc(r.name)}" style="color:${r.ins ? insColor(r.key) : r.drop ? acColor(r.drop) : kindColor("ground")}">${esc(r.short)}</i>`).join("")}</span>`}</button>`).join("")}</div>
         <div class="wtbody"><div class="wthours">${[...Array(24)].map((_, h) => `<span>${h % 3 === 0 ? pad2(h) + ":00" : ""}</span>`).join("")}</div>
         ${days.map(d => `<div class="wtcol ${d === today() ? "today" : ""}">${lanes.map(r => lane(r, d)).join("")}</div>`).join("")}</div></div></div>
       ${!res.length ? `<p class="meta">Nothing to show.</p>` : ""}<p class="meta wtkey"><span><i class="k-free"></i>Open: tap to book</span><span><i class="k-bk"></i>Booked</span><span><i class="k-past"></i>Past</span>${by === "ins" ? `<span><i class="k-off"></i>Not available</span><span><i class="k-out"></i>Busy outside ${esc((school() || {}).name || "the school")}</span>` : `<span><i class="k-held"></i>On hold</span>`}${canBook() ? `<span>Drag a booking to another day to move it.</span>` : ""}</p>`;
   } else if (v === "list") {
     const days = [...Array(14)].map((_, i) => addDays(SCH.day, i)).filter(d => shown.some(b => dayOf(b.starts) === d));
-    body = days.length ? `<div class="schlist">${days.map(d => `<section><h3 class="sect">${esc(d === today() ? "Today" : d === addDays(today(), 1) ? "Tomorrow" : new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" }))}</h3><div class="hublist">${shown.filter(b => dayOf(b.starts) === d).map(b => `<button class="schrow bk ${b.kind} ${b.instructor_id === ME ? "mine" : ""}" data-bk="${esc(b.id)}"><span class="schtime"><b>${hhmm(b.starts)}</b><span class="meta">${hhmm(b.ends)}</span></span><span><b>${label(b)}</b><span class="meta">${esc([BK_KIND[b.kind], acTail(b.aircraft_id), b.instructor_id ? mname(b.instructor_id) : ""].filter(Boolean).join(" · "))}</span></span></button>`).join("")}</div></section>`).join("")}</div>`
+    body = days.length ? `<div class="schlist">${days.map(d => `<section><h3 class="sect">${esc(d === today() ? "Today" : d === addDays(today(), 1) ? "Tomorrow" : new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" }))}</h3><div class="hublist">${shown.filter(b => dayOf(b.starts) === d).map(b => `<button class="schrow bk col ${b.kind} ${b.instructor_id === ME ? "mine" : ""}" style="${bkStyle(b)}" data-bk="${esc(b.id)}"><span class="schtime"><b>${hhmm(b.starts)}</b><span class="meta">${hhmm(b.ends)}</span></span><span><b>${label(b)}</b><span class="meta">${esc([BK_KIND[b.kind], acTail(b.aircraft_id), b.instructor_id ? mname(b.instructor_id) : ""].filter(Boolean).join(" · "))}</span></span></button>`).join("")}</div></section>`).join("")}</div>`
       : `<div class="ofempty"><b>Nothing booked in the next two weeks${f.ins === ME ? " for you" : ""}.</b>${canBook() ? `<p class="meta">Tap + Book, or switch to Day and tap a free time.</p>` : ""}</div>`;
   } else {
     const H0 = 6, H1 = 22, cols = [...acs.filter(a => !f.ac || a.dbId === f.ac).map(a => ({ id: a.dbId, name: a.tail, hold: holdOn(a.dbId, SCH.day) })), ...(f.ac ? [] : [{ id: "", name: "Ground" }])];
     const avail = f.ins ? ((OF.avail || []).find(a => a.user_id === f.ins) || {}).data : null;
     body = `<div class="tl" style="--rows:${(H1 - H0) * 2}"><div class="tlhours"><span></span>${[...Array(H1 - H0)].map((_, i) => `<span>${pad2(H0 + i)}:00</span>`).join("")}</div>
       <div class="tlcols">${cols.map(col => { const list = shown.filter(b => dayOf(b.starts) === SCH.day && (col.id ? b.aircraft_id === col.id : !b.aircraft_id));
-        return `<div class="tlcol ${col.hold ? "held" : ""}" data-col="${esc(col.id)}" data-held="${col.hold ? 1 : ""}"><div class="tlname">${esc(col.name)}${col.hold ? ` <span class="hchip due">On hold</span>` : ""}</div><div class="tlbody">
+        return `<div class="tlcol ${col.hold ? "held" : ""}" data-col="${esc(col.id)}" data-held="${col.hold ? 1 : ""}"><div class="tlname"><i class="cdot" style="background:${col.id ? acColor(col.id) : kindColor("ground")}"></i>${esc(col.name)}${col.hold ? ` <span class="hchip due">On hold</span>` : ""}</div><div class="tlbody">
           ${[...Array((H1 - H0) * 2)].map((_, i) => { const hh = H0 + Math.floor(i / 2), mm = i % 2 ? 30 : 0; return `<button class="tlslot ${i % 2 ? "half" : ""}" data-slot="${col.id}|${pad2(hh)}:${pad2(mm)}" ${col.hold || !canBook() ? "disabled" : ""} aria-label="Book ${esc(col.name)} at ${pad2(hh)}:${pad2(mm)}"></button>`; }).join("")}
-          ${list.map(b => { const s = new Date(b.starts), e = new Date(b.ends), top = Math.max(0, (s.getHours() + s.getMinutes() / 60 - H0) * 2), len = Math.max(1, ((e - s) / 36e5) * 2); return `<button class="tlbk bk ${b.kind} ${b.status} ${b.instructor_id === ME ? "mine" : ""}" data-bk="${esc(b.id)}" style="top:calc(${top} * var(--slot));height:calc(${len} * var(--slot) - 2px)"><b>${hhmm(b.starts)}–${hhmm(b.ends)}</b><span>${label(b)}</span><span class="meta">${esc(b.instructor_id ? mname(b.instructor_id) : BK_KIND[b.kind])}</span></button>`; }).join("")}</div></div>`; }).join("")}</div></div>
+          ${list.map(b => { const s = new Date(b.starts), e = new Date(b.ends), top = Math.max(0, (s.getHours() + s.getMinutes() / 60 - H0) * 2), len = Math.max(1, ((e - s) / 36e5) * 2); return `<button class="tlbk bk col ${b.kind} ${b.status} ${b.instructor_id === ME ? "mine" : ""}" data-bk="${esc(b.id)}" style="top:calc(${top} * var(--slot));height:calc(${len} * var(--slot) - 2px);${bkStyle(b)}"><b>${hhmm(b.starts)}–${hhmm(b.ends)}</b><span>${label(b)}</span><span class="meta">${esc(b.instructor_id ? mname(b.instructor_id) : BK_KIND[b.kind])}</span></button>`; }).join("")}</div></div>`; }).join("")}</div></div>
       <p class="meta" style="margin:6px 0 0">${canBook() ? "Tap a free time to book it. " : ""}<span class="schswipe">Swipe left or right for another day.</span></p>`;
   }
   const nF = (f.ac ? 1 : 0) + (f.ins && f.ins !== ME ? 1 : 0), wk = [...Array(7)].map((_, i) => addDays(weekStart, i));
@@ -7883,6 +8043,7 @@ async function renderSchedule() {
     if (b.dataset.free && e && e.clientY) { const [a0, e0] = b.dataset.free.split("|").map(Number), r = b.getBoundingClientRect(), m = a0 + Math.floor(((e.clientY - r.top) / Math.max(1, r.height)) * (e0 - a0) / 30) * 30, mm = Math.max(a0, Math.min(e0 - 30, m)); t = pad2(Math.floor(mm / 60)) + ":" + pad2(mm % 60); }
     const ins = SCH.by === "ins" && b.closest("[data-lane]") ? b.closest("[data-lane]").dataset.lane : null;
     openBooking(null, { aircraft_id: ac || null, day: d, time: t, ...(ins ? { instructor_id: ins } : {}) }); });
+  { const cb = $("#schCby"); if (cb) cb.onchange = () => { SCH.colorBy = cb.value; store.set("ckr:colorBy", SCH.colorBy); renderSchedule(); }; const mc = $("#schMyCols"); if (mc) mc.onclick = openMyColors; }
   el.querySelectorAll("[data-wtres]").forEach(b => b.onclick = () => { SCH.res = b.dataset.wtres; store.set("ckr:schres", SCH.res); renderSchedule(); });
   el.querySelectorAll("[data-wkby]").forEach(b => b.onclick = () => { SCH.by = b.dataset.wkby; store.set("ckr:schby", SCH.by); renderSchedule(); });
   el.querySelectorAll("[data-mine]").forEach(b => b.onclick = () => { f.ins = b.dataset.mine === "1" ? ME : ""; SCH.mine = f.ins === ME; store.set("ckr:schmine", SCH.mine); renderSchedule(); });
@@ -8029,7 +8190,7 @@ async function openBooking(b, pre) {
     if (!(L >= 0.5 && L <= 12)) throw new Error("Length is half an hour to 12 hours.");
     const s = new Date(d + "T" + t), e = new Date(s.getTime() + L * 36e5); if (!b && s < new Date(Date.now() - 15 * 6e4)) throw new Error("That time has already passed.");
     if (!ac && !ins) throw new Error("Pick an airplane or an instructor.");
-    if (["lesson", "solo", "checkride", "rental", "discovery"].includes(k) && !ac) throw new Error(`A ${BK_KIND[k].toLowerCase()} needs an airplane.`);
+    if (["lesson", "solo", "checkride", "rental", "discovery", "checkout"].includes(k) && !ac) throw new Error(`A ${BK_KIND[k].toLowerCase()} needs an airplane.`);
     if (!maintOnly && !sid && !pid && !who && k !== "maintenance") throw new Error("Pick the student, or type who's flying.");
     if (who && !sid && !pid) { const bad = nameProblem(who, "who's flying"); if (bad) throw new Error(bad); }
     const clash = SCH.list.find(z => z.id !== (b && b.id) && z.status !== "cancelled" && new Date(z.starts) < e && new Date(z.ends) > s && ((ac && z.aircraft_id === ac) || (ins && z.instructor_id === ins)));
@@ -8297,24 +8458,18 @@ setInterval(() => { if (ME && document.visibilityState === "visible" && navigato
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && ME && Date.now() - NT.at > 20000) loadNotices(); });
 /* ---------- text and email notices: ready to switch on with a messaging service ---------- */
 function messagingHtml() {
-  const m = settingsOf().messaging || {};
-  return `<h3 class="sect">Text and email notices</h3><div class="panel"><p class="meta" style="margin:0 0 8px">In-app notices always work. To also send them by text or email (reminders, changes, cancellations), connect a messaging service. It's switched off until you're ready to pay for one.</p>
-    <div class="sgrid"><label class="meta">Service<select id="msgProv" class="f">${[["", "Off (in-app only)"], ["twilio", "Twilio (text messages)"], ["resend", "Resend (email)"], ["both", "Twilio + Resend"]].map(([k, t]) => `<option value="${k}" ${(m.provider || "") === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>
-      <label class="meta">Send texts from (number)<input id="msgFrom" maxlength="30" value="${esc(m.from || "")}" placeholder="+1 303 555 0100"></label><label class="meta">Send email from<input id="msgEmail" type="email" maxlength="120" value="${esc(m.email || "")}" placeholder="schedule@yourschool.com"></label></div>
-    <p class="meta pfine">Setup steps are in SETUP.md (Messaging): the service keys go into Supabase as secrets, never into the app. Costs are pennies per text at small-school volume.</p></div>`;
+  return `<h3 class="sect">Text and email notices</h3><div class="panel" id="msgSoon"><p class="meta" style="margin:0 0 8px">In-app notices (the bell) always work: bookings made, changed or cancelled, requests and reminders.</p>
+    <div class="soonlist"><div class="soonrow"><span><b>Text messages</b><span class="meta">Reminders and changes by text</span></span><span class="soontag">Coming soon</span></div>
+      <div class="soonrow"><span><b>Email</b><span class="meta">The same notices by email</span></span><span class="soontag">Coming soon</span></div></div></div>`;
 }
-function bindMessaging(sc) {
-  const sv = async () => { const st = { ...(sc.settings || {}), messaging: { provider: $("#msgProv").value, from: String($("#msgFrom").value || "").replace(/[^0-9+ ]/g, "").slice(0, 30), email: String($("#msgEmail").value || "").trim().slice(0, 120) } };
-    if (st.messaging.email && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(st.messaging.email)) return alertMsg("That email doesn't look right."); const { error } = await SB.from("schools").update({ settings: st }).eq("id", sc.id); if (error) return alertMsg(errText(error)); sc.settings = st; bkToast("Saved."); };
-  ["#msgProv", "#msgFrom", "#msgEmail"].forEach(id => { const z = $(id); if (z) z.onchange = sv; });
-}
+function bindMessaging() {}
 
 /* =====================================================================================
    2.2 To Bill: every finished flight or ground lesson the office hasn't billed yet, plus past bookings nobody finished.
    Shows where the last billed flight was, so the office can pick up in the group chat photos right after it, and bills
    several at once. Period reports total flights, instruction, charges and payments for each billing period.
    ===================================================================================== */
-const BILLABLE = ["lesson", "solo", "discovery", "checkride", "rental", "ground", "other"];
+const BILLABLE = ["lesson", "solo", "discovery", "checkride", "rental", "ground", "other", "checkout"];
 async function loadToBill() {
   const sc = school(), since = addDays(today(), -120);
   const [bk, ch] = await Promise.all([SB.from("bookings").select("*").eq("school_id", sc.id).gte("starts", localIso(since)), SB.from("charges").select("*").eq("school_id", sc.id).gte("day", since)]);
@@ -8451,8 +8606,8 @@ async function renderStuAcs(body, v) {
   body.innerHTML = `<div class="stucard"><span class="sk">Airman Certification Standards</span><p class="meta" style="margin:2px 0 6px">What the examiner checks on your checkride, area by area. The full official ACS is free from the FAA (FAA-S-ACS-6C).</p>
       <a class="btn" href="https://www.faa.gov/training_testing/testing/acs" target="_blank" rel="noopener noreferrer">Open the FAA ACS page</a></div>
     ${areas.map(ar => `<div class="stucard"><span class="sk">${esc(ar)}</span><ul class="stulist">${A.tasks.filter(t => t.area === ar).map(t => { const n = (t.topics || []).reduce((s2, k) => s2 + ((P[k] || []).length), 0);
-      return `<li><b>${esc(t.code)}</b> ${esc(t.name)}${A.quiz && n ? ` <button class="btn xs" data-acsq="${esc(t.code)}">Practice (${Math.min(n, 10)})</button>` : ""}</li>`; }).join("")}</ul></div>`).join("")}
-    <div id="pqBox"></div>`;
+      return `<li><b>${esc(t.code)}</b> ${esc(t.name)}${A.quiz && n ? ` <button class="btn xs" data-acsq="${esc(t.code)}">Practice (${Math.min(n, 10)})</button>` : ""}<div class="hwres" data-hwres="${esc(t.code)}"></div></li>`; }).join("")}</ul></div>`).join("")}
+    <div id="pqBox"></div>`; fillResources(body, v);
   body.querySelectorAll("[data-acsq]").forEach(b => b.onclick = () => { const t = A.tasks.find(z => z.code === b.dataset.acsq); const bx = $("#pqBox"); runPractice(bx, t.topics.filter(k => P[k]), P, k => acFill(((QB || {})[k] || {}).title || k, CUR_AC)); bx.scrollIntoView({ block: "start" }); });
 }
 /* student: their own account and bookings */
@@ -8479,7 +8634,7 @@ async function stuBookingsHtml() {
 const TEACH = m => TEACHER(m);
 const staffRole = () => { const c = caps(); return school() && !c.teach && !c.admin ? (c.office ? "office" : "maintenance") : ""; };
 const isOfficeish = () => { const c = caps(); return c.admin || (c.office && feat("office")); };
-const ROLE_NAMES = { admin: "Admin", instructor: "Instructor", office: "Office", maintenance: "Maintenance" };
+const ROLE_NAMES = { admin: "Administrator", instructor: "Instructor", office: "Office", maintenance: "Maintenance" };
 const DEFAULT_DOCS = ["Student pilot certificate", "Medical certificate", "Photo ID", "Proof of citizenship (TSA)", "Pilot certificates and ratings already held (if any)"], INS_DOC = "Renter's/student insurance";
 const docsOf = n => { const d = (n && n.docs) || {}, ins = !!settingsOf().insReq; const req = settingsOf().docItems || DEFAULT_DOCS, own = d.items || []; let items = [...req.map(name => ({ name, have: !!(own.find(z => z.name.toLowerCase() === name.toLowerCase()) || {}).have })), ...own.filter(z => !req.some(n => n.toLowerCase() === z.name.toLowerCase()))]; items = items.filter(z => z.name !== INS_DOC || ins); if (ins && !items.some(z => z.name === INS_DOC)) items = [...items, { name: INS_DOC, have: false }]; return items; };
 const missingDocs = n => docsOf(n).filter(z => !z.have && !/\(if any\)/i.test(z.name)).map(z => z.name);
@@ -8521,7 +8676,7 @@ async function loadOffice() {
   try { await loadPeople(); } catch (e) { DIR.err = errText(e); }
   try { const rq = await SB.from("office_requests").select("*").eq("school_id", sc.id); OF.reqs = rq.error ? [] : (rq.data || []).filter(z => z.status === "pending"); } catch (e) { OF.reqs = []; }
   try { const tb = await SB.from("bookings").select("*").eq("school_id", sc.id).gte("starts", localIso(today())).lt("starts", localIso(addDays(today(), 1))); OF.todayBk = tb.error ? [] : tb.data || []; } catch (e) { OF.todayBk = []; }
-  if (feat("billing")) { try { const bl = await SB.rpc("balances", { p_school: sc.id }); OF.bal = bl.error ? [] : bl.data || []; } catch (e) { OF.bal = []; } try { OF.tb = await loadToBill(); } catch (e) { OF.tb = null; } } OF.pros = p.data || []; OF.flights = f.data || []; OF.avail = a.data || [];
+  if (feat("billing") && caps().billing) { try { const bl = await SB.rpc("balances", { p_school: sc.id }); OF.bal = bl.error ? [] : bl.data || []; } catch (e) { OF.bal = []; } try { OF.tb = await loadToBill(); } catch (e) { OF.tb = null; } } OF.pros = p.data || []; OF.flights = f.data || []; OF.avail = a.data || [];
 }
 const mname = u => (MEMBERS.find(m => m.user_id === u) || {}).display_name || "";
 const notesFor = sid => (OF.notes || []).filter(n => n.student_id === sid);
@@ -8676,6 +8831,7 @@ async function renderPerson(body, pid) {
         <div class="row" style="margin-top:8px"><button class="btn xs" data-ofstu="${esc(p.student_id)}">Training details</button></div></section>
       <section class="pcard c-docs"><h3><span class="pci">${ICO.file}</span>Required documents</h3><p class="meta" style="margin:-4px 0 8px">Tick what ${esc(first)} still needs to bring. They see a reminder in the student app until you untick it.</p>
         <div class="reqdocs">${docsOf({ docs: r.docs }).map((z, i) => `<label class="reqdoc ${z.have ? "" : "miss"}"><input type="checkbox" data-rqd="${i}" ${z.have ? "" : "checked"}> <span>${esc(z.name)}</span><span class="tag ${z.have ? "t-green" : "t-check"}">${z.have ? "On file" : "Still needed"}</span></label>`).join("")}</div></section>` : ""}
+      ${isRenterP(p) ? `<section class="pcard c-rent"><h3><span class="pci">${ICO.train}</span>Rental checkouts</h3><p class="meta" style="margin:-4px 0 8px">${esc(first)} sees and can book only these airplanes.</p><div class="ckouts">${(p.checkouts || []).map(id => acList().find(a => a.dbId === id)).filter(Boolean).map(a => `<span class="tag"><i class="cdot" style="background:${acColor(a.dbId)}"></i>${esc(a.tail)}</span>`).join(" ") || `<span class="meta">Not checked out in any airplane yet.</span>`}</div><button class="btn" id="pCheck" style="margin-top:8px">Change checkouts</button></section>` : ""}
       <section class="pcard c-contact"><h3><span class="pci">${ICO.phone}</span>Contact</h3><dl class="pdl">
         <dt>Phone</dt><dd>${fv("phone", p.phone ? `<a href="${telHref(p.phone)}">${esc(p.phone)}</a>` : `<span class="meta">Not given</span>`)}</dd>
         ${p.phone2 || nc.includes("phone2") ? `<dt>Second phone</dt><dd>${fv("phone2", esc(p.phone2))}</dd>` : ""}
@@ -8701,6 +8857,7 @@ async function renderPerson(body, pid) {
   body.querySelectorAll("[data-ofstu]").forEach(b => b.onclick = () => openOfficeStudent(b.dataset.ofstu));
   body.querySelectorAll("[data-pacct], #pAcct").forEach(b => b.onclick = () => openAccount(p.student_id));
   const ri = $("#pRentInv"); if (ri) ri.onclick = () => openRenterInvite(p);
+  const pc = $("#pCheck"); if (pc) pc.onclick = () => openCheckouts(p);
   body.querySelectorAll("[data-gochk]").forEach(b => b.onclick = () => $("#pIds").scrollIntoView({ behavior: "smooth", block: "center" }));
   const verify = async ks => { const { error } = await SB.from("people").update({ needs_check: nc.filter(k => !ks.includes(k)), locked: [...new Set([...(p.locked || []), ...ks])] }).eq("id", p.id); if (error) return alertMsg(errText(error)); await loadPeople(); bkToast(`${ks.length === 1 ? esc(fieldWord(ks[0])) + " is" : ks.length + " fields are"} checked and locked.`); renderOffice(true); };
   body.querySelectorAll("[data-verify]").forEach(b => b.onclick = () => verify([b.dataset.verify]));
@@ -8789,6 +8946,14 @@ function openPersonStatus(p) {
     ${Object.entries(P_STATUS).map(([k, t]) => `<label class="ckl"><input type="radio" name="pst" value="${k}" ${p.status === k ? "checked" : ""}> <span><b>${t}</b> <span class="meta">${k === "active" ? "In the main list" : k === "inactive" ? "Not flying for now; may come back" : "Finished or moved on"}</span></span></label>`).join("")}
     ${p.student_id ? `<p class="meta" style="margin:0">For students this follows the instructor's Archive button too.</p>` : ""}`, async () => {
     const v = (document.querySelector("[name=pst]:checked") || {}).value; if (!v || v === p.status) return; const { error } = await SB.from("people").update({ status: v }).eq("id", p.id); if (error) throw new Error(errText(error)); await loadPeople(); renderOffice(true); }, "Save");
+}
+/* the airplanes a renter is checked out in: they see and can book only these */
+async function openCheckouts(p) {
+  const acs = (await loadAircraft()).filter(a => a.dbId && a.tail && !a.archived), on = new Set(p.checkouts || []);
+  dlgShell(`Checkouts for ${esc(p.name)}`, `<p class="meta" style="margin:0">${esc(p.name.split(" ")[0])} sees and can book only the airplanes ticked here. Untick one and it disappears from their app at once.</p>
+    <div class="featlist">${acs.map(a => `<label class="ckl"><input type="checkbox" data-co="${esc(a.dbId)}" ${on.has(a.dbId) ? "checked" : ""}> <span><i class="cdot" style="background:${acColor(a.dbId)}"></i><b>${esc(a.tail)}</b> <span class="meta">${esc(a.model || "")}${(a.data || {}).noRent ? " · not for rent" : ""}</span></span></label>`).join("") || `<span class="meta">No airplanes yet.</span>`}</div>`, async () => {
+    const ids = [...document.querySelectorAll("[data-co]:checked")].map(x => x.dataset.co); const { error } = await SB.from("people").update({ checkouts: ids }).eq("id", p.id);
+    if (error) throw new Error(/checkouts|column/i.test(error.message || "") ? "Checkouts need the database update (run schema.sql again)." : errText(error)); p.checkouts = ids; await loadPeople(); renderOffice(true); bkToast(ids.length ? `${esc(p.name.split(" ")[0])} can rent ${ids.length} airplane${ids.length === 1 ? "" : "s"}.` : `${esc(p.name.split(" ")[0])} can't rent any airplane yet.`); }, "Save checkouts");
 }
 async function openRenterInvite(p) {
   const el = $("#shareBody"); el.innerHTML = `<h3 style="font-size:22px">Renter login for ${esc(p.name)}</h3><p class="meta">Making a link…</p>`; $("#shareDlg").classList.add("on");
@@ -9001,7 +9166,7 @@ async function renderRenterApp() {
     ${mine.length ? `<div class="stucard"><span class="sk">Your rentals</span>${mine.map(z => { const rq = (RENT.reqs || []).filter(r => r.booking_id === z.booking_id).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0]; return `<div class="rentmine"><span><b>${esc(fmtD(dayOf(z.starts)))}</b> ${hhmm(z.starts)}–${hhmm(z.ends)} · ${esc((RENT.fleet.find(a => a.aircraft_id === z.aircraft_id) || {}).tail || "")}${rq ? `<br><span class="meta">Instructor: ${esc(rq.instructor)} · <b>${esc({ pending: "waiting for an answer", accepted: "flying with you", declined: "can't make it", countered: "suggests: " + rq.reply, withdrawn: "withdrawn" }[rq.status] || rq.status)}</b>${rq.reply && rq.status !== "countered" ? " · " + esc(rq.reply) : ""}</span>` : ""}</span><button class="btn xs ghost" data-rcx="${esc(z.booking_id)}">Cancel</button></div>`; }).join("")}</div>` : ""}
     <div class="stucard"><div class="rentnav"><button class="btn ghost" id="rPrev" ${from <= today() ? "disabled" : ""} aria-label="Earlier">‹</button><b>${esc(new Date(from + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }))} – ${esc(new Date(to + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }))}</b><button class="btn ghost" id="rNext" aria-label="Later">›</button><button class="btn pri" id="rBook">+ Book a rental</button></div>
       <p class="meta" style="margin:4px 0 8px">How busy each airplane is this week. Each bar is a whole day, midnight to midnight: grey is booked, blue is yours, green is open. Tap a day to see its calendar and pick a time.</p>
-      ${RENT.fleet.map(a => `<div class="rentac"><b>${esc(a.tail)}</b> <span class="meta">${esc(a.model)}</span><div class="rentdays">${days.map(d => `<button class="rentday" data-rday="${d}" data-rac="${esc(a.aircraft_id)}"><span>${esc(new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric" }))}</span><span class="rentbar">${segs(a.aircraft_id, d)}</span></button>`).join("")}</div></div>`).join("") || `<p class="meta">No rental airplanes listed yet. Call the office.</p>`}</div></div>`}`;
+      ${RENT.fleet.map(a => `<div class="rentac"><b>${esc(a.tail)}</b> <span class="meta">${esc(a.model)}</span><div class="rentdays">${days.map(d => `<button class="rentday" data-rday="${d}" data-rac="${esc(a.aircraft_id)}"><span>${esc(new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric" }))}</span><span class="rentbar">${segs(a.aircraft_id, d)}</span></button>`).join("")}</div></div>`).join("") || `<p class="meta">You're not checked out in any of our airplanes yet. Call the office to set up a checkout flight.</p>`}</div></div>`}`;
   $("#stuOut").onclick = () => SB.auth.signOut();
   el.querySelectorAll("[data-rtab]").forEach(b => b.onclick = () => { RENT.tab = b.dataset.rtab; RENT.cal = null; renderRenterApp(); });
   if (RENT.tab === "me") { renderStuMe($("#rentMe")); return; }
@@ -9040,7 +9205,7 @@ async function renderOffice(skipLoad) {
   const el = $("#officeBody"); if (!el) return;
   if (!isOfficeish()) { el.innerHTML = `<div class="card"><p>The Office tab is for office staff and admins.</p></div>`; return; }
   if (!skipLoad) { if (!el.innerHTML.trim()) el.innerHTML = `<p class="meta">Loading…</p>`; try { await loadOffice(); } catch (e) { OF.err = errText(e); } }
-  const tabs = [["today", "Today"], ["students", "People"], ...(feat("flights") ? [["flights", "Flights"]] : []), ["instructors", "Instructors"], ...(feat("billing") ? [["billing", "Billing"]] : [])]; if (!tabs.some(z => z[0] === OF.tab)) OF.tab = "today";
+  const tabs = [["today", "Today"], ["students", "People"], ...(feat("flights") ? [["flights", "Flights"]] : []), ["instructors", "Instructors"], ...(feat("billing") && caps().billing ? [["billing", "Billing"]] : [])].filter(z => caps().office || z[0] === "billing"); if (!tabs.some(z => z[0] === OF.tab)) OF.tab = tabs[0][0];
   el.innerHTML = `<div class="card"><h2 style="font-size:clamp(28px,3.4vw,40px)">Office</h2><p class="meta" style="margin:2px 0 10px">${esc(school().name)}</p>
     ${OF.err ? `<div class="warn">${esc(OF.err)}</div>` : ""}
     <div class="segtabs" role="tablist">${tabs.map(([k, t]) => `<button data-oft="${k}" class="${OF.tab === k ? "on" : ""}" role="tab">${t}</button>`).join("")}</div><div id="ofBody"></div></div>`;
@@ -9065,9 +9230,9 @@ function ofToday(body) {
   const sec = (title, inner, act, cls) => `<section class="ofsec ${cls || ""}"><div class="ofsech"><h3>${title}</h3>${act || ""}</div><div class="oflist">${inner}</div></section>`;
   const parts = [];
   if (pendHq) parts.push(`<div class="mxw red"><span><b>${pendHq} hold request${pendHq === 1 ? "" : "s"} waiting</b></span><button class="btn pri xs" id="ofHq">Answer</button></div>`);
-  if (feat("billing") && OF.tb && (OF.tb.todo.length || OF.tb.check.length)) { const T2 = OF.tb, wh = b => b.who || (OF.roster.find(r => r.student_id === b.student_id) || {}).name || "";
+  if ((feat("billing") && caps().billing) && OF.tb && (OF.tb.todo.length || OF.tb.check.length)) { const T2 = OF.tb, wh = b => b.who || (OF.roster.find(r => r.student_id === b.student_id) || {}).name || "";
     parts.push(sec("To bill", `${T2.lastBilled ? `<div class="ofrow meta">Last billed: <b>${esc(tbLine(T2.lastBilled))}</b> · ${esc(wh(T2.lastBilled))}</div>` : ""}${[...T2.check.map(b => ({ b, chk: 1 })), ...T2.todo.map(b => ({ b }))].slice(0, 4).map(({ b, chk }) => `<div class="ofrow"><b>${esc(wh(b))}</b> <span class="meta">${esc(tbLine(b))}</span>${chk ? ` <span class="tag t-check">No Hobbs yet</span>` : T2.amt(b.id) ? ` <span class="meta">${money(T2.amt(b.id))}</span>` : ""}</div>`).join("")}`, `<button class="btn ghost xs" data-ofstat="tobill">Bill them (${T2.todo.length + T2.check.length})</button>`, "s-bill")); }
-  if (feat("billing") && owed.length) parts.push(sec("Unpaid", owed.sort((a, b) => b.balance - a.balance).slice(0, 5).map(r => `<button class="ofrow ofprow" data-ofacct="${esc(r.student_id)}"><span><b>${esc(r.name)}</b> <span class="meta">${r.last_payment ? "last paid " + esc(fmtD(r.last_payment)) : "no payments yet"}</span></span><b class="badc" style="margin-left:auto">${money(r.balance)}</b></button>`).join(""), owed.length > 5 ? `<button class="btn ghost xs" data-ofstat="billing">All ${owed.length}</button>` : "", "s-unpaid"));
+  if ((feat("billing") && caps().billing) && owed.length) parts.push(sec("Unpaid", owed.sort((a, b) => b.balance - a.balance).slice(0, 5).map(r => `<button class="ofrow ofprow" data-ofacct="${esc(r.student_id)}"><span><b>${esc(r.name)}</b> <span class="meta">${r.last_payment ? "last paid " + esc(fmtD(r.last_payment)) : "no payments yet"}</span></span><b class="badc" style="margin-left:auto">${money(r.balance)}</b></button>`).join(""), owed.length > 5 ? `<button class="btn ghost xs" data-ofstat="billing">All ${owed.length}</button>` : "", "s-unpaid"));
   if (docs.length) parts.push(sec("Missing documents", docs.slice(0, 6).map(z => `<div class="ofrow"><button class="linkbtn" data-ofstu="${esc(z.r.student_id)}">${esc(z.r.name)}</button> <span class="meta">${esc(z.miss.join(", "))}</span></div>`).join("") + (docs.length > 6 ? `<div class="ofrow meta">and ${docs.length - 6} more</div>` : ""), "", "s-docs"));
   if (check.length) parts.push(sec("Profiles to check", check.slice(0, 5).map(p => `<button class="ofrow ofprow" data-gop="${esc(p.id)}">${avatar(p.name, "sm")}<span><b>${esc(p.name)}</b> <span class="meta">${[(p.needs_check || []).length ? "updated " + p.needs_check.map(fieldWord).join(", ").toLowerCase() : "", ...(OF.reqs || []).filter(q => q.person_id === p.id).map(q => q.kind === "removal" ? "asks to remove personal information" : "asks to change " + fieldWord(q.fields[0]).toLowerCase())].filter(Boolean).map(esc).join(" · ")}</span></span></button>`).join(""), check.length > 5 ? `<button class="btn ghost xs" data-ofstat="check">All ${check.length}</button>` : "", "s-check"));
   if (open.length) parts.push(sec("Open flights", open.slice(0, 4).map(f => { const cl = callList(f).slice(0, 3); return `<div class="ofrow"><div><b>${esc(fmtD(f.day))}${f.start_time ? " " + esc(f.start_time) : ""}</b> · ${esc(f.who)} <span class="meta">${esc(kindWord(f.kind))} · ${fmtH(+f.hours)}</span></div>
@@ -9087,9 +9252,9 @@ function ofToday(body) {
     <div class="ofstats">${feat("schedule") ? tile("sched", "s1", bks.length, "Flights today", nextBk ? `next ${hhmm(nextBk.starts)}` : "none left", `<svg viewBox="0 0 24 24">${NAVICO.schedule}</svg>`) : ""}
       ${tile("check", "s2", check.length, "Profiles to check", check.length ? "new details and requests" : "all checked", ICO.shield)}
       ${feat("flights") ? tile("flights", "s3", open.length, "Open flights", open.length ? "need an instructor" : "all taken", ICO.train) : tile("people", "s3", DIR.list.filter(p => p.status === "active").length, "People", "in the directory", ICO.person)}
-      ${feat("billing") && OF.tb ? tile("tobill", "s5", OF.tb.todo.length + OF.tb.check.length, "To bill", OF.tb.todo.length + OF.tb.check.length ? `${OF.tb.check.length ? OF.tb.check.length + " need Hobbs first" : "finished flights"}` : "all billed", ICO.bill) : ""}
-      ${feat("billing") ? tile("billing", "s4", owed.length ? "$" + Math.round(owedSum).toLocaleString() : "$0", "Owed to the school", owed.length ? `${owed.length} account${owed.length === 1 ? "" : "s"}` : "all paid up", ICO.bill) : ""}</div>
-    <div class="ofquick"><button class="qa" data-ofq="person"><span>${ICO.person}</span>Add a person</button>${feat("schedule") ? `<button class="qa" data-ofq="book"><span>${ICO.clock}</span>Book a flight</button>` : ""}${feat("flights") ? `<button class="qa" data-ofq="post"><span>${ICO.train}</span>Post an open flight</button>` : ""}${feat("billing") ? `<button class="qa" data-ofq="pay"><span>${ICO.bill}</span>Record a payment</button>` : ""}</div>
+      ${(feat("billing") && caps().billing) && OF.tb ? tile("tobill", "s5", OF.tb.todo.length + OF.tb.check.length, "To bill", OF.tb.todo.length + OF.tb.check.length ? `${OF.tb.check.length ? OF.tb.check.length + " need Hobbs first" : "finished flights"}` : "all billed", ICO.bill) : ""}
+      ${(feat("billing") && caps().billing) ? tile("billing", "s4", owed.length ? "$" + Math.round(owedSum).toLocaleString() : "$0", "Owed to the school", owed.length ? `${owed.length} account${owed.length === 1 ? "" : "s"}` : "all paid up", ICO.bill) : ""}</div>
+    <div class="ofquick"><button class="qa" data-ofq="person"><span>${ICO.person}</span>Add a person</button>${feat("schedule") ? `<button class="qa" data-ofq="book"><span>${ICO.clock}</span>Book a flight</button>` : ""}${feat("flights") ? `<button class="qa" data-ofq="post"><span>${ICO.train}</span>Post an open flight</button>` : ""}${(feat("billing") && caps().billing) ? `<button class="qa" data-ofq="pay"><span>${ICO.bill}</span>Record a payment</button>` : ""}</div>
     <div class="ofcols">${feat("schedule") ? sched : ""}<div class="oftoday">${parts.join("") || `<div class="ofempty"><b>All caught up.</b><p class="meta">No open flights, calls, notes or dates in the next two weeks.</p></div>`}</div></div></div>`;
   body.querySelectorAll("[data-ofgo]").forEach(b => b.onclick = () => { OF.tab = b.dataset.ofgo; OF.person = null; store.set("ckr:oftab", OF.tab); renderOffice(true); });
   body.querySelectorAll("[data-ofstu]").forEach(b => b.onclick = () => openOfficeStudent(b.dataset.ofstu));
@@ -9414,7 +9579,8 @@ $("#addForm").onsubmit = async e => {
   if (bad) { $("#addMsg").textContent = bad; return; }
   if (STUDENTS.some(x => !x.archived && x.name.toLowerCase() === name.toLowerCase())) { $("#addMsg").textContent = `${name} is already on the list. Pick them from the menu.`; return; }
   $("#addMsg").textContent = "Adding…"; ADDING = true; setTimeout(() => { ADDING = false; }, 8000);
-  const acT = ($("#newAc") || {}).value || "";
+  const acT = ($("#newAc") || {}).value || "", ws = (document.querySelector("[name=newWs]:checked") || {}).value;
+  if (ws && ws !== school().id) { try { const to = ws === "new" ? await makeIndepWorkspace(school(), true) : ws; await switchSchool(to); paintTabs(); bkToast(isPersonal(school()) ? "Added to your independent students (private)." : `Added to ${esc(school().name)}.`); } catch (e2) { $("#addMsg").textContent = errText(e2); ADDING = false; return; } }
   try { const id = await addStudent(name, goal); if (acT) { const nx = STUDENTS.find(z => z.id === id); if (nx) { try { await changeNotes(nx, n => { n.acType = acT; n.acAt = Date.now(); }); } catch (e2) {} } } $("#newName").value = ""; $("#newGoal").value = ""; $("#addMsg").textContent = `Added ${name}.`; if (!STUDENTS.some(x => x.id === id)) STUDENTS.push({ id, name, goal, createdBy: ME, createdAt: Date.now(), lastRoute: "r1", routes: {} }); prefs.sid = id; prefs.route = "r1"; savePrefs(); renderHome(); openStudent(id, "training", false); }
   catch (err) { $("#addMsg").textContent = "Couldn't add the student: " + errText(err); }
   finally { ADDING = false; }
