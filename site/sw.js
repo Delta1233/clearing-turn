@@ -1,6 +1,6 @@
 // Clearing Turn offline support: the app and question banks keep working without signal;
 // grades are queued on the device and upload when the connection returns.
-const V = "ct-2.2";
+const V = "ct-2.2b";
 const CORE = ["./", "index.html", "config.js", "manifest.webmanifest", "airports.json", "r1.json", "r2.json", "r3.json", "r4.json", "r5.json", "r6.json", "flight.json", "syllabus-default-ppl.json", "topics-ppl.json", "aircraft-templates.json", "ckr-flight.json", "quicknotes.json", "practice-ppl.json", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

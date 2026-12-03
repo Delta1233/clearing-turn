@@ -1976,3 +1976,559 @@ begin
 end $$;
 drop trigger if exists student_log_guard on public.student_log;
 create trigger student_log_guard before update on public.student_log for each row execute function public.student_log_guard();
+
+-- =====================================================================================
+-- Part 10 (2.2): the office's people directory. One profile per person (students, discovery flyers, renters...)
+-- with contact, address, billing contact, birthday, tags, files and a full change history. Nothing here is ever
+-- deleted: people go inactive or former, files are hidden (never erased), and every edit keeps the old version.
+-- Students fill in their own details; the office checks them against the scans and locks them.
+-- Passport and driver's license numbers sit in their own table that no one can query directly: they are shown
+-- masked, and a full number only through a checked function that writes to the audit log.
+-- Renters get a login that only shows when airplanes are free and lets them book a rental.
+-- Charges keep which part (airplane or instructor) they are for, so a merged lesson charge still splits for reports.
+-- =====================================================================================
+create table if not exists public.people (
+  id          uuid primary key default gen_random_uuid(),
+  school_id   uuid not null references public.schools(id) on delete cascade,
+  student_id  uuid unique references public.students(id) on delete set null,
+  user_id     uuid references auth.users(id) on delete set null,
+  name        text not null check (char_length(name) between 1 and 80),
+  nickname    text not null default '' check (char_length(nickname) <= 40),
+  birthday    date check (birthday is null or birthday between date '1900-01-01' and date '2100-01-01'),
+  email       text not null default '' check (char_length(email) <= 120),
+  phone       text not null default '' check (char_length(phone) <= 30),
+  phone2      text not null default '' check (char_length(phone2) <= 30),
+  address     jsonb not null default '{}'::jsonb check (jsonb_typeof(address) = 'object' and length(address::text) <= 1000),
+  emergency   jsonb not null default '{}'::jsonb check (jsonb_typeof(emergency) = 'object' and length(emergency::text) <= 600),
+  billing     jsonb not null default '{}'::jsonb check (jsonb_typeof(billing) = 'object' and length(billing::text) <= 1500),
+  other       text not null default '' check (char_length(other) <= 2000),
+  tags        text[] not null default '{}' check (cardinality(tags) <= 12),
+  status      text not null default 'active' check (status in ('active', 'inactive', 'former')),
+  needs_check text[] not null default '{}',
+  locked      text[] not null default '{}',
+  created_by  uuid default auth.uid(),
+  created_at  timestamptz not null default now(),
+  updated_by  uuid default auth.uid(),
+  updated_at  timestamptz not null default now()
+);
+create index if not exists people_school_idx on public.people (school_id, status);
+create table if not exists public.people_history (
+  id         bigint generated always as identity primary key,
+  person_id  uuid not null references public.people(id) on delete cascade,
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  at         timestamptz not null default now(),
+  by_user    uuid default auth.uid(),
+  changed    text[] not null default '{}',
+  before     jsonb not null default '{}'::jsonb
+);
+create index if not exists people_history_idx on public.people_history (person_id, at desc);
+create table if not exists public.person_files (
+  id          uuid primary key default gen_random_uuid(),
+  school_id   uuid not null references public.schools(id) on delete cascade,
+  person_id   uuid not null references public.people(id) on delete cascade,
+  name        text not null check (char_length(name) between 1 and 120),
+  category    text not null default 'other' check (category in ('id', 'medical', 'certificate', 'billing', 'agreement', 'other')),
+  path        text not null unique check (char_length(path) <= 300),
+  backup_path text check (backup_path is null or char_length(backup_path) <= 300),
+  size_bytes  bigint not null default 0 check (size_bytes between 0 and 26214400),
+  mime        text not null default '' check (char_length(mime) <= 80),
+  note        text not null default '' check (char_length(note) <= 300),
+  uploaded_by uuid default auth.uid(),
+  uploaded_at timestamptz not null default now(),
+  hidden      boolean not null default false,
+  hidden_by   uuid,
+  hidden_at   timestamptz
+);
+create index if not exists person_files_idx on public.person_files (person_id, uploaded_at desc);
+create table if not exists public.person_ids (
+  person_id   uuid not null references public.people(id) on delete cascade,
+  kind        text not null check (kind in ('passport', 'license')),
+  number      text not null check (char_length(number) between 3 and 40),
+  issuer      text not null default '' check (char_length(issuer) <= 60),
+  expires     date,
+  verified    boolean not null default false,
+  verified_by uuid,
+  verified_at timestamptz,
+  entered_by  uuid default auth.uid(),
+  updated_at  timestamptz not null default now(),
+  primary key (person_id, kind)
+);
+create table if not exists public.renter_accounts (
+  user_id    uuid primary key references auth.users(id) on delete cascade,
+  person_id  uuid not null unique references public.people(id) on delete cascade,
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+create table if not exists public.renter_invites (
+  code       text primary key check (code ~ '^[A-Z0-9]{10,16}$'),
+  person_id  uuid not null references public.people(id) on delete cascade,
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  created_by uuid default auth.uid(),
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default now() + interval '7 days',
+  used_by    uuid,
+  used_at    timestamptz
+);
+alter table public.bookings add column if not exists person_id uuid references public.people(id) on delete set null;
+alter table public.charges add column if not exists part text check (part is null or part in ('aircraft', 'instructor', 'other'));
+update public.charges set part = case when description like 'Instruction: %' then 'instructor' when booking_id is not null then 'aircraft' else 'other' end where part is null;
+
+alter table public.people enable row level security;
+alter table public.people_history enable row level security;
+alter table public.person_files enable row level security;
+alter table public.person_ids enable row level security;
+alter table public.renter_accounts enable row level security;
+alter table public.renter_invites enable row level security;
+revoke all on public.people, public.people_history, public.person_files, public.person_ids, public.renter_accounts, public.renter_invites from anon;
+revoke all on public.person_ids from authenticated;
+revoke insert, update, delete on public.people_history, public.renter_accounts, public.renter_invites from authenticated;
+grant select on public.people_history, public.renter_accounts, public.renter_invites to authenticated;
+grant select, insert, update on public.people, public.person_files to authenticated;
+revoke delete on public.people, public.person_files from authenticated;
+
+-- the profile that belongs to whoever is signed in (a student's or a renter's), or null
+create or replace function public.my_person() returns uuid
+language sql stable security definer set search_path = public as $$
+  select coalesce((select p.id from people p join student_accounts a on a.student_id = p.student_id where a.user_id = auth.uid() limit 1),
+                  (select person_id from renter_accounts where user_id = auth.uid()));
+$$;
+revoke all on function public.my_person() from public, anon;
+grant execute on function public.my_person() to authenticated;
+-- a uuid from text, or null (so a bad file path is simply refused)
+create or replace function public.try_uuid(t text) returns uuid
+language plpgsql immutable as $$ begin return t::uuid; exception when others then return null; end $$;
+-- who may see full passport/license numbers: admins always; office staff too unless the school set it to admins only
+create or replace function public.can_view_ids(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select public.is_admin(p_school) or (public.is_office(p_school) and coalesce((select settings->>'idView' from schools where id = p_school), 'office') <> 'admins');
+$$;
+revoke all on function public.can_view_ids(uuid) from public, anon;
+grant execute on function public.can_view_ids(uuid) to authenticated;
+
+drop policy if exists people_select on public.people;
+drop policy if exists people_insert on public.people;
+drop policy if exists people_update on public.people;
+create policy people_select on public.people for select to authenticated using (public.is_office(school_id) or id = public.my_person());
+create policy people_insert on public.people for insert to authenticated with check (public.is_office(school_id) and student_id is null and user_id is null);
+create policy people_update on public.people for update to authenticated using (public.is_office(school_id) or id = public.my_person())
+  with check (public.is_office(school_id) or id = public.my_person());
+drop policy if exists ph_select on public.people_history;
+create policy ph_select on public.people_history for select to authenticated using (public.is_office(school_id));
+drop policy if exists pf_select on public.person_files;
+drop policy if exists pf_insert on public.person_files;
+drop policy if exists pf_update on public.person_files;
+create policy pf_select on public.person_files for select to authenticated using (public.is_office(school_id) or (person_id = public.my_person() and uploaded_by = auth.uid()));
+create policy pf_insert on public.person_files for insert to authenticated with check (uploaded_by = auth.uid() and not hidden
+  and exists (select 1 from people p where p.id = person_id and p.school_id = person_files.school_id)
+  and split_part(path, '/', 1) = school_id::text and split_part(path, '/', 2) = person_id::text
+  and (public.is_office(school_id) or (person_id = public.my_person() and category in ('id', 'medical', 'certificate', 'other'))));
+create policy pf_update on public.person_files for update to authenticated using (public.is_office(school_id)) with check (public.is_office(school_id));
+drop policy if exists ra_select on public.renter_accounts;
+drop policy if exists ri_select on public.renter_invites;
+create policy ra_select on public.renter_accounts for select to authenticated using (user_id = auth.uid() or public.is_office(school_id));
+create policy ri_select on public.renter_invites for select to authenticated using (public.is_office(school_id));
+
+-- what a person may fill in themselves; the office can change anything
+create or replace function public.people_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare office boolean := public.is_office(old.school_id); f text; ch text[] := '{}'; t text;
+begin
+  -- the student record was erased: the profile stays, as a former student
+  if old.student_id is not null and new.student_id is null and not exists (select 1 from students where id = old.student_id) then
+    new.status := 'former'; new.updated_at := now();
+    insert into people_history (person_id, school_id, changed, before) values (old.id, old.school_id, array['student record erased'], to_jsonb(old) - 'needs_check');
+    return new;
+  end if;
+  if new.school_id <> old.school_id or new.student_id is distinct from old.student_id and coalesce(current_setting('ckr.people', true), '') <> 'on'
+     or new.created_by is distinct from old.created_by or new.created_at <> old.created_at then
+    raise exception 'That can''t be changed';
+  end if;
+  if coalesce(current_setting('ckr.people', true), '') = 'on' then return new; end if;
+  if new.name is distinct from old.name then ch := array_append(ch, 'name'); end if;
+  if new.nickname is distinct from old.nickname then ch := array_append(ch, 'nickname'); end if;
+  if new.birthday is distinct from old.birthday then ch := array_append(ch, 'birthday'); end if;
+  if new.email is distinct from old.email then ch := array_append(ch, 'email'); end if;
+  if new.phone is distinct from old.phone then ch := array_append(ch, 'phone'); end if;
+  if new.phone2 is distinct from old.phone2 then ch := array_append(ch, 'phone2'); end if;
+  if new.address is distinct from old.address then ch := array_append(ch, 'address'); end if;
+  if new.emergency is distinct from old.emergency then ch := array_append(ch, 'emergency'); end if;
+  if new.billing is distinct from old.billing then ch := array_append(ch, 'billing'); end if;
+  if new.other is distinct from old.other then ch := array_append(ch, 'other'); end if;
+  if new.tags is distinct from old.tags then ch := array_append(ch, 'tags'); end if;
+  if new.status is distinct from old.status then ch := array_append(ch, 'status'); end if;
+  if new.user_id is distinct from old.user_id then ch := array_append(ch, 'login'); end if;
+  if not office then
+    -- the person themselves
+    if new.other <> old.other or new.tags is distinct from old.tags or new.status <> old.status or new.user_id is distinct from old.user_id
+       or new.locked is distinct from old.locked or new.needs_check is distinct from old.needs_check then
+      raise exception 'Only the office can change that';
+    end if;
+    foreach f in array ch loop
+      if f = any(old.locked) then raise exception 'The office has checked your % and locked it. Ask the office if it needs to change.', replace(f, 'phone2', 'second phone'); end if;
+    end loop;
+    new.needs_check := (select coalesce(array_agg(distinct z), '{}') from unnest(old.needs_check || ch) z);
+  else
+    if new.locked is distinct from old.locked then ch := array_append(ch, 'locks'); end if;
+    -- what the office typed in itself counts as checked
+    if new.needs_check is not distinct from old.needs_check then
+      new.needs_check := (select coalesce(array_agg(z), '{}') from unnest(old.needs_check) z where not (z = any(ch)));
+    end if;
+  end if;
+  if new.birthday is not null and (new.birthday > current_date or new.birthday < current_date - interval '120 years') then raise exception 'Check the birthday'; end if;
+  foreach t in array new.tags loop
+    if char_length(btrim(t)) not between 1 and 30 then raise exception 'Tags are 1 to 30 characters'; end if;
+  end loop;
+  -- never keep card numbers in notes
+  if (new.billing::text || ' ' || new.other) ~ '(\d[ -]?){13,19}' then raise exception 'Don''t store card or bank account numbers here. Keep them in your payment system.'; end if;
+  if cardinality(ch) > 0 or new.locked is distinct from old.locked or new.needs_check is distinct from old.needs_check then
+    insert into people_history (person_id, school_id, changed, before)
+      values (old.id, old.school_id, ch, to_jsonb(old) - 'needs_check' - 'updated_at' - 'updated_by' - 'created_at' - 'created_by');
+  end if;
+  new.updated_at := now(); new.updated_by := auth.uid();
+  return new;
+end $$;
+drop trigger if exists people_guard on public.people;
+create trigger people_guard before update on public.people for each row execute function public.people_guard();
+create or replace function public.people_insert_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare t text;
+begin
+  foreach t in array new.tags loop
+    if char_length(btrim(t)) not between 1 and 30 then raise exception 'Tags are 1 to 30 characters'; end if;
+  end loop;
+  if (new.billing::text || ' ' || new.other) ~ '(\d[ -]?){13,19}' then raise exception 'Don''t store card or bank account numbers here. Keep them in your payment system.'; end if;
+  if new.birthday is not null and (new.birthday > current_date or new.birthday < current_date - interval '120 years') then raise exception 'Check the birthday'; end if;
+  new.needs_check := '{}'; new.locked := coalesce(new.locked, '{}');
+  return new;
+end $$;
+drop trigger if exists people_insert_guard on public.people;
+create trigger people_insert_guard before insert on public.people for each row execute function public.people_insert_guard();
+
+-- files: the office renames, recategorizes or hides them; nothing else changes and nothing is deleted
+create or replace function public.person_files_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.path <> old.path or new.backup_path is distinct from old.backup_path and old.backup_path is not null or new.person_id <> old.person_id or new.school_id <> old.school_id
+     or new.uploaded_by is distinct from old.uploaded_by or new.uploaded_at <> old.uploaded_at or new.size_bytes <> old.size_bytes then
+    raise exception 'A saved file can''t be replaced. Upload a new one instead.';
+  end if;
+  if new.hidden <> old.hidden then new.hidden_by := auth.uid(); new.hidden_at := now(); end if;
+  return new;
+end $$;
+drop trigger if exists person_files_guard on public.person_files;
+create trigger person_files_guard before update on public.person_files for each row execute function public.person_files_guard();
+
+-- every student has a profile; it stays when the student is archived, moved or even deleted
+create or replace function public.students_people() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  perform set_config('ckr.people', 'on', true);
+  if tg_op = 'INSERT' then
+    insert into people (school_id, student_id, name, tags, created_by, updated_by) values (new.school_id, new.id, new.name, array['Student'], new.created_by, new.created_by)
+      on conflict (student_id) do nothing;
+  elsif new.school_id <> old.school_id then
+    -- moved to another workspace: the old school keeps its profile (marked former); the new school starts a fresh one
+    update people set student_id = null, status = 'former', updated_at = now() where student_id = new.id;
+    insert into people (school_id, student_id, name, tags, created_by, updated_by) values (new.school_id, new.id, new.name, array['Student'], auth.uid(), auth.uid());
+  elsif new.archived <> old.archived then
+    update people set status = case when new.archived then 'former' else 'active' end, updated_at = now() where student_id = new.id;
+  end if;
+  perform set_config('ckr.people', '', true);
+  return new;
+end $$;
+drop trigger if exists students_people on public.students;
+create trigger students_people after insert or update of school_id, archived on public.students for each row execute function public.students_people();
+-- profiles for students added before this update
+insert into public.people (school_id, student_id, name, tags, status, created_by, updated_by)
+  select s.school_id, s.id, s.name, array['Student'], case when s.archived then 'former' else 'active' end, s.created_by, s.created_by
+  from public.students s where not exists (select 1 from public.people p where p.student_id = s.id)
+  on conflict do nothing;
+-- a discovery flyer who becomes a student keeps the phone and email the office took down
+create or replace function public.prospects_people() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.student_id is not null and old.student_id is null then
+    perform set_config('ckr.people', 'on', true);
+    update people set phone = case when phone = '' then left(coalesce(new.phone, ''), 30) else phone end,
+                      email = case when email = '' then left(coalesce(new.email, ''), 120) else email end,
+                      tags = case when 'Discovery' = any(tags) then tags else array_append(tags, 'Discovery') end
+      where student_id = new.student_id;
+    perform set_config('ckr.people', '', true);
+  end if;
+  return new;
+end $$;
+drop trigger if exists prospects_people on public.prospects;
+create trigger prospects_people after update of student_id on public.prospects for each row execute function public.prospects_people();
+
+-- a student with bills, payments or files is archived, never erased
+create or replace function public.students_keep() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if exists (select 1 from charges where student_id = old.id) or exists (select 1 from payments where student_id = old.id)
+     or exists (select 1 from person_files f join people p on p.id = f.person_id where p.student_id = old.id) then
+    raise exception 'This student has billing records or files, so they can''t be erased. Archive them instead: everything is kept.';
+  end if;
+  return old;
+end $$;
+drop trigger if exists students_keep on public.students;
+create trigger students_keep before delete on public.students for each row execute function public.students_keep();
+
+-- instructors see the contact details of students they teach (never billing, birthday or IDs)
+create or replace function public.person_contact(p_student uuid) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select case when public.can_see_student(p_student) then (select jsonb_build_object('name', name, 'nickname', nickname, 'phone', phone, 'phone2', phone2, 'email', email, 'emergency', emergency) from people where student_id = p_student) end;
+$$;
+revoke all on function public.person_contact(uuid) from public, anon;
+grant execute on function public.person_contact(uuid) to authenticated;
+
+-- ---------- passport and driver's license numbers
+create or replace function public.person_ids_list(p_person uuid) returns table (kind text, masked text, issuer text, expires date, verified boolean, updated_at timestamptz)
+language plpgsql stable security definer set search_path = public as $$
+declare sc uuid;
+begin
+  select school_id into sc from people where id = p_person;
+  if sc is null or not (public.is_office(sc) or coalesce(p_person = public.my_person(), false)) then raise exception 'Not allowed'; end if;
+  return query select i.kind, repeat('•', 4) || ' ' || right(i.number, 4), i.issuer, i.expires, i.verified, i.updated_at from person_ids i where i.person_id = p_person order by i.kind;
+end $$;
+create or replace function public.reveal_person_id(p_person uuid, p_kind text) returns text
+language plpgsql security definer set search_path = public as $$
+declare sc uuid; v text;
+begin
+  select school_id into sc from people where id = p_person;
+  if sc is null or not public.can_view_ids(sc) then raise exception 'Only people the school allows can see full ID numbers'; end if;
+  select number into v from person_ids where person_id = p_person and kind = p_kind;
+  if v is null then return null; end if;
+  insert into audit_log (school_id, action, target, detail) values (sc, 'id_viewed', p_person, jsonb_build_object('kind', p_kind, 'name', (select name from people where id = p_person)));
+  return v;
+end $$;
+create or replace function public.set_person_id(p_person uuid, p_kind text, p_number text, p_issuer text, p_expires date) returns void
+language plpgsql security definer set search_path = public as $$
+declare sc uuid; office boolean; old person_ids; v text := upper(regexp_replace(coalesce(p_number, ''), '[^A-Za-z0-9]', '', 'g'));
+begin
+  select school_id into sc from people where id = p_person;
+  if sc is null then raise exception 'Not allowed'; end if;
+  office := public.is_office(sc);
+  if not office and p_person is distinct from public.my_person() then raise exception 'Not allowed'; end if;
+  if p_kind not in ('passport', 'license') then raise exception 'Pick passport or driver''s license'; end if;
+  select * into old from person_ids where person_id = p_person and kind = p_kind;
+  if not office and old.verified then raise exception 'The office has checked this against your document and locked it. Ask the office if it needs to change.'; end if;
+  if v = '' then
+    if not office and old.person_id is not null and old.verified then raise exception 'Not allowed'; end if;
+    delete from person_ids where person_id = p_person and kind = p_kind;
+  else
+    if char_length(v) not between 5 and 20 then raise exception 'That number doesn''t look right. Check it against the document.'; end if;
+    if p_expires is not null and p_expires < date '2000-01-01' then raise exception 'Check the expiry date'; end if;
+    insert into person_ids (person_id, kind, number, issuer, expires, verified, entered_by, updated_at)
+      values (p_person, p_kind, v, left(btrim(coalesce(p_issuer, '')), 60), p_expires, false, auth.uid(), now())
+      on conflict (person_id, kind) do update set number = excluded.number, issuer = excluded.issuer, expires = excluded.expires, verified = false, verified_by = null, verified_at = null, entered_by = auth.uid(), updated_at = now();
+  end if;
+  perform set_config('ckr.people', 'on', true);
+  update people set needs_check = case when office then array_remove(needs_check, 'id_' || p_kind) when v = '' then array_remove(needs_check, 'id_' || p_kind) when 'id_' || p_kind = any(needs_check) then needs_check else needs_check || ('id_' || p_kind) end, updated_at = now() where id = p_person;
+  perform set_config('ckr.people', '', true);
+  insert into audit_log (school_id, action, target, detail) values (sc, 'id_changed', p_person, jsonb_build_object('kind', p_kind, 'removed', v = '', 'by_self', not office));
+end $$;
+create or replace function public.verify_person_id(p_person uuid, p_kind text, p_ok boolean) returns void
+language plpgsql security definer set search_path = public as $$
+declare sc uuid;
+begin
+  select school_id into sc from people where id = p_person;
+  if sc is null or not public.is_office(sc) then raise exception 'Not allowed'; end if;
+  update person_ids set verified = p_ok, verified_by = case when p_ok then auth.uid() end, verified_at = case when p_ok then now() end where person_id = p_person and kind = p_kind;
+  if not found then raise exception 'There is no number to check'; end if;
+  perform set_config('ckr.people', 'on', true);
+  update people set needs_check = array_remove(needs_check, 'id_' || p_kind), updated_at = now() where id = p_person;
+  perform set_config('ckr.people', '', true);
+  insert into audit_log (school_id, action, target, detail) values (sc, case when p_ok then 'id_verified' else 'id_unlocked' end, p_person, jsonb_build_object('kind', p_kind));
+end $$;
+revoke all on function public.person_ids_list(uuid), public.reveal_person_id(uuid, text), public.set_person_id(uuid, text, text, text, date), public.verify_person_id(uuid, text, boolean) from public, anon;
+grant execute on function public.person_ids_list(uuid), public.reveal_person_id(uuid, text), public.set_person_id(uuid, text, text, text, date), public.verify_person_id(uuid, text, boolean) to authenticated;
+
+-- ---------- renters
+create or replace function public.is_renter_tagged(p uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from people where id = p and status = 'active' and exists (select 1 from unnest(tags) t where lower(btrim(t)) = 'renter'));
+$$;
+-- the renter's school, only while their profile is still tagged Renter and active
+create or replace function public.renter_school() returns uuid
+language sql stable security definer set search_path = public as $$
+  select a.school_id from renter_accounts a where a.user_id = auth.uid() and public.is_renter_tagged(a.person_id);
+$$;
+create or replace function public.create_renter_invite(p_person uuid) returns text
+language plpgsql security definer set search_path = public as $$
+declare sc uuid; v_code text;
+begin
+  select school_id into sc from people where id = p_person;
+  if sc is null or not public.is_office(sc) then raise exception 'Not allowed'; end if;
+  if not public.is_renter_tagged(p_person) then raise exception 'Tag this person Renter first (and keep them active).'; end if;
+  if exists (select 1 from renter_accounts where person_id = p_person) then raise exception 'This renter already has a login.'; end if;
+  delete from renter_invites where person_id = p_person and used_by is null;
+  v_code := upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 12));
+  insert into renter_invites (code, person_id, school_id, created_by) values (v_code, p_person, sc, auth.uid());
+  return v_code;
+end $$;
+create or replace function public.redeem_renter_invite(p_code text) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare i renter_invites; v_code text := upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z0-9]', '', 'g'));
+begin
+  if auth.uid() is null then raise exception 'Sign in first'; end if;
+  select * into i from renter_invites where code = v_code for update;
+  if i.code is null then raise exception 'That invite link isn''t valid. Ask the office for a new one.'; end if;
+  if i.used_by is not null and i.used_by <> auth.uid() then raise exception 'That invite link has already been used. Ask the office for a new one.'; end if;
+  if i.expires_at < now() then raise exception 'That invite link has expired (they last 7 days). Ask the office for a new one.'; end if;
+  if exists (select 1 from members where user_id = auth.uid()) then raise exception 'This is a staff account. Sign up with a different email to rent.'; end if;
+  if exists (select 1 from student_accounts where user_id = auth.uid()) then raise exception 'This is a student account. Ask the office to book rentals for you, or sign up with a different email.'; end if;
+  if exists (select 1 from renter_accounts where user_id = auth.uid() and person_id <> i.person_id) then raise exception 'This account is already linked to another renter.'; end if;
+  if not public.is_renter_tagged(i.person_id) then raise exception 'The office hasn''t set you up as a renter yet.'; end if;
+  insert into renter_accounts (user_id, person_id, school_id) values (auth.uid(), i.person_id, i.school_id) on conflict (user_id) do nothing;
+  update renter_invites set used_by = auth.uid(), used_at = now() where code = v_code;
+  perform set_config('ckr.people', 'on', true);
+  update people set user_id = auth.uid() where id = i.person_id;
+  perform set_config('ckr.people', '', true);
+  return i.person_id;
+end $$;
+-- the airplanes a renter can see: tail and type only
+create or replace function public.renter_fleet() returns table (aircraft_id uuid, tail text, model text)
+language sql stable security definer set search_path = public as $$
+  select a.id, a.data->>'tail', coalesce(a.data->>'model', '') from aircraft a where a.school_id = public.renter_school() and not a.archived and coalesce(a.data->>'tail', '') <> '' and coalesce(a.data->>'hiddenMarker', '') <> 'true' and coalesce(a.data->>'noRent', '') <> 'true' order by 2;
+$$;
+-- when each airplane is busy (no names, no reasons), plus the renter's own bookings
+create or replace function public.renter_busy(p_from date, p_to date) returns table (aircraft_id uuid, starts timestamptz, ends timestamptz, mine boolean, booking_id uuid, hold boolean)
+language plpgsql stable security definer set search_path = public as $$
+declare sc uuid := public.renter_school(); me uuid := public.my_person();
+begin
+  if sc is null then raise exception 'Not allowed'; end if;
+  if p_to < p_from or p_to - p_from > 62 then raise exception 'Pick up to two months at a time'; end if;
+  return query
+    select b.aircraft_id, b.starts, b.ends, b.person_id = me and b.kind = 'rental', case when b.person_id = me and b.kind = 'rental' then b.id end, false
+      from bookings b where b.school_id = sc and b.aircraft_id is not null and b.status in ('booked', 'done') and b.starts < (p_to + 1)::timestamptz and b.ends > p_from::timestamptz
+    union all
+    select h.aircraft_id, greatest(h.starts, p_from)::timestamptz, (least(coalesce(h.ends, p_to), p_to) + 1)::timestamptz, false, null::uuid, true
+      from aircraft_holds h where h.school_id = sc and not h.lifted and h.starts <= p_to and (h.ends is null or h.ends >= p_from);
+end $$;
+create or replace function public.renter_book(p_aircraft uuid, p_starts timestamptz, p_ends timestamptz) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare sc uuid := public.renter_school(); me uuid := public.my_person(); v_id uuid; maxh numeric; ahead int;
+begin
+  if sc is null then raise exception 'Your renter access is off. Ask the office.'; end if;
+  if not exists (select 1 from public.renter_fleet() f where f.aircraft_id = p_aircraft) then raise exception 'Pick one of the rental airplanes'; end if;
+  select coalesce(nullif(settings->'renter'->>'maxH', '')::numeric, 8), coalesce(nullif(settings->'renter'->>'days', '')::int, 60) into maxh, ahead from schools where id = sc;
+  if p_starts is null or p_ends is null or p_ends <= p_starts then raise exception 'The end has to be after the start'; end if;
+  if p_starts < now() then raise exception 'That time has already passed'; end if;
+  if p_ends - p_starts > make_interval(mins => (maxh * 60)::int) then raise exception 'Rentals here are up to % hours. Call the office for longer trips.', maxh; end if;
+  if p_starts > now() + make_interval(days => ahead) then raise exception 'You can book up to % days ahead.', ahead; end if;
+  begin
+    insert into bookings (school_id, kind, aircraft_id, person_id, who, starts, ends, status, created_by)
+      values (sc, 'rental', p_aircraft, me, left((select name from people where id = me), 60), p_starts, p_ends, 'booked', auth.uid()) returning id into v_id;
+  exception when exclusion_violation then raise exception 'That airplane is already booked then. Pick another time.';
+  end;
+  return v_id;
+end $$;
+create or replace function public.renter_cancel(p_booking uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  update bookings set status = 'cancelled' where id = p_booking and person_id = public.my_person() and kind = 'rental' and status = 'booked' and starts > now() and school_id = public.renter_school();
+  if not found then raise exception 'That booking can''t be cancelled here. Call the office.'; end if;
+end $$;
+revoke all on function public.is_renter_tagged(uuid), public.renter_school(), public.create_renter_invite(uuid), public.redeem_renter_invite(text), public.renter_fleet(), public.renter_busy(date, date), public.renter_book(uuid, timestamptz, timestamptz), public.renter_cancel(uuid) from public, anon;
+grant execute on function public.renter_school(), public.create_renter_invite(uuid), public.redeem_renter_invite(text), public.renter_fleet(), public.renter_busy(date, date), public.renter_book(uuid, timestamptz, timestamptz), public.renter_cancel(uuid) to authenticated;
+-- a renter login can never also be staff or a student
+create or replace function public.members_no_student() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if exists (select 1 from student_accounts where user_id = new.user_id) then raise exception 'This is a student account. Instructors need their own account.'; end if;
+  if exists (select 1 from renter_accounts where user_id = new.user_id) then raise exception 'This is a renter account. Staff need their own account.'; end if;
+  return new;
+end $$;
+create or replace function public.redeem_student_invite(p_code text) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare i student_invites; v_code text := upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z0-9]', '', 'g'));
+begin
+  if auth.uid() is null then raise exception 'Sign in first'; end if;
+  select * into i from student_invites where code = v_code for update;
+  if i.code is null then raise exception 'That invite link isn''t valid. Ask your instructor for a new one.'; end if;
+  if i.used_by is not null and i.used_by <> auth.uid() then raise exception 'That invite link has already been used. Ask your instructor for a new one.'; end if;
+  if i.expires_at < now() then raise exception 'That invite link has expired (they last 7 days). Ask your instructor for a new one.'; end if;
+  if exists (select 1 from members where user_id = auth.uid()) then raise exception 'This is an instructor account. Sign up with a different email for the student app.'; end if;
+  if exists (select 1 from renter_accounts where user_id = auth.uid()) then raise exception 'This is a renter account. Sign up with a different email for the student app.'; end if;
+  if exists (select 1 from student_accounts where student_id = i.student_id and user_id <> auth.uid()) then raise exception 'This student already has an account. Ask your instructor if you need it reset.'; end if;
+  if exists (select 1 from student_accounts where user_id = auth.uid() and student_id <> i.student_id) then raise exception 'This account is already linked to another student record.'; end if;
+  insert into student_accounts(user_id, student_id, school_id) values (auth.uid(), i.student_id, i.school_id) on conflict (user_id) do nothing;
+  update student_invites set used_by = auth.uid(), used_at = now() where code = v_code;
+  return i.student_id;
+end $$;
+
+-- ---------- billing: which part each charge is for (airplane or instructor), so a merged lesson line still splits in reports
+create or replace function public.charges_part() returns trigger
+language plpgsql as $$
+begin
+  if new.part is null then new.part := case when new.description like 'Instruction: %' then 'instructor' when new.booking_id is not null then 'aircraft' else 'other' end; end if;
+  return new;
+end $$;
+drop trigger if exists charges_part on public.charges;
+create trigger charges_part before insert on public.charges for each row execute function public.charges_part();
+
+-- ---------- files: a private bucket for profile files, and a backup bucket the app can add to but never change or delete
+do $$ begin
+  if exists (select 1 from information_schema.schemata where schema_name = 'storage') then
+    insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+      values ('people', 'people', false, 26214400, array['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'image/heic']) on conflict (id) do nothing;
+    insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+      values ('people-backup', 'people-backup', false, 26214400, array['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'image/heic']) on conflict (id) do nothing;
+    execute 'drop policy if exists people_files_read on storage.objects';
+    execute 'drop policy if exists people_files_write on storage.objects';
+    execute 'drop policy if exists people_backup_read on storage.objects';
+    execute 'drop policy if exists people_backup_write on storage.objects';
+    execute $p$create policy people_files_read on storage.objects for select to authenticated using (bucket_id = 'people' and exists (
+      select 1 from public.person_files f where f.path = objects.name and (public.is_office(f.school_id) or (f.person_id = public.my_person() and f.uploaded_by = auth.uid()))))$p$;
+    execute $p$create policy people_files_write on storage.objects for insert to authenticated with check (bucket_id = 'people'
+      and (public.is_office(public.try_uuid(split_part(objects.name, '/', 1))) or public.try_uuid(split_part(objects.name, '/', 2)) = public.my_person()))$p$;
+    execute $p$create policy people_backup_write on storage.objects for insert to authenticated with check (bucket_id = 'people-backup'
+      and (public.is_office(public.try_uuid(split_part(objects.name, '/', 1))) or public.try_uuid(split_part(objects.name, '/', 2)) = public.my_person()))$p$;
+    execute $p$create policy people_backup_read on storage.objects for select to authenticated using (bucket_id = 'people-backup' and public.is_admin(public.try_uuid(split_part(objects.name, '/', 1))))$p$;
+  end if;
+exception when others then
+  raise warning 'Clearing Turn: could not set up the people file buckets automatically (%). Create private buckets named people and people-backup in Storage, then run this file again.', sqlerrm;
+end $$;
+
+-- the whole-school export now carries the directory, files list and history (ID numbers stay out of exports)
+create or replace function public.export_school(p_school uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare out jsonb;
+begin
+  if not public.is_admin(p_school) then raise exception 'Only an admin can export the whole school'; end if;
+  select jsonb_build_object(
+    'exported_at', now(), 'school', (select to_jsonb(s) - 'logo' from schools s where id = p_school),
+    'members', (select coalesce(jsonb_agg(to_jsonb(m)), '[]') from members m where school_id = p_school),
+    'students', (select coalesce(jsonb_agg(to_jsonb(x)), '[]') from students x where school_id = p_school),
+    'student_plans', (select coalesce(jsonb_agg(to_jsonb(p)), '[]') from student_plans p join students x on x.id = p.student_id where x.school_id = p_school),
+    'progress', (select coalesce(jsonb_agg(to_jsonb(p)), '[]') from progress p join students x on x.id = p.student_id where x.school_id = p_school),
+    'syllabi', (select coalesce(jsonb_agg(to_jsonb(y)), '[]') from syllabi y where school_id = p_school),
+    'aircraft', (select coalesce(jsonb_agg(to_jsonb(a)), '[]') from aircraft a where school_id = p_school),
+    'aircraft_holds', (select coalesce(jsonb_agg(to_jsonb(h)), '[]') from aircraft_holds h where school_id = p_school),
+    'hold_requests', (select coalesce(jsonb_agg(to_jsonb(h)), '[]') from hold_requests h where school_id = p_school),
+    'squawks', (select coalesce(jsonb_agg(to_jsonb(q)), '[]') from squawks q where school_id = p_school),
+    'bookings', (select coalesce(jsonb_agg(to_jsonb(b)), '[]') from bookings b where school_id = p_school),
+    'rates', (select coalesce(jsonb_agg(to_jsonb(r)), '[]') from rates r where school_id = p_school),
+    'charges', (select coalesce(jsonb_agg(to_jsonb(c)), '[]') from charges c where school_id = p_school),
+    'payments', (select coalesce(jsonb_agg(to_jsonb(p)), '[]') from payments p where school_id = p_school),
+    'prospects', (select coalesce(jsonb_agg(to_jsonb(p)), '[]') from prospects p where school_id = p_school),
+    'flight_requests', (select coalesce(jsonb_agg(to_jsonb(f)), '[]') from flight_requests f where school_id = p_school),
+    'office_notes', (select coalesce(jsonb_agg(to_jsonb(n)), '[]') from office_notes n where school_id = p_school),
+    'documents', (select coalesce(jsonb_agg(to_jsonb(d)), '[]') from documents d where school_id = p_school),
+    'student_log', (select coalesce(jsonb_agg(to_jsonb(g)), '[]') from student_log g where school_id = p_school),
+    'people', (select coalesce(jsonb_agg(to_jsonb(p)), '[]') from people p where school_id = p_school),
+    'person_files', (select coalesce(jsonb_agg(to_jsonb(f)), '[]') from person_files f where school_id = p_school),
+    'people_history', (select coalesce(jsonb_agg(to_jsonb(h) order by h.at), '[]') from people_history h where school_id = p_school),
+    'audit_log', (select coalesce(jsonb_agg(to_jsonb(l) order by l.at), '[]') from audit_log l where school_id = p_school)
+  ) into out;
+  return out;
+end $$;
+-- the office (not only admins) chooses whether a lesson shows as one charge
+create or replace function public.set_billing_merge(p_school uuid, p_on boolean) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_billing(p_school) then raise exception 'Only the office or an admin can change billing settings'; end if;
+  update schools set settings = jsonb_set(coalesce(settings, '{}'::jsonb), '{billing}', coalesce(settings->'billing', '{}'::jsonb) || jsonb_build_object('merge', coalesce(p_on, true))) where id = p_school;
+end $$;
+revoke all on function public.set_billing_merge(uuid, boolean) from public, anon;
+grant execute on function public.set_billing_merge(uuid, boolean) to authenticated;
