@@ -1695,3 +1695,195 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.balances(uuid) from public, anon;
 grant execute on function public.balances(uuid) to authenticated;
+
+-- =====================================================================================
+-- Part 8 (2.2): audit log, two-step sign-in for admins, school branding, moving a student to another
+-- workspace (records go with the student; the old school keeps its own bookings, bills and notes).
+-- =====================================================================================
+
+-- ---------- audit log: role changes, removals, reinstates, setting changes, moves. Admins read it; nobody edits it.
+create table if not exists public.audit_log (
+  id        bigint generated always as identity primary key,
+  school_id uuid not null references public.schools(id) on delete cascade,
+  at        timestamptz not null default now(),
+  actor     uuid default auth.uid(),
+  action    text not null check (char_length(action) <= 40),
+  target    uuid,
+  detail    jsonb not null default '{}'::jsonb check (length(detail::text) <= 4000)
+);
+create index if not exists audit_log_school_idx on public.audit_log (school_id, at desc);
+alter table public.audit_log enable row level security;
+revoke insert, update, delete on public.audit_log from anon, authenticated;
+grant select on public.audit_log to authenticated;
+drop policy if exists audit_select on public.audit_log;
+create policy audit_select on public.audit_log for select to authenticated using (public.is_admin(school_id));
+
+create or replace function public.audit_members() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'INSERT' then
+    insert into audit_log (school_id, action, target, detail) values (new.school_id, 'joined', new.user_id, jsonb_build_object('name', new.display_name, 'role', new.role));
+    return new;
+  elsif tg_op = 'DELETE' then
+    insert into audit_log (school_id, action, target, detail) values (old.school_id, case when old.user_id = auth.uid() then 'left' else 'deleted' end, old.user_id, jsonb_build_object('name', old.display_name, 'role', old.role));
+    return old;
+  end if;
+  if new.active <> old.active then
+    insert into audit_log (school_id, action, target, detail) values (new.school_id, case when new.active then 'reinstated' else 'removed' end, new.user_id, jsonb_build_object('name', new.display_name));
+  end if;
+  if new.role <> old.role or new.also is distinct from old.also then
+    insert into audit_log (school_id, action, target, detail) values (new.school_id, 'role', new.user_id,
+      jsonb_build_object('name', new.display_name, 'from', old.role, 'to', new.role, 'also_from', to_jsonb(old.also), 'also_to', to_jsonb(new.also)));
+  end if;
+  if new.can_edit_syllabus <> old.can_edit_syllabus then
+    insert into audit_log (school_id, action, target, detail) values (new.school_id, 'syllabus_access', new.user_id, jsonb_build_object('name', new.display_name, 'to', new.can_edit_syllabus));
+  end if;
+  return new;
+end $$;
+drop trigger if exists audit_members on public.members;
+create trigger audit_members after insert or update or delete on public.members for each row execute function public.audit_members();
+
+create or replace function public.audit_schools() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.name <> old.name then insert into audit_log (school_id, action, detail) values (new.id, 'renamed', jsonb_build_object('from', old.name, 'to', new.name)); end if;
+  if new.settings is distinct from old.settings then
+    insert into audit_log (school_id, action, detail) values (new.id, 'settings', jsonb_build_object('kind_from', old.settings->>'kind', 'kind_to', new.settings->>'kind',
+      'changed', (select coalesce(jsonb_agg(k), '[]'::jsonb) from (select k from jsonb_object_keys(new.settings || old.settings) k where (new.settings->k) is distinct from (old.settings->k)) z)));
+  end if;
+  if new.logo is distinct from old.logo then insert into audit_log (school_id, action, detail) values (new.id, 'logo', '{}'::jsonb); end if;
+  return new;
+end $$;
+
+-- ---------- two-step sign-in: an admin who has turned it on has admin powers only in a session that passed the second step
+create or replace function public.aal_ok() returns boolean
+language plpgsql stable security definer set search_path = public as $$
+declare has_factor boolean := false;
+begin
+  if coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb->>'aal', 'aal1') = 'aal2' then return true; end if;
+  begin
+    execute 'select exists (select 1 from auth.mfa_factors where user_id = $1 and status = ''verified'')' into has_factor using auth.uid();
+  exception when others then has_factor := false;
+  end;
+  return not has_factor;
+end $$;
+create or replace function public.is_admin(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from members where school_id = p_school and user_id = auth.uid() and role = 'admin' and active) and public.aal_ok();
+$$;
+create or replace function public.has_role(p_school uuid, p_role text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from members where school_id = p_school and user_id = auth.uid() and active
+    and (role = p_role or p_role = any(also) or (role = 'admin' and public.aal_ok())));
+$$;
+revoke all on function public.aal_ok() from public, anon;
+grant execute on function public.aal_ok() to authenticated;
+
+-- ---------- branding: a small logo (a resized image, stored as a data URL) and the school name on the student app
+alter table public.schools add column if not exists logo text;
+alter table public.schools drop constraint if exists schools_logo_check;
+alter table public.schools add constraint schools_logo_check check (logo is null or (char_length(logo) <= 60000 and logo ~ '^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$'));
+create or replace function public.schools_logo_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.logo is distinct from old.logo and not public.is_admin(old.id) then raise exception 'Only an admin can change the logo'; end if;
+  return new;
+end $$;
+drop trigger if exists schools_logo_guard on public.schools;
+create trigger schools_logo_guard before update on public.schools for each row execute function public.schools_logo_guard();
+drop trigger if exists audit_schools on public.schools;
+create trigger audit_schools after update on public.schools for each row execute function public.audit_schools();
+create or replace function public.my_school_brand() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('name', s.name, 'logo', s.logo) from schools s
+  where s.id = (select school_id from student_accounts where user_id = auth.uid());
+$$;
+revoke all on function public.my_school_brand() from public, anon;
+grant execute on function public.my_school_brand() to authenticated;
+
+
+-- students_guard: a student changes workspace only through move_student
+create or replace function public.students_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.school_id <> old.school_id and coalesce(current_setting('ckr.move', true), '') <> old.id::text then raise exception 'A student cannot be moved to another school'; end if;
+  if new.created_by is distinct from old.created_by and coalesce(current_setting('ckr.handoff', true), '') <> old.id::text then
+    raise exception 'Use "Hand off" to change a student''s primary instructor';
+  end if;
+  if (new.shared_all <> old.shared_all or new.shared_with <> old.shared_with or new.archived <> old.archived
+      or new.share_until is distinct from old.share_until)
+     and not (old.created_by = auth.uid() or public.is_admin(old.school_id))
+     and not (coalesce(current_setting('ckr.leaving', true), '') = auth.uid()::text and new.shared_with = array_remove(old.shared_with, auth.uid())
+              and new.shared_all = old.shared_all and new.archived = old.archived and new.share_until is not distinct from old.share_until) then
+    raise exception 'Only the instructor who added this student, or a school admin, can change sharing';
+  end if;
+  return new;
+end $$;
+
+-- ---------- moving a student to another workspace (an independent CFI's students joining a school, or back)
+-- The student's training record goes along: plans (with a copy of the syllabus), grades, practice, the student app
+-- account. The old school keeps its own history: bookings, bills, payments, holds, office notes.
+create or replace function public.move_student(p_student uuid, p_to uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare st students; y record; ny uuid; nfut int;
+begin
+  select * into st from students where id = p_student for update;
+  if not found then raise exception 'Student not found'; end if;
+  if p_to = st.school_id then raise exception 'The student is already there'; end if;
+  if not (st.created_by = auth.uid() and public.is_member(st.school_id)) and not public.is_admin(st.school_id) then
+    raise exception 'Only the student''s primary instructor or an admin can move a student';
+  end if;
+  if not public.is_member(p_to) then raise exception 'You need to be an instructor at the workspace you are moving the student to'; end if;
+  select count(*) into nfut from bookings where student_id = p_student and starts > now() and status not in ('cancelled', 'done', 'noshow');
+  if nfut > 0 then raise exception 'Cancel % upcoming booking(s) for this student first', nfut; end if;
+  perform set_config('ckr.move', st.id::text, true); perform set_config('ckr.handoff', st.id::text, true);
+  update students set school_id = p_to, created_by = auth.uid(), shared_all = false, shared_with = '{}', share_until = '{}'::jsonb where id = p_student;
+  perform set_config('ckr.move', '', true); perform set_config('ckr.handoff', '', true);
+  -- syllabi the plans use are copied into the new workspace so nothing breaks
+  for y in select distinct sy.id, sy.name, sy.course, sy.data from student_plans p join syllabi sy on sy.id = p.syllabus_id where p.student_id = p_student and sy.school_id = st.school_id loop
+    insert into syllabi (school_id, name, course, data) values (p_to, left(y.name, 70) || ' (moved)', y.course, y.data) returning id into ny;
+    update student_plans set syllabus_id = ny where student_id = p_student and syllabus_id = y.id;
+  end loop;
+  update student_accounts set school_id = p_to where student_id = p_student;
+  update student_views set school_id = p_to where student_id = p_student;
+  update practice_results set school_id = p_to where student_id = p_student;
+  update resources set school_id = p_to where student_id = p_student;
+  delete from student_invites where student_id = p_student and used_by is null;
+  delete from office_views where student_id = p_student;
+  insert into audit_log (school_id, action, target, detail) values (st.school_id, 'student_moved_out', p_student, jsonb_build_object('name', st.name, 'to', (select name from schools where id = p_to)));
+  insert into audit_log (school_id, action, target, detail) values (p_to, 'student_moved_in', p_student, jsonb_build_object('name', st.name, 'from', (select name from schools where id = st.school_id)));
+end $$;
+revoke all on function public.move_student(uuid, uuid) from public, anon;
+grant execute on function public.move_student(uuid, uuid) to authenticated;
+
+-- ---------- full school export: everything the admin can see, in one call (the app saves it as a file)
+create or replace function public.export_school(p_school uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare out jsonb;
+begin
+  if not public.is_admin(p_school) then raise exception 'Only an admin can export the whole school'; end if;
+  select jsonb_build_object(
+    'exported_at', now(), 'school', (select to_jsonb(s) - 'logo' from schools s where id = p_school),
+    'members', (select coalesce(jsonb_agg(to_jsonb(m)), '[]') from members m where school_id = p_school),
+    'students', (select coalesce(jsonb_agg(to_jsonb(x)), '[]') from students x where school_id = p_school),
+    'student_plans', (select coalesce(jsonb_agg(to_jsonb(p)), '[]') from student_plans p join students x on x.id = p.student_id where x.school_id = p_school),
+    'progress', (select coalesce(jsonb_agg(to_jsonb(p)), '[]') from progress p join students x on x.id = p.student_id where x.school_id = p_school),
+    'syllabi', (select coalesce(jsonb_agg(to_jsonb(y)), '[]') from syllabi y where school_id = p_school),
+    'aircraft', (select coalesce(jsonb_agg(to_jsonb(a)), '[]') from aircraft a where school_id = p_school),
+    'aircraft_holds', (select coalesce(jsonb_agg(to_jsonb(h)), '[]') from aircraft_holds h where school_id = p_school),
+    'hold_requests', (select coalesce(jsonb_agg(to_jsonb(h)), '[]') from hold_requests h where school_id = p_school),
+    'squawks', (select coalesce(jsonb_agg(to_jsonb(q)), '[]') from squawks q where school_id = p_school),
+    'bookings', (select coalesce(jsonb_agg(to_jsonb(b)), '[]') from bookings b where school_id = p_school),
+    'rates', (select coalesce(jsonb_agg(to_jsonb(r)), '[]') from rates r where school_id = p_school),
+    'charges', (select coalesce(jsonb_agg(to_jsonb(c)), '[]') from charges c where school_id = p_school),
+    'payments', (select coalesce(jsonb_agg(to_jsonb(p)), '[]') from payments p where school_id = p_school),
+    'prospects', (select coalesce(jsonb_agg(to_jsonb(p)), '[]') from prospects p where school_id = p_school),
+    'flight_requests', (select coalesce(jsonb_agg(to_jsonb(f)), '[]') from flight_requests f where school_id = p_school),
+    'office_notes', (select coalesce(jsonb_agg(to_jsonb(n)), '[]') from office_notes n where school_id = p_school),
+    'documents', (select coalesce(jsonb_agg(to_jsonb(d)), '[]') from documents d where school_id = p_school),
+    'audit_log', (select coalesce(jsonb_agg(to_jsonb(l) order by l.at), '[]') from audit_log l where school_id = p_school)
+  ) into out;
+  return out;
+end $$;
+revoke all on function public.export_school(uuid) from public, anon;
+grant execute on function public.export_school(uuid) to authenticated;
