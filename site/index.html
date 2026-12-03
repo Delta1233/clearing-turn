@@ -649,7 +649,7 @@ button.avc{cursor:pointer;min-height:40px}.avc.pref{background:#2e9e5b22;color:#
   <section id="v-help" class="view"><div class="card help">
     <h2 style="font-size:clamp(28px,3.4vw,40px)">How Clearing Turn works</h2>
     <p class="meta" style="margin:4px 0 6px">Version 2.0 · built on the Private Pilot ACS (FAA-S-ACS-6C)</p>
-    <nav class="helpnav" aria-label="Help topics"><a href="#h-around">Getting around</a><a href="#h-students">Students</a><a href="#h-plan">Training plans</a><a href="#h-grading">Grading</a><a href="#h-ckr">Checkride prep</a><a href="#h-dash">Dashboard</a><a href="#h-stuapp">Student app</a><a href="#h-res">Resources and documents</a><a href="#h-office">Office and maintenance</a><a href="#h-ac">Aircraft</a><a href="#h-end">Endorsements</a><a href="#h-admin">For admins</a></nav>
+    <nav class="helpnav" aria-label="Help topics"><a href="#h-around">Getting around</a><a href="#h-students">Students</a><a href="#h-plan">Training plans</a><a href="#h-grading">Grading</a><a href="#h-ckr">Checkride prep</a><a href="#h-dash">Dashboard</a><a href="#h-stuapp">Student app</a><a href="#h-res">Resources and documents</a><a href="#h-office">Office and maintenance</a><a href="#h-holds">Holds and squawks</a><a href="#h-setup">Set-up and records</a><a href="#h-offline">No signal</a><a href="#h-ac">Aircraft</a><a href="#h-end">Endorsements</a><a href="#h-admin">For admins</a></nav>
     <h3 id="h-around">Getting around</h3>
     <ul><li><b>Dashboard</b> (the start page): every student you can see at a glance (score, last flight, last remark, next lesson, holds), plus the <b>Milestones</b> tab: who is close to a solo, cross-country, stage check or checkride, for the whole school.</li>
     <li><b>Students</b>: add a student or pick one. The box at the top right of every page shows the <b>current student</b>; tap it to switch.</li>
@@ -719,6 +719,23 @@ button.avc{cursor:pointer;min-height:40px}.avc.pref{background:#2e9e5b22;color:#
     <li>Instructors fill in <b>My availability</b> on the School tab: most students, preferred / only if needed / not available times, the shortest flight worth coming in for, and what they want.</li>
     <li><b>Maintenance</b> sees only the Aircraft tab and logs tach, 100-hour and annual. Office staff can log them too.</li>
     <li>The dashboard shows a <b>Missing documents</b> banner for your students until the office ticks them off.</li></ul>
+    <h3 id="h-holds">Holds and squawks</h3>
+    <ul><li>Nothing is ever put on hold by itself. Instructors tap <b>Request a hold</b> (on the dashboard warning or the airplane's <b>Maintenance</b> tab); the office or an owner gets a pop-up right away, approves or declines with a note, and the instructor sees the answer on their Dashboard.</li>
+    <li>Office staff and admins place and lift holds; maintenance places and lifts maintenance holds. A hold with an end date lifts on its own (a checkride hold ends the day after the checkride). Every hold keeps who placed and lifted it, and when.</li>
+    <li>Airplane warnings and holds use only the <b>scheduled checkride</b> date on the student page, never the rough target typed when the student was added.</li>
+    <li><b>Report a problem</b> on any airplane sends a squawk. Maintenance decides what happens; a squawk never grounds the airplane by itself.</li>
+    <li>Maintenance (or the office/an admin) marks inspections done with <b>Done today</b>: annual, 100-hour, ELT, transponder, pitot-static, oil change, or your own. No paperwork.</li>
+    <li>If the last flight of the day in an airplane doesn't log its ending tach, the first instructor flying it next is asked for it, and maintenance sees the gap.</li>
+    <li>A financial hold on a student is placed and lifted only by the office or an admin. Instructors can still pause training for other reasons, and can <b>Ask the office for a financial hold</b>.</li></ul>
+    <h3 id="h-setup">Set-up and records</h3>
+    <ul><li>Admins choose <b>Independent CFI</b>, <b>Flight school</b> or <b>Full school</b> on the School tab and can switch any feature on or off. Each person only sees the tabs their role needs.</li>
+    <li>One person can have more than one role: tick <b>Teaches</b>, <b>Office</b> or <b>Maintenance</b> next to their name. An owner who doesn't teach sees the Office, Aircraft and School tabs only.</li>
+    <li><b>Remove</b> takes away someone's access right away (their students go to whoever you pick); <b>Reinstate</b> brings them back.</li>
+    <li>Built-in mock checkrides, lessons and the student document checklist can all be changed or removed.</li>
+    <li><b>My records</b> (School tab) downloads every endorsement you've given and lesson you've signed (14 CFR 61.189). They stay yours even after you leave or are removed from a school; the school keeps its own copy. Nothing is deleted automatically: once records pass 3 years the app suggests downloading a copy.</li>
+    <li>The office sees only the big picture: the stage and roughly how far along. Use <b>Note to office</b> on a student's page when you want them to know something.</li></ul>
+    <h3 id="h-offline">No signal</h3>
+    <ul><li>Once you've opened the app on your phone, it keeps working with no signal, in the airplane too: lessons, grades, remarks, endorsements and tach save on the phone and upload by themselves when you're back in range. The top of the screen says when you're offline.</li></ul>
     <h3 id="h-mx">Aircraft maintenance</h3>
     <ul><li>On the Aircraft tab, <b>Tach & inspections</b> keeps each airplane's current tach, the tach when the next 100-hour is due, and the annual due date. Instructors, admins, office and maintenance staff can update them.</li>
     <li>At the end of a flight lesson, the app asks once a day per airplane for the ending tach (<b>Last flight of the day?</b>). It's optional and never accepts a number below the last one entered.</li>
@@ -3928,6 +3945,8 @@ const WHATS_NEW = ["<b>Student app:</b> invite a student from their page. They s
   "<b>Two note boxes</b> per lesson (👁 student sees / 🔒 instructors only) and <b>Preview as student</b>.",
   "<b>🔗 Resources</b> on each topic: your videos, links and PDFs show up in the Homework of students weak on it. PDFs live in the new <b>Documents</b> library (School tab).",
   "<b>Office and Maintenance roles</b> (School tab), an <b>Office</b> tab with roster, prospects and open flights, and <b>My availability</b>. Accept open flights on your Dashboard.",
+  "<b>Holds by request:</b> the office or owner decides, with a pop-up. Also squawks, one-tap inspections, and a tach reminder after a missed end-of-day entry.",
+  "<b>Set up for your operation</b> (independent CFI, flight school, full school), combined roles, remove and reinstate staff, and <b>My records</b> you always keep. Works with no signal in the airplane.",
   "Every ground lesson now teaches its topics in a clear start-to-finish order (weather theory goes from what drives the weather through fronts, moisture and the hazards); each area quiz asks only what that area covered, and the lesson quiz mixes them all. Lesson and checkride question banks kept separate; your own syllabus versions; checkride Part 1/Part 2; aircraft tach, 100-hour and annual warnings."];
 function whatsNewHtml() {
   if (store.get("ct:seenVer", "") === NEW_VER) return "";
