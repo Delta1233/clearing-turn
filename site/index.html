@@ -884,7 +884,153 @@ body.biggrade .g5{gap:8px}body.biggrade .g5 button{min-width:56px;min-height:56p
 .surow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:6px;align-items:center}@media(max-width:700px){.surow{grid-template-columns:1fr 1fr}}
 .mtrow{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;display:grid;gap:6px}.mtrow summary{cursor:pointer}.meta.warn{color:var(--c-amber,#b45309)}
 .rulescard .sk{display:block;margin-top:4px}
-body.pubmode > :not(#pubPage):not(script){display:none!important}#pubPage{min-height:100vh;background:var(--bg)}.pubform input:not([name=hp]),.pubform textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);color:var(--ink);font:inherit;box-sizing:border-box;margin-top:4px}.pubprevbar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;background:#fff4d6;color:#5b4300;border-bottom:1px solid #e9cf86;font-size:14px}.pubwrap{max-width:720px;margin:0 auto;padding:24px 18px 60px;display:grid;gap:12px}
+body.pubmode > :not(#pubPage):not(script){display:none!important}#pubPage{min-height:100vh;background:var(--bg)}.pubform input:not([name=hp]),.pubform textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);color:var(--ink);font:inherit;box-sizing:border-box;margin-top:4px}input:not([type]),input[type=tel],input[type=url],input[type=search],input[type=time],textarea.f{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--sheet);color:var(--ink);font:inherit;font-size:16px;min-height:44px;box-sizing:border-box}textarea.f{min-height:0;width:100%}
+label.meta:has(> input:not([type=checkbox]):not([type=radio]):not([type=file]):not([hidden]), > select, > textarea){display:flex;flex-direction:column;gap:4px;font-weight:600}
+label.meta:has(> input:not([type=checkbox]):not([type=radio]):not([type=file]), > select, > textarea) > :is(input, select, textarea){width:100%;font-weight:400;box-sizing:border-box}
+.cvz{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#008a17,#0aac23);--s7:light-dark(#6a4ce2,#9887ef);--s8:light-dark(#ec4647,#eb6263);
+  --q1:light-dark(#dbeafe,#14304f);--q2:light-dark(#a9cdf5,#1d4d80);--q3:light-dark(#6aa9ea,#2a6cb3);--q4:light-dark(#2f80dc,#3d8ae0);--q5:light-dark(#1a56a8,#7db3f0);margin:4px 0 18px}
+.cvz .s1,.cvsw.s1{--c:var(--s1)}.cvz .s2,.cvsw.s2{--c:var(--s2)}.cvz .s3,.cvsw.s3{--c:var(--s3)}.cvz .s4,.cvsw.s4{--c:var(--s4)}.cvz .s5,.cvsw.s5{--c:var(--s5)}.cvz .s6,.cvsw.s6{--c:var(--s6)}.cvz .s7,.cvsw.s7{--c:var(--s7)}.cvz .s8,.cvsw.s8{--c:var(--s8)}
+.cvtip .cvsw.s1{--c:#257de0}.cvtip .cvsw.s2{--c:#f47230}.cvtip .cvsw.s3{--c:#00b894}.cvtip .cvsw.s4{--c:#f2a600}.cvtip .cvsw.s5{--c:#ee7fac}.cvtip .cvsw.s6{--c:#008a17}.cvtip .cvsw.s7{--c:#6a4ce2}.cvtip .cvsw.s8{--c:#ec4647}
+.cvkpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.cvkpi{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px 10px;display:grid;gap:2px;overflow:hidden;box-shadow:0 10px 28px -22px rgba(15,23,42,.45)}
+.cvkl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.cvkv{font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.cvkd{font-size:12.5px;font-weight:700}.cvkd.good{color:light-dark(#0a7d1f,#4ade80)}.cvkd.bad{color:light-dark(#c62828,#f87171)}.cvkd.flat{color:var(--muted)}
+.cvspark{width:100%;height:34px;margin-top:6px;display:block}
+.cvgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}.cvcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-width:0;box-shadow:0 10px 28px -24px rgba(15,23,42,.45)}
+@media (min-width:1000px){.cvcard.wide{grid-column:span 2}}
+.cvch{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px;flex-wrap:wrap}.cvch h3{margin:0;font-size:17px}.cvch .meta{font-size:12.5px}
+.cvsvg{width:100%;height:auto;display:block;overflow:visible}.cvgrid line.cvgrid,.cvsvg .cvgrid{stroke:var(--line);stroke-width:1}.cvbase{stroke:color-mix(in srgb,var(--ink) 30%,transparent);stroke-width:1}
+.cvax{font-size:11px;fill:var(--muted);font-variant-numeric:tabular-nums}.cvbar{fill:var(--c);transition:opacity .15s}.cvcol .cvhit,.cvpt .cvhit{fill:transparent}
+.cvcol.cvhov .cvhit{fill:color-mix(in srgb,var(--ink) 5%,transparent)}.cvcol.cvhov .cvbar{opacity:.85}
+.cvline{fill:none;stroke:var(--c);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}.cvarea{fill:var(--c);opacity:.12}.cvend{fill:var(--c);stroke:var(--card);stroke-width:2}
+.cvcross{stroke:color-mix(in srgb,var(--ink) 35%,transparent);stroke-dasharray:3 3;opacity:0}.cvdot{fill:var(--c);stroke:var(--card);stroke-width:2.5;opacity:0}.cvpt.cvhov .cvcross,.cvpt.cvhov .cvdot{opacity:1}
+.cvleg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;margin:0 0 6px;color:var(--muted)}.cvleg span{display:inline-flex;align-items:center;gap:6px}
+.cvsw{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}
+.cvhb{display:grid;gap:7px}.cvhr{display:grid;grid-template-columns:minmax(90px,40%) 1fr auto;gap:10px;align-items:center;font-size:13.5px;padding:2px 0;border-radius:6px}.cvhr.cvhov{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.cvhl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.cvhl .tag{font-size:10.5px;padding:1px 6px}
+.cvht{position:relative;height:12px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent)}.cvht i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--c);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.cvmark{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink);border-radius:2px;opacity:.55}.cvhv{font-weight:700;font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
+.cvdonut{display:grid;grid-template-columns:128px 1fr;gap:14px;align-items:center}@media (max-width:420px){.cvdonut{grid-template-columns:1fr;justify-items:center}}
+.cvdsvg{width:128px;height:128px}.cvdsvg .cvbar{stroke:var(--card);stroke-width:0}.cvdsvg path.cvbar.cvhov{opacity:.85}.cvdc{font-size:22px;font-weight:800;fill:var(--ink)}.cvds{font-size:10px;fill:var(--muted)}
+.cvdl{list-style:none;margin:0;padding:0;display:grid;gap:6px;width:100%}.cvdl li{display:grid;grid-template-columns:10px 1fr auto 38px;gap:8px;align-items:center;font-size:13.5px}.cvdl li b{font-variant-numeric:tabular-nums}.cvdl li .meta{text-align:right;font-size:12px}
+.cvheat{display:grid;grid-template-columns:34px repeat(var(--cols),minmax(0,1fr));gap:3px;align-items:center}.cvhx{font-size:10.5px;color:var(--muted);text-align:center}.cvhy{font-size:11.5px;color:var(--muted);font-weight:600}
+.cvhc{display:block;height:20px;border-radius:4px;background:color-mix(in srgb,var(--ink) 5%,transparent)}.cvhc.q1{background:var(--q1)}.cvhc.q2{background:var(--q2)}.cvhc.q3{background:var(--q3)}.cvhc.q4{background:var(--q4)}.cvhc.q5{background:var(--q5)}.cvheat .cvhc.cvhov{outline:2px solid var(--ink);outline-offset:-1px}
+.cvhkey{display:flex;gap:4px;align-items:center;justify-content:flex-end;margin-top:8px}.cvhkey .cvhc{width:16px;height:12px}
+.cvrow{display:flex;gap:14px;align-items:center}@media (max-width:480px){.cvrow{flex-direction:column;align-items:stretch}}.cvgauge{width:120px;flex:none}.cvgbg{fill:none;stroke:color-mix(in srgb,var(--ink) 8%,transparent);stroke-width:11;stroke-linecap:round}.cvgfg{fill:none;stroke:var(--s1);stroke-width:11;stroke-linecap:round}.cvgt{font-size:18px;font-weight:800;fill:var(--ink)}
+.cvtip{position:fixed;z-index:9999;pointer-events:none;background:#0f172a;color:#f8fafc;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.45;display:grid;gap:2px;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);opacity:0;transition:opacity .12s;max-width:260px}
+.cvtip.on{opacity:1}.cvtip span{display:flex;align-items:center;gap:6px}.cvtip b{font-variant-numeric:tabular-nums}.cvtip .cvsw{border:1px solid rgba(255,255,255,.4)}
+.stdet{margin-top:8px}.stcard .strow b + .meta{display:block;margin-top:1px}.stgrid{align-items:start}
+.stbars .stbt{height:10px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent);overflow:hidden}.stbars .stbt i{display:block;height:100%;border-radius:999px;background:light-dark(#257de0,#338ced)}
+.mxtl{display:grid;gap:6px}.mxtlh{display:grid;grid-template-columns:70px 1fr;gap:10px}.mxtlh > div{position:relative;height:16px}.mxtlh > div span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap}.mxtlh > div span:first-child{transform:none}.mxtlh > div span:last-child{transform:translateX(-100%)}
+.mxtlr{display:grid;grid-template-columns:70px 1fr;gap:10px;align-items:center}.mxtlr > b{font-size:13.5px}.mxtlt{position:relative;height:26px;border-radius:999px;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--ink) 6%,transparent) 0 calc(25% - 1px),color-mix(in srgb,var(--ink) 14%,transparent) calc(25% - 1px) 25%)}
+.mxtlm{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--s3);border:3px solid var(--card);box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:default}.mxtlm.warm{background:var(--s4)}.mxtlm.hot{background:var(--s8)}.mxtlm.cvhov{transform:scale(1.25)}
+.mxtlnone{position:absolute;left:10px;top:4px;font-size:12px}.mxviz{margin-bottom:12px}
+@media (max-width:600px){.top h1.logo{flex:0 0 auto!important}.top .logo .lgsw{width:104px;height:21px}.top .logo span{font-size:16px;letter-spacing:.4px;margin-top:-3px}.top .who{min-width:0;flex:1 1 auto;max-width:none}}
+@media (max-width:480px){.top #simpleBtn{display:none!important}}
+.bmore .bmx{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;font:inherit;color:inherit;padding:10px 14px;text-align:left;cursor:pointer;border-radius:10px}.bmore .bmx:hover{background:rgba(59,130,246,.08)}.bmore .bmx svg{width:20px;height:20px}
+@media (max-width:600px){.segtabs{flex-wrap:wrap!important}.segtabs > button{flex:1 1 auto!important;min-width:fit-content}}
+@media (max-width:600px){.cvax{font-size:19px}.cvleg{font-size:12px}}.tdtime b,.tdtime .meta,.schtime b{white-space:nowrap}.ofprow > .meta{white-space:nowrap}
+.tolay{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;margin-top:10px;align-items:start}@media (max-width:760px){.tolay{grid-template-columns:1fr}}
+.tomon{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card)}.tohead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.togrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.towd{font-size:11px;font-weight:700;color:var(--muted);text-align:center;padding:2px 0}
+.tocell{min-height:46px;border:1px solid var(--line);border-radius:9px;background:transparent;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:4px 5px;font:inherit;cursor:pointer;color:inherit}
+.tocell.pad{border:0;cursor:default}.tocell.past{opacity:.55}.tocell.today{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}.tocell:hover{background:rgba(59,130,246,.06)}
+.tocell .ton{font-size:12px;font-weight:700}.tocell.me.approved{background:rgba(22,163,74,.14);border-color:rgba(22,163,74,.45)}.tocell.me.pending{background:repeating-linear-gradient(135deg,rgba(217,164,0,.16) 0 6px,transparent 6px 12px);border-color:rgba(217,164,0,.6)}
+.todots{display:flex;gap:2px;flex-wrap:wrap}.todot{font-style:normal;font-size:9px;font-weight:700;line-height:1;padding:2px 3px;border-radius:5px;background:rgba(59,130,246,.16);color:var(--ink)}.todot.pending{background:rgba(217,164,0,.22)}.todot.more{background:var(--line)}
+.tolegend{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 0}.tokey{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid var(--line);margin-right:4px;vertical-align:-2px}.tokey.me.approved{background:rgba(22,163,74,.3)}.tokey.me.pending{background:rgba(217,164,0,.35)}
+.torow{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.topend{border:1px solid rgba(217,164,0,.45);background:rgba(217,164,0,.07);border-radius:12px;padding:4px 12px 8px;margin-top:8px}
+.schout{display:inline-flex;align-items:center;gap:6px;margin-left:12px;font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px;background:rgba(217,164,0,.14);color:var(--ink);vertical-align:middle}.schout svg{width:14px;height:14px}
+#pubPage .pp{--pp-r:18px;background:var(--pp-bg);color:var(--pp-ink);font-family:var(--pp-fb);min-height:100vh;overflow-x:clip;line-height:1.5}
+.pp *{box-sizing:border-box}.pp h1,.pp h2,.pp h3{font-family:var(--pp-fh);color:inherit;letter-spacing:-.01em}
+.pp .meta{color:color-mix(in srgb,var(--pp-ink) 62%,transparent)}
+.pp-wrap{max-width:1120px;margin:0 auto;padding:0 22px}.pp-narrow{max-width:760px}
+.pp-nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--pp-bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid color-mix(in srgb,var(--pp-ink) 8%,transparent)}
+.pubprevbar ~ .pp .pp-nav{top:52px}
+.pp-navin{display:flex;align-items:center;gap:18px;min-height:62px}.pp-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-family:var(--pp-fh);color:inherit;text-decoration:none;font-size:18px;margin-right:auto}
+.pp-brand img{height:38px;width:auto;max-width:120px;object-fit:contain;border-radius:8px}.pp-mark{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--pp-pri);color:#fff}.pp-mark svg{width:20px;height:20px;fill:currentColor}
+@media (max-width:600px){.pp-navin .pp-btn.sm{display:none}.pubprevbar{font-size:12px;padding:6px 10px}.pubprevbar .btn.xs{padding:4px 8px;font-size:12px}.pubprevbar > span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.pubprevbar .row{flex-wrap:nowrap}}.pp-nav nav{display:flex;gap:16px}.pp-nav nav a{color:inherit;text-decoration:none;font-weight:600;font-size:15px;opacity:.75}.pp-nav nav a:hover{opacity:1;color:var(--pp-pri)}
+@media (max-width:760px){.pp-nav nav{display:none}}
+.pp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:12px 22px;font:inherit;font-weight:700;background:var(--pp-pri);color:#fff;text-decoration:none;cursor:pointer;box-shadow:0 8px 24px -10px var(--pp-pri);transition:transform .2s,box-shadow .2s,filter .2s}
+.pp-btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px -12px var(--pp-pri);filter:brightness(1.06)}.pp-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.pp-btn.sm{padding:9px 16px;font-size:14px}.pp-btn.lg{padding:15px 28px;font-size:17px}.pp-btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.pp-hero{position:relative;color:#fff;overflow:hidden;padding:96px 0 120px;background:linear-gradient(160deg,var(--pp-h1),var(--pp-h2) 55%,var(--pp-h3))}
+.pp-hero.bg-solid{background:var(--pp-pri)}.pp-hero.bg-photo{background:linear-gradient(180deg,rgba(2,6,23,.55),rgba(2,6,23,.35) 40%,rgba(2,6,23,.65)),var(--pp-img) center/cover no-repeat}
+.pp-hero.bg-sky{background-size:200% 200%}.pp.anim .pp-hero.bg-sky{animation:ppGrad 18s ease-in-out infinite alternate}
+@keyframes ppGrad{from{background-position:0% 30%}to{background-position:100% 70%}}
+.pp-heroin{position:relative;z-index:2;display:grid;gap:36px;align-items:center}.lay-split .pp-heroin{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}@media (max-width:860px){.lay-split .pp-heroin{grid-template-columns:1fr}}
+.pp-herotext{max-width:760px}.lay-center .pp-herotext{margin:0 auto;text-align:center}.lay-center .pp-ctas{justify-content:center}
+.pp-hero h1{font-size:clamp(38px,6.2vw,72px);line-height:1.02;margin:14px 0 14px;font-weight:850;text-shadow:0 2px 30px rgba(0,0,0,.18)}
+.pp-hero p{font-size:clamp(17px,2vw,21px);opacity:.92;margin:0 0 26px;max-width:620px}.lay-center .pp-hero p{margin-left:auto;margin-right:auto}
+.pp-hero .pp-btn{background:#fff;color:var(--pp-h2);box-shadow:0 12px 30px -10px rgba(0,0,0,.45)}.pp-hero .pp-btn.ghost{background:rgba(255,255,255,.08);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
+.pp-ctas{display:flex;gap:12px;flex-wrap:wrap}
+.pp-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase}.pp-chip svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+.pp-herocard{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:24px;padding:26px;box-shadow:0 30px 60px -30px rgba(0,0,0,.5)}
+.pp-herocard .pp-kick{color:#fff;opacity:.8}.pp-hprice{display:block;font-size:44px;font-weight:850;margin:4px 0 6px;font-family:var(--pp-fh)}.pp-herocard p{font-size:16px;margin:0 0 12px}
+.pp-wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:70px;z-index:2}.pp-wave path{fill:var(--pp-bg)}
+.pp-sky{position:absolute;inset:0;z-index:1;pointer-events:none}.pp-clouds{position:absolute;inset:0;width:100%;height:100%}.pp-cl{fill:rgba(255,255,255,.22)}
+.pp.anim .pp-cl.c1{animation:ppDrift 46s linear infinite}.pp.anim .pp-cl.c2{animation:ppDrift 62s linear infinite reverse}.pp.anim .pp-cl.c3{animation:ppDrift 80s linear infinite}.pp.anim .pp-cl.c4{animation:ppDrift 54s linear infinite reverse}
+@keyframes ppDrift{0%{transform:translateX(-6%)}50%{transform:translateX(6%)}100%{transform:translateX(-6%)}}
+.pp-route{position:absolute;inset:0;width:100%;height:100%}.pp.anim .pp-route path{stroke-dashoffset:0;animation:ppDash 3s linear infinite}@keyframes ppDash{to{stroke-dashoffset:-36}}
+.pp-plane{position:absolute;left:0;top:0;width:42px;height:42px;color:#fff;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3));offset-path:path("M-40,330 C220,300 360,120 600,150 S980,250 1260,60");offset-rotate:auto 90deg;offset-distance:60%}
+.pp-plane svg{width:100%;height:100%;fill:currentColor}.pp.anim .pp-plane{animation:ppFly 14s cubic-bezier(.45,.05,.55,.95) infinite}
+@keyframes ppFly{0%{offset-distance:0%;opacity:0}6%{opacity:1}94%{opacity:1}100%{offset-distance:100%;opacity:0}}
+@media (max-width:760px){.pp-route,.pp-plane{display:none}}
+.pp-stats{position:relative;z-index:3;margin-top:-56px}.pp-statrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}@media (max-width:600px){.pp-statrow{grid-template-columns:1fr 1fr}.pp-stat{padding:16px}}
+.pp-stat{background:color-mix(in srgb,#fff 90%,var(--pp-bg));border-radius:var(--pp-r);padding:20px 22px;box-shadow:0 20px 50px -24px rgba(15,23,42,.35);border:1px solid color-mix(in srgb,var(--pp-ink) 7%,transparent);display:grid;gap:2px}
+.pp-stat b{font-size:clamp(30px,3.6vw,42px);font-weight:850;color:var(--pp-pri);font-family:var(--pp-fh);line-height:1.05}.pp-stat span{font-weight:600;opacity:.75}
+.pp-sec{padding:76px 0}.pp-band{background:color-mix(in srgb,var(--pp-pri) 6%,var(--pp-bg))}
+.pp-sh{margin-bottom:28px}.pp-sh h2{font-size:clamp(30px,4vw,46px);margin:4px 0 0;font-weight:850;line-height:1.08}
+.pp-kick{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--pp-acc)}
+.pp-lead{font-size:clamp(18px,2.1vw,22px);line-height:1.55;max-width:800px;margin:0}
+.pp-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.pp-card,.pp-panel,.pp-way,.pp-bignum,.pp-formcard{border-radius:var(--pp-r);padding:24px;position:relative;transition:transform .25s,box-shadow .25s}
+.cards-soft .pp-card,.cards-soft .pp-panel,.cards-soft .pp-way,.cards-soft .pp-bignum,.cards-soft .pp-formcard{background:color-mix(in srgb,#fff 88%,var(--pp-bg));box-shadow:0 18px 40px -26px rgba(15,23,42,.35)}
+.pp.dark.cards-soft .pp-card,.pp.dark.cards-soft .pp-panel,.pp.dark.cards-soft .pp-way,.pp.dark.cards-soft .pp-bignum,.pp.dark.cards-soft .pp-formcard,.pp.dark .pp-stat{background:color-mix(in srgb,#fff 6%,var(--pp-bg))}
+.cards-outline .pp-card,.cards-outline .pp-panel,.cards-outline .pp-way,.cards-outline .pp-bignum,.cards-outline .pp-formcard{border:2px solid color-mix(in srgb,var(--pp-ink) 12%,transparent);background:transparent}
+.cards-glass .pp-card,.cards-glass .pp-panel,.cards-glass .pp-way,.cards-glass .pp-bignum,.cards-glass .pp-formcard{background:color-mix(in srgb,var(--pp-pri) 8%,transparent);border:1px solid color-mix(in srgb,var(--pp-pri) 22%,transparent);backdrop-filter:blur(8px)}
+.pp-card:hover,.pp-way:hover{transform:translateY(-6px);box-shadow:0 26px 50px -28px color-mix(in srgb,var(--pp-pri) 60%,rgba(0,0,0,.4))}
+.pp-card h3{font-size:22px;margin:12px 0 6px}.pp-card p{margin:10px 0 0;opacity:.82}
+.pp-price{display:inline-block;font-weight:800;color:var(--pp-pri);background:color-mix(in srgb,var(--pp-pri) 12%,transparent);padding:4px 11px;border-radius:999px;font-size:15px}
+.pp-ico{width:46px;height:46px;border-radius:14px;display:inline-grid;place-items:center;background:linear-gradient(135deg,var(--pp-pri),color-mix(in srgb,var(--pp-pri) 55%,var(--pp-acc)));color:#fff;flex:none}
+.pp-ico svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.pp-ico.sm{width:26px;height:26px;border-radius:8px;vertical-align:middle;margin-right:8px}.pp-ico.sm svg{width:15px;height:15px}
+.pp-card .pp-ico svg,.pp-mark svg{fill:currentColor;stroke:none}
+.pp-big{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}.pp-bignum{display:grid;gap:6px;justify-items:start}.pp-bignum b{font-size:clamp(34px,4.6vw,54px);font-weight:850;font-family:var(--pp-fh);line-height:1;color:var(--pp-pri)}
+.pp-note{margin:18px 0 0;font-size:17px;opacity:.85}
+.pp-ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}.pp-way h3{font-size:24px;margin:0}.pp-way p{margin:8px 0 0}
+.pp-meter{height:10px;border-radius:999px;background:color-mix(in srgb,var(--pp-ink) 10%,transparent);margin:16px 0 8px;overflow:hidden}.pp-meter i{display:block;height:100%;width:var(--w);border-radius:inherit;background:linear-gradient(90deg,var(--pp-pri),var(--pp-acc))}
+.pp.anim .pp-way:not(.in) .pp-meter i{width:0}.pp.anim .pp-meter i{transition:width 1.2s cubic-bezier(.2,.8,.2,1) .2s}
+.pp-path{list-style:none;padding:0;margin:0;display:grid;gap:0;position:relative}.pp-path:before{content:"";position:absolute;left:21px;top:20px;bottom:20px;width:3px;border-radius:3px;background:linear-gradient(var(--pp-pri),var(--pp-acc))}
+.pp-path li{display:flex;gap:18px;align-items:flex-start;padding:12px 0;position:relative}.pp-path h3{margin:6px 0 2px;font-size:21px}.pp-path p{margin:0}
+.pp-dot{width:45px;height:45px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:850;color:#fff;background:var(--pp-pri);box-shadow:0 0 0 6px var(--pp-bg),0 10px 20px -8px var(--pp-pri);position:relative;z-index:1}
+.pp-gal{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.pp-gal figure{margin:0;border-radius:var(--pp-r);overflow:hidden;aspect-ratio:4/3;box-shadow:0 18px 40px -26px rgba(15,23,42,.4)}
+.pp-gal img{width:100%;height:100%;object-fit:cover;transition:transform .6s}.pp-gal figure:hover img{transform:scale(1.06)}
+.pp-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}.pp-panel h3{margin:0 0 10px;font-size:21px}.pp-panel .pp-ico{margin-bottom:10px}
+.pp-checks{list-style:none;padding:0;margin:0;display:grid;gap:10px}.pp-checks li{display:flex;align-items:center;font-weight:600}
+.pp-steps{list-style:none;padding:0;margin:0 0 22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;position:relative;counter-reset:s}
+.pp-steps li{display:grid;justify-items:center;text-align:center;gap:6px;position:relative}.pp-steps li b{font-size:19px}
+.pp-steps li:not(:last-child):after{content:"";position:absolute;top:22px;left:calc(50% + 34px);right:calc(-50% + 34px);height:3px;border-radius:3px;background:repeating-linear-gradient(90deg,var(--pp-pri) 0 10px,transparent 10px 18px);opacity:.5}
+@media (max-width:640px){.pp-steps li:after{display:none}}
+.pp-fine{font-size:13px;opacity:.7;max-width:760px;margin:12px auto 0}
+.pp-faq{border-bottom:1px solid color-mix(in srgb,var(--pp-ink) 12%,transparent);padding:4px 0}.pp-faq summary{cursor:pointer;list-style:none;font-weight:700;font-size:18px;padding:14px 36px 14px 0;position:relative}
+.pp-faq summary::-webkit-details-marker{display:none}.pp-faq summary:after{content:"+";position:absolute;right:4px;top:8px;font-size:26px;font-weight:400;color:var(--pp-pri);transition:transform .25s}.pp-faq[open] summary:after{transform:rotate(45deg)}.pp-faq p{margin:0 0 16px;opacity:.85}
+.pp-contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,340px));gap:18px}.pp-contact p{margin:4px 0}.pp-link{color:var(--pp-pri);font-weight:700}
+.pp-formsec{background:radial-gradient(1200px 400px at 50% 0%,color-mix(in srgb,var(--pp-pri) 14%,transparent),transparent 70%)}
+.pp-formcard{position:relative}.pp-formcard .pp-sh{margin-bottom:10px}.pp-badge{position:absolute;top:22px;right:22px;font-weight:850;font-size:22px;color:#fff;background:linear-gradient(135deg,var(--pp-pri),var(--pp-acc));padding:8px 16px;border-radius:14px;transform:rotate(3deg);box-shadow:0 12px 24px -12px var(--pp-pri)}
+.pp .pubform.pp-form{margin-top:16px;display:grid;gap:4px;border:0;padding:0;background:none;box-shadow:none}.pp-form label.meta{color:inherit}.pp-form input,.pp-form textarea{background:var(--pp-bg)!important;color:var(--pp-ink)!important;border:1px solid color-mix(in srgb,var(--pp-ink) 18%,transparent)!important;border-radius:12px!important}
+.pp-form input:focus,.pp-form textarea:focus{outline:3px solid color-mix(in srgb,var(--pp-pri) 35%,transparent);border-color:var(--pp-pri)!important}.pp-form .pp-btn{width:100%;margin-top:8px;padding:15px}
+.pp-thanks{text-align:center;padding:18px;display:grid;gap:6px;justify-items:center}
+.pp-foot{padding:30px 0;border-top:1px solid color-mix(in srgb,var(--pp-ink) 10%,transparent)}.pp-foot .pp-wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:600}
+.pp.anim .rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0ms)}.pp.anim .rv.in,.pp.anim .pp-hero .rv{opacity:1;transform:none}
+.pp.anim .pp-hero .rv{animation:ppUp .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0ms)}@keyframes ppUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.pp.anim .pp-stat{opacity:0;transform:translateY(20px);transition:opacity .6s,transform .6s;transition-delay:var(--d,0ms)}.pp.anim .pp-stat.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.pp .rv,.pp .pp-stat{opacity:1!important;transform:none!important;animation:none!important}.pp .pp-cl,.pp .pp-plane,.pp .pp-route path,.pp .pp-hero{animation:none!important}}
+.pped .ppswatch{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-bottom:8px}.ppsw{border:2px solid var(--line);border-radius:12px;padding:6px;background:var(--card);font:inherit;font-weight:600;font-size:13px;cursor:pointer;display:grid;gap:6px;color:inherit;text-align:left}
+.ppsw span{height:42px;border-radius:8px;background:linear-gradient(135deg,var(--a),var(--b) 55%,var(--c));box-shadow:inset 0 -8px 0 var(--p)}.ppsw.on{border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,130,246,.2)}
+.pprow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0}.pprow > .meta{min-width:120px;font-weight:600}.pped .ppseg{display:inline-flex!important;flex-wrap:wrap!important;width:auto;max-width:100%}.pped .ppseg button{flex:0 0 auto!important;white-space:nowrap}
+.pped input[type=color]{width:100%;max-width:220px;height:44px;cursor:pointer;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--sheet)}
+.ppsecs{display:grid;gap:4px}.ppsecrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 8px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.ppsecrow .ckl{margin:0}
+.ppstats{display:grid;gap:6px}.ppstats .sgrid{grid-template-columns:110px 1fr}
+.pubprevbar{position:sticky;top:0;z-index:30;height:52px;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;background:#fff4d6;color:#5b4300;border-bottom:1px solid #e9cf86;font-size:14px}.pubwrap{max-width:720px;margin:0 auto;padding:24px 18px 60px;display:grid;gap:12px}
 .pubhead{display:flex;gap:14px;align-items:center}.pubhead h1{margin:0;font-size:30px}.pubhead .callbtn{margin-left:auto}.pubintro{font-size:18px;margin:0}
 .pubprogs{display:grid;gap:10px}.pubprog{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}.pubprice{float:right;font-weight:700;color:var(--c-green)}
 .pubform{display:grid;gap:10px;border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card)}.pubform input,.pubform textarea{width:100%}
@@ -1088,8 +1234,10 @@ html.simple .plist .ppct{min-width:0;padding:0}html.simple .plist .ppct .meta{di
 @media(max-width:600px){.wt{--hr:22px}.wthead,.wtbody{grid-template-columns:34px repeat(7,minmax(0,1fr))}.wthours span{font-size:9.5px}.wtday b{font-size:15px}.wtb.bk span{display:none}.wtfree span{font-size:9px}}
 #dashHome{margin-bottom:6px}.dhome .dhstuh{margin:6px 4px 0}.dhome .dhstuh h3::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c-blue);margin-right:8px;vertical-align:1px}
 .dhneeds .oflist{padding:0}#dhNeeds #dashAlerts{display:grid}#dhNeeds .mxwarn{margin:0;gap:0}
-#dhNeeds .mxw,#dhNeeds .remind,#dhNeeds .bknag{margin:0!important;border:0!important;border-top:1px solid var(--line)!important;border-left:3px solid #d9a400!important;border-radius:0!important;box-shadow:none!important;padding:12px 16px}
-#dhNeeds .mxw.red{border-left-color:var(--bdI)!important}#dhNeeds #dashAlerts>:first-child,#dhNeeds .mxwarn:first-child>.mxw:first-child{border-top:0!important}
+#dhNeeds .mxw,#dhNeeds .remind,#dhNeeds .bknag{margin:0!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;padding:12px 16px 12px 34px;position:relative;background:transparent!important;display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap}
+#dhNeeds .mxw:before,#dhNeeds .remind:before,#dhNeeds .bknag:before{content:"";position:absolute;left:14px;top:19px;width:9px;height:9px;border-radius:50%;background:light-dark(#d97706,#fbbf24)}#dhNeeds .mxw > span:first-child{flex:1 1 260px;min-width:0}
+#dhNeeds .mxw.ofl{display:block}#dhNeeds .mxw.ofl > b{display:block;margin-bottom:4px}#dhNeeds .mxw.ofl .ofrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}#dhNeeds .mxw.ofl .ofrow:first-of-type{border-top:0}
+#dhNeeds .mxw.red:before{background:var(--bdI)}#dhNeeds #dashAlerts>:first-child,#dhNeeds .mxwarn:first-child>.mxw:first-child{border-top:0!important}
 #v-dashboard>#dashHome+#wnBox:empty{display:none}
 .ofhome .fleet{display:grid;gap:0}.ofhome .fleet .frow{border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;margin:0;padding:12px 16px}.ofhome .fleet .frow:first-child{border-top:0}
 .fleetal .oflist{padding:0}.fleetal .mxwarn{margin:0;gap:0}.fleetal .mxw{border:0!important;border-top:1px solid var(--line)!important;border-left:3px solid #d9a400!important;border-radius:0!important;box-shadow:none!important}.fleetal .mxw.red{border-left-color:var(--bdI)!important}.fleetal .mxw:first-child{border-top:0!important}
@@ -1118,7 +1266,7 @@ html.simple .plist .ppct{min-width:0;padding:0}html.simple .plist .ppct .meta{di
 .covrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.covrow:first-child{border-top:0}.covsum{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}.covsum b{font-size:20px}
 .bqroute{display:flex;align-items:center;gap:8px;margin:6px 0 0}.bqroute select{min-height:40px}
 .cvx{margin:4px 0 0}.cvx li{margin:2px 0}.cvadd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 2px}.cvadd input{flex:1 1 200px;min-height:38px}.cvnew{margin:6px 0 0;padding:6px 10px;border-radius:10px;background:var(--blue2)}.cvdot{font-size:11px;font-weight:700;color:#fff;background:var(--blue);border-radius:999px;padding:1px 7px;margin-left:6px}.cvrevb{border-top:1px solid var(--line);padding-top:4px}
-#dhNeeds .cvpush{border-left-color:var(--blue)!important}
+#dhNeeds .cvpush:before{background:var(--blue)}
 /* week blocks: clear edges where a booking starts and ends, centered labels, maintenance always looks like maintenance */
 .wt .wtb.bk{display:flex;align-items:center;justify-content:center;text-align:center;padding:2px 3px!important;border-left-width:0!important;border-top:2px solid var(--bc)!important;border-bottom:2px solid var(--bc)!important;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.16)}
 .wt .wtb.bk.col{border-left:0!important;border-top:2px solid var(--bc)!important;border-bottom:2px solid var(--bc)!important}
@@ -1659,12 +1807,13 @@ async function initStore() {
   if (!data || !data.session) { ready = true; showGate("auth"); return; }
   await afterSignIn(data.session.user);
 }
-let DUAL_STU = null, DUAL_R = {};
+let DUAL_STU = null, DUAL_RENT = null, DUAL_R = {};
 const dualBtn = to => DUAL_R.sa && DUAL_R.ra ? `<button class="modebtn" id="as2Btn" data-as2="${to}">${to === "renter" ? "Renter page" : "Student page"}</button>` : "";
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".rentmode #stuStaff"); if (!b) return; store.set("ckr:viewAs", "staff"); location.hash = ""; location.reload(); });
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#as2Btn"); if (!b) return; store.set("ckr:as2", b.dataset.as2); location.hash = ""; location.reload(); });
-function paintModeBtn() { const b = $("#modeBtn"); if (!b) return; const dual = !!(DUAL_STU && SCHOOLS.length); b.hidden = !dual; if (!dual) return;
-  const stu = document.body.classList.contains("stumode"); b.textContent = stu ? "Switch to staff" : "My training"; b.title = stu ? "Back to the school's staff pages" : "See your own training as a student";
-  b.onclick = () => { store.set("ckr:viewAs", stu ? "staff" : "student"); location.hash = ""; location.reload(); }; }
+function paintModeBtn() { const b = $("#modeBtn"); if (!b) return; const dual = !!((DUAL_STU || DUAL_RENT) && SCHOOLS.length); b.hidden = !dual; if (!dual) return;
+  const stu = document.body.classList.contains("stumode"), to = DUAL_STU ? "student" : "renter"; b.textContent = stu ? "Switch to staff" : DUAL_STU ? "My training" : "My rentals"; b.title = stu ? "Back to the school's staff pages" : DUAL_STU ? "See your own training as a student" : "Book and see your own rentals";
+  b.onclick = () => { store.set("ckr:viewAs", stu ? "staff" : to); location.hash = ""; location.reload(); }; }
 async function afterSignIn(user) {
   if (await needMfaStep()) { MFA_USER = user; ready = true; showGate("mfa"); return; }
   ME = user.id; MYNAME = (user.user_metadata && user.user_metadata.name) || (user.email || "").split("@")[0];
@@ -1692,8 +1841,9 @@ async function afterSignIn(user) {
   if (!SCHOOLS.length) { try { const [{ data: sa }, { data: ra }] = await Promise.all([SB.from("student_accounts").select("student_id, school_id").eq("user_id", ME).maybeSingle(), SB.from("renter_accounts").select("person_id, school_id").eq("user_id", ME).maybeSingle()]); DUAL_R = { sa, ra };
     if (sa && ra && store.get("ckr:as2", "student") === "renter") { ready = true; await enterRenterMode(ra); return; } if (sa) { ready = true; await enterStudentMode(sa); return; } } catch (e) {} }
   // someone who is both staff and a student (an owner or office staff in training) gets a switch at the top
-  DUAL_STU = null; if (SCHOOLS.length) { try { const { data: sa } = await SB.from("student_accounts").select("student_id, school_id").eq("user_id", ME).maybeSingle(); DUAL_STU = sa || null; } catch (e) {} }
+  DUAL_STU = null; DUAL_RENT = null; if (SCHOOLS.length) { try { const [{ data: sa }, { data: ra }] = await Promise.all([SB.from("student_accounts").select("student_id, school_id").eq("user_id", ME).maybeSingle(), SB.from("renter_accounts").select("person_id, school_id").eq("user_id", ME).maybeSingle()]); DUAL_STU = sa || null; DUAL_RENT = ra || null; } catch (e) {} }
   paintModeBtn(); if (DUAL_STU && store.get("ckr:viewAs", "staff") === "student") { ready = true; await enterStudentMode(DUAL_STU); paintModeBtn(); return; }
+  if (DUAL_RENT && store.get("ckr:viewAs", "staff") === "renter") { ready = true; await enterRenterMode(DUAL_RENT); paintModeBtn(); return; }
   if (!SCHOOLS.length) { try { const { data: ra } = await SB.from("renter_accounts").select("person_id, school_id").eq("user_id", ME).maybeSingle(); if (ra) { ready = true; await enterRenterMode(ra); return; } } catch (e) {} }
   if (!SCHOOLS.length) { ready = true; showGate("school"); return; }
   if (!SCHOOLS.some(s => s.id === prefs.school)) { prefs.school = SCHOOLS[0].id; savePrefs(); }
@@ -3035,6 +3185,7 @@ async function renderSchool(skipFetch) {
     ${!admin && anySet() ? `<div class="sct" data-sct="setup"><div id="setupBox2" class="setwrap">${setSearchHtml()}${moreSetupHtml(false)}</div></div>` : ""}
     <div class="sct" data-sct="you">${mySetHtml()}${caps().teach && (settingsOf().firstFlight || {}).perCfi ? `<section class="setsec"><h3 class="sect">My discovery-flight message</h3><p class="meta setwhat">What prospects read before flying with you. Leave empty to use the school's.</p><div class="panel"><textarea id="myExpect" class="f" rows="3" maxlength="1200"></textarea></div></section>` : ""}${!admin && isChiefMe() ? `<section class="setsec" id="chiefExp"><h3 class="sect">Exports</h3><p class="meta setwhat">Endorsements and training records, ready for the FAA. Every export is logged.</p><div class="panel">${exportsHtml()}</div></section>` : ""}${indepBoxHtml()}
     ${feat("availability") && caps().teach ? `<div class="panel" id="availBox" style="margin-top:18px"><p class="meta">Loading your availability…</p></div>` : ""}
+    ${school() && settingsOf().kind !== "cfi" ? `<div class="panel" id="toBox" style="margin-top:18px"><p class="meta">Loading time off…</p></div>` : ""}
     <h3 class="sect">My records</h3><div class="panel"><p class="meta" style="margin:0 0 8px">Every endorsement you've given and lesson you've signed (14 CFR 61.189). They stay yours even if you leave this school, and nothing is ever deleted automatically.</p><div class="row"><button class="btn" id="myRecs">Download my records (spreadsheet)</button></div><p class="meta" id="recMsg" style="margin:6px 0 0"></p></div>
     <h3 class="sect">Your instructor certificate and signature</h3>
     <div class="panel"><p class="meta" style="margin:0 0 8px">When you finish a lesson the app shows the logbook entry to write: the maneuvers trained, then your CFI number, date and signature line (14 CFR 61.51(h), 61.189). Fill these in once to have them pre-printed. Stored with your account only.</p><div id="cfiBox"></div></div>
@@ -3048,7 +3199,7 @@ async function renderSchool(skipFetch) {
   </div>`;
   bindSchoolTabs(el, admin);
   const m = t => $("#scMsg").textContent = t, ym = t => $("#youMsg").textContent = t, bm = t => $("#bkMsg").textContent = t;
-  try { bindIndepBox(); } catch (e) {} { const cv = $("#covBox"); if (cv) cv.addEventListener("toggle", () => { if (cv.open) renderCoverage(); }, { once: false }); } renderProfileBox(); renderBankBox(); renderDocsBox().catch(() => {}); renderAvailBox().catch(() => {}); renderMfaBox().catch(() => {}); if (admin) { renderProblemBox().catch(() => {}); renderAuditBox().catch(() => {}); bindLogoBox(sc); bindThemeBox(sc); }
+  try { bindIndepBox(); } catch (e) {} { const cv = $("#covBox"); if (cv) cv.addEventListener("toggle", () => { if (cv.open) renderCoverage(); }, { once: false }); } renderProfileBox(); renderBankBox(); renderDocsBox().catch(() => {}); renderAvailBox().catch(() => {}); renderTimeOffBox($("#toBox")).catch(() => {}); renderMfaBox().catch(() => {}); if (admin) { renderProblemBox().catch(() => {}); renderAuditBox().catch(() => {}); bindLogoBox(sc); bindThemeBox(sc); }
   $("#bkJson").onclick = () => backupJSON(bm); if ($("#bkEvery")) bindBackupBox();
   $("#bkCsv").onclick = () => reportCSV(bm);
   const rs = $("#bkRestore"); if (rs) rs.onchange = () => { const f = rs.files && rs.files[0]; if (f) restoreBackup(f, bm); rs.value = ""; };
@@ -4908,7 +5059,7 @@ function planStats(y, plan) {
 function daysSince(d) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); if (!m) return null; const t = new Date(+m[1], +m[2] - 1, +m[3]), n = new Date(); n.setHours(0, 0, 0, 0); return Math.round((n - t) / 864e5); }
 const dayClass = d => d === null ? "none" : d < 7 ? "ok" : d <= 14 ? "warn" : "bad";
 /* ----- milestone board (Dashboard → Milestones): who is close to a solo, cross-country, stage check or checkride ----- */
-let OV_TAB = store.get("ckr:ovtab", "students"), OV_SCORE = store.get("ckr:ovscore", "all");
+let OV_TAB = store.get("ckr:ovtab", null) || "students", OV_TAB_SET = !!store.get("ckr:ovtab", null), OV_SCORE = store.get("ckr:ovscore", "all");
 const isoOf = ms => { const d = new Date(ms); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 const rmShort = r => { const t = [...(r.tags || []), r.text].filter(Boolean).join(" · "); return t.length > 110 ? t.slice(0, 108) + "…" : t; };
 // every dated 1–5 maneuver grade in a training plan
@@ -5161,6 +5312,7 @@ async function renderOverview() {
   loadAircraft(true).then(async () => { let sa = "", ha = "", rn = ""; try { await loadHolds(true); } catch (e) {} try { sa = await staffAlertsHtml(); } catch (e) {} try { ha = await holdAlertsHtml(); } catch (e) {} try { rn = await recordsNagHtml(); } catch (e) {} if (!bx.isConnected) return; let mn = "", sl = ""; try { mn = await mfaNagHtml(); } catch (e) {} try { sl = await slogPendingAlert(); } catch (e) {} if (!bx.isConnected) return; bx.innerHTML = backupNagHtml() + ha + sa + sl + rn + (feat("aircraft") ? mxWarnHtml() : "") + mn; bindMxWarn(bx); bindMfaNag(bx); bx.querySelectorAll("[data-slgo]").forEach(z => z.onclick = () => openStudent(z.dataset.slgo, "student")); bindStaffAlerts(bx); bindHoldAlerts(bx); bindRecordsNag(bx); holdRequestPopup().catch(() => {}); compactAlerts(bx); paintDashNeeds(bx); const bn = $("#bkNag"); if (bn) bn.onclick = () => { setTimeout(() => { const b = $("#bkEvery"); if (b) b.scrollIntoView({ block: "center" }); }, 700); }; const bl = $("#bkLater"); if (bl) bl.onclick = () => { store.set("ct:bkLater:" + school().id, Date.now()); bx.querySelector(".bknag").remove(); }; }).catch(() => {});
   const chiefView = !isLite() && (caps().admin || !!(school() || {}).canSyl) && !soloCfi() && MEMBERS.filter(TEACHER).length > 1;
   const statsView = !isLite() && (caps().admin || !!(school() || {}).canSyl) && !soloCfi();
+  if (!OV_TAB_SET && statsView && myPref("statsFirst") === true) OV_TAB = "school";
   if (OV_TAB === "ins" && !chiefView) OV_TAB = "students"; if (OV_TAB === "school" && !statsView) OV_TAB = "students";
   const tabs = `<div class="segtabs ovtabs" role="tablist">${statsView ? `<button data-ovtab="school" role="tab" class="${OV_TAB === "school" ? "on" : ""}">School</button>` : ""}<button data-ovtab="students" role="tab" class="${!["ms", "ins", "school"].includes(OV_TAB) ? "on" : ""}">Students</button><button data-ovtab="ms" role="tab" class="${OV_TAB === "ms" ? "on" : ""}">Milestones</button>${chiefView ? `<button data-ovtab="ins" role="tab" class="${OV_TAB === "ins" ? "on" : ""}">Instructors</button>` : ""}</div>`;
   if (OV_TAB === "ms") return renderMilestones(el, tabs);
@@ -5934,7 +6086,7 @@ async function flushMx() {
 window.addEventListener("online", () => flushMx());
 async function saveMx(a, mx) {
   if (!navigator.onLine) return saveMxLater(a, mx);
-  if (!(caps().maint || caps().office)) { const { data, error: e0 } = await SB.from("aircraft").select("mx").eq("id", a.dbId).maybeSingle(); if (e0 && netFail(e0)) return saveMxLater(a, mx); if (!e0 && data) mx = mergeMx(data.mx || {}, mx); }
+  if (!mxEdit()) { const { data, error: e0 } = await SB.from("aircraft").select("mx").eq("id", a.dbId).maybeSingle(); if (e0 && netFail(e0)) return saveMxLater(a, mx); if (!e0 && data) mx = mergeMx(data.mx || {}, mx); }
   const { error } = await SB.rpc("set_aircraft_mx", { p_id: a.dbId, p_mx: mx });
   if (error && netFail(error)) return saveMxLater(a, mx);
   if (error) throw new Error(/set_aircraft_mx|function|schema cache/i.test(error.message || "") ? "Tach and inspections need the 2.0 database update: run schema.sql again in Supabase (safe to rerun)." : errText(error));
@@ -5946,12 +6098,12 @@ function saveMxLater(a, mx) {
   setSync("Offline: saved on this device. It uploads by itself when you have signal.");
 }
 function openMx(a, then) {
-  if (!a || !a.dbId) return; const m = mxState(a), ins = caps().maint || caps().office;
-  dlgShell(`${esc(a.tail || a.model)}: tach and inspections`, `<p class="meta" style="margin:0">${ins ? "Keep these current. The dashboard warns when an inspection could come due before a scheduled checkride." : "Log the tach. Maintenance, the office or an admin keeps the inspection dates."}</p>
+  if (!a || !a.dbId) return; const m = mxState(a), ins = mxEdit();
+  dlgShell(ins ? `${esc(a.tail || a.model)}: tach and inspections` : `${esc(a.tail || a.model)}: log the tach`, `<p class="meta" style="margin:0">${ins ? "Keep these current. The dashboard warns when an inspection could come due before a scheduled checkride." : "Log the tach. Maintenance keeps the inspection dates."}</p>
     <div class="sgrid"><label class="meta">Current tach<input id="mxTach" type="number" inputmode="decimal" step="0.1" min="0" value="${m.tach ?? ""}" placeholder="e.g. 4312.6" style="width:100%;min-height:44px"></label>
-    <label class="meta">Next 100-hour due at (tach)<input id="mxH100" type="number" inputmode="decimal" step="0.1" min="0" value="${m.h100 ?? ""}" placeholder="e.g. 4380.0" style="width:100%;min-height:44px" ${ins ? "" : "disabled"}></label>
-    <label class="meta">Annual due by<input id="mxAnn" type="date" value="${esc(m.annual)}" style="width:100%;min-height:44px" ${ins ? "" : "disabled"}></label></div>`, async () => {
-    const t = $("#mxTach").value.trim(), h = $("#mxH100").value.trim(), an = $("#mxAnn").value, tach = t ? mxNum(t) : null, h100 = h ? mxNum(h) : null;
+    ${ins ? `<label class="meta">Next 100-hour due at (tach)<input id="mxH100" type="number" inputmode="decimal" step="0.1" min="0" value="${m.h100 ?? ""}" placeholder="e.g. 4380.0" style="width:100%;min-height:44px"></label>
+    <label class="meta">Annual due by<input id="mxAnn" type="date" value="${esc(m.annual)}" style="width:100%;min-height:44px"></label>` : ""}</div>`, async () => {
+    const t = $("#mxTach").value.trim(), h = ins ? $("#mxH100").value.trim() : "", an = ins ? $("#mxAnn").value : "", tach = t ? mxNum(t) : null, h100 = h ? mxNum(h) : null;
     if (t && (tach == null || tach < 0 || tach > 99999)) throw new Error("Tach time is a number like 4312.6.");
     if (h && (h100 == null || h100 < 0 || h100 > 99999)) throw new Error("The 100-hour tach is a number like 4380.0.");
     if (tach != null && h100 != null && h100 > tach + 100.05) throw new Error(`The next 100-hour (${h100.toFixed(1)}) is more than 100 hours past the current tach (${tach.toFixed(1)}). Check both numbers.`);
@@ -5978,7 +6130,7 @@ function mxWarnings() {
 }
 function mxWarnHtml() {
   let ws = []; try { ws = mxWarnings(); } catch (e) { return ""; } if (!ws.length) return "";
-  return `<div class="mxwarn">${ws.map((w, i) => `<div class="mxw ${w.lvl}"><span>${esc(w.txt)}${w.held ? " <b>On hold for it.</b>" : w.asked ? " <b>Hold requested.</b>" : ""}</span>${w.lvl === "red" && !w.held && !w.asked ? `<button class="btn" data-mxhold="${i}">${caps().office ? "Hold the airplane" : "Request a hold"}</button>` : ""}<button class="btn ghost" data-mxopen="${esc(w.a.id)}">Update</button></div>`).join("")}</div>`;
+  return `<div class="mxwarn">${ws.map((w, i) => `<div class="mxw ${w.lvl}"><span>${esc(w.txt)}${w.held ? " <b>On hold for it.</b>" : w.asked ? " <b>Hold requested.</b>" : ""}</span>${w.lvl === "red" && !w.held && !w.asked ? `<button class="btn" data-mxhold="${i}">${caps().office ? "Hold the airplane" : "Request a hold"}</button>` : ""}${mxEdit() ? `<button class="btn ghost" data-mxopen="${esc(w.a.id)}">Update</button>` : ""}</div>`).join("")}</div>`;
 }
 function bindMxWarn(box) {
   let ws = []; try { ws = mxWarnings(); } catch (e) {}
@@ -7139,6 +7291,24 @@ async function publishStudentView(force) {
 }
 // which students have the student app (an account or a live invite)
 let STU_LINKS = {};
+/* 2.5: the owner gives a student or renter staff roles (maintenance, office, instructor); one login, a switch at the top */
+const STAFF_ROLE_OPTS = [["instructor", "Instructor", "Teaches and books lessons"], ["office", "Office", "Front desk, people, billing"], ["maintenance", "Maintenance", "Inspections, squawks, the maintenance log"]];
+function staffRolesHtml(uid, fn) { const m = uid ? MEMBERS.find(z => z.user_id === uid && z.active !== false) : null, have = m ? [m.role, ...(m.also || [])] : [];
+  return `<details class="setmore staffroles" ${have.length ? "open" : ""}><summary>${fn} also works at the school?</summary>
+    ${uid ? `<p class="meta" style="margin:6px 0">Only you can give staff roles. ${fn} keeps one login and gets a switch at the top between their staff pages and their own training.</p>
+    <div class="featlist">${STAFF_ROLE_OPTS.map(([r, t, d]) => `<label class="ckl"><input type="checkbox" data-srole="${r}" ${have.includes(r) ? "checked" : ""}> <span><b>${t}</b> <span class="meta">${d}</span></span></label>`).join("")}</div>
+    <div class="row" style="margin-top:6px"><button class="btn" data-srsave="1">Save roles</button><span class="meta" data-srmsg></span></div>` : `<p class="meta" style="margin:6px 0">${fn} needs to sign in to the app first. Send their link, then come back here to give them a role.</p>`}</details>`; }
+async function openStaffRoles(p) { let uid = null;
+  try { if (p.student_id) { const { data } = await SB.from("student_accounts").select("user_id").eq("student_id", p.student_id).maybeSingle(); uid = data && data.user_id; }
+    if (!uid) { const { data } = await SB.from("renter_accounts").select("user_id").eq("person_id", p.id).maybeSingle(); uid = data && data.user_id; } } catch (e) {}
+  const fn = esc(String(p.name || "").split(" ")[0]);
+  dlgShell(`Staff roles: ${esc(p.name)}`, `<div id="srDlg">${staffRolesHtml(uid, fn).replace("<details class=\"setmore staffroles\"", "<details open class=\"setmore staffroles\"")}</div>`, async () => {}, "Done"); bindStaffRoles($("#srDlg"), uid, p.name); }
+function bindStaffRoles(box, uid, name) { const b = box.querySelector("[data-srsave]"); if (!b || !uid) return;
+  b.onclick = async () => { const roles = [...box.querySelectorAll("[data-srole]:checked")].map(c => c.dataset.srole), msg = box.querySelector("[data-srmsg]"); b.disabled = true;
+    const { error } = await SB.rpc("set_staff_roles", { p_school: school().id, p_user: uid, p_roles: roles, p_name: name || "" }); b.disabled = false;
+    if (error) { msg.textContent = /set_staff_roles|function|schema cache/i.test(error.message || "") ? "This needs the latest database update (schema.sql)." : errText(error); return; }
+    try { const m = await memberQuery(school().id); if (!m.error) MEMBERS = m.data || []; } catch (e) {}
+    msg.textContent = roles.length ? `Saved: ${roles.map(r => (STAFF_ROLE_OPTS.find(z => z[0] === r) || [, r])[1]).join(", ")}. They see it next time they open the app.` : "Staff roles removed."; }; }
 async function loadStuLinks() {
   const sc = school(); if (!sc || !SB) return; STU_LINKS = {};
   const [a, i] = await Promise.all([SB.from("student_accounts").select("student_id, user_id, created_at").eq("school_id", sc.id), SB.from("student_invites").select("code, student_id, expires_at, used_by").eq("school_id", sc.id)]);
@@ -7156,8 +7326,7 @@ async function renderStudentAccess() {
   box.innerHTML = `<div class="panel stuapp"><div class="row" style="justify-content:space-between"><h3 style="font-size:19px;margin:0">Student app</h3>${k.acct ? `<span class="hchip act">${esc(x.name)} is connected</span>` : k.inv ? `<span class="hchip due">Invite waiting</span>` : `<span class="hchip">Not invited yet</span>`}</div>
     <p class="meta" style="margin:4px 0 8px">${fn} sees a simple, encouraging summary on their phone: next lesson, homework checklist, progress, hours and dates. Never raw grades, scores or anything marked Instructors only.</p>
     ${k.acct ? `<div class="row"><button class="btn" id="saPrev">Preview as student</button><button class="btn" id="saSync">Update now</button><button class="btn ghost" id="saOff">Remove access</button></div>
-      ${myRole() === "admin" ? `<details class="setmore" ${x.staffOk ? "open" : ""}><summary>${fn} also works at the school (an owner or office staff who's training)?</summary>
-        <label class="ckl" style="margin-top:6px"><input type="checkbox" id="saStaff" ${x.staffOk ? "checked" : ""}> <span><b>Allow ${fn} to also have staff access</b> <span class="meta">Off for every student unless you turn it on.</span></span></label><p class="meta" style="margin:6px 0 0">Then send ${fn} the staff invite link from <b>School → School → Invite instructors</b>. They open it while signed in to this same student account. Their training stays exactly as it is, and the app gives them a switch at the top between <b>Staff</b> and <b>My training</b>. Then set their role on <b>School → People</b>.</p></details>` : ""}`
+      ${myRole() === "admin" ? staffRolesHtml(k.acct && k.acct.user_id, fn) : ""}`
       : `<ol class="invsteps">
         ${step(1, !k.inv, !!k.inv, `Make ${fn}'s invite link`, k.inv ? "" : `<button class="btn pri" id="saNew">Make invite link</button>`)}
         ${step(2, !!k.inv, false, `Send it to ${fn}`, k.inv ? `<div class="row invsend"><a class="btn pri" id="saSms" href="sms:?&body=${msgTxt}">Text it</a><a class="btn" id="saMail" href="mailto:?subject=${encodeURIComponent("Your Clearing Turn student app")}&body=${msgTxt}">Email it</a><button class="btn" id="saCopy">Copy link</button>${navigator.share ? `<button class="btn" id="saShare">Share…</button>` : ""}</div><input readonly id="saLink" value="${esc(link)}" aria-label="Invite link" class="invlink"><p class="meta" style="margin:4px 0 0">Works once, until ${esc(new Date(k.inv.expires_at).toLocaleDateString())}. Lost it? <button class="linkbtn" id="saNew">Make a new link</button> (the old one stops working).</p>` : `<span class="meta">By text, email or any app. The link is only for ${fn}.</span>`)}
@@ -7182,7 +7351,7 @@ async function renderStudentAccess() {
   const cp = $("#saCopy"); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText($("#saLink").value); cp.textContent = "Copied"; } catch (e) { $("#saLink").select(); msg("Select the link and copy it."); } };
   { const shb = $("#saShare"); if (shb) shb.onclick = async () => { try { await navigator.share({ title: "Your Clearing Turn student app", text: `Hi ${x.name.split(" ")[0]}, here's your link to the Clearing Turn student app.`, url: $("#saLink").value }); } catch (e) {} }; }
   const off = $("#saOff"); if (off) off.onclick = async () => { if (off.dataset.sure !== "1") { off.dataset.sure = "1"; off.textContent = "Tap again: remove access"; return; } const { error } = await SB.from("student_accounts").delete().eq("student_id", x.id); if (error) return msg(errText(error)); await SB.from("student_views").delete().eq("student_id", x.id); renderStudentAccess(); };
-  { const sf = $("#saStaff"); if (sf) sf.onchange = async () => { const { error } = await SB.from("students").update({ staff_ok: sf.checked }).eq("id", x.id); if (error) { sf.checked = !sf.checked; return msg(/staff_ok|schema cache|column/i.test(error.message || "") ? "This needs the latest database update (run schema.sql in Supabase)." : errText(error)); } x.staffOk = sf.checked; msg(sf.checked ? `${x.name.split(" ")[0]} can now join as staff with the staff invite link.` : "Staff access is off for this student."); }; }
+  bindStaffRoles(box, k.acct && k.acct.user_id, x.name);
   const sy = $("#saSync"); if (sy) sy.onclick = async () => { sy.disabled = true; await publishStudentView(true); msg("Updated."); sy.disabled = false; };
   const pv = $("#saPrev"); if (pv) pv.onclick = () => previewAsStudent(x);
   [["#saAcs", "acs"], ["#saAcsQ", "acsQuiz"], ["#saCkrN", "ckrNotes"]].forEach(([id, k]) => { const c = $(id); if (c) c.onchange = async e => { try { await changeNotes(x, n2 => { n2.share = { ...(n2.share || {}), [k]: e.target.checked, at: Date.now(), by: ME }; }); publishStudentView(true).catch(() => {}); } catch (er) { msg(er.message); } }; });
@@ -7757,7 +7926,7 @@ function auditLine(r) {
   const d = r.detail || {}, nm = d.name || mname(r.target) || "Someone", by = mname(r.actor) || (r.actor ? "someone" : "the system");
   const t = { joined: `${nm} joined as ${ROLEW(d.role)}`, left: `${nm} left the school`, deleted: `${nm}'s membership was deleted`, removed: `${nm} was removed`, reinstated: `${nm} was reinstated`,
     role: `${nm}: ${d.from !== d.to ? ROLEW(d.from) + " → " + ROLEW(d.to) : "role"}${JSON.stringify(d.also_from || []) !== JSON.stringify(d.also_to || []) ? " · also " + ((d.also_to || []).map(ROLEW).join(", ") || "nothing else") : ""}`,
-    syllabus_access: `${nm} ${d.to ? "can now" : "can no longer"} edit syllabi`, renamed: `School renamed from “${d.from}” to “${d.to}”`,
+    syllabus_access: `${nm} ${d.to ? "can now" : "can no longer"} edit syllabi`, staff_roles: `${nm}: staff roles ${(d.roles || []).length ? "set to " + d.roles.map(ROLEW).join(", ") : "removed"}`, renamed: `School renamed from “${d.from}” to “${d.to}”`,
     settings: d.kind_from !== d.kind_to && d.kind_to ? `Plan changed to ${({ cfi: "Independent CFI", school: "Flight school", full: "Full operation" })[d.kind_to] || d.kind_to}` : `Settings changed${(d.changed || []).length ? ": " + d.changed.map(k => SET_NAMES[k] || k).join(", ") : ""}`,
     logo: "Logo changed", student_moved_in: `${nm} moved in from ${d.from || "another workspace"}`, student_moved_out: `${nm} moved to ${d.to || "another workspace"}` }[r.action] || r.action;
   return `<div class="audrow"><span>${esc(t)}</span><span class="meta">${esc(new Date(r.at).toLocaleString([], { month: "numeric", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }))}${r.action !== "joined" && r.action !== "left" ? " · by " + esc(by) : ""}</span></div>`;
@@ -8311,9 +8480,11 @@ function buildBnav() {
   const cur = a => a.getAttribute("aria-current") === "page";
   const main = vis.length <= 5 ? vis : vis.slice(0, 4), rest = vis.length <= 5 ? [] : vis.slice(4);
   bar.innerHTML = main.map(a => `<a href="${a.getAttribute("href")}" class="${cur(a) ? "on" : ""}" data-bv="${a.dataset.v}">${navIco(a.dataset.v)}<span>${esc(lab(a))}</span></a>`).join("") +
-    (rest.length ? `<button type="button" id="bnavMore" class="${rest.some(cur) ? "on" : ""}" aria-expanded="${!more.hidden}">${navIco("more")}<span>More</span></button>` : "");
-  more.innerHTML = rest.map(a => `<a href="${a.getAttribute("href")}" class="${cur(a) ? "on" : ""}">${navIco(a.dataset.v)}<span>${esc(lab(a))}</span></a>`).join("");
-  if (!rest.length) more.hidden = true;
+    (rest.length || (matchMedia("(max-width:480px)").matches && !document.body.classList.contains("stumode")) ? `<button type="button" id="bnavMore" class="${rest.some(cur) ? "on" : ""}" aria-expanded="${!more.hidden}">${navIco("more")}<span>More</span></button>` : "");
+  const small = matchMedia("(max-width:480px)").matches && !document.body.classList.contains("stumode"), xtra = small ? `${$("#simpleBtn") ? `<button type="button" class="bmx" data-bmx="simpleBtn">${navIco("more")}<span>Simple view on or off</span></button>` : ""}` : "";
+  more.innerHTML = rest.map(a => `<a href="${a.getAttribute("href")}" class="${cur(a) ? "on" : ""}">${navIco(a.dataset.v)}<span>${esc(lab(a))}</span></a>`).join("") + xtra;
+  more.querySelectorAll("[data-bmx]").forEach(b => b.onclick = () => { more.hidden = true; const t = document.getElementById(b.dataset.bmx); if (t) t.click(); });
+  if (!rest.length && !xtra) more.hidden = true;
   const mb = document.getElementById("bnavMore"); if (mb) mb.onclick = () => { more.hidden = !more.hidden; mb.setAttribute("aria-expanded", String(!more.hidden)); };
   more.querySelectorAll("a").forEach(a => a.onclick = () => { more.hidden = true; });
 }
@@ -8636,7 +8807,7 @@ function bindSquawks0(box, a, redraw) {
 function markFlown(kind, r) { const a = CUR_AC; if (kind === "GND" || !a || !a.dbId || !a.tail) return; const d = r.date || today(), mx = a.mx || {}; if (mx.lastFlight && mx.lastFlight.day >= d) return; saveMx(a, { ...mx, lastFlight: { day: d, by: ME } }).catch(() => {}); }
 /* the airplane's maintenance panel on its card: holds (+ history), inspections, squawks, missed tach */
 async function acMaintPane(p, a) {
-  await loadHolds(true); const c = caps(), editI = c.maint || c.office, h = acHold(a), hist = HOLDS.filter(z => z.aircraft_id === a.dbId), up = hist.filter(holdUpcoming);
+  await loadHolds(true); const c = caps(), editI = mxEdit(), h = acHold(a), hist = HOLDS.filter(z => z.aircraft_id === a.dbId), up = hist.filter(holdUpcoming);
   const redraw = () => acMaintPane(p, a);
   p.innerHTML = `<div class="mxpane">${airworthyHtml(a)}
     <section><h3>Holds</h3>${h ? `<p><span class="hchip due">On hold</span> ${esc(holdLabel(h))} ${canHold(h.kind) ? `<button class="btn xs" data-lift="${esc(h.id)}">Lift</button>` : ""}</p>` : `<p class="meta">Not on hold.</p>`}
@@ -8644,7 +8815,7 @@ async function acMaintPane(p, a) {
       <div class="row">${groundBtn(a)}${c.office || c.maint ? `<button class="btn" id="mpHold">Hold the airplane</button>` : ""}${(c.maint || c.office || c.admin) && mxLists().length ? `<button class="btn ghost" id="mpList">Run a checklist</button>` : ""}${c.maint || c.office || c.admin ? `<button class="btn ghost" id="mpHist">Export the history</button>` : ""}${c.teach && !c.office ? `<button class="btn" id="mpReq">Request a hold</button>` : ""}</div>
       ${hist.length ? `<details><summary class="meta">History (${hist.length})</summary><ul class="reslist2">${hist.map(z => `<li><span>${esc(holdLabel(z))}<br><span class="meta">placed by ${esc(mname(z.placed_by) || "—")} ${esc(fmtD(String(z.placed_at).slice(0, 10)))}${z.lifted ? ` · lifted by ${esc(mname(z.lifted_by) || "—")} ${esc(fmtD(String(z.lifted_at || "").slice(0, 10)))}` : z.ends && z.ends < today() ? " · ended on its own" : ""}</span></span></li>`).join("")}</ul></details>` : ""}</section>
     ${tachMissing(a) ? `<section><p class="mxw yellow" style="margin:0"><span><b>Ending tach not logged</b> after the ${esc(fmtD(a.mx.lastFlight.day))} flight. The first instructor flying it next is asked for it.</span>${editI || c.teach ? `<button class="btn xs" data-acmx="${esc(a.id)}">Enter tach</button>` : ""}</p></section>` : ""}
-    <section><h3>Inspections</h3>${inspHtml(a, editI)}${editI ? "" : `<p class="meta">Maintenance, the office or an admin keeps these current.</p>`}</section>
+    <section><h3>Inspections</h3>${inspHtml(a, editI)}${editI ? "" : `<p class="meta">Maintenance keeps these current.</p>`}</section>
     ${isLite() ? "" : mxExtraHtml(a, editI)}
     ${isLite() ? "" : inopListHtml(a, editI)}
     <section>${await squawksHtml(a)}</section></div>`;
@@ -8811,8 +8982,8 @@ function openGaps(list, d) { const H0 = 7 * 60, H1 = 19 * 60, mins = iso => { co
   busy.forEach(([s0, e0]) => { if (s0 - t >= 60 && t < H1) out.push([t, Math.min(s0, H1)]); t = Math.max(t, e0); }); if (H1 - t >= 60) out.push([t, H1]);
   return out.filter(([a, b2]) => b2 - a >= 60).map(([a, b2]) => ({ s: pad2(Math.floor(a / 60)) + ":" + pad2(a % 60), e: pad2(Math.floor(b2 / 60)) + ":" + pad2(b2 % 60) })); }
 async function renderSchedule() {
-  const el = $("#schedBody"); if (!el) return; const c = caps();
-  try { await Promise.all([loadAircraft(), loadHolds()]); if (!MEMBERS.length) { const m = await memberQuery(school().id); if (!m.error) MEMBERS = m.data || []; } await schedPeople(); } catch (e) {}
+  const el = $("#schedBody"); if (!el) return; const c = caps(); if (!SCH.prefV) { SCH.prefV = true; const pv = myPref("schView"); if (pv) SCH.view = pv; }
+  try { await Promise.all([loadAircraft(), loadHolds(), loadTimeOff()]); if (!MEMBERS.length) { const m = await memberQuery(school().id); if (!m.error) MEMBERS = m.data || []; } await schedPeople(); } catch (e) {}
   const v = ["board", "wboard", "month", "week", "day", "list"].includes(SCH.view) ? SCH.view : "board";
   const monthStart = SCH.day.slice(0, 8) + "01", gridStart = (() => { const d = new Date(monthStart + "T12:00"); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayOf(d.toISOString()); })();
   const weekStart = (() => { const d = new Date(SCH.day + "T12:00"); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayOf(d.toISOString()); })();
@@ -8945,7 +9116,7 @@ async function renderSchedule() {
   }
   const nF = (f.ac ? 1 : 0) + (f.ins && f.ins !== ME ? 1 : 0) + (SCH.hideKeys || []).filter(k => k.startsWith("k:")).length, wk = [...Array(7)].map((_, i) => addDays(weekStart, i));
   el.innerHTML = `<div class="card schedcard">
-    <div class="schtop"><h2 style="font-size:clamp(26px,3.2vw,36px);margin:0">Schedule</h2></div>
+    <div class="schtop"><h2 style="font-size:clamp(26px,3.2vw,36px);margin:0">Schedule</h2>${(() => { const outs = (TOFF || []).filter(t => t.status === "approved" && t.starts <= SCH.day && t.ends >= SCH.day); return outs.length ? `<span class="schout" title="Time off">${ICO.clock}Out ${esc(fmtD(SCH.day))}: ${esc(outs.map(t => (mname(t.user_id) || "Someone").split(" ")[0] + (t.part === "am" ? " (AM)" : t.part === "pm" ? " (PM)" : "")).join(", "))}</span>` : ""; })()}</div>
     <div class="schnav"><div class="schnavl"><button class="btn ghost schar" id="schPrev" aria-label="Earlier">‹</button><label class="schdate"><span>${esc(title)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><input type="date" id="schDay" value="${SCH.day}" aria-label="Pick a day"></label><button class="btn ghost schar" id="schNext" aria-label="Later">›</button>${SCH.day !== today() ? `<button class="btn xs" id="schToday">Today</button>` : `<button class="btn xs" id="schToday" hidden>Today</button>`}</div>
       ${canBook() ? `<button class="btn pri" id="schNew">+ Book</button>` : ""}<div class="seg schviews">${[["board", "Day"], ["wboard", "Week"], ["month", "Month"], ["list", "List"], ...(window.__CKR_TEST || store.get("ckr:legacyViews", false) ? [["week", "Timeline"], ["day", "Columns"]] : [])].map(([k, t]) => `<button data-schv="${k}" class="${v === k || (v === "day" && k === "board") || (v === "week" && k === "wboard") ? "on" : ""}">${t}</button>`).join("")}</div></div>
     ${v === "day" || v === "board" ? `<div class="daystrip">${wk.map(d => { const n = shown.filter(b => dayOf(b.starts) === d).length; return `<button data-calday="${d}" class="${d === SCH.day && (v === "day" || v === "board") ? "sel" : ""} ${d === today() ? "today" : ""}"><span>${new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "narrow" })}</span><b>${+d.slice(8)}</b><i class="${n ? "on" : ""}"></i></button>`; }).join("")}</div>` : ""}
@@ -9156,6 +9327,7 @@ async function openBooking(b, pre) {
     if (!clash && outC) throw new Error(`${ins === ME ? "You're" : (mname(ins) || "That instructor").split(" ")[0] + " is"} busy ${hhmm(outC.starts)}–${hhmm(outC.ends)} outside ${(school() || {}).name || "the school"}.`);
     if (clash) throw new Error(`${clash.aircraft_id === ac && ac ? "That airplane" : "That instructor"} is already booked ${hhmm(clash.starts)}–${hhmm(clash.ends)}${bkWho(clash) ? " (" + bkWho(clash) + ")" : ""}.`);
     { const w = dutyBookWarn(ins, k, s, e, b && b.id); if (w && $("#dsSave").dataset.duty !== "1") { $("#dsSave").dataset.duty = "1"; throw new Error(w + " Tap Save again to book it anyway."); } }
+    { const w = await offBookWarn(ins, s); if (w && $("#dsSave").dataset.off !== "1") { $("#dsSave").dataset.off = "1"; throw new Error(w + " Tap Save again to book it anyway."); } }
     const lesT = les ? ($("#bkLes").selectedOptions[0] || {}).dataset.t || "" : "";
     const row = { school_id: school().id, kind: k, aircraft_id: ac, instructor_id: ins, student_id: sid, who: sid ? "" : pid ? (renters.find(p => p.id === pid) || {}).name || who : who, starts: s.toISOString(), ends: e.toISOString(), notes: cleanTitle($("#bkN").value).slice(0, 300), lesson_id: les || null, lesson_title: lesT.slice(0, 120), ...(pid || (b && b.person_id) ? { person_id: pid } : {}) };
     let r = b ? await SB.from("bookings").update(row).eq("id", b.id) : await SB.from("bookings").insert(row);
@@ -9168,7 +9340,7 @@ async function openBooking(b, pre) {
     if (m.annual && m.annual < d) out.push(`its annual is due ${fmtD(m.annual)}`); if (m.left != null && m.left < L) out.push(`it's ${m.left.toFixed(1)} h from its 100-hour`);
     w.innerHTML = out.length ? `<span class="badc">${esc(a.tail)}: ${esc(out.join(" and "))}.</span>` : ""; };
   const setLen = h => { if (lenTouched) return; const o = [...$("#bkL").options].find(z => +z.value === h); if (o) $("#bkL").value = String(h); };
-  const defLen = k => ({ discovery: 1, ground: 1.5, checkride: 3, maintenance: 2 })[k] || durOf((NX && NX.course) || "ppl");
+  const defLen = k => ({ discovery: 1, ground: 1.5, checkride: 3, maintenance: 2 })[k] || (+myPref("bkLen") || durOf((NX && NX.course) || "ppl"));
   const paint = () => { const k = $("#bkK").value, a = acs.find(z => z.dbId === $("#bkA").value), t = $("#bkT").value, L = lenNow();
     let end = ""; if (/^\d\d:\d\d$/.test(t) && L) { const m = (+t.slice(0, 2)) * 60 + (+t.slice(3)) + Math.round(L * 60); end = pad2(Math.floor(m / 60) % 24) + ":" + pad2(m % 60); }
     const sv = sel ? sel.value : "", nm = sv ? (sel.selectedOptions[0] || {}).textContent : $("#bkW") ? $("#bkW").value : "";
@@ -9421,7 +9593,7 @@ async function billPayroll(bb) {
 const NT = { list: [], at: 0, shown: new Set(store.get("ckr:ntShown", [])), rem: [] };
 const ntTime = n => { const st = (n.ref || {}).starts; return st ? new Date(st).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : ""; };
 async function loadNotices() {
-  if (!SB || !ME) return; try { const { data, error } = await SB.from("notifications").select("*"); if (!error) NT.list = (data || []).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, 80); } catch (e) {}
+  if (!SB || !ME) return; try { const { data, error } = await SB.from("notifications").select("*"); if (!error) NT.list = (data || []).filter(ntWanted).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, 80); } catch (e) {}
   NT.rem = await remindersFor().catch(() => []); NT.at = Date.now(); paintBell();
 }
 // my own bookings in the next 24 hours
@@ -9463,6 +9635,7 @@ function openInbox() {
     paintBell(); $("#shareDlg").classList.remove("on"); const r = n.ref || {};
     if (STU) { STU_TAB = "upcoming"; renderStudentApp(); } else if (RENT) { RENT.tab = "book"; if (r.starts) RENT.day = dayOf(r.starts) < today() ? today() : dayOf(r.starts); renderRenterApp(); }
     else if (r.request && n.kind === "request") openRequests("open");
+    else if (r.timeoff) { store.set("ckr:sct", "you"); location.hash = "school"; setTimeout(() => { const b = $("#toBox"); if (b) b.scrollIntoView({ block: "start", behavior: "smooth" }); }, 900); }
     else if (r.prospect && feat("office")) { OF.tab = "today"; store.set("ckr:oftab", "today"); location.hash = "office"; }
     else if (r.report) { store.set("ckr:sct", "setup"); location.hash = "school"; setTimeout(() => { const b = $("#probBox"); if (b) b.scrollIntoView({ block: "center" }); }, 900); }
     else if (r.booking) openBookingById(r.booking); });
@@ -9524,7 +9697,7 @@ const SET_GROUPS = [["schedule", "Scheduling", "Booking lengths, cancel cutoff, 
   ["training", "Training", "Part 61 or Part 141 hours"], ["office", "Office", "Sign-up form, how Hobbs times are checked, documents"], ["messages", "Messages", "Standard messages and who they can go to"],
   ["maintenance", "Maintenance", "Maintenance team set-up and checklists"], ["renters", "Renters", "Requirements to rent, club rules"], ["prospects", "Prospects", "The prospect page, first-flight checklist and follow-up"]];
 const PERM_ROLES = [["chief", "Chief instructors"], ["instructor", "Instructors"], ["office", "Office"], ["maintenance", "Maintenance"]];
-const permOf = g => (settingsOf().perms || {})[g] || [];
+const permOf = g => (settingsOf().perms || {})[g] || (g === "prospects" ? ["office"] : []);
 function canSet(g) { const s = school(); if (!s) return false; if (s.role === "admin") return true; const roles = permOf(g), me = MEMBERS.find(m => m.user_id === ME) || {};
   return roles.includes(s.role) || (s.also || []).some(r => roles.includes(r)) || (roles.includes("chief") && !!(me.can_edit_syllabus || s.canSyl)); }
 const anySet = () => SET_GROUPS.some(([g]) => canSet(g));
@@ -9609,10 +9782,24 @@ const MY_SET = [
   ["offWeek", ["office"], "Dashboard", "Open the office page on", "", "sel", "today", [["today", "Today"], ["week", "This week"]]],
   ["mxWindow", ["maint"], "Maintenance", "Plan inspections this far ahead", "", "sel", 6, [[3, "3 months"], [6, "6 months"], [12, "12 months"]]],
   ["mxWeekly", ["maint"], "Maintenance", "Weekly summary notice", "Mondays: what's coming due and open squawks.", "bool", true],
-  ["clock24", ["teach", "office", "maint"], "Display", "24-hour clock", "", "bool", false],
-  ["weekMon", ["teach", "office", "maint"], "Display", "Weeks start on Monday", "", "bool", true]];
+  ["mxHrsWarn", ["maint"], "Maintenance", "Flag a 100-hour this close", "Turns the bar amber on your dashboard.", "sel", 10, [[5, "5 hours"], [10, "10 hours"], [15, "15 hours"], [25, "25 hours"]]],
+  ["mxDaysWarn", ["maint"], "Maintenance", "Flag an annual this close", "", "sel", 30, [[14, "2 weeks"], [30, "30 days"], [45, "45 days"], [60, "60 days"]]],
+  ["mxViz", ["maint"], "Dashboard", "Charts on my dashboard", "Status tiles, what's coming due and squawk trends.", "bool", true],
+  ["bkLen", ["teach"], "Scheduling", "Usual lesson length", "New bookings start with this length.", "sel", 0, [[0, "The school's default"], [1, "1 hour"], [1.5, "1.5 hours"], [2, "2 hours"], [2.5, "2.5 hours"], [3, "3 hours"]]],
+  ["qaRole", ["office"], "Quick add", "Quick add starts as", "", "sel", "student", [["student", "A student"], ["renter", "A renter"], ["prospect", "A prospect"]]],
+  ["schView", ["all"], "Display", "The schedule opens on", "", "sel", "", [["", "Where I left it"], ["board", "Day"], ["wboard", "Week"], ["month", "Month"], ["list", "List"]]],
+  ["startTab", ["all"], "Display", "Open the app on", "", "sel", "dashboard", [["dashboard", "Dashboard"], ["schedule", "Schedule"], ["office", "Office"], ["aircraft", "Aircraft"]]],
+  ["statsFirst", ["admin"], "Display", "My dashboard opens on the school statistics", "Instead of your students.", "bool", false],
+  ["ntBook", ["all"], "Notices", "Bookings: new, moved or cancelled", "Turn off what you don't need in the bell. Important safety notices always come through.", "bool", true],
+  ["ntReq", ["all"], "Notices", "Requests and questions", "", "bool", true],
+  ["ntSq", ["all"], "Notices", "Squawks and maintenance", "", "bool", true],
+  ["ntMsg", ["all"], "Notices", "Messages from the school", "", "bool", true],
+  ["ntTime", ["all"], "Notices", "Time off", "", "bool", true]];
+// the bell shows only the kinds of notice this person wants (students and renters see everything; safety notices always show)
+const ntWanted = n => { if (typeof STU !== "undefined" && STU || typeof RENT !== "undefined" && RENT || !MYPREF) return true; const k = n.kind || "", g = /^(booked|cancelled|moved|changed|swap|answer|renter|reminder)$/.test(k) ? "ntBook" : /^(request|handoff|cfi|approval)$/.test(k) ? "ntReq" : /^(squawk|grounded|mx)/.test(k) ? "ntSq" : k === "message" ? "ntMsg" : k === "timeoff" ? "ntTime" : null;
+  if (/ground|unsafe/i.test(n.title || "")) return true; return !g || myPref(g) !== false; };
 const myPref = k => { const d = (MYPREF || {}).set || {}, z = MY_SET.find(q => q[0] === k); return k in d ? d[k] : z ? z[6] : undefined; };
-function mySetHtml() { const c = caps(), mine = MY_SET.filter(z => z[1].some(r => r === "teach" ? c.teach : r === "office" ? c.office : r === "maint" ? c.maint : false));
+function mySetHtml() { const c = caps(), mine = MY_SET.filter(z => z[1].some(r => r === "all" ? true : r === "admin" ? c.admin : r === "teach" ? c.teach : r === "office" ? c.office : r === "maint" ? c.maint : false) && (z[0] !== "startTab" || true));
   if (!mine.length) return ""; const groups = [...new Set(mine.map(z => z[2]))];
   return `<section class="setsec mysets"><h3 class="sect">My settings</h3><p class="meta setwhat">Only for you. The school's settings (Set-up) still apply on top.</p><div class="panel">${groups.map(g => `<p class="sk2" style="margin:8px 0 2px">${esc(g)}</p>${mine.filter(z => z[2] === g).map(([k, , , t, d, ty, def, opts]) => `<div class="setrow"><div class="setl"><b>${esc(t)}</b>${d ? `<span class="meta">${esc(d)}</span>` : ""}</div><div class="setc">${ty === "bool" ? `<label class="swl"><input type="checkbox" data-myset="${k}" ${myPref(k) ? "checked" : ""}> On</label>` : `<select class="f" data-myset="${k}">${opts.map(([v, n]) => `<option value="${v}" ${String(myPref(k)) === String(v) ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>`}</div></div>`).join("")}`).join("")}</div></section>`; }
 async function bindMySet() { await loadMyPrefs(); document.querySelectorAll("[data-myset]").forEach(i => i.onchange = async () => { const z = MY_SET.find(q => q[0] === i.dataset.myset); MYPREF.set = { ...(MYPREF.set || {}), [z[0]]: z[5] === "bool" ? i.checked : typeof z[6] === "number" ? +i.value : i.value }; await saveMyPrefs(); document.body.classList.toggle("biggrade", !!(MYPREF.set || {}).bigGrade); bkToast("Saved for you."); }); }
@@ -9627,6 +9814,11 @@ function moreSetupHtml(admin) { const st = settingsOf(), f = feats(), L = isLite
     admin ? `<section class="setsec"><h3 class="sect"><span class="setn">9</span>Who may change settings</h3><p class="meta setwhat">Let the chief instructor, instructors, office or maintenance change some settings themselves.</p><div class="panel">${permHtml()}</div></section>` : "",
     admin ? `<section class="setsec"><h3 class="sect"><span class="setn">9</span>Exports</h3><p class="meta setwhat">Records the FAA and the school need, ready to download, and your own exports: pick exactly the fields you want. Every export is logged.</p><div class="panel">${exportsHtml()}</div></section>` : "",
     admin ? `<section class="setsec"><h3 class="sect"><span class="setn">9</span>Owner's view of students</h3><p class="meta setwhat">Training details belong to the flight instructors.</p><div class="panel">${row("Owners who don't teach see only what running the school needs", "Names, contact details, hours, balances and overall progress. Grades, lesson notes, debriefs and remarks stay with instructors and the chief pilot. An owner who teaches (People tab: Teaches, or Chief instructor) sees everything. The database enforces this.", `<label class="swl"><input type="checkbox" id="setOwnPriv" ${st.ownerPrivate !== false ? "checked" : ""}> On</label>`)}</div></section>` : "",
+    admin && st.kind !== "cfi" ? `<section class="setsec"><h3 class="sect"><span class="setn">9</span>Time off</h3><p class="meta setwhat">Everyone on staff marks days they're out on a calendar (School → You). Choose whether time off needs approval, and from whom.</p><div class="panel">
+      ${row("Time off needs approval", "Off: marked days count right away. On: they wait for an approver and the person is told the answer.", `<label class="swl"><input type="checkbox" id="setToReq" ${(st.timeOff || {}).require ? "checked" : ""}> On</label>`)}
+      ${row("Who approves", "Gets a notice for each request. With no chief instructor named, the owner approves.", sel("setToWho", [["owner", "The owner"], ["chief", "The chief instructor"], ["either", "Either one"]], (st.timeOff || {}).approver || "owner"))}
+      ${row("Notice needed", "How far ahead people must ask. Sick days are always allowed.", sel("setToNot", [["", "Any time"], [3, "3 days"], [7, "1 week"], [14, "2 weeks"], [30, "1 month"]], (st.timeOff || {}).notice ?? ""))}
+      ${row("Everyone sees who's out", "Off: only the owner, office and approvers see others' time off. The schedule always shows who's out that day.", `<label class="swl"><input type="checkbox" id="setToAll" ${(st.timeOff || {}).showAll ? "checked" : ""}> On</label>`)}</div></section>` : "",
     sec("safety", "School rules and requirements", "Anything your school requires that the app doesn't have built in. Pick who it applies to; it shows on their pages, and can be required before booking.", rulesEditHtml("rule")),
     sec("safety", "School safety rules", "Extra limits everyone flies by, on top of the weather minimums. They show on lesson pages and wherever pilots decide to go or not.", rulesEditHtml("safety")),
     sec("training", "Part 61 or Part 141", "Which hour requirements the app checks students against.", partHtml()),
@@ -9640,15 +9832,18 @@ function moreSetupHtml(admin) { const st = settingsOf(), f = feats(), L = isLite
     L ? "" : sec("renters", "Requirements to rent", "What a renter must supply before they can book. They upload each item with its details and a photo; the office approves. Nothing is required unless you add it.", renterReqEditHtml()),
     L ? "" : sec("renters", "Club rules as a PDF", "Upload your club rules to the Documents library, then pick it here. Renters can open it any time.", clubPdfHtml()),
     L ? "" : sec("messages", "Standard messages", "Your own wording for common messages, so sending one takes a tap. The app fills in names, dates and times.", msgTplEditHtml()),
-    L ? "" : sec("prospects", "Prospect page and first flight", "What prospects see: nothing shows unless you turn it on.", prospectSetHtml())].join("");
+    L ? "" : sec("prospects", "Prospect page and first flight", "What prospects see: nothing shows unless you turn it on.", prospectSetHtml()),
+    L ? "" : sec("prospects", "Prospect page design", "Make the page yours: colors, lettering, the big headline, your photos, which sections show and in what order. The office can design it unless you change who may.", ppDesignHtml())].join("");
 }
 function bindMoreSetup(root) { const st = () => settingsOf();
   bindPageEditor($("#uiBox")); bindPerm(); bindRules(root); bindPart();
   { const o = $("#setOwnPriv"); if (o) o.onchange = () => setSv({ ownerPrivate: o.checked }, o.checked ? "Owners who don't teach no longer see grades and notes." : "Owners see training details."); }
   { const d = $("#setDutyBuf"); if (d) d.onchange = () => setSv({ dutyBuffer: +d.value }, "Saved."); }
+  { const put = (k, v, note) => setSv({ timeOff: { ...(st().timeOff || {}), [k]: v } }, note || "Saved."); const r = $("#setToReq"), w = $("#setToWho"), n = $("#setToNot"), al = $("#setToAll");
+    if (r) r.onchange = () => put("require", r.checked, r.checked ? "Time off now waits for approval." : "Time off counts right away."); if (w) w.onchange = () => put("approver", w.value); if (n) n.onchange = () => put("notice", n.value === "" ? null : +n.value); if (al) al.onchange = () => put("showAll", al.checked); }
   root.querySelectorAll("[data-hobbsck]").forEach(b => b.onclick = async () => { if (await setSv({ hobbsCheck: b.dataset.hobbsck }, "Saved.")) { root.querySelectorAll("[data-hobbsck]").forEach(z => z.classList.toggle("on", z === b)); } });
   root.querySelectorAll("[data-mxmode]").forEach(b => b.onclick = async () => { if (await setSv({ mxMode: b.dataset.mxmode }, "Saved.")) root.querySelectorAll("[data-mxmode]").forEach(z => z.classList.toggle("on", z === b)); });
-  bindExports(root); bindBillRole(); bindMxLists(root); bindSignupFormEdit(root); bindRenterReqEdit(root); bindClubPdf(root); bindMsgTplEdit(root); bindProspectSet(root); }
+  bindExports(root); bindBillRole(); bindMxLists(root); bindSignupFormEdit(root); bindRenterReqEdit(root); bindClubPdf(root); bindMsgTplEdit(root); bindProspectSet(root); bindPpDesign(root); }
 
 /* ---- the school's own sign-up form for students and renters (filled in from a join link) ---- */
 const SU_TYPES = [["text", "Text"], ["email", "Email"], ["phone", "Phone"], ["date", "Date"], ["doc", "Document (details and a photo)"]];
@@ -9808,7 +10003,7 @@ async function renderStats(el, chief) {
   el.innerHTML = `<p class="meta">Working out the numbers…</p>`; const D = await statsData(range); if (!el.isConnected) return;
   const now = today(), weeks = range / 7, byStu = new Map(D.sum.map(r => [r.student_id, r])), act = STUDENTS.filter(x => !x.archived), done = D.bk.filter(b => b.status === "done"), flown = done.filter(b => b.kind !== "ground" && b.kind !== "maintenance");
   const name = id => (act.find(x => x.id === id) || {}).name || "Student", ins = u => (MEMBERS.find(m => m.user_id === u) || {}).display_name || "Instructor";
-  const cards = [];
+  const cards = []; let overview = ""; try { overview = await statsOverviewHtml(D, range, chief); } catch (e) { console.warn(e); } if (!el.isConnected) return;
   // students against the average: grades when the owner may see them, otherwise lessons done per month
   if (stShow("students", chief)) { const useG = D.sum.some(r => r.avg_grade != null), rows = act.map(x => { const r = byStu.get(x.id) || {}, months = Math.max(1, (new Date(now) - new Date(r.started || now)) / (30 * 864e5));
       return { id: x.id, l: x.name, v: useG ? +r.avg_grade : (r.done || 0) / months }; }).filter(r => useG ? !isNaN(r.v) && r.v > 0 : true);
@@ -9860,7 +10055,7 @@ async function renderStats(el, chief) {
   el.innerHTML = `<div class="stwrap"><div class="row sttop"><div class="segtabs sm" role="tablist" aria-label="Period">${[[7, "Week"], [30, "Month"], [90, "Quarter"]].map(([d, n]) => `<button role="tab" data-strange="${d}" class="${range === d ? "on" : ""}">${n}</button>`).join("")}</div>
       ${caps().admin ? `<details class="stset"><summary class="btn ghost xs">Chart settings</summary><div class="panel"><div class="sgrid"><label class="meta">"Well below average" margin (grade points)<input class="f" type="number" min="0.1" max="3" step="0.1" id="stMargin" value="${o.margin}"></label><label class="meta">Flag students flying fewer than (flights a week)<input class="f" type="number" min="0" max="7" step="0.25" id="stMin" value="${o.minWeek}"></label></div>
         <div class="featlist">${ST_CHARTS.map(([k, n]) => `<label class="ckl"><input type="checkbox" data-stshow="${k}" ${stShow(k, chief) ? "checked" : ""}> <span>${esc(n)}</span></label>`).join("")}</div></div></details>` : ""}</div>
-    <div class="stgrid">${cards.join("")}</div></div>`;
+    ${overview}<h3 class="sect stdet">Details</h3><div class="stgrid">${cards.join("")}</div></div>`;
   el.querySelectorAll("[data-strange]").forEach(b => b.onclick = () => { STS.range = +b.dataset.strange; renderStats(el, chief); });
   el.querySelectorAll("[data-stwhy]").forEach(b => b.onclick = () => openHold(b.dataset.stwhy));
   el.querySelectorAll("[data-staddr]").forEach(b => b.onclick = async () => { const [sid, rid] = b.dataset.staddr.split("|"), x = STUDENTS.find(z => z.id === sid); if (!x) return;
@@ -10102,7 +10297,7 @@ function fillMsg(s) { const sc = school(), d = $("#smD") ? $("#smD").value : tod
 /* ---- quick add v2: just a name and a phone or email; prospect, student or renter; then the next step ---- */
 function openQuickAdd() {
   dlgShell("Add a person", `<p class="meta" style="margin:0">Only the name and a phone or email now. Everything else can wait.</p>
-    <div class="kindpick qakind">${[["prospect", "Interested (prospect)"], ["student", "Student"], ["renter", "Renter"], ["other", "Someone else"]].map(([v, n], i) => `<button type="button" class="kindbtn ${i ? "" : "on"}" data-qak="${v}"><b>${n}</b></button>`).join("")}</div>
+    <div class="kindpick qakind">${[["prospect", "Interested (prospect)"], ["student", "Student"], ["renter", "Renter"], ["other", "Someone else"]].map(([v, n]) => `<button type="button" class="kindbtn ${v === (myPref("qaRole") || "prospect") ? "on" : ""}" data-qak="${v}"><b>${n}</b></button>`).join("")}</div>
     <label class="meta">Full name<input id="qaN" class="f" maxlength="80" autocomplete="off"></label><div class="sgrid"><label class="meta">Phone<input id="qaP" class="f" type="tel" maxlength="30"></label><label class="meta">Email<input id="qaE" class="f" type="email" maxlength="120"></label></div>`, async () => {
     const k = $(".qakind .on").dataset.qak, name = cleanName($("#qaN").value).slice(0, 80), bad = nameProblem(name, "their name"); if (bad) throw new Error(bad);
     const phone = String($("#qaP").value || "").replace(/[^0-9+()\-. x]/g, "").slice(0, 30), email = clean($("#qaE").value, 120); if (!phone && !email) throw new Error("Add a phone number or an email.");
@@ -10146,6 +10341,8 @@ async function offerBookNext(x) { if (myPref("bookNext") === false || !feat("sch
 const SQ_SYS = ["Engine", "Propeller", "Fuel", "Oil", "Electrical", "Avionics / radios", "Instruments", "Lights", "Flight controls", "Landing gear, brakes, tires", "Doors, windows, seats", "Interior", "Other"];
 const SQ_ST = { open: ["Open", "t-rose"], inwork: ["In work", "t-amber"], deferred: ["Deferred", "t-violet"], fixed: ["Fixed", "t-green"] };
 const mayMx = () => { const c = caps(); return c.maint || c.office || c.admin; };
+// inspections, ADs, the maintenance log and the inoperative list: only people with the maintenance role or tag (and the owner)
+const mxEdit = () => !!caps().maint;
 const groundBtn = (a, m) => mayMx() && a.dbId ? ((m || mxState(a)).hold && (m || mxState(a)).hold.kind === "maintenance" ? `<button type="button" class="btn xs" data-rts="${esc(a.dbId)}">Back in service</button>` : `<button type="button" class="btn xs gnd" data-ground="${esc(a.dbId)}">Ground</button>`) : "";
 function bindGround(root, then) {
   root.querySelectorAll("[data-ground]").forEach(b => b.onclick = e => { e.stopPropagation(); const a = acList().find(z => z.dbId === b.dataset.ground) || {};
@@ -10195,23 +10392,22 @@ function bindSquawks(box, a, redraw) {
 
 /* the mechanic's availability (limited-availability schools) */
 const mxLimited = () => settingsOf().mxMode === "limited";
+const isMxPerson = () => { const sc = school() || {}; return sc.role === "maintenance" || (sc.also || []).includes("maintenance"); };
 let MXAV = null;
 async function loadMxAvail(force) { if (MXAV && !force) return MXAV; const mech = MEMBERS.filter(m => m.active !== false && (m.role === "maintenance" || (m.also || []).includes("maintenance"))); let rows = [];
   try { const { data } = await SB.from("availability").select("*").eq("school_id", school().id); rows = data || []; } catch (e) {}
-  MXAV = mech.map(m => ({ m, av: ((rows.find(r => r.user_id === m.user_id) || {}).data) || {} })); return MXAV; }
+  try { await loadTimeOff(); } catch (e) {} MXAV = mech.map(m => ({ m, av: ((rows.find(r => r.user_id === m.user_id) || {}).data) || {} })); return MXAV; }
 function mechIn(day) { if (!mxLimited() || !MXAV || !MXAV.length) return true; const wd = DAYS[(new Date(day + "T12:00").getDay() + 6) % 7];
-  return MXAV.some(({ av }) => { const days = av.mxDays; if (!days && !(av.away || []).length) return true; if (days && !days.includes(wd)) return false; return !(av.away || []).some(z => z.from <= day && (z.to || z.from) >= day); }); }
+  return MXAV.some(({ m, av }) => { if (typeof offOn === "function" && TOFF && offOn(m.user_id, day)) return false; if ((av.away || []).some(z => z.from <= day && (z.to || z.from) >= day)) return false;
+    const bl = av.blocks && av.blocks[wd]; if (av.blocks && Object.keys(av.blocks).length) return !!bl && Object.values(bl).some(v => v === "pref" || v === "ok"); const days = av.mxDays; return !days || days.includes(wd); }); }
 async function renderMxAvailBox(box) { if (!box) return; const { data } = await SB.from("availability").select("*").eq("school_id", school().id).eq("user_id", ME).maybeSingle(); const av = JSON.parse(JSON.stringify((data && data.data) || {}));
-  av.mxDays = av.mxDays || ["Mon", "Tue", "Wed", "Thu", "Fri"]; av.away = av.away || [];
-  const draw = () => { box.innerHTML = `<h3 style="font-size:20px;margin:0">When I'm available</h3><p class="meta" style="margin:4px 0 8px">Inspection planning works around this, so nothing comes due while you're away.</p>
-    <div class="row">${DAYS.map(d => `<label class="ckl"><input type="checkbox" data-mxd="${d}" ${av.mxDays.includes(d) ? "checked" : ""}> <span>${d}</span></label>`).join("")}</div>
-    <p class="sk2" style="margin:8px 0 2px">Away</p>${av.away.map((z, i) => `<div class="ofrow meta">${esc(fmtD(z.from))}${z.to && z.to !== z.from ? " – " + esc(fmtD(z.to)) : ""}${z.note ? " · " + esc(z.note) : ""} <button class="linkbtn" data-mxaway="${i}">Remove</button></div>`).join("") || `<p class="meta" style="margin:0">No time away set.</p>`}
-    <div class="sgrid"><label class="meta">From<input id="mxaF" type="date" min="${today()}"></label><label class="meta">To<input id="mxaT" type="date" min="${today()}"></label><label class="meta">Note<input id="mxaN" maxlength="80" placeholder="optional"></label></div>
-    <div class="row"><button class="btn xs" id="mxaAdd">Add time away</button><button class="btn pri xs" id="mxaSave">Save</button><span class="meta" id="mxaMsg"></span></div>`;
-    box.querySelectorAll("[data-mxd]").forEach(c => c.onchange = () => { av.mxDays = [...box.querySelectorAll("[data-mxd]:checked")].map(z => z.dataset.mxd); });
-    box.querySelectorAll("[data-mxaway]").forEach(b => b.onclick = () => { av.away.splice(+b.dataset.mxaway, 1); draw(); });
-    $("#mxaAdd").onclick = () => { const f = $("#mxaF").value, t = $("#mxaT").value || f; if (!f) return; if (t < f) return $("#mxaMsg").textContent = "The end is before the start."; av.away.push({ from: f, to: t, note: clean($("#mxaN").value, 80) }); av.away.sort((p, q) => p.from.localeCompare(q.from)); draw(); };
-    $("#mxaSave").onclick = async () => { av.away = av.away.filter(z => (z.to || z.from) >= today()); const { error } = await SB.from("availability").upsert({ user_id: ME, school_id: school().id, data: av, updated_at: new Date().toISOString() }); $("#mxaMsg").textContent = error ? errText(error) : "Saved."; MXAV = null; }; }; draw(); }
+  if (!av.blocks) { av.blocks = {}; (av.mxDays || ["Mon", "Tue", "Wed", "Thu", "Fri"]).forEach(d => av.blocks[d] = { am: "pref", pm: "pref" }); }
+  const draw = () => { box.innerHTML = `<h3 style="font-size:20px;margin:0">When I'm available</h3><p class="meta" style="margin:4px 0 8px">Inspection planning and maintenance bookings work around this. Tap a block to cycle ✓ Preferred → ~ Only if needed → ✕ Not available. Days away go on the Time off calendar.</p>
+    ${availGridHtml(av, false)}
+    ${(av.away || []).filter(z => (z.to || z.from) >= today()).length ? `<p class="meta" style="margin:6px 0 0">Older time away still counts: ${esc(av.away.filter(z => (z.to || z.from) >= today()).map(z => fmtD(z.from) + (z.to && z.to !== z.from ? " – " + fmtD(z.to) : "")).join(", "))}</p>` : ""}
+    <div class="row" style="margin-top:8px"><button class="btn pri xs" id="mxaSave">Save</button><span class="meta" id="mxaMsg"></span></div>`;
+    box.querySelectorAll("[data-avd]").forEach(b => b.onclick = () => { const d = b.dataset.avd, k = b.dataset.avs, c2 = (av.blocks[d] || {})[k] || "", nx = { "": "pref", pref: "ok", ok: "no", no: "" }[c2]; av.blocks[d] = { ...(av.blocks[d] || {}), [k]: nx }; if (!nx) delete av.blocks[d][k]; b.className = "avc " + nx; b.textContent = (AV_SYM[nx] || ["·"])[0]; });
+    $("#mxaSave").onclick = async () => { av.away = (av.away || []).filter(z => (z.to || z.from) >= today()); delete av.mxDays; av.at = Date.now(); const { error } = await SB.from("availability").upsert({ user_id: ME, school_id: school().id, data: av, updated_at: new Date().toISOString() }); $("#mxaMsg").textContent = error ? errText(error) : "Saved."; MXAV = null; }; }; draw(); }
 
 /* inspection planning: the likely due date at the airplane's flying rate, and the best day to do it */
 async function mxPlan(acs) { await loadMxAvail(); let bks = []; try { const { data } = await SB.from("bookings").select("aircraft_id, starts, ends, status").eq("school_id", school().id).gte("starts", localIso(today())).lt("starts", localIso(addDays(today(), 400))); bks = (data || []).filter(b => b.status === "booked"); } catch (e) {}
@@ -10233,7 +10429,8 @@ async function mxDash(box, acs) { if (!box) return; const sc = school(), from = 
     return { a, h, n, per: h > 0 ? 100 * n / h : n ? 99 : 0, gd: Math.round(gd), rep: Object.entries(sys).filter(([, v]) => v >= 2) }; });
   const avgPer = st.length ? st.reduce((x, y) => x + y.per, 0) / st.length : 0, prone = st.filter(z => z.n >= 2 && z.per > avgPer * 1.5);
   if (!box.isConnected) return;
-  box.innerHTML = `${prone.length && uiOn("mx.stats") ? `<div class="mxw red"><span><b>${prone.map(z => esc(z.a.tail)).join(", ")}</b> ${prone.length === 1 ? "has" : "have"} more problems than the rest of the fleet (${prone.map(z => `${z.per.toFixed(1)} squawks per 100 h`).join(", ")} against ${avgPer.toFixed(1)} on average).</span></div>` : ""}
+  let viz = ""; try { viz = uiOn("mx.stats") && myPref("mxViz") !== false ? mxVizHtml(acs, sq, bk, plan, st) : ""; } catch (e) { console.warn(e); }
+  box.innerHTML = `${viz}${prone.length && uiOn("mx.stats") ? `<div class="mxw red"><span><b>${prone.map(z => esc(z.a.tail)).join(", ")}</b> ${prone.length === 1 ? "has" : "have"} more problems than the rest of the fleet (${prone.map(z => `${z.per.toFixed(1)} squawks per 100 h`).join(", ")} against ${avgPer.toFixed(1)} on average).</span></div>` : ""}
     ${open.length ? homeSec("Open squawks", open.sort((p, q) => (q.safe === "no") - (p.safe === "no") || String(q.reported_at).localeCompare(String(p.reported_at))).slice(0, 10).map(s => { const a = acs.find(z => z.dbId === s.aircraft_id) || {}; return `<button class="ofrow ofprow" data-mxsq="${esc(a.id || "")}"><span><span class="tag ${SQ_ST[s.status][1]}">${SQ_ST[s.status][0]}</span> <b>${esc(a.tail || "")}</b>${s.system ? " · " + esc(s.system) : ""}: ${esc(s.text)} ${s.safe === "no" ? `<span class="badc">unsafe?</span>` : ""}</span><span class="meta">${esc(fmtD(String(s.reported_at).slice(0, 10)))}</span></button>`; }).join(""), "", "s-unpaid") : ""}
     ${plan.length ? homeSec("Coming due: plan ahead", plan.slice(0, 10).map(p => `<div class="ofrow mxplan"><span><b>${esc(p.a.tail)}</b> · ${esc(p.name)} <span class="meta">likely ${esc(fmtD(p.due))} (${p.days <= 0 ? "now" : "in " + p.days + " days"})${p.rate ? ` · flies about ${fmtH(p.rate * 7)} h a week` : ""}</span>${p.away ? `<br><span class="badc">Heads up: ${esc(p.away)}</span>` : ""}</span><span class="meta">${p.best ? `Best day: <b>${esc(fmtD(p.best.d))}</b>${p.best.busy ? ` (${fmtH(p.best.busy)} h booked)` : " (nothing booked)"}` : ""}</span></div>`).join(""), "", "s-dates") : ""}
     ${parts.length && uiOn("mx.parts") ? homeSec("Parts on order", parts.map(s => { const a = acs.find(z => z.dbId === s.aircraft_id) || {}; return `<div class="ofrow"><b>${esc(a.tail || "")}</b> · ${esc(s.parts)} <span class="meta">${s.parts_eta ? "expected " + esc(fmtD(s.parts_eta)) : "no date yet"} · for: ${esc(s.text.slice(0, 60))}</span></div>`; }).join(""), "", "s-docs") : ""}
@@ -10414,6 +10611,72 @@ async function ofDiscovery(box) { if (!box) return; let bk = []; try { const { d
   box.querySelectorAll("[data-fucopy]").forEach(b => b.onclick = async () => { const p = OF.pros.find(z => z.id === b.dataset.fucopy); try { await navigator.clipboard.writeText(fuLink(p)); bkToast("Link copied. Send it by text or email."); } catch (e) { alertMsg(fuLink(p)); } });
   box.querySelectorAll("[data-fudone]").forEach(b => b.onclick = async () => { const { error } = await SB.from("prospects").update({ status: "closed", next_at: null }).eq("id", b.dataset.fudone); if (error) return alertMsg(errText(error)); await loadOffice(); renderOffice(true); }); }
 
+/* =====================================================================================
+   2.5 time off: everyone on staff marks days they're out on a calendar; the school can require approval
+   (settings.timeOff = { require, approver: owner | chief | either, notice: days }). Approvers see requests here and in the bell.
+   ===================================================================================== */
+const TO_KIND = { away: ["Away", "t-blue"], vacation: ["Vacation", "t-green"], sick: ["Sick", "t-rose"], training: ["Training", "t-amber"], other: ["Other", ""] };
+const TO_ST = { approved: ["Approved", "t-green"], pending: ["Waiting for approval", "t-amber"], declined: ["Declined", "t-rose"], cancelled: ["Cancelled", ""] };
+const toSet = () => settingsOf().timeOff || {};
+let TOFF = null, TOMON = null;
+async function loadTimeOff(force) { if (TOFF && !force) return TOFF; const sc = school(); if (!sc) return [];
+  try { const { data, error } = await SB.from("time_off").select("*").eq("school_id", sc.id).gte("ends", addDays(today(), -120)); TOFF = error ? [] : (data || []); } catch (e) { TOFF = []; } return TOFF; }
+const offOn = (uid, day) => (TOFF || []).find(t => t.user_id === uid && t.status === "approved" && t.starts <= day && t.ends >= day) || null;
+function iApproveTimeOff() { const st = toSet(), who = st.approver || "owner", me = MEMBERS.find(m => m.user_id === ME) || {}, chiefs = MEMBERS.some(m => m.active !== false && m.can_edit_syllabus);
+  return (myRole() === "admin" && (who === "owner" || who === "either" || !chiefs)) || (!!me.can_edit_syllabus && (who === "chief" || who === "either")); }
+function toRange(t) { return fmtD(t.starts) + (t.ends > t.starts ? " – " + fmtD(t.ends) : "") + (t.part === "am" ? " (morning)" : t.part === "pm" ? " (afternoon)" : ""); }
+function toMonthHtml(mon, mine, all) {
+  const [y, m] = mon.split("-").map(Number), first = new Date(y, m - 1, 1), lead = (first.getDay() + 6) % 7, days = new Date(y, m, 0).getDate(), td = today(), cells = [];
+  for (let i = 0; i < lead; i++) cells.push(`<div class="tocell pad"></div>`);
+  for (let d = 1; d <= days; d++) { const day = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`, here = (all ? TOFF : TOFF.filter(t => t.user_id === ME)).filter(t => t.starts <= day && t.ends >= day && t.status !== "cancelled" && t.status !== "declined");
+    const minev = here.filter(t => t.user_id === ME), others = here.filter(t => t.user_id !== ME);
+    cells.push(`<button type="button" class="tocell ${day === td ? "today" : ""} ${day < td ? "past" : ""} ${minev.length ? "me " + minev[0].status : ""}" data-today="${day}" title="${esc(here.map(t => (mname(t.user_id) || "Someone") + ": " + TO_KIND[t.kind][0] + (t.status === "pending" ? " (waiting)" : "")).join("\n"))}">
+      <span class="ton">${d}</span>${others.length ? `<span class="todots">${others.slice(0, 3).map(t => `<i class="todot ${t.status}" title="${esc(mname(t.user_id) || "")}">${esc(initials(mname(t.user_id) || "?"))}</i>`).join("")}${others.length > 3 ? `<i class="todot more">+${others.length - 3}</i>` : ""}</span>` : ""}</button>`); }
+  return `<div class="tomon"><div class="tohead"><button type="button" class="btn ghost xs" data-tomv="-1" aria-label="Previous month">‹</button><b>${first.toLocaleDateString(undefined, { month: "long", year: "numeric" })}</b><button type="button" class="btn ghost xs" data-tomv="1" aria-label="Next month">›</button></div>
+    <div class="togrid">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(d => `<div class="towd">${d}</div>`).join("")}${cells.join("")}</div>
+    <p class="meta tolegend"><span class="tokey me approved"></span>Your time off <span class="tokey me pending"></span>Waiting for approval${all ? ` <i class="todot">AB</i> Someone else out` : ""}</p></div>`;
+}
+async function renderTimeOffBox(box) { box = box || $("#toBox"); if (!box || !SB || !school()) return; await loadTimeOff(true); if (!box.isConnected) return;
+  const st = toSet(), req = !!st.require, appr = iApproveTimeOff(), all = appr || caps().office || myRole() === "admin" || !!st.showAll, mine = TOFF.filter(t => t.user_id === ME && t.ends >= today() && t.status !== "cancelled").sort((a, b) => a.starts.localeCompare(b.starts));
+  const pend = appr ? TOFF.filter(t => t.status === "pending" && t.user_id !== ME).sort((a, b) => a.starts.localeCompare(b.starts)) : [], who = { owner: "the owner", chief: "the chief instructor", either: "the owner or chief instructor" }[st.approver || "owner"];
+  TOMON = TOMON || today().slice(0, 7); const outToday = all ? TOFF.filter(t => t.status === "approved" && t.starts <= today() && t.ends >= today() && t.user_id !== ME) : [];
+  box.innerHTML = `<div class="tobox"><div class="row" style="justify-content:space-between;align-items:baseline"><h3 style="font-size:20px;margin:0">Time off</h3><span class="meta">${req ? `Requests go to ${who} to approve${/^\d+$/.test(String(st.notice || "")) && +st.notice ? ` · ${+st.notice} days' notice` : ""}.` : "Mark the days you're out; the schedule and the office see it."}</span></div>
+    ${pend.length ? `<div class="topend"><p class="sk2" style="margin:8px 0 4px">Waiting for you (${pend.length})</p>${pend.map(t => `<div class="ofrow torow"><span><b>${esc(mname(t.user_id) || "Someone")}</b> · ${esc(toRange(t))} <span class="tag ${TO_KIND[t.kind][1]}">${TO_KIND[t.kind][0]}</span>${t.note ? ` <span class="meta">${esc(t.note)}</span>` : ""}${toClash(t)}</span><span class="row" style="gap:6px"><button class="btn xs pri" data-took="${esc(t.id)}">Approve</button><button class="btn xs ghost" data-tono="${esc(t.id)}">Decline</button></span></div>`).join("")}</div>` : ""}
+    ${outToday.length ? `<p class="meta" style="margin:8px 0 0"><b>Out today:</b> ${esc(outToday.map(t => mname(t.user_id) || "Someone").join(", "))}</p>` : ""}
+    <div class="tolay"><div>${toMonthHtml(TOMON, mine, all)}</div>
+      <div><p class="sk2" style="margin:0 0 4px">${req ? "Ask for time off" : "Add time off"}</p>
+        <div class="sgrid"><label class="meta">From<input id="toF" type="date" class="f"></label><label class="meta">To<input id="toT" type="date" class="f"></label></div>
+        <div class="sgrid"><label class="meta">Type<select id="toK" class="f">${Object.entries(TO_KIND).map(([k, [n]]) => `<option value="${k}">${n}</option>`).join("")}</select></label><label class="meta">Part of the day<select id="toP" class="f"><option value="all">All day</option><option value="am">Morning</option><option value="pm">Afternoon</option></select></label></div>
+        <label class="meta">Note (optional)<input id="toN" class="f" maxlength="200" placeholder="e.g. Family wedding"></label>
+        <div class="row" style="margin-top:6px"><button class="btn pri" id="toAdd">${req ? "Send the request" : "Add"}</button><span class="meta" id="toMsg"></span></div>
+        <p class="meta" style="margin:6px 0 0">Tip: tap a day on the calendar to start there.</p>
+        <p class="sk2" style="margin:12px 0 4px">Coming up</p>${mine.length ? mine.map(t => `<div class="ofrow torow"><span>${esc(toRange(t))} <span class="tag ${TO_KIND[t.kind][1]}">${TO_KIND[t.kind][0]}</span> <span class="tag ${TO_ST[t.status][1]}">${TO_ST[t.status][0]}</span>${t.reply ? ` <span class="meta">“${esc(t.reply)}”</span>` : ""}</span><button class="btn xs ghost" data-tox="${esc(t.id)}">${t.status === "pending" ? "Withdraw" : "Cancel"}</button></div>`).join("") : `<p class="meta" style="margin:0">Nothing planned.</p>`}
+      </div></div></div>`;
+  const msg = t => $("#toMsg").textContent = t;
+  box.querySelectorAll("[data-tomv]").forEach(b => b.onclick = () => { const [y, m] = TOMON.split("-").map(Number), d = new Date(y, m - 1 + +b.dataset.tomv, 1); TOMON = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); renderTimeOffBox(box); });
+  box.querySelectorAll("[data-today]").forEach(b => b.onclick = () => { const d = b.dataset.today, f = $("#toF"), t = $("#toT"); if (!f.value || (t.value && f.value !== t.value) || d < f.value) { f.value = d; t.value = d; } else t.value = d; f.focus(); });
+  $("#toAdd").onclick = async () => { const f = $("#toF").value, t = $("#toT").value || f; if (!f) return msg("Pick the first day."); if (t < f) return msg("The last day is before the first."); if (t < today()) return msg("That's in the past.");
+    const b = $("#toAdd"); b.disabled = true; const { error } = await SB.from("time_off").insert({ school_id: school().id, user_id: ME, starts: f, ends: t, kind: $("#toK").value, part: $("#toP").value, note: clean($("#toN").value, 200) }); b.disabled = false;
+    if (error) return msg(/time_off|schema cache|does not exist/i.test(error.message || "") ? "Time off needs the latest database update (schema.sql)." : errText(error));
+    bkToast(req ? "Sent for approval. You'll get a notice when it's decided." : "Added. The schedule shows you're out."); MXAV = null; renderTimeOffBox(box); };
+  box.querySelectorAll("[data-tox]").forEach(b => b.onclick = async () => { const t = TOFF.find(z => z.id === b.dataset.tox); if (!t) return; const pend0 = t.status === "pending";
+    const { error } = pend0 || !req ? await SB.from("time_off").delete().eq("id", t.id) : await SB.from("time_off").update({ status: "cancelled" }).eq("id", t.id); if (error) return alertMsg(errText(error)); MXAV = null; renderTimeOffBox(box); });
+  const decide = (id, ok) => { const t = TOFF.find(z => z.id === id); if (!t) return;
+    dlgShell(ok ? "Approve time off" : "Decline time off", `<p style="margin:0"><b>${esc(mname(t.user_id) || "")}</b> · ${esc(toRange(t))}${t.note ? ` · ${esc(t.note)}` : ""}</p>${toClash(t, true)}<label class="meta">Note to ${esc((mname(t.user_id) || "them").split(" ")[0])} (optional)<input id="toR" class="f" maxlength="200" placeholder="${ok ? "e.g. Enjoy!" : "e.g. Two checkrides that week; can you move it?"}"></label>`, async () => {
+      const { error } = await SB.rpc("decide_time_off", { p_id: id, p_ok: ok, p_reply: clean($("#toR").value, 200) }); if (error) throw new Error(errText(error)); MXAV = null; renderTimeOffBox(box); }, ok ? "Approve" : "Decline"); };
+  box.querySelectorAll("[data-took]").forEach(b => b.onclick = () => decide(b.dataset.took, true));
+  box.querySelectorAll("[data-tono]").forEach(b => b.onclick = () => decide(b.dataset.tono, false));
+}
+// what the time off runs into: their booked flights in that window (approvers see it before they decide)
+function toClash(t, long) { const bk = (typeof SCH !== "undefined" && SCH.list ? SCH.list : []).filter(b => b.status === "booked" && b.instructor_id === t.user_id && dayOf(b.starts) >= t.starts && dayOf(b.starts) <= t.ends);
+  if (!bk.length) return ""; return long ? `<p class="mxw yellow" style="margin:0"><span><b>${bk.length} booked flight${bk.length === 1 ? "" : "s"}</b> in that time. They stay booked until someone moves them.</span></p>` : ` <span class="tag t-amber">${bk.length} booked</span>`; }
+// booking an instructor (or a mechanic for maintenance) on a day they're out
+async function offBookWarn(uid, s) { if (!uid || !s) return ""; await loadTimeOff(); const d = dayOf(s), t = offOn(uid, d); if (!t) return "";
+  return `${esc(mname(uid) || "They")} ${t.status === "approved" ? "is out" : "asked to be out"} ${esc(toRange(t))} (${TO_KIND[t.kind][0].toLowerCase()}).`; }
+
+/* maintenance: daily hours like the instructors (morning, afternoon, evening), plus time off from the calendar */
+function mxAvailGridHtml(av) { return availGridHtml({ blocks: av.blocks || {} }, false); }
+
 /* ---------- the public school page (no sign-in): programs, prices, discovery-flight requests ---------- */
 const pubLink = slug => location.origin + location.pathname + "?school=" + encodeURIComponent(slug);
 function pubPageHtml(pb) {
@@ -10436,31 +10699,329 @@ function bindPubPage(sc, sv) {
 }
 function pubPreviewData() { const sc = school() || {}, st = settingsOf(), pb = st.pub || {}, th = st.theme;
   return { name: sc.name || "Your school", logo: sc.logo || null, phone: st.officePhone || null, home: sc.home_airport || null, intro: pb.intro || "", programs: pb.programs || [],
-    prospect: (({ fu, ...r }) => r)(st.prospect || {}), firstFlight: (({ cfi, ...r }) => r)(st.firstFlight || {}), discovery: pb.discovery || {}, theme: th && typeof th === "object" ? { preset: th.preset || null, accent: th.accent || null } : null }; }
+    prospect: (({ fu, ...r }) => r)(st.prospect || {}), firstFlight: (({ cfi, ...r }) => r)(st.firstFlight || {}), discovery: pb.discovery || {}, design: st.pubDesign || {},
+    counts: { aircraft: (typeof acList === "function" ? acList() : []).filter(a => a.dbId && !a.archived).length, instructors: MEMBERS.filter(m => m.active !== false && (m.role === "instructor" || (m.also || []).includes("instructor"))).length },
+    theme: th && typeof th === "object" ? { preset: th.preset || null, accent: th.accent || null } : null }; }
 function closePubPreview() { document.body.classList.remove("pubmode"); const el = $("#pubPage"); if (el) el.remove(); show(); scrollTo(0, 0); }
-async function renderPublicPage(slug, preview) {
-  document.body.classList.add("pubmode"); let el = $("#pubPage"); if (!el) { el = document.createElement("div"); el.id = "pubPage"; document.body.appendChild(el); }
-  el.innerHTML = `<div class="pubwrap"><p class="meta">Loading…</p></div>`;
-  let pg = null; if (preview) pg = pubPreviewData(); else { try { const { data, error } = await SB.rpc("public_school_page", { p_slug: slug }); if (error) throw error; pg = data; } catch (e) { pg = null; } }
-  if (!pg) { el.innerHTML = `<div class="pubwrap"><h2>This page isn't available</h2><p class="meta">Check the link with the flight school.</p></div>`; return; }
-  const lg = safeLogo(pg.logo), d = pg.discovery || {};
-  el.innerHTML = `${preview ? `<div class="pubprevbar"><span><b>Preview</b> · what visitors see${(settingsOf().pub || {}).on ? "" : " (the page is off: turn it on to share it)"}</span><button type="button" class="btn xs" id="pubPrevX">Back to the app</button></div>` : ""}<div class="pubwrap"><header class="pubhead">${lg ? `<img class="schlogo" alt="" src="${lg}">` : ""}<div><h1>${esc(pg.name)}</h1>${pg.home ? `<p class="meta" style="margin:0">${esc(pg.home)}</p>` : ""}</div>${pg.phone ? `<a class="btn callbtn" href="${telHref(pg.phone)}">${ICO.phone}Call</a>` : ""}</header>
-    ${pg.intro ? `<p class="pubintro">${esc(pg.intro)}</p>` : ""}
-    ${(pg.programs || []).length ? `<h2>Training</h2><div class="pubprogs">${pg.programs.map(z => `<div class="pubprog"><b>${esc(z.name)}</b>${z.price ? `<span class="pubprice">${esc(z.price)}</span>` : ""}${z.desc ? `<p class="meta" style="margin:4px 0 0">${esc(z.desc)}</p>` : ""}</div>`).join("")}</div>` : ""}
-    ${prospectBlocksHtml(pg)}
-    <h2>Try a discovery flight${d.price ? ` <span class="pubprice">${esc(d.price)}</span>` : ""}</h2>${d.desc ? `<p class="meta">${esc(d.desc)}</p>` : ""}
-    <form id="pubForm" class="pubform"><label class="meta">Your name<input name="n" required maxlength="60" autocomplete="name"></label>
+/* =====================================================================================
+   2.5 the prospect page: a designed, animated page the office (or owner) builds. settings.pubDesign holds the look,
+   the hero, the section order and extra content; pictures live in pub_assets. Nothing shows unless the page is on.
+   ===================================================================================== */
+const PP_PRESETS = {
+  sky: { name: "Clear sky", pri: "#1d4ed8", acc: "#f59e0b", bg: "#f5f8ff", ink: "#0f172a", hero: ["#0b3b8c", "#2563eb", "#7cc4ff"] },
+  sunset: { name: "Golden hour", pri: "#c2410c", acc: "#7c3aed", bg: "#fff8f1", ink: "#1c1917", hero: ["#3b0764", "#c2410c", "#fbbf24"] },
+  night: { name: "Night flight", pri: "#38bdf8", acc: "#facc15", bg: "#0b1220", ink: "#e2e8f0", hero: ["#020617", "#0f2a4a", "#1e3a8a"], dark: true },
+  meadow: { name: "Green field", pri: "#15803d", acc: "#0ea5e9", bg: "#f3faf5", ink: "#0f1f14", hero: ["#064e3b", "#15803d", "#86efac"] },
+  classic: { name: "Classic", pri: "#7f1d1d", acc: "#b45309", bg: "#faf7f2", ink: "#1f1a17", hero: ["#1f1a17", "#44403c", "#a8a29e"] },
+  bold: { name: "Bold", pri: "#e11d48", acc: "#0f172a", bg: "#ffffff", ink: "#0f172a", hero: ["#0f172a", "#be123c", "#fb7185"] } };
+const PP_SECTIONS = [["stats", "Numbers strip"], ["about", "About the school"], ["programs", "Training and prices"], ["takes", "What it takes"], ["ways", "Ways to train"], ["ratings", "Certificates and ratings"],
+  ["gallery", "Photos"], ["first", "Your first flight"], ["start", "Getting started"], ["faq", "Questions"], ["contact", "Visit us"], ["discovery", "Discovery flight form"]];
+const PP_FONTS = { modern: ["Modern", "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"],
+  classic: ["Classic", "Georgia, 'Times New Roman', serif", "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"],
+  rounded: ["Rounded", "ui-rounded, 'SF Pro Rounded', 'Nunito', system-ui, sans-serif", "ui-rounded, 'Nunito', system-ui, sans-serif"],
+  mono: ["Technical", "'SF Mono', ui-monospace, Menlo, Consolas, monospace", "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"] };
+function ppOf(d) { d = d || {}; const pr = PP_PRESETS[d.preset] || PP_PRESETS.sky, hex = v => /^#[0-9a-f]{6}$/i.test(v || "") ? v : null;
+  const order = Array.isArray(d.order) && d.order.length ? [...d.order.filter(k => PP_SECTIONS.some(z => z[0] === k)), ...PP_SECTIONS.map(z => z[0]).filter(k => !d.order.includes(k))] : PP_SECTIONS.map(z => z[0]);
+  return { preset: PP_PRESETS[d.preset] ? d.preset : "sky", pri: hex(d.pri) || pr.pri, acc: hex(d.acc) || pr.acc, bg: pr.bg, ink: pr.ink, hero: pr.hero, dark: !!pr.dark, font: PP_FONTS[d.font] ? d.font : "modern",
+    layout: ["center", "left", "split"].includes(d.layout) ? d.layout : "center", cards: ["soft", "outline", "glass"].includes(d.cards) ? d.cards : "soft", heroBg: ["sky", "photo", "solid"].includes(d.heroBg) ? d.heroBg : "sky",
+    anim: d.anim !== false, logo: d.logo !== false, plane: d.plane !== false, headline: d.headline || "", sub: d.sub || "", cta: d.cta || "", order, off: Array.isArray(d.off) ? d.off : [],
+    stats: Array.isArray(d.stats) ? d.stats.slice(0, 4) : [], autoStats: d.autoStats !== false, faq: Array.isArray(d.faq) ? d.faq.slice(0, 12) : [], contact: d.contact || {}, gallery: Array.isArray(d.gallery) ? d.gallery : [] }; }
+const ppIco = { plane: `<svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>`, clock: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+  dollar: `<svg viewBox="0 0 24 24"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`, check: `<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>`, pin: `<svg viewBox="0 0 24 24"><path d="M12 22s7-7.4 7-13a7 7 0 0 0-14 0c0 5.6 7 13 7 13z"/><circle cx="12" cy="9" r="2.5"/></svg>`,
+  phone: `<svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>`,
+  mail: `<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>`, star: `<svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>`,
+  cal: `<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>`, cap: `<svg viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>` };
+function ppSkyHtml(p) { // the animated sky behind the hero: drifting clouds and an airplane tracing its route
+  return `<div class="pp-sky" aria-hidden="true"><svg class="pp-clouds" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice">
+      <g class="pp-cl c1"><ellipse cx="160" cy="120" rx="90" ry="26"/><ellipse cx="210" cy="104" rx="60" ry="30"/><ellipse cx="120" cy="108" rx="44" ry="22"/></g>
+      <g class="pp-cl c2"><ellipse cx="820" cy="80" rx="110" ry="28"/><ellipse cx="880" cy="62" rx="70" ry="32"/><ellipse cx="760" cy="68" rx="50" ry="22"/></g>
+      <g class="pp-cl c3"><ellipse cx="560" cy="300" rx="130" ry="30"/><ellipse cx="620" cy="282" rx="80" ry="34"/></g>
+      <g class="pp-cl c4"><ellipse cx="1080" cy="250" rx="90" ry="22"/><ellipse cx="1120" cy="236" rx="50" ry="24"/></g></svg>
+    ${p.plane ? `<svg class="pp-route" viewBox="0 0 1200 400" preserveAspectRatio="none"><path id="ppPath" d="M-40,330 C220,300 360,120 600,150 S980,250 1260,60" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.5" stroke-dasharray="8 10"/></svg>
+      <div class="pp-plane">${ppIco.plane}</div>` : ""}</div>`; }
+function ppStatsList(pg, p) { const out = [], c = pg.counts || {};
+  if (p.autoStats && +c.aircraft) out.push({ n: String(c.aircraft), label: +c.aircraft === 1 ? "airplane to train in" : "airplanes to train in" });
+  if (p.autoStats && +c.instructors) out.push({ n: String(c.instructors), label: +c.instructors === 1 ? "flight instructor" : "flight instructors" });
+  p.stats.filter(z => z && (z.n || z.label)).forEach(z => out.push({ n: String(z.n || ""), label: String(z.label || "") })); return out.slice(0, 5); }
+function ppSection(k, pg, p, preview) { const pr = pg.prospect || {}, sh = pr.show || {}, ff = pg.firstFlight || {}, d = pg.discovery || {}, h2 = (t, kick) => `<div class="pp-sh rv">${kick ? `<span class="pp-kick">${esc(kick)}</span>` : ""}<h2>${esc(t)}</h2></div>`;
+  if (k === "stats") { const L = ppStatsList(pg, p); return L.length ? `<section class="pp-stats" id="pp-stats"><div class="pp-wrap pp-statrow">${L.map((z, i) => `<div class="pp-stat rv" style="--d:${i * 90}ms"><b data-count="${esc(z.n)}">${esc(z.n)}</b><span>${esc(z.label)}</span></div>`).join("")}</div></section>` : ""; }
+  if (k === "about") return pg.intro ? `<section class="pp-sec" id="pp-about"><div class="pp-wrap pp-about">${h2("About us", "Who we are")}<p class="pp-lead rv">${esc(pg.intro)}</p></div></section>` : "";
+  if (k === "programs") return (pg.programs || []).length ? `<section class="pp-sec" id="pp-programs"><div class="pp-wrap">${h2("Training", "Programs and prices")}<div class="pp-cards">${pg.programs.map((z, i) => `<article class="pp-card rv" style="--d:${i * 80}ms"><span class="pp-ico">${i % 3 === 0 ? ppIco.plane : i % 3 === 1 ? ppIco.cap : ppIco.star}</span><h3>${esc(z.name)}</h3>${z.price ? `<span class="pp-price">${esc(z.price)}</span>` : ""}${z.desc ? `<p>${esc(z.desc)}</p>` : ""}</article>`).join("")}</div></div></section>` : "";
+  if (k === "takes") { let cost = "", time = "", note = ""; if (pr.source === "own") { cost = (pr.own || {}).cost || ""; time = (pr.own || {}).time || ""; note = (pr.own || {}).text || ""; }
+    else if (pr.source === "stats" && pr.stats && pr.stats.n) { cost = pr.stats.cost ? `about ${money(pr.stats.cost).replace(/\.00$/, "")}` : ""; time = pr.stats.days ? `about ${Math.round(pr.stats.days / 30)} months` : ""; }
+    if (!((sh.cost && cost) || (sh.time && time))) return "";
+    return `<section class="pp-sec pp-band" id="pp-takes"><div class="pp-wrap">${h2("What it takes", "Private pilot")}<div class="pp-big">${sh.cost && cost ? `<div class="pp-bignum rv"><span class="pp-ico">${ppIco.dollar}</span><span class="meta">Typical cost</span><b>${esc(cost)}</b></div>` : ""}${sh.time && time ? `<div class="pp-bignum rv" style="--d:120ms"><span class="pp-ico">${ppIco.clock}</span><span class="meta">Typical time</span><b>${esc(time)}</b></div>` : ""}</div>${note ? `<p class="pp-note rv">${esc(note)}</p>` : ""}</div></section>`; }
+  if (k === "ways") { if (!sh.compare) return ""; const c = pr.compare || {}, paces = c.paces || ["part", "accel"], cols = c.cols || ["time", "reqs"]; if (!paces.length || !(cols.includes("time") || cols.includes("cost"))) return "";
+    return `<section class="pp-sec" id="pp-ways"><div class="pp-wrap">${h2("Ways to train", "Your pace")}<div class="pp-ways">${paces.map((k2, i) => `<div class="pp-way rv ${k2}" style="--d:${i * 120}ms"><h3>${k2 === "part" ? "Part-time" : "Accelerated"}</h3><p class="meta">${k2 === "part" ? "About once a week, around work and family" : "Three or more times a week; finish fast"}</p>
+      <div class="pp-meter"><i style="--w:${k2 === "part" ? 35 : 92}%"></i></div>${cols.includes("time") ? `<p><span class="pp-ico sm">${ppIco.clock}</span><b>${esc(c[k2 + "Time"] || "–")}</b></p>` : ""}${cols.includes("cost") ? `<p><span class="pp-ico sm">${ppIco.dollar}</span><b>${esc(c[k2 + "Cost"] || "–")}</b></p>` : ""}</div>`).join("")}</div></div></section>`; }
+  if (k === "ratings") { if (!sh.compare) return ""; const c = pr.compare || {}, cols = c.cols || ["time", "reqs"], rates = PR_RATINGS.filter(([k2]) => (c.ratings || []).includes(k2)); if (!rates.length) return "";
+    return `<section class="pp-sec" id="pp-ratings"><div class="pp-wrap">${h2("Certificates and ratings", "The path")}<ol class="pp-path">${rates.map(([, n, req], i) => `<li class="rv" style="--d:${i * 110}ms"><span class="pp-dot">${i + 1}</span><div><h3>${esc(n)}</h3>${cols.includes("reqs") ? `<p class="meta">${esc(req)}</p>` : ""}</div></li>`).join("")}</ol></div></section>`; }
+  if (k === "gallery") { const pics = ["g1", "g2", "g3", "g4"].map(z => (pg.assets || {})[z]).filter(v => /^data:image\//.test(v || "")); return pics.length ? `<section class="pp-sec" id="pp-gallery"><div class="pp-wrap">${h2("Around the field", "Photos")}<div class="pp-gal g${pics.length}">${pics.map((src, i) => `<figure class="rv" style="--d:${i * 90}ms"><img alt="" src="${src}" loading="lazy"></figure>`).join("")}</div></div></section>` : ""; }
+  if (k === "first") { const bring = sh.bring ? (ff.bring || []) : [], exp = sh.expect ? ff.expect : ""; if (!bring.length && !exp) return "";
+    return `<section class="pp-sec pp-band" id="pp-first"><div class="pp-wrap">${h2("Your first flight", "Discovery flight")}<div class="pp-two">${bring.length ? `<div class="pp-panel rv"><h3>Bring</h3><ul class="pp-checks">${bring.map(z => `<li><span class="pp-ico sm">${ppIco.check}</span>${esc(z)}</li>`).join("")}</ul></div>` : ""}${exp ? `<div class="pp-panel rv" style="--d:120ms"><h3>What to expect</h3><p style="white-space:pre-wrap;margin:0">${esc(exp)}</p></div>` : ""}</div></div></section>`; }
+  if (k === "start") { const pay = pr.pay || {}; if (!pay.mode || pay.mode === "none") return ""; const steps = (pay.order || "signup,lesson").split(",").map(z => ({ signup: ["Sign up", "A few minutes online"], deposit: [pay.deposit ? `Deposit (${pay.deposit})` : "Deposit", "Holds your spot"], lesson: ["First lesson", "With your instructor"] })[z]).filter(Boolean);
+    const disc = (pr.disclaimers || []).map(x => `<li>${esc(x)}</li>`).join("");
+    return `<section class="pp-sec" id="pp-start"><div class="pp-wrap">${h2("Getting started", "How it works")}<ol class="pp-steps">${steps.map(([t, s2], i) => `<li class="rv" style="--d:${i * 120}ms"><span class="pp-dot">${i + 1}</span><b>${esc(t)}</b><span class="meta">${esc(s2)}</span></li>`).join("")}</ol>
+      ${pay.text ? `<p class="pp-lead rv" style="text-align:center;margin:0 auto 6px">${esc(pay.text)}</p>` : ""}${pay.plan ? `<p class="meta" style="text-align:center">${esc({ lesson: "Pay per lesson.", block: "Prepay blocks of hours.", account: "Keep a balance on your account." }[pay.plan] || "")}${pay.methods ? " We take " + esc(pay.methods) + "." : ""}</p>` : ""}
+      ${pay.mode === "link" && /^https:\/\//.test(pay.url || "") ? `<p style="text-align:center"><a class="pp-btn ghost" href="${esc(pay.url)}" target="_blank" rel="noopener">Pay or put down a deposit</a></p>` : pay.mode === "person" ? `<p class="meta" style="text-align:center">Payment is at the front desk.</p>` : ""}
+      ${disc ? `<ul class="pp-fine">${disc}</ul>` : ""}</div></section>`; }
+  if (k === "faq") return p.faq.length ? `<section class="pp-sec" id="pp-faq"><div class="pp-wrap pp-narrow">${h2("Questions", "Good to know")}${p.faq.map((z, i) => `<details class="pp-faq rv" style="--d:${i * 60}ms"><summary>${esc(z.q)}</summary><p>${esc(z.a)}</p></details>`).join("")}</div></section>` : "";
+  if (k === "contact") { const ct = p.contact || {}; if (!ct.address && !ct.hours && !ct.email && !pg.phone) return "";
+    return `<section class="pp-sec pp-band" id="pp-contact"><div class="pp-wrap">${h2("Visit us", pg.home || "Come see the airplanes")}<div class="pp-contact">${ct.address ? `<div class="pp-panel rv"><span class="pp-ico">${ppIco.pin}</span><h3>Where</h3><p>${esc(ct.address)}</p>${/^https:\/\//.test(ct.map || "") ? `<a class="pp-link" href="${esc(ct.map)}" target="_blank" rel="noopener">Directions</a>` : ""}</div>` : ""}
+      ${ct.hours ? `<div class="pp-panel rv" style="--d:100ms"><span class="pp-ico">${ppIco.cal}</span><h3>Hours</h3><p style="white-space:pre-wrap">${esc(ct.hours)}</p></div>` : ""}
+      ${pg.phone || ct.email ? `<div class="pp-panel rv" style="--d:200ms"><span class="pp-ico">${ppIco.phone}</span><h3>Talk to us</h3>${pg.phone ? `<p><a class="pp-link" href="${telHref(pg.phone)}">${esc(pg.phone)}</a></p>` : ""}${/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ct.email || "") ? `<p><a class="pp-link" href="mailto:${esc(ct.email)}">${esc(ct.email)}</a></p>` : ""}</div>` : ""}</div></div></section>`; }
+  if (k === "discovery") return `<section class="pp-sec pp-formsec" id="pp-discovery"><div class="pp-wrap pp-narrow"><div class="pp-formcard rv">${h2("Try a discovery flight", "Take the controls")}${d.price ? `<span class="pp-badge">${esc(d.price)}</span>` : ""}${d.desc ? `<p class="pp-lead">${esc(d.desc)}</p>` : ""}
+    <form id="pubForm" class="pubform pp-form"><label class="meta">Your name<input name="n" required maxlength="60" autocomplete="name"></label>
       <div class="sgrid"><label class="meta">Phone<input name="p" type="tel" maxlength="30" autocomplete="tel"></label><label class="meta">Email<input name="e" type="email" maxlength="120" autocomplete="email"></label></div>
       <label class="meta">When could you fly?<input name="t" maxlength="200" placeholder="e.g. Saturday mornings, or after 4 PM on weekdays"></label>
       <label class="meta">Anything we should know? (optional)<textarea name="x" rows="2" maxlength="600"></textarea></label>
       <input name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-      <button class="btn pri">Ask for a discovery flight</button><p class="msg" id="pubMsg"></p><p class="meta" style="margin:0">The school calls or emails you to set a time. Your details go only to this school.</p></form></div>`;
-  if (preview) { $("#pubPrevX").onclick = closePubPreview; const f0 = $("#pubForm"); f0.onsubmit = e => { e.preventDefault(); const m = $("#pubMsg"); m.className = "msg"; m.textContent = "Preview: nothing was sent. On the real page this goes to your office as a new prospect."; }; return; }
-  const f = $("#pubForm"); f.onsubmit = async e => { e.preventDefault(); const m = $("#pubMsg"), b = f.querySelector("button"); b.disabled = true;
+      <button class="pp-btn">Ask for a discovery flight</button><p class="msg" id="pubMsg"></p><p class="meta" style="margin:0">The school calls or emails you to set a time. Your details go only to this school.</p></form></div></div></section>`;
+  return ""; }
+function ppPageHtml(pg, p, preview) { const lg = p.logo ? safeLogo(pg.logo) : "", hero = (pg.assets || {}).hero, photo = p.heroBg === "photo" && /^data:image\//.test(hero || ""), on = p.order.filter(k => !p.off.includes(k));
+  const nav = on.filter(k => ["programs", "takes", "first", "faq", "contact"].includes(k)).map(k => [k, { programs: "Training", takes: "Cost", first: "First flight", faq: "FAQ", contact: "Visit" }[k]]);
+  const headline = p.headline || `Learn to fly at ${pg.name}`, sub = p.sub || (pg.intro ? pg.intro.split(/(?<=\.)\s/)[0] : "Your first flight is closer than you think."), cta = p.cta || "Book a discovery flight";
+  const vars = `--pp-pri:${p.pri};--pp-acc:${p.acc};--pp-bg:${p.bg};--pp-ink:${p.ink};--pp-h1:${p.hero[0]};--pp-h2:${p.hero[1]};--pp-h3:${p.hero[2]};--pp-fh:${PP_FONTS[p.font][1]};--pp-fb:${PP_FONTS[p.font][2]}`;
+  return `<div class="pp ${p.dark ? "dark" : ""} ${p.anim ? "anim" : "still"} cards-${p.cards} lay-${p.layout}" style="${vars}">
+    <header class="pp-nav"><div class="pp-wrap pp-navin"><a class="pp-brand" href="#pp-top">${lg ? `<img alt="" src="${lg}">` : `<span class="pp-mark">${ppIco.plane}</span>`}<span>${esc(pg.name)}</span></a>
+      <nav>${nav.map(([k, t]) => `<a href="#pp-${k}">${t}</a>`).join("")}</nav>${on.includes("discovery") ? `<a class="pp-btn sm" href="#pp-discovery">${esc(cta)}</a>` : ""}</div></header>
+    <section class="pp-hero bg-${photo ? "photo" : p.heroBg === "solid" ? "solid" : "sky"}" id="pp-top" ${photo ? `style="--pp-img:url('${hero}')"` : ""}>${photo || p.heroBg === "solid" ? "" : ppSkyHtml(p)}
+      <div class="pp-wrap pp-heroin"><div class="pp-herotext"><span class="pp-chip rv">${ppIco.pin}${esc(pg.home || "Flight school")}</span><h1 class="rv" style="--d:80ms">${esc(headline)}</h1><p class="rv" style="--d:160ms">${esc(sub)}</p>
+        <div class="pp-ctas rv" style="--d:240ms">${on.includes("discovery") ? `<a class="pp-btn lg" href="#pp-discovery">${esc(cta)}</a>` : ""}${pg.phone ? `<a class="pp-btn ghost lg" href="${telHref(pg.phone)}">${ppIco.phone}Call us</a>` : ""}</div></div>
+        ${p.layout === "split" ? `<div class="pp-herocard rv" style="--d:200ms">${(pg.discovery || {}).price ? `<span class="pp-kick">Discovery flight</span><b class="pp-hprice">${esc(pg.discovery.price)}</b>` : `<span class="pp-kick">Ready when you are</span>`}${(pg.discovery || {}).desc ? `<p>${esc(pg.discovery.desc)}</p>` : ""}<ul class="pp-checks">${["No experience needed", "You fly the airplane", "Counts toward your license"].map(z => `<li><span class="pp-ico sm">${ppIco.check}</span>${z}</li>`).join("")}</ul></div>` : ""}</div>
+      <svg class="pp-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0,48 C240,90 480,0 720,30 C960,60 1200,70 1440,20 L1440,80 L0,80 Z"/></svg></section>
+    ${on.map(k => ppSection(k, pg, p, preview)).join("")}
+    <footer class="pp-foot"><div class="pp-wrap"><span>${esc(pg.name)}${pg.home ? " · " + esc(pg.home) : ""}</span><span class="meta">Made with Clearing Turn</span></div></footer></div>`; }
+// counters, reveal-on-scroll and the plane: started once the page is on screen; still for people who prefer less motion
+function ppAnimate(root) { const pp = root.querySelector(".pp"); if (!pp) return; const still = !pp.classList.contains("anim") || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  if (still) { pp.classList.add("shown"); return; }
+  const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; e.target.classList.add("in"); io.unobserve(e.target);
+    e.target.querySelectorAll("[data-count]").forEach(countUp); if (e.target.matches("[data-count]")) countUp(e.target); }), { threshold: 0.15 }) : null;
+  const countUp = el => { const raw = el.dataset.count || "", m = raw.match(/^([^0-9]*)([\d,]+)(.*)$/); if (!m) return; const end = +m[2].replace(/,/g, ""), commas = m[2].includes(","); if (!(end > 0) || end > 1e7 || (/^(19|20)\d\d$/.test(m[2]) && !m[1] && !m[3])) return; const t0 = performance.now(), dur = 1100;
+    const step = t => { const k = Math.min(1, (t - t0) / dur), v = Math.round(end * (1 - Math.pow(1 - k, 3))); el.textContent = m[1] + (commas ? v.toLocaleString() : String(v)) + m[3]; if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
+  root.querySelectorAll(".rv, .pp-stat").forEach(el => io ? io.observe(el) : el.classList.add("in")); }
+async function renderPublicPage(slug, preview) {
+  document.body.classList.add("pubmode"); let el = $("#pubPage"); if (!el) { el = document.createElement("div"); el.id = "pubPage"; document.body.appendChild(el); }
+  el.innerHTML = `<div class="pubwrap"><p class="meta">Loading…</p></div>`;
+  let pg = null; if (preview) { pg = pubPreviewData(); try { const { data } = await SB.from("pub_assets").select("k, data").eq("school_id", school().id); pg.assets = Object.fromEntries((data || []).map(z => [z.k, z.data])); } catch (e) { pg.assets = {}; } }
+  else { try { const { data, error } = await SB.rpc("public_school_page", { p_slug: slug }); if (error) throw error; pg = data; } catch (e) { pg = null; } }
+  if (!pg) { el.innerHTML = `<div class="pubwrap"><h2>This page isn't available</h2><p class="meta">Check the link with the flight school.</p></div>`; return; }
+  const p = ppOf(pg.design); try { document.title = pg.name; } catch (e) {}
+  el.innerHTML = `${preview ? `<div class="pubprevbar"><span><b>Preview</b> · what visitors see${(settingsOf().pub || {}).on ? "" : " (the page is off: turn it on to share it)"}</span><span class="row" style="gap:6px"><button type="button" class="btn xs" id="pubPrevEd">Design it</button><button type="button" class="btn xs" id="pubPrevX">Back to the app</button></span></div>` : ""}${ppPageHtml(pg, p, preview)}`;
+  el.querySelectorAll('.pp a[href^="#pp-"]').forEach(a => a.onclick = e => { const t = el.querySelector(a.getAttribute("href")); if (t) { e.preventDefault(); t.scrollIntoView({ behavior: p.anim ? "smooth" : "auto", block: "start" }); } });
+  ppAnimate(el);
+  const f = $("#pubForm");
+  if (preview) { $("#pubPrevX").onclick = closePubPreview; $("#pubPrevEd").onclick = () => { closePubPreview(); store.set("ckr:sct", "setup"); location.hash = "school"; setTimeout(() => { const b = $("#ppEd"); if (b) b.scrollIntoView({ block: "start" }); }, 900); };
+    if (f) f.onsubmit = e => { e.preventDefault(); const m = $("#pubMsg"); m.className = "msg"; m.textContent = "Preview: nothing was sent. On the real page this goes to your office as a new prospect."; }; return; }
+  if (f) f.onsubmit = async e => { e.preventDefault(); const m = $("#pubMsg"), b = f.querySelector("button"); b.disabled = true;
     const { error } = await SB.rpc("request_discovery", { p_slug: slug, p_name: f.n.value, p_phone: f.p.value, p_email: f.e.value, p_times: f.t.value, p_note: f.x.value, p_hp: f.hp.value }); b.disabled = false;
     if (error) { m.className = "msg err"; m.textContent = errText(error); return; }
-    f.outerHTML = `<div class="stucard win"><b>Thanks, ${esc(f.n.value.split(" ")[0])}!</b><p style="margin:4px 0 0">${esc(pg.name)} will be in touch to set up your discovery flight.</p></div>`; };
+    f.outerHTML = `<div class="pp-thanks"><span class="pp-ico">${ppIco.check}</span><b>Thanks, ${esc(f.n.value.split(" ")[0])}!</b><p style="margin:4px 0 0">${esc(pg.name)} will be in touch to set up your discovery flight.</p></div>`; };
 }
+
+/* the designer: the office (or whoever the owner allows) shapes the page; every change saves and the preview shows it */
+function ppDesignHtml() { const d = settingsOf().pubDesign || {}, p = ppOf(d);
+  const seg = (id, opts, cur) => `<div class="seg ppseg" data-ppk="${id}">${opts.map(([v, t]) => `<button type="button" data-v="${v}" class="${cur === v ? "on" : ""}">${t}</button>`).join("")}</div>`;
+  return `<div id="ppEd" class="pped">
+    <div class="row" style="margin:0 0 10px"><button type="button" class="btn pri" data-pubprev="1">Preview the page</button><span class="meta">Every change saves as you go.</span></div>
+    <p class="sk2">Look</p><div class="ppswatch">${Object.entries(PP_PRESETS).map(([k, z]) => `<button type="button" class="ppsw ${p.preset === k ? "on" : ""}" data-pppre="${k}" style="--a:${z.hero[0]};--b:${z.hero[1]};--c:${z.hero[2]};--p:${z.pri}"><span></span>${esc(z.name)}</button>`).join("")}</div>
+    <div class="sgrid"><label class="meta">Main color<input type="color" id="ppPri" value="${p.pri}"></label><label class="meta">Accent color<input type="color" id="ppAcc" value="${p.acc}"></label></div>
+    <div class="pprow"><span class="meta">Lettering</span>${seg("font", Object.entries(PP_FONTS).map(([k, z]) => [k, z[0]]), p.font)}</div>
+    <div class="pprow"><span class="meta">Top of the page</span>${seg("layout", [["center", "Centered"], ["left", "Left"], ["split", "With a card"]], p.layout)}</div>
+    <div class="pprow"><span class="meta">Background</span>${seg("heroBg", [["sky", "Animated sky"], ["photo", "Your photo"], ["solid", "Plain color"]], p.heroBg)}</div>
+    <div class="pprow"><span class="meta">Boxes</span>${seg("cards", [["soft", "Soft"], ["outline", "Outlined"], ["glass", "Glass"]], p.cards)}</div>
+    <div class="row" style="flex-wrap:wrap;gap:14px;margin-top:6px"><label class="ckl"><input type="checkbox" data-ppb="anim" ${p.anim ? "checked" : ""}> <span>Animations</span></label><label class="ckl"><input type="checkbox" data-ppb="plane" ${p.plane ? "checked" : ""}> <span>Airplane flying across</span></label><label class="ckl"><input type="checkbox" data-ppb="logo" ${p.logo ? "checked" : ""}> <span>Show our logo</span></label></div>
+    <p class="meta" style="margin:4px 0 0">The logo is the one under School → Logo and colors.</p>
+    <p class="sk2">Big headline</p><label class="meta">Headline<input id="ppHead" maxlength="80" value="${esc(d.headline || "")}" placeholder="Learn to fly at ${esc((school() || {}).name || "our school")}"></label>
+    <label class="meta">Line under it<input id="ppSub" maxlength="160" value="${esc(d.sub || "")}" placeholder="Your first flight is closer than you think."></label>
+    <label class="meta">Button<input id="ppCta" maxlength="40" value="${esc(d.cta || "")}" placeholder="Book a discovery flight"></label>
+    <div class="pprow"><span class="meta">Pictures</span><div class="row" style="gap:6px;flex-wrap:wrap">${[["hero", "Top photo"], ["g1", "Photo 1"], ["g2", "Photo 2"], ["g3", "Photo 3"], ["g4", "Photo 4"]].map(([k, t]) => `<label class="btn xs ppimg" data-ppimgk="${k}">${t}<input type="file" accept="image/*" hidden data-ppimg="${k}"></label>`).join("")}<button type="button" class="btn xs ghost" id="ppImgClr">Remove pictures</button></div></div>
+    <p class="meta" id="ppImgMsg" style="margin:0">Photos are made smaller before they're saved. The top photo shows when Background is “Your photo”; the others make a photo strip.</p>
+    <p class="sk2">Sections</p><p class="meta" style="margin:0 0 6px">Tick what shows and move sections up or down. Empty sections hide themselves.</p>
+    <div class="ppsecs">${p.order.map((k, i) => `<div class="ppsecrow"><label class="ckl"><input type="checkbox" data-ppon="${k}" ${p.off.includes(k) ? "" : "checked"}> <span>${esc((PP_SECTIONS.find(z => z[0] === k) || [, k])[1])}</span></label><span><button type="button" class="btn xs ghost" data-ppup="${i}" ${i ? "" : "disabled"} aria-label="Move up">↑</button><button type="button" class="btn xs ghost" data-ppdn="${i}" ${i < p.order.length - 1 ? "" : "disabled"} aria-label="Move down">↓</button></span></div>`).join("")}</div>
+    <p class="sk2">Numbers strip</p><label class="ckl"><input type="checkbox" data-ppb="autoStats" ${p.autoStats ? "checked" : ""}> <span>Count our airplanes and instructors for us</span></label>
+    <div class="ppstats">${[0, 1, 2, 3].map(i => `<div class="sgrid"><input data-ppsn="${i}" maxlength="12" value="${esc((p.stats[i] || {}).n || "")}" placeholder="${["1998", "250+", "98%", "7 days"][i]}"><input data-ppsl="${i}" maxlength="40" value="${esc((p.stats[i] || {}).label || "")}" placeholder="${["teaching since", "pilots trained", "first-time pass rate", "a week we fly"][i]}"></div>`).join("")}</div>
+    <p class="sk2">Questions</p><label class="meta">One per line: question | answer<textarea id="ppFaq" class="f" rows="4" maxlength="4000" placeholder="Do I need a medical first? | Not for a discovery flight. You'll need one before you fly solo.">${esc(p.faq.map(z => z.q + " | " + z.a).join("\n"))}</textarea></label>
+    <p class="sk2">Visit us</p><div class="sgrid"><label class="meta">Address<input id="ppAddr" maxlength="160" value="${esc(p.contact.address || "")}" placeholder="1 Airport Rd, Hangar 3"></label><label class="meta">Map link<input id="ppMap" maxlength="400" value="${esc(p.contact.map || "")}" placeholder="https://maps.google.com/…"></label></div>
+    <div class="sgrid"><label class="meta">Hours<textarea id="ppHrs" class="f" rows="2" maxlength="200" placeholder="Mon–Fri 8–6\nSat–Sun 8–4">${esc(p.contact.hours || "")}</textarea></label><label class="meta">Email<input id="ppMail" type="email" maxlength="120" value="${esc(p.contact.email || "")}" placeholder="fly@yourschool.com"></label></div>
+  </div>`; }
+function bindPpDesign(root) { const box = (root || document).querySelector("#ppEd"); if (!box) return; const cur = () => ({ ...(settingsOf().pubDesign || {}) });
+  const put = async (patch, redraw) => { const ok = await setSv({ pubDesign: { ...cur(), ...patch } }, "Saved."); if (ok === true && redraw) { const sec = box.parentElement; sec.innerHTML = ppDesignHtml(); bindPpDesign(sec.parentElement); } };
+  box.querySelectorAll("[data-pubprev]").forEach(b => b.onclick = () => { scrollTo(0, 0); renderPublicPage("", true); });
+  box.querySelectorAll("[data-pppre]").forEach(b => b.onclick = () => put({ preset: b.dataset.pppre, pri: null, acc: null }, true));
+  [["#ppPri", "pri"], ["#ppAcc", "acc"]].forEach(([id, k]) => { const i = box.querySelector(id); if (i) i.onchange = () => put({ [k]: i.value }); });
+  box.querySelectorAll("[data-ppk]").forEach(g => g.querySelectorAll("button").forEach(b => b.onclick = () => { g.querySelectorAll("button").forEach(z => z.classList.toggle("on", z === b)); put({ [g.dataset.ppk]: b.dataset.v }); }));
+  box.querySelectorAll("[data-ppb]").forEach(c => c.onchange = () => put({ [c.dataset.ppb]: c.checked }));
+  [["#ppHead", "headline", 80], ["#ppSub", "sub", 160], ["#ppCta", "cta", 40]].forEach(([id, k, n]) => { const i = box.querySelector(id); if (i) i.onchange = () => put({ [k]: clean(i.value, n) }); });
+  const order = () => ppOf(cur()).order;
+  box.querySelectorAll("[data-ppon]").forEach(c => c.onchange = () => { const off = new Set(ppOf(cur()).off); c.checked ? off.delete(c.dataset.ppon) : off.add(c.dataset.ppon); put({ off: [...off] }); });
+  box.querySelectorAll("[data-ppup], [data-ppdn]").forEach(b => b.onclick = () => { const o = order(), i = +(b.dataset.ppup ?? b.dataset.ppdn), j = b.dataset.ppup != null ? i - 1 : i + 1; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; put({ order: o }, true); });
+  const stats = () => [0, 1, 2, 3].map(i => ({ n: clean(box.querySelector(`[data-ppsn="${i}"]`).value, 12), label: clean(box.querySelector(`[data-ppsl="${i}"]`).value, 40) })).filter(z => z.n || z.label);
+  box.querySelectorAll("[data-ppsn], [data-ppsl]").forEach(i => i.onchange = () => put({ stats: stats() }));
+  { const f = box.querySelector("#ppFaq"); if (f) f.onchange = () => put({ faq: f.value.split(/\n+/).map(l => l.split("|")).filter(z => z[0] && z[0].trim() && z[1] && z[1].trim()).slice(0, 12).map(([q, ...a]) => ({ q: clean(q, 160), a: clean(a.join("|"), 600) })) }); }
+  const ct = () => ({ address: clean(box.querySelector("#ppAddr").value, 160), map: /^https:\/\//.test(box.querySelector("#ppMap").value.trim()) ? box.querySelector("#ppMap").value.trim().slice(0, 400) : "", hours: String(box.querySelector("#ppHrs").value || "").replace(/[<>]/g, "").slice(0, 200), email: clean(box.querySelector("#ppMail").value, 120) });
+  ["#ppAddr", "#ppMap", "#ppHrs", "#ppMail"].forEach(id => { const i = box.querySelector(id); if (i) i.onchange = () => put({ contact: ct() }); });
+  const im = box.querySelector("#ppImgMsg");
+  box.querySelectorAll("[data-ppimg]").forEach(inp => inp.onchange = async () => { const k = inp.dataset.ppimg, f = inp.files[0]; if (!f) return; im.textContent = "Saving the photo…";
+    try { const dataUrl = await ppShrink(f, k === "hero" ? 1800 : 1000); const { error } = await SB.from("pub_assets").upsert({ school_id: school().id, k, data: dataUrl, updated_at: new Date().toISOString() }); if (error) throw new Error(/pub_assets|schema cache|does not exist/i.test(error.message || "") ? "Pictures need the latest database update (schema.sql)." : errText(error));
+      im.textContent = k === "hero" ? "Top photo saved. Pick “Your photo” as the background to use it." : "Photo saved."; if (k === "hero" && ppOf(cur()).heroBg !== "photo") put({ heroBg: "photo" }, true); } catch (e) { im.textContent = e.message; } });
+  { const c = box.querySelector("#ppImgClr"); if (c) c.onclick = async () => { const { error } = await SB.from("pub_assets").delete().eq("school_id", school().id); im.textContent = error ? errText(error) : "Pictures removed."; }; }
+}
+// a photo made small enough for the page (and the database limit)
+function ppShrink(file, max) { return new Promise((res, rej) => { if (!file || !/^image\//.test(file.type || "image/")) return rej(new Error("Pick a photo.")); const url = URL.createObjectURL(file), im = new Image();
+  im.onload = () => { let m = max, q = 0.8, d = ""; for (let i = 0; i < 7; i++) { const k = Math.min(1, m / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); d = c.toDataURL("image/jpeg", q); if (d.length <= 650000) break; m *= 0.8; q -= 0.06; }
+    URL.revokeObjectURL(url); d.length <= 650000 ? res(d) : rej(new Error("Couldn't make that photo small enough.")); }; im.onerror = () => { URL.revokeObjectURL(url); rej(new Error("That file isn't a photo we can read.")); }; im.src = url; }); }
+
+/* =====================================================================================
+   2.5 charts: a small SVG chart kit (stacked bars, lines with area, bars across, donuts, a heat map, sparklines, a gauge)
+   in one validated palette, with hover tips. Colors follow the entity, never the rank.
+   ===================================================================================== */
+const CV_SLOTS = 8;
+const cvTipEl = () => { let t = document.getElementById("cvTip"); if (!t) { t = document.createElement("div"); t.id = "cvTip"; t.className = "cvtip"; t.setAttribute("role", "tooltip"); document.body.appendChild(t); } return t; };
+document.addEventListener("pointermove", e => { const h = e.target.closest && e.target.closest("[data-tip]"), t = document.getElementById("cvTip");
+  if (!h) { if (t) t.classList.remove("on"); document.querySelectorAll(".cvhov").forEach(z => z.classList.remove("cvhov")); return; }
+  const tip = cvTipEl(); tip.innerHTML = h.dataset.tip; tip.classList.add("on"); const r = tip.getBoundingClientRect(); let x = e.clientX + 14, y = e.clientY - r.height - 12;
+  if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14; if (y < 8) y = e.clientY + 18; tip.style.left = x + "px"; tip.style.top = y + "px";
+  document.querySelectorAll(".cvhov").forEach(z => { if (z !== h) z.classList.remove("cvhov"); }); h.classList.add("cvhov"); }, { passive: true });
+const cvEsc = s => esc(String(s ?? ""));
+const cvNice = max => { if (!(max > 0)) return 1; const p = Math.pow(10, Math.floor(Math.log10(max))), m = max / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; };
+const cvLegend = series => series.length > 1 ? `<div class="cvleg">${series.map(s => `<span><i class="cvsw s${s.slot}"></i>${cvEsc(s.name)}</span>`).join("")}</div>` : "";
+// stacked bars over time (or categories); one series is a plain bar chart
+function cvStack({ labels, series, fmt, h = 190, every = 1 }) { fmt = fmt || (v => fmtH(v)); const W = 640, H = h, L = 40, R = 8, T = 10, B = 24, n = labels.length; if (!n) return "";
+  const tot = labels.map((_, i) => series.reduce((a, s) => a + (+s.vals[i] || 0), 0)), max = cvNice(Math.max(...tot, 0.0001)), bw = (W - L - R) / n, gap = Math.min(10, bw * 0.28), y = v => T + (H - T - B) * (1 - v / max);
+  const grid = [0, 0.5, 1].map(k => `<line class="cvgrid" x1="${L}" x2="${W - R}" y1="${y(max * k)}" y2="${y(max * k)}"/><text class="cvax" x="${L - 6}" y="${y(max * k) + 4}" text-anchor="end">${cvEsc(fmt(max * k))}</text>`).join("");
+  const cols = labels.map((lb, i) => { let acc = 0; const x = L + i * bw + gap / 2, w = Math.max(2, bw - gap), segs = series.map((s, j) => { const v = +s.vals[i] || 0; if (!v) return ""; const y0 = y(acc), y1 = y(acc + v); acc += v; const top = series.slice(j + 1).every(z => !(+z.vals[i] || 0)), hh = Math.max(1, y0 - y1 - (top ? 0 : 2));
+      return top ? `<path class="cvbar s${s.slot}" d="M${x},${y0} V${y1 + 4} Q${x},${y1} ${x + 4},${y1} H${x + w - 4} Q${x + w},${y1} ${x + w},${y1 + 4} V${y0} Z"/>` : `<rect class="cvbar s${s.slot}" x="${x}" y="${y1 + 2}" width="${w}" height="${hh}"/>`; }).join("");
+    const tip = `<b>${cvEsc(lb)}</b>${series.map(s => `<span><i class="cvsw s${s.slot}"></i>${cvEsc(s.name)} <b>${cvEsc(fmt(+s.vals[i] || 0))}</b></span>`).join("")}${series.length > 1 ? `<span>Total <b>${cvEsc(fmt(tot[i]))}</b></span>` : ""}`;
+    return `<g class="cvcol" data-tip="${esc(tip)}"><rect class="cvhit" x="${L + i * bw}" y="${T}" width="${bw}" height="${H - T - B}"/>${segs}</g>${i % every === 0 ? `<text class="cvax" x="${x + w / 2}" y="${H - 6}" text-anchor="middle">${cvEsc(lb)}</text>` : ""}`; }).join("");
+  return `${cvLegend(series)}<svg class="cvsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(series.map(s => s.name).join(", "))} by ${esc(labels[0])} to ${esc(labels[n - 1])}">${grid}${cols}<line class="cvbase" x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}"/></svg>`; }
+// lines (the first gets a soft area); hover a column for every value at that point
+function cvLines({ labels, series, fmt, h = 190, every = 1, int }) { fmt = fmt || (v => String(Math.round(v))); const W = 640, H = h, L = 46, R = 10, T = 12, B = 24, n = labels.length; if (n < 2) return "";
+  const max = int ? Math.max(2, Math.ceil(cvNice(Math.max(0.0001, ...series.flatMap(s => s.vals.map(v => +v || 0)))) / 2) * 2) : cvNice(Math.max(0.0001, ...series.flatMap(s => s.vals.map(v => +v || 0)))), x = i => L + (W - L - R) * i / (n - 1), y = v => T + (H - T - B) * (1 - v / max);
+  const grid = [0, 0.5, 1].map(k => `<line class="cvgrid" x1="${L}" x2="${W - R}" y1="${y(max * k)}" y2="${y(max * k)}"/><text class="cvax" x="${L - 6}" y="${y(max * k) + 4}" text-anchor="end">${cvEsc(fmt(max * k))}</text>`).join("");
+  const path = s => s.vals.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(+v || 0).toFixed(1)}`).join(" ");
+  const area = series[0] ? `<path class="cvarea s${series[0].slot}" d="${path(series[0])} L${x(n - 1)},${y(0)} L${x(0)},${y(0)} Z"/>` : "";
+  const lines = series.map(s => `<path class="cvline s${s.slot}" d="${path(s)}"/><circle class="cvend s${s.slot}" cx="${x(n - 1)}" cy="${y(+s.vals[n - 1] || 0)}" r="4.5"/>`).join("");
+  const hits = labels.map((lb, i) => `<g class="cvpt" data-tip="${esc(`<b>${cvEsc(lb)}</b>${series.map(s => `<span><i class="cvsw s${s.slot}"></i>${cvEsc(s.name)} <b>${cvEsc(fmt(+s.vals[i] || 0))}</b></span>`).join("")}`)}"><rect class="cvhit" x="${x(i) - (W - L - R) / (n - 1) / 2}" y="${T}" width="${(W - L - R) / (n - 1)}" height="${H - T - B}"/><line class="cvcross" x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${H - B}"/>${series.map(s => `<circle class="cvdot s${s.slot}" cx="${x(i)}" cy="${y(+s.vals[i] || 0)}" r="5"/>`).join("")}</g>`).join("");
+  const xl = labels.map((lb, i) => i % every === 0 ? `<text class="cvax" x="${x(i)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === n - 1 ? "end" : "middle"}">${cvEsc(lb)}</text>` : "").join("");
+  return `${cvLegend(series)}<svg class="cvsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(series.map(s => s.name).join(" and "))} over time">${grid}${area}${lines}${hits}${xl}<line class="cvbase" x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}"/></svg>`; }
+// bars across: one row per thing, the value at the end; optional second value shown as a thin marker (a target or capacity)
+function cvHBars(rows, { fmt, max, mark, markName } = {}) { fmt = fmt || (v => fmtH(v)); if (!rows.length) return `<p class="meta" style="margin:0">Nothing yet.</p>`; const mx = max || cvNice(Math.max(0.0001, ...rows.map(r => Math.max(+r.v || 0, mark != null ? +r.m || 0 : 0))));
+  return `<div class="cvhb">${rows.map(r => `<div class="cvhr" data-tip="${esc(`<b>${cvEsc(r.l)}</b><span>${cvEsc(r.tip || fmt(r.v))}</span>${r.m != null && markName ? `<span>${cvEsc(markName)} <b>${cvEsc(fmt(r.m))}</b></span>` : ""}`)}"><span class="cvhl">${cvEsc(r.l)}${r.tag ? ` <span class="tag ${r.tag[1]}">${cvEsc(r.tag[0])}</span>` : ""}</span><span class="cvht"><i class="s${r.slot || 1}" style="width:${Math.max(1, 100 * Math.min(1, (+r.v || 0) / mx)).toFixed(1)}%"></i>${r.m != null ? `<b class="cvmark" style="left:${Math.min(100, 100 * (+r.m || 0) / mx).toFixed(1)}%"></b>` : ""}</span><span class="cvhv">${cvEsc(r.t ?? fmt(r.v))}</span></div>`).join("")}</div>`; }
+// a donut with the total in the middle and a legend that carries the numbers (identity is never color alone)
+function cvDonut(parts, { center, sub, fmt } = {}) { fmt = fmt || (v => String(Math.round(v))); const P = parts.filter(p => +p.v > 0), tot = P.reduce((a, p) => a + +p.v, 0); if (!tot) return `<p class="meta" style="margin:0">Nothing yet.</p>`;
+  const R = 54, r = 36, C = 64; let a0 = -Math.PI / 2; const arc = (a, b) => { const g = Math.min(0.04, (b - a) / 3), s = a + g / 2, e = b - g / 2, lg = e - s > Math.PI ? 1 : 0, p = (rad, t) => `${(C + rad * Math.cos(t)).toFixed(2)},${(C + rad * Math.sin(t)).toFixed(2)}`;
+    return `M${p(R, s)} A${R},${R} 0 ${lg} 1 ${p(R, e)} L${p(r, e)} A${r},${r} 0 ${lg} 0 ${p(r, s)} Z`; };
+  const segs = P.length === 1 ? `<circle class="cvbar s${P[0].slot}" cx="${C}" cy="${C}" r="${(R + r) / 2}" fill="none" stroke-width="${R - r}" data-tip="${esc(`<b>${cvEsc(P[0].l)}</b><span>${cvEsc(fmt(P[0].v))} · 100%</span>`)}"/>` :
+    P.map(p => { const a1 = a0 + 2 * Math.PI * (+p.v / tot), d = arc(a0, a1); a0 = a1; return `<path class="cvbar s${p.slot}" d="${d}" data-tip="${esc(`<b>${cvEsc(p.l)}</b><span>${cvEsc(fmt(p.v))} · ${Math.round(100 * p.v / tot)}%</span>`)}"/>`; }).join("");
+  return `<div class="cvdonut"><svg viewBox="0 0 128 128" class="cvdsvg" role="img" aria-label="${esc(P.map(p => p.l + " " + fmt(p.v)).join(", "))}">${segs}<text x="64" y="${sub ? 64 : 70}" text-anchor="middle" class="cvdc">${cvEsc(center ?? fmt(tot))}</text>${sub ? `<text x="64" y="80" text-anchor="middle" class="cvds">${cvEsc(sub)}</text>` : ""}</svg>
+    <ul class="cvdl">${P.map(p => `<li data-tip="${esc(`<b>${cvEsc(p.l)}</b><span>${cvEsc(fmt(p.v))} · ${Math.round(100 * p.v / tot)}%</span>`)}"><i class="cvsw s${p.slot}"></i><span>${cvEsc(p.l)}</span><b>${cvEsc(fmt(p.v))}</b><span class="meta">${Math.round(100 * p.v / tot)}%</span></li>`).join("")}</ul></div>`; }
+// a heat map: days down, hours across, one blue getting darker with more
+function cvHeat(rows, cols, val, { fmt, tipOf } = {}) { fmt = fmt || (v => String(v)); const max = Math.max(0.0001, ...rows.flatMap((_, i) => cols.map((_, j) => +val(i, j) || 0)));
+  return `<div class="cvheat" style="--cols:${cols.length}"><span></span>${cols.map((c, j) => `<span class="cvhx">${j % 2 === 0 ? cvEsc(c) : ""}</span>`).join("")}${rows.map((rw, i) => `<span class="cvhy">${cvEsc(rw)}</span>${cols.map((c, j) => { const v = +val(i, j) || 0, k = v / max;
+    return `<span class="cvhc q${v ? Math.min(5, 1 + Math.floor(k * 5)) : 0}" data-tip="${esc(`<b>${cvEsc(rw)} ${cvEsc(c)}</b><span>${cvEsc(tipOf ? tipOf(v) : fmt(v))}</span>`)}"></span>`; }).join("")}`).join("")}</div>
+    <div class="cvhkey"><span class="meta">Less</span>${[0, 1, 2, 3, 4, 5].map(q => `<span class="cvhc q${q}"></span>`).join("")}<span class="meta">More</span></div>`; }
+function cvSpark(vals, slot = 1) { const n = vals.length; if (n < 2) return ""; const mx = Math.max(0.0001, ...vals), W = 120, H = 34, x = i => 2 + (W - 4) * i / (n - 1), y = v => H - 3 - (H - 6) * (v / mx);
+  const d = vals.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(+v || 0).toFixed(1)}`).join(" ");
+  return `<svg class="cvspark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="cvarea s${slot}" d="${d} L${x(n - 1)},${H} L${x(0)},${H} Z"/><path class="cvline s${slot}" d="${d}"/><circle class="cvend s${slot}" cx="${x(n - 1)}" cy="${y(+vals[n - 1] || 0)}" r="2.8"/></svg>`; }
+function cvGauge(pct, label) { const p = Math.max(0, Math.min(1, pct || 0)), a = Math.PI * (1 - p), R = 46, C = 56, x = C + R * Math.cos(a), y = 56 - R * Math.sin(a);
+  return `<svg class="cvgauge" viewBox="0 0 112 64" role="img" aria-label="${esc(label || "")} ${Math.round(p * 100)}%"><path class="cvgbg" d="M10,56 A46,46 0 0 1 102,56"/>${p >= 0.01 ? `<path class="cvgfg" d="M10,56 A46,46 0 ${p > 0.5 ? 0 : 0} 1 ${x.toFixed(2)},${y.toFixed(2)}"/>` : ""}<text x="56" y="52" text-anchor="middle" class="cvgt">${Math.round(p * 100)}%</text></svg>`; }
+// a KPI tile: the number, the change against the period before, and a sparkline of the trend
+function cvKpi({ label, value, prev, spark, slot = 1, fmt, good = "up", note }) { fmt = fmt || (v => String(v)); const d = prev != null && prev !== 0 ? (value - prev) / Math.abs(prev) : null, up = d != null && d > 0.005, dn = d != null && d < -0.005, cls = !up && !dn ? "flat" : (up === (good === "up")) ? "good" : "bad";
+  return `<div class="cvkpi"><span class="cvkl">${cvEsc(label)}</span><b class="cvkv">${cvEsc(fmt(value))}</b>${d != null ? `<span class="cvkd ${cls}">${up ? "▲" : dn ? "▼" : "•"} ${Math.abs(Math.round(d * 100))}% <span class="meta">vs. before</span></span>` : `<span class="cvkd flat meta">${cvEsc(note || "")}</span>`}${spark ? cvSpark(spark, slot) : ""}</div>`; }
+
+/* the owner's and chief's overview: the whole school at a glance, above the detailed cards */
+async function statsOverviewHtml(D, range, chief) { const sc = school(), now = today(), span = Math.max(range, 56), from = addDays(now, -2 * span);
+  let bk = []; try { const { data } = await SB.from("bookings").select("*").eq("school_id", sc.id).gte("starts", localIso(from)); bk = data || []; } catch (e) { bk = D.bk; }
+  const flownK = b => b.status === "done" && b.kind !== "ground" && b.kind !== "maintenance", hrs = b => +b.hobbs_in > 0 && +b.hobbs_out >= 0 && b.hobbs_in > b.hobbs_out ? b.hobbs_in - b.hobbs_out : bkHrs(b);
+  const inR = (b, a, z) => dayOf(b.starts) >= a && dayOf(b.starts) < z, cur0 = addDays(now, -range), prev0 = addDays(now, -2 * range), cur = bk.filter(b => inR(b, cur0, addDays(now, 1))), prev = bk.filter(b => inR(b, prev0, cur0));
+  const nW = range <= 7 ? 7 : range <= 30 ? 8 : 13, wkStart = (() => { const d = new Date(now + "T12:00"); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayOf(d.toISOString()); })(), byDay = range <= 7;
+  const buckets = byDay ? [...Array(14)].map((_, i) => { const a = addDays(now, i - 13); return [a, addDays(a, 1), new Date(a + "T12:00").toLocaleDateString(undefined, { weekday: "short" }).slice(0, 2) + " " + a.slice(8)]; }) : [...Array(nW)].map((_, i) => { const a = addDays(wkStart, 7 * (i - nW + 1)); return [a, addDays(a, 7), fmtD(a).slice(0, 5)]; });
+  const sumB = (f, g) => buckets.map(([a, z]) => bk.filter(b => inR(b, a, z) && f(b)).reduce((n, b) => n + g(b), 0));
+  const kinds = [["lesson", "Lessons", 1], ["solo", "Solo", 3], ["rental", "Rentals", 2], ["other", "Other flights", 7]], kOf = b => ["lesson", "checkride", "checkout", "discovery"].includes(b.kind) ? "lesson" : b.kind === "solo" ? "solo" : b.kind === "rental" ? "rental" : "other";
+  const hSeries = kinds.map(([k, n, s]) => ({ name: n, slot: s, vals: sumB(b => flownK(b) && kOf(b) === k, hrs) })).filter(s => s.vals.some(v => v > 0));
+  const hCur = cur.filter(flownK).reduce((n, b) => n + hrs(b), 0), hPrev = prev.filter(flownK).reduce((n, b) => n + hrs(b), 0), fCur = cur.filter(flownK).length, fPrev = prev.filter(flownK).length;
+  const act = STUDENTS.filter(x => !x.archived), flewCur = new Set(cur.filter(flownK).map(b => b.student_id).filter(Boolean)), flewPrev = new Set(prev.filter(flownK).map(b => b.student_id).filter(Boolean));
+  const canCur = cur.filter(b => b.status === "cancelled").length, canPrev = prev.filter(b => b.status === "cancelled").length, rate = (c, t) => t ? c / t : 0;
+  const fleet = D.fleet, dayH = 12, fleetCap = Math.max(1, fleet.filter(a => !activeHold(a)).length) * dayH * range, util = hCur / fleetCap;
+  // money (billing on)
+  let money0 = null; if (feat("billing") && (caps().billing || caps().admin)) { try { const [c1, p1] = await Promise.all([SB.from("charges").select("amount, day, voided").eq("school_id", sc.id).gte("day", from), SB.from("payments").select("amount, day, voided").eq("school_id", sc.id).gte("day", from)]);
+    const ch = (c1.data || []).filter(z => !z.voided), py = (p1.data || []).filter(z => !z.voided), sumM = (L, a, z) => L.filter(c => c.day >= a && c.day < z).reduce((n, c) => n + +c.amount, 0);
+    money0 = { ch: buckets.map(([a, z]) => sumM(ch, a, z)), py: buckets.map(([a, z]) => sumM(py, a, z)), cur: sumM(ch, cur0, addDays(now, 1)), prev: sumM(ch, prev0, cur0) }; } catch (e) {} }
+  const kpis = [cvKpi({ label: "Hours flown", value: hCur, prev: hPrev, spark: sumB(flownK, hrs), fmt: v => fmtH(v), slot: 1 }),
+    cvKpi({ label: "Flights", value: fCur, prev: fPrev, spark: sumB(flownK, () => 1), slot: 3 }),
+    cvKpi({ label: "Students who flew", value: flewCur.size, prev: flewPrev.size, note: `of ${act.length} active`, slot: 7 }),
+    cvKpi({ label: "Fleet in use", value: Math.round(util * 100), prev: null, fmt: v => v + "%", note: `of ${dayH} h a day per airplane`, slot: 2 }),
+    cvKpi({ label: "Cancelled", value: Math.round(100 * rate(canCur, cur.length)), prev: Math.round(100 * rate(canPrev, prev.length)) || null, fmt: v => v + "%", good: "down", note: "of bookings", slot: 8 }),
+    ...(money0 ? [cvKpi({ label: "Charged", value: money0.cur, prev: money0.prev, spark: money0.ch, fmt: v => money(v).replace(/\.00$/, ""), slot: 6 })] : [])];
+  // fleet use: hours per airplane this period, with the fleet average as the marker
+  const fRows = fleet.map((a, i) => { const h = cur.filter(b => flownK(b) && b.aircraft_id === a.dbId).reduce((n, b) => n + hrs(b), 0), m = mxState(a), bad = (m.left != null && m.left <= 0) || (m.annDays != null && m.annDays < 0) || activeHold(a);
+    return { l: a.tail || a.model, v: h, slot: 1, tag: bad ? ["Down", "t-rose"] : mxWarnings().some(z => z.a && z.a.dbId === a.dbId) ? ["Due soon", "t-amber"] : null, tip: `${fmtH(h)} flown · ${Math.round(100 * h / (dayH * range))}% of daylight` }; }).sort((a, b) => b.v - a.v);
+  const fAvg = fRows.length ? fRows.reduce((n, r) => n + r.v, 0) / fRows.length : 0; fRows.forEach(r => r.m = fAvg);
+  // busy times: day of the week by hour, booked hours
+  const HRS = [...Array(14)].map((_, i) => 6 + i), DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], heat = DOW.map(() => HRS.map(() => 0));
+  bk.filter(b => ["booked", "done"].includes(b.status) && dayOf(b.starts) >= addDays(now, -span)).forEach(b => { const s = new Date(b.starts), e = new Date(b.ends), dw = (s.getDay() + 6) % 7; for (let t = new Date(s); t < e; t = new Date(t.getTime() + 36e5)) { const hi = t.getHours() - 6; if (hi >= 0 && hi < HRS.length) heat[dw][hi] += 1; } });
+  // students: where they are
+  const byS = new Map((D.sum || []).map(r => [r.student_id, r])), stage = { start: 0, train: 0, ckr: 0, hold: 0, done: 0 };
+  act.forEach(x => { const r = byS.get(x.id) || {}, n = notesOf(x); if ((n.hold || {}).on) stage.hold++; else if (r.finished) stage.done++; else if (typeof ckrTabOn === "function" && ckrTabOn(x)) stage.ckr++; else if ((r.done || 0) > 0) stage.train++; else stage.start++; });
+  const stParts = [["start", "Just started", 7], ["train", "Training", 1], ["ckr", "Checkride prep", 3], ["done", "Finished", 6], ["hold", "On hold", 4]].map(([k, l, s]) => ({ l, v: stage[k], slot: s }));
+  // instructors: hours given this period against the 8-hour-day ceiling
+  const T0 = MEMBERS.filter(TEACHER), iRows = T0.map(m => { const h = cur.filter(b => b.status === "done" && b.instructor_id === m.user_id && b.kind !== "maintenance").reduce((n, b) => n + (+b.instr_hours || hrs(b)), 0), booked = bk.filter(b => b.status === "booked" && b.instructor_id === m.user_id && dayOf(b.starts) >= now && dayOf(b.starts) < addDays(now, 7)).reduce((n, b) => n + bkHrs(b), 0);
+    return { l: m.display_name || "Instructor", v: h, slot: 7, tip: `${fmtH(h)} given in ${range} days · ${fmtH(booked)} booked next 7 days` }; }).sort((a, b) => b.v - a.v);
+  // why flights were cancelled
+  const why = {}; bk.filter(b => b.status === "cancelled" && dayOf(b.starts) >= cur0).forEach(b => { const k = /weather|wx|wind|ceiling|ifr|storm|fog/i.test(b.notes || "") ? "Weather" : /maint|squawk|mx/i.test(b.notes || "") ? "Maintenance" : /sick|ill/i.test(b.notes || "") ? "Illness" : /instructor|cfi/i.test(b.notes || "") ? "Instructor" : /student|personal|work/i.test(b.notes || "") ? "Student" : "Other"; why[k] = (why[k] || 0) + 1; });
+  const whySlot = { Weather: 1, Maintenance: 2, Illness: 8, Instructor: 7, Student: 3, Other: 4 };
+  // prospects: how many came in, flew a discovery flight, and became students
+  const pros = (D.pros || []).filter(p => p.created_at >= localIso(cur0)), funnel = [{ l: "New prospects", v: pros.length, slot: 1 }, { l: "Got in touch", v: pros.filter(p => ["contacted", "booked", "flown", "converted"].includes(p.status)).length, slot: 7 }, { l: "Discovery flight", v: pros.filter(p => ["booked", "flown", "converted"].includes(p.status)).length, slot: 3 }, { l: "Became students", v: pros.filter(p => p.status === "converted").length, slot: 6 }];
+  const card = (title, sub, inner, wide) => `<section class="cvcard ${wide ? "wide" : ""}"><div class="cvch"><h3>${esc(title)}</h3>${sub ? `<span class="meta">${esc(sub)}</span>` : ""}</div>${inner}</section>`;
+  return `<div class="cvz"><div class="cvkpis">${kpis.join("")}</div><div class="cvgrid">
+    ${card("Hours flown", byDay ? "by day" : "by week", hSeries.length ? cvStack({ labels: buckets.map(z => z[2]), series: hSeries, fmt: v => fmtH(v), every: buckets.length > 10 ? 2 : 1 }) : `<p class="meta">No flights logged yet.</p>`, true)}
+    ${card("Fleet in use", `${range} days · line = fleet average`, `<div class="cvrow">${cvGauge(util, "Fleet in use")}<div style="flex:1;min-width:0">${cvHBars(fRows, { fmt: v => fmtH(v), mark: true, markName: "Fleet average" })}</div></div>`)}
+    ${card("Students", `${act.length} active`, cvDonut(stParts, { center: String(act.length), sub: "students" }))}
+    ${card("Busiest times", `booked hours · last ${span} days`, cvHeat(DOW, HRS.map(h => (h % 12 || 12) + (h < 12 ? "a" : "p")), (i, j) => heat[i][j], { tipOf: v => `${v} booked hour${v === 1 ? "" : "s"}` }), true)}
+    ${card("Instructors", `hours given · ${range} days`, cvHBars(iRows, { fmt: v => fmtH(v) }))}
+    ${card("Why flights were cancelled", `${range} days`, Object.keys(why).length ? cvDonut(Object.entries(why).sort((a, b) => b[1] - a[1]).map(([l, v]) => ({ l, v, slot: whySlot[l] || 4 }))) : `<p class="meta" style="margin:0">No cancellations. Nice.</p>`)}
+    ${caps().office || caps().admin ? card("Prospects", `${range} days`, cvHBars(funnel, { fmt: v => String(v), max: Math.max(1, funnel[0].v) })) : ""}
+    ${money0 ? card("Money", byDay ? "by day" : "by week", cvLines({ labels: buckets.map(z => z[2]), series: [{ name: "Charged", slot: 1, vals: money0.ch }, { name: "Paid", slot: 3, vals: money0.py }], fmt: v => money(v).replace(/\.00$/, ""), every: buckets.length > 10 ? 2 : 1 }), true) : ""}
+  </div></div>`; }
+
+/* 2.5 maintenance at a glance: status tiles, hours left before each inspection, what's coming due on a timeline,
+   squawks opened against fixed, which systems break, and how hard each airplane is flown */
+function mxVizHtml(acs, sq, bk, plan, st) { const now = today(), wk0 = (() => { const d = new Date(now + "T12:00"); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayOf(d.toISOString()); })(), W = [...Array(12)].map((_, i) => addDays(wk0, 7 * (i - 11)));
+  const ms = acs.map(a => ({ a, m: mxState(a) })), bad = ms.filter(({ a, m }) => (m.left != null && m.left <= 0) || (m.annDays != null && m.annDays < 0) || activeHold(a)), open = sq.filter(s => s.status !== "fixed"), unsafe = open.filter(s => s.safe === "no");
+  const hrsWk = W.map(w => bk.filter(b => dayOf(b.starts) >= w && dayOf(b.starts) < addDays(w, 7)).reduce((n, b) => n + bkHrs(b), 0)), totH = st.reduce((n, z) => n + z.h, 0), gd = st.reduce((n, z) => n + z.gd, 0);
+  const nxt = (plan || []).slice().sort((x, y) => String(x.due).localeCompare(String(y.due)))[0];
+  const kpis = [cvKpi({ label: "Airworthy", value: acs.length - bad.length, fmt: v => `${v}/${acs.length}`, note: bad.length ? `Down: ${bad.map(z => z.a.tail).join(", ")}` : "the whole fleet" }),
+    cvKpi({ label: "Open squawks", value: open.length, note: unsafe.length ? `${unsafe.length} reported unsafe` : open.length ? `oldest ${Math.round(Math.max(...open.map(s => (Date.now() - Date.parse(s.reported_at)) / 864e5)))} days` : "none open" }),
+    cvKpi({ label: "Hours flown", value: totH, fmt: v => fmtH(v), spark: hrsWk, note: "90 days" }),
+    cvKpi({ label: "Days grounded", value: gd, note: "90 days, all airplanes", slot: 8 }),
+    cvKpi({ label: "Next due", value: nxt ? Math.max(0, nxt.days) : 0, fmt: v => nxt ? (v ? `${v} days` : "now") : "–", note: nxt ? `${nxt.a.tail} · ${nxt.name}` : "nothing planned" })];
+  // hours left on the 100-hour and days left on the annual, per airplane
+  const wH = +myPref("mxHrsWarn") || 10, wD = +myPref("mxDaysWarn") || 30, leftRows = ms.filter(z => z.m.left != null).map(({ a, m }) => ({ l: a.tail, v: Math.max(0, m.left), slot: m.left <= 0 ? 8 : m.left <= wH ? 4 : 3, t: m.left <= 0 ? "overdue" : fmtH(m.left), tip: `${fmtH(Math.max(0, m.left))} to the 100-hour${m.daily ? ` · about ${Math.max(0, Math.round(m.left / m.daily))} days at ${fmtH(m.daily)} a day` : ""}` })).sort((x, y) => x.v - y.v);
+  const annRows = ms.filter(z => z.m.annDays != null).map(({ a, m }) => ({ l: a.tail, v: Math.max(0, m.annDays), slot: m.annDays < 0 ? 8 : m.annDays <= wD ? 4 : 3, t: m.annDays < 0 ? "overdue" : m.annDays + " d", tip: `Annual due ${fmtD(m.annual)}` })).sort((x, y) => x.v - y.v);
+  // squawks opened against fixed, by week
+  const opened = W.map(w => sq.filter(s => dayOf(s.reported_at) >= w && dayOf(s.reported_at) < addDays(w, 7)).length), fixed = W.map(w => sq.filter(s => s.status === "fixed" && s.closed_at && dayOf(s.closed_at) >= w && dayOf(s.closed_at) < addDays(w, 7)).length);
+  // which systems break (6 months); more than seven kinds fold into Other
+  const sys = {}; sq.filter(s => s.reported_at >= localIso(addDays(now, -180))).forEach(s => { const k = s.system || "Not said"; sys[k] = (sys[k] || 0) + 1; }); let sysL = Object.entries(sys).sort((x, y) => y[1] - x[1]);
+  if (sysL.length > 7) { const rest = sysL.slice(6).reduce((n, z) => n + z[1], 0); sysL = [...sysL.slice(0, 6), ["Other", rest]]; }
+  // flying per airplane per week: the airplane keeps its color everywhere on the page
+  const slotOf = {}; acs.forEach((a, i) => slotOf[a.dbId] = (i % CV_SLOTS) + 1);
+  const series = acs.slice(0, 8).map(a => ({ name: a.tail || a.model, slot: slotOf[a.dbId], vals: W.map(w => bk.filter(b => b.aircraft_id === a.dbId && dayOf(b.starts) >= w && dayOf(b.starts) < addDays(w, 7)).reduce((n, b) => n + bkHrs(b), 0)) })).filter(s => s.vals.some(v => v > 0));
+  // the next 60 days: one lane per airplane with what comes due
+  const D60 = 60, lane = acs.map(a => ({ a, items: (plan || []).filter(p => p.a.dbId === a.dbId && p.days <= D60) }));
+  const tl = `<div class="mxtl"><div class="mxtlh"><span></span><div>${[0, 15, 30, 45, 60].map(d => `<span style="left:${100 * d / D60}%">${d ? fmtD(addDays(now, d)).slice(0, 5) : "Today"}</span>`).join("")}</div></div>
+    ${lane.map(({ a, items }) => `<div class="mxtlr"><b>${esc(a.tail)}</b><div class="mxtlt">${items.map(p => { const x = Math.max(0, Math.min(100, 100 * Math.max(0, p.days) / D60)); return `<span class="mxtlm ${p.days <= 7 ? "hot" : p.days <= 21 ? "warm" : ""}" style="left:${x}%" data-tip="${esc(`<b>${cvEsc(a.tail)} · ${cvEsc(p.name)}</b><span>likely ${cvEsc(fmtD(p.due))} (${p.days <= 0 ? "now" : "in " + p.days + " days"})</span>${p.best ? `<span>Best day ${cvEsc(fmtD(p.best.d))}</span>` : ""}`)}"></span>`; }).join("")}${p0(items)}</div></div>`).join("")}</div>`;
+  function p0(items) { return items.length ? "" : `<span class="meta mxtlnone">nothing due</span>`; }
+  const card = (title, sub, inner, wide) => `<section class="cvcard ${wide ? "wide" : ""}"><div class="cvch"><h3>${esc(title)}</h3>${sub ? `<span class="meta">${esc(sub)}</span>` : ""}</div>${inner}</section>`;
+  return `<div class="cvz mxviz"><div class="cvkpis">${kpis.join("")}</div><div class="cvgrid">
+    ${card("Coming due", "next 60 days · hover a mark", tl, true)}
+    ${card("100-hour: hours left", "shortest first", cvHBars(leftRows, { fmt: v => fmtH(v), max: 100 }))}
+    ${card("Annual: days left", "shortest first", cvHBars(annRows, { fmt: v => v + " d", max: 365 }))}
+    ${card("Squawks opened and fixed", "by week", cvLines({ labels: W.map(w => fmtD(w).slice(0, 5)), series: [{ name: "Opened", slot: 2, vals: opened }, { name: "Fixed", slot: 3, vals: fixed }], fmt: v => String(Math.round(v)), every: 2, int: true }), true)}
+    ${card("What breaks", "squawks by system · 6 months", sysL.length ? cvDonut(sysL.map(([l, v], i) => ({ l, v, slot: (i % CV_SLOTS) + 1 }))) : `<p class="meta" style="margin:0">No squawks in 6 months.</p>`)}
+    ${series.length ? card("Hours flown per airplane", "by week", cvStack({ labels: W.map(w => fmtD(w).slice(0, 5)), series, fmt: v => fmtH(v), every: 2 }), true) : ""}
+  </div></div>`; }
+
 /* ---------- importing students from a spreadsheet ---------- */
 const IMP_COLS = [["name", "Name"], ["email", "Email"], ["phone", "Phone"], ["instructor", "Instructor"], ["goal", "Goal"], ["total", "Total hours"], ["dual", "Dual received"], ["solo", "Solo"], ["pic", "PIC"], ["xcDual", "Cross-country dual"], ["xcSolo", "Cross-country solo"], ["inst", "Instrument"], ["nightDual", "Night dual"], ["nightLdg", "Night landings"], ["flights", "Number of flights"], ["balance", "Balance owed"], ["note", "Note"]];
 let IMP = null;
@@ -10893,7 +11454,7 @@ async function renderPerson(body, pid) {
       <div class="ptags">${(p.tags || []).map(tagPill).join("")}<span class="tag ${p.status === "active" ? "t-green" : "t-gray"}">${esc(P_STATUS[p.status])}</span></div></div></div>
       <div class="pacts">${p.phone ? `<a class="btn" href="${telHref(p.phone)}">Call</a><a class="btn" href="sms:${esc(String(p.phone).replace(/[^0-9+]/g, ""))}">Text</a>` : ""}${p.email ? `<a class="btn" href="mailto:${esc(p.email)}">Email</a>` : ""}
         <button class="btn pri" id="pEdit">Edit details</button><details class="lmore" ${OPEN_ALL() ? "open" : ""}><summary class="btn ghost">More</summary><div class="lmenu">
-        <button class="btn ghost" id="pPass">Pass a question on</button>${!p.student_id ? `<button class="btn ghost" id="pAsStu">Make them a student too</button>` : ""}${!isRenterP(p) ? `<button class="btn ghost" id="pAsRen">Make them a renter too</button>` : ""}
+        <button class="btn ghost" id="pPass">Pass a question on</button>${!p.student_id ? `<button class="btn ghost" id="pAsStu">Make them a student too</button>` : ""}${!isRenterP(p) ? `<button class="btn ghost" id="pAsRen">Make them a renter too</button>` : ""}${myRole() === "admin" ? `<button class="btn ghost" id="pStaffR">Staff roles</button>` : ""}
         <button class="btn ghost" id="pTags">Edit tags</button><button class="btn ghost" id="pStatus">${p.status === "active" ? "Mark inactive or former" : "Make active again"}</button>
         ${isRenterP(p) ? `<button class="btn ghost" id="pRentInv">${p.user_id ? "Renter login: set up" : "Renter login link"}</button>` : ""}
         ${r && feat("billing") ? `<button class="btn ghost" id="pAcct">Billing account</button>` : ""}</div></details></div></section>
@@ -10934,6 +11495,7 @@ async function renderPerson(body, pid) {
   $("#pPass").onclick = () => openPassOn({ name: p.name, person_id: p.id, student_id: p.student_id || null });
   { const add = async role => { const { error } = await SB.rpc("add_person_role", { p_person: p.id, p_role: role }); if (error) return alertMsg(/add_person_role|function|schema cache/i.test(error.message || "") ? "This needs the latest database update (schema.sql)." : errText(error)); bkToast(role === "student" ? `${p.name} is a student now too. One login, both pages.` : `${p.name} can rent now too.`); try { await loadStudents(); await loadPeople(); } catch (e) {} renderOffice(true); };
     const a1 = $("#pAsStu"); if (a1) a1.onclick = () => add("student"); const a2 = $("#pAsRen"); if (a2) a2.onclick = () => add("renter"); }
+  { const sr = $("#pStaffR"); if (sr) sr.onclick = () => openStaffRoles(p); }
   $("#pStatus").onclick = () => openPersonStatus(p);
   body.querySelectorAll("[data-ofstu]").forEach(b => b.onclick = () => openOfficeStudent(b.dataset.ofstu));
   body.querySelectorAll("[data-pacct], #pAcct").forEach(b => b.onclick = () => openAccount(p.student_id));
@@ -11262,7 +11824,7 @@ async function renderRenterApp() {
   const busyOn = (ac, d) => RENT.busy.filter(z => z.aircraft_id === ac && new Date(z.starts) < new Date(addDays(d, 1) + "T00:00") && new Date(z.ends) > new Date(d + "T00:00"));
   const mine = RENT.busy.filter(z => z.mine && new Date(z.ends) > new Date()).sort((x, y) => String(x.starts).localeCompare(String(y.starts)));
   const segs = (ac, d) => { const day0 = new Date(d + "T00:00"); return busyOn(ac, d).map(z => { const s = Math.max(H0, (new Date(z.starts) - day0) / 36e5), e = Math.min(H1, (new Date(z.ends) - day0) / 36e5); return e > s ? `<i class="${z.mine ? "mine" : z.hold ? "hold" : ""}" style="left:${(s - H0) / (H1 - H0) * 100}%;width:${(e - s) / (H1 - H0) * 100}%" title="${z.mine ? "Your booking" : z.hold ? "Not available" : "Booked"} ${hhmm(z.starts)}–${hhmm(z.ends)}"></i>` : ""; }).join(""); };
-  el.innerHTML = `<div class="stutop"><div class="stubrand"><div><p class="meta" style="margin:0">Aircraft rental</p><h2 style="font-size:20px;margin:0">${esc(RENT.brand.name || "Your flight school")}</h2></div></div><span class="row" style="flex-wrap:nowrap">${RENT.brand.phone && uiOn("ren.callOffice") ? `<a class="btn callbtn" href="${telHref(RENT.brand.phone)}">${ICO.phone}Call office</a>` : ""}${dualBtn("student")}<button class="btn ghost" id="stuOut">Sign out</button></span></div>
+  el.innerHTML = `<div class="stutop"><div class="stubrand"><div><p class="meta" style="margin:0">Aircraft rental</p><h2 style="font-size:20px;margin:0">${esc(RENT.brand.name || "Your flight school")}</h2></div></div><span class="row" style="flex-wrap:nowrap">${RENT.brand.phone && uiOn("ren.callOffice") ? `<a class="btn callbtn" href="${telHref(RENT.brand.phone)}">${ICO.phone}Call office</a>` : ""}${dualBtn("student")}${DUAL_RENT && SCHOOLS.length ? `<button class="modebtn" id="stuStaff">Switch to staff</button>` : ""}<button class="btn ghost" id="stuOut">Sign out</button></span></div>
     <nav class="stutabs"><button data-rtab="book" class="${RENT.tab !== "me" ? "on" : ""}">Book an airplane</button><button data-rtab="flights" class="${RENT.tab === "flights" ? "on" : ""}">My flights</button><button data-rtab="me" class="${RENT.tab === "me" ? "on" : ""}">My info</button></nav>
     ${RENT.tab === "me" ? `<div id="rentMe"><p class="meta">Loading…</p></div>` : RENT.tab === "flights" ? `<div class="stucard"><span class="sk">My flights</span><div id="rentLb"></div></div>` : `
     ${RENT.err ? `<div class="warn">${esc(RENT.err)}</div>` : ""}
@@ -11584,22 +12146,23 @@ function renderStaffSchool() {
   el.innerHTML = `<div class="card"><h2 style="font-size:clamp(28px,3.4vw,40px)">${esc(sc.name)}</h2><p class="meta">You're signed in as <b>${esc(ROLE_NAMES[myRole()])}</b>. ${myRole() === "maintenance" ? "You see the Aircraft tab: tach times, the next 100-hour and the annual." : "You see the Office tab and the Aircraft tab. Grades and instructor notes stay with the instructors."}</p>
     <h3 class="sect">You</h3><div class="row"><input id="myName" type="text" value="${esc(me.display_name || MYNAME)}" maxlength="40" style="flex:1 1 220px"><button class="btn" id="saveMyName">Save name</button></div>
     ${sc.role === "admin" ? `${feat("studentApp") ? logoBoxHtml(sc) : ""}${themeBoxHtml(sc)}<h3 class="sect">Activity</h3><div class="panel" id="auditBox" style="margin-top:10px"><p class="meta">Loading…</p></div>` : ""}
-    ${mySetHtml()}${caps().maint && mxLimited() ? `<div class="panel" id="mxAvBox" style="margin-top:12px"></div>` : ""}
+    ${mySetHtml()}${isMxPerson() ? `<div class="panel" id="mxAvBox" style="margin-top:12px"></div>` : ""}<div class="panel" id="toBox" style="margin-top:12px"></div>
     ${sc.role === "admin" ? `<h3 class="sect">Set-up</h3>${setupHtml()}` : anySet() ? `<h3 class="sect">Set-up</h3><div id="setupBox2" class="setwrap">${setSearchHtml()}${moreSetupHtml(false)}</div>` : ""}
     <h3 class="sect">Two-step sign-in</h3><div class="panel" id="mfaBox"><p class="meta">Checking…</p></div>
     <div class="row" style="margin-top:10px"><button class="btn ghost" id="signOut">Sign out</button><button class="btn ghost" id="privBtn">Terms and privacy</button><a class="btn ghost" href="#help" style="text-decoration:none;display:inline-flex;align-items:center">Help</a></div><p class="meta" id="youMsg"></p></div>${caps().admin ? setupHtml() + staffHtml(sc, true) : ""}`; if (caps().admin) { bindSetup(sc); bindStaff(sc, el, t => $("#youMsg").textContent = t); }
   $("#saveMyName").onclick = async () => { const n = cleanName($("#myName").value), bad = nameProblem(n, "your name"), ym = t => $("#youMsg").textContent = t; if (bad) return ym(bad); const { error } = await SB.from("members").update({ display_name: n }).eq("school_id", sc.id).eq("user_id", ME); ym(error ? errText(error) : "Name updated."); if (!error) MYNAME = n; };
   $("#signOut").onclick = () => SB.auth.signOut(); $("#privBtn").onclick = openTerms;
   renderMfaBox().catch(() => {}); if (sc.role === "admin") { renderAuditBox().catch(() => {}); if ($("#logoBox")) bindLogoBox(sc); bindThemeBox(sc); try { bindSetup(sc); } catch (e) { console.warn(e); } }
-  try { const sb = $("#setupBox") || $("#setupBox2"); if (sb) { bindMoreSetup(sb); bindSetSearch(sb); } bindMySet(); renderMxAvailBox($("#mxAvBox")).catch(() => {}); } catch (e) { console.warn(e); }
+  try { const sb = $("#setupBox") || $("#setupBox2"); if (sb) { bindMoreSetup(sb); bindSetSearch(sb); } bindMySet(); renderMxAvailBox($("#mxAvBox")).catch(() => {}); renderTimeOffBox($("#toBox")).catch(() => {}); } catch (e) { console.warn(e); }
 }
 
-let LAST_VIEW = "";
+let LAST_VIEW = "", SHOWN_ONCE = false;
 document.addEventListener("keydown", e => { if (e.key !== "Escape") return; const d = [...document.querySelectorAll(".dlg.on")].pop(); if (d) { d.classList.remove("on", "ontop"); e.preventDefault(); } });
 function show() {
   if (STU) { if (location.hash === "#help") return; renderStudentApp(); return; }
   if (RENT) { if (location.hash === "#help") return; renderRenterApp(); return; }
-  const v = (location.hash || "#dashboard").slice(1);
+  if (!location.hash && !SHOWN_ONCE && typeof MYPREF !== "undefined" && MYPREF && myPref("startTab") && myPref("startTab") !== "dashboard") history.replaceState(null, "", "#" + myPref("startTab"));
+  SHOWN_ONCE = true; const v = (location.hash || "#dashboard").slice(1);
   if (AC_DIRTY && v !== "aircraft" && $("#v-aircraft").classList.contains("on")) { const target = location.hash; history.replaceState(null, "", "#aircraft"); return acLeaveGuard(() => { ACV = { id: "", tab: "card" }; location.hash = target; }); }
   let name = ["home", "lesson", "weather", "dashboard", "student", "school", "help", "training", "syllabus", "aircraft", "office", "schedule"].includes(v) ? v : "dashboard";
   if (school()) { const ok = allowedTabs(); if (!ok.has(name)) { name = ["dashboard", "office", "aircraft", "school"].find(v => ok.has(v)); history.replaceState(null, "", "#" + name); } }

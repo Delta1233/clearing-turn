@@ -1268,8 +1268,8 @@ begin
   select * into a from aircraft where id = p_id;
   if not found or not public.is_staff(a.school_id) then raise exception 'Not allowed'; end if;
   if jsonb_typeof(p_mx) <> 'object' or length(p_mx::text) > 30000 then raise exception 'Maintenance data is too large'; end if;
-  if not (public.is_maint(a.school_id) or public.is_office(a.school_id)) and (p_mx - free) is distinct from (coalesce(a.mx, '{}'::jsonb) - free) then
-    raise exception 'Only maintenance, the office or an admin can change inspections. You can still log tach.';
+  if not public.is_maint(a.school_id) and (p_mx - free) is distinct from (coalesce(a.mx, '{}'::jsonb) - free) then
+    raise exception 'Only maintenance can change inspections. You can still log tach.';
   end if;
   t := nullif(p_mx->>'tach', '')::numeric;
   if t is not null and (t < 0 or t > 99999) then raise exception 'Tach time must be between 0 and 99,999'; end if;
@@ -3730,8 +3730,8 @@ begin
   select * into a from aircraft where id = p_id;
   if not found or not public.is_staff(a.school_id) then raise exception 'Not allowed'; end if;
   if jsonb_typeof(p_mx) <> 'object' or length(p_mx::text) > 120000 then raise exception 'Maintenance data is too large'; end if;
-  if not (public.is_maint(a.school_id) or public.is_office(a.school_id)) and (p_mx - free) is distinct from (coalesce(a.mx, '{}'::jsonb) - free) then
-    raise exception 'Only maintenance, the office or an admin can change inspections. You can still log tach.';
+  if not public.is_maint(a.school_id) and (p_mx - free) is distinct from (coalesce(a.mx, '{}'::jsonb) - free) then
+    raise exception 'Only maintenance can change inspections. You can still log tach.';
   end if;
   t := nullif(p_mx->>'tach', '')::numeric;
   if t is not null and (t < 0 or t > 99999) then raise exception 'Tach time must be between 0 and 99,999'; end if;
@@ -4672,3 +4672,227 @@ begin
   end;
   return v_id;
 end $$;
+
+-- =====================================================================================
+-- Part 32 (2.5): owner-approved staff roles for students and renters; time off; maintenance hours
+-- =====================================================================================
+-- a renter can hold a staff role only when the owner gives it (the trigger lets this function through)
+create or replace function public.members_no_student() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if coalesce(current_setting('ckr.staffgrant', true), '') = 'on' then return new; end if;
+  if exists (select 1 from student_accounts sa where sa.user_id = new.user_id)
+     and not exists (select 1 from student_accounts sa join students st on st.id = sa.student_id
+                     where sa.user_id = new.user_id and st.staff_ok and st.school_id = new.school_id) then
+    raise exception 'This is a student account. Instructors need their own account.';
+  end if;
+  if exists (select 1 from renter_accounts where user_id = new.user_id) then raise exception 'This is a renter account. Staff need their own account.'; end if;
+  return new;
+end $$;
+-- the owner gives (or takes away) staff roles for someone who has a student or renter login at the school
+create or replace function public.set_staff_roles(p_school uuid, p_user uuid, p_roles text[], p_name text) returns void
+language plpgsql security definer set search_path = public as $$
+declare r text[] := array(select distinct x from unnest(coalesce(p_roles, '{}')) x where x in ('instructor', 'office', 'maintenance') order by 1); m members; nm text;
+begin
+  if not public.is_admin(p_school) then raise exception 'Only the owner can give staff roles.'; end if;
+  if p_user = auth.uid() then raise exception 'Change your own role from the staff list.'; end if;
+  if not exists (select 1 from student_accounts where user_id = p_user and school_id = p_school) and not exists (select 1 from renter_accounts where user_id = p_user and school_id = p_school)
+     and not exists (select 1 from members where user_id = p_user and school_id = p_school) then
+    raise exception 'They need to sign in to the app first (send their student or renter link).';
+  end if;
+  select * into m from members where school_id = p_school and user_id = p_user;
+  if m.user_id is not null and m.role = 'admin' then raise exception 'That person is an owner.'; end if;
+  update students set staff_ok = cardinality(r) > 0 where id in (select student_id from student_accounts where user_id = p_user and school_id = p_school);
+  if cardinality(r) = 0 then
+    if m.user_id is not null then update members set active = false where school_id = p_school and user_id = p_user; end if;
+    insert into audit_log (school_id, action, target, detail) values (p_school, 'staff_roles', p_user, jsonb_build_object('roles', '[]'::jsonb));
+    return;
+  end if;
+  nm := left(btrim(coalesce(nullif(p_name, ''), (select name from students s join student_accounts sa on sa.student_id = s.id where sa.user_id = p_user limit 1),
+              (select p.name from people p join renter_accounts ra on ra.person_id = p.id where ra.user_id = p_user limit 1), 'Staff')), 80);
+  perform set_config('ckr.staffgrant', 'on', true);
+  if m.user_id is null then
+    insert into members (school_id, user_id, role, also, display_name) values (p_school, p_user, r[1], r[2:], nm);
+  else
+    update members set role = r[1], also = r[2:], active = true where school_id = p_school and user_id = p_user;
+  end if;
+  perform set_config('ckr.staffgrant', '', true);
+  insert into audit_log (school_id, action, target, detail) values (p_school, 'staff_roles', p_user, jsonb_build_object('roles', to_jsonb(r)));
+end $$;
+revoke all on function public.set_staff_roles(uuid, uuid, text[], text) from public, anon;
+grant execute on function public.set_staff_roles(uuid, uuid, text[], text) to authenticated;
+
+-- time off: every staff member can mark days they're out; the school can require approval (settings.timeOff = {require, approver})
+create table if not exists public.time_off (
+  id         uuid primary key default gen_random_uuid(),
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  user_id    uuid not null references auth.users(id) on delete cascade default auth.uid(),
+  starts     date not null,
+  ends       date not null,
+  part       text not null default 'all' check (part in ('all', 'am', 'pm')),
+  kind       text not null default 'away' check (kind in ('away', 'vacation', 'sick', 'training', 'other')),
+  note       text not null default '' check (char_length(note) <= 200),
+  status     text not null default 'approved' check (status in ('approved', 'pending', 'declined', 'cancelled')),
+  decided_by uuid references auth.users(id) on delete set null,
+  decided_at timestamptz,
+  reply      text not null default '' check (char_length(reply) <= 200),
+  created_at timestamptz not null default now(),
+  check (ends >= starts and ends <= starts + 366)
+);
+alter table public.time_off enable row level security;
+create index if not exists time_off_school on public.time_off (school_id, starts);
+drop policy if exists to_select on public.time_off;
+drop policy if exists to_insert on public.time_off;
+drop policy if exists to_update on public.time_off;
+drop policy if exists to_delete on public.time_off;
+create policy to_select on public.time_off for select to authenticated using (public.is_staff(school_id));
+create policy to_insert on public.time_off for insert to authenticated with check (user_id = auth.uid() and public.is_member(school_id));
+create policy to_update on public.time_off for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy to_delete on public.time_off for delete to authenticated using (user_id = auth.uid() and (status <> 'approved' or ends < current_date or not coalesce((select (settings->'timeOff'->>'require')::boolean from schools where id = school_id), false)));
+grant select, insert, update, delete on public.time_off to authenticated;
+revoke all on public.time_off from anon;
+-- who approves: the owner, the chief instructor or either (settings.timeOff.approver)
+create or replace function public.time_off_approver(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select public.is_admin(p_school) and coalesce((select settings->'timeOff'->>'approver' from schools where id = p_school), 'owner') in ('owner', 'either')
+      or public.is_chief(p_school) and coalesce((select settings->'timeOff'->>'approver' from schools where id = p_school), 'owner') in ('chief', 'either')
+      or public.is_admin(p_school) and coalesce((select settings->'timeOff'->>'approver' from schools where id = p_school), 'owner') = 'chief'
+         and not exists (select 1 from members where school_id = p_school and active and can_edit_syllabus);
+$$;
+-- new time off: pending when the school requires approval, and the approvers are told; a person can't approve their own
+create or replace function public.time_off_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare st jsonb; nm text; who text;
+begin
+  select settings into st from schools where id = new.school_id;
+  if tg_op = 'INSERT' then
+    new.decided_by := null; new.decided_at := null; new.reply := '';
+    if coalesce((st->'timeOff'->>'require')::boolean, false) and new.ends >= current_date then
+      new.status := 'pending';
+      if (st->'timeOff'->>'notice') ~ '^\d{1,3}$' and new.kind not in ('sick') and new.starts < current_date + (st->'timeOff'->>'notice')::int then
+        raise exception 'The school asks for % days'' notice for time off (sick days excepted).', st->'timeOff'->>'notice';
+      end if;
+      select display_name into nm from members where school_id = new.school_id and user_id = new.user_id;
+      who := coalesce(st->'timeOff'->>'approver', 'owner');
+      perform public.notify(new.school_id, m.user_id, 'timeoff', coalesce(nm, 'Someone') || ' asks for time off',
+        to_char(new.starts, 'Mon DD') || case when new.ends > new.starts then ' – ' || to_char(new.ends, 'Mon DD') else '' end || case when new.note <> '' then ' · ' || new.note else '' end, jsonb_build_object('timeoff', new.id))
+        from members m where m.school_id = new.school_id and m.active and m.user_id <> new.user_id
+          and ((m.role = 'admin' and (who in ('owner', 'either') or not exists (select 1 from members c where c.school_id = new.school_id and c.active and c.can_edit_syllabus)))
+            or (m.can_edit_syllabus and who in ('chief', 'either')));
+    else new.status := 'approved';
+    end if;
+  else
+    if new.school_id <> old.school_id or new.user_id <> old.user_id then raise exception 'That can''t be changed'; end if;
+    if coalesce(current_setting('ckr.timeoff', true), '') <> 'on' then
+      -- the person may edit their own request while it waits, or cancel it
+      if new.status not in (old.status, 'cancelled') or new.decided_by is distinct from old.decided_by or new.decided_at is distinct from old.decided_at or new.reply <> old.reply then raise exception 'Only an approver can decide time off.'; end if;
+      if old.status = 'approved' and coalesce((st->'timeOff'->>'require')::boolean, false) and new.status <> 'cancelled'
+         and (new.starts, new.ends, new.part) is distinct from (old.starts, old.ends, old.part) then
+        new.status := 'pending';
+      end if;
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists time_off_guard on public.time_off;
+create trigger time_off_guard before insert or update on public.time_off for each row execute function public.time_off_guard();
+create or replace function public.decide_time_off(p_id uuid, p_ok boolean, p_reply text) returns void
+language plpgsql security definer set search_path = public as $$
+declare t time_off;
+begin
+  select * into t from time_off where id = p_id for update;
+  if t.id is null or not public.time_off_approver(t.school_id) then raise exception 'Not allowed'; end if;
+  if t.user_id = auth.uid() then raise exception 'Someone else approves your own time off.'; end if;
+  if t.status <> 'pending' then raise exception 'Already decided.'; end if;
+  perform set_config('ckr.timeoff', 'on', true);
+  update time_off set status = case when p_ok then 'approved' else 'declined' end, decided_by = auth.uid(), decided_at = now(), reply = left(coalesce(p_reply, ''), 200) where id = p_id;
+  perform set_config('ckr.timeoff', '', true);
+  perform public.notify(t.school_id, t.user_id, 'timeoff', case when p_ok then 'Time off approved' else 'Time off declined' end,
+    to_char(t.starts, 'Mon DD') || case when t.ends > t.starts then ' – ' || to_char(t.ends, 'Mon DD') else '' end || case when coalesce(p_reply, '') <> '' then ' · ' || p_reply else '' end, jsonb_build_object('timeoff', t.id));
+  insert into audit_log (school_id, action, target, detail) values (t.school_id, case when p_ok then 'timeoff_approved' else 'timeoff_declined' end, t.user_id, jsonb_build_object('from', t.starts, 'to', t.ends));
+end $$;
+revoke all on function public.decide_time_off(uuid, boolean, text), public.time_off_approver(uuid) from public, anon;
+grant execute on function public.decide_time_off(uuid, boolean, text), public.time_off_approver(uuid) to authenticated;
+-- the time-off rules are owner settings (timeOff is not in any group a non-owner may change)
+
+-- the prospect page designer (settings.pubDesign): the office designs it unless the owner says otherwise
+create or replace function public.setting_group(k text) returns text
+language sql immutable as $$
+  select case
+    when k in ('durations', 'cancelHours', 'dutyBuffer', 'dutyWarn') then 'schedule'
+    when k in ('msgTemplates', 'msgGroups') then 'messages'
+    when k in ('mxMode', 'mxChecklists') then 'maintenance'
+    when k in ('clubRules', 'clubPdf', 'renterRules', 'renterReqs') then 'renters'
+    when k in ('pub', 'prospect', 'firstFlight', 'pubDesign') then 'prospects'
+    when k in ('mins', 'rules') then 'safety'
+    when k in ('signupForm', 'hobbsCheck', 'docItems') then 'office'
+    when k in ('part', 'reqs141') then 'training'
+    else null end;
+$$;
+create or replace function public.update_school_settings(p_school uuid, p_patch jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare st jsonb; k text; g text; m members; roles text[];
+begin
+  if jsonb_typeof(p_patch) <> 'object' then raise exception 'Bad settings'; end if;
+  if length(p_patch::text) > 600000 then raise exception 'That is too large to save.'; end if;
+  select * into m from members where school_id = p_school and user_id = auth.uid() and active;
+  if m.user_id is null then raise exception 'Not allowed'; end if;
+  select settings into st from schools where id = p_school;
+  if m.role <> 'admin' then
+    for k in select jsonb_object_keys(p_patch) loop
+      g := public.setting_group(k);
+      if g is null then raise exception 'Only an owner can change that setting.'; end if;
+      -- the office designs the prospect page by default; every other group is off until the owner turns it on
+      roles := array(select jsonb_array_elements_text(coalesce(st->'perms'->g, case when g = 'prospects' then '["office"]'::jsonb else '[]'::jsonb end)));
+      if not (m.role = any(roles) or exists (select 1 from unnest(coalesce(m.also, '{}')) a where a = any(roles))
+              or ('chief' = any(roles) and m.can_edit_syllabus)) then
+        raise exception 'The owner hasn''t let your role change % settings.', g;
+      end if;
+    end loop;
+  end if;
+  update schools set settings = coalesce(settings, '{}'::jsonb) || p_patch where id = p_school returning settings into st;
+  insert into audit_log (school_id, action, detail) values (p_school, 'settings_changed', jsonb_build_object('keys', (select jsonb_agg(x) from jsonb_object_keys(p_patch) x)));
+  return st;
+end $$;
+revoke all on function public.update_school_settings(uuid, jsonb) from public, anon;
+grant execute on function public.update_school_settings(uuid, jsonb) to authenticated;
+-- may this person change a settings group (the same rule as update_school_settings)
+create or replace function public.can_set_group(p_school uuid, p_group text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from members m join schools s on s.id = m.school_id where m.school_id = p_school and m.user_id = auth.uid() and m.active
+    and (m.role = 'admin' or exists (select 1 from jsonb_array_elements_text(coalesce(s.settings->'perms'->p_group, case when p_group = 'prospects' then '["office"]'::jsonb else '[]'::jsonb end)) r
+      where r.value = m.role or r.value = any(coalesce(m.also, '{}')) or (r.value = 'chief' and m.can_edit_syllabus))));
+$$;
+revoke all on function public.can_set_group(uuid, text) from public, anon;
+grant execute on function public.can_set_group(uuid, text) to authenticated;
+-- pictures for the prospect page (the hero and a small gallery), kept out of settings so the app stays light
+create table if not exists public.pub_assets (
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  k          text not null check (k in ('hero', 'g1', 'g2', 'g3', 'g4')),
+  data       text not null check (data ~ '^data:image/(jpeg|png|webp);base64,' and length(data) <= 700000),
+  updated_at timestamptz not null default now(),
+  primary key (school_id, k)
+);
+alter table public.pub_assets enable row level security;
+drop policy if exists pa_select on public.pub_assets;
+drop policy if exists pa_write on public.pub_assets;
+create policy pa_select on public.pub_assets for select to authenticated using (public.is_member(school_id));
+create policy pa_write on public.pub_assets for all to authenticated using (public.can_set_group(school_id, 'prospects')) with check (public.can_set_group(school_id, 'prospects'));
+grant select, insert, update, delete on public.pub_assets to authenticated;
+revoke all on public.pub_assets from anon;
+create or replace function public.public_school_page(p_slug text) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('name', s.name, 'logo', s.logo, 'phone', s.settings->>'officePhone', 'home', s.home_airport,
+    'intro', coalesce(s.settings->'pub'->>'intro', ''), 'programs', coalesce(s.settings->'pub'->'programs', '[]'::jsonb),
+    'discovery', coalesce(s.settings->'pub'->'discovery', '{}'::jsonb),
+    'prospect', coalesce(s.settings->'prospect', '{}'::jsonb) - 'fu',
+    'firstFlight', coalesce(s.settings->'firstFlight', '{}'::jsonb) - 'cfi',
+    'design', coalesce(s.settings->'pubDesign', '{}'::jsonb),
+    'assets', coalesce((select jsonb_object_agg(pa.k, pa.data) from pub_assets pa where pa.school_id = s.id), '{}'::jsonb),
+    'counts', jsonb_build_object('aircraft', (select count(*) from aircraft a where a.school_id = s.id and not coalesce(a.archived, false)),
+                                 'instructors', (select count(*) from members m where m.school_id = s.id and m.active and (m.role = 'instructor' or 'instructor' = any(m.also)))),
+    'theme', case when jsonb_typeof(s.settings->'theme') = 'object' then jsonb_build_object('preset', s.settings->'theme'->>'preset', 'accent', s.settings->'theme'->>'accent') end)
+  from schools s where coalesce((s.settings->'pub'->>'on')::boolean, false) and s.settings->'pub'->>'slug' = lower(p_slug) and char_length(p_slug) >= 3;
+$$;
+revoke all on function public.public_school_page(text) from public;
+grant execute on function public.public_school_page(text) to anon, authenticated;
