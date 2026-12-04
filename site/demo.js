@@ -9,6 +9,30 @@
   try { URLDEMO = /[?&]demo(=1)?(&|$)/.test(location.search) || (sessionStorage.getItem("ct:urldemo") === "1" && !/[?&](student|join|renter)=/.test(location.search));
     if (!URLDEMO) sessionStorage.removeItem("ct:urldemo"); } catch (e) {}
   if (!CFG.demo && !URLDEMO) return;
+  // On a real release the demo is private: it needs the demo username and password (config.js demoLogin = SHA-256 of
+  // "username:password"). Without demoLogin set, ?demo does nothing and the normal sign-in shows.
+  if (URLDEMO && !CFG.demo) {
+    let okd = false; try { okd = sessionStorage.getItem("ct:demoOK") === "1"; } catch (e) {}
+    if (!okd) {
+      try { sessionStorage.removeItem("ct:urldemo"); } catch (e) {}
+      if (!CFG.demoLogin) return;
+      const gate = () => { const d = document.createElement("div"); d.id = "demoGate";
+        d.innerHTML = `<form style="max-width:340px;margin:12vh auto;padding:24px;border-radius:16px;background:var(--sheet,#fff);color:inherit;box-shadow:0 10px 40px rgba(0,0,0,.25);display:grid;gap:10px;font:16px system-ui,sans-serif">
+          <h2 style="margin:0;font-size:22px">Demo sign-in</h2><p style="margin:0;opacity:.75;font-size:14px">The demo is private. Sign in with the demo username and password.</p>
+          <label style="display:grid;gap:4px;font-size:14px">Username<input name="u" autocomplete="username" required style="padding:10px;font-size:16px;border-radius:8px;border:1px solid #9994"></label>
+          <label style="display:grid;gap:4px;font-size:14px">Password<input name="p" type="password" autocomplete="current-password" required style="padding:10px;font-size:16px;border-radius:8px;border:1px solid #9994"></label>
+          <button style="padding:12px;font-size:16px;border-radius:10px;border:0;background:#2563eb;color:#fff;font-weight:600">Open the demo</button><p id="dgMsg" style="margin:0;color:#c0392b;font-size:14px;min-height:1em"></p>
+          <a href="${location.pathname}" style="font-size:14px">Back to sign-in</a></form>`;
+        Object.assign(d.style, { position: "fixed", inset: "0", zIndex: "9999", background: "rgba(10,20,40,.55)", overflow: "auto" }); document.body.appendChild(d);
+        const f = d.querySelector("form"); f.u.focus();
+        f.onsubmit = async e => { e.preventDefault(); const raw = String(f.u.value).trim().toLowerCase() + ":" + String(f.p.value);
+          let h = ""; try { const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw)); h = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join(""); } catch (err) {}
+          if (h && h === String(CFG.demoLogin).toLowerCase()) { try { sessionStorage.setItem("ct:demoOK", "1"); sessionStorage.setItem("ct:urldemo", "1"); } catch (err) {} location.reload(); }
+          else d.querySelector("#dgMsg").textContent = "That username and password don't match."; }; };
+      if (document.body) gate(); else document.addEventListener("DOMContentLoaded", gate);
+      return;
+    }
+  }
   if (URLDEMO && !CFG.demo) {
     try { sessionStorage.setItem("ct:urldemo", "1"); } catch (e) {}
     const real = window.localStorage, P = "ctdemo:";
@@ -552,7 +576,7 @@
     document.head.appendChild(st);
     const setOpen = o => { ls.set("ckr:demobar", o ? "open" : "closed"); bar.className = o ? "" : "min"; const t = document.getElementById("demoTab"); t.textContent = (window.__CKR_PUBLIC_DEMO ? "DEMO " : "TEST ") + (o ? "▾" : "▴"); t.setAttribute("aria-expanded", o); };
     document.getElementById("demoTab").onclick = () => setOpen(true);
-    { const lv = document.getElementById("demoLeave"); if (lv) lv.onclick = () => { try { sessionStorage.removeItem("ct:urldemo"); } catch (e) {} location.href = location.pathname; }; }
+    { const lv = document.getElementById("demoLeave"); if (lv) lv.onclick = () => { try { sessionStorage.removeItem("ct:urldemo"); sessionStorage.removeItem("ct:demoOK"); } catch (e) {} location.href = location.pathname; }; }
     if (window.__CKR_PUBLIC_DEMO) { const t = document.getElementById("demoTab"); if (t) t.textContent = "DEMO " + (bar.className === "min" ? "▴" : "▾"); document.title = "Clearing Turn · Demo"; }
     document.getElementById("demoHide").onclick = () => setOpen(false);
     const fresh = () => Object.keys(localStorage).filter(k => k.startsWith("ckr:") && ![K, UK, "ckr:demobar", "ckr:ckrStage"].includes(k)).forEach(k => localStorage.removeItem(k));
