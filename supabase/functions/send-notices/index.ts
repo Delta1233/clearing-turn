@@ -1,7 +1,8 @@
 // Clearing Turn: send in-app notices by text (Twilio) and/or email (Resend).
 // Off until a school picks a service in School > Setup > Text and email notices AND the keys below are set as
 // Supabase secrets. In-app notices work without this. Deploy: supabase functions deploy send-notices
-// Run it every 5 minutes: Supabase > Database > Cron (pg_cron) calling this function's URL.
+// Run it every 5 minutes: Supabase > Database > Cron (pg_cron) calling this function's URL. Each run also queues
+// the day-before flight reminders (queue_flight_reminders), so reminders reach the bell even with texts and email off.
 // Secrets: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (set by Supabase), TWILIO_SID, TWILIO_TOKEN, RESEND_KEY.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -9,6 +10,8 @@ const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 const fmt = (iso?: string) => iso ? new Date(iso).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: Deno.env.get("SCHOOL_TZ") || "America/Denver" }) : "";
 
 Deno.serve(async () => {
+  // queue the day-before reminders first (a database function; safe to run every few minutes, each flight is reminded once)
+  try { await db.rpc("queue_flight_reminders"); } catch (_e) { /* older database: no reminders yet */ }
   const { data: rows } = await db.from("notifications").select("*").is("sent_at", null).gte("created_at", new Date(Date.now() - 864e5).toISOString()).limit(200);
   let sent = 0;
   for (const n of rows || []) {

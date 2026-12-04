@@ -111,6 +111,7 @@
       case "student_log": return r.student_id === acct(u).student_id || stuOk(u, r.student_id);
       case "homework_done": return r.student_id === acct(u).student_id || stuOk(u, r.student_id);
       case "problem_reports": return r.user_id === u || isAdmin(u, r.school_id);
+      case "requests": return isStaff(u, r.school_id) || r.from_user === u || (!!r.student_id && r.student_id === acct(u).student_id);
       case "office_views": return isOffice(u, r.school_id) || stuOk(u, r.student_id);
       case "availability": return isStaff(u, r.school_id);
       case "prospects": return isOffice(u, r.school_id) || (r.instructor === u && isMember(u, r.school_id));
@@ -130,7 +131,7 @@
   };
   const err = m => ({ data: null, error: { message: m } }), RLS = t => err(`new row violates row-level security policy for table "${t}"`);
   const ok = d => ({ data: d === undefined ? null : d, error: null });
-  const slogOk = h => { if (!h || typeof h !== "object") return false; for (const [k, v] of Object.entries(h)) { if (!["total", "dual", "solo", "xc", "soloxc", "night", "inst", "ldg", "nldg"].includes(k) || typeof v !== "number" || v < 0) return false; if ((k === "ldg" || k === "nldg") ? (v > 99 || !Number.isInteger(v)) : v > 24) return false; }
+  const slogOk = h => { if (!h || typeof h !== "object") return false; for (const [k, v] of Object.entries(h)) { if (!["total", "dual", "solo", "xc", "soloxc", "night", "inst", "ldg", "nldg", "appr", "hold", "track"].includes(k) || typeof v !== "number" || v < 0) return false; if (["ldg", "nldg", "appr"].includes(k) ? (v > 99 || !Number.isInteger(v)) : ["hold", "track"].includes(k) ? ![0, 1].includes(v) : v > 24) return false; }
     const t = h.total || 0; return t > 0 && (h.dual || 0) + (h.solo || 0) <= t + 0.05 && ["xc", "soloxc", "night", "inst"].every(k => (h[k] || 0) <= t + 0.05); };
   const audit = (sid, action, actor, target, detail) => T("audit_log").push({ id: T("audit_log").length + 1, school_id: sid, at: new Date().toISOString(), actor, action, target: target || null, detail: detail || {} });
   function run(op) {
@@ -208,7 +209,7 @@
         if (t === "aircraft" && !isAdmin(u, r.school_id)) continue;
         if ((t === "resources" || t === "documents") && !(r.owner === u || isAdmin(u, r.school_id))) continue;
         if (t === "cover_points" && !(r.created_by === u || isAdmin(u, r.school_id))) continue;
-        if (["practice_results", "student_accounts", "student_invites", "homework_done"].includes(t)) continue;
+        if (["practice_results", "student_accounts", "student_invites", "homework_done", "requests"].includes(t)) continue;
         if (t === "student_log") { const row = op.row;
           if (r.student_id === acct(u).student_id) { if (r.status !== "pending" || ["status", "reviewed_by", "review_note"].some(k => k in row)) return err("Only an instructor can accept or decline a logbook entry"); if ("hrs" in row && !slogOk(row.hrs)) return err('violates check constraint "student_log_hrs_check"'); }
           else if (stuOk(u, r.student_id)) { if (["day", "aircraft", "hrs", "remarks"].some(k => k in row)) return err("Only the student can change what they entered"); if ((row.status || r.status) === "pending") return err("Accept or decline the entry"); Object.assign(r, clone(row), { reviewed_by: u, reviewed_at: now() }); continue; }
@@ -305,7 +306,7 @@
     const st = sid => DB.students.find(z => z.id === sid);
     switch (fn) {
       case "create_school": { const nm = String(a.p_name || "").trim(); if (!nm) return err("Give the school a name"); const s = { id: id(), name: nm, join_code: code(8), home_airport: null, radius_nm: 150, created_by: u, created_at: now() }; DB.schools.push(s); DB.members.push({ school_id: s.id, user_id: u, role: "admin", display_name: a.p_display, can_edit_syllabus: false, also: ["instructor"], active: true }); s.settings = {}; save(); return ok(s); }
-      case "my_school_brand": { const sc = DB.schools.find(x => x.id === (acct(u).school_id || renterSchool(u))); const th = sc && (sc.settings || {}).theme; return ok(sc ? { show: Object.fromEntries(["account", "schedule", "docs", "practice", "logbook", "myinfo"].map(k => [k, schoolShows(sc.id, k)])), name: sc.name, logo: sc.logo || null, phone: (sc.settings || {}).officePhone || null, home: sc.home_airport || null, theme: th && typeof th === "object" ? { preset: th.preset || null, accent: th.accent || null } : null } : null); }
+      case "my_school_brand": { const sc = DB.schools.find(x => x.id === (acct(u).school_id || renterSchool(u))); const th = sc && (sc.settings || {}).theme; return ok(sc ? { show: Object.fromEntries(["account", "schedule", "docs", "practice", "logbook", "myinfo"].map(k => [k, schoolShows(sc.id, k)])), name: sc.name, logo: sc.logo || null, phone: (sc.settings || {}).officePhone || null, home: sc.home_airport || null, theme: th && typeof th === "object" ? { preset: th.preset || null, accent: th.accent || null } : null, cancelHours: (sc.settings || {}).cancelHours ?? 24, payInfo: (sc.settings || {}).payInfo || "", mins: (sc.settings || {}).mins || null } : null); }
       case "withdraw_office_request": { const r = T("office_requests").find(x => x.id === a.p_id && x.person_id === myPerson(u) && x.status === "pending"); if (!r) return err("That request has already been answered."); r.status = "withdrawn"; r.decided_at = now(); save(); return ok(); }
       case "decide_office_request": { const r = T("office_requests").find(x => x.id === a.p_id); if (!r || !isOffice(u, r.school_id)) return err("Not allowed"); if (r.status !== "pending") return err("Someone already answered that request.");
         const pp = T("people").find(x => x.id === r.person_id), done = [];
@@ -331,6 +332,23 @@
         DB.student_invites = T("student_invites").filter(r => !(r.student_id === x.id && !r.used_by)); DB.office_views = T("office_views").filter(r => r.student_id !== x.id);
         const nm = i => (DB.schools.find(z => z.id === i) || {}).name || ""; audit(old, "student_moved_out", u, x.id, { name: x.name, to: nm(to) }); audit(to, "student_moved_in", u, x.id, { name: x.name, from: nm(old) }); save(); return ok(); }
       case "join_school": { const c = String(a.p_code || "").toUpperCase().replace(/[^A-Z0-9]/g, ""), s = DB.schools.find(x => x.join_code === c); if (!s) return err("No school matches that code. Check it with your chief instructor."); if (acct(u).student_id && !((DB.students.find(x => x.id === acct(u).student_id) || {}).staff_ok && (DB.students.find(x => x.id === acct(u).student_id) || {}).school_id === s.id)) return err("This is a student account. Instructors need their own account."); if (!DB.members.some(m => m.school_id === s.id && m.user_id === u)) { DB.members.push({ school_id: s.id, user_id: u, role: "instructor", display_name: a.p_display, can_edit_syllabus: false, also: [], active: true }); audit(s.id, "joined", u, u, { name: a.p_display, role: "instructor" }); } save(); return ok(s); }
+      case "make_request": { const sc = a.p_school, staff = isStaff(u, sc), KND = ["reschedule", "cancel", "instructor", "records", "billing", "question", "squawk", "other"]; let sid = a.p_student || null, dest = a.p_to || "office", via = a.p_via || "app", nm = String(a.p_name || "").trim().slice(0, 80);
+        if (!KND.includes(a.p_kind)) return err("violates check constraint");
+        if (!staff) { if (acct(u).school_id !== sc) return err("Not allowed"); sid = acct(u).student_id; if (a.p_kind === "squawk") return err("Tell your instructor or the office about a squawk."); via = "app"; nm = ""; dest = a.p_kind === "instructor" ? "chief" : dest === "chief" ? "office" : dest; }
+        const note = String(a.p_note || "").trim(); if (note.length < 2 && ["question", "other", "billing", "squawk"].includes(a.p_kind)) return err("Say what it's about in a few words.");
+        const st0 = T("students").find(x => x.id === sid), rid = id(); T("requests").push({ id: rid, school_id: sc, kind: a.p_kind, student_id: sid, booking_id: a.p_booking || null, from_user: u, from_name: nm, via, to_role: dest, note: note.slice(0, 1000), status: "open", reply: "", done_by: null, done_at: null, created_at: now() });
+        const who = nm || (st0 || {}).name || (mem(u, sc) || {}).display_name || "Someone", W = { reschedule: "reschedule", cancel: "cancel a flight", instructor: "change of instructor", records: "copy of records", billing: "billing question", squawk: "squawk", question: "question", other: "request" };
+        DB.members.filter(m => m.school_id === sc && m.active !== false && ((dest === "office" && ["admin", "office"].includes(m.role)) || (dest === "chief" && (m.can_edit_syllabus || m.role === "admin")) || (dest === "instructor" && st0 && m.user_id === st0.created_by))).forEach(m => notify(sc, m.user_id, "request", who + ": " + W[a.p_kind], note.slice(0, 300), { request: rid }, u));
+        save(); return ok(rid); }
+      case "close_request": { const r = T("requests").find(x => x.id === a.p_id); if (!r || !isStaff(u, r.school_id)) return err("Not allowed");
+        Object.assign(r, { status: a.p_done ? "done" : "open", reply: String(a.p_reply || "").slice(0, 500), done_by: a.p_done ? u : null, done_at: a.p_done ? now() : null });
+        if (a.p_done) notify(r.school_id, (T("student_accounts").find(z => z.student_id === r.student_id) || {}).user_id || r.from_user, "request", "Your request is done", String(a.p_reply || "").trim() || "The school has taken care of it.", { request: r.id }, u);
+        save(); return ok(); }
+      case "student_cancel_booking": { const b = T("bookings").find(x => x.id === a.p_id); if (!b || !b.student_id || b.student_id !== acct(u).student_id) return err("Not allowed"); if (b.status !== "booked") return err("That flight isn't booked any more.");
+        const h = +((((DB.schools.find(x => x.id === b.school_id) || {}).settings || {}).cancelHours) ?? 24); if (new Date(b.starts) < new Date(Date.now() + h * 36e5)) return err(`It's less than ${h} hours away. Ask the office to cancel it.`);
+        const o = clone(b); b.status = "cancelled"; b.notes = (String(b.notes || "") + " Cancelled by the student" + (String(a.p_why || "").trim() ? ": " + String(a.p_why).trim() : "") + ".").trim().slice(0, 300);
+        const nm = (T("students").find(x => x.id === b.student_id) || {}).name || "Your student"; notify(b.school_id, b.instructor_id, "booking", nm + " cancelled", "", { booking: b.id, starts: b.starts }, u);
+        DB.members.filter(m => m.school_id === b.school_id && m.role === "office" && m.active !== false).forEach(m => notify(b.school_id, m.user_id, "booking", nm + " cancelled", "", { booking: b.id, starts: b.starts }, u)); save(); return ok(); }
       case "report_problem": { const note = String(a.p_note || "").trim(); if (note.length < 3) return err("Say a few words about what went wrong."); let sc = a.p_school || null;
         if (sc && !(isMember(u, sc) || acct(u).school_id === sc || T("renter_accounts").some(x => x.user_id === u && x.school_id === sc))) sc = null;
         const rid = id(); T("problem_reports").push({ id: rid, school_id: sc, user_id: u, page: String(a.p_page || "").slice(0, 120), note: note.slice(0, 2000), info: a.p_info || {}, status: "new", created_at: now() });

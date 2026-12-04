@@ -3526,3 +3526,164 @@ begin
 end $$;
 revoke all on function public.mark_billed(uuid[], boolean) from public, anon;
 grant execute on function public.mark_billed(uuid[], boolean) to authenticated;
+
+-- =====================================================================================
+-- Part 29 (2.2): Requests inbox, student self-cancel, flight reminders, and settings for safety minimums,
+-- payment instructions and text/email notices.
+-- A request is anything someone asks for, in the app, at the desk, on the phone or on the ramp: reschedule or cancel,
+-- a change of instructor, a copy of records, a billing question, a squawk. Each has an owner (office, chief instructor
+-- or instructor) and is open or done. Students make their own; staff log them for anyone (walk-ins and callers too).
+-- =====================================================================================
+create table if not exists public.requests (
+  id          uuid primary key default gen_random_uuid(),
+  school_id   uuid not null references public.schools(id) on delete cascade,
+  kind        text not null check (kind in ('reschedule', 'cancel', 'instructor', 'records', 'billing', 'question', 'squawk', 'other')),
+  student_id  uuid references public.students(id) on delete set null,
+  booking_id  uuid references public.bookings(id) on delete set null,
+  from_user   uuid references auth.users(id) on delete set null default auth.uid(),
+  from_name   text not null default '' check (char_length(from_name) <= 80),
+  via         text not null default 'app' check (via in ('app', 'desk', 'phone', 'ramp')),
+  to_role     text not null default 'office' check (to_role in ('office', 'chief', 'instructor')),
+  note        text not null default '' check (char_length(note) <= 1000),
+  status      text not null default 'open' check (status in ('open', 'done')),
+  reply       text not null default '' check (char_length(reply) <= 500),
+  done_by     uuid,
+  done_at     timestamptz,
+  created_at  timestamptz not null default now()
+);
+create index if not exists requests_school_idx on public.requests (school_id, status, created_at desc);
+alter table public.requests enable row level security;
+drop policy if exists rq_select on public.requests;
+create policy rq_select on public.requests for select to authenticated using (public.is_staff(school_id) or from_user = auth.uid() or (student_id is not null and student_id = public.my_student()));
+revoke all on public.requests from anon;
+grant select on public.requests to authenticated;
+
+create or replace function public.make_request(p_school uuid, p_kind text, p_note text, p_student uuid, p_booking uuid, p_via text, p_name text, p_to text) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare rid uuid; staff boolean; sid uuid := p_student; who text; dest text := coalesce(nullif(p_to, ''), 'office'); m record; st students;
+begin
+  if auth.uid() is null then raise exception 'Not allowed'; end if;
+  staff := public.is_staff(p_school);
+  if not staff then
+    if p_school is distinct from public.student_school() then raise exception 'Not allowed'; end if;
+    sid := public.my_student();
+    if p_kind = 'squawk' then raise exception 'Tell your instructor or the office about a squawk.'; end if;
+    p_via := 'app'; p_name := '';
+    if p_kind = 'instructor' then dest := 'chief'; elsif dest = 'chief' then dest := 'office'; end if;
+  end if;
+  if sid is not null and not exists (select 1 from students where id = sid and school_id = p_school) then raise exception 'Not allowed'; end if;
+  if p_booking is not null and not exists (select 1 from bookings where id = p_booking and school_id = p_school and (staff or student_id = sid)) then raise exception 'Not allowed'; end if;
+  if char_length(trim(coalesce(p_note, ''))) < 2 and p_kind in ('question', 'other', 'billing', 'squawk') then raise exception 'Say what it''s about in a few words.'; end if;
+  if (select count(*) from requests where from_user = auth.uid() and created_at > now() - interval '1 hour') >= 20 then raise exception 'That''s a lot of requests in an hour. Try again a little later.'; end if;
+  insert into requests (school_id, kind, student_id, booking_id, from_name, via, to_role, note)
+    values (p_school, p_kind, sid, p_booking, left(trim(coalesce(p_name, '')), 80), coalesce(nullif(p_via, ''), 'app'), dest, left(trim(coalesce(p_note, '')), 1000))
+    returning id into rid;
+  select * into st from students where id = sid;
+  who := coalesce(nullif(trim(p_name), ''), st.name, (select display_name from members where user_id = auth.uid() and school_id = p_school limit 1), 'Someone');
+  for m in select user_id from members where school_id = p_school and active and (
+      (dest = 'office' and role in ('admin', 'office')) or (dest = 'chief' and (can_edit_syllabus or role = 'admin')) or (dest = 'instructor' and user_id = st.created_by)) loop
+    perform public.notify(p_school, m.user_id, 'request', who || ': ' || case p_kind when 'reschedule' then 'reschedule' when 'cancel' then 'cancel a flight' when 'instructor' then 'change of instructor'
+      when 'records' then 'copy of records' when 'billing' then 'billing question' when 'squawk' then 'squawk' when 'question' then 'question' else 'request' end, left(coalesce(p_note, ''), 300), jsonb_build_object('request', rid));
+  end loop;
+  return rid;
+end $$;
+revoke all on function public.make_request(uuid, text, text, uuid, uuid, text, text, text) from public, anon;
+grant execute on function public.make_request(uuid, text, text, uuid, uuid, text, text, text) to authenticated;
+
+create or replace function public.close_request(p_id uuid, p_done boolean, p_reply text) returns void
+language plpgsql security definer set search_path = public as $$
+declare r requests; u uuid;
+begin
+  select * into r from requests where id = p_id;
+  if not found or not public.is_staff(r.school_id) then raise exception 'Not allowed'; end if;
+  update requests set status = case when p_done then 'done' else 'open' end, reply = left(coalesce(p_reply, ''), 500),
+    done_by = case when p_done then auth.uid() end, done_at = case when p_done then now() end where id = p_id;
+  if p_done then
+    u := coalesce((select user_id from student_accounts where student_id = r.student_id), r.from_user);
+    perform public.notify(r.school_id, u, 'request', 'Your request is done', left(coalesce(nullif(p_reply, ''), 'The school has taken care of it.'), 300), jsonb_build_object('request', p_id));
+  end if;
+end $$;
+revoke all on function public.close_request(uuid, boolean, text) from public, anon;
+grant execute on function public.close_request(uuid, boolean, text) to authenticated;
+
+-- students cancel their own flight up to the school's cutoff (settings.cancelHours, default 24); closer in, they ask the office
+alter table public.schools drop constraint if exists schools_cancelhours_ok;
+alter table public.schools add constraint schools_cancelhours_ok check (settings->'cancelHours' is null or jsonb_typeof(settings->'cancelHours') = 'null'
+  or (jsonb_typeof(settings->'cancelHours') = 'number' and (settings->>'cancelHours')::numeric between 0 and 168));
+create or replace function public.student_cancel_booking(p_id uuid, p_why text) returns void
+language plpgsql security definer set search_path = public as $$
+declare b bookings; h numeric; nm text;
+begin
+  select * into b from bookings where id = p_id for update;
+  if not found or b.student_id is null or b.student_id is distinct from public.my_student() then raise exception 'Not allowed'; end if;
+  if b.status <> 'booked' then raise exception 'That flight isn''t booked any more.'; end if;
+  h := coalesce((select (settings->>'cancelHours')::numeric from schools where id = b.school_id), 24);
+  if b.starts < now() + make_interval(mins => (h * 60)::int) then raise exception 'It''s less than % hours away. Ask the office to cancel it.', h; end if;
+  update bookings set status = 'cancelled', notes = left(trim(coalesce(b.notes, '') || ' Cancelled by the student' || case when coalesce(trim(p_why), '') <> '' then ': ' || trim(p_why) else '' end || '.'), 300) where id = p_id;
+  select name into nm from students where id = b.student_id;
+  perform public.notify(b.school_id, b.instructor_id, 'booking', coalesce(nm, 'Your student') || ' cancelled', to_char(b.starts at time zone 'UTC', 'Mon DD HH24:MI') || coalesce(' · ' || nullif(trim(p_why), ''), ''), jsonb_build_object('booking', b.id, 'starts', b.starts));
+  perform public.notify(b.school_id, m.user_id, 'booking', coalesce(nm, 'A student') || ' cancelled', to_char(b.starts at time zone 'UTC', 'Mon DD HH24:MI'), jsonb_build_object('booking', b.id, 'starts', b.starts))
+    from members m where m.school_id = b.school_id and m.active and m.role = 'office';
+end $$;
+revoke all on function public.student_cancel_booking(uuid, text) from public, anon;
+grant execute on function public.student_cancel_booking(uuid, text) to authenticated;
+
+-- reminders the day before: queued as notices; the send-notices function texts/emails them when the school turns it on
+alter table public.bookings add column if not exists reminded_at timestamptz;
+create or replace function public.queue_flight_reminders() returns integer
+language plpgsql security definer set search_path = public as $$
+declare b record; n integer := 0; t text;
+begin
+  for b in select * from bookings where status = 'booked' and reminded_at is null and kind <> 'maintenance' and starts between now() + interval '20 hours' and now() + interval '28 hours' loop
+    t := 'Reminder: ' || case b.kind when 'ground' then 'ground lesson' when 'checkride' then 'checkride' when 'rental' then 'rental' else 'flight' end || ' tomorrow';
+    perform public.notify(b.school_id, (select user_id from student_accounts where student_id = b.student_id), 'reminder', t, coalesce(b.lesson_title, ''), jsonb_build_object('booking', b.id, 'starts', b.starts));
+    perform public.notify(b.school_id, (select user_id from renter_accounts where person_id = b.person_id), 'reminder', t, '', jsonb_build_object('booking', b.id, 'starts', b.starts));
+    perform public.notify(b.school_id, b.instructor_id, 'reminder', t, coalesce(nullif(b.who, ''), (select name from students where id = b.student_id), ''), jsonb_build_object('booking', b.id, 'starts', b.starts));
+    update bookings set reminded_at = now() where id = b.id; n := n + 1;
+  end loop;
+  return n;
+end $$;
+revoke all on function public.queue_flight_reminders() from public, anon, authenticated;
+
+-- settings shapes: safety minimums by stage, payment instructions, and the text/email set-up
+alter table public.schools drop constraint if exists schools_mins_ok;
+alter table public.schools add constraint schools_mins_ok check (settings->'mins' is null or jsonb_typeof(settings->'mins') in ('object', 'null'));
+alter table public.schools drop constraint if exists schools_payinfo_ok;
+alter table public.schools add constraint schools_payinfo_ok check (settings->'payInfo' is null or jsonb_typeof(settings->'payInfo') = 'null'
+  or (jsonb_typeof(settings->'payInfo') = 'string' and char_length(settings->>'payInfo') <= 1000));
+alter table public.schools drop constraint if exists schools_messaging_ok;
+alter table public.schools add constraint schools_messaging_ok check (settings->'messaging' is null or jsonb_typeof(settings->'messaging') = 'null'
+  or (jsonb_typeof(settings->'messaging') = 'object' and coalesce(settings->'messaging'->>'provider', '') in ('', 'resend', 'twilio', 'both')));
+-- the student/renter app also needs the cancel cutoff, payment instructions and safety minimums (all non-sensitive)
+create or replace function public.my_school_brand() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('name', s.name, 'logo', s.logo, 'phone', s.settings->>'officePhone', 'home', s.home_airport,
+    'theme', case when jsonb_typeof(s.settings->'theme') = 'object' then jsonb_build_object('preset', s.settings->'theme'->>'preset', 'accent', s.settings->'theme'->>'accent') end,
+    'show', jsonb_build_object('account', public.school_shows(s.id, 'account'), 'schedule', public.school_shows(s.id, 'schedule'), 'docs', public.school_shows(s.id, 'docs'),
+      'practice', public.school_shows(s.id, 'practice'), 'logbook', public.school_shows(s.id, 'logbook'), 'myinfo', public.school_shows(s.id, 'myinfo')),
+    'cancelHours', coalesce((s.settings->>'cancelHours')::numeric, 24), 'payInfo', coalesce(s.settings->>'payInfo', ''),
+    'mins', case when jsonb_typeof(s.settings->'mins') = 'object' then s.settings->'mins' end)
+  from schools s where s.id = coalesce(public.student_school(), public.renter_school());
+$$;
+revoke all on function public.my_school_brand() from public, anon;
+grant execute on function public.my_school_brand() to authenticated;
+-- the student's own logbook also records approaches (whole number), holding and tracking (1 = done), for instrument currency
+create or replace function public.student_log_hrs_ok(h jsonb) returns boolean
+language plpgsql immutable as $$
+declare k text; v numeric; tot numeric;
+begin
+  if jsonb_typeof(h) <> 'object' then return false; end if;
+  for k in select jsonb_object_keys(h) loop
+    if k not in ('total', 'dual', 'solo', 'xc', 'soloxc', 'night', 'inst', 'ldg', 'nldg', 'appr', 'hold', 'track') then return false; end if;
+    if jsonb_typeof(h->k) <> 'number' then return false; end if;
+    v := (h->>k)::numeric;
+    if v < 0 or (k in ('ldg', 'nldg', 'appr') and (v > 99 or v <> trunc(v))) or (k in ('hold', 'track') and v not in (0, 1)) or (k not in ('ldg', 'nldg', 'appr', 'hold', 'track') and v > 24) then return false; end if;
+  end loop;
+  tot := coalesce((h->>'total')::numeric, 0);
+  if tot <= 0 then return false; end if;
+  if coalesce((h->>'dual')::numeric, 0) + coalesce((h->>'solo')::numeric, 0) > tot + 0.05 then return false; end if;
+  foreach k in array array['xc', 'soloxc', 'night', 'inst'] loop
+    if coalesce((h->>k)::numeric, 0) > tot + 0.05 then return false; end if;
+  end loop;
+  return true;
+end $$;
