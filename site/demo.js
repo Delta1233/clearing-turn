@@ -596,6 +596,7 @@
     bar.className = open ? "" : "min";
     bar.innerHTML = `<button id="demoTab" aria-expanded="${open}" title="Test version tools">TEST ${open ? "▾" : "▴"}</button><b>${window.__CKR_PUBLIC_DEMO ? "DEMO" : "TEST VERSION"}</b><span>${window.__CKR_PUBLIC_DEMO ? "A sample flight school to try every feature. Nothing here is real, and nothing you do reaches a real school or account. Pick who to be: " : ""}Sample data, saved only in this browser. Weather is made up. Downloads don't work inside Claude.</span>
       <label>See the app as <select id="demoWho">${PEOPLE.map(p => `<option value="${p.id}" ${p.id === me ? "selected" : ""}>${p.label}</option>`).join("")}${extra.map(u => `<option value="${u.id}" ${u.id === me ? "selected" : ""}>${(u.user_metadata || {}).name || u.email} (you made this account)</option>`).join("")}</select></label>
+      ${(window.CKR_CONFIG || {}).lite && !window.__CKR_PUBLIC_DEMO ? `<label title="Office, owner, maintenance and renter tools that are built but not in the current release"><input type="checkbox" id="demoFull" ${ls.get("ckr:fullApp", false) ? "checked" : ""}> Show everything (not just this release)</label>` : ""}
       <button id="demoReset">Reset sample data</button><button id="demoHide">Hide</button>${window.__CKR_PUBLIC_DEMO ? `<button id="demoLeave">Leave the demo</button>` : ""}`;
     document.body.appendChild(bar);
     const st = document.createElement("style");
@@ -612,7 +613,8 @@
     { const lv = document.getElementById("demoLeave"); if (lv) lv.onclick = () => { try { sessionStorage.removeItem("ct:urldemo"); sessionStorage.removeItem("ct:demoOK"); } catch (e) {} location.href = location.pathname; }; }
     if (window.__CKR_PUBLIC_DEMO) { const t = document.getElementById("demoTab"); if (t) t.textContent = "DEMO " + (bar.className === "min" ? "▴" : "▾"); document.title = "Clearing Turn · Demo"; }
     document.getElementById("demoHide").onclick = () => setOpen(false);
-    const fresh = () => Object.keys(localStorage).filter(k => k.startsWith("ckr:") && ![K, UK, "ckr:demobar", "ckr:ckrStage"].includes(k)).forEach(k => localStorage.removeItem(k));
+    const fresh = () => Object.keys(localStorage).filter(k => k.startsWith("ckr:") && ![K, UK, "ckr:demobar", "ckr:ckrStage", "ckr:fullApp"].includes(k)).forEach(k => localStorage.removeItem(k));
+    { const fu = document.getElementById("demoFull"); if (fu) fu.onchange = () => { ls.set("ckr:fullApp", fu.checked); location.hash = ""; location.reload(); }; }
     document.getElementById("demoWho").onchange = e => { ls.set(UK, e.target.value); fresh(); location.hash = ""; location.reload(); };
     document.getElementById("demoReset").onclick = e => { if (e.target.dataset.sure !== "1") { e.target.dataset.sure = "1"; e.target.textContent = "Tap again to reset everything"; return; } Object.keys(localStorage).filter(k => k.startsWith("ckr:") || k.startsWith("ct:")).forEach(k => localStorage.removeItem(k)); location.hash = ""; location.reload(); };
   });
