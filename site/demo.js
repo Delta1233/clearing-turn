@@ -74,6 +74,17 @@
   // sample data saved by an older test version (someone in the role list it doesn't know): start over from the new sample
   if (DB && (!DB.users || PEOPLE.some(p => !DB.users[p.id]))) { DB = null; try { localStorage.removeItem(UK); } catch (e) {} }
   if (!DB) { DB = SEED.db; try { ls.set(K, DB); } catch (e) {} }
+  // sample prospect page for the demo school (once; the page itself stays off until the owner turns it on)
+  try { const sc0 = (DB.schools || [])[0]; if (sc0 && !window.__CKR_TEST && !(sc0.settings || {}).pubSample) { const st0 = sc0.settings = sc0.settings || {};
+    st0.pub = { on: false, slug: "skyhawk-flying", ...(st0.pub || {}), intro: (st0.pub || {}).intro || "A small, friendly club at Republic Airport. Three well-kept Cessnas, instructors who fly every day, and lessons that fit around work and family.",
+      programs: (st0.pub || {}).programs && st0.pub.programs.length ? st0.pub.programs : [{ name: "Private pilot", price: "about $14,500", desc: "Fly yourself and passengers anywhere in good weather." }, { name: "Instrument rating", price: "about $11,000", desc: "Fly in clouds and low visibility, safely." }, { name: "Commercial pilot", price: "about $9,000 after instrument", desc: "Get paid to fly." }],
+      discovery: (st0.pub || {}).discovery || { price: "$129", desc: "About 45 minutes: a short briefing, then 30 minutes at the controls of a Cessna 172 with an instructor." } };
+    if (!st0.prospect) st0.prospect = { show: { cost: true, time: true, compare: true, bring: true, expect: true }, source: "own", own: { cost: "about $14,500", time: "4 to 6 months", text: "Most of our students fly twice a week." },
+      compare: { ratings: ["ppl", "ir"], paces: ["part", "accel"], cols: ["time", "reqs"], partTime: "8 to 12 months", accelTime: "6 to 10 weeks" },
+      pay: { mode: "link", url: "https://example.com/pay", order: "signup,lesson", plan: "lesson", methods: "cards and checks", text: "Sign up online, then book your first lesson." },
+      disclaimers: ["Cost and time are typical ranges, not quotes. Weather, schedule and how often you fly change both."] };
+    if (!st0.firstFlight) st0.firstFlight = { bring: ["A photo ID", "Sunglasses and comfortable shoes", "Questions!"], expect: "We'll meet in the lobby, go over the airplane together, and you'll take the controls once we're in the air. Plan on about an hour in all." };
+    st0.pubSample = true; try { ls.set(K, DB); } catch (e) {} } } catch (e) {}
   const save = () => { try { ls.set(K, DB); return true; } catch (e) { return false; } };
   const myInstr = u => { const st = DB.students.find(x => x.id === acct(u).student_id); return st ? [st.created_by, ...(st.shared_with || [])] : []; };
   const balOf = sid => T("charges").filter(c => c.student_id === sid && !c.voided).reduce((n, c) => n + +c.amount, 0) - T("payments").filter(p => p.student_id === sid && !p.voided).reduce((n, p) => n + +p.amount, 0);
