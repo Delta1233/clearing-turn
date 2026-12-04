@@ -3390,3 +3390,139 @@ begin
 end $$;
 revoke all on function public.report_problem(uuid, text, text, jsonb) from public, anon;
 grant execute on function public.report_problem(uuid, text, text, jsonb) to authenticated;
+
+-- =====================================================================================
+-- Part 28 (2.2): Hobbs check before billing. An instructor's Hobbs/tach is "entered" and waits for the office to check it;
+-- nothing is charged until billing staff check it (their own entry from the paper or binder counts as the check).
+-- The lesson page can also store the flight timer's estimate (time_est) so the office sees it, marked as not confirmed.
+-- =====================================================================================
+do $$ begin
+  if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'bookings' and column_name = 'hobbs_checked_at') then
+    alter table public.bookings add column hobbs_checked_at timestamptz;
+    alter table public.bookings add column hobbs_checked_by uuid;
+    -- flights finished before this change were already charged when finished: treat them as checked (runs once)
+    update public.bookings set hobbs_checked_at = coalesce(completed_at, now()), hobbs_checked_by = completed_by where status = 'done';
+  end if;
+end $$;
+alter table public.bookings add column if not exists time_est numeric;
+alter table public.bookings drop constraint if exists bookings_time_est_ok;
+alter table public.bookings add constraint bookings_time_est_ok check (time_est is null or (time_est >= 0 and time_est <= 24));
+
+create or replace function public.bookings_hobbs_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if coalesce(current_setting('ckr.hobbs', true), '') = 'on' then return new; end if;
+  if new.hobbs_checked_at is distinct from old.hobbs_checked_at or new.hobbs_checked_by is distinct from old.hobbs_checked_by then
+    raise exception 'Only the office checks Hobbs times';
+  end if;
+  if old.hobbs_checked_at is not null and (new.hobbs_out is distinct from old.hobbs_out or new.hobbs_in is distinct from old.hobbs_in
+      or new.tach_out is distinct from old.tach_out or new.tach_in is distinct from old.tach_in or new.instr_hours is distinct from old.instr_hours) then
+    raise exception 'The office has already checked this flight''s times. Ask the office to change them.';
+  end if;
+  return new;
+end $$;
+drop trigger if exists bookings_hobbs_guard on public.bookings;
+create trigger bookings_hobbs_guard before update on public.bookings for each row execute function public.bookings_hobbs_guard();
+
+-- the charges for a checked flight (once per booking)
+create or replace function public.charge_booking(p_id uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare b bookings; r rates; hrs numeric; billing boolean;
+begin
+  select * into b from bookings where id = p_id;
+  if exists (select 1 from charges where booking_id = p_id and not coalesce(voided, false)) then return; end if;
+  billing := coalesce((select (settings->'features'->>'billing')::boolean from schools where id = b.school_id), coalesce((select settings->>'kind' from schools where id = b.school_id), 'full') in ('school', 'full'));
+  if not billing or b.student_id is null then return; end if;
+  hrs := coalesce(b.hobbs_in - b.hobbs_out, b.tach_in - b.tach_out);
+  if b.aircraft_id is not null and hrs is not null then
+    select * into r from rates where school_id = b.school_id and kind = 'aircraft' and ref_id = b.aircraft_id;
+    if found then
+      insert into charges (school_id, student_id, booking_id, day, description, qty, rate, amount, created_by)
+      values (b.school_id, b.student_id, b.id, (b.starts at time zone 'UTC')::date, left(r.name || ' (' || case r.basis when 'tach' then 'tach' else 'Hobbs' end || ')', 120),
+        case when r.basis = 'tach' and b.tach_in is not null then b.tach_in - b.tach_out else hrs end, r.per_hour,
+        round(r.per_hour * case when r.basis = 'tach' and b.tach_in is not null then b.tach_in - b.tach_out else hrs end, 2), auth.uid());
+    end if;
+  end if;
+  if b.instructor_id is not null and coalesce(b.instr_hours, 0) > 0 then
+    select * into r from rates where school_id = b.school_id and kind = 'instructor' and ref_id = b.instructor_id;
+    if not found then select * into r from rates where school_id = b.school_id and kind = 'instructor' and ref_id is null; end if;
+    if found then
+      insert into charges (school_id, student_id, booking_id, day, description, qty, rate, amount, created_by)
+      values (b.school_id, b.student_id, b.id, (b.starts at time zone 'UTC')::date, left('Instruction: ' || r.name, 120), b.instr_hours, r.per_hour, round(r.per_hour * b.instr_hours, 2), auth.uid());
+    end if;
+  end if;
+end $$;
+revoke all on function public.charge_booking(uuid) from public, anon, authenticated;
+
+-- finishing a flight: the instructor's numbers are "entered"; billing staff's numbers are checked and charged.
+-- An entered flight can be corrected by its instructor or the office until it's checked.
+create or replace function public.complete_booking(p_id uuid, p_hobbs_out numeric, p_hobbs_in numeric, p_tach_out numeric, p_tach_in numeric, p_instr numeric) returns void
+language plpgsql security definer set search_path = public as $$
+declare b bookings; hrs numeric; ihrs numeric; ac aircraft; v_mx jsonb; checker boolean;
+begin
+  select * into b from bookings where id = p_id for update;
+  if not found or not (public.is_office(b.school_id) or (b.instructor_id = auth.uid() and public.is_member(b.school_id))) then raise exception 'Not allowed'; end if;
+  if b.status = 'done' and b.hobbs_checked_at is not null then raise exception 'The office has already checked this flight. Ask the office to change it.'; end if;
+  if b.status = 'cancelled' then raise exception 'That booking was cancelled.'; end if;
+  if b.status not in ('booked', 'done') then raise exception 'That booking can''t be finished.'; end if;
+  if (p_hobbs_out is null) <> (p_hobbs_in is null) or (p_tach_out is null) <> (p_tach_in is null) then raise exception 'Enter both the out and in numbers.'; end if;
+  if p_hobbs_in < p_hobbs_out or p_tach_in < p_tach_out then raise exception 'The "in" number can''t be lower than the "out" number.'; end if;
+  if p_hobbs_in - p_hobbs_out > 24 or p_tach_in - p_tach_out > 24 then raise exception 'That''s more than 24 hours. Check the numbers.'; end if;
+  if p_instr is not null and (p_instr < 0 or p_instr > 24) then raise exception 'Instruction time is 0 to 24 hours.'; end if;
+  checker := public.is_billing(b.school_id);
+  hrs := coalesce(p_hobbs_in - p_hobbs_out, p_tach_in - p_tach_out);
+  perform set_config('ckr.hobbs', 'on', true);
+  if b.instructor_id is null and coalesce(p_instr, 0) > 0 then
+    if not public.is_member(b.school_id) then raise exception 'Only an instructor can add dual time.'; end if;
+    begin update bookings set instructor_id = auth.uid() where id = p_id; exception when exclusion_violation then raise exception 'You''re booked on another flight then.'; end;
+    b.instructor_id := auth.uid();
+  end if;
+  ihrs := coalesce(p_instr, case when b.instructor_id is not null and b.kind not in ('solo', 'rental', 'maintenance') then coalesce(hrs, extract(epoch from (b.ends - b.starts)) / 3600.0) else 0 end);
+  update bookings set status = 'done', hobbs_out = p_hobbs_out, hobbs_in = p_hobbs_in, tach_out = p_tach_out, tach_in = p_tach_in, instr_hours = ihrs,
+    completed_by = case when b.status = 'done' and not checker then completed_by else auth.uid() end, completed_at = coalesce(completed_at, now()),
+    hobbs_checked_at = case when checker then now() end, hobbs_checked_by = case when checker then auth.uid() end where id = p_id;
+  perform set_config('ckr.hobbs', '', true);
+  if b.aircraft_id is not null and p_tach_in is not null then
+    select * into ac from aircraft where id = b.aircraft_id;
+    v_mx := coalesce(ac.mx, '{}'::jsonb);
+    if coalesce(nullif(v_mx->>'tach', '')::numeric, 0) <= p_tach_in then
+      v_mx := jsonb_set(v_mx, '{tach}', to_jsonb(p_tach_in));
+      v_mx := jsonb_set(v_mx, '{log}', coalesce(v_mx->'log', '[]'::jsonb) || jsonb_build_array(jsonb_build_object('tach', p_tach_in, 'day', (b.starts at time zone 'UTC')::date, 'at', (extract(epoch from now()) * 1000)::bigint, 'by', auth.uid(), 'src', 'booking')));
+      update aircraft set mx = v_mx where id = b.aircraft_id;
+    end if;
+  end if;
+  if checker then perform public.charge_booking(p_id); end if;
+end $$;
+revoke all on function public.complete_booking(uuid, numeric, numeric, numeric, numeric, numeric) from public, anon;
+grant execute on function public.complete_booking(uuid, numeric, numeric, numeric, numeric, numeric) to authenticated;
+
+-- the lesson page's timer estimate, shown to the office as "not confirmed"; never used for billing
+create or replace function public.note_time_est(p_id uuid, p_hours numeric) returns void
+language plpgsql security definer set search_path = public as $$
+declare b bookings;
+begin
+  select * into b from bookings where id = p_id;
+  if not found or not (public.is_office(b.school_id) or (b.instructor_id = auth.uid() and public.is_member(b.school_id))) then raise exception 'Not allowed'; end if;
+  if p_hours is not null and (p_hours < 0 or p_hours > 24) then raise exception 'The timer estimate must be 0 to 24 hours.'; end if;
+  perform set_config('ckr.hobbs', 'on', true);
+  update bookings set time_est = round(p_hours, 1) where id = p_id;
+  perform set_config('ckr.hobbs', '', true);
+end $$;
+revoke all on function public.note_time_est(uuid, numeric) from public, anon;
+grant execute on function public.note_time_est(uuid, numeric) to authenticated;
+
+-- billing staff can only mark checked flights billed
+create or replace function public.mark_billed(p_ids uuid[], p_on boolean) returns integer
+language plpgsql security definer set search_path = public as $$
+declare n integer;
+begin
+  if exists (select 1 from bookings where id = any(p_ids) and not public.is_billing(school_id)) then raise exception 'Only the office can bill'; end if;
+  if p_on and exists (select 1 from bookings where id = any(p_ids) and status = 'done' and hobbs_checked_at is null) then raise exception 'Check the Hobbs times first. Nothing is billed until it''s checked.'; end if;
+  perform set_config('ckr.bill', 'on', true);
+  update bookings set billed_at = case when p_on then now() end, billed_by = case when p_on then auth.uid() end where id = any(p_ids) and status = 'done';
+  get diagnostics n = row_count;
+  perform set_config('ckr.bill', '', true);
+  return n;
+end $$;
+revoke all on function public.mark_billed(uuid[], boolean) from public, anon;
+grant execute on function public.mark_billed(uuid[], boolean) to authenticated;

@@ -188,6 +188,7 @@ body.gated .top,body.gated main{display:none}
 .tpmore,.lmore{position:relative}.tpmore>summary,.lmore>summary{list-style:none;cursor:pointer}.tpmore>summary::-webkit-details-marker,.lmore>summary::-webkit-details-marker{display:none}
 .tpmenu,.lmenu{position:absolute;right:0;top:calc(100% + 4px);z-index:20;display:flex;flex-direction:column;gap:6px;padding:8px;min-width:190px;background:var(--sheet);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.18)}
 .tpmenu .btn,.lmenu .btn{width:100%;justify-content:flex-start;text-align:left}
+.tpmenu.mfix,.lmenu.mfix{position:fixed;right:auto;z-index:60}
 .hrsfold{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 14px}.hrsfold>summary{cursor:pointer;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;min-height:32px}
 .lrow{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line)}
 .lrow.done,.lrow.credit{background:light-dark(#f2f9f3,#122017)}.lrow.skip{opacity:.65}
@@ -604,6 +605,7 @@ body.stumode .tabs, body.stumode #who, body.stumode .topbar nav{display:none!imp
 .modebtn{min-height:36px;border-radius:999px;border:1px solid var(--accent,#2b5fb8);background:var(--sheet);color:var(--accent,#2b5fb8);font:inherit;font-weight:700;font-size:13px;padding:4px 12px;cursor:pointer;white-space:nowrap}
 .appfoot{max-width:1100px;margin:28px auto 90px;padding:0 18px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;justify-content:center;text-align:center}.appfoot .linkbtn{font-weight:700}#gate:not([hidden])~.appfoot{display:none}
 .wtlane.mrgl{flex:1 1 auto}.wtb.mrg{border-radius:7px}.wtl.mg{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:3px 5px;gap:1px;width:100%;box-sizing:border-box}.wtl.mg b{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.wtl.mg .wtn,.wtl.mg .wtx{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-weight:600}.wtl.mg .wtx{font-weight:400;opacity:.85}.wtpast{background:color-mix(in srgb,var(--mute) 7%,transparent)!important}@media(max-width:600px){.wtl.mg b,.wtl.mg .wtn{font-size:10px}.wtl.mg .wtx{display:none}}
+.req .meta{font-weight:400}
 .setsaved{margin:14px 0 0}.setsec .sect{display:flex;align-items:center;gap:8px;margin-bottom:2px}.setn{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent,#2b5fb8);color:#fff;font-size:12px;letter-spacing:0}.setwhat{margin:0 0 8px}.setrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:8px 20px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}.setsec .panel>.setrow:first-child,.setsec .panel>div>.setrow:first-child{border-top:0;padding-top:0}.setl{display:flex;flex-direction:column;gap:2px}.setc{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.setc>input,.setc>select,.setc>textarea{width:100%;box-sizing:border-box}.setc>select+input{width:100%}.setc .durgrid,.setc.durgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;width:100%}.setc.durgrid label{display:flex;flex-direction:column;gap:2px}.swl{display:inline-flex;gap:8px;align-items:center;font-weight:600}.swl input{width:20px;height:20px}.setfull{grid-template-columns:1fr}.setfull .setc.durgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.sylpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-bottom:6px}.sylpick .kindbtn{display:flex;flex-direction:column;gap:2px;cursor:pointer;text-align:left}.sylpick input{position:absolute;opacity:0;pointer-events:none}.sylpick .kindbtn:has(input:focus-visible){outline:2px solid var(--accent,#2b5fb8)}.setmore{margin-top:10px}.setmore summary{cursor:pointer;color:var(--muted)}@media(max-width:700px){.setrow{grid-template-columns:1fr}}
 .pqwhy{margin:6px 0 8px;font-size:15px;line-height:1.5;color:var(--ink)}
 .hwitem{border-top:1px solid var(--line);padding:10px 0;display:block}.hwitem:first-of-type{border-top:0}.hwitem.note{background:#2e9e5b12;border-radius:10px;padding:10px;border:0;margin:6px 0;display:flex;gap:10px;align-items:flex-start}.hwhead{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.hwck{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--accent,#2e7d5b)}.hwbody{padding-left:32px}.hwwhy{display:inline-block;margin-left:6px;font-size:12px;padding:1px 7px;border-radius:9px;background:#d9770622;color:light-dark(#8a4b05,#f3b26b)}.hwitem.small{display:flex;gap:10px;align-items:center;padding:6px 0;color:var(--muted)}.hwdone{margin-top:10px}.hwdone summary{cursor:pointer;color:var(--muted);padding:6px 0}
@@ -833,6 +835,21 @@ h2{color:var(--ink)}
 .av.lg{width:64px;height:64px;font-size:22px}.av.sm{width:30px;height:30px;font-size:12px}
 .tag{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;line-height:1;padding:5px 9px;border-radius:999px;background:color-mix(in srgb,var(--tc,#667085) var(--tint),var(--sheet));color:var(--tc,#667085);white-space:nowrap}
 .t-blue{--tc:var(--c-blue)}.t-teal{--tc:var(--c-teal)}.t-amber{--tc:var(--c-amber)}.t-violet{--tc:var(--c-violet)}.t-rose{--tc:var(--c-rose)}.t-green{--tc:var(--c-green)}.t-indigo{--tc:var(--c-indigo)}.t-orange{--tc:var(--c-orange)}.t-gray{--tc:var(--mute)}
+.lhob{margin-top:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card)}.lhob:empty{display:none}
+.lhob.st-open,.lhob.st-none,.lhob.st-sent{border-color:color-mix(in srgb,var(--c-amber) 45%,transparent);background:color-mix(in srgb,var(--c-amber) 6%,var(--card))}
+.lhob.st-ok{border-color:color-mix(in srgb,var(--c-green) 40%,transparent);background:color-mix(in srgb,var(--c-green) 6%,var(--card))}
+.lhobh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:17px}.lhsched{margin:4px 0}.lhest{margin:6px 0;padding:6px 10px;border-radius:8px;border:1px dashed var(--c-amber);color:var(--c-amber);background:color-mix(in srgb,var(--c-amber) 8%,transparent)}
+.lhgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px;align-items:end}.lhgrid input{width:100%}
+.lhtot{padding:8px 10px;border-radius:8px;background:var(--bg2,rgba(127,127,127,.08));display:flex;flex-direction:column;gap:2px}.lhtot.est{border:1px dashed var(--c-amber);color:var(--c-amber)}
+.bkrep{border:1px solid var(--line);border-radius:12px;padding:8px 12px}.bkrep>summary{cursor:pointer;min-height:32px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rpdays{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.rpday{display:inline-flex}.rpday input{position:absolute;opacity:0;pointer-events:none}.rpday span{padding:6px 10px;border-radius:999px;border:1px solid var(--line);cursor:pointer;font-weight:600;min-width:44px;text-align:center}
+.rpday input:checked+span{background:var(--c-blue);border-color:var(--c-blue);color:#fff}.rpday input:focus-visible+span{outline:2px solid var(--c-blue);outline-offset:2px}
+.rplist{display:grid;gap:4px;margin-top:8px;max-height:260px;overflow:auto}.rpsum{margin:0 0 4px}.rpbad{color:var(--c-rose);font-weight:600}
+.rprow{display:grid;grid-template-columns:minmax(90px,auto) auto 1fr;gap:10px;align-items:center;padding:6px 10px;border-radius:8px;font-size:14px;border:1px solid color-mix(in srgb,var(--c-green) 30%,transparent);background:color-mix(in srgb,var(--c-green) 6%,transparent)}
+.rprow.bad{border-color:color-mix(in srgb,var(--c-rose) 55%,transparent);background:color-mix(in srgb,var(--c-rose) 12%,transparent);color:var(--c-rose)}.rprow .rpwhy{text-align:right}.rprow.ok .rpwhy{color:var(--c-green);font-weight:600}
+.lhoff{color:var(--c-amber);font-size:13px;font-weight:600}.lhout{margin-top:12px}.lhv{font-variant-numeric:tabular-nums;font-weight:700}.lhconf{color:var(--c-green);font-weight:600;font-size:12px}.lhoutin{margin-top:6px}.lhoutin input{max-width:220px}.lhmore{margin-top:8px}.lhpick{display:block;margin-top:6px}.lhpick select{width:100%}
+.t-unconf{--tc:var(--c-amber);background:color-mix(in srgb,var(--c-amber) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c-amber) 45%,transparent)}
+.tbrow.hv{align-items:flex-start;flex-wrap:wrap}.hvnums{display:block;margin-top:2px}.hvwarn{display:block;color:var(--c-amber);font-size:13px;font-weight:600}
 .pdl dd .tag{margin-left:6px}.t-check{--tc:var(--c-amber);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c-amber) 35%,transparent)}
 .t-edit{--tc:var(--c-blue);padding-right:4px}.t-edit button{border:0;background:none;color:inherit;font:inherit;font-size:16px;line-height:1;cursor:pointer;min-width:24px;min-height:24px;border-radius:50%}.t-edit button:hover{background:color-mix(in srgb,var(--tc) 20%,transparent)}
 .ptags{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
@@ -1328,7 +1345,10 @@ button.insl{border:1px solid var(--line);background:var(--sheet);color:var(--ink
     <li><b>Booking:</b> tap a free time. The airplane, day and time are already filled in; tap who, what and how long, then <b>Book</b>. <b>More options</b> has the day, time, airplane, instructor and a note.</li>
     <li>The <b>Schedule</b> tab shows each airplane's day or week. Tap <b>+ Book</b> next to an airplane: pick the student (or type a name for a discovery caller), the time and the length. The app won't let an airplane or an instructor be booked twice at once, or book an airplane that's on hold, and warns when an inspection could come due first.</li>
     <li>Instructors book their own flights; the office books for anyone; maintenance books maintenance blocks. Students see their own bookings in Upcoming.</li>
-    <li>After the flight, open the booking and tap <b>Finish</b> with the Hobbs and tach out and in. That logs the tach on the airplane and, with billing on, makes the charges.</li>
+    <li><b>Repeat weekly</b> (in the booking form): tick the days, pick how many weeks, and every date shows as free (green) or a conflict (red, with who has the airplane or instructor). One tap books all the free ones. The red ones are skipped, never double-booked.</li>
+    <li>On the <b>lesson page</b>, <b>Starting Hobbs</b> (near the top) shows where the airplane's last flight ended. Check the meter and tap <b>Yes, it reads…</b>, or type what it reads. The first flight of the day says so. The next instructor in that airplane then only has to confirm your ending number.</li>
+    <li>After the flight, type the Hobbs in under <b>Ending Hobbs</b> (tach too if you like), or open the booking and tap <b>Finish</b>. The Hobbs time becomes the lesson's flight time, logbook included. It's matched to that lesson's booking. If you used the flight timer, its time shows in amber as an estimate only: type the real Hobbs from the airplane.</li>
+    <li>An instructor's numbers go to the office as <b>not checked</b>. The office compares them with the paper or the binder (Office → Billing → To bill → <b>Check the Hobbs</b>). Nothing is charged or billed until it's checked. When the office enters the numbers themselves, that counts as checked. Skipping the lesson-page step is fine: the office can still enter it from the paper.</li>
     <li><b>Billing</b> (Office tab) is for the office and owners only: instructors can't open rates, charges or payments at all. Set each airplane's hourly rate (by Hobbs or tach) and the instruction rate (one standard rate, or per instructor) under <b>Rates</b>.</li>
     <li><b>Balances</b> shows what each student owes. Open one to record a payment (cash, check, Zelle, bank transfer: no card fees), add a charge or credit, print a receipt or a statement. Mistakes are voided, never deleted. Students see their own balance and receipts in the Account tab.</li>
     <li><b>One charge per lesson</b> (Rates, on by default): the airplane and instructor charges of a finished lesson show as one "Flight lesson" line for the student, on statements and in the account. The two parts are still kept separately, and each account shows the airplane and instruction totals. The office or an admin can turn it off.</li>
@@ -3052,6 +3072,10 @@ const sylLessons = (y, plan) => {
   const inStage = c => st.find(s => s.id === c.stageId) || st[st.length - 1];
   return st.flatMap(s => [...base.filter(l => l.stage === s), ...cs.filter(c => inStage(c) === s).map(c => ({ ...c, stage: s }))]);
 };
+/* hours and requirements: always the regulation itself (14 CFR Part 61) for the rating, not a school's copy. Ids stay the same,
+   so anything already ticked on a student's plan stays ticked. */
+const REG_REQS = {"private": [{"id": "r-total", "text": "40 hours total flight time", "hours": "total", "min": 40, "cfr": "61.109(a)"}, {"id": "r-dual", "text": "20 hours of flight training from an authorized instructor", "hours": "dual", "min": 20, "cfr": "61.109(a)"}, {"id": "r-solo", "text": "10 hours of solo flight", "hours": "solo", "min": 10, "cfr": "61.109(a)(5)"}, {"id": "r-xc", "text": "3 hours of cross-country flight training", "hours": "xc", "min": 3, "cfr": "61.109(a)(1)"}, {"id": "r-night", "text": "3 hours of night flight training", "hours": "night", "min": 3, "cfr": "61.109(a)(2)"}, {"id": "r-inst", "text": "3 hours of flight training by reference to instruments", "hours": "inst", "min": 3, "cfr": "61.109(a)(3)"}, {"id": "r-prep", "text": "3 hours of flight training for the practical test, within the 2 calendar months before the test", "hours": "prep", "min": 3, "cfr": "61.109(a)(4)"}, {"id": "r-soloxc", "text": "5 hours of solo cross-country time", "hours": "soloxc", "min": 5, "cfr": "61.109(a)(5)(i)"}, {"id": "r-nightxc", "text": "Night cross-country flight of more than 100 NM total distance (training)", "check": true, "cfr": "61.109(a)(2)(i)"}, {"id": "r-nightldg", "text": "10 night takeoffs and landings to a full stop, each with a flight in the traffic pattern (training)", "check": true, "cfr": "61.109(a)(2)(ii)"}, {"id": "r-longxc", "text": "Solo cross-country of 150 NM total, full-stop landings at 3 points, one segment of more than 50 NM between takeoff and landing", "check": true, "cfr": "61.109(a)(5)(ii)"}, {"id": "r-tower", "text": "3 solo takeoffs and landings to a full stop at an airport with an operating control tower", "check": true, "cfr": "61.109(a)(5)(iii)"}, {"id": "r-presolo", "text": "Pre-solo knowledge test passed and corrected, pre-solo training and solo endorsements", "check": true, "cfr": "61.87"}, {"id": "r-ktest", "text": "Aeronautical knowledge test passed (with the endorsement to take it)", "check": true, "cfr": "61.103(d), 61.35"}, {"id": "r-elig", "text": "At least 17 years old and able to read, speak, write and understand English", "check": true, "cfr": "61.103(a), (c)"}, {"id": "r-ptend", "text": "Practical test endorsement: trained in the 61.107(b) areas and ready for the test", "check": true, "cfr": "61.103(f), 61.107(b)"}], "instrument": [{"id": "r-inst", "text": "40 hours of actual or simulated instrument time", "hours": "inst", "min": 40, "cfr": "61.65(d)(2)"}, {"id": "r-dual", "text": "15 hours of instrument flight training from an authorized instructor (CFII)", "hours": "instdual", "min": 15, "cfr": "61.65(d)(2)(i)"}, {"id": "r-prep", "text": "3 hours of instrument training for the practical test, within the 2 calendar months before the test", "hours": "prep", "min": 3, "cfr": "61.65(d)(2)(iii)"}, {"id": "r-pic", "text": "50 hours of cross-country flight time as pilot in command, at least 10 in airplanes", "check": true, "cfr": "61.65(d)(1)"}, {"id": "r-longxc", "text": "IFR cross-country with a CFII: 250 NM along airways or ATC routing, an instrument approach at each airport, three different kinds of approaches, on an IFR flight plan", "check": true, "cfr": "61.65(d)(2)(ii)"}, {"id": "r-sim", "text": "Simulator or ATD time within the allowed limits (61.65(i))", "check": true, "cfr": "61.65(i)"}, {"id": "r-priv", "text": "Holds at least a private pilot certificate (or is applying for one at the same time)", "check": true, "cfr": "61.65(a)(1)"}, {"id": "r-ktest", "text": "Instrument knowledge test passed (with the endorsement to take it)", "check": true, "cfr": "61.65(a)(3)-(4), 61.35"}, {"id": "r-ptend", "text": "Practical test endorsement: trained in the 61.65(c) areas and ready for the test", "check": true, "cfr": "61.65(a)(6)"}]};
+const reqsOf = y => REG_REQS[ratingOfSyl(y)] || ((y || {}).data || {}).reqs || [];
 /* ratings: Private and Instrument are built in; the rest are placeholders until their syllabi and banks ship */
 const RATING_LIST = [["private", "Private Pilot", "PPL"], ["instrument", "Instrument Rating", "IR"], ["commercial", "Commercial Pilot", "CPL", true], ["cfi", "Flight Instructor (CFI)", "CFI", true], ["cfii", "Instrument Instructor (CFII)", "CFII", true], ["multi", "Multi-engine", "ME", true]];
 const ratingOfSyl = y => { const r = ((y || {}).data || {}).rating || (y || {}).rating; if (r) return r; const c = String((y || {}).course || ""); return /instrument/i.test(c) ? "instrument" : /commercial/i.test(c) ? "commercial" : /cfii|instrument instructor/i.test(c) ? "cfii" : /cfi|flight instructor/i.test(c) ? "cfi" : /multi/i.test(c) ? "multi" : "private"; };
@@ -3321,10 +3345,13 @@ function planLessons(y, plan) {
   return ls.slice().sort((a, b) => pos(a.id) - pos(b.id));
 }
 function planHours(y, plan) {
-  const h = blankHours(); h.prep = 0; h.total = 0;
-  const add = (hrs, prep) => { HOURS.forEach(k => h[k[0]] += +((hrs || {})[k[0]]) || 0); if (prep) h.prep += (+(hrs || {}).dual || 0); };
-  sylLessons(y, plan).forEach(l => { const r = (plan.L || {})[l.id]; if (r && (r.st === "done" || r.st === "credit") && r.hrs) add(r.hrs, l.prep); });
-  (plan.U || []).filter(u => !u.del).forEach(u => add(u.hrs, u.prep));
+  const h = blankHours(); h.prep = 0; h.total = 0; h.instdual = 0;
+  // 61.109(a)(4) / 61.65(d)(2)(iii): training within the 2 calendar months before the test month (the test date if set, else today)
+  const ir = ratingOfSyl(y) === "instrument", td = ((plan.CK || {}).d) || today(), w0 = (() => { const d = new Date(td.slice(0, 7) + "-01T12:00"); d.setMonth(d.getMonth() - 2); return dayOf(d.toISOString()); })();
+  const add = (hrs, prep, date) => { HOURS.forEach(k => h[k[0]] += +((hrs || {})[k[0]]) || 0); const du = +(hrs || {}).dual || 0, idu = Math.min(du, +(hrs || {}).inst || 0); h.instdual += idu;
+    if (date && date >= w0 && date <= td) h.prep += ir ? idu : du; else if (prep && !date) h.prep += ir ? idu : du; };
+  sylLessons(y, plan).forEach(l => { const r = (plan.L || {})[l.id]; if (r && (r.st === "done" || r.st === "credit") && r.hrs) add(r.hrs, l.prep, r.st === "done" ? r.date : ""); });
+  (plan.U || []).filter(u => !u.del).forEach(u => add(u.hrs, u.prep, u.date));
   (plan.SL || []).forEach(e => add(e.hrs, false)); // flights from the student's logbook that an instructor accepted
   if (plan.P && plan.P.hrs) { add(plan.P.hrs, false); h.other = +plan.P.hrs.other || 0; }
   h.total = h.dual + h.solo + (h.other || 0); return h;
@@ -3509,8 +3536,8 @@ async function renderTraining0() {
   const doneN = ls.filter(l => ["done", "credit", "skip"].includes((Lr[l.id] || {}).st)).length;
   const nxo = nextOf(y, plan), next = nxo.l, pin = nxo.pin;
   setCkrStage(x.id, !!(next && (next.prep || next.ckr)) || planLessons(y, plan).some(l => (l.prep || l.ckr) && ((plan.L || {})[l.id] || {}).st && !((plan.L || {})[l.id] || {}).prior));
-  const h = planHours(y, plan), reqs = (y.data.reqs || []);
-  const reqRow = r => { if (r.hours) { const v = h[r.hours] || 0, okk = v >= r.min; return `<div class="req ${okk ? "ok" : ""}"><span>${esc(r.text)}</span><span class="n"><b>${fmtH(v)}</b> / ${r.min}</span><div class="bar"><i style="width:${Math.min(100, 100 * v / r.min)}%"></i></div></div>`; } const c = (plan.R || {})[r.id] || {}; return `<label class="req chk ${c.done ? "ok" : ""}"><input type="checkbox" data-req="${esc(r.id)}" ${c.done ? "checked" : ""}> <span>${esc(r.text)}${c.done ? `<span class="meta"> · ${esc(c.date || "")} ${esc(who(c.by))}</span>` : ""}</span></label>`; };
+  const h = planHours(y, plan), reqs = reqsOf(y);
+  const reqRow = r => { if (r.hours) { const v = h[r.hours] || 0, okk = v >= r.min; return `<div class="req ${okk ? "ok" : ""}"><span>${esc(r.text)}${r.cfr ? ` <span class="meta">(${esc(r.cfr)})</span>` : ""}</span><span class="n"><b>${fmtH(v)}</b> / ${r.min}</span><div class="bar"><i style="width:${Math.min(100, 100 * v / r.min)}%"></i></div></div>`; } const c = (plan.R || {})[r.id] || {}; return `<label class="req chk ${c.done ? "ok" : ""}"><input type="checkbox" data-req="${esc(r.id)}" ${c.done ? "checked" : ""}> <span>${esc(r.text)}${c.done ? `<span class="meta"> · ${esc(c.date || "")} ${esc(who(c.by))}</span>` : ""}</span></label>`; };
   el.innerHTML = `<div class="card">
     <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="font-size:clamp(26px,3.4vw,38px)">${esc(x.name)} · Training plan</h2>
       <p class="meta" style="margin:4px 0 0">${PLANS.length > 1 || live.length > 1 ? `Syllabus: <select id="tpSwitch" class="f" style="min-height:32px;padding:2px 6px">${live.concat(SYLLABI.filter(z => z.archived && PLANS.some(p => p.yid === z.id))).map(z => `<option value="${esc(z.id)}" ${z.id === y.id ? "selected" : ""}>${PLANS.some(p => p.yid === z.id) ? "" : "Start: "}${esc(z.name)}</option>`).join("")}</select>` : esc(y.name)}</p></div>
@@ -4535,6 +4562,125 @@ function syncMerged(plan, l, r) {
   const L = plan.L || {};
   (r.merged || []).forEach(zid => { const rz = L[zid] = L[zid] || {}; if (r.st === "done") { rz.st = "done"; rz.date = r.date; rz.why = "flown with " + (l.code || l.title); } else { rz.st = "skip"; rz.why = "combined into " + (l.code || l.title); delete rz.date; } rz.at = Date.now(); });
 }
+/* ---------- Hobbs for billing, on the lesson page ----------
+   Matched to the student's booking for this lesson (same lesson, same day; or the one the instructor picks). The instructor types the
+   real Hobbs; the flight timer only offers an estimate, shown in amber as not confirmed and never sent as Hobbs. What the instructor sends
+   waits for the office to check it: nothing is charged or billed until then. Optional: the office can enter it from the paper instead. */
+async function paintLesHobbs(box, x, lid, r, cb) {
+  const top = $("#lesHobbsOut"); if (!box) { if (top) top.remove(); return; }
+  const touch = cb.touch, c = caps(); if (!feat("schedule") || !(c.teach || c.office) || STU) { box.remove(); if (top) top.remove(); return; }
+  let all = [];
+  try { const { data, error } = await SB.from("bookings").select("*").eq("student_id", x.id); if (error) throw error; all = (data || []).filter(b => ["booked", "done"].includes(b.status) && !["maintenance", "ground"].includes(b.kind)); } catch (e) { box.remove(); if (top) top.remove(); return; }
+  if (!document.body.contains(box)) return;
+  const again = () => paintLesHobbs(box, x, lid, r, cb);
+  const day = r.date || today(), est = r.tm ? r1(tmElapsed(r.tm, "flt") / 3.6e6) : 0;
+  const near = all.filter(b => Math.abs(new Date(dayOf(b.starts)) - new Date(day)) <= 7 * 864e5).sort((a, b) => a.starts.localeCompare(b.starts));
+  let cands = all.filter(b => b.id === r.bk);
+  if (!cands.length) cands = all.filter(b => dayOf(b.starts) === day && b.lesson_id === lid);
+  if (!cands.length) cands = all.filter(b => dayOf(b.starts) === day);
+  const bLine = b => { const a = acList().find(z => z.dbId === b.aircraft_id); return `${new Date(b.starts).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} · ${hhmm(b.starts)}–${hhmm(b.ends)}${a ? " · " + a.tail : ""}${b.instructor_id ? " · " + (mname(b.instructor_id) || "") : ""}${b.lesson_title ? " · " + b.lesson_title.split(":")[0] : ""}`; };
+  const pick = list => `<label class="meta lhpick">Which booking is this lesson?<select class="f" id="lhPick"><option value="">Choose…</option>${list.map(b => `<option value="${esc(b.id)}">${esc(bLine(b))}${b.status === "done" ? " (finished)" : ""}</option>`).join("")}</select></label>`;
+  const head = (t, tag, cls) => `<div class="lhobh"><b>${t}</b>${tag ? `<span class="tag ${cls}">${tag}</span>` : ""}</div>`;
+  const estLine = est > 0 ? `<p class="lhest"><b>Timer estimate: ${fmtH(est)} h</b> · not confirmed. Type the real Hobbs from the airplane.</p>` : "";
+  const bindPick = () => { const p = $("#lhPick"); if (p) p.onchange = () => { if (!p.value) return; r.bk = p.value; touch(); again(); }; };
+  if (cands.length !== 1) {
+    if (top) top.remove();
+    box.className = "lhob st-none";
+    box.innerHTML = head("Hobbs for billing", est > 0 ? "Timer estimate only" : "Not entered", "t-unconf") + estLine + (cands.length > 1 ? pick(cands)
+      : `<p class="meta" style="margin:4px 0">No flight on the schedule for ${esc(x.name)} on ${esc(fmtD(day))}, so there's nothing to attach Hobbs to.${near.length ? " If the booking is on another day, pick it:" : " The office can enter it from the paper."}</p>${near.length ? pick(near) : ""}`);
+    bindPick(); return;
+  }
+  const b = cands[0], a = acList().find(z => z.dbId === b.aircraft_id), checked = b.status === "done" && b.hobbs_checked_at !== null, sent = b.status === "done" && !checked;
+  const mayEdit = !checked && (c.office || (b.instructor_id === ME && c.teach)), checker = !!c.billing;
+  if (r.bk !== b.id) { r.bk = b.id; touch(); }
+  if (est > 0 && !checked && b.time_est !== est && mayEdit) SB.rpc("note_time_est", { p_id: b.id, p_hours: est }).then(() => { b.time_est = est; }, () => {});
+  const hob = r.hob && r.hob.bk === b.id ? r.hob : null;   // the starting Hobbs confirmed at the top of this lesson
+  // ---- top: starting Hobbs, confirmed against where the airplane's last flight ended ----
+  if (top) {
+    if (!a || b.status !== "booked" || !mayEdit) top.remove();
+    else {
+      const prev = await lastMeters(b.aircraft_id, b);
+      if (!document.body.contains(top)) return;
+      const pv = prev && prev.hobbs_in != null ? +prev.hobbs_in : null, pDay = prev ? dayOf(prev.ends || prev.starts) : "", firstToday = !prev || pDay !== dayOf(b.starts);
+      const from = prev ? `${pDay === today() ? "today" : fmtD(pDay)}${prev.ends ? " " + hhmm(prev.ends) : ""}${prev.instructor_id ? ", " + (mname(prev.instructor_id) || "") : prev.who ? ", " + prev.who : ""}` : "";
+      if (hob && !LH_FIX.top) {
+        top.className = "lhob lhout st-ok";
+        top.innerHTML = `<div class="lhobh"><b>Starting Hobbs</b><span class="lhv">${hob.out.toFixed(1)}</span><span class="tag t-green">${hob.src === "last" ? "Confirmed on the meter" : "Read from the meter"}</span><button class="linkbtn" id="lhOutCh">Change</button></div>${hob.gap ? `<p class="lhoff" style="margin:4px 0 0">${hob.gap > 0 ? "+" : ""}${hob.gap} h from where the last flight ended (${pv != null ? pv.toFixed(1) : "?"}). The office will see this.</p>` : ""}`;
+        $("#lhOutCh").onclick = () => { LH_FIX.top = 1; again(); };
+      } else {
+        top.className = "lhob lhout st-open";
+        top.innerHTML = `<div class="lhobh"><b>Starting Hobbs</b><span class="meta">${esc(a.tail)} · optional, before you fly</span></div>
+          ${pv != null ? `<p style="margin:4px 0">${firstToday ? `<b>First flight of the day in ${esc(a.tail)}.</b> The last recorded Hobbs is` : `The last flight in ${esc(a.tail)} ended at`} <b class="lhv">${pv.toFixed(1)}</b> <span class="meta">(${esc(from)}${prev.hobbs_checked_at ? ", checked by the office" : ""})</span>. Check the meter.</p>
+            <div class="row"><button class="btn pri" id="lhOutYes">Yes, it reads ${pv.toFixed(1)}</button><button class="btn" id="lhOutNo">It reads something else</button>${hob ? `<button class="btn ghost" id="lhOutKeep">Keep ${hob.out.toFixed(1)}</button>` : ""}</div>`
+            : `<p style="margin:4px 0"><b>No earlier Hobbs on record for ${esc(a.tail)}.</b> Type what the meter reads.</p>`}
+          <div class="row lhoutin" ${pv != null ? "hidden" : ""}><input id="lhOutV" type="number" inputmode="decimal" step="0.1" min="0" placeholder="Hobbs out, like 1261.9"><button class="btn pri" id="lhOutSave">Save starting Hobbs</button></div><p class="msg err" id="lhOutMsg"></p>`;
+        const setOut = (v, src) => { r.hob = { bk: b.id, out: v, src, gap: pv != null && Math.abs(v - pv) >= 0.05 ? r1(v - pv) : 0, by: ME, at: Date.now() }; delete LH_FIX.top; touch(); again(); };
+        const y = $("#lhOutYes"); if (y) y.onclick = () => setOut(pv, "last");
+        const n = $("#lhOutNo"); if (n) n.onclick = () => { top.querySelector(".lhoutin").hidden = false; $("#lhOutV").focus(); };
+        const k = $("#lhOutKeep"); if (k) k.onclick = () => { delete LH_FIX.top; again(); };
+        $("#lhOutSave").onclick = () => { const v = mxNum($("#lhOutV").value), m = $("#lhOutMsg");
+          if (v == null) return m.textContent = "Type the Hobbs reading, like 1261.9.";
+          if (pv != null && v < pv && !confirm1($("#lhOutSave"))) return m.textContent = `That's below where the last flight ended (${pv.toFixed(1)}). Check the meter, then tap Save again to keep it.`;
+          if (pv != null && v > pv + 24) return m.textContent = `That's ${(v - pv).toFixed(1)} hours past the last flight. Check the reading.`;
+          setOut(v, "typed"); };
+      }
+    }
+  }
+  // ---- bottom: ending Hobbs, the Hobbs time into the lesson hours, then to the office ----
+  const nums = `${b.hobbs_in != null ? `Hobbs <b>${(+b.hobbs_out).toFixed(1)}–${(+b.hobbs_in).toFixed(1)}</b> = <b>${fmtH(b.hobbs_in - b.hobbs_out)} h</b>` : b.tach_in != null ? `Tach <b>${(+b.tach_out).toFixed(1)}–${(+b.tach_in).toFixed(1)}</b>` : "No Hobbs or tach"}${b.tach_in != null && b.hobbs_in != null ? ` · tach ${(+b.tach_out).toFixed(1)}–${(+b.tach_in).toFixed(1)}` : ""}${b.instr_hours ? ` · instruction ${fmtH(+b.instr_hours)} h` : ""}`;
+  const sched = `<p class="meta lhsched">Schedule: <b>${esc(bLine(b))}</b>${near.length > 1 && !checked && b.status !== "done" ? ` <button class="linkbtn" id="lhOther">Not this one?</button>` : ""}</p>`;
+  if (checked || (sent && !LH_FIX[b.id])) {
+    box.className = "lhob " + (checked ? "st-ok" : "st-sent");
+    box.innerHTML = head("Hobbs for billing", checked ? "Checked by the office" : "Sent · waiting for the office", checked ? "t-green" : "t-unconf") + sched
+      + `<p style="margin:4px 0">${nums}</p>${checked ? `<p class="meta" style="margin:0">Checked ${esc(fmtD(dayOf(b.hobbs_checked_at)))}${b.hobbs_checked_by ? " by " + esc(mname(b.hobbs_checked_by) || "the office") : ""}. Ask the office if it needs to change.</p>`
+        : `<p class="meta" style="margin:0">Nothing is billed until the office checks it.${mayEdit ? ` <button class="linkbtn" id="lhFix">Correct it</button>` : ""}</p>`}`;
+    const fx = $("#lhFix"); if (fx) fx.onclick = () => { LH_FIX[b.id] = 1; again(); };
+    return;
+  }
+  if (!mayEdit) {
+    box.className = "lhob st-none";
+    box.innerHTML = head("Hobbs for billing", "Not entered", "t-unconf") + sched + estLine + `<p class="meta" style="margin:0">${esc(mname(b.instructor_id) || "The instructor on the booking")} or the office enters the Hobbs for this flight.</p>`;
+    return;
+  }
+  const v = k => b[k] != null ? (+b[k]).toFixed(1) : "", outV = sent ? v("hobbs_out") : hob ? hob.out.toFixed(1) : "";
+  box.className = "lhob st-open";
+  box.innerHTML = head(sent ? "Hobbs for billing" : "Ending Hobbs", sent ? "Correcting · not checked yet" : est > 0 ? "Timer estimate only" : hob ? "" : "Not entered", "t-unconf") + sched + estLine
+    + (a ? `<div class="lhgrid"><label class="meta">Hobbs out${hob && !sent ? ` <span class="lhconf">confirmed at the start</span>` : ""}<span class="uselast"><input id="lhHo" type="number" inputmode="decimal" step="0.1" min="0" value="${outV}"><button type="button" class="btn xs ghost" id="lhHoL" title="Ending Hobbs from this airplane's last flight">Use last</button></span></label>
+      <label class="meta">Hobbs in<input id="lhHi" type="number" inputmode="decimal" step="0.1" min="0" value="${v("hobbs_in")}"></label>
+      <div class="lhtot" id="lhTot"></div></div>
+      <details class="lhmore"${b.tach_in != null || b.instr_hours != null && sent ? " open" : ""}><summary class="meta">Tach and instruction time (optional)</summary><div class="lhgrid">
+      <label class="meta">Tach out<span class="uselast"><input id="lhTo" type="number" inputmode="decimal" step="0.1" min="0" value="${v("tach_out")}"><button type="button" class="btn xs ghost" id="lhToL" title="Ending tach from this airplane's last flight">Use last</button></span></label>
+      <label class="meta">Tach in<input id="lhTi" type="number" inputmode="decimal" step="0.1" min="0" value="${v("tach_in")}"></label>
+      ${b.instructor_id || b.kind === "solo" ? `<label class="meta">${b.kind === "solo" ? "Dual given on this solo (hours)" : "Instruction time (hours)"}<input id="lhIh" type="number" inputmode="decimal" step="0.1" min="0" max="24" value="${sent ? v("instr_hours") : ""}" placeholder="${b.kind === "solo" ? "none" : "same as the Hobbs"}"></label>` : ""}</div></details>`
+      : `<p class="meta">No airplane on this booking.</p>${b.instructor_id ? `<label class="meta">Instruction time (hours)<input id="lhIh" type="number" inputmode="decimal" step="0.1" min="0" max="24" value="${v("instr_hours")}" placeholder="same as booked"></label>` : ""}`)
+    + `<div class="row" style="margin-top:8px"><button class="btn pri" id="lhGo">${checker ? (sent ? "Check and charge" : "Save (counts as checked)") : sent ? "Save the correction" : "Send to the office"}</button>${sent ? `<button class="btn ghost" id="lhCancel">Keep what was sent</button>` : ""}</div>
+    <p class="msg err" id="lhMsg"></p><p class="meta" style="margin:0">The Hobbs time becomes this lesson's flight time (logbook included). ${checker ? "You're billing staff, so saving checks it and makes the charges from your rates." : "The office checks it against the paper before anything is billed. Skip this if the office works from the paper or the binder."}</p>`;
+  const N = id => { const i = $(id); if (!i || i.value.trim() === "") return null; const q = mxNum(i.value); return q == null ? NaN : q; };
+  const tot = () => { const t = $("#lhTot"), ho = N("#lhHo"), hi = N("#lhHi"), hiI = $("#lhHi"); if (!t) return;
+    if (hiI) hiI.placeholder = ho != null && !Number.isNaN(ho) && est > 0 ? (ho + est).toFixed(1) + " (timer)" : "";
+    if (ho != null && hi != null && !Number.isNaN(ho) && !Number.isNaN(hi) && hi >= ho) { t.className = "lhtot"; t.innerHTML = `Hobbs time <b>${fmtH(hi - ho)} h</b>${est > 0 && Math.abs(hi - ho - est) >= 0.3 ? `<span class="lhoff">${fmtH(Math.abs(hi - ho - est))} h ${hi - ho > est ? "more" : "less"} than the timer. Double-check the reading.</span>` : ""}`; }
+    else { t.className = "lhtot est"; t.innerHTML = est > 0 ? `Timer estimate <b>${fmtH(est)} h</b><span class="meta">not confirmed</span>` : `<span class="meta">Hobbs time shows here</span>`; } };
+  box.querySelectorAll("input").forEach(i => i.oninput = tot); tot();
+  const ul = async (id, k) => { const z = await lastMeters(b.aircraft_id, b); const q = z ? z[k] : null, inp = $(id); if (q != null) { inp.value = (+q).toFixed(1); tot(); } else if (k === "tach_in" && a && mxNum((a.mx || {}).tach) != null) { inp.value = mxNum(a.mx.tach); } else alertMsg("No earlier flight with that number for this airplane."); };
+  { const h1 = $("#lhHoL"), t1 = $("#lhToL"); if (h1) h1.onclick = () => ul("#lhHo", "hobbs_in"); if (t1) t1.onclick = () => ul("#lhTo", "tach_in"); }
+  { const o = $("#lhOther"); if (o) o.onclick = () => { const sp = box.querySelector(".lhsched"); sp.insertAdjacentHTML("afterend", pick(near)); o.remove(); bindPick(); }; }
+  { const cn = $("#lhCancel"); if (cn) cn.onclick = () => { delete LH_FIX[b.id]; again(); }; }
+  $("#lhGo").onclick = async () => { const m = t => $("#lhMsg").textContent = t, go = $("#lhGo");
+    const ho = N("#lhHo"), hi = N("#lhHi"), to = N("#lhTo"), ti = N("#lhTi"), ih = N("#lhIh");
+    if ([ho, hi, to, ti, ih].some(q => Number.isNaN(q))) return m("Numbers only, like 1234.5.");
+    if (a && hi == null && ho != null && est > 0) return m("Type the Hobbs in from the airplane. The timer estimate can't be sent as Hobbs.");
+    if ((ho == null) !== (hi == null) || (to == null) !== (ti == null)) return m(ho != null && hi == null ? "Type the Hobbs in from the airplane." : "Enter both the out and in numbers.");
+    if (a && ho == null && to == null) return m("Type the Hobbs out and in from the airplane.");
+    if (hi != null && hi < ho || ti != null && ti < to) return m(`The "in" number can't be lower than the "out" number.`);
+    if (hi != null && hi - ho > 24 || ti != null && ti - to > 24) return m("That's more than 24 hours. Check the numbers.");
+    go.disabled = true; const { error } = await SB.rpc("complete_booking", { p_id: b.id, p_hobbs_out: ho, p_hobbs_in: hi, p_tach_out: to, p_tach_in: ti, p_instr: ih }); go.disabled = false;
+    if (error) return m(errText(error));
+    if (a && ti != null) a.mx = { ...(a.mx || {}), tach: ti };
+    if (hi != null) { r.hob = { ...(hob || { src: "typed" }), bk: b.id, out: ho, in: hi }; cb.fill(r1(hi - ho)); }
+    delete LH_FIX[b.id]; r.bk = b.id; touch(); bkToast(checker ? "Saved and checked. Charges made from your rates." : sent ? "Corrected. Still waiting for the office to check." : "Sent to the office to check. The Hobbs time is in the lesson hours."); OF.tb = null;
+    if (cb.reopen) cb.reopen(); else again(); };
+}
+const LH_FIX = {};
 async function renderPlanLesson(x, y) {
   const el0 = $("#trainBody"), key = trKey(), prev = TR_KEY; TR_KEY = key;
   return keepPlace(el0, key, prev, () => renderPlanLesson0(x, y));
@@ -4559,6 +4705,7 @@ async function renderPlanLesson0(x, y) {
     ${CUR_AC ? avLessonHtml(CUR_AC, items.map(it => itemKey(it, l.tasks)).filter(Boolean)) : ""}
     <div class="timer">${(lkind === "GND" ? [["gnd", "Ground"]] : [["gnd", "Ground"], ["flt", lkind === "SIM" ? "Sim" : "Flight"]]).map(([m, n]) => { const run = (r.tm || {}).mode === m; return `<button class="tbtn ${run ? "run" : ""}" data-tm="${m}" aria-pressed="${run}"><span>${run ? `<i class="rec"></i>${n} · tap to pause` : `Start ${n}`}</span><b data-tclock="${m}">${fmtClock(tmElapsed(r.tm, m))}</b></button>`; }).join("")}
       <span class="meta">${(r.tm || {}).mode ? "Running. Hours fill in as you go; switch or pause anytime." : "Tap to start, tap again to pause. Hours fill in when you mark the lesson done."}</span></div>
+    ${lkind !== "GND" ? `<div id="lesHobbsOut" class="lhob lhout"></div>` : ""}
     ${isU ? `<div class="sgrid" style="margin-top:12px"><label class="meta">Title <input id="uTitle" type="text" value="${esc(l.title)}" maxlength="100" style="width:100%"></label><label class="meta">Type <select id="uKind" class="f" style="width:100%">${[["FLT", "Flight"], ["GND", "Ground"], ["SIM", "Simulator / FTD"]].map(k => `<option value="${k[0]}" ${l.kind === k[0] ? "selected" : ""}>${k[1]}</option>`).join("")}</select></label></div>`
       : `<p class="meta" style="margin:12px 0 0">${esc(l.stage.name)}</p><h2 style="font-size:clamp(24px,3vw,34px)">${esc((l.code ? l.code + ": " : "") + l.title)}</h2>${l.objective ? `<p style="margin:6px 0 0"><b>Objective:</b> ${esc(l.objective)}</p>` : ""}${l.notes ? `<p class="meta" style="margin:4px 0 0">${esc(l.notes)}</p>` : ""}${l.ckr || l.gate ? `<div id="ckrPanel" class="ckrpanel"><p class="meta">Loading checkride results…</p></div>` : ""}${!isU && (r.merged || []).length ? `<div class="cmbon"><b>Combined lesson.</b> Also covers ${(r.merged || []).map(zid => { const z = planLessons(y, plan).find(q => q.id === zid); return `<span class="cmbchip">${esc(z ? lesName(z) : zid)} <button class="linkbtn" data-sep="${esc(zid)}">Separate</button></span>`; }).join(" ")}<span class="meta" style="display:block">Their items are below, marked with their lesson. Hours go on this lesson; they're marked done with it.</span></div>` : ""}${l.endorse ? endorseHtml(x, l, r) : ""}${!isU && msTypeOf(l) && !l.endorse ? assignHtml(x, l) : ""}${pair ? `<p class="meta" style="margin:4px 0 0">Taught together with <button class="linkbtn" data-lopen="${esc(pair.id)}">${esc((pair.code ? pair.code + ": " : "") + pair.title)}</button></p>` : ""}`}
     ${isU ? "" : `<details class="lstat" ${OPEN_ALL() || r.st === "credit" || r.st === "skip" ? "open" : ""}><summary><span class="meta">Status</span> <b>${r.st ? (ST_LABEL[r.st] || r.st) : "Not started"}</b> <span class="linkbtn">Change</span></summary><div class="row" style="margin-top:8px">${[["done", "Mark done"], ["prog", "In progress"], ["credit", "Credit (already proficient)"], ["skip", "Skip"]].map(s => `<button class="btn ${r.st === s[0] ? "pri" : ""}" data-st="${s[0]}">${s[1]}</button>`).join("")}${r.st ? `<button class="btn ghost" data-st="">Clear</button>` : ""}</div></details>
@@ -4588,10 +4735,15 @@ async function renderPlanLesson0(x, y) {
     <div class="row" style="margin-top:6px"><button class="btn ghost" id="plPreview">Preview as student</button></div>
     ${r.log || r.st === "done" || r.st === "credit" ? `<h3 class="sect">Logbook entry</h3>${logHtml(r)}<div class="row" style="margin-top:8px"><button class="btn" id="plSign">${!esignOn() ? (r.log ? "Show logbook entry" : "Show logbook entry") : r.log && r.log.signed ? "Edit and re-sign" : r.log ? "Review and sign" : "Write and sign entry"}</button></div>` : ""}
     ${lkind !== "GND" && CUR_AC && CUR_AC.dbId && CUR_AC.tail && !(CUR_AC.mx && (CUR_AC.mx.log || []).some(e => e.day === today())) ? `<div class="tachask enhide"><label class="meta">Last flight of the day in ${esc(CUR_AC.tail)}? Ending tach <span class="meta">(optional)</span><span class="row"><input id="plTach" type="number" inputmode="decimal" step="0.1" min="0" placeholder="${mxNum((CUR_AC.mx || {}).tach) != null ? "last " + mxNum(CUR_AC.mx.tach).toFixed(1) : "e.g. 4312.6"}" style="max-width:160px;min-height:40px"><button class="btn" id="plTachGo">Save tach</button><button class="btn ghost" id="plTachNo">Not the last flight</button></span></label><p class="msg" id="plTachMsg" style="margin:4px 0 0"></p></div>` : ""}
+    ${lkind !== "GND" ? `<div id="lesHobbs" class="lhob"></div>` : ""}
     <div class="row" style="margin-top:12px">${isU ? `<button class="btn pri" id="uDone">Done</button><button class="btn ghost" id="uDel">Delete this lesson</button>` : `<button class="btn pri" id="plDone">${r.st === "done" ? "Save and back to plan" : "Mark done and back to plan"}</button>`}</div>
   </div>`;
   const touch = () => { r.at = Date.now(); r.by = ME; savePlan(); const s1 = $("#plSaved"); if (s1) s1.textContent = "Saved"; };
   const reopen = () => renderPlanLesson(x, y);
+  // Hobbs: the time becomes the lesson's main flight time (dual, solo or sim), typed over the timer's figure
+  const fillHobbs = h => { const prim = lkind === "SIM" ? "ftd" : (+(planned0.solo) > 0 && !(+(planned0.dual) > 0)) ? "solo" : "dual"; r.hrs = r.hrs || blankHours(); r.man = r.man || {}; r.hrs[prim] = h; r.man[prim] = true; if (!isU && !r.st) { r.st = "prog"; r.date = r.date || today(); } };
+  const planned0 = isU ? (l.tplan || l.hrs || {}) : (l.hours || {});
+  paintLesHobbs($("#lesHobbs"), x, PLAN_OPEN.id, r, { touch, fill: fillHobbs, reopen: () => renderPlanLesson(x, y) });
   $("#plBack").onclick = () => { PLAN_OPEN = null; renderTraining(); };
   el.querySelectorAll("[data-lopen]").forEach(b => b.onclick = () => { PLAN_OPEN = { kind: "L", id: b.dataset.lopen }; renderTraining(); });
   el.querySelectorAll("[data-st]").forEach(b => b.onclick = () => { const v = b.dataset.st, was = r.st; if (v) { r.st = v; if ((r.merged || []).length) setTimeout(() => { syncMerged(plan, l, r); savePlan(); }, 0); if (!r.date) r.date = $("#plDate").value || today(); if ((v === "done" || v === "prog") && !r.hrs) { r.hrs = blankHours(); } if (v === "done") { stopTimer(); applyTimer(r, planned); } } else { delete r.st; delete r.why; } touch(); if (v === "done" && was !== "done" && !isU && !l.endorse) (l.ckr ? askMock : askPractice)(x, y, plan, l, r, () => renderPlanLesson(x, y)); else renderPlanLesson(x, y); });
@@ -6818,9 +6970,9 @@ async function buildStudentView(x, y, plan) {
   if (si >= last && !inPrep) si = last - 1;
   const st = stages[si] || { lessons: [] }, sLs = ls.filter(l => l.stage && l.stage.id === st.id), done = sLs.filter(l => ["done", "credit"].includes((L[l.id] || {}).st)).length;
   const reqs = [{ t: `${done} of ${sLs.length} ${IRS ? "stage" : sw(si).toLowerCase()} lessons done`, done: done >= sLs.length }];
-  const hrsLeft = []; (y.data.reqs || []).filter(q => q.hours && q.hours !== "prep" && (IRS || si >= 1 || ["dual"].includes(q.hours))).forEach(q => { const v = h[q.hours] || 0; if (v < q.min) hrsLeft.push(`${fmtH(q.min - v)} ${({ total: "total", dual: "dual", xc: "dual cross-country", night: "night", inst: "instrument", solo: "solo", soloxc: "solo cross-country" })[q.hours] || q.hours} hours`); });
+  const hrsLeft = []; reqsOf(y).filter(q => q.hours && q.hours !== "prep" && (IRS || si >= 1 || ["dual"].includes(q.hours))).forEach(q => { const v = h[q.hours] || 0; if (v < q.min) hrsLeft.push(`${fmtH(q.min - v)} ${({ total: "total", dual: "dual", xc: "dual cross-country", night: "night", inst: "instrument", instdual: "instrument training", solo: "solo", soloxc: "solo cross-country" })[q.hours] || q.hours} hours`); });
   if (IRS || si >= 1) { if (hrsLeft.length) reqs.push({ t: hrsLeft.slice(0, 3).join(", ") + " to go", done: false }); else reqs.push({ t: "Hour requirements met", done: true });
-    (y.data.reqs || []).filter(q => q.check && (si === last || (!IRS && /cross-country|towered|night/i.test(q.text)))).forEach(q => reqs.push({ t: q.text, done: !!((plan.R || {})[q.id] || {}).done })); }
+    reqsOf(y).filter(q => q.check && (si === last || (!IRS && /cross-country|towered|night/i.test(q.text)))).forEach(q => reqs.push({ t: q.text, done: !!((plan.R || {})[q.id] || {}).done })); }
   let pts = []; sLs.forEach(l => { const r = L[l.id]; if (!r || r.prior) return; Object.values(r.g || {}).forEach(v => { if (/^[1-5]$/.test(v)) pts.push(+v * 20); }); Object.values(r.qz || {}).forEach(q => q && q.pct != null && pts.push(q.pct)); });
   if (si === last) { pts = []; for (const l of sLs.filter(l => l.ckr)) { const r = L[l.id]; if (!r || !r.st) continue; try { const s = await ckrStatus(x, l.ckr); [s.oral, s.flight].forEach(e => { if (e.score != null) pts.push(e.score); }); } catch (e) {} } }
   const skill = pts.length ? Math.round(pts.reduce((a, b) => a + b, 0) / pts.length) : null;
@@ -7915,6 +8067,29 @@ function allowedTabs() {
 const TEACHER = m => !!m && m.active !== false && (m.role === "admin" || m.role === "instructor" || (m.also || []).includes("instructor"));
 
 /* a long stack of notices becomes the top three plus "Show N more" */
+/* keep an opened More / Plan tools menu on screen: on phones it's placed against the viewport (clear of the bottom tabs),
+   opening upward when there isn't room below, and it closes if the page scrolls away under it */
+function placeMenu(d) {
+  const m = d.querySelector(":scope > .lmenu, :scope > .tpmenu"), sm = d.querySelector(":scope > summary"); if (!m || !sm) return;
+  m.classList.remove("mfix"); m.style.cssText = "";
+  if (!d.open || OPEN_ALL()) return;
+  const vw = document.documentElement.clientWidth, vh = innerHeight, pad = 8, nav = document.querySelector(".bnav"), navH = nav && nav.offsetParent ? nav.getBoundingClientRect().height : 0;
+  let r = m.getBoundingClientRect(); const fits = r.left >= pad && r.right <= vw - pad && r.bottom <= vh - navH - pad;
+  if (fits && vw > 700) return;
+  const sr = sm.getBoundingClientRect(); m.classList.add("mfix"); m.style.maxWidth = (vw - 2 * pad) + "px";
+  r = m.getBoundingClientRect();
+  const w = r.width, h = r.height, below = vh - navH - pad - sr.bottom - 4, above = sr.top - pad - 4;
+  const left = Math.min(Math.max(pad, sr.right - w), vw - pad - w);
+  let top = h <= below || below >= above ? sr.bottom + 4 : sr.top - 4 - h;
+  const room = h <= below || below >= above ? below : above; if (h > room) { m.style.maxHeight = Math.max(120, room) + "px"; m.style.overflowY = "auto"; if (!(h <= below || below >= above)) top = pad; }
+  m.style.left = Math.round(left) + "px"; m.style.top = Math.round(top) + "px";
+  // a transformed parent makes "fixed" relative to it: correct by what actually landed
+  const q = m.getBoundingClientRect(), dx = left - q.left, dy = top - q.top;
+  if (Math.abs(dx) > 1 || Math.abs(dy) > 1) { m.style.left = Math.round(left + dx) + "px"; m.style.top = Math.round(top + dy) + "px"; }
+}
+document.addEventListener("toggle", e => { const d = e.target; if (d && d.matches && d.matches("details.lmore, details.tpmore")) placeMenu(d); }, true);
+addEventListener("scroll", () => document.querySelectorAll("details.lmore[open], details.tpmore[open]").forEach(d => { const m = d.querySelector(".mfix"); if (m && !OPEN_ALL()) d.open = false; }), { passive: true });
+addEventListener("resize", () => document.querySelectorAll("details.lmore[open], details.tpmore[open]").forEach(placeMenu));
 document.addEventListener("click", e => { if (OPEN_ALL()) return; const act = e.target.closest && e.target.closest(".lmenu .btn, .tpmenu .btn"); document.querySelectorAll("details.lmore[open], details.tpmore[open]").forEach(d => { if (act || !d.contains(e.target)) d.open = false; }); });
 setTimeout(() => { try { OPEN_ALL(); } catch (e) {} }, 0);
 function OPEN_ALL() { const v = !!((window.__CKR_TEST || window.__CKR_OPENALL) && !window.__CKR_TABS); if (v) document.documentElement.classList.add("openall"); return v; }
@@ -8587,6 +8762,10 @@ async function openBooking(b, pre) {
       ${maintOnly ? "" : `<div id="bkInsW">${insEdit ? "" : `<p class="meta bkme" id="bkMe">Instructor: <b>${ins0 === ME ? "you" : ins0 ? esc(mname(ins0)) : "none"}</b> <button type="button" class="linkbtn" id="bkInsCh">Change</button></p>`}
         <label class="meta" id="bkIl" ${insEdit ? "" : "hidden"}>Instructor<select id="bkI" class="f"><option value="">No instructor</option>${teachers.map(m => `<option value="${esc(m.user_id)}" ${ins0 === m.user_id ? "selected" : ""} ${c.office || m.user_id === ME ? "" : "disabled"}>${esc(m.user_id === ME ? m.display_name + " (you)" : m.display_name)}</option>`).join("")}</select></label></div>`}
       <label class="meta">Note (optional)<input id="bkN" maxlength="300" value="${esc(b ? b.notes : "")}"></label>
+      ${!b && !maintOnly ? `<details class="bkrep" id="bkRep"><summary><b>Repeat weekly</b> <span class="meta">same time, on the days you pick</span></summary>
+        <div class="rpdays">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((n, i) => `<label class="rpday"><input type="checkbox" data-rpd="${(i + 1) % 7}"><span>${n}</span></label>`).join("")}</div>
+        <div class="row"><label class="meta">For <select id="rpN" class="f">${[2, 3, 4, 6, 8, 10, 12, 16, 26].map(n => `<option value="${n}" ${n === 8 ? "selected" : ""}>${n} weeks</option>`).join("")}</select></label></div>
+        <div id="rpList" class="rplist"></div></details>` : ""}
     </div><p class="meta" id="bkWarn" style="margin:0"></p>`, async () => {
     const k = $("#bkK").value, d = $("#bkD").value, t = $("#bkT").value, L = lenNow(), ac = $("#bkA").value || null, ins = $("#bkI") ? $("#bkI").value || null : null, sv = $("#bkS") ? $("#bkS").value : "", who = $("#bkW") ? cleanName($("#bkW").value) : "";
     const sid = sv && !sv.startsWith("p:") ? sv : null, pid = sv.startsWith("p:") ? sv.slice(2) : null, les = $("#bkLes") && !$("#bkLesl").hidden ? $("#bkLes").value : "";
@@ -8597,6 +8776,7 @@ async function openBooking(b, pre) {
     if (["lesson", "solo", "checkride", "rental", "discovery", "checkout"].includes(k) && !ac) throw new Error(`A ${BK_KIND[k].toLowerCase()} needs an airplane.`);
     if (!maintOnly && !sid && !pid && !who && k !== "maintenance") throw new Error("Pick the student, or type who's flying.");
     if (who && !sid && !pid) { const bad = nameProblem(who, "who's flying"); if (bad) throw new Error(bad); }
+    if (!b && repOn()) return bookRepeat({ k, t, L, ac, ins, sid, pid, who, les });
     const clash = SCH.list.find(z => z.id !== (b && b.id) && z.status !== "cancelled" && new Date(z.starts) < e && new Date(z.ends) > s && ((ac && z.aircraft_id === ac) || (ins && z.instructor_id === ins)));
     const outC = ins && (SCH.out || []).find(z => z.user_id === ins && new Date(z.starts) < e && new Date(z.ends) > s);
     if (!clash && outC) throw new Error(`${ins === ME ? "You're" : (mname(ins) || "That instructor").split(" ")[0] + " is"} busy ${hhmm(outC.starts)}–${hhmm(outC.ends)} outside ${(school() || {}).name || "the school"}.`);
@@ -8637,19 +8817,69 @@ async function openBooking(b, pre) {
   $("#bkA").onchange = () => { paint(); warn(); };
   { const ch = $("#bkInsCh"); if (ch) ch.onclick = () => { $("#bkMe").hidden = true; $("#bkIl").hidden = false; $("#bkI").focus(); }; }
   if (!b) setLen(defLen(k0)); paint(); warn(); fillLessons();
+  /* ---- repeat weekly: every chosen weekday for N weeks at the same time; conflicts show red and are skipped ---- */
+  const RP = { rows: [], seq: 0 }, rpBox = $("#bkRep");
+  function repOn() { return !!(rpBox && rpBox.open && rpBox.querySelector("[data-rpd]:checked")); }
+  function rpDates() { const d = $("#bkD").value, n = +$("#rpN").value || 8, on = [...rpBox.querySelectorAll("[data-rpd]:checked")].map(i => +i.dataset.rpd), out = [];
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return out; for (let i = 0; i < n * 7; i++) { const day = addDays(d, i); if (on.includes(new Date(day + "T12:00").getDay())) out.push(day); } return out; }
+  async function rpPreview() {
+    if (!rpBox) return; const sb = $("#dsSave"), list = $("#rpList");
+    if (!repOn()) { list.innerHTML = rpBox.open ? `<p class="meta" style="margin:4px 0">Pick at least one day.</p>` : ""; sb.textContent = "Book"; RP.rows = []; return; }
+    const seq = ++RP.seq, t = $("#bkT").value, L = lenNow(), ac = $("#bkA").value || null, ins = $("#bkI") ? $("#bkI").value || null : null, sv = sel ? sel.value : "", sid = sv && !sv.startsWith("p:") ? sv : null;
+    const days = rpDates(); if (!days.length || !/^\d\d:\d\d$/.test(t) || !(L > 0)) { list.innerHTML = ""; return; }
+    list.innerHTML = `<p class="meta">Checking ${days.length} dates…</p>`;
+    let have = [];
+    try { const { data, error } = await SB.from("bookings").select("*").eq("school_id", school().id).gte("starts", localIso(addDays(days[0], -1))).lte("starts", localIso(addDays(days[days.length - 1], 1))); if (error) throw error; have = (data || []).filter(z => !["cancelled", "noshow"].includes(z.status)); } catch (e) { have = SCH.list || []; }
+    if (seq !== RP.seq) return;
+    const outB = SCH.out || [];
+    RP.rows = days.map(day => { const s = new Date(day + "T" + t), e = new Date(s.getTime() + L * 36e5);
+      const hit = have.find(z => new Date(z.starts) < e && new Date(z.ends) > s && ((ac && z.aircraft_id === ac) || (ins && z.instructor_id === ins) || (sid && z.student_id === sid)));
+      const away = !hit && ins && outB.find(z => z.user_id === ins && new Date(z.starts) < e && new Date(z.ends) > s);
+      const past = s < new Date();
+      const why = past ? "already passed" : hit ? `${ac && hit.aircraft_id === ac ? (acs.find(a => a.dbId === ac) || {}).tail || "Airplane" : ins && hit.instructor_id === ins ? (ins === ME ? "You're" : (mname(ins) || "Instructor").split(" ")[0]) : "Student"} booked ${hhmm(hit.starts)}–${hhmm(hit.ends)}${bkWho(hit) && !(sid && hit.student_id === sid) ? " (" + bkWho(hit) + ")" : ""}` : away ? `${ins === ME ? "You're" : (mname(ins) || "Instructor").split(" ")[0]} busy outside ${hhmm(away.starts)}–${hhmm(away.ends)}` : "";
+      return { day, s, e, why }; });
+    const bad = RP.rows.filter(r => r.why).length, good = RP.rows.length - bad;
+    list.innerHTML = `<p class="rpsum"><b>${good} to book</b>${bad ? ` · <span class="rpbad">${bad} conflict${bad === 1 ? "" : "s"} in red, skipped</span>` : ""}</p>` + RP.rows.map(r => `<div class="rprow ${r.why ? "bad" : "ok"}" data-rpday="${r.day}"><b>${esc(new Date(r.day + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }))}</b><span>${hhmm(r.s.toISOString())}–${hhmm(r.e.toISOString())}</span><span class="rpwhy">${r.why ? esc(r.why) : "Free"}</span></div>`).join("");
+    sb.textContent = good ? `Book ${good} flight${good === 1 ? "" : "s"}` : "Nothing free to book";
+  }
+  async function bookRepeat(o) {
+    await rpPreview(); const free = RP.rows.filter(r => !r.why); if (!free.length) throw new Error("Every date conflicts. Change the time, airplane or days.");
+    const lesT = o.les ? ($("#bkLes").selectedOptions[0] || {}).dataset.t || "" : "", note = cleanTitle($("#bkN").value).slice(0, 300), sb = $("#dsSave"); sb.disabled = true;
+    const done = [], failed = [];
+    for (const [i, r] of free.entries()) {
+      sb.textContent = `Booking ${i + 1} of ${free.length}…`;
+      const row = { school_id: school().id, kind: o.k, aircraft_id: o.ac, instructor_id: o.ins, student_id: o.sid, who: o.sid ? "" : o.pid ? (renters.find(p => p.id === o.pid) || {}).name || o.who : o.who, starts: r.s.toISOString(), ends: r.e.toISOString(), notes: note,
+        ...(i === 0 && o.les ? { lesson_id: o.les, lesson_title: lesT.slice(0, 120) } : {}), ...(o.pid ? { person_id: o.pid } : {}) };
+      let q = await SB.from("bookings").insert(row);
+      if (q.error && /lesson_id|lesson_title|person_id/.test(q.error.message || "")) { delete row.lesson_id; delete row.lesson_title; delete row.person_id; q = await SB.from("bookings").insert(row); }
+      if (q.error) { r.why = /no_double_ac/.test(q.error.message || "") ? "Airplane already booked" : /no_double_cfi/.test(q.error.message || "") ? "Instructor already booked" : errText(q.error); failed.push(r); } else done.push(r);
+    }
+    sb.disabled = false;
+    const fmt = r => new Date(r.day + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+    const skipped = [...RP.rows.filter(r => r.why && !failed.includes(r)), ...failed];
+    bkToast(`Booked ${done.length} flight${done.length === 1 ? "" : "s"}.${skipped.length ? ` Skipped ${skipped.length}: ${skipped.slice(0, 4).map(r => fmt(r) + " (" + r.why + ")").join("; ")}${skipped.length > 4 ? "…" : ""}` : ""}`);
+    SCH.day = $("#bkD").value; if (location.hash === "#schedule") renderSchedule();
+  }
+  if (rpBox) {
+    rpBox.ontoggle = () => { if (rpBox.open && !rpBox.querySelector("[data-rpd]:checked")) { const wd = new Date(($("#bkD").value || today()) + "T12:00").getDay(), i = rpBox.querySelector(`[data-rpd="${wd}"]`); if (i) i.checked = true; } rpPreview(); };
+    rpBox.querySelectorAll("[data-rpd]").forEach(i => i.onchange = rpPreview); $("#rpN").onchange = rpPreview;
+    ["#bkT", "#bkD", "#bkA", "#bkI", "#bkS", "#bkL", "#bkLc"].forEach(id => { const z = $(id); if (z) z.addEventListener("change", () => { if (rpBox.open) rpPreview(); }); });
+  }
 }
-function openBookingDetail(b) {
+function openBookingDetail(b, onDone) {
   if (!b) return; const c = caps(), a = acList().find(z => z.dbId === b.aircraft_id), mine = b.instructor_id === ME, can = c.office || (mine && c.teach) || (c.maint && b.kind === "maintenance");
+  // finished but not checked: the instructor can still correct it; billing staff check it (their save is the check)
+  const unchecked = b.status === "done" && b.hobbs_checked_at === null, fixing = unchecked && (c.office || (mine && c.teach)) && b.kind !== "maintenance", checker = !!c.billing;
   const el = $("#shareBody");
   el.innerHTML = `<h3 style="font-size:22px;margin:0">${esc(BK_KIND[b.kind])}${bkWho(b) ? ": " + esc(bkWho(b)) : ""}</h3>
     <p class="meta" style="margin:4px 0">${esc(fmtD(dayOf(b.starts)))} · ${hhmm(b.starts)}–${hhmm(b.ends)}${a ? " · " + esc(a.tail) : ""}${b.instructor_id ? " · " + esc(mname(b.instructor_id) || "") : ""}${b.notes ? " · " + esc(b.notes) : ""}</p>
-    ${b.status === "done" ? `<p>Finished${b.hobbs_in != null ? ` · Hobbs ${(+b.hobbs_out).toFixed(1)}–${(+b.hobbs_in).toFixed(1)}` : ""}${b.tach_in != null ? ` · tach ${(+b.tach_out).toFixed(1)}–${(+b.tach_in).toFixed(1)}` : ""}${b.instr_hours ? ` · instruction ${fmtH(+b.instr_hours)}` : ""}</p>` : ""}
-    ${b.status === "booked" && can && b.kind !== "maintenance" && (b.aircraft_id || b.instructor_id) ? `<div class="panel" style="margin-top:8px"><b>Finish the flight</b><div class="sgrid">
+    ${b.status === "done" ? `<p>Finished${b.hobbs_in != null ? ` · Hobbs ${(+b.hobbs_out).toFixed(1)}–${(+b.hobbs_in).toFixed(1)}` : ""}${b.tach_in != null ? ` · tach ${(+b.tach_out).toFixed(1)}–${(+b.tach_in).toFixed(1)}` : ""}${b.instr_hours ? ` · instruction ${fmtH(+b.instr_hours)}` : ""} ${unchecked ? `<span class="tag t-unconf">Not checked by the office</span>` : b.hobbs_checked_at ? `<span class="tag t-green">Checked</span>` : ""}</p>${unchecked && estTxt(b) ? `<p class="meta" style="margin:0">${esc(estTxt(b))}</p>` : ""}` : ""}
+    ${(b.status === "booked" || fixing) && can && b.kind !== "maintenance" && (b.aircraft_id || b.instructor_id) ? `<div class="panel" style="margin-top:8px"><b>${fixing ? (checker ? "Check the times" : "Correct the times") : "Finish the flight"}</b>${fixing ? `<p class="meta" style="margin:2px 0 6px">${checker ? "Compare with the paper or the binder, fix anything that's off, then check it. That makes the charges." : "The office hasn't checked these yet, so you can still correct them."}</p>` : !checker ? `<p class="meta" style="margin:2px 0 6px">Your numbers go to the office to check. Nothing is billed until they do.</p>` : ""}<div class="sgrid">
       ${a ? `<label class="meta">Hobbs out<span class="uselast"><input id="fHo" type="number" inputmode="decimal" step="0.1" min="0"><button type="button" class="btn xs ghost" id="fHoL" title="Ending Hobbs from this airplane's last flight">Use last</button></span></label><label class="meta">Hobbs in<input id="fHi" type="number" inputmode="decimal" step="0.1" min="0"></label>
       <label class="meta">Tach out<span class="uselast"><input id="fTo" type="number" inputmode="decimal" step="0.1" min="0"><button type="button" class="btn xs ghost" id="fToL" title="Ending tach from this airplane's last flight">Use last</button></span></label><label class="meta">Tach in<input id="fTi" type="number" inputmode="decimal" step="0.1" min="0"></label>` : ""}
       ${b.instructor_id ? `<label class="meta">${b.kind === "ground" ? "Ground instruction (hours)" : "Instruction time (hours)"}<input id="fIh" type="number" inputmode="decimal" step="0.1" min="0" max="24" placeholder="${b.kind === "ground" ? "same as booked" : "same as the flight"}"></label>` : b.kind === "solo" && c.teach ? `<label class="meta">Dual given on this solo (hours, optional)<input id="fIh" type="number" inputmode="decimal" step="0.1" min="0" max="24" placeholder="none"></label>` : ""}</div>
-      ${b.kind !== "maintenance" ? logFormHtml({ ...b, lesson: b.lesson_title || "" }, false) : ""}
-      <div class="row"><button class="btn pri" id="fGo">Finish</button></div><p class="msg err" id="fMsg"></p></div>` : ""}
+      ${b.kind !== "maintenance" && !fixing ? logFormHtml({ ...b, lesson: b.lesson_title || "" }, false) : ""}
+      <div class="row"><button class="btn pri" id="fGo">${fixing ? (checker ? "Check and charge" : "Save the correction") : checker ? "Finish" : "Finish and send to the office"}</button></div><p class="msg err" id="fMsg"></p></div>` : ""}
     ${b.status === "done" && (b.instructor_id === ME || c.office) && b.kind !== "maintenance" ? `<div class="row"><button class="btn" id="bkLog">${Object.keys(b.log || {}).some(k2 => !["from", "to"].includes(k2)) ? "Edit logbook details" : "Add logbook details"}</button></div>` : ""}
     <div class="row" style="margin-top:10px">${b.status === "booked" && can ? `<button class="btn" id="bkEdit">Change</button><button class="btn ghost" id="bkCancel">Cancel booking</button>${c.office ? `<button class="btn ghost" id="bkNo">No-show</button>` : ""}` : ""}${b.status === "booked" && (mine || c.office) ? `<a class="btn ghost" id="bkCal" href="${icsHref({ id: b.id, day: dayOf(b.starts), start_time: hhmm(b.starts), hours: (new Date(b.ends) - new Date(b.starts)) / 36e5, kind: b.kind === "discovery" ? "discovery" : "lesson", who: bkWho(b) || BK_KIND[b.kind], aircraft: a ? a.tail : "", notes: b.notes })}" download="flight-${esc(dayOf(b.starts))}.ics">Add to calendar</a>` : ""}<button class="btn ghost" data-close>Close</button></div>`;
   { const rqs = (SCH.reqs || []).filter(r => r.booking_id === b.id), mineAsk = rqs.find(r => r.from_user === ME && ["pending", "countered"].includes(r.status)), toMe = rqs.filter(r => r.to_user === ME && ["pending", "countered"].includes(r.status));
@@ -8672,6 +8902,7 @@ function openBookingDetail(b) {
       bkToast("Asked. You'll get a notice when they answer."); if (location.hash === "#schedule") renderSchedule(); }, "Send"); }; }
   const ed = $("#bkEdit"); if (ed) ed.onclick = () => openBooking(b);
   { const lgb = $("#bkLog"); if (lgb) lgb.onclick = () => openLogDetails({ ...b, aircraft: a ? a.tail : "", student: bkWho(b), lesson: b.lesson_title || "" }, () => { if (location.hash === "#schedule") renderSchedule(); }); }
+  if (fixing) [["#fHo", b.hobbs_out], ["#fHi", b.hobbs_in], ["#fTo", b.tach_out], ["#fTi", b.tach_in], ["#fIh", b.instr_hours]].forEach(([k, v]) => { const i = $(k); if (i && v != null) i.value = (+v).toFixed(1); });
   { const ul = async (id, k) => { const z = await lastMeters(b.aircraft_id); const v = z ? z[k] : null; const inp = $(id); if (v != null) { inp.value = (+v).toFixed(1); inp.dispatchEvent(new Event("input")); } else if (k === "tach_in" && a && mxNum((a.mx || {}).tach) != null) inp.value = mxNum(a.mx.tach); else alertMsg("No earlier flight with that number for this airplane."); };
     const h1 = $("#fHoL"), t1 = $("#fToL"); if (h1) h1.onclick = () => ul("#fHo", "hobbs_in"); if (t1) t1.onclick = () => ul("#fTo", "tach_in"); }
   const cn = $("#bkCancel"); if (cn) cn.onclick = async () => { if (cn.dataset.sure !== "1") { cn.dataset.sure = "1"; cn.textContent = "Tap again to cancel"; return; } const { error } = await SB.from("bookings").update({ status: "cancelled" }).eq("id", b.id); if (error) return alertMsg(errText(error)); after(); };
@@ -8687,7 +8918,7 @@ function openBookingDetail(b) {
     fg.disabled = true; const { error } = await SB.rpc("complete_booking", { p_id: b.id, p_hobbs_out: ho, p_hobbs_in: hi, p_tach_out: to, p_tach_in: ti, p_instr: ih });
     fg.disabled = false; if (error) return m(/complete_booking|schema cache|function/i.test(error.message || "") ? "Finishing flights needs the 2.1 database update (schema.sql)." : errText(error));
     if (Object.keys(lg).length) { const r2 = await SB.rpc("set_flight_log", { p_id: b.id, p_log: lg }); if (r2.error && !/set_flight_log|function/i.test(r2.error.message || "")) bkToast("Finished. The logbook details didn't save: " + esc(errText(r2.error))); }
-    if (a && ti != null) { a.mx = { ...(a.mx || {}), tach: ti }; } after(); };
+    if (a && ti != null) { a.mx = { ...(a.mx || {}), tach: ti }; } bkToast(checker ? "Saved and checked." : fixing ? "Corrected. It's still waiting for the office to check." : "Finished. Sent to the office to check."); after(); if (onDone) onDone(); };
 }
 const confirm1 = b => { if (b.dataset.sure === "1") return true; b.dataset.sure = "1"; return false; };
 
@@ -8757,8 +8988,8 @@ function openLogDetails(f, after) {
     const lg = readLogForm($("#shareBody")); const { error } = await SB.rpc("set_flight_log", { p_id: f.id, p_log: lg }); if (error) throw new Error(errText(error)); bkToast("Logbook saved."); after && after(); }, "Save");
 }
 // the aircraft's ending Hobbs and tach from its last finished flight
-async function lastMeters(acId) {
-  try { const { data } = await SB.from("bookings").select("hobbs_in, tach_in, starts, status").eq("aircraft_id", acId).eq("status", "done"); const z = (data || []).filter(b => b.hobbs_in != null || b.tach_in != null).sort((a, b) => String(b.starts).localeCompare(String(a.starts)))[0]; return z || null; } catch (e) { return null; }
+async function lastMeters(acId, before) {
+  try { const { data } = await SB.from("bookings").select("*").eq("aircraft_id", acId).eq("status", "done"); const z = (data || []).filter(b => (b.hobbs_in != null || b.tach_in != null) && (!before || (b.id !== before.id && String(b.starts) < String(before.starts)))).sort((a, b) => String(b.starts).localeCompare(String(a.starts)))[0]; return z || null; } catch (e) { return null; }
 }
 /* ---------- student side: prior time and the IACRA "Record of Pilot Time" summary ---------- */
 const PRIOR_F = [["total", "Total time"], ["dual", "Instruction received"], ["solo", "Solo"], ["pic", "PIC"], ["sic", "SIC"], ["xcDual", "Cross-country instruction received"], ["xcSolo", "Cross-country solo"], ["xcPic", "Cross-country PIC"], ["inst", "Instrument"], ["nightDual", "Night instruction received"], ["nightLdg", "Night take-offs/landings"], ["nightPic", "Night PIC"], ["nightLdgPic", "Night take-offs/landings PIC"], ["flights", "Number of flights"]];
@@ -8883,8 +9114,20 @@ async function loadToBill() {
   const now = new Date().toISOString(), list = (bk.data || []).filter(b => BILLABLE.includes(b.kind) && (b.student_id || b.person_id || b.who));
   const chg = (ch.data || []).filter(c => !c.voided), amt = id => chg.filter(c => c.booking_id === id).reduce((n, c) => n + +c.amount, 0);
   const done = list.filter(b => b.status === "done"), billed = done.filter(b => b.billed_at).sort((a, b) => a.starts.localeCompare(b.starts));
-  const todo = done.filter(b => !b.billed_at).sort((a, b) => a.starts.localeCompare(b.starts)), check = list.filter(b => b.status === "booked" && b.ends < now).sort((a, b) => a.starts.localeCompare(b.starts));
-  return { todo, check, billed, lastBilled: billed[billed.length - 1] || null, amt, err: ch.error && /billed_at/.test(ch.error.message || "") ? "To Bill needs the database update." : "" };
+  // an instructor's Hobbs waits for the office's check; nothing is billed before it (null = waiting; a missing column = an older database, treated as checked)
+  const todo = done.filter(b => !b.billed_at && hobbsOk(b)).sort((a, b) => a.starts.localeCompare(b.starts)), check = list.filter(b => b.status === "booked" && b.ends < now).sort((a, b) => a.starts.localeCompare(b.starts));
+  const verify = done.filter(b => !b.billed_at && !hobbsOk(b)).sort((a, b) => a.starts.localeCompare(b.starts));
+  return { todo, check, verify, billed, lastBilled: billed[billed.length - 1] || null, amt, err: ch.error && /billed_at/.test(ch.error.message || "") ? "To Bill needs the database update." : "" };
+}
+const hobbsOk = b => b.status === "done" && b.hobbs_checked_at !== null;
+const hobbsH = b => b.hobbs_in != null && b.hobbs_out != null ? Math.round((b.hobbs_in - b.hobbs_out) * 10) / 10 : null;
+/* the flight timer's estimate next to the Hobbs: never billed, only a hint for whoever checks */
+const estTxt = b => b.time_est != null ? `timer ${fmtH(+b.time_est)} (not confirmed)` : "";
+const estOff = b => { const h = hobbsH(b); return h != null && b.time_est != null && Math.abs(h - b.time_est) >= 0.3 ? Math.round((h - b.time_est) * 10) / 10 : 0; };
+/* the office checks the instructor's numbers as they are: the same finish, by billing staff, marks them checked and makes the charges */
+async function checkHobbs(b) {
+  const { error } = await SB.rpc("complete_booking", { p_id: b.id, p_hobbs_out: b.hobbs_out, p_hobbs_in: b.hobbs_in, p_tach_out: b.tach_out, p_tach_in: b.tach_in, p_instr: b.instr_hours });
+  if (error) throw new Error(errText(error));
 }
 const tbLine = b => { const a = acList().find(z => z.dbId === b.aircraft_id); return `${new Date(b.starts).toLocaleDateString(undefined, { weekday: "short", month: "numeric", day: "numeric" })} ${hhmm(b.starts)}${a ? " · " + a.tail : ""}${b.instructor_id ? " · " + mname(b.instructor_id) : ""}`; };
 async function billToBill(bb) {
@@ -8892,17 +9135,20 @@ async function billToBill(bb) {
   const who = b => b.who || (OF.roster.find(r => r.student_id === b.student_id) || {}).name || "", mt = b => b.hobbs_in != null ? `Hobbs ${(+b.hobbs_out).toFixed(1)}–${(+b.hobbs_in).toFixed(1)}` : b.tach_in != null ? `Tach ${(+b.tach_out).toFixed(1)}–${(+b.tach_in).toFixed(1)}` : b.kind === "ground" ? fmtH(+b.instr_hours || (new Date(b.ends) - new Date(b.starts)) / 36e5) + " ground" : "no Hobbs";
   const first = T.todo[0] || T.check[0];
   bb.innerHTML = `<div class="tbbridge"><div><span class="meta">Last billed</span><b>${T.lastBilled ? esc(tbLine(T.lastBilled)) : "nothing yet"}</b>${T.lastBilled ? `<span class="meta">${esc(who(T.lastBilled))}</span>` : ""}</div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><div><span class="meta">First to bill</span><b>${first ? esc(tbLine(first)) : "all caught up"}</b>${first ? `<span class="meta">${esc(who(first))}</span>` : ""}</div></div>
-    <p class="meta">Find the photo in the group chat right after the last billed one and work forward. ${T.todo.length} to bill, ${T.check.length} to check first.</p>
-    ${T.check.length ? `<h3 class="sect">Check first: not finished</h3><div class="tblist">${T.check.map(b => `<div class="tbrow chk"><span class="tbw"><b>${esc(who(b))}</b><span class="meta">${esc(tbLine(b))} · ${esc(BK_KIND[b.kind])}</span></span><span class="tag t-check">No Hobbs yet</span><button class="btn xs" data-tbfin="${esc(b.id)}">Enter Hobbs</button></div>`).join("")}</div>` : ""}
+    <p class="meta">Find the photo in the group chat right after the last billed one and work forward. ${T.todo.length} to bill, ${T.verify.length + T.check.length} to check first.</p>
+    ${T.verify.length ? `<h3 class="sect">Check the Hobbs: entered by the instructor</h3><p class="meta" style="margin:-4px 0 6px">Compare with the paper or the binder. Nothing is charged or billed until you check it.</p><div class="tblist">${T.verify.map(b => { const off = estOff(b); return `<div class="tbrow chk hv" data-hv="${esc(b.id)}"><span class="tbw"><b>${esc(who(b))}</b><span class="meta">${esc(tbLine(b))} · ${esc(BK_KIND[b.kind])}</span><span class="hvnums"><b>${esc(mt(b))}</b>${hobbsH(b) != null ? ` = <b>${fmtH(hobbsH(b))}</b>` : ""}${b.tach_in != null && b.hobbs_in != null ? ` · tach ${(+b.tach_out).toFixed(1)}–${(+b.tach_in).toFixed(1)}` : ""}${b.instr_hours ? ` · instruction ${fmtH(+b.instr_hours)}` : ""}</span><span class="meta">Entered by ${esc(mname(b.completed_by) || "the instructor")}${estTxt(b) ? " · " + esc(estTxt(b)) : ""}</span>${off ? `<span class="hvwarn">${off > 0 ? "+" : ""}${off} h from the timer: worth a look</span>` : ""}</span><span class="tag t-unconf">Not checked</span><span class="row"><button class="btn xs pri" data-hvok="${esc(b.id)}">Looks right</button><button class="btn xs" data-hvfix="${esc(b.id)}">Fix</button></span></div>`; }).join("")}</div>` : ""}
+    ${T.check.length ? `<h3 class="sect">Check first: not finished</h3><div class="tblist">${T.check.map(b => `<div class="tbrow chk"><span class="tbw"><b>${esc(who(b))}</b><span class="meta">${esc(tbLine(b))} · ${esc(BK_KIND[b.kind])}</span></span><span class="tag t-check">No Hobbs yet</span>${estTxt(b) ? `<span class="meta">${esc(estTxt(b))}</span>` : ""}<button class="btn xs" data-tbfin="${esc(b.id)}">Enter Hobbs</button></div>`).join("")}</div>` : ""}
     <h3 class="sect">To bill</h3>${T.todo.length ? `<div class="row tbbar"><label class="ckl" style="margin:0"><input type="checkbox" id="tbAll"> <span>Select all</span></label><button class="btn pri" id="tbGo" disabled>Mark billed</button><span class="meta" id="tbSum"></span></div>` : ""}
     <div class="tblist">${T.todo.map(b => { const a = T.amt(b.id); return `<label class="tbrow"><input type="checkbox" data-tb="${esc(b.id)}" data-amt="${a}"><span class="tbw"><b>${esc(who(b))}</b><span class="meta">${esc(tbLine(b))} · ${esc(b.kind === "ground" ? "Ground" : "Flight")} · ${esc(mt(b))}</span></span><span class="tbamt">${a ? money(a) : `<span class="meta">${b.person_id ? "renter" : "no charge"}</span>`}</span></label>`; }).join("") || `<div class="ofempty"><b>All caught up.</b><p class="meta">Every finished flight is billed.</p></div>`}</div>
-    <p class="meta pfine">Charges are made from your rates when the flight is finished. Marking billed just ticks it off this list; it stays in the history.</p>`;
+    <p class="meta pfine">Charges are made from your rates when the office checks the flight's times (an entry by the office counts as checked). Marking billed just ticks it off this list; it stays in the history.</p>`;
   const sel = () => [...bb.querySelectorAll("[data-tb]:checked")], upd = () => { const s2 = sel(), g = $("#tbGo"); if (!g) return; g.disabled = !s2.length; g.textContent = s2.length ? `Mark ${s2.length} billed` : "Mark billed"; $("#tbSum").textContent = s2.length ? money(s2.reduce((n, c) => n + +c.dataset.amt, 0)) : ""; };
   bb.querySelectorAll("[data-tb]").forEach(c => c.onchange = upd);
   const all = $("#tbAll"); if (all) all.onchange = () => { bb.querySelectorAll("[data-tb]").forEach(c => c.checked = all.checked); upd(); };
   const go = $("#tbGo"); if (go) go.onclick = async () => { const ids = sel().map(c => c.dataset.tb); if (!ids.length) return; go.disabled = true; const { error } = await SB.rpc("mark_billed", { p_ids: ids, p_on: true }); go.disabled = false;
     if (error) return alertMsg(/mark_billed|function|billed_at/i.test(error.message || "") ? "To Bill needs the database update (schema.sql)." : errText(error)); bkToast(`${ids.length} marked billed.`); OF.tb = null; billToBill(bb); };
-  bb.querySelectorAll("[data-tbfin]").forEach(x => x.onclick = () => { const b = T.check.find(z => z.id === x.dataset.tbfin); SCH.list = [...(SCH.list || []).filter(z => z.id !== b.id), b]; openBookingDetail(b); });
+  bb.querySelectorAll("[data-tbfin]").forEach(x => x.onclick = () => { const b = T.check.find(z => z.id === x.dataset.tbfin); SCH.list = [...(SCH.list || []).filter(z => z.id !== b.id), b]; openBookingDetail(b, () => { OF.tb = null; billToBill(bb); }); });
+  bb.querySelectorAll("[data-hvok]").forEach(x => x.onclick = async () => { const b = T.verify.find(z => z.id === x.dataset.hvok); x.disabled = true; try { await checkHobbs(b); bkToast("Checked. Charges made from your rates."); OF.tb = null; billToBill(bb); } catch (e) { x.disabled = false; alertMsg(e.message); } });
+  bb.querySelectorAll("[data-hvfix]").forEach(x => x.onclick = () => { const b = T.verify.find(z => z.id === x.dataset.hvfix); SCH.list = [...(SCH.list || []).filter(z => z.id !== b.id), b]; openBookingDetail(b, () => { OF.tb = null; billToBill(bb); }); });
 }
 async function billReports(bb) {
   const P = BILL.rper || periodFor(today()); BILL.rper = P; const [from, to] = P, sc = school();
@@ -9637,8 +9883,8 @@ function ofToday(body) {
   const sec = (title, inner, act, cls) => `<section class="ofsec ${cls || ""}"><div class="ofsech"><h3>${title}</h3>${act || ""}</div><div class="oflist">${inner}</div></section>`;
   const parts = [];
   if (pendHq) parts.push(`<div class="mxw red"><span><b>${pendHq} hold request${pendHq === 1 ? "" : "s"} waiting</b></span><button class="btn pri xs" id="ofHq">Answer</button></div>`);
-  if ((feat("billing") && caps().billing) && OF.tb && (OF.tb.todo.length || OF.tb.check.length)) { const T2 = OF.tb, wh = b => b.who || (OF.roster.find(r => r.student_id === b.student_id) || {}).name || "";
-    parts.push(sec("To bill", `${T2.lastBilled ? `<div class="ofrow meta">Last billed: <b>${esc(tbLine(T2.lastBilled))}</b> · ${esc(wh(T2.lastBilled))}</div>` : ""}${[...T2.check.map(b => ({ b, chk: 1 })), ...T2.todo.map(b => ({ b }))].slice(0, 4).map(({ b, chk }) => `<div class="ofrow"><b>${esc(wh(b))}</b> <span class="meta">${esc(tbLine(b))}</span>${chk ? ` <span class="tag t-check">No Hobbs yet</span>` : T2.amt(b.id) ? ` <span class="meta">${money(T2.amt(b.id))}</span>` : ""}</div>`).join("")}`, `<button class="btn ghost xs" data-ofstat="tobill">Bill them (${T2.todo.length + T2.check.length})</button>`, "s-bill")); }
+  if ((feat("billing") && caps().billing) && OF.tb && (OF.tb.todo.length || OF.tb.check.length || (OF.tb.verify || []).length)) { const T2 = OF.tb, wh = b => b.who || (OF.roster.find(r => r.student_id === b.student_id) || {}).name || "";
+    parts.push(sec("To bill", `${T2.lastBilled ? `<div class="ofrow meta">Last billed: <b>${esc(tbLine(T2.lastBilled))}</b> · ${esc(wh(T2.lastBilled))}</div>` : ""}${[...(T2.verify || []).map(b => ({ b, ver: 1 })), ...T2.check.map(b => ({ b, chk: 1 })), ...T2.todo.map(b => ({ b }))].slice(0, 4).map(({ b, chk, ver }) => `<div class="ofrow"><b>${esc(wh(b))}</b> <span class="meta">${esc(tbLine(b))}</span>${ver ? ` <span class="tag t-unconf">Hobbs to check</span>` : chk ? ` <span class="tag t-check">No Hobbs yet</span>` : T2.amt(b.id) ? ` <span class="meta">${money(T2.amt(b.id))}</span>` : ""}</div>`).join("")}`, `<button class="btn ghost xs" data-ofstat="tobill">${(T2.verify || []).length ? `Check and bill (${T2.todo.length + T2.check.length + T2.verify.length})` : `Bill them (${T2.todo.length + T2.check.length})`}</button>`, "s-bill")); }
   if ((feat("billing") && caps().billing) && owed.length) parts.push(sec("Unpaid", owed.sort((a, b) => b.balance - a.balance).slice(0, 5).map(r => `<button class="ofrow ofprow" data-ofacct="${esc(r.student_id)}"><span><b>${esc(r.name)}</b> <span class="meta">${r.last_payment ? "last paid " + esc(fmtD(r.last_payment)) : "no payments yet"}</span></span><b class="badc" style="margin-left:auto">${money(r.balance)}</b></button>`).join(""), owed.length > 5 ? `<button class="btn ghost xs" data-ofstat="billing">All ${owed.length}</button>` : "", "s-unpaid"));
   if (docs.length) parts.push(sec("Missing documents", docs.slice(0, 6).map(z => `<div class="ofrow"><button class="linkbtn" data-ofstu="${esc(z.r.student_id)}">${esc(z.r.name)}</button> <span class="meta">${esc(z.miss.join(", "))}</span></div>`).join("") + (docs.length > 6 ? `<div class="ofrow meta">and ${docs.length - 6} more</div>` : ""), "", "s-docs"));
   if (check.length) parts.push(sec("Profiles to check", check.slice(0, 5).map(p => `<button class="ofrow ofprow" data-gop="${esc(p.id)}">${avatar(p.name, "sm")}<span><b>${esc(p.name)}</b> <span class="meta">${[(p.needs_check || []).length ? "updated " + p.needs_check.map(fieldWord).join(", ").toLowerCase() : "", ...(OF.reqs || []).filter(q => q.person_id === p.id).map(q => q.kind === "removal" ? "asks to remove personal information" : "asks to change " + fieldWord(q.fields[0]).toLowerCase())].filter(Boolean).map(esc).join(" · ")}</span></span></button>`).join(""), check.length > 5 ? `<button class="btn ghost xs" data-ofstat="check">All ${check.length}</button>` : "", "s-check"));
@@ -9659,7 +9905,7 @@ function ofToday(body) {
     <div class="ofstats">${feat("schedule") ? tile("sched", "s1", bks.length, "Flights today", nextBk ? `next ${hhmm(nextBk.starts)}` : "none left", `<svg viewBox="0 0 24 24">${NAVICO.schedule}</svg>`) : ""}
       ${tile("check", "s2", check.length, "Profiles to check", check.length ? "new details and requests" : "all checked", ICO.shield)}
       ${feat("flights") ? tile("flights", "s3", open.length, "Open flights", open.length ? "need an instructor" : "all taken", ICO.train) : tile("people", "s3", DIR.list.filter(p => p.status === "active").length, "People", "in the directory", ICO.person)}
-      ${(feat("billing") && caps().billing) && OF.tb ? tile("tobill", "s5", OF.tb.todo.length + OF.tb.check.length, "To bill", OF.tb.todo.length + OF.tb.check.length ? `${OF.tb.check.length ? OF.tb.check.length + " need Hobbs first" : "finished flights"}` : "all billed", ICO.bill) : ""}
+      ${(feat("billing") && caps().billing) && OF.tb ? tile("tobill", "s5", OF.tb.todo.length + OF.tb.check.length + (OF.tb.verify || []).length, "To bill", OF.tb.todo.length + OF.tb.check.length + (OF.tb.verify || []).length ? `${(OF.tb.verify || []).length ? OF.tb.verify.length + " Hobbs to check" : OF.tb.check.length ? OF.tb.check.length + " need Hobbs first" : "finished flights"}` : "all billed", ICO.bill) : ""}
       ${(feat("billing") && caps().billing) ? tile("billing", "s4", owed.length ? "$" + Math.round(owedSum).toLocaleString() : "$0", "Owed to the school", owed.length ? `${owed.length} account${owed.length === 1 ? "" : "s"}` : "all paid up", ICO.bill) : ""}</div>
     <div class="ofquick"><button class="qa" data-ofq="person"><span>${ICO.person}</span>Add a person</button>${feat("schedule") ? `<button class="qa" data-ofq="book"><span>${ICO.clock}</span>Book a flight</button>` : ""}${feat("flights") ? `<button class="qa" data-ofq="post"><span>${ICO.train}</span>Post an open flight</button>` : ""}${(feat("billing") && caps().billing) ? `<button class="qa" data-ofq="pay"><span>${ICO.bill}</span>Record a payment</button>` : ""}</div>
     <div class="ofcols">${feat("schedule") ? sched : ""}<div class="oftoday">${parts.join("") || `<div class="ofempty"><b>All caught up.</b><p class="meta">No open flights, calls, notes or dates in the next two weeks.</p></div>`}</div></div></div>`;
