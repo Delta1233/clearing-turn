@@ -3310,3 +3310,83 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.can_edit_syllabus(uuid) from public, anon;
 grant execute on function public.can_edit_syllabus(uuid) to authenticated;
+
+-- =====================================================================================
+-- Part 25 (2.2): more ratings for the document libraries (CFII and multi-engine), ready for their syllabi.
+-- Only widens the allowed list: nothing existing changes.
+-- =====================================================================================
+alter table public.documents drop constraint if exists documents_ratings_ok;
+alter table public.documents add constraint documents_ratings_ok check (ratings <@ array['private', 'instrument', 'commercial', 'cfi', 'cfii', 'multi']::text[]);
+
+-- =====================================================================================
+-- Part 26 (2.2): one login for someone who is both a student and staff (an owner or office staff in training).
+-- Off for everyone by default. Only an administrator can allow it, per student; then that student may join their
+-- own school with the staff invite link and keeps their training exactly as it is.
+-- =====================================================================================
+alter table public.students add column if not exists staff_ok boolean not null default false;
+create or replace function public.students_staff_ok_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'INSERT' then
+    if new.staff_ok and not public.is_admin(new.school_id) then raise exception 'Only an administrator can allow staff access'; end if;
+  elsif new.staff_ok is distinct from old.staff_ok and not public.is_admin(new.school_id) then
+    raise exception 'Only an administrator can allow staff access';
+  end if;
+  return new;
+end $$;
+drop trigger if exists students_staff_ok_guard on public.students;
+create trigger students_staff_ok_guard before insert or update on public.students for each row execute function public.students_staff_ok_guard();
+create or replace function public.members_no_student() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if exists (select 1 from student_accounts sa where sa.user_id = new.user_id)
+     and not exists (select 1 from student_accounts sa join students st on st.id = sa.student_id
+                     where sa.user_id = new.user_id and st.staff_ok and st.school_id = new.school_id) then
+    raise exception 'This is a student account. Instructors need their own account.';
+  end if;
+  if exists (select 1 from renter_accounts where user_id = new.user_id) then raise exception 'This is a renter account. Staff need their own account.'; end if;
+  return new;
+end $$;
+
+-- =====================================================================================
+-- Part 27 (2.2): "Report a problem" from any page, for everyone. The school's administrators get a notice and can
+-- read the report; the person who sent it can see their own.
+-- =====================================================================================
+create table if not exists public.problem_reports (
+  id         uuid primary key default gen_random_uuid(),
+  school_id  uuid references public.schools(id) on delete cascade,
+  user_id    uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  page       text not null default '' check (char_length(page) <= 120),
+  note       text not null check (char_length(note) between 3 and 2000),
+  info       jsonb not null default '{}'::jsonb check (length(info::text) <= 2000),
+  status     text not null default 'new' check (status in ('new', 'seen', 'fixed')),
+  created_at timestamptz not null default now()
+);
+alter table public.problem_reports enable row level security;
+revoke all on public.problem_reports from anon;
+revoke insert on public.problem_reports from authenticated;
+grant select, update on public.problem_reports to authenticated;
+drop policy if exists pr_select on public.problem_reports;
+drop policy if exists pr_update on public.problem_reports;
+create policy pr_select on public.problem_reports for select to authenticated using (user_id = auth.uid() or public.is_admin(school_id));
+create policy pr_update on public.problem_reports for update to authenticated using (public.is_admin(school_id)) with check (public.is_admin(school_id));
+create or replace function public.report_problem(p_school uuid, p_page text, p_note text, p_info jsonb) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare rid uuid; sc uuid := p_school; a record;
+begin
+  if auth.uid() is null then raise exception 'Sign in first'; end if;
+  if char_length(coalesce(trim(p_note), '')) < 3 then raise exception 'Say a few words about what went wrong.'; end if;
+  -- only a school you belong to (staff, student or renter); otherwise the report has no school
+  if sc is not null and not (public.is_member(sc) or sc = public.student_school() or exists (select 1 from renter_accounts where user_id = auth.uid() and school_id = sc)) then sc := null; end if;
+  if (select count(*) from problem_reports where user_id = auth.uid() and created_at > now() - interval '1 hour') >= 10 then raise exception 'That''s a lot of reports in an hour. Try again a little later.'; end if;
+  insert into problem_reports (school_id, user_id, page, note, info) values (sc, auth.uid(), left(coalesce(p_page, ''), 120), left(trim(p_note), 2000), coalesce(p_info, '{}'::jsonb))
+    returning id into rid;
+  if sc is not null then
+    for a in select user_id from members where school_id = sc and role = 'admin' and active loop
+      perform public.notify(sc, a.user_id, 'problem', 'Problem reported', left(trim(p_note), 300), jsonb_build_object('report', rid, 'page', left(coalesce(p_page, ''), 120)));
+    end loop;
+  end if;
+  return rid;
+end $$;
+revoke all on function public.report_problem(uuid, text, text, jsonb) from public, anon;
+grant execute on function public.report_problem(uuid, text, text, jsonb) to authenticated;
