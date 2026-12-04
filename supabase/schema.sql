@@ -1222,7 +1222,8 @@ language plpgsql security definer set search_path = public as $$
 begin
   if tg_op = 'UPDATE' then
     if new.school_id <> old.school_id or new.user_id <> old.user_id then raise exception 'Not allowed'; end if;
-    if (new.role <> old.role or new.can_edit_syllabus <> old.can_edit_syllabus or new.also is distinct from old.also or new.active <> old.active) and not public.is_admin(old.school_id) then
+    -- (auth.uid() is null only when the database owner runs schema.sql in the SQL editor: app users always have one)
+    if (new.role <> old.role or new.can_edit_syllabus <> old.can_edit_syllabus or new.also is distinct from old.also or new.active <> old.active) and auth.uid() is not null and not public.is_admin(old.school_id) then
       raise exception 'Only an admin can change roles, access or syllabus permissions';
     end if;
     if new.user_id = auth.uid() and new.active = false and old.active then raise exception 'You can''t remove yourself. Use Leave school instead.'; end if;
