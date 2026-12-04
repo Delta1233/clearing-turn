@@ -3462,7 +3462,12 @@ declare b bookings; hrs numeric; ihrs numeric; ac aircraft; v_mx jsonb; checker 
 begin
   select * into b from bookings where id = p_id for update;
   if not found or not (public.is_office(b.school_id) or (b.instructor_id = auth.uid() and public.is_member(b.school_id))) then raise exception 'Not allowed'; end if;
-  if b.status = 'done' and b.hobbs_checked_at is not null then raise exception 'The office has already checked this flight. Ask the office to change it.'; end if;
+  -- a checked flight is locked, except that billing staff may still correct one that has no charges and isn't billed
+  -- (an independent CFI, or a school with billing off, fixing a typo)
+  if b.status = 'done' and b.hobbs_checked_at is not null and not (public.is_billing(b.school_id) and b.billed_at is null
+      and not exists (select 1 from charges c where c.booking_id = b.id and not coalesce(c.voided, false))) then
+    raise exception 'The office has already checked this flight. Ask the office to change it.';
+  end if;
   if b.status = 'cancelled' then raise exception 'That booking was cancelled.'; end if;
   if b.status not in ('booked', 'done') then raise exception 'That booking can''t be finished.'; end if;
   if (p_hobbs_out is null) <> (p_hobbs_in is null) or (p_tach_out is null) <> (p_tach_in is null) then raise exception 'Enter both the out and in numbers.'; end if;
@@ -3662,7 +3667,11 @@ language sql stable security definer set search_path = public as $$
     'show', jsonb_build_object('account', public.school_shows(s.id, 'account'), 'schedule', public.school_shows(s.id, 'schedule'), 'docs', public.school_shows(s.id, 'docs'),
       'practice', public.school_shows(s.id, 'practice'), 'logbook', public.school_shows(s.id, 'logbook'), 'myinfo', public.school_shows(s.id, 'myinfo')),
     'cancelHours', coalesce((s.settings->>'cancelHours')::numeric, 24), 'payInfo', coalesce(s.settings->>'payInfo', ''),
-    'mins', case when jsonb_typeof(s.settings->'mins') = 'object' then s.settings->'mins' end)
+    'mins', case when jsonb_typeof(s.settings->'mins') = 'object' then s.settings->'mins' end,
+    -- one instructor (an independent CFI or an instructor's private workspace), whether anyone is marked chief, and whether texts/email are on
+    'solo', coalesce(s.settings->>'kind', '') = 'cfi' or coalesce((s.settings->>'personal')::boolean, false),
+    'chief', exists (select 1 from members m where m.school_id = s.id and m.active and m.can_edit_syllabus),
+    'notify', coalesce(s.settings->'messaging'->>'provider', ''))
   from schools s where s.id = coalesce(public.student_school(), public.renter_school());
 $$;
 revoke all on function public.my_school_brand() from public, anon;

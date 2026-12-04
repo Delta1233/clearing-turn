@@ -4598,12 +4598,12 @@ async function paintLesHobbs(box, x, lid, r, cb) {
   if (cands.length !== 1) {
     if (top) top.remove();
     box.className = "lhob st-none";
-    box.innerHTML = head("Hobbs for billing", est > 0 ? "Timer estimate only" : "Not entered", "t-unconf") + estLine + (cands.length > 1 ? pick(cands)
+    box.innerHTML = head(feat("billing") ? "Hobbs for billing" : "Hobbs", est > 0 ? "Timer estimate only" : "Not entered", "t-unconf") + estLine + (cands.length > 1 ? pick(cands)
       : `<p class="meta" style="margin:4px 0">No flight on the schedule for ${esc(x.name)} on ${esc(fmtD(day))}, so there's nothing to attach Hobbs to.${near.length ? " If the booking is on another day, pick it:" : " The office can enter it from the paper."}</p>${near.length ? pick(near) : ""}`);
     bindPick(); return;
   }
   const b = cands[0], a = acList().find(z => z.dbId === b.aircraft_id), checked = b.status === "done" && b.hobbs_checked_at !== null, sent = b.status === "done" && !checked;
-  const mayEdit = !checked && (c.office || (b.instructor_id === ME && c.teach)), checker = !!c.billing;
+  const checker = !!c.billing, mayEdit = (!checked || (checker && !feat("billing") && !b.billed_at)) && (c.office || checker || (b.instructor_id === ME && c.teach));
   if (r.bk !== b.id) { r.bk = b.id; touch(); }
   if (est > 0 && !checked && b.time_est !== est && mayEdit) SB.rpc("note_time_est", { p_id: b.id, p_hours: est }).then(() => { b.time_est = est; }, () => {});
   const hob = r.hob && r.hob.bk === b.id ? r.hob : null;   // the starting Hobbs confirmed at the top of this lesson
@@ -4641,32 +4641,33 @@ async function paintLesHobbs(box, x, lid, r, cb) {
   // ---- bottom: ending Hobbs, the Hobbs time into the lesson hours, then to the office ----
   const nums = `${b.hobbs_in != null ? `Hobbs <b>${(+b.hobbs_out).toFixed(1)}–${(+b.hobbs_in).toFixed(1)}</b> = <b>${fmtH(b.hobbs_in - b.hobbs_out)} h</b>` : b.tach_in != null ? `Tach <b>${(+b.tach_out).toFixed(1)}–${(+b.tach_in).toFixed(1)}</b>` : "No Hobbs or tach"}${b.tach_in != null && b.hobbs_in != null ? ` · tach ${(+b.tach_out).toFixed(1)}–${(+b.tach_in).toFixed(1)}` : ""}${b.instr_hours ? ` · instruction ${fmtH(+b.instr_hours)} h` : ""}`;
   const sched = `<p class="meta lhsched">Schedule: <b>${esc(bLine(b))}</b>${near.length > 1 && !checked && b.status !== "done" ? ` <button class="linkbtn" id="lhOther">Not this one?</button>` : ""}</p>`;
-  if (checked || (sent && !LH_FIX[b.id])) {
+  if ((checked && !LH_FIX[b.id]) || (sent && !LH_FIX[b.id])) {
     box.className = "lhob " + (checked ? "st-ok" : "st-sent");
-    box.innerHTML = head("Hobbs for billing", checked ? "Checked by the office" : "Sent · waiting for the office", checked ? "t-green" : "t-unconf") + sched
-      + `<p style="margin:4px 0">${nums}</p>${checked ? `<p class="meta" style="margin:0">Checked ${esc(fmtD(dayOf(b.hobbs_checked_at)))}${b.hobbs_checked_by ? " by " + esc(mname(b.hobbs_checked_by) || "the office") : ""}. Ask the office if it needs to change.</p>`
+    box.innerHTML = head(feat("billing") ? "Hobbs for billing" : "Hobbs", checked ? (feat("billing") && !soloCfi() ? "Checked by the office" : "Saved") : "Sent · waiting for the office", checked ? "t-green" : "t-unconf") + sched
+      + `<p style="margin:4px 0">${nums}</p>${checked ? (feat("billing") && !soloCfi() ? `<p class="meta" style="margin:0">Checked ${esc(fmtD(dayOf(b.hobbs_checked_at)))}${b.hobbs_checked_by ? " by " + esc(mname(b.hobbs_checked_by) || "the office") : ""}. Ask the office if it needs to change.</p>` : `<p class="meta" style="margin:0">Saved ${esc(fmtD(dayOf(b.hobbs_checked_at)))}. It's in the logbook.</p>`)
         : `<p class="meta" style="margin:0">Nothing is billed until the office checks it.${mayEdit ? ` <button class="linkbtn" id="lhFix">Correct it</button>` : ""}</p>`}`;
+    if (checked && checker && !feat("billing") && !b.billed_at) box.querySelector(".meta:last-child").insertAdjacentHTML("beforeend", ` <button class="linkbtn" id="lhFix">Correct it</button>`);
     const fx = $("#lhFix"); if (fx) fx.onclick = () => { LH_FIX[b.id] = 1; again(); };
     return;
   }
   if (!mayEdit) {
     box.className = "lhob st-none";
-    box.innerHTML = head("Hobbs for billing", "Not entered", "t-unconf") + sched + estLine + `<p class="meta" style="margin:0">${esc(mname(b.instructor_id) || "The instructor on the booking")} or the office enters the Hobbs for this flight.</p>`;
+    box.innerHTML = head(feat("billing") ? "Hobbs for billing" : "Hobbs", "Not entered", "t-unconf") + sched + estLine + `<p class="meta" style="margin:0">${esc(mname(b.instructor_id) || "The instructor on the booking")} or the office enters the Hobbs for this flight.</p>`;
     return;
   }
-  const v = k => b[k] != null ? (+b[k]).toFixed(1) : "", outV = sent ? v("hobbs_out") : hob ? hob.out.toFixed(1) : "";
+  const v = k => b[k] != null ? (+b[k]).toFixed(1) : "", outV = b.status === "done" ? v("hobbs_out") : hob ? hob.out.toFixed(1) : "";
   box.className = "lhob st-open";
-  box.innerHTML = head(sent ? "Hobbs for billing" : "Ending Hobbs", sent ? "Correcting · not checked yet" : est > 0 ? "Timer estimate only" : hob ? "" : "Not entered", "t-unconf") + sched + estLine
+  box.innerHTML = head(sent ? (feat("billing") ? "Hobbs for billing" : "Hobbs") : "Ending Hobbs", sent ? "Correcting · not checked yet" : est > 0 ? "Timer estimate only" : hob ? "" : "Not entered", "t-unconf") + sched + estLine
     + (a ? `<div class="lhgrid"><label class="meta">Hobbs out${hob && !sent ? ` <span class="lhconf">confirmed at the start</span>` : ""}<span class="uselast"><input id="lhHo" type="number" inputmode="decimal" step="0.1" min="0" value="${outV}"><button type="button" class="btn xs ghost" id="lhHoL" title="Ending Hobbs from this airplane's last flight">Use last</button></span></label>
       <label class="meta">Hobbs in<input id="lhHi" type="number" inputmode="decimal" step="0.1" min="0" value="${v("hobbs_in")}"></label>
       <div class="lhtot" id="lhTot"></div></div>
       <details class="lhmore"${b.tach_in != null || b.instr_hours != null && sent ? " open" : ""}><summary class="meta">Tach and instruction time (optional)</summary><div class="lhgrid">
       <label class="meta">Tach out<span class="uselast"><input id="lhTo" type="number" inputmode="decimal" step="0.1" min="0" value="${v("tach_out")}"><button type="button" class="btn xs ghost" id="lhToL" title="Ending tach from this airplane's last flight">Use last</button></span></label>
       <label class="meta">Tach in<input id="lhTi" type="number" inputmode="decimal" step="0.1" min="0" value="${v("tach_in")}"></label>
-      ${b.instructor_id || b.kind === "solo" ? `<label class="meta">${b.kind === "solo" ? "Dual given on this solo (hours)" : "Instruction time (hours)"}<input id="lhIh" type="number" inputmode="decimal" step="0.1" min="0" max="24" value="${sent ? v("instr_hours") : ""}" placeholder="${b.kind === "solo" ? "none" : "same as the Hobbs"}"></label>` : ""}</div></details>`
+      ${b.instructor_id || b.kind === "solo" ? `<label class="meta">${b.kind === "solo" ? "Dual given on this solo (hours)" : "Instruction time (hours)"}<input id="lhIh" type="number" inputmode="decimal" step="0.1" min="0" max="24" value="${b.status === "done" ? v("instr_hours") : ""}" placeholder="${b.kind === "solo" ? "none" : "same as the Hobbs"}"></label>` : ""}</div></details>`
       : `<p class="meta">No airplane on this booking.</p>${b.instructor_id ? `<label class="meta">Instruction time (hours)<input id="lhIh" type="number" inputmode="decimal" step="0.1" min="0" max="24" value="${v("instr_hours")}" placeholder="same as booked"></label>` : ""}`)
-    + `<div class="row" style="margin-top:8px"><button class="btn pri" id="lhGo">${checker ? (sent ? "Check and charge" : "Save (counts as checked)") : sent ? "Save the correction" : "Send to the office"}</button>${sent ? `<button class="btn ghost" id="lhCancel">Keep what was sent</button>` : ""}</div>
-    <p class="msg err" id="lhMsg"></p><p class="meta" style="margin:0">The Hobbs time becomes this lesson's flight time (logbook included). ${checker ? "You're billing staff, so saving checks it and makes the charges from your rates." : "The office checks it against the paper before anything is billed. Skip this if the office works from the paper or the binder."}</p>`;
+    + `<div class="row" style="margin-top:8px"><button class="btn pri" id="lhGo">${!feat("billing") && checker ? "Save" : checker ? (sent ? "Check and charge" : "Save (counts as checked)") : sent ? "Save the correction" : "Send to the office"}</button>${sent ? `<button class="btn ghost" id="lhCancel">Keep what was sent</button>` : ""}</div>
+    <p class="msg err" id="lhMsg"></p><p class="meta" style="margin:0">The Hobbs time becomes this lesson's flight time (logbook included). ${!feat("billing") ? "" : checker ? "You're billing staff, so saving checks it and makes the charges from your rates." : "The office checks it against the paper before anything is billed. Skip this if the office works from the paper or the binder."}</p>`;
   const N = id => { const i = $(id); if (!i || i.value.trim() === "") return null; const q = mxNum(i.value); return q == null ? NaN : q; };
   const tot = () => { const t = $("#lhTot"), ho = N("#lhHo"), hi = N("#lhHi"), hiI = $("#lhHi"); if (!t) return;
     if (hiI) hiI.placeholder = ho != null && !Number.isNaN(ho) && est > 0 ? (ho + est).toFixed(1) + " (timer)" : "";
@@ -5090,7 +5091,7 @@ async function renderOverview() {
   let bx = $("#dashAlerts"); if (!bx) { bx = document.createElement("div"); bx.id = "dashAlerts"; el.parentNode.insertBefore(bx, el); }
   try { renderDashHome(bx); } catch (e) {}
   loadAircraft(true).then(async () => { let sa = "", ha = "", rn = ""; try { await loadHolds(true); } catch (e) {} try { sa = await staffAlertsHtml(); } catch (e) {} try { ha = await holdAlertsHtml(); } catch (e) {} try { rn = await recordsNagHtml(); } catch (e) {} if (!bx.isConnected) return; let mn = "", sl = ""; try { mn = await mfaNagHtml(); } catch (e) {} try { sl = await slogPendingAlert(); } catch (e) {} if (!bx.isConnected) return; bx.innerHTML = backupNagHtml() + ha + sa + sl + rn + (feat("aircraft") ? mxWarnHtml() : "") + mn; bindMxWarn(bx); bindMfaNag(bx); bx.querySelectorAll("[data-slgo]").forEach(z => z.onclick = () => openStudent(z.dataset.slgo, "student")); bindStaffAlerts(bx); bindHoldAlerts(bx); bindRecordsNag(bx); holdRequestPopup().catch(() => {}); compactAlerts(bx); paintDashNeeds(bx); const bn = $("#bkNag"); if (bn) bn.onclick = () => { setTimeout(() => { const b = $("#bkEvery"); if (b) b.scrollIntoView({ block: "center" }); }, 700); }; const bl = $("#bkLater"); if (bl) bl.onclick = () => { store.set("ct:bkLater:" + school().id, Date.now()); bx.querySelector(".bknag").remove(); }; }).catch(() => {});
-  const chiefView = caps().admin || !!(school() || {}).canSyl;
+  const chiefView = (caps().admin || !!(school() || {}).canSyl) && !soloCfi() && MEMBERS.filter(TEACHER).length > 1;
   if (OV_TAB === "ins" && !chiefView) OV_TAB = "students";
   const tabs = `<div class="segtabs ovtabs" role="tablist"><button data-ovtab="students" role="tab" class="${!["ms", "ins"].includes(OV_TAB) ? "on" : ""}">Students</button><button data-ovtab="ms" role="tab" class="${OV_TAB === "ms" ? "on" : ""}">Milestones</button>${chiefView ? `<button data-ovtab="ins" role="tab" class="${OV_TAB === "ins" ? "on" : ""}">Instructors</button>` : ""}</div>`;
   if (OV_TAB === "ms") return renderMilestones(el, tabs);
@@ -7688,7 +7689,11 @@ function openReport() {
    anyone (walk-ins and callers too); students ask from their own app. Closing one tells the student. */
 const REQ_KIND = { reschedule: "Reschedule", cancel: "Cancel a flight", instructor: "Change of instructor", records: "Copy of records", billing: "Billing question", question: "Question", squawk: "Squawk", other: "Other" };
 const REQ_VIA = { app: "In the app", desk: "At the desk", phone: "By phone", ramp: "On the ramp" };
-const REQ_TO = { office: "Office", chief: "Chief instructor", instructor: "Their instructor" };
+// one instructor running everything (independent CFI, or an instructor's private workspace), and whether the school marks a chief instructor
+const soloCfi = () => settingsOf().kind === "cfi" || isPersonal(school());
+const hasChief = () => MEMBERS.some(m => m.active !== false && !!m.can_edit_syllabus);
+const reqToLabel = k => k === "office" ? (soloCfi() ? "You" : feat("office") ? "Office" : "Owner") : k === "chief" ? (hasChief() ? "Chief instructor" : "Owner") : "Their instructor";
+const reqToOpts = () => soloCfi() ? [] : [["office", reqToLabel("office")], ...(hasChief() ? [["chief", "Chief instructor"]] : []), ["instructor", "Their instructor"]];
 let REQ = { list: [], tab: "open" };
 const isStaffUser = () => !!(school() && !STU && !RENT && ME);
 async function loadRequests() {
@@ -7698,7 +7703,7 @@ async function loadRequests() {
   REQ.list = data || []; paintReqBtn(); return REQ.list;
 }
 function paintReqBtn() {
-  const b = $("#reqBtn"), a = $("#stuAskBtn"); if (a) a.hidden = !(typeof STU !== "undefined" && STU);
+  const b = $("#reqBtn"), a = $("#stuAskBtn"); if (a) { a.hidden = !(typeof STU !== "undefined" && STU); if (!a.hidden) a.textContent = (STU.brand || {}).solo ? "Ask your instructor" : "Ask the school"; }
   if (!b) return; b.hidden = !isStaffUser(); const n = REQ.list.filter(r => r.status === "open").length; b.textContent = n ? `Requests (${n})` : "Requests";
 }
 const reqWho = r => r.from_name || (r.student_id ? ((STUDENTS.find(x => x.id === r.student_id) || {}).name || "A student") : "") || mname(r.from_user) || "Someone";
@@ -7706,9 +7711,9 @@ async function openRequests(tab) {
   if (tab) REQ.tab = tab; let list; try { list = await loadRequests(); } catch (e) { return alertMsg(e.message); }
   const open = list.filter(r => r.status === "open"), done = list.filter(r => r.status === "done").slice(0, 40), cur = REQ.tab === "done" ? done : open;
   const el = $("#shareBody");
-  el.innerHTML = `<h3 style="font-size:24px;margin:0">Requests</h3><p class="meta" style="margin:2px 0 8px">What people asked for, in the app, at the desk, by phone or on the ramp. Mark each one done when it's handled; a student is told when theirs is done.</p>
+  el.innerHTML = `<h3 style="font-size:24px;margin:0">Requests</h3><p class="meta" style="margin:2px 0 8px">${soloCfi() ? "What your students asked for, in the app or in person. Mark each one done when it's handled; the student is told." : "What people asked for, in the app, at the desk, by phone or on the ramp. Mark each one done when it's handled; a student is told when theirs is done."}</p>
     <div class="row"><button class="btn pri" id="rqNew">+ Log a request</button><span class="segtabs" style="margin-left:auto"><button class="${REQ.tab !== "done" ? "on" : ""}" data-rqtab="open">Open (${open.length})</button><button class="${REQ.tab === "done" ? "on" : ""}" data-rqtab="done">Done</button></span></div>
-    <div class="rqlist">${cur.length ? cur.map(r => `<div class="rqrow ${r.status}" data-rq="${esc(r.id)}"><div class="rqh"><b>${esc(REQ_KIND[r.kind] || r.kind)}</b><span class="tag ${r.to_role === "chief" ? "t-violet" : r.to_role === "instructor" ? "t-teal" : "t-blue"}">${esc(REQ_TO[r.to_role] || r.to_role)}</span><span class="meta">${esc(reqWho(r))} · ${esc(REQ_VIA[r.via] || r.via)} · ${esc(fmtD(dayOf(r.created_at)))} ${hhmm(r.created_at)}</span></div>
+    <div class="rqlist">${cur.length ? cur.map(r => `<div class="rqrow ${r.status}" data-rq="${esc(r.id)}"><div class="rqh"><b>${esc(REQ_KIND[r.kind] || r.kind)}</b>${soloCfi() ? "" : `<span class="tag ${r.to_role === "chief" ? "t-violet" : r.to_role === "instructor" ? "t-teal" : "t-blue"}">${esc(reqToLabel(r.to_role))}</span>`}<span class="meta">${esc(reqWho(r))} · ${esc(REQ_VIA[r.via] || r.via)} · ${esc(fmtD(dayOf(r.created_at)))} ${hhmm(r.created_at)}</span></div>
         ${r.note ? `<p style="margin:4px 0">${esc(r.note)}</p>` : ""}${r.status === "done" ? `<p class="meta" style="margin:0">Done${r.done_by ? " by " + esc(mname(r.done_by) || "staff") : ""}${r.reply ? ": " + esc(r.reply) : ""}</p>`
         : `<div class="row rqact"><input data-rqr placeholder="Reply (optional; the student sees it)" maxlength="500"><button class="btn xs pri" data-rqdone>Done</button>${r.booking_id ? `<button class="btn xs" data-rqbk="${esc(r.booking_id)}">Open the booking</button>` : r.student_id && ["reschedule", "cancel"].includes(r.kind) && feat("schedule") ? `<button class="btn xs" data-rqbook>Book</button>` : ""}</div>`}</div>`).join("")
       : `<div class="ofempty"><b>${REQ.tab === "done" ? "Nothing done yet." : "No open requests."}</b><p class="meta">${REQ.tab === "done" ? "" : "Someone at the desk or on the phone? Log it so it isn't forgotten."}</p></div>`}</div>
@@ -7724,25 +7729,26 @@ async function openRequests(tab) {
 function openLogRequest(pre) {
   pre = pre || {}; const stu = STUDENTS.filter(x => !x.archived).sort((a, b) => a.name.localeCompare(b.name));
   dlgShell("Log a request", `<p class="meta" style="margin:0">For anything someone asks for at the desk, on the phone or on the ramp, so it has an owner and gets done.</p>
-    <div class="bkform"><label class="meta">What do they want?<select id="lrK" class="f">${Object.entries(REQ_KIND).map(([k, t]) => `<option value="${k}" ${pre.kind === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+    <div class="bkform"><label class="meta">What do they want?<select id="lrK" class="f">${Object.entries(REQ_KIND).filter(([k]) => !(k === "instructor" && soloCfi())).map(([k, t]) => `<option value="${k}" ${pre.kind === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>
     <label class="meta">Who's asking?<select id="lrS" class="f"><option value="">Someone else (type a name)</option>${stu.map(x => `<option value="${esc(x.id)}" ${pre.student_id === x.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>
     <label class="meta" id="lrNl">Name<input id="lrN" maxlength="80" placeholder="e.g. a caller or a renter"></label>
     <div class="bkrow3"><label class="meta">How it came in<select id="lrV" class="f">${["desk", "phone", "ramp", "app"].map(k => `<option value="${k}">${REQ_VIA[k]}</option>`).join("")}</select></label>
-      <label class="meta">Who handles it<select id="lrT" class="f">${Object.entries(REQ_TO).map(([k, t]) => `<option value="${k}">${t}</option>`).join("")}</select></label></div>
+      ${soloCfi() ? `<input type="hidden" id="lrT" value="office">` : `<label class="meta">Who handles it<select id="lrT" class="f">${reqToOpts().map(([k, t]) => `<option value="${k}">${t}</option>`).join("")}</select></label>`}</div>
     <label class="meta">Details<textarea id="lrNote" class="f" rows="3" maxlength="1000" placeholder="e.g. Wants Saturday mornings from next week; can't do Tuesdays any more"></textarea></label></div>`, async () => {
     const k = $("#lrK").value, sid = $("#lrS").value || null, nm = cleanName($("#lrN").value || ""), note = String($("#lrNote").value || "").replace(/[<>]/g, "").trim();
     if (!sid && !nm) throw new Error("Pick the student, or type who's asking.");
     const { error } = await SB.rpc("make_request", { p_school: school().id, p_kind: k, p_note: note, p_student: sid, p_booking: pre.booking_id || null, p_via: $("#lrV").value, p_name: sid ? "" : nm, p_to: $("#lrT").value });
     if (error) throw new Error(/make_request|function|schema cache/i.test(error.message || "") ? "Requests need the latest database update (schema.sql)." : errText(error));
     bkToast("Logged. It's in Requests until someone marks it done."); loadRequests().catch(() => {}); }, "Log it");
-  const sync = () => { $("#lrNl").hidden = !!$("#lrS").value; const k = $("#lrK").value; $("#lrT").value = k === "instructor" ? "chief" : $("#lrT").value === "chief" && k !== "instructor" ? "office" : $("#lrT").value; };
+  const sync = () => { $("#lrNl").hidden = !!$("#lrS").value; if (soloCfi()) return; const k = $("#lrK").value, t = $("#lrT"); t.value = k === "instructor" ? (hasChief() ? "chief" : "office") : t.value === "chief" ? "office" : t.value; };
   $("#lrS").onchange = sync; $("#lrK").onchange = sync; sync();
 }
 /* the student's side: ask the school, and see what happened to what they asked */
 function openStuAsk(pre) {
   pre = pre || {}; const up = (STU.up || []);
-  dlgShell("Ask the school", `<p class="meta" style="margin:0">Goes to the office (a change of instructor goes to the chief instructor). You'll get a notice when it's done.</p>
-    <div class="bkform"><label class="meta">What do you need?<select id="saK" class="f">${["reschedule", "cancel", "instructor", "records", "billing", "question", "other"].map(k => `<option value="${k}" ${pre.kind === k ? "selected" : ""}>${REQ_KIND[k]}</option>`).join("")}</select></label>
+  const br = STU.brand || {}, solo = !!br.solo;
+  dlgShell(solo ? "Ask your instructor" : "Ask the school", `<p class="meta" style="margin:0">${solo ? "Goes to your instructor." : `Goes to the office${br.chief ? "; a change of instructor goes to the chief instructor" : ""}.`} You'll get a notice in the app when it's done${br.notify ? "" : " (email and text notices: coming soon)"}.</p>
+    <div class="bkform"><label class="meta">What do you need?<select id="saK" class="f">${["reschedule", "cancel", ...(solo ? [] : ["instructor"]), "records", ...(solo ? [] : ["billing"]), "question", "other"].map(k => `<option value="${k}" ${pre.kind === k ? "selected" : ""}>${REQ_KIND[k]}</option>`).join("")}</select></label>
     <label class="meta" id="saBl">Which flight<select id="saB" class="f"><option value="">(none)</option>${up.map(b => `<option value="${esc(b.id)}" ${pre.booking_id === b.id ? "selected" : ""}>${esc(fmtD(dayOf(b.starts)))} ${hhmm(b.starts)} · ${esc(b.lesson_title || BK_KIND[b.kind])}</option>`).join("")}</select></label>
     <label class="meta">Details<textarea id="saN" class="f" rows="3" maxlength="1000" placeholder="e.g. Can we move Saturday to Sunday morning?">${esc(pre.note || "")}</textarea></label></div>`, async () => {
     const k = $("#saK").value, note = String($("#saN").value || "").replace(/[<>]/g, "").trim();
@@ -7754,19 +7760,19 @@ function openStuAsk(pre) {
 async function stuRequestsHtml() {
   try { const { data, error } = await SB.from("requests").select("*").order("created_at", { ascending: false }).limit(20); if (error) return "";
     const L = (data || []).filter(r => r.status === "open" || Date.now() - Date.parse(r.done_at || r.created_at) < 30 * 864e5);
-    return `<div class="stucard"><span class="sk">Your requests</span>${L.length ? `<ul class="stulist">${L.map(r => `<li><b>${esc(REQ_KIND[r.kind] || r.kind)}</b> <span class="tag ${r.status === "done" ? "t-green" : "t-amber"}">${r.status === "done" ? "Done" : "Open"}</span>${r.note ? `<span class="meta" style="display:block">${esc(r.note)}</span>` : ""}${r.reply ? `<span style="display:block">School: ${esc(r.reply)}</span>` : ""}</li>`).join("")}</ul>` : `<p class="meta" style="margin:0">Nothing asked yet.</p>`}<button class="btn" data-stuask>Ask the school</button></div>`;
+    return `<div class="stucard"><span class="sk">Your requests</span>${L.length ? `<ul class="stulist">${L.map(r => `<li><b>${esc(REQ_KIND[r.kind] || r.kind)}</b> <span class="tag ${r.status === "done" ? "t-green" : "t-amber"}">${r.status === "done" ? "Done" : "Open"}</span>${r.note ? `<span class="meta" style="display:block">${esc(r.note)}</span>` : ""}${r.reply ? `<span style="display:block">${(STU.brand || {}).solo ? "Instructor" : "School"}: ${esc(r.reply)}</span>` : ""}</li>`).join("")}</ul>` : `<p class="meta" style="margin:0">Nothing asked yet.</p>`}<button class="btn" data-stuask>${(STU.brand || {}).solo ? "Ask your instructor" : "Ask the school"}</button></div>`;
   } catch (e) { return ""; }
 }
 async function stuCancel(id) {
   const b = (STU.up || []).find(z => z.id === id); if (!b) return;
   const hrs = ((STU.brand || {}).cancelHours != null ? +STU.brand.cancelHours : 24);
   dlgShell("Cancel this flight?", `<p style="margin:0"><b>${esc(fmtD(dayOf(b.starts)))} ${hhmm(b.starts)}–${hhmm(b.ends)}</b> · ${esc(b.lesson_title || BK_KIND[b.kind])}</p>
-    <p class="meta" style="margin:0">Your instructor and the office are told. Closer than ${hrs} hours before the flight, you can't cancel here; ask the office instead.</p>
+    <p class="meta" style="margin:0">${(STU.brand || {}).solo ? `Your instructor is told. Closer than ${hrs} hours before the flight, you can't cancel here; ask your instructor instead.` : `Your instructor and the office are told. Closer than ${hrs} hours before the flight, you can't cancel here; ask the office instead.`}</p>
     <div class="bkform"><label class="meta">Why (optional)<input id="scW" maxlength="120" placeholder="e.g. sick, work, weather"></label></div>`, async () => {
     const why = String($("#scW").value || "").replace(/[<>]/g, "").trim();
     const { error } = await SB.rpc("student_cancel_booking", { p_id: id, p_why: why });
     if (error) { if (/less than/i.test(error.message || "")) { $("#shareDlg").classList.remove("on"); openStuAsk({ kind: "cancel", booking_id: id, note: why }); bkToast(errText(error)); return false; } throw new Error(/student_cancel|function|schema cache/i.test(error.message || "") ? "Cancelling needs the school's latest update. Call the office for now." : errText(error)); }
-    bkToast("Cancelled. Your instructor and the office have been told."); renderStudentApp(); }, "Cancel the flight");
+    bkToast((STU.brand || {}).solo ? "Cancelled. Your instructor has been told." : "Cancelled. Your instructor and the office have been told."); renderStudentApp(); }, "Cancel the flight");
 }
 document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-stuask], [data-stucan]"); if (!t) return; e.preventDefault(); if (t.dataset.stucan) stuCancel(t.dataset.stucan); else openStuAsk(); });
 async function renderProblemBox() {
@@ -8289,7 +8295,7 @@ function setupHtml() {
     ${sec(3, "Who edits the syllabus and lessons", "Decide who can change the syllabus, lessons, what to cover and school-wide questions. Everyone else still teaches from it.",
       `<div class="sylpick">${[["chief", "Chief instructor only", "Only the people you mark as Chief instructor (People tab). Best when one person owns the syllabus."], ["all", "Every instructor", "All CFIs at the school can edit. Good for a small team that shares the work."]].map(([v, t, d]) => `<label class="kindbtn ${sylMode() === v ? "on" : ""}"><input type="radio" name="sylEdit" value="${v}" ${sylMode() === v ? "checked" : ""}><b>${t}</b><span class="meta">${d}</span></label>`).join("")}</div>`
       + row("Administrators (owners) can edit too", "Turn off if your owners aren't flight instructors. An owner who teaches can still be marked Chief instructor on the People tab.", `<label class="swl"><input type="checkbox" id="setOwnerSyl" ${ownerSyl() ? "checked" : ""}> Owners edit</label>`)
-      + `<p class="meta" id="sylWarn" style="margin:6px 0 0">${sylMode() === "chief" && !MEMBERS.some(m => memberSyl(m)) ? "⚠ Right now nobody can edit the syllabus. Mark someone Chief instructor on the People tab, or pick Every instructor." : ""}</p>`)}
+      + `<p class="meta" id="sylWarn" style="margin:6px 0 0">${sylMode() === "chief" && !MEMBERS.some(m => memberSyl(m)) && !ownerSyl() ? "⚠ Right now nobody can edit the syllabus. Mark someone Chief instructor on the People tab, or pick Every instructor." : ""}</p>`)}
     ${sec(4, "What students see", "Which parts of the student app are switched on. Students always see their next lesson, homework and progress.", `<div id="stuShowBox">${stuShowHtml().replace(/^<p class="meta"[^>]*>[\s\S]*?<\/p>/, "")}</div>`)}
     ${sec(5, "Booking and billing", "How bookings start out and when unpaid flights stop new bookings.",
       `<div class="setrow setfull"><div class="setl"><b>Default booking length</b><span class="meta">The booking form starts with this many hours for each course. You can still change it on any booking.</span></div>
@@ -9226,7 +9232,8 @@ function paintBell() {
   b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${unread ? `<span class="belln">${unread > 9 ? "9+" : unread}</span>` : ""}`;
   b.setAttribute("aria-label", unread ? `${unread} new notices` : "Notices"); b.hidden = !ME;
   // pop up what's new, once each
-  const fresh = [...NT.list.filter(n => !n.read_at), ...NT.rem].filter(n => !NT.shown.has(n.id));
+  // flight reminders stay in the bell; only real notices (requests, changes, answers) pop up at the bottom
+  const fresh = NT.list.filter(n => !n.read_at && n.kind !== "reminder").filter(n => !NT.shown.has(n.id));
   if (fresh.length && document.visibilityState === "visible") { const n = fresh[0]; fresh.forEach(z => NT.shown.add(z.id)); store.set("ckr:ntShown", [...NT.shown].slice(-300));
     bkToast(`<b>${esc(n.title)}</b>${ntTime(n) ? " · " + esc(ntTime(n)) : ""}${fresh.length > 1 ? ` <span class="meta">+${fresh.length - 1} more</span>` : ""} <button class="linkbtn" id="ntOpen">Open</button>`); const o = $("#ntOpen"); if (o) o.onclick = () => openInbox();
     phoneNotice(n); }
@@ -9237,6 +9244,7 @@ function openInbox() {
   el.innerHTML = `<div class="row" style="justify-content:space-between"><h3 style="font-size:22px;margin:0">Notices</h3>${NT.list.some(n => !n.read_at) ? `<button class="btn xs ghost" id="ntAll">Mark all read</button>` : ""}</div>
     ${canPhone ? `<div class="panel" style="padding:10px 12px;margin:8px 0"><span class="meta">Get these on your phone or computer too, while the app is open in the background.</span> <button class="btn xs" id="ntPerm">Allow notifications</button></div>` : ""}
     <div class="ntlist">${list.map(n => `<button class="ntrow ${n.read_at || (n.synthetic && NT.shown.has(n.id + ":seen")) ? "" : "new"}" data-nt="${esc(n.id)}"><span class="ntk k-${esc(n.kind)}"></span><span class="ntm"><b>${esc(n.title)}</b><span class="meta">${esc([ntTime(n), n.body].filter(Boolean).join(" · "))}</span><span class="meta">${n.synthetic ? "Reminder" : esc(ago(Date.parse(n.created_at)))}</span></span></button>`).join("") || `<p class="meta">Nothing yet. Bookings, changes, cancellations, requests and reminders show up here.</p>`}</div>
+    ${(STU ? (STU.brand || {}).notify : RENT ? true : (settingsOf().messaging || {}).provider) ? "" : `<p class="meta" style="margin:8px 0 0">Email and text notices: <span class="soontag">Coming soon</span></p>`}
     <div class="row" style="margin-top:8px"><button class="btn" data-close>Close</button></div>`;
   $("#shareDlg").classList.add("on"); el.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $("#shareDlg").classList.remove("on"));
   const all = $("#ntAll"); if (all) all.onclick = async () => { const ids = NT.list.filter(n => !n.read_at).map(n => n.id); for (const id of ids) await SB.from("notifications").update({ read_at: new Date().toISOString() }).eq("id", id); NT.list.forEach(n => { if (!n.read_at) n.read_at = new Date().toISOString(); }); NT.rem.forEach(r => NT.shown.add(r.id + ":seen")); store.set("ckr:ntShown", [...NT.shown].slice(-300)); paintBell(); openInbox(); };
@@ -9446,7 +9454,7 @@ async function renderStuAcs(body, v) {
 /* student: their own account and bookings */
 /* the school's own payment instructions; any link becomes a "Pay" button (Stripe, Square, PayPal links work as-is) */
 function payInfoHtml(t) {
-  t = String(t || "").trim(); if (!t) return `<p class="meta">Pay the front desk by cash, check, Zelle or bank transfer.</p>`;
+  t = String(t || "").trim(); if (!t) return `<p class="meta">Pay the front desk by cash, check, Zelle or bank transfer.</p><p class="meta" style="margin:4px 0 0">Paying online: <span class="soontag">Coming soon</span></p>`;
   const lines = t.split(/\n+/).map(l => l.trim()).filter(Boolean);
   return `<div class="payinfo"><p class="sk2" style="margin:6px 0 2px">How to pay</p>${lines.map(l => { const m = /(https:\/\/[^\s<>"]+)/.exec(l); if (!m) return `<p style="margin:2px 0">${esc(l)}</p>`; const label = l.replace(m[1], "").replace(/[:\-–\s]+$/, "").trim() || "Pay online"; return `<p style="margin:4px 0"><a class="btn pri" href="${esc(m[1])}" target="_blank" rel="noopener noreferrer">${esc(label)}</a></p>`; }).join("")}<p class="meta" style="margin:4px 0 0">The office records your payment and your balance updates.</p></div>`;
 }
@@ -9464,7 +9472,7 @@ async function stuBookingsHtml() {
   const sid = STU && STU.student_id; if (!SB || !sid) return "";
   try { const { data } = await SB.from("bookings").select("*").eq("student_id", sid); const up = (data || []).filter(b => b.status === "booked" && b.ends > new Date().toISOString()).sort((a, b) => a.starts.localeCompare(b.starts)).slice(0, 8); STU.up = up;
     const reqs = await stuRequestsHtml() + minsCardHtml((STU.brand || {}).mins);
-    if (!up.length) return reqs; return `<div class="stucard"><span class="sk">Booked</span><ul class="stulist stubk">${up.map(b => `<li><span><b>${esc(fmtD(dayOf(b.starts)))} ${hhmm(b.starts)}–${hhmm(b.ends)}</b> ${esc(b.lesson_title ? b.lesson_title.split(":")[0] : BK_KIND[b.kind])}</span><span class="row"><button class="btn xs ghost" data-stucan="${esc(b.id)}">Cancel</button></span></li>`).join("")}</ul><p class="meta" style="margin:6px 0 0">Need a different time? <button class="linkbtn" data-stuask>Ask the school</button></p></div>` + reqs; } catch (e) { return ""; }
+    if (!up.length) return reqs; return `<div class="stucard"><span class="sk">Booked</span><ul class="stulist stubk">${up.map(b => `<li><span><b>${esc(fmtD(dayOf(b.starts)))} ${hhmm(b.starts)}–${hhmm(b.ends)}</b> ${esc(b.lesson_title ? b.lesson_title.split(":")[0] : BK_KIND[b.kind])}</span><span class="row"><button class="btn xs ghost" data-stucan="${esc(b.id)}">Cancel</button></span></li>`).join("")}</ul><p class="meta" style="margin:6px 0 0">Need a different time? <button class="linkbtn" data-stuask>${(STU.brand || {}).solo ? "Ask your instructor" : "Ask the school"}</button></p></div>` + reqs; } catch (e) { return ""; }
 }
 
 /* =====================================================================================
