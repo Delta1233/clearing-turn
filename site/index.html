@@ -2890,7 +2890,7 @@ function renderGate() {
       ${REMOVED_FROM.length ? `<div class="warn" style="margin:6px 0 10px">An admin removed your access to <b>${esc(REMOVED_FROM.map(z => z.name).join(", "))}</b>. Your own records (endorsements and lessons you signed) are still yours. <button class="btn" type="button" id="gRecs" style="margin-top:6px">Download my records</button><span class="meta" id="gRecMsg" style="display:block"></span></div>` : ""}
       <form id="joinF"><b>Join your school</b><span class="meta">Your chief instructor can give you the school's join code (School tab).</span><input id="jCode" placeholder="Join code, e.g. 7F3A92C1" autocomplete="off" style="letter-spacing:0" required><button class="btn pri big" type="submit">Join school</button></form>
       <div style="border-top:1px solid var(--line);padding-top:12px"><form id="newF"><b>Or start your own</b><span class="meta">You'll be its admin. Pick what fits; you can change it later.</span>
-        <div class="kindpick" id="nfKind">${Object.entries(KINDS).map(([id, v], i) => `<button type="button" class="kindbtn ${i === 0 ? "on" : ""}" data-nk="${id}"><b>${esc(v.label)}</b><span class="meta">${esc(v.sub)}</span></button>`).join("")}</div>
+        <div class="kindpick" id="nfKind">${Object.entries(KINDS).filter(([id]) => isLite() ? ["cfi", "group"].includes(id) : id !== "group").map(([id, v], i) => `<button type="button" class="kindbtn ${i === 0 ? "on" : ""}" data-nk="${id}"><b>${esc(v.label)}</b><span class="meta">${esc(v.sub)}</span></button>`).join("")}</div>
         <input id="sName" placeholder="Your business name, or the school's name" maxlength="80" required><button class="btn big" type="submit">Create school</button></form></div>
       <p class="msg" id="gMsg"></p><button class="linkbtn" id="gOut">Sign out</button>`;
     let busy = false; const once = async fn => { if (busy) return; busy = true; try { await fn(); } finally { busy = false; } };
@@ -2990,6 +2990,7 @@ async function renderSchool(skipFetch) {
     <h3 class="sect">My records</h3><div class="panel"><p class="meta" style="margin:0 0 8px">Every endorsement you've given and lesson you've signed (14 CFR 61.189). They stay yours even if you leave this school, and nothing is ever deleted automatically.</p><div class="row"><button class="btn" id="myRecs">Download my records (spreadsheet)</button></div><p class="meta" id="recMsg" style="margin:6px 0 0"></p></div>
     <h3 class="sect">Your instructor certificate and signature</h3>
     <div class="panel"><p class="meta" style="margin:0 0 8px">When you finish a lesson the app shows the logbook entry to write: the maneuvers trained, then your CFI number, date and signature line (14 CFR 61.51(h), 61.189). Fill these in once to have them pre-printed. Stored with your account only.</p><div id="cfiBox"></div></div>
+    ${caps().teach ? `<h3 class="sect">Your phone for students</h3><div class="panel"><p class="meta" style="margin:0 0 8px">Your students' <b>Call my CFI</b> button rings this number. Leave it empty to use the school's number.</p><div class="row"><input id="myPhone" class="f" type="tel" inputmode="tel" maxlength="30" placeholder="(303) 555-0100" style="flex:1 1 200px"><button class="btn" id="saveMyPhone">Save</button></div><p class="meta" id="myPhoneMsg" style="margin:4px 0 0"></p></div>` : ""}
     <h3 class="sect">Two-step sign-in</h3><div class="panel" id="mfaBox"><p class="meta">Checking…</p></div>
     <h3 class="sect">You</h3>
     <div class="row"><input id="myName" type="text" value="${esc(me.display_name || MYNAME)}" maxlength="40" style="flex:1 1 220px"><button class="btn" id="saveMyName">Update my name</button><button class="btn ghost" id="leaveSchool">Leave school</button><button class="btn ghost" id="signOut">Sign out</button></div>
@@ -3014,6 +3015,9 @@ async function renderSchool(skipFetch) {
   bindStaff(sc, el, ym); if (admin) bindSetup(sc); $("#myRecs").onclick = () => downloadMyRecords(t => $("#recMsg").textContent = t);
   el.querySelectorAll("[data-sylperm]").forEach(c => c.onchange = async () => { const { error } = await SB.from("members").update({ can_edit_syllabus: c.checked }).eq("school_id", sc.id).eq("user_id", c.dataset.sylperm); if (error) ym(errText(error)); renderSchool(); });
   el.querySelectorAll("[data-rename]").forEach(b => b.onclick = () => renameMember(sc, MEMBERS.find(z => z.user_id === b.dataset.rename)));
+  { const ph = $("#myPhone"); if (ph) { loadMyPrefs().then(p => { ph.value = (p || {}).phone || ""; }).catch(() => {});
+    $("#saveMyPhone").onclick = async () => { const v = String(ph.value || "").replace(/[^0-9+()\-. x]/g, "").trim().slice(0, 30), m = $("#myPhoneMsg"); if (v && v.replace(/\D/g, "").length < 7) return m.textContent = "That number looks too short.";
+      const p = await loadMyPrefs(); if (v) p.phone = v; else delete p.phone; await saveMyPrefs(); ph.value = v; m.textContent = MYPREF_ERR || (v ? "Saved. Your students' Call my CFI rings this number." : "Removed. Students get the school's number."); }; } }
   $("#saveMyName").onclick = async () => { const n = cleanName($("#myName").value), bad = nameProblem(n, "your name"); if (bad) return ym(bad); $("#myName").value = n; const { error } = await SB.from("members").update({ display_name: n }).eq("school_id", sc.id).eq("user_id", ME); ym(error ? errText(error) : "Name updated."); if (!error) { await SB.auth.updateUser({ data: { name: n } }); MYNAME = n; loadStudents(); } };
   $("#privBtn").onclick = openTerms; $("#delAcct").onclick = openDeleteAccount;
   $("#leaveSchool").onclick = async e => { const b = e.currentTarget; if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again: your students stay with the school"; return; } const { error } = await SB.from("members").delete().eq("school_id", sc.id).eq("user_id", ME); if (error) return ym(errText(error)); prefs.sid = ""; savePrefs(); await loadSchools(); if (!SCHOOLS.length) showGate("school"); else switchSchool(SCHOOLS[0].id); };
@@ -4603,7 +4607,7 @@ async function paintLesHobbs(box, x, lid, r, cb) {
     bindPick(); return;
   }
   const b = cands[0], a = acList().find(z => z.dbId === b.aircraft_id), checked = b.status === "done" && b.hobbs_checked_at !== null, sent = b.status === "done" && !checked;
-  const checker = !!c.billing, mayEdit = (!checked || (checker && !feat("billing") && !b.billed_at)) && (c.office || checker || (b.instructor_id === ME && c.teach));
+  const checker = !!c.billing || !feat("billing"), mayEdit = (!checked || (checker && !feat("billing") && !b.billed_at)) && (c.office || !!c.billing || (b.instructor_id === ME && c.teach));
   if (r.bk !== b.id) { r.bk = b.id; touch(); }
   if (est > 0 && !checked && b.time_est !== est && mayEdit) SB.rpc("note_time_est", { p_id: b.id, p_hours: est }).then(() => { b.time_est = est; }, () => {});
   const hob = r.hob && r.hob.bk === b.id ? r.hob : null;   // the starting Hobbs confirmed at the top of this lesson
@@ -5083,7 +5087,16 @@ async function renderInstructorsCompare(el, tabs) {
     ${rows.map(r => `<tr><td data-l="Instructor"><b>${esc(r.m.display_name)}</b>${r.m.user_id === ME ? " <span class=\"meta\">(you)</span>" : ""}</td><td data-l="Students">${r.n}</td><td data-l="Lessons (30 days)">${r.lessons}</td><td data-l="Average progress">${r.prog == null ? "<span class=\"meta\">none</span>" : r.prog + "%"}</td><td data-l="No lesson in 14+ days" class="${r.stalled ? "badc" : ""}">${r.stalled}</td><td data-l="Average grade">${r.avg == null ? "<span class=\"meta\">none</span>" : r.avg.toFixed(1)}</td><td data-l="First-time pass rate">${r.pr.n ? `${Math.round(100 * r.pr.p / r.pr.n)}% <span class="meta">(${r.pr.p} of ${r.pr.n})</span>` : "<span class=\"meta\">no checkrides yet</span>"}</td></tr>`).join("")}</tbody></table></div>`;
   el.querySelectorAll("[data-ovtab]").forEach(b => b.onclick = () => { OV_TAB = b.dataset.ovtab; store.set("ckr:ovtab", OV_TAB); renderOverview(); });
 }
+/* this release runs every school as an Independent CFI or as Several CFIs: the owner's first visit switches a
+   school/full set-up to Several CFIs, which also switches billing off on the server (instructors' Hobbs stands) */
+let LITE_SET = false;
+async function ensureLiteKind() {
+  const sc = school(); if (LITE_SET || !isLite() || !sc || !caps().admin) return; LITE_SET = true; const st = sc.settings || {};
+  if ((st.kind === "cfi" || st.kind === "group") && !(st.features && st.features.billing)) return;
+  const st2 = { ...st, kind: st.kind === "cfi" ? "cfi" : "group", features: null }; const { error } = await SB.from("schools").update({ settings: st2 }).eq("id", sc.id); if (!error) sc.settings = st2;
+}
 async function renderOverview() {
+  try { await ensureLiteKind(); } catch (e) {}
   const el = $("#overview"); if (!el) return;
   if (maintMode()) { ["#dashHome", "#dashAlerts", "#wnBox"].forEach(q => { const z = $(q); if (z) z.innerHTML = ""; }); const list = await loadAircraft(); try { await loadHolds(); } catch (e) {} return renderFleet(el, list); }
   const wn = whatsNewHtml(); let wb = $("#wnBox"); if (!wb) { wb = document.createElement("div"); wb.id = "wnBox"; el.parentNode.insertBefore(wb, el); }
@@ -5091,7 +5104,7 @@ async function renderOverview() {
   let bx = $("#dashAlerts"); if (!bx) { bx = document.createElement("div"); bx.id = "dashAlerts"; el.parentNode.insertBefore(bx, el); }
   try { renderDashHome(bx); } catch (e) {}
   loadAircraft(true).then(async () => { let sa = "", ha = "", rn = ""; try { await loadHolds(true); } catch (e) {} try { sa = await staffAlertsHtml(); } catch (e) {} try { ha = await holdAlertsHtml(); } catch (e) {} try { rn = await recordsNagHtml(); } catch (e) {} if (!bx.isConnected) return; let mn = "", sl = ""; try { mn = await mfaNagHtml(); } catch (e) {} try { sl = await slogPendingAlert(); } catch (e) {} if (!bx.isConnected) return; bx.innerHTML = backupNagHtml() + ha + sa + sl + rn + (feat("aircraft") ? mxWarnHtml() : "") + mn; bindMxWarn(bx); bindMfaNag(bx); bx.querySelectorAll("[data-slgo]").forEach(z => z.onclick = () => openStudent(z.dataset.slgo, "student")); bindStaffAlerts(bx); bindHoldAlerts(bx); bindRecordsNag(bx); holdRequestPopup().catch(() => {}); compactAlerts(bx); paintDashNeeds(bx); const bn = $("#bkNag"); if (bn) bn.onclick = () => { setTimeout(() => { const b = $("#bkEvery"); if (b) b.scrollIntoView({ block: "center" }); }, 700); }; const bl = $("#bkLater"); if (bl) bl.onclick = () => { store.set("ct:bkLater:" + school().id, Date.now()); bx.querySelector(".bknag").remove(); }; }).catch(() => {});
-  const chiefView = (caps().admin || !!(school() || {}).canSyl) && !soloCfi() && MEMBERS.filter(TEACHER).length > 1;
+  const chiefView = !isLite() && (caps().admin || !!(school() || {}).canSyl) && !soloCfi() && MEMBERS.filter(TEACHER).length > 1;
   if (OV_TAB === "ins" && !chiefView) OV_TAB = "students";
   const tabs = `<div class="segtabs ovtabs" role="tablist"><button data-ovtab="students" role="tab" class="${!["ms", "ins"].includes(OV_TAB) ? "on" : ""}">Students</button><button data-ovtab="ms" role="tab" class="${OV_TAB === "ms" ? "on" : ""}">Milestones</button>${chiefView ? `<button data-ovtab="ins" role="tab" class="${OV_TAB === "ins" ? "on" : ""}">Instructors</button>` : ""}</div>`;
   if (OV_TAB === "ms") return renderMilestones(el, tabs);
@@ -7346,9 +7359,9 @@ function stuHomeHtml(v, preview) {
 function renderStudentApp() {
   const el = $("#v-stu"); if (!el) return; const v = STU && STU.view;
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-stu"));
-  const fz = (v && v.features) || {}, tabs = [["home", "Home"], ["homework", "Homework"], ["upcoming", "Upcoming"], ...(fz.docs === false || !stuSee("docs") ? [] : [["docs", "Docs"]]), ...(fz.practice === false || !stuSee("practice") ? [] : [["practice", "Practice"]]), ...(v && v.acs ? [["acs", "ACS"]] : []), ...(stuSee("logbook") ? [["logbook", "Logbook"]] : []), ...(fz.billing && stuSee("account") ? [["account", "Account"]] : []), ...(stuSee("myinfo") ? [["me", "My info"]] : [])]; if (!tabs.some(t => t[0] === STU_TAB)) STU_TAB = "home";
+  const fz = (v && v.features) || {}, tabs = [["home", "Home"], ["homework", "Homework"], ["upcoming", "Upcoming"], ...(fz.docs === false || !stuSee("docs") ? [] : [["docs", "Docs"]]), ...(fz.practice === false || !stuSee("practice") ? [] : [["practice", "Practice"]]), ...(v && v.acs ? [["acs", "ACS"]] : []), ...(stuSee("logbook") ? [["logbook", "Logbook"]] : []), ...(fz.billing && !isLite() && stuSee("account") ? [["account", "Account"]] : []), ...(stuSee("myinfo") ? [["me", "My info"]] : [])]; if (!tabs.some(t => t[0] === STU_TAB)) STU_TAB = "home";
   const br = STU.brand || {}, lg = safeLogo(br.logo);
-  el.innerHTML = `<div class="stutop"><div class="stubrand">${lg ? `<img class="schlogo" alt="" src="${lg}">` : ""}<div><p class="meta" style="margin:0">Student</p><h2 style="font-size:20px;margin:0">${esc(br.name || (v && v.school) || "Your flight school")}</h2></div></div><span class="row" style="flex-wrap:nowrap">${br.phone ? `<a class="btn callbtn" href="${telHref(br.phone)}">${ICO.phone}Call office</a>` : ""}${DUAL_STU && SCHOOLS.length ? `<button class="modebtn" id="stuStaff">Switch to staff</button>` : ""}<button class="btn ghost" id="stuOut">Sign out</button></span></div>
+  el.innerHTML = `<div class="stutop"><div class="stubrand">${lg ? `<img class="schlogo" alt="" src="${lg}">` : ""}<div><p class="meta" style="margin:0">Student</p><h2 style="font-size:20px;margin:0">${esc(br.name || (v && v.school) || "Your flight school")}</h2></div></div><span class="row" style="flex-wrap:nowrap">${(isLite() || br.solo) && (br.cfiPhone || br.phone) ? `<a class="btn callbtn" href="${telHref(br.cfiPhone || br.phone)}">${ICO.phone}Call my CFI</a>` : br.phone ? `<a class="btn callbtn" href="${telHref(br.phone)}">${ICO.phone}Call office</a>` : ""}${DUAL_STU && SCHOOLS.length ? `<button class="modebtn" id="stuStaff">Switch to staff</button>` : ""}<button class="btn ghost" id="stuOut">Sign out</button></span></div>
     <nav class="stutabs">${tabs.map(([k, t]) => `<button data-stab="${k}" class="${STU_TAB === k ? "on" : ""}">${t}</button>`).join("")}</nav>
     ${STU.err ? `<p class="msg">${esc(STU.err)}</p>` : ""}<div id="stuBody"></div>`;
   $("#stuOut").onclick = () => SB.auth.signOut();
@@ -7628,10 +7641,16 @@ const FEATS = [
   ["billing", "Billing", "Rates, charges from finished flights, payments, receipts and balances (office and owners only)."]];
 const KINDS = {
   cfi: { label: "Independent CFI", sub: "Just you and your students", f: ["studentApp", "documents", "practice", "prospects", "aircraft", "schedule"] },
+  group: { label: "Several CFIs", sub: "Instructors and their students; no office or billing yet", f: ["studentApp", "documents", "practice", "aircraft", "squawks", "schedule"] },
   school: { label: "Flight school", sub: "Several instructors, an owner or chief pilot", f: ["studentApp", "documents", "practice", "prospects", "aircraft", "squawks", "office", "flights", "availability", "schedule", "billing"] },
   full: { label: "Full school", sub: "Adds office and maintenance staff", f: FEATS.map(z => z[0]) } };
 const settingsOf = () => ((school() || {}).settings) || {};
-function feats() { const st = settingsOf(), k = KINDS[st.kind] ? st.kind : "full", out = {}; FEATS.forEach(([f]) => out[f] = KINDS[k].f.includes(f)); return { ...out, ...(st.features || {}) }; }
+/* Instructor-and-student release: the office, billing, payroll, prospects and owner tools stay switched off for every school
+   (set by config.js: CKR_CONFIG.lite). Schools run as an Independent CFI or as Several CFIs. */
+const LITE_OFF = ["office", "billing", "prospects", "flights", "availability", "maintenance"];
+const isLite = () => !!(window.CKR_CONFIG || {}).lite && !store.get("ckr:fullApp", false);
+function feats() { const st = settingsOf(); let k = KINDS[st.kind] ? st.kind : "full"; if (isLite() && k !== "cfi") k = "group"; const out = {}; FEATS.forEach(([f]) => out[f] = KINDS[k].f.includes(f));
+  const all = { ...out, ...(st.features || {}) }; if (isLite()) LITE_OFF.forEach(f => all[f] = false); return all; }
 const feat = k => !!feats()[k];
 // what each role may do beyond its own job is the administrator's call (School → Setup → Who sees what); the database checks the same rules
 const GRANT_ROLES = [["instructor", "Instructors"], ["office", "Office staff"], ["maintenance", "Maintenance"]];
@@ -7703,7 +7722,7 @@ async function loadRequests() {
   REQ.list = data || []; paintReqBtn(); return REQ.list;
 }
 function paintReqBtn() {
-  const b = $("#reqBtn"), a = $("#stuAskBtn"); if (a) { a.hidden = !(typeof STU !== "undefined" && STU); if (!a.hidden) a.textContent = (STU.brand || {}).solo ? "Ask your instructor" : "Ask the school"; }
+  const b = $("#reqBtn"), a = $("#stuAskBtn"); if (a) { a.hidden = !(typeof STU !== "undefined" && STU); if (!a.hidden) a.textContent = ((STU.brand || {}).solo || isLite()) ? "Ask your instructor" : "Ask the school"; }
   if (!b) return; b.hidden = !isStaffUser(); const n = REQ.list.filter(r => r.status === "open").length; b.textContent = n ? `Requests (${n})` : "Requests";
 }
 const reqWho = r => r.from_name || (r.student_id ? ((STUDENTS.find(x => x.id === r.student_id) || {}).name || "A student") : "") || mname(r.from_user) || "Someone";
@@ -7729,7 +7748,7 @@ async function openRequests(tab) {
 function openLogRequest(pre) {
   pre = pre || {}; const stu = STUDENTS.filter(x => !x.archived).sort((a, b) => a.name.localeCompare(b.name));
   dlgShell("Log a request", `<p class="meta" style="margin:0">For anything someone asks for at the desk, on the phone or on the ramp, so it has an owner and gets done.</p>
-    <div class="bkform"><label class="meta">What do they want?<select id="lrK" class="f">${Object.entries(REQ_KIND).filter(([k]) => !(k === "instructor" && soloCfi())).map(([k, t]) => `<option value="${k}" ${pre.kind === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+    <div class="bkform"><label class="meta">What do they want?<select id="lrK" class="f">${Object.entries(REQ_KIND).filter(([k]) => !((k === "instructor" && (soloCfi() || isLite())) || (k === "billing" && isLite()))).map(([k, t]) => `<option value="${k}" ${pre.kind === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>
     <label class="meta">Who's asking?<select id="lrS" class="f"><option value="">Someone else (type a name)</option>${stu.map(x => `<option value="${esc(x.id)}" ${pre.student_id === x.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>
     <label class="meta" id="lrNl">Name<input id="lrN" maxlength="80" placeholder="e.g. a caller or a renter"></label>
     <div class="bkrow3"><label class="meta">How it came in<select id="lrV" class="f">${["desk", "phone", "ramp", "app"].map(k => `<option value="${k}">${REQ_VIA[k]}</option>`).join("")}</select></label>
@@ -7746,13 +7765,13 @@ function openLogRequest(pre) {
 /* the student's side: ask the school, and see what happened to what they asked */
 function openStuAsk(pre) {
   pre = pre || {}; const up = (STU.up || []);
-  const br = STU.brand || {}, solo = !!br.solo;
+  const br = STU.brand || {}, solo = !!br.solo || isLite();
   dlgShell(solo ? "Ask your instructor" : "Ask the school", `<p class="meta" style="margin:0">${solo ? "Goes to your instructor." : `Goes to the office${br.chief ? "; a change of instructor goes to the chief instructor" : ""}.`} You'll get a notice in the app when it's done${br.notify ? "" : " (email and text notices: coming soon)"}.</p>
-    <div class="bkform"><label class="meta">What do you need?<select id="saK" class="f">${["reschedule", "cancel", ...(solo ? [] : ["instructor"]), "records", ...(solo ? [] : ["billing"]), "question", "other"].map(k => `<option value="${k}" ${pre.kind === k ? "selected" : ""}>${REQ_KIND[k]}</option>`).join("")}</select></label>
+    <div class="bkform"><label class="meta">What do you need?<select id="saK" class="f">${(isLite() ? ["reschedule", "cancel", "question", "other"] : ["reschedule", "cancel", ...(solo ? [] : ["instructor"]), "records", ...(solo ? [] : ["billing"]), "question", "other"]).map(k => `<option value="${k}" ${pre.kind === k ? "selected" : ""}>${REQ_KIND[k]}</option>`).join("")}</select></label>
     <label class="meta" id="saBl">Which flight<select id="saB" class="f"><option value="">(none)</option>${up.map(b => `<option value="${esc(b.id)}" ${pre.booking_id === b.id ? "selected" : ""}>${esc(fmtD(dayOf(b.starts)))} ${hhmm(b.starts)} · ${esc(b.lesson_title || BK_KIND[b.kind])}</option>`).join("")}</select></label>
     <label class="meta">Details<textarea id="saN" class="f" rows="3" maxlength="1000" placeholder="e.g. Can we move Saturday to Sunday morning?">${esc(pre.note || "")}</textarea></label></div>`, async () => {
     const k = $("#saK").value, note = String($("#saN").value || "").replace(/[<>]/g, "").trim();
-    const { error } = await SB.rpc("make_request", { p_school: STU.school_id, p_kind: k, p_note: note, p_student: null, p_booking: ["reschedule", "cancel"].includes(k) ? $("#saB").value || null : null, p_via: "app", p_name: "", p_to: "office" });
+    const { error } = await SB.rpc("make_request", { p_school: STU.school_id, p_kind: k, p_note: note, p_student: null, p_booking: ["reschedule", "cancel"].includes(k) ? $("#saB").value || null : null, p_via: "app", p_name: "", p_to: isLite() && !(STU.brand || {}).solo ? "instructor" : "office" });
     if (error) throw new Error(/make_request|function|schema cache/i.test(error.message || "") ? "Asking needs the school's latest update. Call the office for now." : errText(error));
     bkToast("Sent. You'll get a notice when it's done."); if (STU_TAB === "upcoming") renderStudentApp(); }, "Send");
   const sync = () => { $("#saBl").hidden = !["reschedule", "cancel"].includes($("#saK").value) || !up.length; }; $("#saK").onchange = sync; sync();
@@ -7760,19 +7779,19 @@ function openStuAsk(pre) {
 async function stuRequestsHtml() {
   try { const { data, error } = await SB.from("requests").select("*").order("created_at", { ascending: false }).limit(20); if (error) return "";
     const L = (data || []).filter(r => r.status === "open" || Date.now() - Date.parse(r.done_at || r.created_at) < 30 * 864e5);
-    return `<div class="stucard"><span class="sk">Your requests</span>${L.length ? `<ul class="stulist">${L.map(r => `<li><b>${esc(REQ_KIND[r.kind] || r.kind)}</b> <span class="tag ${r.status === "done" ? "t-green" : "t-amber"}">${r.status === "done" ? "Done" : "Open"}</span>${r.note ? `<span class="meta" style="display:block">${esc(r.note)}</span>` : ""}${r.reply ? `<span style="display:block">${(STU.brand || {}).solo ? "Instructor" : "School"}: ${esc(r.reply)}</span>` : ""}</li>`).join("")}</ul>` : `<p class="meta" style="margin:0">Nothing asked yet.</p>`}<button class="btn" data-stuask>${(STU.brand || {}).solo ? "Ask your instructor" : "Ask the school"}</button></div>`;
+    return `<div class="stucard"><span class="sk">Your requests</span>${L.length ? `<ul class="stulist">${L.map(r => `<li><b>${esc(REQ_KIND[r.kind] || r.kind)}</b> <span class="tag ${r.status === "done" ? "t-green" : "t-amber"}">${r.status === "done" ? "Done" : "Open"}</span>${r.note ? `<span class="meta" style="display:block">${esc(r.note)}</span>` : ""}${r.reply ? `<span style="display:block">${((STU.brand || {}).solo || isLite()) ? "Instructor" : "School"}: ${esc(r.reply)}</span>` : ""}</li>`).join("")}</ul>` : `<p class="meta" style="margin:0">Nothing asked yet.</p>`}<button class="btn" data-stuask>${((STU.brand || {}).solo || isLite()) ? "Ask your instructor" : "Ask the school"}</button></div>`;
   } catch (e) { return ""; }
 }
 async function stuCancel(id) {
   const b = (STU.up || []).find(z => z.id === id); if (!b) return;
   const hrs = ((STU.brand || {}).cancelHours != null ? +STU.brand.cancelHours : 24);
   dlgShell("Cancel this flight?", `<p style="margin:0"><b>${esc(fmtD(dayOf(b.starts)))} ${hhmm(b.starts)}–${hhmm(b.ends)}</b> · ${esc(b.lesson_title || BK_KIND[b.kind])}</p>
-    <p class="meta" style="margin:0">${(STU.brand || {}).solo ? `Your instructor is told. Closer than ${hrs} hours before the flight, you can't cancel here; ask your instructor instead.` : `Your instructor and the office are told. Closer than ${hrs} hours before the flight, you can't cancel here; ask the office instead.`}</p>
+    <p class="meta" style="margin:0">${((STU.brand || {}).solo || isLite()) ? `Your instructor is told. Closer than ${hrs} hours before the flight, you can't cancel here; ask your instructor instead.` : `Your instructor and the office are told. Closer than ${hrs} hours before the flight, you can't cancel here; ask the office instead.`}</p>
     <div class="bkform"><label class="meta">Why (optional)<input id="scW" maxlength="120" placeholder="e.g. sick, work, weather"></label></div>`, async () => {
     const why = String($("#scW").value || "").replace(/[<>]/g, "").trim();
     const { error } = await SB.rpc("student_cancel_booking", { p_id: id, p_why: why });
     if (error) { if (/less than/i.test(error.message || "")) { $("#shareDlg").classList.remove("on"); openStuAsk({ kind: "cancel", booking_id: id, note: why }); bkToast(errText(error)); return false; } throw new Error(/student_cancel|function|schema cache/i.test(error.message || "") ? "Cancelling needs the school's latest update. Call the office for now." : errText(error)); }
-    bkToast((STU.brand || {}).solo ? "Cancelled. Your instructor has been told." : "Cancelled. Your instructor and the office have been told."); renderStudentApp(); }, "Cancel the flight");
+    bkToast(((STU.brand || {}).solo || isLite()) ? "Cancelled. Your instructor has been told." : "Cancelled. Your instructor and the office have been told."); renderStudentApp(); }, "Cancel the flight");
 }
 document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-stuask], [data-stucan]"); if (!t) return; e.preventDefault(); if (t.dataset.stucan) stuCancel(t.dataset.stucan); else openStuAsk(); });
 async function renderProblemBox() {
@@ -8223,7 +8242,8 @@ function allowedTabs() {
   if (maintMode()) t.add("dashboard");
   if (c.admin) t.add("syllabus");
   if ((f.aircraft && (c.teach || c.admin || c.office)) || (c.maint && (f.maintenance || c.admin))) t.add("aircraft");
-  if (((c.office || c.billing) && f.office) || (c.admin && !c.teach) || (c.admin && c.teach && f.office)) t.add("office");
+  if (!isLite() && (((c.office || c.billing) && f.office) || (c.admin && !c.teach) || (c.admin && c.teach && f.office))) t.add("office");
+  if (isLite() && c.admin) ["dashboard", "home", "student", "training", "lesson", "weather"].forEach(v => t.add(v));
   if (f.schedule && (c.teach || c.office || c.admin || (c.maint && (f.maintenance || c.admin)))) t.add("schedule");
   return t;
 }
@@ -8279,33 +8299,33 @@ function periodFor(d) { const { every, start } = perOf(); if (every === "month")
   if (every === "semi") { const dd = +d.slice(8); if (dd <= 15) return [d.slice(0, 8) + "01", d.slice(0, 8) + "15"]; const e = addDays((() => { const x = new Date(d.slice(0, 8) + "01T12:00"); x.setMonth(x.getMonth() + 1); return dayOf(x.toISOString()); })(), -1); return [d.slice(0, 8) + "16", e]; }
   const len = every === "week" ? 7 : 14, n = Math.floor((new Date(d + "T12:00") - new Date(start + "T12:00")) / 864e5 / len), s0 = addDays(start, n * len); return [s0, addDays(s0, len - 1)]; }
 function setupHtml() {
-  const st = settingsOf(), k = KINDS[st.kind] ? st.kind : "full", f = feats();
+  const st = settingsOf(), L = isLite(), k = L ? (st.kind === "cfi" ? "cfi" : "group") : KINDS[st.kind] ? st.kind : "full", f = feats();
   const routes = ORALS, hide = new Set(st.hideRoutes || []);
   // every setting is one row: what it is and what it does on the left, the control on the right
   const row = (title, what, ctl, id) => `<div class="setrow"${id ? ` id="${id}"` : ""}><div class="setl"><b>${title}</b><span class="meta">${what}</span></div><div class="setc">${ctl}</div></div>`;
   const sec = (n, title, what, inner) => `<section class="setsec"><h3 class="sect"><span class="setn">${n}</span>${title}</h3><p class="meta setwhat">${what}</p><div class="panel">${inner}</div></section>`;
   const sel = (id, opts, cur, attr) => `<select class="f" ${id ? `id="${id}"` : ""} ${attr || ""}>${opts.map(([v, t]) => `<option value="${v}" ${String(cur) === String(v) ? "selected" : ""}>${t}</option>`).join("")}</select>`;
-  return `<div id="setupBox" class="setwrap"><p class="meta setsaved">Changes save as soon as you make them. Nothing here deletes data: turning something off only hides it.</p>
+  let _n = 0; return (`<div id="setupBox" class="setwrap"><p class="meta setsaved">Changes save as soon as you make them. Nothing here deletes data: turning something off only hides it.</p>
     ${sec(1, "Your operation", "Sets which parts of the app your school uses. Pick the closest fit, then fine-tune below.",
-      `<div class="kindpick">${Object.entries(KINDS).map(([id, v]) => `<button type="button" class="kindbtn ${k === id ? "on" : ""}" data-kind="${id}"><b>${esc(v.label)}</b><span class="meta">${esc(v.sub)}</span></button>`).join("")}</div>
-      <details class="setmore" ${st.features ? "open" : ""}><summary>Turn single features on or off</summary>
+      `<div class="kindpick">${Object.entries(KINDS).filter(([id]) => L ? ["cfi", "group"].includes(id) : id !== "group").map(([id, v]) => `<button type="button" class="kindbtn ${k === id ? "on" : ""}" data-kind="${id}"><b>${esc(v.label)}</b><span class="meta">${esc(v.sub)}</span></button>`).join("")}</div>
+      ${L ? `<p class="meta" style="margin:8px 0 0">This release is for instructors and students. Office, billing, payroll and prospects come in a later release.</p>` : ""}<details class="setmore" ${st.features ? "open" : ""} ${L ? "hidden" : ""}><summary>Turn single features on or off</summary>
         <div class="featlist">${FEATS.map(([id, n, d]) => `<label class="ckl"><input type="checkbox" data-feat="${id}" ${f[id] ? "checked" : ""}> <span><b>${esc(n)}</b> <span class="meta">${esc(d)}</span></span></label>`).join("")}</div></details>
       <p class="meta" id="setMsg" style="margin:6px 0 0"></p>`)}
-    ${sec(2, "Who sees what", "Gives a role extra access, or takes it away. Each box is enforced by the database, not just hidden on screen.", `<div id="grantBox">${grantHtml()}</div>`)}
+    ${L ? "" : sec(2, "Who sees what", "Gives a role extra access, or takes it away. Each box is enforced by the database, not just hidden on screen.", `<div id="grantBox">${grantHtml()}</div>`)}
     ${sec(3, "Who edits the syllabus and lessons", "Decide who can change the syllabus, lessons, what to cover and school-wide questions. Everyone else still teaches from it.",
       `<div class="sylpick">${[["chief", "Chief instructor only", "Only the people you mark as Chief instructor (People tab). Best when one person owns the syllabus."], ["all", "Every instructor", "All CFIs at the school can edit. Good for a small team that shares the work."]].map(([v, t, d]) => `<label class="kindbtn ${sylMode() === v ? "on" : ""}"><input type="radio" name="sylEdit" value="${v}" ${sylMode() === v ? "checked" : ""}><b>${t}</b><span class="meta">${d}</span></label>`).join("")}</div>`
       + row("Administrators (owners) can edit too", "Turn off if your owners aren't flight instructors. An owner who teaches can still be marked Chief instructor on the People tab.", `<label class="swl"><input type="checkbox" id="setOwnerSyl" ${ownerSyl() ? "checked" : ""}> Owners edit</label>`)
       + `<p class="meta" id="sylWarn" style="margin:6px 0 0">${sylMode() === "chief" && !MEMBERS.some(m => memberSyl(m)) && !ownerSyl() ? "⚠ Right now nobody can edit the syllabus. Mark someone Chief instructor on the People tab, or pick Every instructor." : ""}</p>`)}
     ${sec(4, "What students see", "Which parts of the student app are switched on. Students always see their next lesson, homework and progress.", `<div id="stuShowBox">${stuShowHtml().replace(/^<p class="meta"[^>]*>[\s\S]*?<\/p>/, "")}</div>`)}
-    ${sec(5, "Booking and billing", "How bookings start out and when unpaid flights stop new bookings.",
+    ${sec(5, L ? "Booking" : "Booking and billing", L ? "How bookings start out and when students may cancel." : "How bookings start out and when unpaid flights stop new bookings.",
       `<div class="setrow setfull"><div class="setl"><b>Default booking length</b><span class="meta">The booking form starts with this many hours for each course. You can still change it on any booking.</span></div>
         <div class="setc durgrid">${DUR_KEYS.map(([k2, t]) => `<label class="meta">${t}${sel("", [1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6].map(h => [h, fmtH(h) + " h"]), durOf(k2), `data-dur="${k2}"`)}</label>`).join("")}</div></div>
-      ${row("Billing hold", "When a student reaches this many unpaid flights, instructors can't book them again until they pay. The office still can. It lifts by itself once they pay.", sel("setHold", [0, 1, 2, 3, 4, 5, 6, 8, 10].map(n => [n, n ? `After ${n} unpaid flight${n === 1 ? "" : "s"}` : "Off"]), +st.holdAfter || 0))}
+      ${L ? "" : row("Billing hold", "When a student reaches this many unpaid flights, instructors can't book them again until they pay. The office still can. It lifts by itself once they pay.", sel("setHold", [0, 1, 2, 3, 4, 5, 6, 8, 10].map(n => [n, n ? `After ${n} unpaid flight${n === 1 ? "" : "s"}` : "Off"]), +st.holdAfter || 0))}
       ${row("Students cancel their own flights", "Up to this many hours before the flight. Closer in, the app sends the office a cancel request instead.", sel("setCancel", [[0, "Any time before it starts"], [12, "Up to 12 hours before"], [24, "Up to 24 hours before"], [48, "Up to 48 hours before"], [72, "Up to 72 hours before"], [168, "Up to a week before"]], st.cancelHours ?? 24))}
-      ${row("How students pay", "Shown on the student's Account page: your Zelle or Venmo details, a Stripe or Square payment link, or what to bring to the desk. Links become buttons. The office still records each payment.", `<textarea id="setPay" class="f" rows="3" maxlength="1000" placeholder="Zelle: billing@skyhawk.example\nCard: https://buy.stripe.com/...">${esc(st.payInfo || "")}</textarea>`)}
-      ${row("Billing and payroll period", "How often statements and instructor pay are totaled, and the day the first period starts.", `${sel("setPer", PERIODS, perOf().every)}<input id="setPerStart" type="date" value="${esc(perOf().start)}" aria-label="Periods start on">`)}`)}
+      ${L ? "" : row("How students pay", "Shown on the student's Account page: your Zelle or Venmo details, a Stripe or Square payment link, or what to bring to the desk. Links become buttons. The office still records each payment.", `<textarea id="setPay" class="f" rows="3" maxlength="1000" placeholder="Zelle: billing@skyhawk.example\nCard: https://buy.stripe.com/...">${esc(st.payInfo || "")}</textarea>`)}
+      ${L ? "" : row("Billing and payroll period", "How often statements and instructor pay are totaled, and the day the first period starts.", `${sel("setPer", PERIODS, perOf().every)}<input id="setPerStart" type="date" value="${esc(perOf().start)}" aria-label="Periods start on">`)}`)}
     ${sec(6, "Students and contact", "What new students start with, and how students and renters reach you.",
-      row("Office phone", "Students and renters get a Call office button with this number.", `<input id="setPhone" class="f" type="tel" inputmode="tel" maxlength="30" value="${esc(st.officePhone || "")}" placeholder="(303) 555-0100">`)
+      row(L ? "School phone" : "Office phone", L ? "Students' Call my CFI button rings their own instructor (each instructor adds their number under School → You). This number is used when their instructor hasn't." : "Students and renters get a Call office button with this number.", `<input id="setPhone" class="f" type="tel" inputmode="tel" maxlength="30" value="${esc(st.officePhone || "")}" placeholder="(303) 555-0100">`)
       + row("Documents each student must bring", "One per line. Every new student starts with this checklist; the office ticks them off.", `<textarea id="setDocs" class="f" rows="5" maxlength="800">${esc((st.docItems || DEFAULT_DOCS).join("\n"))}</textarea>`)
       + row("Students need their own insurance", `Adds "${esc(INS_DOC)}" to every student's checklist. Leave off if the school's insurance covers students.`, `<label class="swl"><input type="checkbox" id="setIns" ${st.insReq ? "checked" : ""}> Required</label>`)
       + row("Independent students", "Lets instructors also teach students outside the school, in a private workspace. You never see those students; the schedule just shows the instructor as busy.", `<label class="swl"><input type="checkbox" id="setIndep" ${st.allowIndep ? "checked" : ""}> Allowed</label>`))}
@@ -8313,7 +8333,7 @@ function setupHtml() {
     ${sec(8, "Mock checkrides", "Which built-in mock checkrides appear on the Checkride tab. Your own checkrides are added there or in the syllabus.",
       [["private", "Private Pilot"], ["instrument", "Instrument Rating"]].map(([rk, rn]) => `<p class="sk2" style="margin:8px 0 2px">${ratingTag(rk)} ${rn}</p><div class="featlist">${routes.filter(r => routeRating(r) === rk).map(r => `<label class="ckl"><input type="checkbox" data-route="${r}" ${hide.has(r) ? "" : "checked"}> <span>${esc((ROUTE_NAMES[r] || r).replace(/\s*\(.*\)$/, "").replace(/^IR /, ""))} <span class="meta">oral and flight</span></span></label>`).join("")}</div>`).join(""))}
     ${sec(9, "Text and email notices", "In-app notices (the bell) always work. Texts and email go out too once you turn them on here.", messagingHtml().replace(/^<h3[^>]*>.*?<\/h3>/, ""))}
-    <p class="meta" style="margin:14px 0 0">Home airport, school name, invite link and colors are on the <b>School</b> tab. Staff roles are on <b>People</b>.</p></div>`;
+    <p class="meta" style="margin:14px 0 0">Home airport, school name, invite link and colors are on the <b>School</b> tab. Staff roles are on <b>People</b>.</p></div>`).replace(/<span class="setn">\d+<\/span>/g, () => `<span class="setn">${++_n}</span>`);
 }
 function bindSetup(sc) {
   const box = $("#setupBox"); if (!box) return; const msg = t => $("#setMsg").textContent = t;
@@ -8326,8 +8346,8 @@ function bindSetup(sc) {
     bindMessaging(sc, sv);
     $("#setIns").onchange = e => sv({ insReq: e.target.checked }, e.target.checked ? "Insurance is now on every student's checklist." : "Insurance is no longer required.");
     $("#setPhone").onchange = e => { const v = String(e.target.value || "").replace(/[^0-9+()\-. x]/g, "").trim().slice(0, 30); if (v && v.replace(/\D/g, "").length < 7) return alertMsg("That phone number looks too short."); e.target.value = v; sv({ officePhone: v }, v ? "Office phone saved." : "Office phone removed."); };
-    $("#setPer").onchange = e => sv({ period: { ...perOf(), every: e.target.value } }, "Period saved.");
-    $("#setPerStart").onchange = e => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) sv({ period: { ...perOf(), start: e.target.value } }, "Period start saved."); };
+    if ($("#setPer")) $("#setPer").onchange = e => sv({ period: { ...perOf(), every: e.target.value } }, "Period saved.");
+    if ($("#setPerStart")) $("#setPerStart").onchange = e => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) sv({ period: { ...perOf(), start: e.target.value } }, "Period start saved."); };
     bindMessaging(sc);
     document.querySelectorAll("input[name=sylEdit]").forEach(r => r.onchange = () => sv({ sylEdit: r.value }, r.value === "all" ? "Every instructor can now edit the syllabus." : "Only Chief instructors (and owners, if on) edit the syllabus now.").then(() => renderSchool(true)));
     { const os = $("#setOwnerSyl"); if (os) os.onchange = e => sv({ ownerSyl: e.target.checked }, e.target.checked ? "Administrators can edit the syllabus." : "Administrators no longer edit the syllabus (unless marked Chief instructor).").then(() => renderSchool(true)); }
@@ -9039,7 +9059,7 @@ async function openBooking(b, pre) {
 function openBookingDetail(b, onDone) {
   if (!b) return; const c = caps(), a = acList().find(z => z.dbId === b.aircraft_id), mine = b.instructor_id === ME, can = c.office || (mine && c.teach) || (c.maint && b.kind === "maintenance");
   // finished but not checked: the instructor can still correct it; billing staff check it (their save is the check)
-  const unchecked = b.status === "done" && b.hobbs_checked_at === null, fixing = unchecked && (c.office || (mine && c.teach)) && b.kind !== "maintenance", checker = !!c.billing;
+  const unchecked = b.status === "done" && b.hobbs_checked_at === null, fixing = unchecked && (c.office || (mine && c.teach)) && b.kind !== "maintenance", checker = !!c.billing || !feat("billing");
   const el = $("#shareBody");
   el.innerHTML = `<h3 style="font-size:22px;margin:0">${esc(BK_KIND[b.kind])}${bkWho(b) ? ": " + esc(bkWho(b)) : ""}</h3>
     <p class="meta" style="margin:4px 0">${esc(fmtD(dayOf(b.starts)))} · ${hhmm(b.starts)}–${hhmm(b.ends)}${a ? " · " + esc(a.tail) : ""}${b.instructor_id ? " · " + esc(mname(b.instructor_id) || "") : ""}${b.notes ? " · " + esc(b.notes) : ""}</p>
@@ -9472,7 +9492,7 @@ async function stuBookingsHtml() {
   const sid = STU && STU.student_id; if (!SB || !sid) return "";
   try { const { data } = await SB.from("bookings").select("*").eq("student_id", sid); const up = (data || []).filter(b => b.status === "booked" && b.ends > new Date().toISOString()).sort((a, b) => a.starts.localeCompare(b.starts)).slice(0, 8); STU.up = up;
     const reqs = await stuRequestsHtml() + minsCardHtml((STU.brand || {}).mins);
-    if (!up.length) return reqs; return `<div class="stucard"><span class="sk">Booked</span><ul class="stulist stubk">${up.map(b => `<li><span><b>${esc(fmtD(dayOf(b.starts)))} ${hhmm(b.starts)}–${hhmm(b.ends)}</b> ${esc(b.lesson_title ? b.lesson_title.split(":")[0] : BK_KIND[b.kind])}</span><span class="row"><button class="btn xs ghost" data-stucan="${esc(b.id)}">Cancel</button></span></li>`).join("")}</ul><p class="meta" style="margin:6px 0 0">Need a different time? <button class="linkbtn" data-stuask>${(STU.brand || {}).solo ? "Ask your instructor" : "Ask the school"}</button></p></div>` + reqs; } catch (e) { return ""; }
+    if (!up.length) return reqs; return `<div class="stucard"><span class="sk">Booked</span><ul class="stulist stubk">${up.map(b => `<li><span><b>${esc(fmtD(dayOf(b.starts)))} ${hhmm(b.starts)}–${hhmm(b.ends)}</b> ${esc(b.lesson_title ? b.lesson_title.split(":")[0] : BK_KIND[b.kind])}</span><span class="row"><button class="btn xs ghost" data-stucan="${esc(b.id)}">Cancel</button></span></li>`).join("")}</ul><p class="meta" style="margin:6px 0 0">Need a different time? <button class="linkbtn" data-stuask>${((STU.brand || {}).solo || isLite()) ? "Ask your instructor" : "Ask the school"}</button></p></div>` + reqs; } catch (e) { return ""; }
 }
 
 /* =====================================================================================
@@ -10053,6 +10073,7 @@ function openRentBook(pre) {
 /* ---------- the Office tab ---------- */
 async function renderOffice(skipLoad) {
   const el = $("#officeBody"); if (!el) return;
+  if (isLite()) { el.innerHTML = `<div class="card"><p>The office tools (roster, billing, payroll, prospects) come in a later release.</p></div>`; return; }
   if (!isOfficeish()) { el.innerHTML = `<div class="card"><p>The Office tab is for office staff and admins.</p></div>`; return; }
   if (!skipLoad) { if (!el.innerHTML.trim()) el.innerHTML = `<p class="meta">Loading…</p>`; try { await loadOffice(); } catch (e) { OF.err = errText(e); } }
   const tabs = [["today", "Today"], ["students", "People"], ...(feat("flights") ? [["flights", "Flights"]] : []), ["instructors", "Instructors"], ...(feat("billing") && caps().billing ? [["billing", "Billing"]] : [])].filter(z => caps().office || z[0] === "billing"); if (!tabs.some(z => z[0] === OF.tab)) OF.tab = tabs[0][0];

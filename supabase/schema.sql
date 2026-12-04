@@ -3424,6 +3424,14 @@ end $$;
 drop trigger if exists bookings_hobbs_guard on public.bookings;
 create trigger bookings_hobbs_guard before update on public.bookings for each row execute function public.bookings_hobbs_guard();
 
+-- is billing switched on for a school (the Billing feature, or a school/full set-up with no override)
+create or replace function public.billing_on(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((select (settings->'features'->>'billing')::boolean from schools where id = p_school),
+    coalesce((select settings->>'kind' from schools where id = p_school), 'full') in ('school', 'full'));
+$$;
+revoke all on function public.billing_on(uuid) from public, anon;
+grant execute on function public.billing_on(uuid) to authenticated;
 -- the charges for a checked flight (once per booking)
 create or replace function public.charge_booking(p_id uuid) returns void
 language plpgsql security definer set search_path = public as $$
@@ -3464,7 +3472,7 @@ begin
   if not found or not (public.is_office(b.school_id) or (b.instructor_id = auth.uid() and public.is_member(b.school_id))) then raise exception 'Not allowed'; end if;
   -- a checked flight is locked, except that billing staff may still correct one that has no charges and isn't billed
   -- (an independent CFI, or a school with billing off, fixing a typo)
-  if b.status = 'done' and b.hobbs_checked_at is not null and not (public.is_billing(b.school_id) and b.billed_at is null
+  if b.status = 'done' and b.hobbs_checked_at is not null and not ((public.is_billing(b.school_id) or not public.billing_on(b.school_id)) and b.billed_at is null
       and not exists (select 1 from charges c where c.booking_id = b.id and not coalesce(c.voided, false))) then
     raise exception 'The office has already checked this flight. Ask the office to change it.';
   end if;
@@ -3474,7 +3482,8 @@ begin
   if p_hobbs_in < p_hobbs_out or p_tach_in < p_tach_out then raise exception 'The "in" number can''t be lower than the "out" number.'; end if;
   if p_hobbs_in - p_hobbs_out > 24 or p_tach_in - p_tach_out > 24 then raise exception 'That''s more than 24 hours. Check the numbers.'; end if;
   if p_instr is not null and (p_instr < 0 or p_instr > 24) then raise exception 'Instruction time is 0 to 24 hours.'; end if;
-  checker := public.is_billing(b.school_id);
+  -- with billing off there's no office check: the instructor's numbers stand (nothing is charged)
+  checker := public.is_billing(b.school_id) or not public.billing_on(b.school_id);
   hrs := coalesce(p_hobbs_in - p_hobbs_out, p_tach_in - p_tach_out);
   perform set_config('ckr.hobbs', 'on', true);
   if b.instructor_id is null and coalesce(p_instr, 0) > 0 then
@@ -3590,6 +3599,12 @@ begin
     perform public.notify(p_school, m.user_id, 'request', who || ': ' || case p_kind when 'reschedule' then 'reschedule' when 'cancel' then 'cancel a flight' when 'instructor' then 'change of instructor'
       when 'records' then 'copy of records' when 'billing' then 'billing question' when 'squawk' then 'squawk' when 'question' then 'question' else 'request' end, left(coalesce(p_note, ''), 300), jsonb_build_object('request', rid));
   end loop;
+  -- nobody matched (no instructor on file, nobody in the office): the owners get it
+  if not exists (select 1 from notifications where ref->>'request' = rid::text) then
+    for m in select user_id from members where school_id = p_school and active and role = 'admin' loop
+      perform public.notify(p_school, m.user_id, 'request', who || ': request', left(coalesce(p_note, ''), 300), jsonb_build_object('request', rid));
+    end loop;
+  end if;
   return rid;
 end $$;
 revoke all on function public.make_request(uuid, text, text, uuid, uuid, text, text, text) from public, anon;
@@ -3671,7 +3686,9 @@ language sql stable security definer set search_path = public as $$
     -- one instructor (an independent CFI or an instructor's private workspace), whether anyone is marked chief, and whether texts/email are on
     'solo', coalesce(s.settings->>'kind', '') = 'cfi' or coalesce((s.settings->>'personal')::boolean, false),
     'chief', exists (select 1 from members m where m.school_id = s.id and m.active and m.can_edit_syllabus),
-    'notify', coalesce(s.settings->'messaging'->>'provider', ''))
+    'notify', coalesce(s.settings->'messaging'->>'provider', ''),
+    -- the student's own instructor's phone, for Call my CFI (set under School > You)
+    'cfiPhone', (select p.data->>'phone' from instructor_prefs p join students st on st.created_by = p.user_id where st.id = public.my_student()))
   from schools s where s.id = coalesce(public.student_school(), public.renter_school());
 $$;
 revoke all on function public.my_school_brand() from public, anon;
