@@ -294,7 +294,7 @@
       if (t === "instructor_prefs") { if (r.user_id !== u) return RLS(t); ex = rows.find(x => x.user_id === u); }
       else if (t === "student_views" || t === "office_views") { if (!stuOk(u, r.student_id)) return RLS(t); ex = rows.find(x => x.student_id === r.student_id); }
       else if (t === "instructor_records") { if (r.user_id !== u || (r.school_id && !isMember(u, r.school_id))) return RLS(t); ex = rows.find(x => x.user_id === u && x.kind === r.kind && x.student_id === r.student_id && x.ref === r.ref); if (!ex) r.id = id(); }
-      else if (t === "availability") { if (r.user_id !== u || !isMember(u, r.school_id)) return RLS(t); ex = rows.find(x => x.user_id === u && x.school_id === r.school_id); }
+      else if (t === "availability") { if (!((r.user_id === u && isMember(u, r.school_id)) || isOffice(u, r.school_id) || isAdmin(u, r.school_id))) return RLS(t); ex = rows.find(x => x.user_id === r.user_id && x.school_id === r.school_id); }
       else if (t === "pub_assets") { if (!canGroup(u, r.school_id, "prospects")) return RLS(t); if (!/^data:image\/(jpeg|png|webp);base64,/.test(r.data || "") || String(r.data).length > 700000 || !["hero", "g1", "g2", "g3", "g4"].includes(r.k)) return err("violates check constraint"); ex = rows.find(x => x.school_id === r.school_id && x.k === r.k); }
       else if (t === "progress" || t === "student_plans") {
         if (!stuOk(u, r.student_id)) return RLS(t);
@@ -400,7 +400,7 @@
         if (t === "members") return r.user_id === u || isAdmin(u, r.school_id);
         if (t === "office_notes") return r.by_user === u;
         if (t === "rates") return isOffice(u, r.school_id);
-        if (t === "availability") return r.user_id === u;
+        if (t === "availability") return r.user_id === u || isOffice(u, r.school_id) || isAdmin(u, r.school_id);
         if (t === "notifications") return r.user_id === u;
         return false; })());
       if (t === "students") { const keep = gone.find(x => T("charges").some(c => c.student_id === x.id) || T("payments").some(c => c.student_id === x.id) || T("person_files").some(f => (T("people").find(pp => pp.id === f.person_id) || {}).student_id === x.id)); if (keep) return err("This student has billing records or files, so they can't be erased. Archive them instead: everything is kept.");
@@ -540,6 +540,17 @@
       case "close_slot": { const o = T("open_slots").find(z => z.id === a.p_id); if (!o || !(isOffice(u, o.school_id) || isAdmin(u, o.school_id) || o.instructor_id === u || o.created_by === u)) return err("Not allowed"); if (o.status === "open") o.status = "closed"; save(); return ok(); }
       case "my_open_slots": { const me = acct(u).student_id; if (!me) return ok([]); return ok(T("open_slots").filter(o => o.status === "open" && Date.parse(o.starts) > Date.now() + 15 * 6e4 && (o.offered_to || []).includes(me)).sort((x, y) => x.starts.localeCompare(y.starts))
           .map(o => ({ id: o.id, starts: o.starts, ends: o.ends, kind: o.kind, note: o.note, instructor: o.instructor_id ? (DB.members.find(m => m.school_id === o.school_id && m.user_id === o.instructor_id) || {}).display_name || null : null, tail: o.aircraft_id ? ((T("aircraft").find(x => x.id === o.aircraft_id) || {}).data || {}).tail || null : null }))); }
+      case "my_open_hours": { const me = acct(u).student_id, s0 = DB.students.find(z => z.id === me); if (!s0 || !s0.self_book || !s0.created_by) return ok([]);
+        const av = (T("availability").find(z => z.user_id === s0.created_by && z.school_id === s0.school_id) || {}).data || {}; if (!av.hours) return ok([]); const nm = (DB.members.find(m => m.school_id === s0.school_id && m.user_id === s0.created_by) || {}).display_name || "";
+        const out = [], WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]; for (let i = 0; i <= Math.min(28, +a.p_days || 14); i++) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + i); const ds = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+          (av.hours[WD[d.getDay()]] || []).forEach(([a0, b0]) => { const ws = new Date(ds + "T" + a0), we = new Date(ds + "T" + b0); if (!(we > ws)) return; let cur = new Date(Math.max(+ws, Date.now() + 2 * 36e5));
+            T("bookings").filter(b => b.school_id === s0.school_id && b.instructor_id === s0.created_by && b.status === "booked" && Date.parse(b.starts) < +we && Date.parse(b.ends) > +cur).sort((x, y) => x.starts.localeCompare(y.starts)).forEach(b => { if (Date.parse(b.starts) - cur >= 36e5) out.push({ instructor: nm, starts: cur.toISOString(), ends: b.starts }); cur = new Date(Math.max(+cur, Date.parse(b.ends))); });
+            if (we - cur >= 36e5) out.push({ instructor: nm, starts: cur.toISOString(), ends: we.toISOString() }); }); }
+        return ok(out); }
+      case "book_open_hour": { const me = acct(u).student_id, s0 = DB.students.find(z => z.id === me); if (!s0 || !s0.self_book) return err("Not allowed");
+        const b = { id: id(), school_id: s0.school_id, kind: "lesson", aircraft_id: null, instructor_id: s0.created_by, student_id: me, person_id: null, who: s0.name, starts: new Date(a.p_starts).toISOString(), ends: new Date(a.p_ends).toISOString(), status: "booked", notes: "Booked by the student", lesson_id: null, lesson_title: "", created_by: u, created_at: now() };
+        if (T("bookings").some(x => x.instructor_id === s0.created_by && x.status === "booked" && x.starts < b.ends && x.ends > b.starts)) return err("That time is no longer open");
+        T("bookings").push(b); notify(s0.school_id, s0.created_by, "slot", s0.name + " booked one of your open hours", "It's on your schedule now.", { booking: b.id }, u); save(); return ok(b.id); }
       case "set_wants_more": { const me = acct(u).student_id; if (!me) return err("Not allowed"); const s0 = DB.students.find(z => z.id === me); if (s0) s0.wants_more = !!a.p_on; save(); return ok(); }
       case "my_calendar_feed": { const st = ((DB.schools.find(x => x.id === a.p_school) || {}).settings || {}).calendar || {}; if (st.on === false) return err("The school has turned calendar sync off.");
         if (!(isMember(u, a.p_school) || T("student_accounts").some(z => z.user_id === u && z.school_id === a.p_school) || T("renter_accounts").some(z => z.user_id === u && z.school_id === a.p_school))) return err("Not allowed");

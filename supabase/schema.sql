@@ -4843,7 +4843,7 @@ begin
       g := public.setting_group(k);
       if g is null then raise exception 'Only an owner can change that setting.'; end if;
       -- the office designs the prospect page by default; every other group is off until the owner turns it on
-      roles := array(select jsonb_array_elements_text(coalesce(st->'perms'->g, case when g = 'prospects' then '["office"]'::jsonb else '[]'::jsonb end)));
+      roles := array(select jsonb_array_elements_text(coalesce(st->'perms'->g, case when g = 'prospects' then '["office"]'::jsonb when g = 'mxtimes' then '["maintenance","office"]'::jsonb else '[]'::jsonb end)));
       if not (m.role = any(roles) or exists (select 1 from unnest(coalesce(m.also, '{}')) a where a = any(roles))
               or ('chief' = any(roles) and m.can_edit_syllabus)) then
         raise exception 'The owner hasn''t let your role change % settings.', g;
@@ -4860,7 +4860,7 @@ grant execute on function public.update_school_settings(uuid, jsonb) to authenti
 create or replace function public.can_set_group(p_school uuid, p_group text) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from members m join schools s on s.id = m.school_id where m.school_id = p_school and m.user_id = auth.uid() and m.active
-    and (m.role = 'admin' or exists (select 1 from jsonb_array_elements_text(coalesce(s.settings->'perms'->p_group, case when p_group = 'prospects' then '["office"]'::jsonb else '[]'::jsonb end)) r
+    and (m.role = 'admin' or exists (select 1 from jsonb_array_elements_text(coalesce(s.settings->'perms'->p_group, case when p_group = 'prospects' then '["office"]'::jsonb when p_group = 'mxtimes' then '["maintenance","office"]'::jsonb else '[]'::jsonb end)) r
       where r.value = m.role or r.value = any(coalesce(m.also, '{}')) or (r.value = 'chief' and m.can_edit_syllabus))));
 $$;
 revoke all on function public.can_set_group(uuid, text) from public, anon;
@@ -5151,6 +5151,7 @@ language sql immutable as $$
   select case
     when k in ('durations', 'cancelHours', 'dutyBuffer', 'dutyWarn', 'fillSlots', 'openFlights', 'rebook') then 'schedule'
     when k in ('msgTemplates', 'msgGroups') then 'messages'
+    when k in ('mxTimes') then 'mxtimes'
     when k in ('mxMode', 'mxChecklists', 'mxQr', 'parts') then 'maintenance'
     when k in ('clubRules', 'clubPdf', 'renterRules', 'renterReqs', 'renterTools') then 'renters'
     when k in ('pub', 'prospect', 'firstFlight', 'pubDesign', 'discovery', 'gift') then 'prospects'
@@ -5307,3 +5308,59 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.public_school_page(text) from public;
 grant execute on function public.public_school_page(text) to anon, authenticated;
+
+-- =====================================================================================
+-- Part 35 (3.1): instructor hours students can book, office managing instructors' availability
+-- =====================================================================================
+-- the office (and admins) can set any instructor's availability; instructors still set their own
+drop policy if exists av_write on public.availability;
+drop policy if exists av_update on public.availability;
+create policy av_write on public.availability for insert to authenticated with check ((user_id = auth.uid() and public.is_member(school_id)) or public.is_office(school_id) or public.is_admin(school_id));
+create policy av_update on public.availability for update to authenticated using (user_id = auth.uid() or public.is_office(school_id) or public.is_admin(school_id)) with check ((user_id = auth.uid() and public.is_member(school_id)) or public.is_office(school_id) or public.is_admin(school_id));
+-- per student, set by the instructor or the office: may this student book the instructor's open hours? off by default
+alter table public.students add column if not exists self_book boolean not null default false;
+-- the open hours a student may book: inside their instructor's weekly hours, not already booked, at least 2 hours from now
+create or replace function public.my_open_hours(p_tz text default 'UTC', p_days int default 14) returns table (instructor text, starts timestamptz, ends timestamptz)
+language plpgsql stable security definer set search_path = public as $$
+declare s students; ins uuid; nm text; av jsonb; d date; wd text; r jsonb; ws timestamptz; we timestamptz; cur timestamptz; bk record; tz text;
+begin
+  tz := case when p_tz is not null and exists (select 1 from pg_timezone_names where name = p_tz) then p_tz else 'UTC' end;
+  select * into s from students st where st.id = public.my_student();
+  if s.id is null or not coalesce(s.self_book, false) or s.created_by is null then return; end if;
+  ins := s.created_by;
+  select data into av from availability where user_id = ins and school_id = s.school_id;
+  if av is null or jsonb_typeof(av->'hours') <> 'object' then return; end if;
+  select display_name into nm from members where school_id = s.school_id and user_id = ins limit 1;
+  for i in 0..least(greatest(coalesce(p_days, 14), 1), 28) loop
+    d := (now() at time zone tz)::date + i; wd := to_char(d, 'Dy');
+    for r in select value from jsonb_array_elements(case when jsonb_typeof(av->'hours'->wd) = 'array' then av->'hours'->wd else '[]'::jsonb end) loop
+      begin ws := (d + (r->>0)::time) at time zone tz; we := (d + (r->>1)::time) at time zone tz; exception when others then continue; end;
+      if we <= ws then continue; end if;
+      cur := greatest(ws, now() + interval '2 hours');
+      for bk in select b.starts, b.ends from bookings b where b.school_id = s.school_id and b.instructor_id = ins and b.status = 'booked' and b.starts < we and b.ends > cur order by b.starts loop
+        if bk.starts - cur >= interval '1 hour' then instructor := nm; starts := cur; ends := bk.starts; return next; end if;
+        cur := greatest(cur, bk.ends);
+      end loop;
+      if we - cur >= interval '1 hour' then instructor := nm; starts := cur; ends := we; return next; end if;
+    end loop;
+  end loop;
+end $$;
+revoke all on function public.my_open_hours(text, int) from public, anon;
+grant execute on function public.my_open_hours(text, int) to authenticated;
+-- a student books one of those open hours as a lesson with their instructor (the airplane is added by the school)
+create or replace function public.book_open_hour(p_starts timestamptz, p_ends timestamptz, p_tz text default 'UTC') returns uuid
+language plpgsql security definer set search_path = public as $$
+declare s students; ok boolean; nid uuid;
+begin
+  select * into s from students st where st.id = public.my_student();
+  if s.id is null or not coalesce(s.self_book, false) then raise exception 'Not allowed'; end if;
+  if p_ends <= p_starts or p_ends - p_starts > interval '4 hours' then raise exception 'Pick a time between 1 and 4 hours'; end if;
+  select exists (select 1 from public.my_open_hours(p_tz, 28) h where h.starts <= p_starts and h.ends >= p_ends) into ok;
+  if not ok then raise exception 'That time is no longer open'; end if;
+  insert into bookings (school_id, kind, instructor_id, student_id, who, starts, ends, status, notes)
+    values (s.school_id, 'lesson', s.created_by, s.id, left(s.name, 60), p_starts, p_ends, 'booked', 'Booked by the student')
+    returning bookings.id into nid;
+  return nid;
+end $$;
+revoke all on function public.book_open_hour(timestamptz, timestamptz, text) from public, anon;
+grant execute on function public.book_open_hour(timestamptz, timestamptz, text) to authenticated;

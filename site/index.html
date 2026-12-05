@@ -1722,6 +1722,182 @@ body:not(.stumode) .tag,body:not(.stumode) .chip{border-radius:5px;font-weight:5
 #dhNeeds .btn,#dhNeeds button.pri{min-height:0!important;height:28px;padding:0 10px!important;font-size:12.5px!important;border-radius:6px!important}
 #dhNeeds .mxw{line-height:1.45}#dhNeeds .mxw b{font-weight:600}
 #dhNeeds .ofpick,#dhNeeds .ofbar,#dhNeeds [class*="fit"]{font-size:12.5px}
+
+.wgrid.wgpack{--wgap:16px;grid-auto-rows:4px;row-gap:0!important;column-gap:16px!important;align-items:start}
+.wgrid.wgpack>.wg{margin-bottom:var(--wgap)}
+@media (max-width:760px){.wgrid.wgpack{grid-auto-rows:auto;row-gap:14px!important}.wgrid.wgpack>.wg{grid-row-end:auto!important;margin-bottom:0}}
+
+/* 3.1 schedule header */
+.sch3{gap:14px!important}
+.sch3head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.sch3t h2{font-size:22px!important;font-weight:600!important;margin:0!important;letter-spacing:-.015em}.sch3t p{margin:3px 0 0}
+.sch3act{display:flex!important;align-items:center;gap:8px;flex-wrap:wrap;margin:0!important}
+.sch3step{display:inline-flex!important;align-items:center;height:32px;border:1px solid var(--line);border-radius:7px;background:var(--sheet);flex:none!important}
+.sch3step .schar{min-height:0!important;height:30px;width:30px;padding:0!important;border:0!important;background:none!important;color:var(--mute)}
+.sch3step .schdate{font-size:13.5px!important;display:inline-flex;align-items:center;height:30px;padding:0 10px;border-left:1px solid var(--line2);border-right:1px solid var(--line2);font-weight:500;position:relative;cursor:pointer}
+.sch3step .schdate span{font-size:13.5px!important}.sch3step .schdate svg{display:none}.sch3step .schdate input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.sch3act .seg{background:light-dark(#eef0f4,#1b242f);border-radius:7px;padding:2px;border:0}.sch3act .seg button{min-height:0;height:28px;padding:0 11px;border-radius:5px;font-size:13px;font-weight:500}
+.sch3act>.btn{height:32px;min-height:0;padding:0 13px;border-radius:7px;font-size:13px;font-weight:500}
+.sch3fil{display:flex!important;align-items:center;gap:8px;flex-wrap:wrap}
+.sch3fil>.seg{border-radius:7px}.sch3fil>.seg button{min-height:0;height:30px;font-size:13px}
+.sch3sel{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 4px 0 10px;border:1px solid var(--line);border-radius:7px;background:var(--sheet);color:var(--mute);font-size:13px;cursor:pointer;list-style:none}
+.sch3sel::-webkit-details-marker{display:none}
+.sch3sel select{border:0!important;background:transparent!important;min-height:0!important;height:28px;padding:0 4px!important;font:inherit;font-weight:500;color:var(--ink);box-shadow:none!important}
+details.sch3type>summary.sch3sel{padding-right:10px}details.sch3type>summary b{color:var(--ink);font-weight:500}
+details.sch3type,details.sch3chip{position:relative}
+.sch3pop{position:absolute;z-index:30;top:calc(100% + 6px);left:0;min-width:220px;background:var(--sheet);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(17,24,39,.12);padding:10px 12px}
+.sch3pop .fgrp{display:grid;gap:4px}.sch3pop .linkbtn{display:block;text-align:left;padding:4px 0}
+.sch3chips{margin-left:auto;display:flex;gap:8px;align-items:center}
+.sch3chip{display:inline-flex;align-items:center;height:30px;padding:0 10px;border-radius:7px;background:var(--blue2);color:var(--blue);font-weight:500;font-size:13px;border:0}
+.sch3chip.warn,details.sch3chip{background:light-dark(#fdf6e7,#2b2414);color:light-dark(#8a6116,#f2c46d)}
+details.sch3chip>summary{list-style:none;cursor:pointer}details.sch3chip>summary::-webkit-details-marker{display:none}details.sch3chip .sch3pop{left:auto;right:0}
+@media (min-width:1100px){.sch3 .daystrip{display:none!important}}
+
+/* 3.1 students page */
+.stu3head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:4px 0 16px}.stu3head h2{font-size:22px;font-weight:600;margin:0;letter-spacing:-.015em}
+.stu3act{display:flex;gap:8px}.stu3act .btn{height:32px;min-height:0;padding:0 13px;border-radius:7px;font-size:13px;font-weight:500}
+.stu3fil{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.stu3q{display:inline-flex;align-items:center;gap:8px;height:30px;width:240px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:var(--sheet);color:var(--mute)}.stu3q svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}.stu3q input{flex:1;min-width:0;border:0!important;outline:0;background:transparent!important;font:inherit;color:var(--ink);min-height:0!important;padding:0!important;box-shadow:none!important}
+.stu3view{margin-left:auto}
+.stu3main{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}#v-home.hasside .stu3main{grid-template-columns:minmax(0,3fr) minmax(280px,1fr)}
+.stu3tbl,.stu3side{background:var(--sheet);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.s3h,.s3r{display:grid;grid-template-columns:1.6fr 1.1fr 1.2fr 1.1fr 80px 1.1fr 80px;gap:12px;align-items:center;padding:0 16px}
+.s3h{height:36px;background:light-dark(#fafbfc,#18212b);border-bottom:1px solid var(--line);font-size:12px;font-weight:500;color:var(--mute)}
+.s3r{width:100%;min-height:52px;border:0;border-bottom:1px solid var(--line2);background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}.s3r:hover{background:var(--soft)}.s3r.on{background:light-dark(#f7f7fe,#1a1f38);box-shadow:inset 3px 0 0 var(--p-ind)}
+.s3n{display:flex;align-items:center;gap:10px;min-width:0}.s3n b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.s3n .av{width:28px;height:28px;font-size:11px}
+.s3t{display:flex;flex-direction:column;color:light-dark(#374151,#cbd5e1);min-width:0}.s3t i{font-style:normal;font-size:11.5px;color:var(--mute)}
+.s3r .warn{color:var(--c-warn);font-weight:500}.s3f{display:flex;justify-content:space-between;padding:10px 16px;font-size:12px}
+.stu3side{padding:18px}.s3sh{display:flex;gap:12px;align-items:center}.s3sh .av{width:40px;height:40px;font-size:13px}.s3sh b{display:block;font-size:15px;font-weight:600}.s3sh .meta{font-size:12px}
+.s3box{margin-top:16px;padding:12px 14px;border-radius:8px;background:var(--soft);display:flex;flex-direction:column;gap:2px}.s3bh{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}.s3bar{height:6px;border-radius:3px;background:light-dark(#e9ebf1,#232d3a);margin:6px 0 8px}.s3bar u{display:block;height:100%;border-radius:3px;background:var(--p-ind)}.s3box .meta{font-size:12px}
+.s3k{margin:16px 0 4px;font-size:12px;font-weight:600;color:var(--mute)}.s3l{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line2)}.s3l i{font-style:normal;color:var(--mute);margin-right:8px}
+.s3tg{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:6px 0}.s3tg>span{display:flex;flex-direction:column;font-weight:500}.s3tg .meta{font-weight:400;font-size:12px}
+.s3btns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.s3btns .btn{height:32px;min-height:0;padding:0 12px;border-radius:7px;font-size:13px;font-weight:500}.s3btns .btn.pri{flex:1}
+#v-home>.hero.stu3add{display:none}#v-home.adding>.hero.stu3add{display:grid;margin-bottom:16px}#v-home .hero.stu3add>div:first-child{display:none}#v-home .hero.stu3add{grid-template-columns:1fr!important;max-width:560px}
+.stu3add .addbox{position:relative}.stu3close{position:absolute;top:14px;right:14px}
+#v-home:not(.cardsview)>#stuCards,#v-home:not(.cardsview)>.stu3cardsh{display:none}#v-home.cardsview .stu3main{display:none}
+@media (max-width:900px){#v-home.hasside .stu3main{grid-template-columns:1fr}.s3h{display:none}.s3r{grid-template-columns:1fr auto;padding:10px 14px}.s3r>span:nth-child(n+2):not(:nth-child(5)){display:none}.stu3view{margin-left:0}}
+.s3sw{appearance:none;-webkit-appearance:none;flex:none;width:34px;height:20px;border-radius:10px;background:light-dark(#e5e7eb,#2a3340);position:relative;cursor:pointer;margin:0;min-height:0!important;border:0!important}.s3sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.15);transition:left .15s}.s3sw:checked{background:#818cf8}.s3sw:checked::after{left:16px}
+.s3t{white-space:nowrap}.s3t,.s3t i{overflow:hidden;text-overflow:ellipsis}
+.s3tg input.s3sw{width:34px!important;height:20px!important;min-width:0!important;padding:0!important}
+#v-home>.row:has(#toggleArch){display:none}
+.tgl{position:relative;flex:none;width:34px;height:20px;display:inline-block}.tgl input{position:absolute;inset:0;opacity:0;margin:0;width:100%!important;height:100%!important;cursor:pointer;z-index:1}.tgl i{position:absolute;inset:0;border-radius:10px;background:light-dark(#e5e7eb,#2a3340);transition:background .15s}.tgl i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.15);transition:left .15s}.tgl input:checked+i{background:#818cf8}.tgl input:checked+i::after{left:16px}.tgl input:focus-visible+i{outline:2px solid var(--blue);outline-offset:2px}
+
+/* 3.1 student page */
+.crumb{font-size:12px;color:var(--mute);margin:0 0 10px}.crumb a{color:var(--mute);text-decoration:none}.crumb a:hover{color:var(--blue)}.crumb span{margin:0 6px}
+h2.stu3h{font-size:22px!important;font-weight:600!important;letter-spacing:-.015em;margin:0}
+.stuhero .avatar.lg,.stuhero .av-lg{width:44px!important;height:44px!important;font-size:15px!important}
+.stuhero>.row .btn{height:32px;min-height:0;padding:0 12px;border-radius:7px;font-size:13px;font-weight:500}
+nav.dnav{display:flex!important;gap:22px!important;background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:0!important;margin:16px 0 18px!important}
+nav.dnav button{background:none!important;border:0!important;border-radius:0!important;padding:8px 0!important;min-height:0!important;color:var(--mute)!important;font-weight:500!important;box-shadow:none!important}
+nav.dnav button.on,nav.dnav button[aria-selected=true]{color:var(--ink)!important;box-shadow:inset 0 -2px 0 var(--acc)!important}
+.s3card{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:16px}
+
+.crumb{display:block!important;width:100%;grid-column:1/-1;text-align:left}
+.stuhero{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+nav.dnav button{flex:none!important;width:auto!important}
+
+/* 3.1 training plan: lessons on the left, next lesson and hours on the right */
+@media (min-width:1100px){
+.tp3{display:grid!important;grid-template-columns:minmax(0,1fr) 380px;column-gap:20px;align-items:start}
+.tp3>*{grid-column:1}
+.tp3>.tp3h,.tp3>.kstrip{grid-column:1/-1}
+.tp3>.tp3side{grid-column:2;grid-row:3 / span 200;display:flex;flex-direction:column;gap:14px;position:sticky;top:68px}
+.tp3side .hrsfold>div{display:flex!important;flex-direction:column;gap:12px}.tp3side .hrsfold>div>*{width:auto!important;max-width:none!important}.tp3side .panel h3{font-size:15px!important}
+}
+.tp3h .btn{height:32px;min-height:0;padding:0 12px;border-radius:7px;font-size:13px;font-weight:500}
+.tp3 .kstrip{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:0 0 12px!important}
+.tp3 .nextup{background:var(--sheet)!important;border:1px solid var(--line)!important;border-left:3px solid var(--p-ind)!important;border-radius:10px!important}
+.tp3 .req .bar{height:5px!important;border-radius:3px}.tp3 .req .bar i{background:var(--p-ind)!important}.tp3 .req.ok .bar i{background:var(--p-green)!important}
+.tp3 .req:not(.ok) .bar i[style*="width"]{background:var(--p-gold)!important}
+.tp3 details.stfold>summary h3.sect{font-size:14px!important;font-weight:600}
+.tp3 .lrow{border-radius:0!important;border-left:0!important;border-right:0!important;box-shadow:none!important}
+
+/* quick notes fold away */
+.qn .qnsum{display:none;align-items:center;gap:10px;font-size:12.5px;color:var(--c-warn)}.qn.qnclosed{background:none!important;border:0!important;padding:0 0 0 2px!important;margin:2px 0!important}.qn.qnclosed>*:not(.qnsum){display:none!important}.qn.qnclosed .qnsum{display:flex}
+.qn .qnh2{display:flex;align-items:center;gap:10px}.qn .qnh2 .qnh{flex:1}.qn .qnhint{font-size:12px;color:var(--mute)}.qn [data-qnhide]{min-height:0;height:24px;padding:0 8px}
+.qn{background:var(--soft)!important;border:1px solid var(--line)!important;border-radius:8px!important;padding:10px 12px!important}
+.qn .qnh{text-transform:none!important;letter-spacing:0!important;font-weight:600!important;color:var(--mute)!important}
+.qn .qnc{border-radius:13px!important}.qn .qnc.on{background:var(--blue2)!important;border-color:var(--p-ind)!important;color:var(--blue)!important}.qn .qnc.on.warn,.qn .qnc.on.iss{background:light-dark(#fbecc9,#2b2414)!important;border-color:var(--p-gold)!important;color:light-dark(#7a5410,#f2c46d)!important}
+
+/* 3.1 lesson screen */
+.lp3 h2{font-size:22px!important;font-weight:600!important;letter-spacing:-.015em}
+.lp3 .gwrap button,.lp3 .gbtn{min-height:0!important;height:28px!important;min-width:30px!important;border-radius:6px!important;background:light-dark(#f5f6f8,#1b242f)!important;border:0!important;color:var(--mute)!important;font-weight:500!important}
+.lp3 .gwrap button.on,.lp3 .gbtn.on{background:var(--blue2)!important;color:var(--blue)!important;box-shadow:inset 0 0 0 1.5px var(--p-ind)!important}
+.lp3 .timer button,.lp3 .timer .tbtn{border-radius:10px!important}
+
+/* 3.1 instructor aircraft */
+.aci .stu3main{grid-template-columns:minmax(0,1fr)}.aci.hasside .stu3main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
+.aci-h,.aci-r{display:grid;grid-template-columns:1.3fr 120px 1.6fr 1.9fr;gap:16px;align-items:center;padding:0 18px}
+.aci-h{height:36px;background:light-dark(#fafbfc,#18212b);border-bottom:1px solid var(--line);font-size:12px;font-weight:500;color:var(--mute)}
+.aci-r{width:100%;min-height:70px;border:0;border-bottom:1px solid var(--line2);background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}.aci-r:hover{background:var(--soft)}.aci-r.on{background:light-dark(#f7f7fe,#1a1f38);box-shadow:inset 3px 0 0 var(--p-ind)}
+.aci-ic{width:40px;height:30px;border-radius:6px;background:light-dark(#f1f3f7,#1b242f);color:var(--mute);display:grid;place-items:center}.aci-ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+.aci-sq,.aci-due{display:flex;flex-direction:column}.aci-sq b,.aci-due b{font-weight:500}.aci .wn{color:var(--c-warn)!important;font-weight:500}
+.aci-bar{display:block;height:4px;border-radius:2px;background:light-dark(#eef0f3,#232d3a);margin-top:6px;width:85%}.aci-bar u{display:block;height:100%;border-radius:2px;background:var(--p-ind)}.aci-bar u.w{background:var(--p-gold)}
+.aci-days{display:flex;gap:4px;margin-top:6px}.aci-days span{flex:1;text-align:center}.aci-days b{display:grid;place-items:center;height:26px;border-radius:5px;background:light-dark(#eef0f3,#232d3a);font-size:11px;font-weight:500;color:var(--mute)}.aci-days span.on b{background:var(--p-ind);color:#3f43a8}.aci-days span.over b{background:var(--p-gold);color:#5c3f07}.aci-days i{display:block;font-style:normal;font-size:11px;color:var(--mute);margin-top:4px}
+.aci-note{margin-top:10px;padding:10px 12px;border-radius:8px;background:light-dark(#fdf8ee,#2b2414);color:light-dark(#7a5410,#f2c46d);font-size:12.5px;line-height:1.45}
+.aci-sqc{padding:10px 12px;border:1px solid var(--line2);border-radius:8px;margin-top:6px;display:flex;flex-direction:column}.aci-sqc b{font-weight:500}
+.aci-in{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line2)}.aci-in>span:first-child{display:flex;flex-direction:column}.aci-in b{font-weight:500}.aci-in .meta{font-size:12px}
+@media (max-width:900px){.aci.hasside .stu3main{grid-template-columns:1fr}.aci-h{display:none}.aci-r{grid-template-columns:1fr auto;padding:10px 14px}.aci-r>span:nth-child(3),.aci-r>span:nth-child(4){display:none}}
+
+/* 3.1 weekly hours */
+.av3h{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:6px}.av3 h3{font-size:15px!important;font-weight:600;margin:0}.av3 .meta{margin:2px 0 0}
+.av3d{display:grid;grid-template-columns:110px 44px 1fr auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line2)}.av3d b{font-weight:500}
+.av3r{display:flex;flex-wrap:wrap;gap:8px 16px}.av3x{display:inline-flex;align-items:center;gap:6px}.av3x select{min-height:0!important;height:30px;padding:0 8px!important;border-radius:7px;border:1px solid var(--line);background:var(--sheet);font:inherit;font-weight:500}
+.av3s{margin-top:18px}.av3old{margin-top:16px}.av3old>summary{cursor:pointer;color:var(--blue);font-weight:500}
+.sthc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sthchip{font:inherit;font-size:13px;font-weight:500;height:32px;padding:0 12px;border-radius:16px;border:1px solid light-dark(#c3c9fb,#3a4170);background:var(--sheet,#fff);color:light-dark(#3f43a8,#a5b4fc);cursor:pointer}.sthchip:hover{background:light-dark(#f1f2fe,#1d2140)}
+.mt3h,.mt3r{display:grid;grid-template-columns:1.4fr 210px 150px 1.3fr;gap:14px;align-items:center}.mt3h{font-size:12px;color:var(--mute);font-weight:500;padding:6px 0}.mt3r{padding:10px 0;border-top:1px solid var(--line2)}.mt3r b{font-weight:500}
+.mt3v{display:inline-flex;align-items:center;gap:6px}.mt3v input{width:64px;min-height:0!important;height:30px;padding:0 8px!important;border-radius:7px}.mt3v select{min-height:0!important;height:30px;padding:0 6px!important;border-radius:7px}.mt3v.ro{height:30px;padding:0 10px;border-radius:7px;background:var(--soft);font-weight:500}
+@media (max-width:760px){.mt3h{display:none}.mt3r{grid-template-columns:1fr 1fr}}
+
+/* 3.1 page titles and section tabs everywhere: plain 22px titles, underline tabs */
+body:not(.stumode) .view>.card>h2:first-child,body:not(.stumode) .card>h2:first-child,body:not(.stumode) .card>.row:first-child h2{font-size:22px!important;font-weight:600!important;letter-spacing:-.015em}
+body:not(.stumode) .segtabs.scnav,body:not(.stumode) .segtabs.ovtabs{display:flex!important;gap:22px!important;background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:0!important;margin:12px 0 18px!important;width:auto!important}
+body:not(.stumode) .segtabs.scnav button,body:not(.stumode) .segtabs.ovtabs button{flex:none!important;background:none!important;border:0!important;border-radius:0!important;padding:8px 0!important;min-height:0!important;color:var(--mute)!important;font-weight:500!important;box-shadow:none!important}
+body:not(.stumode) .segtabs.scnav button.on,body:not(.stumode) .segtabs.scnav button[aria-selected=true],body:not(.stumode) .segtabs.ovtabs button.on{color:var(--ink)!important;box-shadow:inset 0 -2px 0 var(--acc)!important}
+body:not(.stumode) h3.sect{font-size:14px!important;font-weight:600!important;color:var(--ink)!important;text-transform:none!important;letter-spacing:0!important}
+body:not(.stumode) .setrow{border-color:var(--line2)!important}body:not(.stumode) .setrow .setl b{font-weight:500}
+body:not(.stumode) .panel>h3:first-child,body:not(.stumode) .panel h3[style*="font-size:22px"],body:not(.stumode) .panel h3[style*="font-size:19px"]{font-size:15px!important;font-weight:600!important}
+
+/* 3.1 office inbox */
+.s-inbox .inbchips{display:flex;flex-wrap:wrap;gap:6px;padding:0 18px 10px;border-bottom:1px solid var(--line2)}
+.s-inbox .inbchips button{font:inherit;font-size:12px;font-weight:500;min-height:0;height:26px;padding:0 10px;border-radius:13px;border:0;background:light-dark(#f3f4f6,#1b242f);color:light-dark(#4b5563,#cbd5e1);cursor:pointer}.s-inbox .inbchips button i{font-style:normal;opacity:.6;margin-left:2px}
+.s-inbox .inbchips button.on{background:light-dark(#1f2937,#e6ebf1);color:light-dark(#fff,#0d1218)}
+.s-inbox .inbh{display:flex;justify-content:space-between;align-items:center;padding:10px 18px 4px;font-size:12px;font-weight:600;color:var(--mute)}.s-inbox .inbh .btn,.s-inbox .inbh a{font-size:12px}
+.s-inbox .inbg .ofrow{padding:9px 18px!important;font-size:13px}
+.s-inbox .inbg+.inbg{border-top:1px solid var(--line2)}
+
+/* 3.1 maintenance coming-due timeline */
+.mdh,.mdr{display:grid;grid-template-columns:90px 1fr;margin-right:18px}.mdh{height:24px;border-bottom:1px solid var(--line2);font-size:11px;color:var(--mute)}.mdh>div,.mdr>div{position:relative}.mdh>div>span{position:absolute;top:5px;white-space:nowrap;transform:translateX(-50%)}.mdh>div>span:first-child{transform:none}
+.mdr{height:44px;border-bottom:1px solid var(--line2)}.mdr:last-child{border-bottom:0}.mdr>b{display:flex;align-items:center;padding-left:18px;font-size:12.5px;font-weight:600}.mdr>div>i{position:absolute;top:0;bottom:0;border-left:1px solid var(--line2)}
+.mdb{position:absolute;top:8px;bottom:8px;max-width:calc(100% - 4px);padding:0 8px;border-radius:6px;font-size:11.5px;font-weight:500;display:flex;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
+.mdb.fixed{background:light-dark(#e8ebfd,#1d2140);border:1px solid light-dark(#c3c9fb,#3a4170);color:light-dark(#3f43a8,#a5b4fc)}.mdb.likely{background:var(--sheet);border:1.5px dashed var(--p-ind);color:light-dark(#3f43a8,#a5b4fc)}
+.mdb.soon{background:light-dark(#fbecc9,#2b2414);border:1px solid var(--p-gold);color:light-dark(#7a5410,#f2c46d)}.mdb.shop{background:repeating-linear-gradient(135deg,light-dark(#fdf3df,#2b2414) 0 6px,light-dark(#fbecc9,#33290f) 6px 12px);border:1px solid var(--p-gold);color:light-dark(#7a5410,#f2c46d)}
+.mdnone{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:12px}
+.mxleg{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mute)}.mxleg i{width:14px;height:9px;border-radius:3px;margin-left:8px}.mxleg i.fx{background:#e8ebfd;border:1px solid #c3c9fb}.mxleg i.lk{border:1.5px dashed #a5b4fc}.mxleg i.sn{background:#fbecc9;border:1px solid #f2c46d}
+body:not(.stumode) .segtabs.mxtabs{display:flex!important;gap:22px!important;background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:0!important;margin:4px 0 14px!important;width:auto!important}
+body:not(.stumode) .segtabs.mxtabs button{flex:none!important;background:none!important;border:0!important;border-radius:0!important;padding:8px 0!important;min-height:0!important;color:var(--mute)!important;font-weight:500!important;box-shadow:none!important}
+body:not(.stumode) .segtabs.mxtabs button.on{color:var(--ink)!important;box-shadow:inset 0 -2px 0 var(--acc)!important}
+
+/* 3.1 student home */
+body.stumode{--line:light-dark(#eceef2,#232d3a);--soft:light-dark(#f8f9fc,#18212b)}
+.stuhome2>.ofhero{display:none!important}
+.sthero{display:grid;grid-template-columns:1fr 280px;gap:24px;align-items:center;background:linear-gradient(135deg,var(--sheet,#fff) 55%,light-dark(#f3f4fe,#1a1f38));border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin:4px 0 16px}
+.sth-tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:light-dark(#4f53b8,#a5b4fc);background:light-dark(#eef0fe,#1d2140);border-radius:12px;padding:3px 10px}
+.sthero h2{font-size:24px!important;font-weight:600!important;letter-spacing:-.015em;margin:10px 0 4px!important}.sthero p{margin:0;color:light-dark(#374151,#cbd5e1)}
+.sth-b{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.sth-b .btn{min-height:0;height:34px;padding:0 14px;border-radius:8px;font-size:13.5px;font-weight:500}.sth-b .btn.pri{background:#6366f1!important;border-color:#6366f1!important;color:#fff!important}
+.sth-r{display:flex;align-items:center;gap:14px;padding-left:24px;border-left:1px solid var(--line)}.sth-r b{display:block;font-weight:600}.sth-r span{font-size:12.5px;color:var(--mute)}
+.sth-ring{position:relative;width:92px;height:92px;flex:none}.sth-ring svg{width:100%;height:100%;color:var(--ink)}.sth-ring>span{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.1}.sth-ring b{font-size:19px}.sth-ring i{font-style:normal;font-size:10.5px;color:var(--mute)}
+.stuhome2 .ofstats{background:none!important;border:0!important;box-shadow:none!important;gap:12px!important}.stuhome2 .ofstats>.stat{background:var(--sheet)!important;border:1px solid var(--line)!important;border-radius:10px!important;box-shadow:none!important}
+.stuhome2 .ofquick{display:none!important}
+.stuhome2 .ofsec{border-radius:10px!important;box-shadow:none!important;border-color:var(--line)!important}.stuhome2 .ofsec>.ofsech h3{font-size:14px!important;font-weight:600!important}
+.stbk{display:flex;flex-direction:column;gap:1px}.stbk b{font-weight:500}
+#stuHours .stucard,#stuSlots .stucard{border-radius:10px;border:1px solid var(--line);box-shadow:none}
+@media (max-width:760px){.sthero{grid-template-columns:1fr;padding:18px}.sth-r{padding-left:0;border-left:0;border-top:1px solid var(--line);padding-top:14px}.sthero h2{font-size:21px!important}}
+
+body.stumode .stutabs{display:flex!important;gap:22px!important;background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:0!important;margin:12px 0 18px!important;overflow-x:auto}
+body.stumode .stutabs button{flex:none!important;background:none!important;border:0!important;border-radius:0!important;padding:8px 0!important;min-height:0!important;color:var(--mute)!important;font-weight:500!important;box-shadow:none!important;font-size:14px!important}
+body.stumode .stutabs button.on{color:var(--ink)!important;box-shadow:inset 0 -2px 0 #6366f1!important}
+body.stumode .stutop{background:none!important;border:0!important;box-shadow:none!important;padding:4px 0!important}
 </style>
 </head>
 <body>
@@ -1940,7 +2116,13 @@ body:not(.stumode) .tag,body:not(.stumode) .chip{border-radius:5px;font-weight:5
     <p class="meta" style="margin-top:16px">Training aid only. It doesn't replace the ACS, the POH, an official weather briefing, or an instructor's judgment.</p>
   </div></section>
   <section id="v-home" class="view">
-    <div class="hero">
+    <div class="stu3head"><div><h2>Students</h2><p class="meta" id="sync" style="margin:3px 0 0">Connecting to your club's records…</p></div><div class="stu3act"><button class="btn" type="button" id="stuImport">Import</button><button class="btn pri" type="button" id="addStuBtn">Add student</button></div></div>
+    <div class="stu3fil"><label class="stu3q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="stuQ" type="search" placeholder="Find a student" aria-label="Find a student" maxlength="60"></label>
+      <label class="sch3sel"><span>Instructor</span><select id="stuIns" aria-label="Instructor"><option value="">Everyone</option><option value="me">Mine</option></select></label>
+      <label class="sch3sel"><span>Status</span><select id="stuSt" aria-label="Status"><option value="cur">Current</option><option value="hold">On hold</option><option value="all">All</option></select></label>
+      <span class="seg sm stu3view"><button type="button" data-stuv="table">Table</button><button type="button" data-stuv="cards">Cards</button></span></div>
+    <div class="stu3main"><section class="stu3tbl" id="stuTable"><p class="meta" style="padding:16px">Loading…</p></section><aside class="stu3side" id="stuSide" hidden></aside></div>
+    <div class="hero stu3add">
       <div>
         <h2 class="htitle">Who are you teaching today?</h2>
         <p class="meta" id="sync" style="margin:6px 0 14px">Connecting to your club's records…</p>
@@ -1957,10 +2139,11 @@ body:not(.stumode) .tag,body:not(.stumode) .chip{border-radius:5px;font-weight:5
         <select id="newAc" class="f" aria-label="Aircraft type"></select>
         <button class="btn pri" type="submit">Add student</button>
         <p class="meta" id="addMsg" style="margin:0"></p>
+        <button type="button" class="btn ghost xs stu3close" id="addStuClose">Close</button>
       </form>
     </div>
     <div id="installHint"></div>
-    <h3 class="sect">Your students</h3>
+    <h3 class="sect stu3cardsh">Your students</h3>
     <div id="stuCards" class="cards"></div>
     <div class="row" style="margin-top:14px"><button class="btn ghost" id="toggleArch">Show archived students</button></div>
     <div id="archCards" class="cards" style="margin-top:10px"></div>
@@ -2211,7 +2394,7 @@ async function loadSchools() {
   store.set("ckr:schools", SCHOOLS);
 }
 const mapStu = r => ({ id: r.id, schoolId: r.school_id, name: r.name, goal: r.goal || "", createdBy: r.created_by, createdAt: Date.parse(r.created_at) || 0,
-  lastRoute: r.last_route || "r1", lastAt: r.last_at ? Date.parse(r.last_at) : 0, lastBy: r.last_by, routes: r.routes || {}, sharedAll: !!r.shared_all, wantsMore: !!r.wants_more, sharedWith: r.shared_with || [], shareUntil: r.share_until || {}, archived: !!r.archived, notes: r.notes || {}, staffOk: !!r.staff_ok });
+  lastRoute: r.last_route || "r1", lastAt: r.last_at ? Date.parse(r.last_at) : 0, lastBy: r.last_by, routes: r.routes || {}, sharedAll: !!r.shared_all, wantsMore: !!r.wants_more, selfBook: !!r.self_book, sharedWith: r.shared_with || [], shareUntil: r.share_until || {}, archived: !!r.archived, notes: r.notes || {}, staffOk: !!r.staff_ok });
 async function loadStudents() {
   const sc = school(); if (!sc) return;
   const [st1, mem] = await Promise.all([
@@ -2540,10 +2723,17 @@ function qnHtml(set, v, key) {
   // things another instructor picked that aren't in my chips still show
   const extraI = (v.i || []).filter(o => !set.i.includes(o)), extraG = Object.keys(g).filter(k => !set.g.some(gr => gr.k === k)).map(k => ({ k, l: (v.l || {})[k] || k.replace(/^c:/, ""), o: [g[k]], other: true }));
   const cls = (o, j) => j === 0 ? "good" : /inside|Within|^[+−]\d|Off 10°/.test(o) ? "warn" : "";
-  return `<div class="qn" data-qnk="${esc(key)}" data-qns="${esc(set.key)}"><span class="qnh">Quick notes</span>${[...set.g, ...extraG].map(gr => `<div class="qng"><span class="qnl">${esc(gr.l)}${gr.mine ? ` <span class="qnmine" title="Your own line">mine</span>` : gr.by ? ` <span class="qnby" title="Added by ${esc(who(gr.by) || "another instructor")}">${esc(initials(who(gr.by)))}</span>` : ""}</span>${gr.o.map((o, j) => `<button type="button" class="qnc ${gr.other ? "" : cls(o, j)} ${g[gr.k] === o ? "on" : ""}" data-qt="g" data-qg="${esc(gr.k)}" data-ql="${esc(gr.l)}" data-qo="${esc(o)}">${esc(o)}</button>`).join("")}</div>`).join("")}
+  return `<div class="qn ${QNO.open === key ? "" : "qnclosed"}" data-qnk="${esc(key)}" data-qns="${esc(set.key)}"><div class="qnsum"><span>${esc(qnText(v) || "No quick notes yet")}</span><button type="button" class="linkbtn" data-qnedit>${qnText(v) ? "Edit notes" : "Add quick notes"}</button></div><div class="qnh2"><span class="qnh">Quick notes</span><span class="qnhint">Closes when you grade the next one</span><button type="button" class="btn xs ghost" data-qnhide>Hide</button></div>${[...set.g, ...extraG].map(gr => `<div class="qng"><span class="qnl">${esc(gr.l)}${gr.mine ? ` <span class="qnmine" title="Your own line">mine</span>` : gr.by ? ` <span class="qnby" title="Added by ${esc(who(gr.by) || "another instructor")}">${esc(initials(who(gr.by)))}</span>` : ""}</span>${gr.o.map((o, j) => `<button type="button" class="qnc ${gr.other ? "" : cls(o, j)} ${g[gr.k] === o ? "on" : ""}" data-qt="g" data-qg="${esc(gr.k)}" data-ql="${esc(gr.l)}" data-qo="${esc(o)}">${esc(o)}</button>`).join("")}</div>`).join("")}
     <div class="qng"><span class="qnl">Issues</span>${[...set.i, ...extraI].map(o => `<button type="button" class="qnc iss ${set.myI.has(o) ? "mine" : set.by[o] ? "theirs" : ""} ${iss.has(o) ? "on" : ""}" data-qt="i" data-qo="${esc(o)}" ${set.by[o] ? `title="Added by ${esc(who(set.by[o]) || "another instructor")}"` : ""}>${esc(o)}${set.by[o] ? ` <span class="qnby">${esc(initials(who(set.by[o])))}</span>` : ""}</button>`).join("")}<button type="button" class="qnc qnplus" data-qnadd="i" title="Add your own chip">+ My chip</button></div>
     <div class="qnfoot"><button type="button" class="linkbtn" data-qnadd="g">+ My own line</button><button type="button" class="linkbtn" data-qnmine>Edit my quick notes</button></div><div class="qnform" hidden></div></div>`;
 }
+/* quick notes: only the maneuver just graded shows its panel; grading the next one folds it away, and Hide folds it too */
+const QNO = { open: null, seen: new Set(), at: 0 };
+function qnSync() { document.querySelectorAll(".qn").forEach(b => b.classList.toggle("qnclosed", b.dataset.qnk !== QNO.open)); }
+document.addEventListener("click", e => { const h = e.target.closest && e.target.closest("[data-qnhide]"); if (h) { QNO.open = null; qnSync(); return; }
+  const ed = e.target.closest && e.target.closest("[data-qnedit]"); if (ed) { const b = ed.closest(".qn"); QNO.open = b ? b.dataset.qnk : null; qnSync(); } });
+new MutationObserver(() => { const all = [...document.querySelectorAll(".qn[data-qnk]")], fresh = all.filter(b => !QNO.seen.has(b.dataset.qnk)); if (!fresh.length) return; fresh.forEach(b => QNO.seen.add(b.dataset.qnk));
+  if (fresh.length === 1 && Date.now() - QNO.at > 1500) QNO.open = fresh[0].dataset.qnk; QNO.at = Date.now(); qnSync(); }).observe(document.documentElement, { childList: true, subtree: true });
 function qnApply(v, b) {
   v = JSON.parse(JSON.stringify(v || {})); v.g = v.g || {}; v.i = v.i || []; v.l = v.l || {};
   if (b.dataset.qt === "g") { const k = b.dataset.qg; if (v.g[k] === b.dataset.qo) { delete v.g[k]; delete v.l[k]; } else { v.g[k] = b.dataset.qo; v.l[k] = b.dataset.ql; } }
@@ -2995,7 +3185,51 @@ function renderHome() { try { const nw = $("#newWs"); if (nw) { nw.innerHTML = n
       <span class="meta">${x.lastAt && last ? `${last.g} of ${last.n} graded on this route · ${ago(x.lastAt)}${x.lastBy ? " by " + esc(who(x.lastBy)) : ""}` : ""}${g ? ` · ${g} graded overall` : ""}</span>
       <div class="scbtns">${ckrMode(x) ? `<button class="btn pri" data-resume="${esc(x.id)}">${last ? "Resume checkride prep" : "Checkride prep"}</button><button class="btn" data-train="${esc(x.id)}">Training plan</button>` : `<button class="btn pri" data-rles="${esc(x.id)}">Resume lesson</button><button class="btn" data-train="${esc(x.id)}">Training plan</button><button class="btn" data-resume="${esc(x.id)}">Checkride prep</button>`}<button class="btn ghost" data-dash="${esc(x.id)}">Student page</button></div></article>`;
   }).join("") : `<p class="empty">No students yet. Add your first one above.</p>`;
+  try { stu3Bind(); stu3Table().catch(e => console.warn(e)); } catch (e) { console.warn(e); }
 }
+/* ---------- 3.1 students: one table, a summary beside it, the add form tucked behind a button ---------- */
+const STU3 = { q: "", ins: "", st: "cur", sel: null, view: null, data: null, bks: null };
+function stu3Bind() { const v = $("#v-home"); if (!v || v.dataset.b3) return; v.dataset.b3 = "1"; STU3.view = STU3.view || store.get("ckr:stuView", "table");
+  $("#addStuBtn").onclick = () => { v.classList.add("adding"); setTimeout(() => { const n = $("#newName"); if (n) n.focus(); }, 50); };
+  $("#addStuClose").onclick = () => v.classList.remove("adding");
+  $("#stuImport").onclick = () => { store.set("ckr:setcat", "students"); location.hash = "school"; };
+  $("#stuQ").oninput = e => { STU3.q = e.target.value.trim().toLowerCase(); stu3Paint(); };
+  $("#stuIns").onchange = e => { STU3.ins = e.target.value; stu3Paint(); };
+  $("#stuSt").onchange = e => { STU3.st = e.target.value; stu3Paint(); };
+  v.querySelectorAll("[data-stuv]").forEach(b => b.onclick = () => { STU3.view = b.dataset.stuv; store.set("ckr:stuView", STU3.view); stu3Paint(); }); }
+async function stu3Table() { const box = $("#stuTable"); if (!box) return; let data = [], bks = [];
+  try { data = await msData(); } catch (e) {}
+  try { const { data: b } = await SB.from("bookings").select("student_id, starts, ends, status, kind").eq("school_id", school().id).gte("starts", new Date().toISOString()); bks = (b || []).filter(z => z.status === "booked").sort((a, b2) => a.starts.localeCompare(b2.starts)); } catch (e) {}
+  STU3.data = new Map(data.map(z => [z.id, z])); STU3.bks = bks; stu3Paint(); }
+function stu3Row(x) { const z = STU3.data && STU3.data.get(x.id), ms = z ? msOf(z) : [], pl = z && z.y && z.plan ? planLessons(z.y, z.plan) : [], L = (z && z.plan && z.plan.L) || {}, dn = pl.filter(l => ["done", "credit", "skip"].includes((L[l.id] || {}).st)).length;
+  const last = z && z.last ? z.last : x.lastAt ? dayOf(new Date(x.lastAt).toISOString()) : "", days = last ? Math.max(0, Math.round((Date.parse(today() + "T12:00") - Date.parse(last + "T12:00")) / 864e5)) : null, nb = (STU3.bks || []).find(b => b.student_id === x.id), m = ms[0];
+  const stg = z && z.y && z.plan ? (() => { const nx = (z.next || nextOf(z.y, z.plan).l); const st = nx && nx.stage, all = (z.y.data && z.y.data.stages) || [], i = st ? all.indexOf(st) : -1; return st ? (st.name || st.title || (i >= 0 ? "Stage " + (i + 1) : "")) : ""; })() : "";
+  return { x, z, pct: pl.length ? Math.round(100 * dn / pl.length) : null, done: dn, total: pl.length, ms: m ? (m.t === "ckr" ? "Checkride " + fmtD(m.date).slice(0, 5) : m.t === "custom" ? (m.l.msLabel || "Milestone") : msName(m.l, m.t)) : "", days, nb, hold: holdOf(x), plan: z && z.y ? (z.y.name || "") : "", stg }; }
+function stu3Paint() { const v = $("#v-home"), box = $("#stuTable"), side = $("#stuSide"); if (!v || !box) return; const cards = STU3.view === "cards";
+  v.classList.toggle("cardsview", cards); v.querySelectorAll("[data-stuv]").forEach(b => b.classList.toggle("on", b.dataset.stuv === (cards ? "cards" : "table"))); if (cards) return;
+  const all = visibleStudents(), rows = all.map(stu3Row).filter(r => (!STU3.q || r.x.name.toLowerCase().includes(STU3.q)) && (!STU3.ins || r.x.createdBy === ME) && (STU3.st === "all" || (STU3.st === "hold" ? !!r.hold : !r.hold))).sort((a, b) => a.x.name.localeCompare(b.x.name));
+  const mine = all.filter(x => x.createdBy === ME).length, held = all.filter(x => holdOf(x)).length, sy = $("#sync"); if (sy && STU3.data) sy.textContent = [`${all.length} student${all.length === 1 ? "" : "s"}`, mine !== all.length ? `${mine} yours` : "", held ? `${held} on hold` : ""].filter(Boolean).join(" · ");
+  const av = n => `<span class="av">${esc(initials(n))}</span>`, when = b => { const d = dayOf(b.starts); return (d === today() ? "Today" : d === addDays(today(), 1) ? "Tomorrow" : new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })) + " " + dhAmPm(b.starts); };
+  box.innerHTML = rows.length ? `<div class="s3h"><span>Student</span><span>Training</span><span>Progress</span><span>Next milestone</span><span>Last flight</span><span>Next booking</span><span>Instructor</span></div>${rows.map(r => `<button type="button" class="s3r ${STU3.sel === r.x.id ? "on" : ""}" data-s3="${esc(r.x.id)}"><span class="s3n">${av(r.x.name)}<b>${esc(r.x.name)}</b>${r.hold ? `<span class="pill p-warn">On hold</span>` : ""}</span><span class="s3t">${esc(r.plan || "No plan yet")}${r.stg ? `<i>${esc(r.stg)}</i>` : ""}</span><span class="dsp">${r.pct == null ? `<span class="meta">–</span>` : `<i><u style="width:${r.pct}%"></u></i><span>${r.pct}%</span>`}</span><span>${esc(r.ms || "–")}</span><span class="${r.days != null && r.days > 14 ? "warn" : "meta"}">${r.days == null ? "–" : r.days + " d"}</span><span class="${r.nb ? "" : "meta"}">${r.nb ? esc(when(r.nb)) : "None"}</span><span class="meta">${r.x.createdBy === ME ? "You" : esc((who(r.x.createdBy) || "").split(" ")[0])}</span></button>`).join("")}<div class="s3f meta">${rows.length} student${rows.length === 1 ? "" : "s"}<button type="button" class="linkbtn" id="s3arch">${showArchived ? "Hide archived" : "Show archived"}</button></div>` : `<p class="meta" style="padding:16px">${all.length ? "No students match." : "No students yet. Add your first one."}</p>`;
+  box.querySelectorAll("[data-s3]").forEach(b => b.onclick = () => { STU3.sel = b.dataset.s3; stu3Paint(); });
+  { const ab = $("#s3arch"); if (ab) ab.onclick = () => { const t = $("#toggleArch"); if (t) t.click(); }; }
+  const sel = rows.find(r => r.x.id === STU3.sel) || (STU3.sel ? null : rows[0]); if (!side) return; if (!sel) { side.hidden = true; v.classList.remove("hasside"); return; }
+  STU3.sel = sel.x.id; box.querySelectorAll("[data-s3]").forEach(b => b.classList.toggle("on", b.dataset.s3 === sel.x.id)); side.hidden = false; v.classList.add("hasside");
+  const z = sel.z, L = (z && z.plan && z.plan.L) || {}, pl = z && z.y && z.plan ? planLessons(z.y, z.plan) : [], recent = pl.filter(l => (L[l.id] || {}).date && ["done", "prog"].includes((L[l.id] || {}).st)).sort((a, b) => (L[b.id].date || "").localeCompare(L[a.id].date || "")).slice(0, 3);
+  side.innerHTML = `<div class="s3sh">${av(sel.x.name)}<div><b>${esc(sel.x.name)}</b><span class="meta">${esc([sel.plan, sel.x.createdBy ? "with " + who(sel.x.createdBy) : ""].filter(Boolean).join(" · "))}</span></div></div>
+    <div class="s3box">${sel.pct == null ? `<span class="meta">No training plan yet.</span>` : `<div class="s3bh"><span>${sel.stg || "Progress"}</span><span>${sel.pct}%</span></div><div class="s3bar"><u style="width:${sel.pct}%"></u></div><b>${esc(sel.ms || "Keep going")}</b><span class="meta">${sel.done} of ${sel.total} lessons done</span>`}</div>
+    ${recent.length ? `<p class="s3k">Recent lessons</p>${recent.map(l => `<div class="s3l"><span><i>${esc(fmtD(L[l.id].date).slice(0, 5))}</i>${esc(l.title || l.code)}</span><span class="meta">${L[l.id].st === "prog" ? "In progress" : "Done"}</span></div>`).join("")}` : ""}
+    <p class="s3k">Booking</p><label class="s3tg"><span>Can book open hours<span class="meta">Sees the times their instructor has set as available and books them.</span></span><span class="tgl"><input type="checkbox" data-s3sb="${esc(sel.x.id)}" ${sel.x.selfBook ? "checked" : ""}><i></i></span></label><label class="s3tg"><span>Tell them when a flight opens up<span class="meta">They get a notice when a lesson is cancelled and can take the time.</span></span><span class="tgl"><input type="checkbox" data-s3wm="${esc(sel.x.id)}" ${sel.x.wantsMore ? "checked" : ""}><i></i></span></label>
+    <div class="s3btns"><button class="btn pri" data-s3go="${esc(sel.x.id)}">Open student</button><button class="btn" data-s3bk="${esc(sel.x.id)}">Book</button><button class="btn" data-s3les="${esc(sel.x.id)}">Log lesson</button></div>`;
+  side.querySelector("[data-s3go]").onclick = () => openStudent(sel.x.id, "student");
+  side.querySelector("[data-s3bk]").onclick = () => openBooking(null, { student_id: sel.x.id, day: today() });
+  side.querySelector("[data-s3les]").onclick = () => resumeLesson(sel.x.id);
+  side.querySelector("[data-s3wm]").onchange = e => setWantsMore(sel.x, e.target.checked, e.target);
+  side.querySelector("[data-s3sb]").onchange = e => setSelfBook(sel.x, e.target.checked, e.target); }
+async function setSelfBook(x, v, el) { const { error } = await SB.from("students").update({ self_book: v }).eq("id", x.id); if (error) { if (el) el.checked = !v; return alertMsg(/self_book|schema cache|column/i.test(error.message || "") ? "Booking open hours needs the latest database update (schema.sql)." : errText(error)); }
+  x.selfBook = v; bkToast(v ? `${x.name.split(" ")[0]} can book open hours now.` : `${x.name.split(" ")[0]} will ask for times.`); }
+async function setWantsMore(x, v, el) { const { error } = await SB.from("students").update({ wants_more: v }).eq("id", x.id); if (error) { if (el) el.checked = !v; return alertMsg(/wants_more|schema cache|column/i.test(error.message || "") ? "Open-flight notices need the latest database update (schema.sql)." : errText(error)); }
+  x.wantsMore = v; bkToast(v ? `${x.name.split(" ")[0]} will hear about open flights.` : `No more open-flight notices for ${x.name.split(" ")[0]}.`); }
 const ckrMode = x => ((notesOf(x).mode || {}).v === "checkride");
 const ckrChip = x => ckrMode(x) ? `<span class="hchip ckrm" title="Checkride mode: Resume goes to checkride prep">Checkride mode</span>` : "";
 async function setCkrMode(x, on) { await changeNotes(x, n => { n.mode = { v: on ? "checkride" : "training", at: Date.now(), by: ME }; }); }
@@ -3145,15 +3379,15 @@ async function renderDash() {
   }).join("");
   const tl = (t, bad) => `<li><span><b>${esc(t.code)}</b> ${esc(t.name)}<br><span class="meta">${t.n} graded${t.weak ? ` · ${t.weak} still weak` : ""}</span></span><b class="${bad ? (t.sc < 65 ? "badc" : "") : "good"}">${t.sc}%</b></li>`;
   el.innerHTML = `<div class="card">
-    <a href="#dashboard" class="btn" style="text-decoration:none;display:inline-flex;align-items:center;margin-bottom:10px">← All students</a>
+    <nav class="crumb" aria-label="Breadcrumb"><a href="#home">Students</a><span>/</span>${esc(x.name)}</nav>
     <div class="row stuhero" style="justify-content:space-between;align-items:center">
-      <div class="stuheroin">${avatar(x.name, "lg")}<div><h2 style="font-size:clamp(28px,3.4vw,40px)">${esc(x.name)}</h2><p class="meta" id="dContact" style="margin:2px 0 0"></p>
+      <div class="stuheroin">${avatar(x.name, "lg")}<div><h2 class="stu3h">${esc(x.name)}</h2><p class="meta" id="dContact" style="margin:2px 0 0"></p>
       <p class="meta" style="margin:4px 0 0">${x.goal ? "Checkride target: " + esc(x.goal) + " · " : ""}${x.createdBy ? "Added by " + esc(who(x.createdBy)) : "Added"}${x.createdAt ? " " + new Date(x.createdAt).toLocaleDateString() : ""}${lastAny ? " · last lesson " + ago(lastAny) : ""}</p></div></div>
-      <div class="row"><button class="btn sharebtn" id="dShare" title="Share with another instructor or hand off"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>${x.createdBy === ME || myRole() === "admin" ? "Share" : "Sharing"}${(x.sharedAll || (x.sharedWith || []).length) ? `<span class="shcount">${x.sharedAll ? "all" : x.sharedWith.length}</span>` : ""}</button>${ckrMode(x) ? `<button class="btn pri" id="dCkr">Resume checkride prep</button>` : `<button class="btn" id="dCkr">Checkride prep</button>`}<details class="lmore" ${OPEN_ALL() ? "open" : ""}><summary class="btn ghost">More</summary><div class="lmenu"><button class="btn ghost" id="dResume">Resume where we left off</button><label class="modesw" title="In checkride mode, Resume goes to checkride prep first"><input type="checkbox" id="dMode" ${ckrMode(x) ? "checked" : ""}> Checkride mode</label><button class="btn ghost" id="dCopy">Copy summary</button>${x.createdBy === ME || myRole() === "admin" ? `<button class="btn ghost" id="dMove">${isPersonal(school()) ? "Move to the school…" : SCHOOLS.some(isPersonal) ? "Make independent / move…" : "Move to another workspace…"}</button>` : ""}<button class="btn ghost" id="dManage">Edit student…</button></div></details></div>
+      <div class="row"><button class="btn sharebtn" id="dShare" title="Share with another instructor or hand off"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>${x.createdBy === ME || myRole() === "admin" ? "Share" : "Sharing"}${(x.sharedAll || (x.sharedWith || []).length) ? `<span class="shcount">${x.sharedAll ? "all" : x.sharedWith.length}</span>` : ""}</button>${feat("schedule") && canBook() ? `<button class="btn" id="dBook">Book</button>` : ""}${ckrMode(x) ? `<button class="btn pri" id="dCkr">Resume checkride prep</button>` : `<button class="btn" id="dCkr">Checkride prep</button><button class="btn pri" id="dStart">Start lesson</button>`}<details class="lmore" ${OPEN_ALL() ? "open" : ""}><summary class="btn ghost">More</summary><div class="lmenu"><button class="btn ghost" id="dResume">Resume where we left off</button><label class="modesw" title="In checkride mode, Resume goes to checkride prep first"><input type="checkbox" id="dMode" ${ckrMode(x) ? "checked" : ""}> Checkride mode</label><button class="btn ghost" id="dCopy">Copy summary</button>${x.createdBy === ME || myRole() === "admin" ? `<button class="btn ghost" id="dMove">${isPersonal(school()) ? "Move to the school…" : SCHOOLS.some(isPersonal) ? "Make independent / move…" : "Move to another workspace…"}</button>` : ""}<button class="btn ghost" id="dManage">Edit student…</button></div></details></div>
     </div>
     <p class="meta" id="dMsg" style="margin:4px 0 0"></p>
     <nav class="segtabs scnav dnav" role="tablist">${[["over", "Overview"], ["notes", "Remarks"], ["records", "Endorsements"], ["grades", "Grades"], ...(feat("studentApp") ? [["app", "Student app"]] : [])].map(([k, t]) => `<button role="tab" data-dst-go="${k}">${t}</button>`).join("")}</nav>
-    <div class="dst" data-dst="over"><div id="dTrain"></div></div>
+    <div class="dst" data-dst="over"><div class="s3card dofl"><label class="s3tg"><span>Tell ${esc(x.name.split(" ")[0])} when a flight opens up<span class="meta">A notice goes out when a lesson is cancelled, and ${esc(x.name.split(" ")[0])} can take the time. Off unless you or the office turn it on.</span></span><span class="tgl"><input type="checkbox" id="dWm" ${x.wantsMore ? "checked" : ""}><i></i></span></label><label class="s3tg"><span>${esc(x.name.split(" ")[0])} can book open hours<span class="meta">Sees the times their instructor has set as available and books them. <a href="#school" data-avlink>Set hours</a></span></span><span class="tgl"><input type="checkbox" id="dSb" ${x.selfBook ? "checked" : ""}><i></i></span></label></div><div id="dTrain"></div></div>
     <div class="dst" data-dst="notes"><div id="dNotes"></div></div>
     <div class="dst" data-dst="app"><div id="dStuApp"></div></div>
     <div class="dst" data-dst="records"><div id="dCert"></div></div>
@@ -3204,6 +3438,7 @@ async function renderDash() {
   $("#dResume").onclick = () => resumeLesson(x.id);
   fillReadiness(x, rts, prog);
   $("#dCkr").onclick = () => openStudent(x.id, "lesson", true);
+  { const bb = $("#dBook"); if (bb) bb.onclick = () => openBooking(null, { student_id: x.id, day: today() }); const sb = $("#dStart"); if (sb) sb.onclick = () => resumeLesson(x.id); const wm = $("#dWm"); if (wm) wm.onchange = e => setWantsMore(x, e.target.checked, e.target); const sbx = $("#dSb"); if (sbx) sbx.onchange = e => setSelfBook(x, e.target.checked, e.target); }
   $("#dMode").onchange = async e => { try { await setCkrMode(x, e.target.checked); renderDash(); } catch (er) { e.target.checked = !e.target.checked; $("#dMsg").textContent = er.message; } };
   resumePoint(x).then(rp => { const b = $("#dResume"); if (b && rp) { b.textContent = rpLabel(rp); b.title = (rp.l.code ? rp.l.code + ": " : "") + rp.l.title; } });
   $("#dShare").onclick = () => openShare(x.id); SB.rpc("person_contact", { p_student: x.id }).then(({ data: ct }) => { const el2 = $("#dContact"); if (!el2 || !ct || cur() !== x) return; el2.innerHTML = [ct.phone ? `<a href="${telHref(ct.phone)}">${esc(ct.phone)}</a>` : "", ct.email ? `<a href="mailto:${esc(ct.email)}">${esc(ct.email)}</a>` : "", (ct.emergency || {}).phone ? `emergency: ${esc(ct.emergency.name || "")} <a href="${telHref(ct.emergency.phone)}">${esc(ct.emergency.phone)}</a>` : ""].filter(Boolean).join(" · "); }, () => {}); { const mv = $("#dMove"); if (mv) mv.onclick = () => openMoveStudent(x); }
@@ -3535,7 +3770,7 @@ async function renderSchool(skipFetch) {
     ${feat("documents") ? `<div class="panel" id="docsBox" style="margin-top:18px"><p class="meta">Loading documents…</p></div>` : ""}</div>
     ${!admin && anySet() ? `<div class="sct" data-sct="setup"><div id="setupBox2" class="setwrap">${setSearchHtml()}${moreSetupHtml(false)}</div></div>` : ""}
     <div class="sct" data-sct="you">${mySetHtml()}${caps().teach && (settingsOf().firstFlight || {}).perCfi ? `<section class="setsec"><h3 class="sect">My discovery-flight message</h3><p class="meta setwhat">What prospects read before flying with you. Leave empty to use the school's.</p><div class="panel"><textarea id="myExpect" class="f" rows="3" maxlength="1200"></textarea></div></section>` : ""}${!admin && isChiefMe() ? `<section class="setsec" id="chiefExp"><h3 class="sect">Exports</h3><p class="meta setwhat">Endorsements and training records, ready for the FAA. Every export is logged.</p><div class="panel">${exportsHtml()}</div></section>` : ""}${indepBoxHtml()}
-    ${feat("availability") && caps().teach ? `<div class="panel" id="availBox" style="margin-top:18px"><p class="meta">Loading your availability…</p></div>` : ""}
+    ${feat("availability") && (caps().teach || caps().office || caps().admin) ? `<div class="panel" id="availBox" style="margin-top:18px"><p class="meta">Loading your availability…</p></div>` : ""}
     ${school() && settingsOf().kind !== "cfi" ? `<div class="panel" id="toBox" style="margin-top:18px"><p class="meta">Loading time off…</p></div>` : ""}
     <div class="panel" id="calBox" style="margin-top:18px"></div>
     <h3 class="sect">My records</h3><div class="panel"><p class="meta" style="margin:0 0 8px">Every endorsement you've given and lesson you've signed (14 CFR 61.189). They stay yours even if you leave this school, and nothing is ever deleted automatically.</p><div class="row"><button class="btn" id="myRecs">Download my records (spreadsheet)</button></div><p class="meta" id="recMsg" style="margin:6px 0 0"></p></div>
@@ -4076,8 +4311,11 @@ async function renderTraining() {
   const back = isPlan(key) && prev && !isPlan(prev) && prev.split("|")[0] === sid ? PLAN_Y[sid] : null;
   await keepPlace(el0, key, prev, same => { TR_SAME = same; return renderTraining0(); });
   try { fillIrCur(sid); } catch (e) {}
+  try { tp3Side(); } catch (e) {}
   if (back != null) requestAnimationFrame(() => scrollTo(0, back)); // back to the plan: where you left it
 }
+function tp3Side() { const c = document.querySelector("#trainBody .tp3"); if (!c) return; let sd = c.querySelector(":scope > .tp3side"); const nx = c.querySelector(":scope > .nextup"), hr = c.querySelector(":scope > .hrsfold"); if (!nx && !hr) return;
+  if (!sd) { sd = document.createElement("aside"); sd.className = "tp3side"; const k = c.querySelector(":scope > .kstrip"); if (k) k.after(sd); else c.appendChild(sd); } if (nx) sd.appendChild(nx); if (hr) sd.appendChild(hr); }
 async function renderTraining0() {
   const el = $("#trainBody"), x = cur(); if (!el) return;
   if (!x) { el.innerHTML = `<p class="empty">Choose a student on the <a href="#home">Students</a> tab first.</p>`; return; }
@@ -4106,8 +4344,8 @@ async function renderTraining0() {
   setCkrStage(x.id, !!(next && (next.prep || next.ckr)) || planLessons(y, plan).some(l => (l.prep || l.ckr) && ((plan.L || {})[l.id] || {}).st && !((plan.L || {})[l.id] || {}).prior));
   const h = planHours(y, plan), reqs = reqsOf(y);
   const reqRow = r => { if (r.hours) { const v = h[r.hours] || 0, okk = v >= r.min; return `<div class="req ${okk ? "ok" : ""}"><span>${esc(r.text)}${r.cfr ? ` <span class="meta">(${esc(r.cfr)})</span>` : ""}</span><span class="n"><b>${fmtH(v)}</b> / ${r.min}</span><div class="bar"><i style="width:${Math.min(100, 100 * v / r.min)}%"></i></div></div>`; } const c = (plan.R || {})[r.id] || {}; return `<label class="req chk ${c.done ? "ok" : ""}"><input type="checkbox" data-req="${esc(r.id)}" ${c.done ? "checked" : ""}> <span>${esc(r.text)}${c.done ? `<span class="meta"> · ${esc(c.date || "")} ${esc(who(c.by))}</span>` : ""}</span></label>`; };
-  el.innerHTML = `<div class="card">
-    <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="font-size:clamp(26px,3.4vw,38px)">${esc(x.name)} · Training plan</h2>
+  el.innerHTML = `<div class="card tp3">
+    <div class="row tp3h" style="justify-content:space-between;align-items:flex-end"><div><p class="crumb" style="margin:0 0 4px">Training</p><h2 class="stu3h">${esc(x.name)}</h2>
       <p class="meta" style="margin:4px 0 0">${PLANS.length > 1 || live.length > 1 ? `Syllabus: <select id="tpSwitch" class="f" style="min-height:32px;padding:2px 6px">${live.concat(SYLLABI.filter(z => z.archived && PLANS.some(p => p.yid === z.id))).map(z => `<option value="${esc(z.id)}" ${z.id === y.id ? "selected" : ""}>${PLANS.some(p => p.yid === z.id) ? "" : "Start: "}${esc(z.name)}</option>`).join("")}</select>` : esc(y.name)}</p></div>
       <div class="row"><label class="meta">Aircraft type <select id="tpAc" class="f" style="min-height:36px">${stuType(x) ? "" : `<option value="">Choose…</option>`}${acTypes().map(t => `<option ${stuType(x) === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label><button class="btn" id="tpUns">+ Log unscheduled lesson</button><details class="tpmore" ${OPEN_ALL() ? "open" : ""}><summary class="btn ghost">Plan tools</summary><div class="tpmenu"><button class="btn" id="tpAddL">+ Add lesson to plan</button><button class="btn" id="tpCombine">Combine lessons…</button>${canSyl() ? `<a class="btn ghost" href="#syllabus" id="tpEditSyl" style="text-decoration:none;display:inline-flex;align-items:center">Edit syllabus</a>` : ""}</div></details></div></div>
     <div class="kstrip"><span><b>${doneN}/${ls.length}</b> lessons</span><span><b>${fmtH(h.total)}</b> flight h${plan.P && priorTotal(plan.P) ? ` (incl. ${fmtH(priorTotal(plan.P))} previous)` : ""}</span><span class="meta">dual ${fmtH(h.dual)} · solo ${fmtH(h.solo)} · ground ${fmtH(h.gnd)}</span>${(plan.U || []).filter(u => !u.del).length ? `<span><b>${(plan.U || []).filter(u => !u.del).length}</b> unscheduled</span>` : ""}</div>
@@ -5223,7 +5461,7 @@ async function paintLesHobbs(box, x, lid, r, cb) {
       <label class="meta">Tach in<input id="lhTi" type="number" inputmode="decimal" step="0.1" min="0" value="${v("tach_in")}"></label>
       ${b.instructor_id || b.kind === "solo" ? `<label class="meta">${b.kind === "solo" ? "Dual given on this solo (hours)" : "Instruction time (hours)"}<input id="lhIh" type="number" inputmode="decimal" step="0.1" min="0" max="24" value="${b.status === "done" ? v("instr_hours") : ""}" placeholder="${b.kind === "solo" ? "none" : "same as the Hobbs"}"></label>` : ""}</div></details>`
       : `<p class="meta">No airplane on this booking.</p>${b.instructor_id ? `<label class="meta">Instruction time (hours)<input id="lhIh" type="number" inputmode="decimal" step="0.1" min="0" max="24" value="${v("instr_hours")}" placeholder="same as booked"></label>` : ""}`)
-    + (settingsOf().hobbsCheck === "photo" && !checker && !sent ? `<div class="row lhph">${photoPickHtml("lhPh", "Photo of the paper tin (required)", true)}</div>` : "")
+    + (settingsOf().hobbsCheck === "photo" && !checker && !sent ? `<div class="row lhph">${photoPickHtml("lhPh", "Photo of the flight sheet after the flight (required)", true)}</div>` : "")
     + `<div class="row" style="margin-top:8px"><button class="btn pri" id="lhGo">${!feat("billing") && checker ? "Save" : checker ? (sent ? "Check and charge" : "Save (counts as checked)") : sent ? "Save the correction" : "Send to the office"}</button>${sent ? `<button class="btn ghost" id="lhCancel">Keep what was sent</button>` : ""}</div>
     <p class="msg err" id="lhMsg"></p><p class="meta" style="margin:0">The Hobbs time becomes this lesson's flight time (logbook included). ${!feat("billing") ? "" : checker ? "You're billing staff, so saving checks it and makes the charges from your rates." : "The office checks it against the paper before anything is billed. Skip this if the office works from the paper or the binder."}</p>`;
   const N = id => { const i = $(id); if (!i || i.value.trim() === "") return null; const q = mxNum(i.value); return q == null ? NaN : q; };
@@ -5271,7 +5509,7 @@ async function renderPlanLesson0(x, y) {
   const items = isU ? [] : (l.items || []), xs = r.x || [], g = r.g || {};
   const hrsVal = k => r.hrs ? (r.hrs[k] ?? 0) : 0;
   const pair = !isU && l.link ? sylLessons(y, plan).find(z => z.id === l.link) : null;
-  el.innerHTML = `<div class="card ${!isU && l.endorse ? "isendorse" : ""} ${!isU && l.ckr && !items.length && !xs.length ? "isckr" : ""}">
+  el.innerHTML = `<div class="card lp3 ${!isU && l.endorse ? "isendorse" : ""} ${!isU && l.ckr && !items.length && !xs.length ? "isckr" : ""}">
     <div class="row" style="justify-content:space-between"><button class="btn" id="plBack">← Training plan</button><span class="meta" id="plSaved">Saved</span></div>
     <div id="dutyWarn"></div>
     ${lkind !== "GND" && minsLines(settingsOf().mins).length ? `<details class="minsfold"><summary class="meta"><b>School safety minimums</b> · check the weather against them</summary><ul class="stulist">${minsLines(settingsOf().mins).map(t => `<li>${esc(t)}</li>`).join("")}</ul></details>` : ""}
@@ -6583,6 +6821,7 @@ async function renderFleet(el, list) {
   el.innerHTML = `<div class="ofhome">${homeHero(`Fleet: ${rows.length} airplane${rows.length === 1 ? "" : "s"} · ${need ? need + " need" + (need === 1 ? "s" : "") + " a look" : "all good"}.${bks.length ? ` ${bks.length} booking${bks.length === 1 ? "" : "s"} today.` : ""}`)}
     <div class="ofstats">${homeTile("all", "s1", rows.length, "Airplanes", held ? `${held} on hold` : "none on hold", ICO.train)}${homeTile("need", "s2", need, "Need a look", need ? "inspections, squawks, tach" : "all good", ICO.shield)}${feat("squawks") ? homeTile("sq", "s3", nsq, "Open squawks", nsq ? "to fix" : "none open", ICO.note) : ""}${feat("schedule") ? homeTile("sched", "s4", bks.length, "Booked today", bks.length ? "see the list" : "nothing booked", `<svg viewBox="0 0 24 24">${NAVICO.schedule}</svg>`) : ""}</div>
     <div class="ofquick">${rows.length ? `<button class="qa" data-fq="tach"><span>${ICO.clock}</span>Log tach</button>` : ""}${feat("schedule") ? `<button class="qa" data-fq="book"><span>${ICO.clock}</span>Book maintenance</button>` : ""}${feat("squawks") && rows.length ? `<button class="qa" data-fq="sq"><span>${ICO.note}</span>Write up a squawk</button>` : ""}${mxOk ? "" : `<button class="qa" id="fleetAll"><span>${ICO.train}</span>All aircraft</button>`}</div>
+    ${mxOk ? homeSec("Coming due", `<div id="mxDue" class="mxdue"><div class="ofrow meta">Loading…</div></div>`, `<span class="mxleg"><i class="fx"></i>Due date<i class="lk"></i>Likely, from bookings<i class="sn"></i>Soon</span>`, "s-due") : ""}
     ${mxOk ? `<div class="mxwork">` : ""}${mxOk ? `<div class="segtabs mxtabs" role="tablist" aria-label="Maintenance">${MX_TABS.map(([k, n]) => `<button role="tab" data-mxt="${k}" class="${mxTabNow() === k ? "on" : ""}" aria-selected="${mxTabNow() === k}">${n}${k === "todo" ? ` <span class="mxtn"></span>` : ""}</button>`).join("")}</div>` : ""}
     <div id="mxDash" class="mxdash">${mxOk ? `<div class="ofrow meta">Loading…</div>` : `${alerts ? homeSec("Holds and alerts", `<div class="mxwarn" id="fleetAlerts">${alerts}</div>`, "", "s-unpaid fleetal") : ""}${homeSec("Airplanes, worst first", fleetHtml, "", "s-docs")}${feat("schedule") ? homeSec("Today on the schedule", schedHtml, `<a class="btn ghost xs" href="#schedule">Open schedule</a>`, "s-sched") : ""}`}</div>${mxOk ? "</div>" : ""}</div>`;
   el.querySelectorAll("[data-home]").forEach(b => b.onclick = () => { const k = b.dataset.home; if (k === "sched") location.hash = "schedule"; else if (k === "all") { AC_ALL = true; AC_FLEET = false; if (el.id === "overview") location.hash = "aircraft"; else renderAircraft(); } else if (mxOk) { store.set("ckr:mxtab", k === "need" || k === "sq" ? "todo" : "fleet"); paintMxTab($("#mxDash")); const bar = el.querySelector(".mxtabs"); if (bar) bar.scrollIntoView({ behavior: "smooth", block: "start" }); } else { const f = el.querySelector(".fleet"); if (f) f.scrollIntoView({ behavior: "smooth", block: "center" }); } });
@@ -6593,17 +6832,70 @@ async function renderFleet(el, list) {
     root.querySelectorAll("[data-fleet]").forEach(b => b.onclick = () => { ACV = { id: b.dataset.fleet, tab: "mx" }; if (inDash0) location.hash = "aircraft"; else renderAircraft(); scrollTo(0, 0); });
     root.querySelectorAll(".frow").forEach(r => r.onclick = e => { if (!e.target.closest("button")) r.querySelector("[data-fleet]").click(); });
     root.querySelectorAll("[data-acmx]").forEach(b => b.onclick = e => { e.stopPropagation(); openMx(acById(b.dataset.acmx), redraw); }); };
+  if (mxOk) mxDueFill($("#mxDue"), rows.map(r => r.x)).catch(e => console.warn(e));
   if (mxOk) { el.querySelectorAll("[data-mxt]").forEach(b => b.onclick = () => { store.set("ckr:mxtab", b.dataset.mxt); paintMxTab($("#mxDash")); });
     mxDash($("#mxDash"), rows.map(r => r.x), { rows, alerts, schedHtml, fleetHtml, bind: bindRows, redraw }).catch(e => console.warn(e)); }
   else { const fa = el.querySelector("#fleetAlerts"); if (fa) bindHoldAlerts(fa); bindRows(el); }
   if (el.querySelector("#fleetAll")) el.querySelector("#fleetAll").onclick = () => { AC_ALL = true; AC_FLEET = false; if (el.id === "overview") location.hash = "aircraft"; else renderAircraft(); };
 }
+/* ---------- 3.1 aircraft for instructors: squawks, what's coming due, the day each airplane will likely hit its hours, and when inspections were last done ---------- */
+let ACI_SEL = null;
+async function renderAcIns(el, list) { const acs = list.filter(x => x.dbId && x.tail); let sq = [], bks = [];
+  if (SB && feat("squawks")) { try { const { data } = await SB.from("squawks").select("*").eq("school_id", school().id); sq = (data || []).filter(z => z.status !== "fixed"); } catch (e) {} }
+  try { const { data } = await SB.from("bookings").select("aircraft_id, starts, ends, status, kind, student_id, who").eq("school_id", school().id).gte("starts", localIso(today())).lt("starts", localIso(addDays(today(), 60))); bks = (data || []).filter(b => b.status === "booked" && b.aircraft_id && b.kind !== "maintenance").sort((a, b) => a.starts.localeCompare(b.starts)); } catch (e) {}
+  const fc = a => { const m = mxState(a); if (m.left == null) return { m }; const mine = bks.filter(b => b.aircraft_id === a.dbId); let left = m.left, when = null, days = [];
+    for (let i = 0; i < 10; i++) { const d = addDays(today(), i), h = mine.filter(b => dayOf(b.starts) === d).reduce((n, b) => n + (Date.parse(b.ends) - Date.parse(b.starts)) / 36e5, 0); days.push({ d, h }); }
+    for (const b of mine) { left -= (Date.parse(b.ends) - Date.parse(b.starts)) / 36e5; if (left <= 0) { when = dayOf(b.starts); break; } }
+    if (!when && m.left > 0) { const daily = m.daily || 1; const lastD = mine.length ? dayOf(mine[mine.length - 1].starts) : today(); when = addDays(lastD, Math.ceil(Math.max(0, left) / daily)); }
+    let run = m.left; days.forEach(z => { run -= z.h; z.over = run <= 0 && z.h > 0 && !days.some(y => y.over); }); return { m, when, days, fromBk: mine.length > 0 }; };
+  const dl = d => new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+  const rows = acs.map(a => { const f = fc(a), s = sq.filter(z => z.aircraft_id === a.dbId), hold = f.m.hold; return { a, f, s, hold }; });
+  if (!rows.some(r => r.a.id === ACI_SEL)) ACI_SEL = (rows.find(r => r.f.m.left != null && r.f.m.left <= 10) || rows[0] || {}).a ? (rows.find(r => r.f.m.left != null && r.f.m.left <= 10) || rows[0]).a.id : null;
+  const ready = rows.filter(r => !r.hold).length;
+  const st = r => r.hold ? `<span class="pill p-warn">${r.hold.kind === "maintenance" ? "In the shop" : "On hold"}</span>` : `<span class="pill p-ok">Ready</span>`;
+  const due = r => { const m = r.f.m; if (r.hold) return `<b>${esc(holdLabel(r.hold))}</b><span class="meta">${r.hold.ends ? "Back " + esc(dl(r.hold.ends)) : ""}</span>`; if (m.left == null) return `<span class="meta">Not entered</span>`;
+    const soon = m.left <= 10 || (m.annDays != null && m.annDays <= 30), pct = Math.max(2, Math.min(100, 100 * (100 - Math.max(0, m.left)) / 100)); return `<b class="${soon ? "wn" : ""}">${m.left <= 0 ? "100-hour overdue" : `100-hour ${r.f.fromBk ? "likely" : "around"} ${esc(dl(r.f.when))}`}</b><span class="meta">${m.left > 0 ? m.left.toFixed(1) + " h left" : ""}${m.annDays != null ? ` · annual in ${m.annDays} days` : ""}</span><span class="aci-bar"><u class="${soon ? "w" : ""}" style="width:${pct}%"></u></span>`; };
+  el.innerHTML = `<div class="aci"><div class="stu3head"><div><h2>Aircraft</h2><p class="meta" style="margin:3px 0 0">${acs.length} airplane${acs.length === 1 ? "" : "s"} · ${ready} ready to fly${acs.length - ready ? ` · ${acs.length - ready} on hold` : ""}</p></div><div class="stu3act">${feat("squawks") ? `<button class="btn pri" id="aciSq">Report a squawk</button>` : ""}</div></div>
+    <div class="stu3main aci-main"><section class="stu3tbl"><div class="aci-h"><span>Aircraft</span><span>Status</span><span>Squawks</span><span>Maintenance ahead</span></div>
+      ${rows.map(r => `<button type="button" class="aci-r ${r.a.id === ACI_SEL ? "on" : ""}" data-aci="${esc(r.a.id)}"><span class="s3n"><span class="aci-ic">${NAVICO.aircraft ? `<svg viewBox="0 0 24 24">${NAVICO.aircraft}</svg>` : ""}</span><span><b>${esc(r.a.tail)}</b><span class="meta" style="display:block">${esc(r.a.model || "")}</span></span></span><span>${st(r)}</span><span class="aci-sq">${r.s.length ? `<b>${esc(r.s[0].text)}</b><span class="meta">${r.s.length > 1 ? `and ${r.s.length - 1} more` : r.s[0].status === "deferred" ? "Deferred" : "Open"}</span>` : `<span class="meta">None</span>`}</span><span class="aci-due">${due(r)}</span></button>`).join("")}
+      <div class="s3f meta">“Likely” dates come from the bookings already on the schedule</div></section><aside class="stu3side" id="aciSide"></aside></div></div>`;
+  el.querySelectorAll("[data-aci]").forEach(b => b.onclick = () => { ACI_SEL = b.dataset.aci; renderAcIns(el, list); });
+  { const q = $("#aciSq"); if (q) q.onclick = () => pickPlane(acs, "Write up a squawk on", a => openSquawkReport(a, () => renderAircraft())); }
+  const r = rows.find(z => z.a.id === ACI_SEL), side = $("#aciSide"); if (!r || !side) { if (side) side.hidden = true; return; } el.querySelector(".aci").classList.add("hasside"); $("#v-aircraft").classList.add("hasside");
+  const m = r.f.m, ins = inspList(r.a).filter(z => !z.off && (z.last || z.due || z.dueTach != null)), myNext = bks.find(b => b.aircraft_id === r.a.dbId && (b.student_id && STUDENTS.some(x => x.id === b.student_id)));
+  const ck = STUDENTS.map(x => ({ x, c: notesOf(x).ckrDate || {} })).find(z => z.c.d && z.c.ac === r.a.id && r.f.when && z.c.d >= r.f.when && z.c.d >= today());
+  side.innerHTML = `<div class="s3sh"><div><b>${esc(r.a.tail)}</b><span class="meta">${esc(r.a.model || "")}</span></div><span style="margin-left:auto">${st(r)}</span></div>
+    ${r.f.days ? `<p class="s3k">When it will hit its 100-hour</p><div class="aci-days">${r.f.days.slice(0, 7).map(z => `<span class="${z.over ? "over" : z.h ? "on" : ""}"><b>${z.h ? fmtH(z.h) + " h" : "–"}</b><i>${esc(new Date(z.d + "T12:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric" }))}</i></span>`).join("")}</div>
+      <div class="aci-note">${m.left <= 0 ? "Its 100-hour is overdue." : `Likely reaches 100 hours on <b>${esc(dl(r.f.when))}</b>.`}${ck ? ` ${esc(ck.x.name)}'s checkride on ${esc(dl(ck.c.d))} is booked in this airplane.` : ""}</div>` : ""}
+    <div class="s3k" style="display:flex;justify-content:space-between"><span>Squawks</span>${feat("squawks") ? `<button class="linkbtn" id="aciSq2">Report one</button>` : ""}</div>
+    ${r.s.length ? r.s.map(z => `<div class="aci-sqc"><b>${esc(z.text)}</b><span class="meta">${esc(mname(z.reported_by) || "")} · ${esc(fmtD(String(z.reported_at).slice(0, 10)))}${z.status === "deferred" ? " · deferred" : ""}${z.note ? " · " + esc(z.note) : ""}</span></div>`).join("") : `<p class="meta" style="margin:4px 0">None open.</p>`}
+    <p class="s3k">Required inspections</p>${ins.length ? ins.map(z => { const dd = z.due ? Math.round((new Date(z.due + "T12:00") - new Date(today() + "T12:00")) / 864e5) : null, hh = z.dueTach != null && m.tach != null ? z.dueTach - m.tach : null, w = (dd != null && dd <= 30) || (hh != null && hh <= 10);
+      return `<div class="aci-in"><span><b>${esc(z.name.replace(/\s*\(.*\)/, ""))}</b><span class="meta">${z.last ? "Last done " + esc(fmtD(z.last)) + (z.lastTach != null ? " · tach " + (+z.lastTach).toFixed(1) : "") : "Last done: not entered"}</span></span><span class="${w ? "wn" : "meta"}">${z.due ? "Due " + esc(fmtD(z.due)) : z.dueTach != null ? "Due at " + (+z.dueTach).toFixed(1) : ""}</span></div>`; }).join("") : `<p class="meta">Inspections not entered yet.</p>`}
+    ${myNext ? `<p class="meta" style="margin-top:12px">Next booking in it: <b>${esc(dl(dayOf(myNext.starts)))} ${esc(dhAmPm(myNext.starts))}</b></p>` : ""}
+    <div class="s3btns"><button class="btn" data-acgo2="${esc(r.a.id)}|mx" data-acgo="${esc(r.a.id)}|mx">Maintenance log</button><button class="btn" data-acgo2="${esc(r.a.id)}|card">Data card</button><button class="btn" data-acgo2="${esc(r.a.id)}|wb">Weight & balance</button></div>`;
+  { const q = $("#aciSq2"); if (q) q.onclick = () => openSquawkReport(r.a, () => renderAircraft()); }
+  side.querySelectorAll("[data-acgo2]").forEach(b => b.onclick = () => { const [id, tab] = b.dataset.acgo2.split("|"); ACV = { id, tab }; renderAircraft(); scrollTo(0, 0); }); }
+/* 3.1 maintenance: what's coming due in the next 60 days as labeled blocks (fixed dates solid, likely dates from bookings dashed, soon in gold) */
+async function mxDueFill(box, acs) { if (!box) return; acs = acs.filter(a => a.dbId && a.tail); let bks = [];
+  try { const { data } = await SB.from("bookings").select("aircraft_id, starts, ends, status, kind").eq("school_id", school().id).gte("starts", localIso(today())).lt("starts", localIso(addDays(today(), 61))); bks = (data || []).filter(b => b.status === "booked" && b.kind !== "maintenance"); } catch (e) {}
+  if (!box.isConnected) return; const D = 60, X = d => Math.max(0, Math.min(100, d / D * 100)), dd = iso => Math.round((new Date(iso + "T12:00") - new Date(today() + "T12:00")) / 864e5), dl = d => new Date(d + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  const KMAP = { annual: "annual", h100: "h100", oil: "oil", xpdr: "xpdr", pitot: "xpdr", elt: "elt", eltbat: "elt" };
+  const rows = acs.map(a => { const m = mxState(a), out = [], hold = m.hold;
+    if (hold) { const s0 = Math.max(0, dd(hold.starts)), e0 = hold.ends ? dd(hold.ends) + 1 : s0 + Math.max(1, Math.ceil(mxTimeFor("h100").days)); out.push({ a: s0, e: Math.max(e0, s0 + 1), t: "In the shop", k: "shop" }); }
+    inspList(a).filter(z => !z.off).forEach(z => { const tm = Math.max(0.5, mxTimeFor(KMAP[z.id] || "sq").days), short = z.name.replace(/\s*\(.*\)/, "").replace(" inspection", "");
+      if (z.id === "h100" && m.left != null) { let left = m.left, when = null; for (const b of bks.filter(b => b.aircraft_id === a.dbId).sort((x, y) => x.starts.localeCompare(y.starts))) { left -= (Date.parse(b.ends) - Date.parse(b.starts)) / 36e5; if (left <= 0) { when = dayOf(b.starts); break; } }
+        if (!when) when = addDays(today(), Math.ceil(Math.max(0, left) / (m.daily || 1))); const d0 = dd(when); if (d0 <= D) out.push({ a: d0, e: d0 + tm, t: `100-hr ~${dl(when)}${tm >= 1 ? " · " + (Math.round(tm * 10) / 10) + " day" + (tm === 1 ? "" : "s") : ""}`, k: d0 <= 7 ? "soon" : "likely" }); return; }
+      if (z.due) { const d0 = dd(z.due); if (d0 >= -3 && d0 <= D) out.push({ a: Math.max(0, d0), e: Math.max(0, d0) + tm, t: `${short} · ${dl(z.due)}`, k: d0 <= 7 ? "soon" : "fixed" }); } });
+    return { a, out }; });
+  const marks = [0, 10, 26, 41, 57].map(n => [n, dl(addDays(today(), n))]);
+  box.innerHTML = `<div class="mdh"><span></span><div>${marks.map(([n, t]) => `<span style="left:${X(n).toFixed(2)}%">${esc(t)}</span>`).join("")}</div></div>${rows.map(r => `<div class="mdr"><b>${esc(r.a.tail)}</b><div>${marks.slice(1).map(([n]) => `<i style="left:${X(n).toFixed(2)}%"></i>`).join("")}${r.out.map(z => `<span class="mdb ${z.k}" style="left:${X(z.a).toFixed(2)}%;min-width:${Math.max(X(z.e) - X(z.a), 0).toFixed(2)}%" title="${esc(z.t)}">${esc(z.t)}</span>`).join("")}${r.out.length ? "" : `<span class="meta mdnone">Nothing due in the next 60 days</span>`}</div></div>`).join("")}`; }
 async function renderAircraft() {
   const el = $("#acBody"); if (!el) return;
   el.innerHTML = `<p class="meta">Loading aircraft…</p>`;
   const list = await loadAircraft(); try { await loadHolds(); } catch (e) {}
   const a = ACV.id && acById(ACV.id);
   if (!a && (fleetHome() || AC_FLEET) && !AC_ALL) { await renderFleet(el, list); return; }
+  if (!a && !caps().maint && !caps().office && !caps().admin && list.some(x => x.dbId && x.tail)) { await renderAcIns(el, list); return; }
   if (!a) { const mxFirst = caps().maint && !caps().teach;
     el.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><h2 style="font-size:clamp(28px,3.4vw,40px)">Aircraft</h2>${caps().maint && school() ? `<button class="linkbtn" id="acFleet">Fleet board</button>` : ""}</div>${canAc() ? `<button class="btn pri" id="acAdd">+ Add aircraft</button>` : ""}</div>
       ${AC_ERR ? `<div class="warn" style="margin-top:10px">${esc(AC_ERR)}</div>` : ""}
@@ -7966,7 +8258,11 @@ function ckrReviewHtml(v) {
 function stuHome2Html(v) {
   if (!v) return stuHomeHtml(v);
   const nx = v.next, s = v.stage || {}, hw = hwOpen(v).filter(z => z.k).sort((a, b) => (a.kind === "prep") - (b.kind === "prep")), hrs = v.hours || {}, rq = s.reqs || [], rd = rq.filter(r => r.done).length, sec = (t, inner, cls, id) => homeSec(t, inner, "", cls, id);
-  return `<div class="ofhome stuhome2">${homeHero(nx ? `Next lesson: <b>${esc((nx.code ? nx.code + ": " : "") + nx.title)}</b>${nx.date ? ", " + esc(fmtD(nx.date)) : ""}.` : "All lessons complete. Great work!")}
+  const pct = s.skill != null ? Math.round(Math.max(0, Math.min(100, s.skill))) : rq.length ? Math.round(100 * rd / rq.length) : 0, R = 15.5, C = 2 * Math.PI * R, ck = v.ckr || v.checkride || null;
+  const hero = `<section class="sthero" id="stuHero"><div class="sth-l"><span class="sth-tag" id="stuHeroTag">${nx ? "Your next lesson" : "Training"}</span><h2 id="stuHeroWhen">${nx ? (nx.date ? esc(new Date(nx.date + "T12:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })) : esc((nx.code ? nx.code + ": " : "") + nx.title)) : "All lessons complete. Great work!"}</h2><p id="stuHeroWhat">${nx ? esc([(nx.code ? nx.code + ": " : "") + nx.title, (v.instr || []).length ? "with " + v.instr.join(", ") : ""].filter(Boolean).join(" · ")) : ""}</p>
+      <div class="sth-b">${nx ? `<button class="btn pri" data-stab="upcoming">Get ready</button>` : ""}${stuSee("logbook") ? `<button class="btn" data-stab="logbook">My logbook</button>` : ""}${(v.features || {}).practice === false || !stuSee("practice") ? "" : `<button class="btn" data-stab="practice">Practice</button>`}</div></div>
+    <div class="sth-r"><div class="sth-ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="${R}" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="3"/><circle cx="18" cy="18" r="${R}" fill="none" stroke="#a5b4fc" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(pct / 100 * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 18 18)"/></svg><span><b>${s.n || 1}</b><i>Stage</i></span></div><div><b>${esc(s.name || "Stage " + (s.n || 1))}</b><span>${rq.length ? `${rd} of ${rq.length} requirements done` : esc(s.word || "Getting started")}</span></div></div></section>`;
+  return `<div class="ofhome stuhome2">${homeHero(nx ? `Next lesson: <b>${esc((nx.code ? nx.code + ": " : "") + nx.title)}</b>${nx.date ? ", " + esc(fmtD(nx.date)) : ""}.` : "All lessons complete. Great work!")}${hero}
     <div class="ofstats">${homeTile("upcoming", "s1", nx && nx.date ? esc(fmtD(nx.date).slice(0, 5)) : "–", "Next lesson", nx ? `with ${esc(((v.instr || [])[0] || "your instructor").split(" ")[0])}` : "none planned", `<svg viewBox="0 0 24 24">${NAVICO.schedule}</svg>`, "stuNextT")}
       ${homeTile("homework", "s2", hw.length, "Homework", hw.length ? "to do" : "all done", ICO.file)}
       ${homeTile(stuSee("logbook") ? "logbook" : "stage", "s4", fmtH(hrs.total), "Flight hours", v.ratingKey === "instrument" ? `${fmtH(hrs.inst || 0)} instrument` : `${fmtH(hrs.solo)} solo · ${fmtH(hrs.xc)} cross-country`, ICO.train)}
@@ -7985,7 +8281,9 @@ async function fillStuBooked(body) {
   const el = body.querySelector("#stuBkList"); if (!el) return; const sid = STU && STU.student_id; let up = [];
   try { const { data } = await SB.from("bookings").select("*").eq("student_id", sid); up = (data || []).filter(b => b.status === "booked" && b.ends > new Date().toISOString()).sort((a, b) => a.starts.localeCompare(b.starts)).slice(0, 5); } catch (e) {}
   if (!el.isConnected) return; const box = el.parentElement;
-  box.innerHTML = up.length ? up.map(b => `<div class="ofrow tdrow k-${esc(b.kind)}"><span class="tdtime"><b>${esc(fmtD(dayOf(b.starts)).slice(0, 5))}</b><span class="meta">${hhmm(b.starts)}</span></span><span class="tdbar"></span><span><b>${esc(b.lesson_title || BK_KIND[b.kind])}</b><span class="meta">${hhmm(b.starts)}–${hhmm(b.ends)}${b.instructor_id ? "" : ""}</span></span></div>`).join("") : `<div class="ofrow meta">Nothing booked yet. The office or your instructor books your lessons.</div>`;
+  const spell = iso => new Date(iso).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) + " at " + new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  if (up[0]) { const hw = $("#stuHeroWhen"), ht = $("#stuHeroTag"), hx = $("#stuHeroWhat"), dd = Math.round((new Date(dayOf(up[0].starts) + "T12:00") - new Date(today() + "T12:00")) / 864e5); if (hw) hw.textContent = spell(up[0].starts); if (ht) ht.textContent = "Your next lesson · " + (dd === 0 ? "today" : dd === 1 ? "tomorrow" : "in " + dd + " days"); if (hx && up[0].lesson_title) hx.textContent = [up[0].lesson_title, Math.round((Date.parse(up[0].ends) - Date.parse(up[0].starts)) / 36e5 * 10) / 10 + " hours", hx.textContent.split(" · ").find(z => z.startsWith("with")) || ""].filter(Boolean).join(" · "); }
+  box.innerHTML = up.length ? up.map(b => `<div class="ofrow stbk"><b>${esc(b.lesson_title || BK_KIND[b.kind])}</b><span class="meta">${esc(spell(b.starts))}</span></div>`).join("") : `<div class="ofrow meta">Nothing booked yet. The office or your instructor books your lessons.</div>`;
   const t = $("#stuNextT"); if (t && up[0]) { t.querySelector(".statn").textContent = fmtD(dayOf(up[0].starts)).slice(0, 5); t.querySelector(".stats").textContent = "at " + hhmm(up[0].starts); }
 }
 function stuHomeHtml(v, preview) {
@@ -8017,7 +8315,7 @@ function renderStudentApp() {
   { const sw = $("#stuStaff"); if (sw) sw.onclick = () => { store.set("ckr:viewAs", "staff"); location.hash = ""; location.reload(); }; }
   el.querySelectorAll(".stutabs [data-stab]").forEach(b => b.onclick = () => { STU_TAB = b.dataset.stab; renderStudentApp(); scrollTo(0, 0); });
   const body = $("#stuBody");
-  if (STU_TAB === "home") { body.innerHTML = stuHome2Html(v); fillStuBooked(body); fillStuSlots(body).catch(() => {}); fillStuMore(body).catch(() => {}); body.querySelectorAll("[data-home]").forEach(b => b.onclick = () => { const k = b.dataset.home; STU_TAB = k === "stage" ? "home" : k; if (k === "stage") { const z = body.querySelector(".s-check"); if (z) z.scrollIntoView({ behavior: "smooth" }); return; } renderStudentApp(); scrollTo(0, 0); }); body.querySelectorAll("[data-stab]").forEach(b => b.onclick = () => { STU_TAB = b.dataset.stab; renderStudentApp(); scrollTo(0, 0); }); }
+  if (STU_TAB === "home") { body.innerHTML = stuHome2Html(v); fillStuBooked(body); fillStuSlots(body).catch(() => {}); fillStuHours(body).catch(() => {}); fillStuMore(body).catch(() => {}); body.querySelectorAll("[data-home]").forEach(b => b.onclick = () => { const k = b.dataset.home; STU_TAB = k === "stage" ? "home" : k; if (k === "stage") { const z = body.querySelector(".s-check"); if (z) z.scrollIntoView({ behavior: "smooth" }); return; } renderStudentApp(); scrollTo(0, 0); }); body.querySelectorAll("[data-stab]").forEach(b => b.onclick = () => { STU_TAB = b.dataset.stab; renderStudentApp(); scrollTo(0, 0); }); }
   else if (STU_TAB === "homework") renderStuHomework(body, v);
   else if (STU_TAB === "upcoming") renderStuUpcoming(body, v);
   else if (STU_TAB === "docs") renderStuDocs(body, v);
@@ -9092,7 +9390,7 @@ async function loadHolds(force) {
   const sc = school(); if (!sc || !SB) return HOLDS; if (!force && Date.now() - HOLDS_AT < 20000) return HOLDS;
   const [h, r] = await Promise.all([SB.from("aircraft_holds").select("*").eq("school_id", sc.id), SB.from("hold_requests").select("*").eq("school_id", sc.id)]);
   if (!h.error) { HOLDS = (h.data || []).sort((a, b) => String(b.placed_at).localeCompare(String(a.placed_at))); store.set("ckr:holds:" + sc.id, HOLDS); } else if (netFail(h.error)) HOLDS = store.get("ckr:holds:" + sc.id, []);
-  if (!r.error) HREQ = r.data || []; HOLDS_AT = Date.now(); return HOLDS;
+  if (!r.error) HREQ = r.data || []; HOLDS_AT = Date.now(); try { MXAVG = mxAverages(HOLDS); } catch (e) {} return HOLDS;
 }
 const acHold = a => HOLDS.find(h => h.aircraft_id === a.dbId && holdActive(h)) || null;
 const HOLD_KIND = { checkride: "Checkride", maintenance: "Maintenance", other: "Other", financial: "Financial" };
@@ -9397,6 +9695,9 @@ function openGaps(list, d) { const H0 = 7 * 60, H1 = 19 * 60, mins = iso => { co
   const busy = list.filter(b => b.status !== "cancelled").map(b => [mins(b.starts), mins(b.ends)]).sort((x, y) => x[0] - y[0]), out = [];
   busy.forEach(([s0, e0]) => { if (s0 - t >= 60 && t < H1) out.push([t, Math.min(s0, H1)]); t = Math.max(t, e0); }); if (H1 - t >= 60) out.push([t, H1]);
   return out.filter(([a, b2]) => b2 - a >= 60).map(([a, b2]) => ({ s: pad2(Math.floor(a / 60)) + ":" + pad2(a % 60), e: pad2(Math.floor(b2 / 60)) + ":" + pad2(b2 % 60) })); }
+// exact weekly hours (when set) win over the rough morning / afternoon / evening blocks: everything outside them shows as off
+function avHoursOff(u, d) { const h = ((((SCH.avail || []).find(a => a.user_id === u) || {}).data || {}).hours); if (!h || !Object.keys(h).length) return null; const rs = (h[DAYS[dowOf(d)]] || []).map(r => r.map(t => { const [a, b] = String(t).split(":").map(Number); return a * 60 + (b || 0); })).sort((a, b) => a[0] - b[0]);
+  const out = []; let cur = 0; rs.forEach(([a, e]) => { if (a > cur) out.push([cur, a]); cur = Math.max(cur, e); }); if (cur < 1440) out.push([cur, 1440]); return out; }
 async function renderSchedule() {
   const el = $("#schedBody"); if (!el) return; const c = caps(); if (!SCH.prefV) { SCH.prefV = true; const pv = myPref("schView"); if (pv) SCH.view = pv; }
   try { await Promise.all([loadAircraft(), loadHolds(), loadTimeOff()]); if (!MEMBERS.length) { const m = await memberQuery(school().id); if (!m.error) MEMBERS = m.data || []; } await schedPeople(); } catch (e) {}
@@ -9427,7 +9728,7 @@ async function renderSchedule() {
   const ampm = m => { const h = Math.floor(m / 60) % 24, mi = m % 60; return `${h % 12 || 12}${mi ? ":" + pad2(mi) : ""}${h < 12 ? "a" : "p"}`; };
   const minOf = iso => { const x = new Date(iso); return x.getHours() * 60 + x.getMinutes(); };
   if ((v === "board" || v === "wboard") && !SCH.avail) { try { const { data } = await SB.from("availability").select("*").eq("school_id", school().id); SCH.avail = data || []; } catch (e) { SCH.avail = []; } }
-  const offFor = (u, d) => { const bl = ((((SCH.avail || []).find(a => a.user_id === u) || {}).data || {}).blocks || {})[DAYS[dowOf(d)]] || {}; return [["am", 360, 720], ["pm", 720, 1020], ["eve", 1020, 1320]].filter(([k]) => bl[k] === "no").map(z => [z[1], z[2]]); };
+  const offFor = (u, d) => { const hrs0 = avHoursOff(u, d); if (hrs0) return hrs0; const bl = ((((SCH.avail || []).find(a => a.user_id === u) || {}).data || {}).blocks || {})[DAYS[dowOf(d)]] || {}; return [["am", 360, 720], ["pm", 720, 1020], ["eve", 1020, 1320]].filter(([k]) => bl[k] === "no").map(z => [z[1], z[2]]); };
   const rowsFor = () => [
     ...acs.filter(a => !f.ac || a.dbId === f.ac).map(a => ({ kind: "ac", key: a.dbId, name: a.tail, sub: a.model || "", dot: acColor(a.dbId), on: b => b.aircraft_id === a.dbId, held: d => holdOn(a.dbId, d) })),
     ...(shown.some(b => !b.aircraft_id && b.kind !== "maintenance") && !f.ac ? [{ kind: "gnd", key: "", name: "No airplane", sub: "ground and sim", dot: kindColor("ground"), on: b => !b.aircraft_id }] : []),
@@ -9471,7 +9772,7 @@ async function renderSchedule() {
     const days = [...Array(7)].map((_, i) => addDays(weekStart, i)), by = SCH.by === "ins" ? "ins" : "ac";
     if (by === "ins" && !SCH.avail) { try { const { data } = await SB.from("availability").select("*").eq("school_id", school().id); SCH.avail = data || []; } catch (e) { SCH.avail = []; } }
     const slotH = { am: [6, 12], pm: [12, 17], eve: [17, 22] };
-    const offOf = (u, d) => { const bl = ((((SCH.avail || []).find(a => a.user_id === u) || {}).data || {}).blocks || {})[DAYS[dowOf(d)]] || {}; return ["am", "pm", "eve"].filter(k => bl[k] === "no").map(k => slotH[k]); };
+    const offOf = (u, d) => { const h0 = avHoursOff(u, d); if (h0) return h0.map(([a, e]) => [a / 60, e / 60]); const bl = ((((SCH.avail || []).find(a => a.user_id === u) || {}).data || {}).blocks || {})[DAYS[dowOf(d)]] || {}; return ["am", "pm", "eve"].filter(k => bl[k] === "no").map(k => slotH[k]); };
     const res = by === "ac" ? [...acs.filter(a => !f.ac || a.dbId === f.ac).map(a => ({ key: a.dbId, name: a.tail, short: String(a.tail).replace(/^N/i, "").slice(0, 4), sub: a.model || "", list: d => shown.filter(b => dayOf(b.starts) === d && b.aircraft_id === a.dbId), held: d => holdOn(a.dbId, d), drop: a.dbId })),
         ...(f.ac ? [] : [{ key: "ground", name: "Ground", short: "Gnd", sub: "lessons with no airplane", list: d => shown.filter(b => dayOf(b.starts) === d && !b.aircraft_id), held: () => null, drop: "" }])]
       : teachers.filter(m => !f.ins || m.user_id === f.ins).map(m => ({ key: m.user_id, name: m.display_name, short: initials(m.display_name), sub: m.user_id === ME ? "you" : "", list: d => shown.filter(b => dayOf(b.starts) === d && b.instructor_id === m.user_id), held: () => null, off: d => offOf(m.user_id, d), ins: m.user_id,
@@ -9531,17 +9832,21 @@ async function renderSchedule() {
       <p class="meta" style="margin:6px 0 0">${canBook() ? "Tap a free time to book it. " : ""}<span class="schswipe">Swipe left or right for another day.</span></p>`;
   }
   const nF = (f.ac ? 1 : 0) + (f.ins && f.ins !== ME ? 1 : 0) + (SCH.hideKeys || []).filter(k => k.startsWith("k:")).length, wk = [...Array(7)].map((_, i) => addDays(weekStart, i));
-  el.innerHTML = `<div class="card schedcard">
-    <div class="schtop"><h2 style="font-size:clamp(26px,3.2vw,36px);margin:0">Schedule</h2>${(() => { const outs = (TOFF || []).filter(t => t.status === "approved" && t.starts <= SCH.day && t.ends >= SCH.day); return outs.length ? `<span class="schout" title="Time off">${ICO.clock}Out ${esc(fmtD(SCH.day))}: ${esc(outs.map(t => (mname(t.user_id) || "Someone").split(" ")[0] + (t.part === "am" ? " (AM)" : t.part === "pm" ? " (PM)" : "")).join(", "))}</span>` : ""; })()}</div>
-    <div class="schnav"><div class="schnavl"><button class="btn ghost schar" id="schPrev" aria-label="Earlier">‹</button><label class="schdate"><span>${esc(title)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><input type="date" id="schDay" value="${SCH.day}" aria-label="Pick a day"></label><button class="btn ghost schar" id="schNext" aria-label="Later">›</button>${SCH.day !== today() ? `<button class="btn xs" id="schToday">Today</button>` : `<button class="btn xs" id="schToday" hidden>Today</button>`}</div>
-      ${canBook() ? `<button class="btn pri" id="schNew">+ Book</button>` : ""}${canBook() && (caps().teach || caps().office || caps().admin) ? `<button class="btn" id="schOffer" title="Offer free time to students who want more flying">Offer a slot</button>` : ""}<div class="seg schviews">${[["board", "Day"], ["wboard", "Week"], ["month", "Month"], ["list", "List"], ...(window.__CKR_TEST || store.get("ckr:legacyViews", false) ? [["week", "Timeline"], ["day", "Columns"]] : [])].map(([k, t]) => `<button data-schv="${k}" class="${v === k || (v === "day" && k === "board") || (v === "week" && k === "wboard") ? "on" : ""}">${t}</button>`).join("")}</div></div>
+  const sumN = shown.filter(b => v === "board" || v === "day" ? dayOf(b.starts) === SCH.day : true).filter(b => b.kind !== "maintenance").length, heldN = acs.filter(a => holdOn(a.dbId, SCH.day)).length;
+  const outsTxt = (() => { const outs = (TOFF || []).filter(t => t.status === "approved" && t.starts <= SCH.day && t.ends >= SCH.day); return outs.length ? `Out: ${outs.map(t => (mname(t.user_id) || "Someone").split(" ")[0] + (t.part === "am" ? " (AM)" : t.part === "pm" ? " (PM)" : "")).join(", ")}` : ""; })();
+  const hk0 = new Set(SCH.hideKeys || []), nTypes = Object.keys(BK_KIND).filter(k => !hk0.has("k:" + k)).length;
+  el.innerHTML = `<div class="card schedcard sch3">
+    <div class="sch3head"><div class="sch3t"><h2>Schedule</h2><p class="meta">${[esc(title), sumN ? `${sumN} booking${sumN === 1 ? "" : "s"}` : "nothing booked", heldN ? `${heldN} airplane${heldN === 1 ? "" : "s"} on hold` : "", outsTxt ? `<span class="schout">${esc(outsTxt)}</span>` : ""].filter(Boolean).join(" · ")}</p></div>
+      <div class="sch3act schnav"><div class="schnavl sch3step"><button class="btn ghost schar" id="schPrev" aria-label="Earlier">‹</button><label class="schdate"><span>${SCH.day === today() && (v === "board" || v === "day") ? "Today" : esc(title)}</span><input type="date" id="schDay" value="${SCH.day}" aria-label="Pick a day"></label><button class="btn ghost schar" id="schNext" aria-label="Later">›</button></div>${SCH.day !== today() ? `<button class="btn xs" id="schToday">Today</button>` : `<button class="btn xs" id="schToday" hidden>Today</button>`}
+        <div class="seg schviews">${[["board", "Day"], ["wboard", "Week"], ["month", "Month"], ["list", "List"], ...(window.__CKR_TEST || store.get("ckr:legacyViews", false) ? [["week", "Timeline"], ["day", "Columns"]] : [])].map(([k, t]) => `<button data-schv="${k}" class="${v === k || (v === "day" && k === "board") || (v === "week" && k === "wboard") ? "on" : ""}">${t}</button>`).join("")}</div>
+        ${canBook() && (caps().teach || caps().office || caps().admin) ? `<button class="btn" id="schOffer" title="Offer free time to students who want more flying">Offer a slot</button>` : ""}${canBook() ? `<button class="btn pri" id="schNew">New booking</button>` : ""}</div></div>
     ${v === "day" || v === "board" ? `<div class="daystrip">${wk.map(d => { const n = shown.filter(b => dayOf(b.starts) === d).length; return `<button data-calday="${d}" class="${d === SCH.day && (v === "day" || v === "board") ? "sel" : ""} ${d === today() ? "today" : ""}"><span>${new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "narrow" })}</span><b>${+d.slice(8)}</b><i class="${n ? "on" : ""}"></i></button>`; }).join("")}</div>` : ""}
-    <div class="schfil">${c.teach ? `<div class="seg"><button data-mine="0" class="${f.ins === ME ? "" : "on"}">Everyone</button><button data-mine="1" class="${f.ins === ME ? "on" : ""}">My flights</button></div>` : ""}
-      <details class="schf" ${nF || OPEN_ALL() ? "open" : ""}><summary class="btn ghost xs">Filter${nF ? " (" + nF + ")" : ""}</summary><div class="row" style="margin-top:6px"><select id="schAc" class="f" aria-label="Airplane"><option value="">All airplanes</option>${acs.map(a => `<option value="${esc(a.dbId)}" ${f.ac === a.dbId ? "selected" : ""}>${esc(a.tail)}</option>`).join("")}</select>
-      <select id="schIns" class="f" aria-label="Instructor"><option value="">All instructors</option>${c.teach ? `<option value="${esc(ME)}" ${f.ins === ME ? "selected" : ""}>My flights</option>` : ""}${teachers.filter(m => m.user_id !== ME).map(m => `<option value="${esc(m.user_id)}" ${f.ins === m.user_id ? "selected" : ""}>${esc(m.display_name)}</option>`).join("")}</select>
-      ${(() => { const hk = new Set(SCH.hideKeys || []); return `<div class="fgrp"><span class="meta">Lesson types</span>${Object.keys(BK_KIND).map(k => `<label class="ckl"><input type="checkbox" data-fk="k:${k}" ${hk.has("k:" + k) ? "" : "checked"}> <span>${esc(BK_KIND[k])}</span></label>`).join("")}</div>`; })()}</div></details></div>
+    <div class="schfil sch3fil">${c.teach ? `<div class="seg"><button data-mine="0" class="${f.ins === ME ? "" : "on"}">Everyone</button><button data-mine="1" class="${f.ins === ME ? "on" : ""}">My flights</button></div>` : ""}
+      <label class="sch3sel"><span>Aircraft</span><select id="schAc" aria-label="Airplane"><option value="">All</option>${acs.map(a => `<option value="${esc(a.dbId)}" ${f.ac === a.dbId ? "selected" : ""}>${esc(a.tail)}</option>`).join("")}</select></label>
+      <label class="sch3sel"><span>Instructor</span><select id="schIns" aria-label="Instructor"><option value="">Everyone</option>${c.teach ? `<option value="${esc(ME)}" ${f.ins === ME ? "selected" : ""}>Me</option>` : ""}${teachers.filter(m => m.user_id !== ME).map(m => `<option value="${esc(m.user_id)}" ${f.ins === m.user_id ? "selected" : ""}>${esc(m.display_name)}</option>`).join("")}</select></label>
+      <details class="schf sch3type" ${OPEN_ALL() ? "open" : ""}><summary class="sch3sel"><span>Type</span><b>${nTypes === Object.keys(BK_KIND).length ? "All" : nTypes + " of " + Object.keys(BK_KIND).length}</b></summary><div class="sch3pop"><div class="fgrp">${Object.keys(BK_KIND).map(k => `<label class="ckl"><input type="checkbox" data-fk="k:${k}" ${hk0.has("k:" + k) ? "" : "checked"}> <span>${esc(BK_KIND[k])}</span></label>`).join("")}</div></div></details>
+      <span class="sch3chips">${unfinished.length ? `<details class="tofinish sch3chip warn"><summary>${unfinished.length} flight${unfinished.length === 1 ? "" : "s"} to close out</summary><div class="sch3pop">${unfinished.slice(0, 8).map(b => `<button class="linkbtn" data-bk="${esc(b.id)}">${esc(fmtD(dayOf(b.starts)))} ${hhmm(b.starts)} · ${label(b)}</button>`).join("")}</div></details>` : ""}${(SCH.reqs || []).filter(r => r.status === "pending").length ? `<span class="sch3chip">${(SCH.reqs || []).filter(r => r.status === "pending").length} request${(SCH.reqs || []).filter(r => r.status === "pending").length === 1 ? "" : "s"} waiting</span>` : ""}</span></div>
     ${SCH.err ? `<div class="warn">${esc(SCH.err)}</div>` : ""}
-    ${unfinished.length ? `<details class="tofinish"><summary><b>${unfinished.length} flight${unfinished.length === 1 ? "" : "s"} to finish</b> <span class="meta">add Hobbs and tach</span></summary>${unfinished.slice(0, 8).map(b => `<button class="linkbtn" data-bk="${esc(b.id)}">${esc(fmtD(dayOf(b.starts)))} ${hhmm(b.starts)} · ${label(b)}</button>`).join("")}</details>` : ""}
     ${!acs.length ? `<p class="meta">Add your airplanes on the Aircraft tab to book them here.</p>` : ""}
     ${body}</div>`;
   const go = d => { SCH.day = d; renderSchedule(); }, step = v === "month" ? 30 : v === "week" || v === "wboard" ? 7 : 1;
@@ -11037,7 +11342,7 @@ function openRentFinish(z, br) { if (!z) return; const get = {};
   dlgShell(`Finish your rental: ${esc(z.tail || "")}`, `<div class="bkform"><p class="meta" style="margin:0">${esc(fmtD(dayOf(z.starts)))} ${hhmm(z.starts)}–${hhmm(z.ends)}</p>
     <div class="sgrid"><label class="meta">Hobbs out<input id="rfHo" inputmode="decimal"></label><label class="meta">Hobbs in<input id="rfHi" inputmode="decimal"></label></div>
     <div class="sgrid"><label class="meta">Tach out (optional)<input id="rfTo" inputmode="decimal"></label><label class="meta">Tach in<input id="rfTi" inputmode="decimal"></label></div>
-    ${br.hobbsCheck === "photo" ? `<div class="row">${photoPickHtml("rfPh", "Photo of the paper tin (required)", true)}</div>` : ""}
+    ${br.hobbsCheck === "photo" ? `<div class="row">${photoPickHtml("rfPh", "Photo of the flight sheet after the flight (required)", true)}</div>` : ""}
     <label class="meta">Anything not working? (optional)<textarea id="rfSq" class="f" rows="2" maxlength="500" placeholder="e.g. Left fuel gauge reads low"></textarea></label></div>`, async () => {
     const n = id => { const v = String($(id).value || "").trim(); if (!v) return null; const x = mxNum(v); if (x == null) throw new Error("Numbers only, like 2201.4."); return x; };
     const ho = n("#rfHo"), hi = n("#rfHi"), to = n("#rfTo"), ti = n("#rfTi"); if (ho == null || hi == null) throw new Error("Enter the Hobbs out and in."); if (hi < ho) throw new Error(`The "in" number can't be lower than the "out" number.`);
@@ -11568,14 +11873,24 @@ async function fillStuSlots(body) { if (!STU || !body) return; let L = []; try {
   const on = !!(STU.view && STU.view.wantsMore != null ? STU.view.wantsMore : STU.wantsMore); let box = body.querySelector("#stuSlots"); if (!box) { box = document.createElement("div"); box.id = "stuSlots"; body.prepend(box); }
   box.innerHTML = `${L.length ? `<div class="stucard osoffer"><span class="sk">A flight you can take</span>${L.map(o => `<div class="ofrow osrow"><span><b>${esc(slotWhen(o.starts, o.ends))}</b><br><span class="meta">${esc([o.kind === "ground" ? "Ground lesson" : "Flight lesson", o.instructor ? "with " + o.instructor : "", o.tail].filter(Boolean).join(" · "))}${o.note ? " · " + esc(o.note) : ""}</span></span><button class="btn pri" data-ostake="${esc(o.id)}">Take it</button></div>`).join("")}<p class="meta" style="margin:6px 0 0">First to take it gets it.</p></div>` : ""}`;
   box.querySelectorAll("[data-ostake]").forEach(b => b.onclick = async () => { b.disabled = true; const { error } = await SB.rpc("take_slot", { p_id: b.dataset.ostake }); if (error) { b.disabled = false; bkToast(errText(error)); fillStuSlots(body); return; } bkToast("It's yours. See you then!"); try { renderStudentApp(); } catch (e) {} }); }
+// open hours: when the instructor (or the office) lets this student book, the times inside the instructor's weekly hours that aren't booked
+async function fillStuHours(body) { if (!STU || !body) return; let L = []; try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; const { data, error } = await SB.rpc("my_open_hours", { p_tz: tz, p_days: 14 }); if (error) return; L = data || []; } catch (e) { return; } if (!body.isConnected) return;
+  let box = body.querySelector("#stuHours"); if (!L.length) { if (box) box.remove(); return; } if (!box) { box = document.createElement("div"); box.id = "stuHours"; const sl = body.querySelector("#stuSlots"); if (sl) sl.after(box); else body.prepend(box); }
+  const starts = []; L.forEach(w => { let t = Math.ceil(Date.parse(w.starts) / 18e5) * 18e5; const e = Date.parse(w.ends); while (t + 36e5 <= e && starts.length < 60) { starts.push({ t, e, who: w.instructor }); t += 2 * 36e5; } });
+  const who = (L[0].instructor || "Your instructor").split(" ")[0], lab = t => new Date(t).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) + " at " + new Date(t).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  box.innerHTML = `<div class="stucard sthours"><span class="sk">${esc(who)} is free</span><div class="sthc">${starts.slice(0, 8).map((z, i) => `<button type="button" class="sthchip" data-sth="${i}">${esc(lab(z.t))}</button>`).join("")}</div><p class="meta" style="margin:6px 0 0">Only times ${esc(who)} has set as available. Tap one to book it.</p></div>`;
+  box.querySelectorAll("[data-sth]").forEach(b => b.onclick = () => { const z = starts[+b.dataset.sth], maxH = Math.min(4, (z.e - z.t) / 36e5);
+    dlgShell("Book this time", `<p style="margin:0"><b>${esc(lab(z.t))}</b> with ${esc(z.who || who)}</p><label class="meta">How long<select id="sthLen" class="f">${[1, 1.5, 2, 2.5, 3].filter(h => h <= maxH).map(h => `<option value="${h}" ${h === Math.min(2, maxH) ? "selected" : ""}>${h} hour${h === 1 ? "" : "s"}</option>`).join("")}</select></label><p class="meta" style="margin:0">The school adds the airplane. You'll see it under Upcoming.</p>`, async () => {
+      const h = +$("#sthLen").value, tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; const { error } = await SB.rpc("book_open_hour", { p_starts: new Date(z.t).toISOString(), p_ends: new Date(z.t + h * 36e5).toISOString(), p_tz: tz });
+      if (error) throw new Error(errText(error)); bkToast("Booked. See you then!"); setTimeout(() => { try { renderStudentApp(); } catch (e) {} }, 50); }, "Book it"); }); }
 async function stuMoreHtml() { let on = false; try { const { data } = await SB.from("students").select("wants_more").eq("id", STU.student_id).maybeSingle(); on = !!(data && data.wants_more); } catch (e) {}
   return `<div class="stucard"><label class="ckl" style="margin:0"><input type="checkbox" id="stuMore" ${on ? "checked" : ""}> <span><b>Tell me when a flight opens up</b><br><span class="meta">If a lesson is cancelled, you can grab the time. First to take it gets it.</span></span></label></div>`; }
-async function fillStuMore(body) { if (!STU || !body) return; const html = await stuMoreHtml(); if (!body.isConnected) return; let box = body.querySelector("#stuMoreBox"); if (!box) { box = document.createElement("div"); box.id = "stuMoreBox"; body.appendChild(box); } box.innerHTML = html;
-  const c = box.querySelector("#stuMore"); if (c) c.onchange = async () => { const { error } = await SB.rpc("set_wants_more", { p_on: c.checked }); if (error) { c.checked = !c.checked; return bkToast(/set_wants_more|function|schema cache/i.test(error.message || "") ? "This needs the school's latest update." : errText(error)); } bkToast(c.checked ? "We'll tell you when a flight opens up." : "Turned off."); }; }
+// open-flight notices are chosen by the instructor or the office for each student (not by the student)
+async function fillStuMore(body) { const old = body && body.querySelector("#stuMoreBox"); if (old) old.remove(); }
 // the setting
 function fillSlotsSetHtml() { const f = fsOf(), sel = (id, opts, cur) => `<select class="f" id="${id}">${opts.map(([v, t]) => `<option value="${v}" ${String(cur) === String(v) ? "selected" : ""}>${t}</option>`).join("")}</select>`, row = (title, what, ctl) => `<div class="setrow"><div class="setl"><b>${title}</b><span class="meta">${what}</span></div><div class="setc">${ctl}</div></div>`;
   return row("When a lesson is cancelled", "Offer the time to students who want more flying. The first to take it is booked.", sel("fsMode", [["ask", "Ask the instructor first"], ["auto", "Offer it right away"], ["off", "Do nothing"]], f.mode))
-    + row("Who gets the offer", "Only students who turned on “Tell me when a flight opens up” (or whose instructor turned it on).", sel("fsWho", [["mine", "That instructor's students"], ["all", "Any student at the school"]], f.who))
+    + row("Who gets the offer", "Only students whose instructor or the office turned on “Tell them when a flight opens up”.", sel("fsWho", [["mine", "That instructor's students"], ["all", "Any student at the school"]], f.who))
     + row("Not for flights starting within", "Too little time to get to the airport.", sel("fsNot", [[1, "1 hour"], [2, "2 hours"], [4, "4 hours"], [12, "12 hours"], [24, "24 hours"]], f.notice))
     + `<p class="meta" style="margin:6px 0 0">Instructors and the office can also offer any free time: Schedule → Offer a slot.</p>`; }
 function bindFillSlotsSet(root) { const put = (k, v) => setSv({ fillSlots: { ...fsOf(), [k]: v } }, "Saved."); const m = root.querySelector("#fsMode"), w = root.querySelector("#fsWho"), n = root.querySelector("#fsNot");
@@ -11699,6 +12014,19 @@ const rmSet = () => ({ on: true, hours: 24, students: true, renters: true, instr
 const lsSet = () => ({ on: true, ...(settingsOf().licenseScan || {}) });
 const qrSet = () => ({ on: true, ...(settingsOf().mxQr || {}) });
 const ptSet = () => ({ on: true, alert: "maint", ...(settingsOf().parts || {}) });
+// how long maintenance work takes: set by hand, or the shop's own average (hold placed → returned to service)
+const MX_WORK = [["h100", "100-hour inspection", /100[ -]?(h|hr|hour)/i, { how: "hand", v: 1, u: "d" }], ["annual", "Annual inspection", /annual/i, { how: "avg", v: 4, u: "d" }], ["oil", "Oil change", /oil/i, { how: "hand", v: 2, u: "h" }], ["xpdr", "Transponder and pitot-static", /transponder|pitot|static|xpdr/i, { how: "hand", v: 4, u: "h" }], ["elt", "ELT battery", /elt/i, { how: "hand", v: 2, u: "h" }], ["sq", "Squawk repairs", /./, { how: "avg", v: 1.5, u: "d" }]];
+const mtSet = () => { const s0 = settingsOf().mxTimes || {}; const o = {}; MX_WORK.forEach(([k, , , d]) => o[k] = { ...d, ...(s0[k] || {}) }); o.window = s0.window || 12; o.weekends = s0.weekends !== false; o.block = s0.block !== false; return o; };
+function mxAverages(holds) { const mt = mtSet(), since = Date.now() - (mt.window || 12) * 30.4 * 864e5, out = {};
+  const done = (holds || []).filter(h => h.kind === "maintenance" && h.lifted && h.lifted_at && h.placed_at && Date.parse(h.placed_at) >= since);
+  done.forEach(h => { const k = (MX_WORK.find(([k0, , re]) => k0 !== "sq" && re.test(h.reason || "")) || ["sq"])[0]; let ms = Date.parse(h.lifted_at) - Date.parse(h.placed_at);
+    if (!mt.weekends) { let t = Date.parse(h.placed_at), w = 0; while (t < Date.parse(h.lifted_at)) { const dw = new Date(t).getDay(); if (dw === 0 || dw === 6) w += Math.min(864e5, Date.parse(h.lifted_at) - t); t += 864e5; } ms -= w; }
+    (out[k] = out[k] || []).push(Math.max(0, ms) / 864e5); });
+  const r = {}; Object.entries(out).forEach(([k, a]) => r[k] = { days: a.reduce((x, y) => x + y, 0) / a.length, n: a.length }); return r; }
+const mxFmt = (v, u) => u === "h" ? `${Math.round(v * 10) / 10} hour${v === 1 ? "" : "s"}` : `${Math.round(v * 10) / 10} day${v === 1 ? "" : "s"}`;
+// the time used for a kind of work: hand-set, or the average when there are at least 3 jobs to go on
+function mxTimeFor(k) { const mt = mtSet(), z = mt[k] || {}, av = (MXAVG || {})[k]; if (z.how === "avg" && av && av.n >= 3) return { days: av.days, avg: true }; return { days: z.u === "h" ? (+z.v || 0) / 24 : (+z.v || 0), avg: false }; }
+let MXAVG = null;
 const rtSet = () => ({ again: true, currency: true, ...(settingsOf().renterTools || {}) });
 const dsSet = () => ({ on: false, days: 14, hours: [9, 11, 13, 15], len: 1, ...(settingsOf().discovery || {}) });
 const gfSet = () => ({ on: false, url: "", text: "", price: "", ...(settingsOf().gift || {}) });
@@ -11732,6 +12060,12 @@ function easeSetupSecs(sec, row, sel) { const L = isLite(), f = feats(), sw = (i
     L || !f.maintenance ? "" : sec("maintenance", "Parts on hand", "What's on the shelf, with a minimum for each part. When a count drops below its minimum, maintenance hears about it.",
       row("Keep a parts list", "On the Maintenance dashboard.", sw("ptOn", pt.on))
       + row("Low-stock alerts go to", "", sel("ptAlert", [["maint", "Maintenance"], ["maint_owner", "Maintenance and the owner"], ["off", "Nobody (no alerts)"]], pt.alert))),
+    L || !f.maintenance ? "" : sec("maintenance", "How long work takes", "Used to block the airplane on the schedule and to show when it will be back. Set a time by hand, or use your shop's real average: from when the airplane went into maintenance to when it was returned to service.",
+      `<div class="mt3"><div class="mt3h"><span>Work</span><span>How to estimate</span><span>Time used</span><span>Your shop's average</span></div>${MX_WORK.map(([k, n]) => { const z = mtSet()[k], av = (MXAVG || {})[k]; return `<div class="mt3r"><b>${esc(n)}</b><span class="seg sm"><button type="button" data-mth="${k}|hand" class="${z.how !== "avg" ? "on" : ""}">Set by hand</button><button type="button" data-mth="${k}|avg" class="${z.how === "avg" ? "on" : ""}">Our average</button></span>${z.how === "avg" ? `<span class="mt3v ro" title="${av && av.n >= 3 ? "Your shop's average" : "Uses this until there are 3 jobs to average"}">${av && av.n >= 3 ? mxFmt(z.u === "h" ? av.days * 24 : av.days, z.u) : mxFmt(+z.v || 0, z.u) + "*"}</span>` : `<span class="mt3v"><input type="number" inputmode="decimal" min="0" max="${z.u === "h" ? 48 : 60}" step="0.5" value="${z.v}" data-mtv="${k}" aria-label="${esc(n)}"><select data-mtu="${k}"><option value="h" ${z.u === "h" ? "selected" : ""}>hours</option><option value="d" ${z.u !== "h" ? "selected" : ""}>days</option></select></span>`}<span class="meta">${av ? `${mxFmt(z.u === "h" ? av.days * 24 : av.days, z.u)} · from ${av.n} job${av.n === 1 ? "" : "s"}` : "Not enough jobs yet"}</span></div>`; }).join("")}</div>`
+      + `<p class="meta" style="margin:6px 0 0">* Until there are 3 jobs to average, the time you set is used.</p>`
+      + row("Average over", "Only recent jobs count, so the average keeps up with your shop.", sel("mtWin", [[3, "Last 3 months"], [6, "Last 6 months"], [12, "Last 12 months"], [24, "Last 2 years"]], mtSet().window))
+      + row("Count weekends", "Turn off if the shop is closed on weekends.", sw("mtWe", mtSet().weekends))
+      + row("Block the schedule automatically", "Booking maintenance holds the airplane for the time above.", sw("mtBlock", mtSet().block))),
     L ? "" : sec("renters", "Renter conveniences", "What renters see on their home page.",
       row("Rent again", "One tap books the same airplane and length as their last rental.", sw("rtAgain", rt.again))
       + row("Staying current", "Gauges counting down to the club's flight and checkout rules, and the 90-day landings from flights here.", sw("rtCur", rt.currency))),
@@ -11763,6 +12097,11 @@ function bindEaseSetup(root) { if (!root) return; const g = id => root.querySele
   chk("rbOn", "rebook", rbSet, "on"); pick("rbWeeks", "rebook", rbSet, "weeks", 1);
   chk("rmOn", "reminders", rmSet, "on"); pick("rmHrs", "reminders", rmSet, "hours", 1); chk("rmStu", "reminders", rmSet, "students"); chk("rmRen", "reminders", rmSet, "renters"); chk("rmIns", "reminders", rmSet, "instructors");
   chk("lsOn", "licenseScan", lsSet, "on"); chk("qrOn", "mxQr", qrSet, "on"); chk("ptOn", "parts", ptSet, "on"); pick("ptAlert", "parts", ptSet, "alert");
+  { const mput = patch => setSv({ mxTimes: { ...(settingsOf().mxTimes || {}), ...patch } }, "Saved.");
+    root.querySelectorAll("[data-mth]").forEach(b => b.onclick = () => { const [k, how] = b.dataset.mth.split("|"); mput({ [k]: { ...mtSet()[k], how } }); });
+    root.querySelectorAll("[data-mtv]").forEach(i => i.onchange = () => { const k = i.dataset.mtv, v = Math.max(0, Math.min(60, +i.value || 0)); mput({ [k]: { ...mtSet()[k], v } }); });
+    root.querySelectorAll("[data-mtu]").forEach(i => i.onchange = () => { const k = i.dataset.mtu; mput({ [k]: { ...mtSet()[k], u: i.value } }); });
+    const w = g("mtWin"); if (w) w.onchange = () => mput({ window: +w.value }); const we = g("mtWe"); if (we) we.onchange = () => mput({ weekends: we.checked }); const bl = g("mtBlock"); if (bl) bl.onchange = () => mput({ block: bl.checked }); }
   chk("rtAgain", "renterTools", rtSet, "again"); chk("rtCur", "renterTools", rtSet, "currency");
   chk("dsOn", "discovery", dsSet, "on"); pick("dsDays", "discovery", dsSet, "days", 1); pick("dsLen", "discovery", dsSet, "len", 1);
   { const h = g("dsHrs"); if (h) h.onchange = () => { const v = [...new Set(String(h.value).split(/[^0-9]+/).filter(Boolean).map(Number).filter(n => n >= 5 && n <= 21))].sort((a, b) => a - b).slice(0, 8); if (!v.length) return alertMsg("Add at least one hour between 5 and 21."); h.value = v.join(", "); put("discovery", dsSet, { hours: v }); }; }
@@ -12031,7 +12370,7 @@ const WG_SYN = { mx: [["fleethealth", "Fleet health", "What's coming due on a ti
 const WG_DEFAULT_OFF = { dash: ["my-flying", "close-to-the-checkride", "my-day-and-week", "coming-up-milestones"], stats: ["g:sched", "g:money", "g:office", "g:records"], mx: ["x:fleethealth", "x:squawks", "x:acuse", "x:mxkpi"] };
 const WG_SIZES = [["s", "Small"], ["m", "Medium"], ["l", "Large"], ["f", "Full width"]];
 const WG_FIRST = { rent: ["number-tiles", "quick-buttons"], stu: ["number-tiles", "quick-buttons"] };
-const WG_DEF_SZ = { dash: { "my-flying": "f", "today-s-schedule": "l", "action-items": "s", "students": "m", "dual-given": "m" }, office: { "this-week-across-the-school": "f", "the-month-at-a-glance": "f" } };
+const WG_DEF_SZ = { mx: { "coming-due": "f" }, dash: { "my-flying": "f", "today-s-schedule": "l", "action-items": "s", "students": "l", "dual-given": "l" }, office: { "this-week-across-the-school": "f", "the-month-at-a-glance": "f", "today-on-the-schedule": "m", "waiting-on-you": "m", "notes-from-instructors": "m", "coming-up": "m" } };
 const wgDefSize = (el, scope, k) => (WG_DEF_SZ[scope] || {})[k] || (el && el.matches && el.matches(".ofstats, .ofquick, .cvkpis, .mxwork") ? "f" : "m");
 const dashBoard = scope => { const s = (MYPREF || {}).set || {}, b = (s.board || {})[scope]; if (b) return b; const old = (s.dash || {})[scope]; return old ? { list: old.order || [], hid: old.hide || [] } : {}; };
 function dashLabel(el) { const t = s => String(s || "").replace(/\d+/g, "").replace(/\s+/g, " ").replace(/[·:•]\s*$/, "").trim();
@@ -12063,8 +12402,15 @@ function wgEntries(root, scope) { const items = dashItems(root), byKey = new Map
   const tpl = wgSynTpl(scope); if (tpl) (WG_SYN[scope] || []).forEach(([id, name, desc, mem]) => { const vs = mem.filter(([c]) => wgSynHtml(tpl, c)).map(([c, v]) => ({ k: dashKey(c), card: c, v })); if (vs.length) out.push({ k: "x:" + id, name, desc, kind: "syn", views: vs, tpl }); });
   return out; }
 let DASH_BUSY = false;
+// only the sizes that make sense for what the widget holds: strips and wide boards are full width, tables need room, short lists stay narrow
+function wgSizesFor(w) { const has = q => !!w.querySelector(q);
+  if (has(".ofstats, .ofquick, .cvkpis, .mxwork, .sb, .wt, .cal")) return ["f"];
+  if (has(".dtable, .stable, .flgrid, .mxdue")) return ["l", "f"];
+  if (has(".dstable, .cvstack, .dchart, .cvcard.wide, .stwrap table")) return ["m", "l", "f"];
+  if (has(".cvcard, .cvdonut, svg.cv")) return ["s", "m", "l"];
+  return ["s", "m", "l"]; }
 function wgCtl(w, e, scope) { if (w.querySelector(":scope > .wgc")) return; const c = document.createElement("div"); c.className = "wgc";
-  c.innerHTML = `<button type="button" class="wgdrag" aria-label="Move ${esc(e.name)} (drag, or use the arrow keys)" title="Drag to move">⠿</button><select class="wgsz" aria-label="Size of ${esc(e.name)}">${WG_SIZES.map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select><button type="button" class="wgx" aria-label="Remove ${esc(e.name)}" title="Remove">×</button>`;
+  c.innerHTML = `<button type="button" class="wgdrag" aria-label="Move ${esc(e.name)} (drag, or use the arrow keys)" title="Drag to move">⠿</button><select class="wgsz" aria-label="Size of ${esc(e.name)}">${WG_SIZES.filter(([k]) => wgSizesFor(w).includes(k)).map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select><button type="button" class="wgx" aria-label="Remove ${esc(e.name)}" title="Remove">×</button>`;
   w.insertBefore(c, w.firstChild); }
 function wgViewSel(e, cur) { return `<select class="wgv" aria-label="What ${esc(e.name)} shows">${e.views.map(z => `<option value="${esc(z.k)}" ${z.k === cur ? "selected" : ""}>${esc(z.v)}</option>`).join("")}</select>`; }
 let WG_DRAG = false;
@@ -12093,6 +12439,7 @@ function applyDash(root) { if (WG_DRAG) return; const sc = dashScopeOf(root); if
         if (e.views.length > 1) { const host = e.kind === "el" ? (e.el.querySelector(":scope > .ofsech") || e.el.querySelector(":scope > .stch") || null) : w.querySelector(".wgh");
           let sel = w.querySelector("select.wgv"); if (!sel && host) { host.insertAdjacentHTML("beforeend", wgViewSel(e, cur)); sel = w.querySelector("select.wgv"); } else if (!sel) { w.insertAdjacentHTML("afterbegin", `<div class="wgh wgh-sm">${wgViewSel(e, cur)}</div>`); sel = w.querySelector("select.wgv"); }
           if (sel && sel.value !== cur) sel.value = cur; if (sel) sel.onchange = () => wgSave(root, scope, { v: { ...(dashBoard(scope).v || {}), [k]: sel.value } }); } }
+      { const ok = wgSizesFor(w); if (!ok.includes(w.dataset.sz)) w.dataset.sz = ok.includes("m") && ok.length > 1 && w.dataset.sz === "s" ? "m" : ok.includes(w.dataset.sz) ? w.dataset.sz : (w.dataset.sz === "f" || ok.length === 1 ? ok[ok.length - 1] : ok[0]); const ss0 = w.querySelector(".wgsz"); if (ss0 && ss0.options.length !== ok.length) ss0.closest(".wgc").remove(); }
       wgCtl(w, e, scope); const ss = w.querySelector(".wgsz"); if (ss) { ss.value = w.dataset.sz; ss.onchange = () => wgSave(root, scope, { sz: { ...(dashBoard(scope).sz || {}), [k]: ss.value } }); }
       const x = w.querySelector(".wgx"); if (x) x.onclick = () => { const bb = dashBoard(scope), h = new Set(bb.hid || []); h.add(k); wgSave(root, scope, { hid: [...h], list: wgOrderNow(root, scope) }); bkToast(`Removed “${esc(e.name)}”. Add it back any time from Add a widget.`); };
       const dg = w.querySelector(".wgdrag"); if (dg && !dg.dataset.on) { dg.dataset.on = "1"; wgDragBind(dg, w, root, scope); }
@@ -12104,7 +12451,11 @@ function applyDash(root) { if (WG_DRAG) return; const sc = dashScopeOf(root); if
     // tidy the old containers the sections came out of
     let p = grid.parentElement; [...p.children].forEach(c => { if (c === grid || c === hold || c.matches(".wbar, .dcust, .ofhero, .sttop, .stutop, .stutabs, script")) return; if (!c.textContent.trim() && !c.querySelector("img, svg, input, button, canvas")) c.classList.add("dhide"); });
     root.querySelectorAll(".cvmore").forEach(d => { d.open = true; if (!d.querySelector(".cvcard, .cvkpis")) d.classList.add("dhide"); });
-    wgBar(root, sc); } finally { setTimeout(() => { DASH_BUSY = false; }, 0); } }
+    wgBar(root, sc); wgPack(grid); } finally { setTimeout(() => { DASH_BUSY = false; }, 0); } }
+// pack the board: each widget takes as many thin rows as it is tall, so shorter widgets slide up into gaps instead of leaving holes
+const WG_RO = typeof ResizeObserver === "function" ? new ResizeObserver(es => es.forEach(en => wgSpan(en.target))) : null;
+function wgSpan(w) { if (!w || !w.parentElement || !w.parentElement.classList.contains("wgrid")) return; const g = w.parentElement, gap = parseFloat(getComputedStyle(g).getPropertyValue("--wgap")) || 16, h = w.firstElementChild ? Math.ceil([...w.children].reduce((n, c) => n + (c.hidden || getComputedStyle(c).position === "absolute" ? 0 : c.getBoundingClientRect().height), 0)) : w.scrollHeight; const sp = Math.max(1, Math.ceil((h + gap) / 4)); if (w.style.gridRowEnd !== "span " + sp) w.style.gridRowEnd = "span " + sp; }
+function wgPack(grid) { if (!grid) return; grid.classList.add("wgpack"); [...grid.children].forEach(w => { if (WG_RO && !w.dataset.ro) { w.dataset.ro = "1"; WG_RO.observe(w); [...w.children].forEach(c => WG_RO.observe(c)); } wgSpan(w); }); }
 function wgOrderNow(root, scope) { const grid = root.querySelector(".wgrid"), seen = grid ? [...grid.children].map(w => w.dataset.wk).filter(Boolean) : [], all = dashBoard(scope).list || []; return [...seen, ...all.filter(k => !seen.includes(k))]; }
 async function wgSave(root, scope, patch) { await loadMyPrefs(); MYPREF.set = { ...(MYPREF.set || {}) }; const all = { ...(MYPREF.set.board || {}) }; all[scope] = { ...dashBoard(scope), ...patch }; MYPREF.set.board = all;
   if (MYPREF.set.dash) { const d = { ...MYPREF.set.dash }; delete d[scope]; MYPREF.set.dash = d; } await saveMyPrefs(); applyDash(root); }
@@ -13027,7 +13378,10 @@ function ofToday(body) {
   const acT = id => ((acList().find(a => a.dbId === id) || {}).tail || ""), who = b => b.who || (OF.roster.find(r => r.student_id === b.student_id) || {}).name || (b.kind === "maintenance" ? "Maintenance" : BK_KIND[b.kind] || "");
   const hr = new Date().getHours(), hi = hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
   const tile = (k, cls, n, label, sub, ico) => `<button class="stat ${cls}" data-ofstat="${k}"><span class="static">${ico}</span><span class="statn">${n}</span><span class="statl">${label}</span><span class="stats">${sub}</span></button>`;
-  const sec = (title, inner, act, cls) => `<section class="ofsec ${cls || ""}"><div class="ofsech"><h3>${title}</h3>${act || ""}</div><div class="oflist">${inner}</div></section>`;
+  const sec0 = (title, inner, act, cls) => `<section class="ofsec ${cls || ""}"><div class="ofsech"><h3>${title}</h3>${act || ""}</div><div class="oflist">${inner}</div></section>`;
+  // 3.1: everything that waits on the office goes in one inbox with filter chips, instead of a box per kind
+  const INB = { "Requests": "Requests", "To bill": "To bill", "Unpaid": "Unpaid", "Missing documents": "Documents", "Profiles to check": "Profiles", "Open flights": "Open flights", "Reach out today": "Follow-ups" }, inb = [];
+  const sec = (title, inner, act, cls) => { if (INB[title]) { const n = (inner.match(/class="ofrow(?! meta)/g) || []).length; if (n) inb.push({ k: INB[title], title, inner, act, cls }); return ""; } return sec0(title, inner, act, cls); };
   const parts = [];
   if (pendHq) parts.push(`<div class="mxw red"><span><b>${pendHq} hold request${pendHq === 1 ? "" : "s"} waiting</b></span><button class="btn pri xs" id="ofHq">Answer</button></div>`);
   { const oq = REQ.list.filter(r => r.status === "open"); parts.push(sec("Requests", (oq.length ? oq.slice(0, 4).map(r => `<div class="ofrow"><b>${esc(REQ_KIND[r.kind] || r.kind)}</b> <span class="meta">${esc(reqWho(r))} · ${esc(REQ_VIA[r.via] || "")}${r.note ? " · " + esc(r.note.slice(0, 60)) : ""}</span></div>`).join("") : `<div class="ofrow meta">Nothing open. Log walk-in and phone requests here so nothing is forgotten.</div>`), `<button class="btn ghost xs" data-ofreq>${oq.length ? `All ${oq.length} open` : "Open requests"}</button><button class="btn ghost xs" data-oflog>+ Log one</button>`, "s-req")); }
@@ -13045,6 +13399,8 @@ function ofToday(body) {
   if (quiet.length) folds.push(`<details class="offold2" ${OPEN_ALL() ? "open" : ""}><summary><span>Gone quiet (30+ days)</span><span class="meta">${quiet.length}</span></summary>${quiet.map(r => `<div class="ofrow"><b>${esc(r.name)}</b> <span class="meta">${sumOf(r).last ? "last flew " + esc(fmtD(sumOf(r).last)) : "no lessons yet"} · ${esc(mname(r.instructor) || "no instructor")}</span></div>`).join("")}</details>`);
   if (false && docs.length) folds.push(`<details class="offold2" ${OPEN_ALL() ? "open" : ""}><summary><span>Missing documents</span><span class="meta">${docs.length} student${docs.length === 1 ? "" : "s"}</span></summary>${docs.slice(0, 8).map(z => `<div class="ofrow"><button class="linkbtn" data-ofstu="${esc(z.r.student_id)}">${esc(z.r.name)}</button> <span class="meta">${esc(z.miss.join(", "))}</span></div>`).join("")}</details>`);
   if (folds.length) parts.push(sec("Also", folds.join(""), "", "s-also"));
+  if (inb.length) { const tot = inb.reduce((n, g) => n + (g.inner.match(/class="ofrow(?! meta)/g) || []).length, 0), cur = inb.some(g => g.k === OF.inb) ? OF.inb : "";
+    parts.unshift(`<section class="ofsec s-inbox" id="ofInbox"><div class="ofsech"><h3>Waiting on you <span class="meta">${tot}</span></h3></div><div class="inbchips"><button type="button" data-inb="" class="${cur ? "" : "on"}">All <i>${tot}</i></button>${inb.map(g => `<button type="button" data-inb="${esc(g.k)}" class="${cur === g.k ? "on" : ""}">${esc(g.k)} <i>${(g.inner.match(/class="ofrow(?! meta)/g) || []).length}</i></button>`).join("")}</div><div class="oflist">${inb.map(g => `<div class="inbg ${g.cls || ""}" data-inbg="${esc(g.k)}" ${cur && cur !== g.k ? "hidden" : ""}><div class="inbh"><span>${esc(g.title)}</span>${g.act || ""}</div>${g.inner}</div>`).join("")}</div></section>`); }
   const sched = `<section class="ofsec s-sched"><div class="ofsech"><h3>Today on the schedule</h3>${feat("schedule") ? `<a class="btn ghost xs" href="#schedule">Open schedule</a>` : ""}</div><div class="oflist tdlist">${bks.map(b => `<div class="ofrow tdrow ${b.ends < nowIso ? "past" : b.starts <= nowIso ? "now" : ""} k-${esc(b.kind)}"><span class="tdtime"><b>${hhmm(b.starts)}</b><span class="meta">${hhmm(b.ends)}</span></span><span class="tdbar"></span><span><b>${esc(who(b))}</b><span class="meta">${esc([BK_KIND[b.kind], acT(b.aircraft_id), b.instructor_id ? mname(b.instructor_id) : ""].filter(Boolean).join(" · "))}</span></span>${b.starts <= nowIso && b.ends > nowIso ? `<span class="tag t-green">Flying now</span>` : ""}</div>`).join("") || `<div class="ofrow meta">Nothing booked today.</div>`}</div></section>`;
   body.innerHTML = `<div class="ofhome">
     <section class="ofhero"><div class="ofhero-t"><p class="ofdate">${esc(new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }))}</p><h2>${hi}, ${esc(String(MYNAME || "").split(" ")[0])}</h2>
@@ -13060,6 +13416,7 @@ function ofToday(body) {
     ${myPref("offViz") !== false ? `<section class="ofsec s-sched"><div class="ofsech"><h3>The month at a glance</h3></div><div id="ofViz"><p class="meta">Loading…</p></div></section>` : ""}
     <div class="ofcols">${feat("schedule") ? sched : ""}<div class="oftoday">${uiOn("off.signups") ? `<section class="ofsec s-signups" hidden><div class="ofsech"><h3>Sign-ups to approve</h3></div><div class="oflist" id="ofSignups"></div></section>` : ""}<section class="ofsec s-note" hidden><div class="ofsech"><h3>After discovery flights</h3></div><div class="oflist" id="ofDisc"></div></section>${parts.join("") || `<div class="ofempty"><b>All caught up.</b><p class="meta">No open flights, calls, notes or dates in the next two weeks.</p></div>`}</div></div></div>`;
   { const ov = $("#ofViz"); if (ov) offViz(ov).catch(() => { ov.innerHTML = ""; }); }
+  body.querySelectorAll("[data-inb]").forEach(b => b.onclick = () => { OF.inb = b.dataset.inb; body.querySelectorAll("[data-inb]").forEach(z => z.classList.toggle("on", z === b)); body.querySelectorAll("[data-inbg]").forEach(g => g.hidden = !!OF.inb && g.dataset.inbg !== OF.inb); });
   body.querySelectorAll("[data-ofgo]").forEach(b => b.onclick = () => { OF.tab = b.dataset.ofgo; OF.person = null; store.set("ckr:oftab", OF.tab); renderOffice(true); });
   body.querySelectorAll("[data-ofstu]").forEach(b => b.onclick = () => openOfficeStudent(b.dataset.ofstu));
   body.querySelectorAll("[data-ofacct]").forEach(b => b.onclick = () => openAccount(b.dataset.ofacct, (owed.find(r => r.student_id === b.dataset.ofacct) || {}).name, async () => { await loadOffice(); renderOffice(true); }));
@@ -13174,27 +13531,41 @@ function availGridHtml(av, ro) {
 }
 
 /* ---------- instructor: my availability (School tab) ---------- */
+let AV_WHO = null;
 async function renderAvailBox() {
-  const box = $("#availBox"); if (!box || !SB || !caps().teach) { if (box) box.remove(); return; }
-  const { data, error } = await SB.from("availability").select("*").eq("school_id", school().id).eq("user_id", ME).maybeSingle();
+  const box = $("#availBox"); if (!box || !SB || !(caps().teach || caps().office || caps().admin)) { if (box) box.remove(); return; }
+  const staffEd = caps().office || caps().admin, teachers = MEMBERS.filter(TEACHER); if (!AV_WHO || (!staffEd && AV_WHO !== ME)) AV_WHO = caps().teach ? ME : (teachers[0] || {}).user_id; const WHO = AV_WHO; if (!WHO) { box.innerHTML = `<p class="meta">No instructors yet.</p>`; return; }
+  const { data, error } = await SB.from("availability").select("*").eq("school_id", school().id).eq("user_id", WHO).maybeSingle();
   if (!box.isConnected) return;
   if (error) { box.innerHTML = /availability|schema cache|does not exist/i.test(error.message || "") ? `<p class="meta">Availability needs the 2.0 database update (schema.sql).</p>` : `<p class="meta">${esc(errText(error))}</p>`; return; }
-  const av = JSON.parse(JSON.stringify((data && data.data) || {})); av.blocks = av.blocks || {};
+  const av = JSON.parse(JSON.stringify((data && data.data) || {})); av.blocks = av.blocks || {}; av.hours = av.hours || {};
+  const mine = WHO === ME, nm = mine ? "you" : (mname(WHO) || "this instructor"), stus = STUDENTS.filter(x => !x.archived && x.createdBy === WHO);
+  const t2m = t => { const [h, m] = String(t).split(":").map(Number); return h * 60 + (m || 0); }, opts = sel => [...Array(34)].map((_, i) => { const m = 360 + i * 30, v = pad2(Math.floor(m / 60)) + ":" + pad2(m % 60); return `<option value="${v}" ${v === sel ? "selected" : ""}>${hhmmTxt(m)}</option>`; }).join("");
   const draw = () => {
-    box.innerHTML = `<h3 style="font-size:22px;margin:0">My availability</h3><p class="meta" style="margin:4px 0 8px">Tells the office when to call you first. Tap a block to cycle ✓ Preferred → ~ Only if needed → ✕ Not available.</p>
+    box.innerHTML = `<div class="av3"><div class="av3h"><div><h3>Weekly hours</h3><p class="meta">The hours ${mine ? "you" : esc(nm)} can fly. The schedule and the office use these${stus.length ? ", and students you allow can book inside them" : ""}.</p></div>${staffEd && teachers.length ? `<label class="sch3sel"><span>Whose hours</span><select id="avWho">${teachers.map(m => `<option value="${esc(m.user_id)}" ${m.user_id === WHO ? "selected" : ""}>${esc(m.display_name || "Instructor")}${m.user_id === ME ? " (you)" : ""}</option>`).join("")}</select></label>` : ""}</div>
+      ${DAYS.map(d => { const rs = av.hours[d] || []; return `<div class="av3d"><b>${esc({ Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" }[d])}</b><span class="tgl"><input type="checkbox" data-avon="${d}" ${rs.length ? "checked" : ""} aria-label="Available ${d}"><i></i></span><span class="av3r">${rs.length ? rs.map((r, i) => `<span class="av3x"><select data-avh="${d}|${i}|0" aria-label="From">${opts(r[0])}</select><span class="meta">to</span><select data-avh="${d}|${i}|1" aria-label="To">${opts(r[1])}</select><button type="button" class="linkbtn" data-avdel="${d}|${i}" aria-label="Remove these hours">×</button></span>`).join("") : `<span class="meta">Not available</span>`}</span>${rs.length ? `<button type="button" class="linkbtn" data-avadd="${d}">+ Add hours</button>` : "<span></span>"}</div>`; }).join("")}
+      ${stus.length ? `<div class="av3s"><h3>Students who can book ${mine ? "your" : esc(nm.split(" ")[0]) + "'s"} open hours</h3><p class="meta">Off for everyone until it's turned on. Students who can't book still see their booked lessons and can ask for a time.</p>${stus.map(x => `<label class="s3tg"><span>${esc(x.name)}<span class="meta">${x.selfBook ? "Sees open hours on their home page" : "Asks for times"}</span></span><span class="tgl"><input type="checkbox" data-avsb="${esc(x.id)}" ${x.selfBook ? "checked" : ""}><i></i></span></label>`).join("")}</div>` : ""}</div>
+      <details class="av3old" ${OPEN_ALL() || store.get("ckr:avOld", false) ? "open" : ""}><summary>Rough availability, students and notes for the office</summary><p class="meta" style="margin:4px 0 8px">Tap a block to cycle ✓ Preferred → ~ Only if needed → ✕ Not available.</p>
       ${availGridHtml(av, false)}
       <div class="sgrid" style="margin-top:8px"><label class="meta">Most students I can take<input id="avCap" type="number" inputmode="numeric" min="0" max="60" step="1" value="${+av.cap || ""}" placeholder="e.g. 8"></label>
         <label class="meta">Shortest flight worth coming in for (hours)<input id="avMin" type="number" inputmode="decimal" min="0" max="8" step="0.5" value="${+av.minFlight || ""}" placeholder="e.g. 1.5"></label></div>
       <p class="sk2">What I want</p><div class="row" style="flex-wrap:wrap">${AV_WANTS.map(([k, n]) => `<label class="ckl" style="margin:0 10px 0 0"><input type="checkbox" data-avw="${k}" ${(av.wants || []).includes(k) ? "checked" : ""}> <span>${n}</span></label>`).join("")}</div>
       <label class="meta">Anything else for the office<input id="avNote" maxlength="200" value="${esc(av.note || "")}" placeholder="e.g. Off the first week of March"></label>
-      <div class="row" style="margin-top:8px"><button class="btn pri" id="avSave">Save availability</button><span class="meta" id="avMsg"></span></div>`;
+      </details><div class="row" style="margin-top:8px"><button class="btn pri" id="avSave">Save hours</button><span class="meta" id="avMsg"></span></div>`;
+    { const w = $("#avWho"); if (w) w.onchange = () => { AV_WHO = w.value; renderAvailBox(); }; }
+    box.querySelectorAll("[data-avon]").forEach(c => c.onchange = () => { const d = c.dataset.avon; av.hours[d] = c.checked ? [["09:00", "17:00"]] : []; if (!c.checked) delete av.hours[d]; draw(); });
+    box.querySelectorAll("[data-avadd]").forEach(b => b.onclick = () => { const d = b.dataset.avadd, rs = av.hours[d] || [], last = rs[rs.length - 1]; const st = last ? Math.min(t2m(last[1]) + 60, 1290) : 540; av.hours[d] = [...rs, [pad2(Math.floor(st / 60)) + ":" + pad2(st % 60), pad2(Math.min(23, Math.floor(st / 60) + 2)) + ":" + pad2(st % 60)]]; draw(); });
+    box.querySelectorAll("[data-avdel]").forEach(b => b.onclick = () => { const [d, i] = b.dataset.avdel.split("|"); av.hours[d].splice(+i, 1); if (!av.hours[d].length) delete av.hours[d]; draw(); });
+    box.querySelectorAll("[data-avh]").forEach(sel => sel.onchange = () => { const [d, i, k] = sel.dataset.avh.split("|"); av.hours[d][+i][+k] = sel.value; });
+    box.querySelectorAll("[data-avsb]").forEach(c => c.onchange = () => { const x = STUDENTS.find(z => z.id === c.dataset.avsb); if (x) setSelfBook(x, c.checked, c); });
     box.querySelectorAll("[data-avd]").forEach(b => b.onclick = () => { const d = b.dataset.avd, k = b.dataset.avs, cur2 = (av.blocks[d] || {})[k] || "", nx = { "": "pref", pref: "ok", ok: "no", no: "" }[cur2]; av.blocks[d] = { ...(av.blocks[d] || {}), [k]: nx }; if (!nx) delete av.blocks[d][k]; b.className = "avc " + nx; b.textContent = (AV_SYM[nx] || ["·"])[0]; });
     $("#avSave").onclick = async () => { const b = $("#avSave"), m = t => $("#avMsg").textContent = t; if (b.disabled) return;
       const cap = $("#avCap").value === "" ? 0 : +$("#avCap").value, mn = $("#avMin").value === "" ? 0 : +$("#avMin").value;
       if (!(Number.isInteger(cap) && cap >= 0 && cap <= 60)) return m("Students: a whole number from 0 to 60.");
       if (!(mn >= 0 && mn <= 8)) return m("Shortest flight: 0 to 8 hours.");
+      for (const d of Object.keys(av.hours)) { const rs = av.hours[d].map(r => [t2m(r[0]), t2m(r[1])]).sort((a, c) => a[0] - c[0]); if (rs.some(r => r[1] <= r[0])) return m(`${d}: each block has to end after it starts.`); if (rs.some((r, i) => i && r[0] < rs[i - 1][1])) return m(`${d}: the blocks overlap.`); }
       av.cap = cap; av.minFlight = Math.round(mn * 10) / 10; av.wants = [...box.querySelectorAll("[data-avw]:checked")].map(c => c.dataset.avw); av.note = cleanTitle($("#avNote").value).slice(0, 200); av.at = Date.now();
-      b.disabled = true; const { error: e2 } = await SB.from("availability").upsert({ user_id: ME, school_id: school().id, data: av, updated_at: new Date().toISOString() }); b.disabled = false; m(e2 ? errText(e2) : "Saved."); };
+      b.disabled = true; const { error: e2 } = await SB.from("availability").upsert({ user_id: WHO, school_id: school().id, data: av, updated_at: new Date().toISOString() }); b.disabled = false; SCH.avail = null; m(e2 ? (/row-level|policy|permission/i.test(e2.message || "") ? "Changing another instructor's hours needs the latest database update (schema.sql)." : errText(e2)) : "Saved."); };
   };
   draw();
 }
