@@ -5466,3 +5466,106 @@ drop policy if exists syllabi_delete on public.syllabi;
 create policy syllabi_delete on public.syllabi for delete to authenticated using (
   public.syllabus_in_use(id) = 0
   and (owner = auth.uid() or (archived and ((owner is null and public.can_edit_syllabus(school_id)) or public.is_admin(school_id)))));
+
+-- =====================================================================================
+-- Part 38 (3.2): the money the Finances page will use. Built now so the school collects it from today; the Finances page
+-- itself is still "coming soon". Owners see and change everything here; office staff with billing access can log
+-- expenses; each instructor can see their own pay rate.
+-- =====================================================================================
+-- every cost the school pays. Parts bought through the app are added here by themselves (one row per purchase).
+create table if not exists public.expenses (
+  id            uuid primary key default gen_random_uuid(),
+  school_id     uuid not null references public.schools(id) on delete cascade,
+  day           date not null default current_date,
+  category      text not null check (category in ('fuel', 'maintenance', 'parts', 'insurance', 'loan_lease', 'hangar', 'instructor_pay', 'facility', 'marketing', 'software', 'fees', 'other')),
+  aircraft_id   uuid references public.aircraft(id) on delete set null,
+  amount        numeric(10,2) not null check (amount >= 0 and amount < 10000000),
+  vendor        text not null default '' check (char_length(vendor) <= 80),
+  note          text not null default '' check (char_length(note) <= 300),
+  receipt_link  text not null default '' check (char_length(receipt_link) <= 500 and (receipt_link = '' or receipt_link ~* '^https?://')),
+  part_order_id uuid unique references public.part_orders(id) on delete set null,
+  created_by    uuid default auth.uid(),
+  created_at    timestamptz not null default now()
+);
+create index if not exists expenses_school_day on public.expenses(school_id, day);
+grant select, insert, update, delete on public.expenses to authenticated;
+revoke all on public.expenses from anon;
+alter table public.expenses enable row level security;
+drop policy if exists ex_select on public.expenses;
+drop policy if exists ex_write on public.expenses;
+create policy ex_select on public.expenses for select to authenticated using (public.is_admin(school_id) or public.is_billing(school_id));
+create policy ex_write on public.expenses for all to authenticated using (public.is_admin(school_id) or public.is_billing(school_id))
+  with check ((public.is_admin(school_id) or public.is_billing(school_id)) and (part_order_id is null or exists (select 1 from part_orders o where o.id = part_order_id and o.school_id = expenses.school_id)));
+
+-- what each airplane costs to own and run, for cost per hour
+create table if not exists public.aircraft_costs (
+  aircraft_id       uuid primary key references public.aircraft(id) on delete cascade,
+  school_id         uuid not null references public.schools(id) on delete cascade,
+  fuel_per_hour     numeric(8,2) not null default 0 check (fuel_per_hour >= 0),
+  oil_per_hour      numeric(8,2) not null default 0 check (oil_per_hour >= 0),
+  reserve_per_hour  numeric(8,2) not null default 0 check (reserve_per_hour >= 0),
+  insurance_month   numeric(10,2) not null default 0 check (insurance_month >= 0),
+  loan_lease_month  numeric(10,2) not null default 0 check (loan_lease_month >= 0),
+  hangar_month      numeric(10,2) not null default 0 check (hangar_month >= 0),
+  other_month       numeric(10,2) not null default 0 check (other_month >= 0),
+  updated_by        uuid default auth.uid(),
+  updated_at        timestamptz not null default now()
+);
+grant select, insert, update, delete on public.aircraft_costs to authenticated;
+revoke all on public.aircraft_costs from anon;
+alter table public.aircraft_costs enable row level security;
+drop policy if exists ac_cost_all on public.aircraft_costs;
+create policy ac_cost_all on public.aircraft_costs for all to authenticated using (public.is_admin(school_id))
+  with check (public.is_admin(school_id) and exists (select 1 from aircraft a where a.id = aircraft_id and a.school_id = aircraft_costs.school_id));
+
+-- what each instructor is paid
+create table if not exists public.instructor_pay (
+  school_id    uuid not null references public.schools(id) on delete cascade,
+  user_id      uuid not null,
+  pay_type     text not null default 'hourly' check (pay_type in ('hourly', 'salary', 'none')),
+  flight_rate  numeric(8,2) not null default 0 check (flight_rate >= 0),
+  ground_rate  numeric(8,2) not null default 0 check (ground_rate >= 0),
+  salary_month numeric(10,2) not null default 0 check (salary_month >= 0),
+  updated_by   uuid default auth.uid(),
+  updated_at   timestamptz not null default now(),
+  primary key (school_id, user_id)
+);
+grant select, insert, update, delete on public.instructor_pay to authenticated;
+revoke all on public.instructor_pay from anon;
+alter table public.instructor_pay enable row level security;
+drop policy if exists ip_select on public.instructor_pay;
+drop policy if exists ip_write on public.instructor_pay;
+create policy ip_select on public.instructor_pay for select to authenticated using (public.is_admin(school_id) or user_id = auth.uid());
+create policy ip_write on public.instructor_pay for all to authenticated using (public.is_admin(school_id))
+  with check (public.is_admin(school_id) and exists (select 1 from members m where m.school_id = instructor_pay.school_id and m.user_id = instructor_pay.user_id));
+
+-- a monthly budget per expense category
+create table if not exists public.budgets (
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  category   text not null check (category in ('fuel', 'maintenance', 'parts', 'insurance', 'loan_lease', 'hangar', 'instructor_pay', 'facility', 'marketing', 'software', 'fees', 'other')),
+  monthly    numeric(10,2) not null default 0 check (monthly >= 0),
+  updated_at timestamptz not null default now(),
+  primary key (school_id, category)
+);
+grant select, insert, update, delete on public.budgets to authenticated;
+revoke all on public.budgets from anon;
+alter table public.budgets enable row level security;
+drop policy if exists bu_all on public.budgets;
+create policy bu_all on public.budgets for all to authenticated using (public.is_admin(school_id)) with check (public.is_admin(school_id));
+
+-- a part marked bought becomes an expense (and follows any later change to what was paid)
+create or replace function public.part_orders_expense() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.status in ('bought', 'received') and new.total_cost is not null then
+    insert into expenses (school_id, day, category, aircraft_id, amount, vendor, note, receipt_link, part_order_id, created_by)
+    values (new.school_id, coalesce(new.bought_at, now())::date, 'parts', new.aircraft_id, new.total_cost, new.vendor,
+            left(new.qty_bought || ' × ' || new.name || case when new.part_no <> '' then ' (' || new.part_no || ')' else '' end, 300), new.receipt_link, new.id, new.bought_by)
+    on conflict (part_order_id) do update set amount = excluded.amount, vendor = excluded.vendor, note = excluded.note, receipt_link = excluded.receipt_link, aircraft_id = excluded.aircraft_id;
+  elsif new.status = 'cancelled' then
+    delete from expenses where part_order_id = new.id;
+  end if;
+  return null;
+end $$;
+drop trigger if exists part_orders_expense on public.part_orders;
+create trigger part_orders_expense after insert or update on public.part_orders for each row execute function public.part_orders_expense();
