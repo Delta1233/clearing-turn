@@ -4896,3 +4896,414 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.public_school_page(text) from public;
 grant execute on function public.public_school_page(text) to anon, authenticated;
+
+-- =====================================================================================
+-- Part 33 (2.6): filling open slots. A cancelled flight (or a gap an instructor posts) is offered to students who want
+-- more flying; the first to take it gets it. settings.fillSlots = { mode: auto | ask | off, who: mine | all, notice: hours }
+-- =====================================================================================
+alter table public.students add column if not exists wants_more boolean not null default false;
+create table if not exists public.open_slots (
+  id            uuid primary key default gen_random_uuid(),
+  school_id     uuid not null references public.schools(id) on delete cascade,
+  starts        timestamptz not null,
+  ends          timestamptz not null,
+  aircraft_id   uuid references public.aircraft(id) on delete set null,
+  instructor_id uuid references auth.users(id) on delete set null,
+  kind          text not null default 'lesson' check (kind in ('lesson', 'ground', 'solo')),
+  note          text not null default '' check (char_length(note) <= 200),
+  offered_to    uuid[] not null default '{}',
+  status        text not null default 'open' check (status in ('open', 'taken', 'closed')),
+  taken_by      uuid references public.students(id) on delete set null,
+  booking_id    uuid references public.bookings(id) on delete set null,
+  from_booking  uuid references public.bookings(id) on delete set null,
+  created_by    uuid references auth.users(id) on delete set null default auth.uid(),
+  created_at    timestamptz not null default now(),
+  check (ends > starts and ends <= starts + interval '12 hours'),
+  check (aircraft_id is not null or instructor_id is not null)
+);
+alter table public.open_slots enable row level security;
+create index if not exists open_slots_school on public.open_slots (school_id, starts);
+drop policy if exists os_select on public.open_slots;
+create policy os_select on public.open_slots for select to authenticated using (public.is_staff(school_id));
+grant select on public.open_slots to authenticated;
+revoke all on public.open_slots from anon;
+
+-- who gets the offer: students who want more flying, not on hold, with a login; the instructor's own students unless the school says anyone
+create or replace function public.slot_audience(p_school uuid, p_instructor uuid, p_skip uuid) returns uuid[]
+language sql stable security definer set search_path = public as $$
+  select coalesce(array_agg(s.id), '{}') from students s join schools sc on sc.id = s.school_id
+  where s.school_id = p_school and not coalesce(s.archived, false) and s.wants_more and s.id is distinct from p_skip
+    and coalesce((s.notes->'hold'->>'on')::boolean, false) = false
+    and exists (select 1 from student_accounts sa where sa.student_id = s.id)
+    and (p_instructor is null or coalesce(sc.settings->'fillSlots'->>'who', 'mine') = 'all'
+         or s.created_by = p_instructor or p_instructor = any(coalesce(s.shared_with, '{}')) or s.shared_all);
+$$;
+revoke all on function public.slot_audience(uuid, uuid, uuid) from public, anon, authenticated;
+create or replace function public.slot_post(p_school uuid, p_starts timestamptz, p_ends timestamptz, p_aircraft uuid, p_instructor uuid, p_kind text, p_note text, p_skip uuid, p_from uuid) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare v uuid; aud uuid[]; nm text; tail text; s uuid; u uuid;
+begin
+  aud := public.slot_audience(p_school, p_instructor, p_skip);
+  insert into open_slots (school_id, starts, ends, aircraft_id, instructor_id, kind, note, offered_to, from_booking)
+    values (p_school, p_starts, p_ends, p_aircraft, p_instructor, case when p_kind in ('lesson', 'ground', 'solo') then p_kind else 'lesson' end, left(coalesce(p_note, ''), 200), aud, p_from) returning id into v;
+  select display_name into nm from members where school_id = p_school and user_id = p_instructor;
+  select data->>'tail' into tail from aircraft where id = p_aircraft;
+  foreach s in array aud loop
+    select user_id into u from student_accounts where student_id = s;
+    perform public.notify(p_school, u, 'slot', 'Open slot: a flight you can take', concat_ws(' · ', case when nm is not null then 'With ' || nm end, tail, 'First to take it gets it.'),
+      jsonb_build_object('slot', v, 'starts', p_starts, 'ends', p_ends));
+  end loop;
+  return v;
+end $$;
+revoke all on function public.slot_post(uuid, timestamptz, timestamptz, uuid, uuid, text, text, uuid, uuid) from public, anon, authenticated;
+
+-- an instructor (their own time) or the office offers a time to students
+create or replace function public.offer_slot(p_school uuid, p_starts timestamptz, p_ends timestamptz, p_aircraft uuid, p_instructor uuid, p_kind text, p_note text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare v uuid; n int;
+begin
+  if not (public.is_office(p_school) or public.is_admin(p_school) or (p_instructor = auth.uid() and public.is_member(p_school))) then raise exception 'You can only offer your own time.'; end if;
+  if p_starts < now() + interval '30 minutes' then raise exception 'Pick a time at least 30 minutes from now.'; end if;
+  if p_ends <= p_starts or p_ends > p_starts + interval '12 hours' then raise exception 'Check the start and end times.'; end if;
+  if p_aircraft is null and p_instructor is null then raise exception 'Pick an airplane or an instructor.'; end if;
+  if p_aircraft is not null and not exists (select 1 from aircraft where id = p_aircraft and school_id = p_school) then raise exception 'Not allowed'; end if;
+  if p_instructor is not null and not exists (select 1 from members where school_id = p_school and user_id = p_instructor and active and (role in ('admin', 'instructor') or 'instructor' = any(also))) then raise exception 'Pick an instructor at this school.'; end if;
+  if exists (select 1 from bookings b where b.school_id = p_school and b.status = 'booked' and b.starts < p_ends and b.ends > p_starts
+             and ((p_aircraft is not null and b.aircraft_id = p_aircraft) or (p_instructor is not null and b.instructor_id = p_instructor))) then
+    raise exception 'That time is already booked.';
+  end if;
+  if exists (select 1 from open_slots o where o.school_id = p_school and o.status = 'open' and o.starts < p_ends and o.ends > p_starts
+             and ((p_aircraft is not null and o.aircraft_id = p_aircraft) or (p_instructor is not null and o.instructor_id = p_instructor))) then
+    raise exception 'That time is already offered.';
+  end if;
+  v := public.slot_post(p_school, p_starts, p_ends, p_aircraft, p_instructor, p_kind, p_note, null, null);
+  select cardinality(offered_to) into n from open_slots where id = v;
+  return jsonb_build_object('id', v, 'offered', n);
+end $$;
+revoke all on function public.offer_slot(uuid, timestamptz, timestamptz, uuid, uuid, text, text) from public, anon;
+grant execute on function public.offer_slot(uuid, timestamptz, timestamptz, uuid, uuid, text, text) to authenticated;
+
+-- a student takes it: the first one wins; the booking is made with the slot's instructor and airplane
+create or replace function public.take_slot(p_id uuid) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare o open_slots; me uuid := public.my_student(); b uuid; nm text; u uuid;
+begin
+  select * into o from open_slots where id = p_id for update;
+  if o.id is null or me is null or not (me = any(o.offered_to)) then raise exception 'Not allowed'; end if;
+  if o.status <> 'open' then raise exception 'Someone already took this one.'; end if;
+  if o.starts < now() + interval '15 minutes' then update open_slots set status = 'closed' where id = p_id; raise exception 'This one has passed.'; end if;
+  if exists (select 1 from bookings x where x.school_id = o.school_id and x.status = 'booked' and x.starts < o.ends and x.ends > o.starts
+             and ((o.aircraft_id is not null and x.aircraft_id = o.aircraft_id) or (o.instructor_id is not null and x.instructor_id = o.instructor_id))) then
+    update open_slots set status = 'closed' where id = p_id; raise exception 'Someone already took this one.';
+  end if;
+  if exists (select 1 from bookings x where x.student_id = me and x.status = 'booked' and x.starts < o.ends and x.ends > o.starts) then raise exception 'You already have a flight then.'; end if;
+  insert into bookings (school_id, kind, aircraft_id, instructor_id, student_id, starts, ends, notes, created_by)
+    values (o.school_id, o.kind, o.aircraft_id, o.instructor_id, me, o.starts, o.ends, left('From an open slot' || case when o.note <> '' then ': ' || o.note else '' end, 300), coalesce(o.instructor_id, o.created_by))
+    returning id into b;
+  update open_slots set status = 'taken', taken_by = me, booking_id = b where id = p_id;
+  select name into nm from students where id = me;
+  perform public.notify(o.school_id, o.instructor_id, 'slot', coalesce(nm, 'A student') || ' took your open slot', 'It''s on your schedule now.', jsonb_build_object('booking', b));
+  if o.created_by is distinct from o.instructor_id then perform public.notify(o.school_id, o.created_by, 'slot', coalesce(nm, 'A student') || ' took the open slot', 'It''s on the schedule now.', jsonb_build_object('booking', b)); end if;
+  return b;
+end $$;
+revoke all on function public.take_slot(uuid) from public, anon;
+grant execute on function public.take_slot(uuid) to authenticated;
+create or replace function public.close_slot(p_id uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare o open_slots;
+begin
+  select * into o from open_slots where id = p_id for update;
+  if o.id is null or not (public.is_office(o.school_id) or public.is_admin(o.school_id) or o.instructor_id = auth.uid() or o.created_by = auth.uid()) then raise exception 'Not allowed'; end if;
+  if o.status = 'open' then update open_slots set status = 'closed' where id = p_id; end if;
+end $$;
+revoke all on function public.close_slot(uuid) from public, anon;
+grant execute on function public.close_slot(uuid) to authenticated;
+-- what a student is offered right now
+create or replace function public.my_open_slots() returns table (id uuid, starts timestamptz, ends timestamptz, kind text, note text, instructor text, tail text)
+language sql stable security definer set search_path = public as $$
+  select o.id, o.starts, o.ends, o.kind, o.note, (select display_name from members m where m.school_id = o.school_id and m.user_id = o.instructor_id), (select a.data->>'tail' from aircraft a where a.id = o.aircraft_id)
+  from open_slots o where o.status = 'open' and o.starts > now() + interval '15 minutes' and public.my_student() = any(o.offered_to)
+  order by o.starts;
+$$;
+revoke all on function public.my_open_slots() from public, anon;
+grant execute on function public.my_open_slots() to authenticated;
+-- a student says they'd like more flights (their instructor or the office can set it too)
+create or replace function public.set_wants_more(p_on boolean) returns void
+language plpgsql security definer set search_path = public as $$
+declare me uuid := public.my_student();
+begin
+  if me is null then raise exception 'Not allowed'; end if;
+  update students set wants_more = coalesce(p_on, false) where id = me;
+end $$;
+revoke all on function public.set_wants_more(boolean) from public, anon;
+grant execute on function public.set_wants_more(boolean) to authenticated;
+
+-- a lesson is cancelled: with fillSlots.mode = auto the time goes straight out; with ask, the instructor gets a one-tap offer
+create or replace function public.bookings_open_slot() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare st jsonb; mode text; hrs numeric;
+begin
+  if not (old.status = 'booked' and new.status = 'cancelled' and new.kind in ('lesson', 'ground') and new.instructor_id is not null) then return new; end if;
+  select settings->'fillSlots' into st from schools where id = new.school_id;
+  mode := coalesce(st->>'mode', 'ask'); hrs := coalesce(nullif(st->>'notice', '')::numeric, 2);
+  if mode = 'off' or new.starts < now() + make_interval(mins => (hrs * 60)::int) then return new; end if;
+  if mode = 'auto' then
+    if not exists (select 1 from open_slots o where o.from_booking = new.id) then
+      perform public.slot_post(new.school_id, new.starts, new.ends, new.aircraft_id, new.instructor_id, new.kind, '', new.student_id, new.id);
+    end if;
+  else
+    -- straight into the bell, even when the instructor cancelled it themselves: the notice is the one-tap offer
+    insert into notifications (school_id, user_id, kind, title, body, ref) values (new.school_id, new.instructor_id, 'gap', 'A gap opened in your day',
+      'A ' || new.kind || ' was cancelled. Offer the time to students who want more flying?', jsonb_build_object('gap', new.id, 'starts', new.starts, 'ends', new.ends));
+  end if;
+  return new;
+end $$;
+drop trigger if exists bookings_open_slot on public.bookings;
+create trigger bookings_open_slot after update on public.bookings for each row execute function public.bookings_open_slot();
+-- the fill-slots rules are a scheduling setting
+create or replace function public.setting_group(k text) returns text
+language sql immutable as $$
+  select case
+    when k in ('durations', 'cancelHours', 'dutyBuffer', 'dutyWarn', 'fillSlots') then 'schedule'
+    when k in ('msgTemplates', 'msgGroups') then 'messages'
+    when k in ('mxMode', 'mxChecklists') then 'maintenance'
+    when k in ('clubRules', 'clubPdf', 'renterRules', 'renterReqs') then 'renters'
+    when k in ('pub', 'prospect', 'firstFlight', 'pubDesign') then 'prospects'
+    when k in ('mins', 'rules') then 'safety'
+    when k in ('signupForm', 'hobbsCheck', 'docItems') then 'office'
+    when k in ('part', 'reqs141') then 'training'
+    else null end;
+$$;
+
+-- open flights: an instructor can say no to one (it leaves their list but stays viewable while it's open);
+-- when every instructor has declined, the office and owner are told
+create table if not exists public.flight_declines (
+  request_id uuid not null references public.flight_requests(id) on delete cascade,
+  user_id    uuid not null references auth.users(id) on delete cascade default auth.uid(),
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  reason     text not null default '' check (char_length(reason) <= 120),
+  at         timestamptz not null default now(),
+  primary key (request_id, user_id)
+);
+alter table public.flight_declines enable row level security;
+drop policy if exists fd_select on public.flight_declines;
+drop policy if exists fd_insert on public.flight_declines;
+drop policy if exists fd_delete on public.flight_declines;
+create policy fd_select on public.flight_declines for select to authenticated using (public.is_staff(school_id));
+create policy fd_insert on public.flight_declines for insert to authenticated with check (user_id = auth.uid() and public.is_member(school_id)
+  and exists (select 1 from flight_requests f where f.id = request_id and f.school_id = flight_declines.school_id and f.status = 'open')
+  and coalesce((select (settings->'openFlights'->>'decline')::boolean from schools where id = school_id), true));
+create policy fd_delete on public.flight_declines for delete to authenticated using (user_id = auth.uid());
+grant select, insert, delete on public.flight_declines to authenticated;
+revoke all on public.flight_declines from anon;
+create or replace function public.flight_declined_all() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare f flight_requests; n_ins int; n_dec int;
+begin
+  select * into f from flight_requests where id = new.request_id;
+  if f.status <> 'open' or not coalesce((select (settings->'openFlights'->>'tellOffice')::boolean from schools where id = f.school_id), true) then return new; end if;
+  select count(*) into n_ins from members m where m.school_id = f.school_id and m.active and (m.role = 'instructor' or 'instructor' = any(coalesce(m.also, '{}')));
+  select count(*) into n_dec from flight_declines d join members m on m.user_id = d.user_id and m.school_id = f.school_id where d.request_id = f.id and m.active and (m.role = 'instructor' or 'instructor' = any(coalesce(m.also, '{}')));
+  if n_ins > 0 and n_dec >= n_ins then
+    insert into notifications (school_id, user_id, kind, title, body, ref)
+      select f.school_id, m.user_id, 'request', 'No instructor can take a flight', f.who || ' · ' || to_char(f.day, 'Mon DD') || case when f.start_time <> '' then ' ' || f.start_time else '' end || '. Every instructor declined.', jsonb_build_object('flight', f.id)
+      from members m where m.school_id = f.school_id and m.active and (m.role in ('admin', 'office') or 'office' = any(coalesce(m.also, '{}')));
+  end if;
+  return new;
+end $$;
+drop trigger if exists flight_declined_all on public.flight_declines;
+create trigger flight_declined_all after insert on public.flight_declines for each row execute function public.flight_declined_all();
+
+-- calendar sync: a private link per person that calendar apps subscribe to (served by the `calendar` edge function)
+create table if not exists public.calendar_feeds (
+  token      text primary key default substr(md5(random()::text || clock_timestamp()::text) || md5(random()::text || clock_timestamp()::text), 1, 36),
+  user_id    uuid not null references auth.users(id) on delete cascade,
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  scope      text not null default 'mine' check (scope in ('mine', 'school')),
+  created_at timestamptz not null default now(),
+  unique (user_id, school_id, scope)
+);
+alter table public.calendar_feeds enable row level security;
+drop policy if exists cf_select on public.calendar_feeds;
+create policy cf_select on public.calendar_feeds for select to authenticated using (user_id = auth.uid());
+grant select on public.calendar_feeds to authenticated;
+revoke all on public.calendar_feeds from anon;
+-- get (or make a new) link; the whole-school calendar is for the office and owners when the school allows it
+create or replace function public.my_calendar_feed(p_school uuid, p_scope text, p_new boolean) returns text
+language plpgsql security definer set search_path = public as $$
+declare tk text; st jsonb;
+begin
+  select settings into st from schools where id = p_school;
+  if coalesce((st->'calendar'->>'on')::boolean, true) = false then raise exception 'The school has turned calendar sync off.'; end if;
+  if not (public.is_member(p_school) or exists (select 1 from student_accounts where user_id = auth.uid() and school_id = p_school) or exists (select 1 from renter_accounts where user_id = auth.uid() and school_id = p_school)) then raise exception 'Not allowed'; end if;
+  if p_scope = 'school' and not ((public.is_office(p_school) or public.is_admin(p_school)) and coalesce((st->'calendar'->>'school')::boolean, true)) then raise exception 'Not allowed'; end if;
+  if coalesce(p_new, false) then delete from calendar_feeds where user_id = auth.uid() and school_id = p_school and scope = coalesce(p_scope, 'mine'); end if;
+  select token into tk from calendar_feeds where user_id = auth.uid() and school_id = p_school and scope = coalesce(p_scope, 'mine');
+  if tk is null then insert into calendar_feeds (user_id, school_id, scope) values (auth.uid(), p_school, coalesce(p_scope, 'mine')) returning token into tk; end if;
+  return tk;
+end $$;
+revoke all on function public.my_calendar_feed(uuid, text, boolean) from public, anon;
+grant execute on function public.my_calendar_feed(uuid, text, boolean) to authenticated;
+
+-- 2.6: groups for the new settings (calendar, targets and the weekly summary stay owner-only)
+create or replace function public.setting_group(k text) returns text
+language sql immutable as $$
+  select case
+    when k in ('durations', 'cancelHours', 'dutyBuffer', 'dutyWarn', 'fillSlots', 'openFlights', 'rebook') then 'schedule'
+    when k in ('msgTemplates', 'msgGroups') then 'messages'
+    when k in ('mxMode', 'mxChecklists', 'mxQr', 'parts') then 'maintenance'
+    when k in ('clubRules', 'clubPdf', 'renterRules', 'renterReqs', 'renterTools') then 'renters'
+    when k in ('pub', 'prospect', 'firstFlight', 'pubDesign', 'discovery', 'gift') then 'prospects'
+    when k in ('mins', 'rules') then 'safety'
+    when k in ('signupForm', 'hobbsCheck', 'docItems', 'reminders', 'licenseScan') then 'office'
+    when k in ('part', 'reqs141', 'instrTools', 'readiness') then 'training'
+    else null end;
+$$;
+
+-- =====================================================================================
+-- Part 34 (2.6): ease of use. Reminders the school can tune, parts on hand with low-stock alerts, a weekly summary for
+-- the owner, discovery-flight times a prospect can pick on the public page (the office confirms), gift certificates.
+-- =====================================================================================
+
+-- reminders: settings.reminders = { on, hours, students, renters, instructors }. Default: on, 24 hours, everyone.
+create or replace function public.queue_flight_reminders() returns integer
+language plpgsql security definer set search_path = public as $$
+declare b record; n integer := 0; t text; r jsonb; h integer;
+begin
+  for b in select bk.*, s.settings->'reminders' as rset from bookings bk join schools s on s.id = bk.school_id
+    where bk.status = 'booked' and bk.reminded_at is null and bk.kind <> 'maintenance'
+      and coalesce((s.settings->'reminders'->>'on')::boolean, true)
+      and bk.starts between now() + make_interval(hours => greatest(0, coalesce((s.settings->'reminders'->>'hours')::int, 24) - 4))
+                        and now() + make_interval(hours => coalesce((s.settings->'reminders'->>'hours')::int, 24) + 4) loop
+    r := coalesce(b.rset, '{}'::jsonb); h := coalesce((r->>'hours')::int, 24);
+    t := 'Reminder: ' || case b.kind when 'ground' then 'ground lesson' when 'checkride' then 'checkride' when 'rental' then 'rental' else 'flight' end
+      || case when h >= 20 and h <= 30 then ' tomorrow' else ' in about ' || h || ' hours' end;
+    if coalesce((r->>'students')::boolean, true) then
+      perform public.notify(b.school_id, (select user_id from student_accounts where student_id = b.student_id), 'reminder', t, coalesce(b.lesson_title, ''), jsonb_build_object('booking', b.id, 'starts', b.starts)); end if;
+    if coalesce((r->>'renters')::boolean, true) then
+      perform public.notify(b.school_id, (select user_id from renter_accounts where person_id = b.person_id), 'reminder', t, '', jsonb_build_object('booking', b.id, 'starts', b.starts)); end if;
+    if coalesce((r->>'instructors')::boolean, true) then
+      perform public.notify(b.school_id, b.instructor_id, 'reminder', t, coalesce(nullif(b.who, ''), (select name from students where id = b.student_id), ''), jsonb_build_object('booking', b.id, 'starts', b.starts)); end if;
+    update bookings set reminded_at = now() where id = b.id; n := n + 1;
+  end loop;
+  perform public.queue_weekly_summaries();
+  return n;
+end $$;
+revoke all on function public.queue_flight_reminders() from public, anon, authenticated;
+
+-- the owner's weekly summary: settings.weekly = { on, day (0 = Sunday), to: owner | chief }. Sent once a week, on that day.
+alter table public.schools add column if not exists weekly_sent date;
+create or replace function public.queue_weekly_summaries() returns integer
+language plpgsql security definer set search_path = public as $$
+declare s record; n integer := 0; body text; fl integer; hrs numeric; cn integer; nw integer; sq integer; u uuid;
+begin
+  for s in select * from schools where coalesce((settings->'weekly'->>'on')::boolean, false)
+      and extract(dow from now())::int = coalesce((settings->'weekly'->>'day')::int, 1)
+      and (weekly_sent is null or weekly_sent < current_date) loop
+    select count(*), coalesce(sum(case when hobbs_in is not null and hobbs_out is not null then hobbs_in - hobbs_out else extract(epoch from ends - starts) / 3600 end), 0)
+      into fl, hrs from bookings where school_id = s.id and status = 'done' and kind not in ('ground', 'maintenance') and starts >= now() - interval '7 days';
+    select count(*) into cn from bookings where school_id = s.id and status = 'cancelled' and starts >= now() - interval '7 days' and starts < now();
+    select count(*) into nw from students where school_id = s.id and created_at >= now() - interval '7 days';
+    select count(*) into sq from squawks where school_id = s.id and status <> 'fixed';
+    body := fl || ' flights, ' || round(hrs, 1) || ' hours flown, ' || cn || ' cancelled, ' || nw || ' new students, ' || sq || ' open squawks.';
+    for u in select m.user_id from members m where m.school_id = s.id and m.active
+        and (m.role = 'admin' or (coalesce(s.settings->'weekly'->>'to', 'owner') = 'chief' and m.can_edit_syllabus)) loop
+      perform public.notify(s.id, u, 'weekly', 'Your week at ' || s.name, body, jsonb_build_object('page', 'stats'));
+      n := n + 1;
+    end loop;
+    update schools set weekly_sent = current_date where id = s.id;
+  end loop;
+  return n;
+end $$;
+revoke all on function public.queue_weekly_summaries() from public, anon, authenticated;
+
+-- parts on hand: maintenance keeps counts; when one drops below its minimum, maintenance (and the owner, if set) hear about it.
+-- settings.parts = { on, alert: maint | maint_owner | off }
+create table if not exists public.parts (
+  id         uuid primary key default gen_random_uuid(),
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  name       text not null check (char_length(name) between 1 and 80),
+  part_no    text not null default '' check (char_length(part_no) <= 40),
+  qty        integer not null default 0 check (qty between 0 and 100000),
+  min_qty    integer not null default 0 check (min_qty between 0 and 100000),
+  place      text not null default '' check (char_length(place) <= 60),
+  fits       text not null default '' check (char_length(fits) <= 80),
+  updated_by uuid default auth.uid(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists parts_school on public.parts(school_id);
+grant select, insert, update, delete on public.parts to authenticated;
+alter table public.parts enable row level security;
+drop policy if exists parts_select on public.parts;
+drop policy if exists parts_write on public.parts;
+create policy parts_select on public.parts for select to authenticated using (public.is_maint(school_id) or public.is_admin(school_id) or public.is_office(school_id));
+create policy parts_write on public.parts for all to authenticated using (public.is_maint(school_id) or public.is_admin(school_id))
+  with check (public.is_maint(school_id) or public.is_admin(school_id));
+create or replace function public.parts_low() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare a text; u uuid;
+begin
+  new.updated_at := now(); new.updated_by := auth.uid();
+  if new.qty < new.min_qty and (tg_op = 'INSERT' or old.qty >= old.min_qty or old.qty <> new.qty) then
+    select coalesce(settings->'parts'->>'alert', 'maint') into a from schools where id = new.school_id;
+    if a <> 'off' then
+      for u in select m.user_id from members m where m.school_id = new.school_id and m.active
+          and (m.role = 'maintenance' or 'maintenance' = any(m.also) or (a = 'maint_owner' and m.role = 'admin')) loop
+        perform public.notify(new.school_id, u, 'parts', 'Low on ' || new.name, new.qty || ' on hand, minimum ' || new.min_qty || '.', jsonb_build_object('part', new.id));
+      end loop;
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists parts_low on public.parts;
+create trigger parts_low before insert or update on public.parts for each row execute function public.parts_low();
+
+-- discovery times a prospect can pick: settings.discovery = { on, days, hours: [9, 11, 13, 15], len } (hours of the day the
+-- school offers). A time shows when fewer airplanes are booked then than the school has. The office still confirms.
+create or replace function public.public_discovery_times(p_slug text, p_tz text default 'UTC') returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare s record; d jsonb; days integer; len numeric; hrs jsonb; out jsonb := '[]'::jsonb; dd date; h jsonb; st timestamptz; nac integer; busy integer; tz text;
+begin
+  select * into s from schools where coalesce((settings->'pub'->>'on')::boolean, false) and settings->'pub'->>'slug' = lower(p_slug) and char_length(p_slug) >= 3;
+  if s.id is null then return out; end if;
+  d := coalesce(s.settings->'discovery', '{}'::jsonb);
+  tz := coalesce(nullif(s.settings->>'tz', ''), p_tz, 'UTC'); if not exists (select 1 from pg_timezone_names where name = tz) then tz := 'UTC'; end if;
+  if not coalesce((d->>'on')::boolean, false) then return out; end if;
+  days := least(30, greatest(1, coalesce((d->>'days')::int, 14))); len := least(4, greatest(0.5, coalesce((d->>'len')::numeric, 1)));
+  hrs := case when jsonb_typeof(d->'hours') = 'array' then d->'hours' else '[9, 11, 13, 15]'::jsonb end;
+  select count(*) into nac from aircraft where school_id = s.id and not coalesce(archived, false);
+  if nac = 0 then return out; end if;
+  for dd in select generate_series((now() at time zone tz)::date + 1, (now() at time zone tz)::date + days, interval '1 day')::date loop
+    for h in select * from jsonb_array_elements(hrs) loop
+      if jsonb_typeof(h) <> 'number' or (h::text)::numeric < 0 or (h::text)::numeric > 23 then continue; end if;
+      st := (dd::timestamp + make_interval(hours => (h::text)::int)) at time zone tz;
+      select count(distinct aircraft_id) into busy from bookings where school_id = s.id and status = 'booked' and aircraft_id is not null
+        and starts < st + make_interval(mins => (len * 60)::int) and ends > st;
+      if busy < nac then out := out || jsonb_build_array(jsonb_build_object('day', dd, 'h', (h::text)::int)); end if;
+    end loop;
+  end loop;
+  return out;
+end $$;
+revoke all on function public.public_discovery_times(text, text) from public;
+grant execute on function public.public_discovery_times(text, text) to anon, authenticated;
+
+-- the public page also carries the gift-certificate link (paid on the school's own payment page) and whether times can be picked
+create or replace function public.public_school_page(p_slug text) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('name', s.name, 'logo', s.logo, 'phone', s.settings->>'officePhone', 'home', s.home_airport,
+    'intro', coalesce(s.settings->'pub'->>'intro', ''), 'programs', coalesce(s.settings->'pub'->'programs', '[]'::jsonb),
+    'discovery', coalesce(s.settings->'pub'->'discovery', '{}'::jsonb),
+    'prospect', coalesce(s.settings->'prospect', '{}'::jsonb) - 'fu',
+    'firstFlight', coalesce(s.settings->'firstFlight', '{}'::jsonb) - 'cfi',
+    'design', coalesce(s.settings->'pubDesign', '{}'::jsonb),
+    'assets', coalesce((select jsonb_object_agg(pa.k, pa.data) from pub_assets pa where pa.school_id = s.id), '{}'::jsonb),
+    'counts', jsonb_build_object('aircraft', (select count(*) from aircraft a where a.school_id = s.id and not coalesce(a.archived, false)),
+                                 'instructors', (select count(*) from members m where m.school_id = s.id and m.active and (m.role = 'instructor' or 'instructor' = any(m.also)))),
+    'pick', coalesce((s.settings->'discovery'->>'on')::boolean, false),
+    'gift', case when coalesce((s.settings->'gift'->>'on')::boolean, false) and coalesce(s.settings->'gift'->>'url', '') ~ '^https://'
+      then jsonb_build_object('url', s.settings->'gift'->>'url', 'text', left(coalesce(s.settings->'gift'->>'text', ''), 300), 'price', left(coalesce(s.settings->'gift'->>'price', ''), 30)) end,
+    'theme', case when jsonb_typeof(s.settings->'theme') = 'object' then jsonb_build_object('preset', s.settings->'theme'->>'preset', 'accent', s.settings->'theme'->>'accent') end)
+  from schools s where coalesce((s.settings->'pub'->>'on')::boolean, false) and s.settings->'pub'->>'slug' = lower(p_slug) and char_length(p_slug) >= 3;
+$$;
+revoke all on function public.public_school_page(text) from public;
+grant execute on function public.public_school_page(text) to anon, authenticated;
