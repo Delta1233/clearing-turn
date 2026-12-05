@@ -5700,3 +5700,40 @@ create policy ph_insert on public.photos for insert to authenticated with check 
   or (kind in ('hobbs', 'renter', 'squawk', 'receipt') and school_id = public.renter_school())
   or (kind = 'receipt' and exists (select 1 from student_accounts sa join students s on s.id = sa.student_id where sa.user_id = auth.uid() and s.school_id = photos.school_id))
   or (kind = 'renter' and exists (select 1 from signups s where s.user_id = auth.uid() and s.school_id = photos.school_id and s.status = 'pending' and photos.ref like s.id::text || ':%'))));
+
+-- Part 40 (3.2): in-house mechanics log the hours they spend on each job. Each entry becomes a maintenance
+-- expense for that airplane, priced at the school's mechanic cost per hour (Set-up -> Money -> Shop labor).
+alter table public.expenses drop constraint if exists expenses_source_check;
+alter table public.expenses add constraint expenses_source_check check (source in ('office', 'pilot', 'parts', 'shop', 'statement', 'labor'));
+
+create or replace function public.log_mx_hours(p_aircraft uuid, p_hours numeric, p_note text, p_day date, p_booking uuid)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare sc uuid; nid uuid; rate numeric;
+begin
+  select school_id into sc from aircraft where id = p_aircraft; if sc is null then raise exception 'Pick the airplane'; end if;
+  if not (public.is_maint(sc) or public.is_office(sc) or public.is_admin(sc)) then raise exception 'Not allowed'; end if;
+  if p_hours is null or p_hours <= 0 or p_hours > 200 then raise exception 'Enter the hours (up to 200)'; end if;
+  if coalesce(p_day, current_date) > current_date + 1 then raise exception 'That date is in the future'; end if;
+  if p_booking is not null and not exists (select 1 from bookings b where b.id = p_booking and b.school_id = sc and b.aircraft_id = p_aircraft) then raise exception 'That booking is for another airplane'; end if;
+  select case when (s.settings -> 'mxLabor' ->> 'rate') ~ '^[0-9]+(\.[0-9]+)?$' then (s.settings -> 'mxLabor' ->> 'rate')::numeric else 0 end into rate from schools s where s.id = sc;
+  insert into expenses (school_id, day, category, aircraft_id, amount, vendor, note, receipt_link, paid_with, paid_by, booking_id, qty, source, receipt_status, created_by)
+  values (sc, coalesce(p_day, current_date), 'maintenance', p_aircraft, round(round(p_hours, 2) * least(coalesce(rate, 0), 10000), 2), '', left(coalesce(p_note, ''), 300), '', 'other', auth.uid(), p_booking, round(p_hours, 2), 'labor', 'none', auth.uid())
+  returning id into nid;
+  return nid;
+end $$;
+revoke all on function public.log_mx_hours(uuid, numeric, text, date, uuid) from public, anon;
+grant execute on function public.log_mx_hours(uuid, numeric, text, date, uuid) to authenticated;
+
+-- maintenance jobs (bookings) that ended recently with no hours logged, so the mechanic sees what's left to log
+create or replace function public.mx_jobs_without_hours(p_school uuid, p_days int)
+returns uuid[] language plpgsql stable security definer set search_path = public as $$
+begin
+  if not (public.is_maint(p_school) or public.is_office(p_school) or public.is_admin(p_school)) then raise exception 'Not allowed'; end if;
+  return coalesce(array(select b.id from bookings b
+    where b.school_id = p_school and b.kind = 'maintenance' and b.status <> 'cancelled' and b.aircraft_id is not null
+      and b.ends <= now() and b.ends >= now() - make_interval(days => least(greatest(coalesce(p_days, 14), 1), 90))
+      and not exists (select 1 from expenses e where e.booking_id = b.id and e.source = 'labor')
+    order by b.ends desc limit 50), '{}'::uuid[]);
+end $$;
+revoke all on function public.mx_jobs_without_hours(uuid, int) from public, anon;
+grant execute on function public.mx_jobs_without_hours(uuid, int) to authenticated;
