@@ -2095,6 +2095,54 @@ body .rep3main .ofstats.rep3k>.stat:first-child{padding-left:0!important;border-
 .fin3ck.ok .fin3ic{background:light-dark(#e9f7f0,#13281e);color:light-dark(#2f7d58,#86d5ae)}.fin3ck.no .fin3ic{background:light-dark(#fdf6e7,#2b2414);color:light-dark(#8a6116,#f2c46d)}
 .fin3f{padding:0 0 10px;align-items:center}.fin3act{white-space:nowrap}.fin3act .btn{margin-right:4px}tr.fin3off{opacity:.55}
 .lfuel{margin:0!important}.flpaper{margin:0;padding:8px 10px;border-radius:7px;background:light-dark(#f6f7fa,#1b242f)}
+
+.rentday .rdl{display:grid;justify-items:center;line-height:1.15}.rentday .rdl small{font-size:11px;color:var(--mute)}.rentday .rdl b{font-size:14px}
+.fin3ways{display:grid;gap:0;margin:10px 0 12px;border:1px solid var(--line2);border-radius:10px;padding:8px 12px}.fin3ways>b{font-size:13.5px;padding:2px 0 4px}.fin3ways .ofrow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line2);font-size:13.5px}.fin3ways .ofrow .pill,.fin3ways .ofrow .btn{flex:none}
+/* 3.2 phone polish: one column cards, tidy button rows, tab strips that scroll instead of wrapping */
+.btn,a.btn,.btn:hover{text-decoration:none!important}
+.ofwkd b{line-height:1.1}
+@media (max-width:760px){
+  #overview .ovcard{grid-template-columns:minmax(0,1fr)!important;gap:10px!important;padding:14px 16px!important}
+  #overview .ovmain{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:4px}
+  #overview .ovname h4{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #overview .ovgo{text-align:left;max-width:100%}
+  #overview .ovrmk2{min-width:0}#overview .ovrmkt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #overview .ovacts2{display:flex!important;flex-wrap:nowrap;gap:6px;margin-top:4px}#overview .ovacts2 .btn{white-space:nowrap;flex:none}
+  #overview .ovside{display:grid!important;grid-template-columns:1fr 1fr!important;grid-template-rows:none!important;gap:8px;width:100%}
+  #overview .ovside>*{min-width:0}
+  #overview .ovcard .tag,#overview .ovcard .pill{border-radius:999px!important;width:auto!important;height:auto!important;white-space:normal}
+}
+@media (max-width:600px){
+  .dhacts{display:flex!important;flex-wrap:wrap;gap:8px;align-items:center;width:100%}
+  .dhacts .seg{flex:none}.dhacts .seg button,.dhacts>.btn{white-space:nowrap}
+  .ofhero.dchost>.dcust{margin:6px 0 0!important}
+  .segtabs,.seg.schviews,body.stumode .stutabs,.stutabs{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;max-width:100%}
+  .segtabs::-webkit-scrollbar,.seg.schviews::-webkit-scrollbar,.stutabs::-webkit-scrollbar{display:none}
+  .segtabs>button,.seg.schviews>button,.stutabs>button,.stutabs>a{flex:none!important;white-space:nowrap}
+  .sch3head .sch3act{flex-wrap:wrap;min-width:0;max-width:100%}
+  .fin3ck{grid-template-columns:28px minmax(0,1fr)!important;align-items:start}
+  .fin3ck>.btn{grid-column:2;justify-self:start;margin-top:2px}
+  .ofquick{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important}
+  .ofquick>*{width:100%;justify-content:center;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .ofwkd{padding:6px 2px!important;min-width:0}.ofwkd>span:last-child,.ofwkd .meta{font-size:10px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .stu3head{flex-wrap:wrap;gap:8px}.stu3act{flex-wrap:nowrap;gap:8px}.stu3act .btn{white-space:nowrap}
+  .rent3 .ofhero{grid-template-columns:1fr!important}.rent3 .ofhero .dhacts{justify-self:stretch}
+  .rent3 .rentmine{align-items:center}.rent3 .rentmine .btn{flex:none}
+  .wgrid.wgpack{margin-top:4px!important}
+  .ofhero.dchost{padding-bottom:0!important;margin-bottom:0!important}
+  body:not(.stumode) .ofstats>.stat:nth-child(odd){padding-left:0!important}body:not(.stumode) .ofstats>.stat:nth-child(even){padding-left:12px!important}
+  .dtr{grid-template-columns:84px minmax(0,1fr) auto!important}.dtt{white-space:nowrap!important;font-size:12.5px!important}
+  .wx #links .btn{font-size:16px!important;padding:12px 14px!important;min-height:0!important;line-height:1.25}
+  .ofstats>.stat:last-child:nth-child(odd){grid-column:1/-1}
+
+  #overview .ovside>*{width:auto!important;max-width:none!important}
+  html:not(.openall) .sch3fil{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+  html:not(.openall) .sch3fil>.seg{order:1;justify-self:start;max-width:100%}html:not(.openall) .sch3fil>.seg button{white-space:nowrap;padding-left:10px;padding-right:10px}html:not(.openall) .sch3fil>details.sch3type{order:2}html:not(.openall) .sch3fil>.sch3sel{order:3}html:not(.openall) .sch3fil>.sch3chips{order:4;grid-column:1/-1}html:not(.openall) .sch3fil .sch3sel,html:not(.openall) .sch3fil details.sch3type{width:100%;min-width:0}html:not(.openall) .sch3fil .sch3sel select{min-width:0;flex:1}
+  html:not(.openall) .sch3fil>.sch3chips{margin-left:0;justify-content:flex-start;flex-wrap:wrap;min-width:0}.sch3fil>.sch3chips:empty{display:none}
+  .seg.schviews,body.stumode .stutabs{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  details.stucard>summary{display:flex;align-items:center;gap:6px;list-style:none}details.stucard>summary::-webkit-details-marker{display:none}
+  details.stucard>summary::before{content:"\25B8";font-size:12px;transition:transform .15s}details.stucard[open]>summary::before{transform:rotate(90deg)}
+}
 </style>
 </head>
 <body>
@@ -6419,7 +6467,13 @@ async function openStatementImport(host, cards) { const C = cards.filter(c => c.
 async function finCardsPanel(box, host) { const sc = school(), acs = acList().filter(a => a.dbId && a.tail); let C = []; try { const r = await SB.from("pay_cards").select("*").eq("school_id", sc.id); if (r.error) throw r.error; C = r.data || []; } catch (e) { box.innerHTML = `<div class="ofrow meta">${esc(finErr(e))}</div>`; return; }
   const kindW = { company_card: "Company card", fuel_card: "Fuel card", fbo_account: "FBO account" }, holder = id => (MEMBERS.find(m => m.user_id === id) || {}).display_name || "";
   box.innerHTML = `<div class="fin3bar"><p class="meta" style="margin:0">Each card or account the school pays with. Tie a card to an airplane (kept in it) or to a person (handed to them). Only the last 4 digits are kept, never the card number.</p><button class="btn pri xs" id="pcAdd">Add a card</button></div>
+    <div class="fin3ways"><b>How each card's charges get in</b>
+      <div class="ofrow"><span>Pilot logs it after the flight, with a receipt photo or a paper receipt for the office tin</span><span class="pill">Works now</span></div>
+      <div class="ofrow"><span>Monthly statement or card platform export (CSV), matched by the last 4 digits</span><button class="btn xs" id="pcStmt">Upload a statement</button></div>
+      <div class="ofrow"><span>The office types a charge in by hand</span><span class="pill">Works now</span></div>
+      <div class="ofrow"><span>Live connection to the card account, charges arrive by themselves</span><span class="pill">Coming soon</span></div></div>
     ${C.length ? `<div class="scroll"><table class="rep3tab"><thead><tr><th>Card</th><th>Type</th><th>Last 4</th><th>Airplane</th><th>Held by</th><th></th></tr></thead><tbody>${C.map(c => `<tr class="${c.active ? "" : "fin3off"}"><td><b>${esc(c.name)}</b>${c.active ? "" : ` <span class="pill">Not in use</span>`}</td><td>${esc(kindW[c.kind] || c.kind)}</td><td>${esc(c.last4) || "–"}</td><td>${esc((acs.find(a => a.dbId === c.aircraft_id) || {}).tail || "") || "Any"}</td><td>${esc(holder(c.holder)) || "Anyone"}</td><td><button class="linkbtn" data-pced="${esc(c.id)}">Edit</button></td></tr>`).join("")}</tbody></table></div>` : `<div class="ofrow meta">No cards yet. Add each card the school pays for fuel with${fuelSet().routes.includes("plane_card") ? ", one per airplane if it's kept in the airplane" : ""}.</div>`}`;
+  { const sb = box.querySelector("#pcStmt"); if (sb) sb.onclick = () => openStatementImport(host, C); }
   const edit = c0 => { const c = c0 || { kind: "company_card", active: true };
     dlgShell(c0 ? "Edit the card" : "Add a card", `<label class="meta">Name<input id="pcN" class="f" maxlength="60" value="${esc(c.name || "")}" placeholder="e.g. N172SP fuel card"></label>
       <div class="sgrid"><label class="meta">Type<select id="pcK" class="f">${Object.entries(kindW).map(([k, n]) => `<option value="${k}" ${c.kind === k ? "selected" : ""}>${n}</option>`).join("")}</select></label><label class="meta">Last 4 digits<input id="pcL" class="f" maxlength="4" inputmode="numeric" value="${esc(c.last4 || "")}" placeholder="1234"></label></div>
@@ -7503,8 +7557,8 @@ async function mxDueFill(box, acs) { if (!box) return; acs = acs.filter(a => a.d
         if (!when) when = addDays(today(), Math.ceil(Math.max(0, left) / (m.daily || 1))); const d0 = dd(when); if (d0 <= D) out.push({ a: d0, e: d0 + tm, t: `100-hr ~${dl(when)}${tm >= 1 ? " · " + (Math.round(tm * 10) / 10) + " day" + (tm === 1 ? "" : "s") : ""}`, k: d0 <= 7 ? "soon" : "likely" }); return; }
       if (z.due) { const d0 = dd(z.due); if (d0 >= -3 && d0 <= D) out.push({ a: Math.max(0, d0), e: Math.max(0, d0) + tm, t: `${short} · ${dl(z.due)}`, k: d0 <= 7 ? "soon" : "fixed" }); } });
     return { a, out }; });
-  const marks = [0, 10, 26, 41, 57].map(n => [n, dl(addDays(today(), n))]);
-  box.innerHTML = `<div class="mdh"><span></span><div>${marks.map(([n, t]) => `<span style="left:${X(n).toFixed(2)}%">${esc(t)}</span>`).join("")}</div></div>${rows.map(r => `<div class="mdr"><b>${esc(r.a.tail)}</b><div>${marks.slice(1).map(([n]) => `<i style="left:${X(n).toFixed(2)}%"></i>`).join("")}${r.out.map(z => `<span class="mdb ${z.k}" style="left:${X(z.a).toFixed(2)}%;min-width:${Math.max(X(z.e) - X(z.a), 0).toFixed(2)}%" title="${esc(z.t)}">${esc(z.t)}</span>`).join("")}${r.out.length ? "" : `<span class="meta mdnone">Nothing due in the next 60 days</span>`}</div></div>`).join("")}`; }
+  const marks = (box.clientWidth && box.clientWidth < 560 ? [0, 20, 40] : [0, 10, 26, 41, 57]).map(n => [n, dl(addDays(today(), n))]);
+  box.innerHTML = `<div class="mdh"><span></span><div>${marks.map(([n, t]) => `<span style="left:${X(n).toFixed(2)}%">${esc(t)}</span>`).join("")}</div></div>${rows.map(r => `<div class="mdr"><b>${esc(r.a.tail)}</b><div>${marks.slice(1).map(([n]) => `<i style="left:${X(n).toFixed(2)}%"></i>`).join("")}${r.out.map(z => `<span class="mdb ${z.k}" style="${X(z.a) > 62 ? "right:0;left:auto" : `left:${X(z.a).toFixed(2)}%`};min-width:${Math.max(X(z.e) - X(z.a), 0).toFixed(2)}%" title="${esc(z.t)}">${esc(z.t)}</span>`).join("")}${r.out.length ? "" : `<span class="meta mdnone">Nothing due in the next 60 days</span>`}</div></div>`).join("")}`; }
 async function renderAircraft() {
   const el = $("#acBody"); if (!el) return;
   el.innerHTML = `<p class="meta">Loading aircraft…</p>`;
@@ -9789,6 +9843,8 @@ const NAVICO = {
   weather: '<path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.5 4.25 4.25 0 0 0 7 18z"/>',
   aircraft: '<path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0v5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z"/>',
   school: '<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>',
+  reports: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  finances: '<rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10h19M16 15h2"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01"/>',
   more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'
 };
@@ -12727,7 +12783,8 @@ function easeSetupSecs(sec, row, sel) { const L = isLite(), f = feats(), sw = (i
       + row("School tank price", "Per gallon and per quart, when pilots fuel from the school's own tank.", `<span class="row" style="gap:6px"><input class="f" id="fuTank" type="number" min="0" step="0.01" style="width:90px" value="${+fuelSet().tankPrice || ""}" placeholder="$/gal"><input class="f" id="fuOil" type="number" min="0" step="0.01" style="width:90px" value="${+fuelSet().oilPrice || ""}" placeholder="$/qt"></span>`)
       + row("Reimbursements go to", "Who is told when a pilot paid with their own money, and marks it paid back.", sel("fuRe", [["admin", "The owner"], ["office", "The owner and the office"]], fuelSet().reimburse))
       + row("Monthly card statements", "Upload each card's statement under Finances; lines match to what pilots logged and to the airplane the card belongs to.", sw("fuSt", fuelSet().statements !== false))
-      + row("Live card feed", "Charges arriving by themselves from the bank. Needs a bank-connection service; not set up yet.", `<span class="pill">Coming later</span>`)),
+      + row("Card platform exports", "Ramp, Brex, Amex and most bank sites export charges as a spreadsheet (CSV). Upload it the same way as a statement.", `<span class="pill">Works now</span>`)
+      + row("Live card connection", "The school connects its card account read-only and each charge arrives by itself, matched to the airplane by the card's last 4 digits. Card numbers are never stored.", `<span class="pill">Coming soon</span>`)),
     sec("money", "Shop labor", "How maintenance labor reaches Finances, so each airplane's cost per hour includes it.",
       row("Our maintenance is done by", "", sel("mlMode", [["outside", "Outside shops that bill us (log each bill)"], ["inhouse", "Our own mechanic, paid by the hour"], ["both", "Both"]], mxLaborSet().mode))
       + row("Our mechanic's cost per hour", "Mechanics log the hours they spend on each job (from their home page, the maintenance booking, or when they mark a squawk fixed). Each hour is priced at this rate.", `<input class="f" id="mlRate" type="number" min="0" step="0.01" style="width:110px" value="${+mxLaborSet().rate || ""}" placeholder="$/h">`)),
@@ -12946,6 +13003,7 @@ async function poSecHtml() { if (!poOn()) return ""; await loadPartOrders(); con
   const spent = L.filter(o => o.total_cost != null && o.bought_at && Date.parse(o.bought_at) > Date.now() - 30 * 864e5).reduce((n, o) => n + +o.total_cost, 0);
   const grp = (t, list, empty) => `<div class="pogrp"><div class="pogh">${t} <span class="meta">${list.length}</span></div>${list.length ? list.map(o => poRow(o, rc[o.id])).join("") : `<div class="ofrow meta">${empty}</div>`}</div>`;
   const who = poBuyers().map(r => ({ admin: "the owner", office: "the office", maintenance: "maintenance" }[r])).join(" or ");
+  if (!req.length && !way.length && !done.length) return homeSec("Parts to buy", `<p class="meta pohint">Nothing waiting to be bought.${poIBuy() ? "" : ` Bought by ${esc(who)}.`}${spent ? ` <b>${money(spent)}</b> spent on parts in the last 30 days.` : ""}</p>`, `<button type="button" class="btn xs" data-poask="">Ask for a part</button>`, "s-docs poSec", "poSec");
   return homeSec(`Parts to buy${req.length ? ` <span class="tag t-amber">${req.length} waiting</span>` : ""}`, `<p class="meta pohint">${poIBuy() ? "Open the link, buy it, then <b>Mark bought</b> with how many, the total and the receipt." : `Bought by ${esc(who)}. You'll get a notice when it's bought.`}${spent ? ` · <b>${money(spent)}</b> spent on parts in the last 30 days` : ""}</p>
     ${grp("To buy", req, "Nothing waiting to be bought.")}${way.length ? grp("On the way", way, "") : ""}${done.length ? `<details class="pogrp"><summary class="pogh">Received <span class="meta">${done.length}</span></summary>${done.map(o => poRow(o, rc[o.id])).join("")}</details>` : ""}`,
     `<button type="button" class="btn xs" data-poask="">Ask for a part</button>`, "s-docs poSec", "poSec"); }
@@ -14060,10 +14118,10 @@ async function renderRenterApp() {
       return `<section class="ofhero"><div class="ofhero-t"><h2>Hi ${esc(nm)}</h2><p class="ofsum">${nx ? `Next flight: <b>${esc(whenTxt(nx))}</b>${tl(nx) ? " in " + esc(tl(nx)) : ""}.` : "No flights booked. Pick an open time below."}</p></div><div class="dhacts"><button class="btn" id="rFuel">Log fuel</button><button class="btn pri" data-rq="book">Book an airplane</button></div></section>`
       + `<div class="ofstats">${homeTile("next", "s1", nx ? esc(whenTxt(nx)) : "–", "Next flight", nx ? [tl(nx), fmtH((Date.parse(nx.ends) - Date.parse(nx.starts)) / 36e5) + " h"].filter(Boolean).map(esc).join(" · ") : "none booked", "")}${homeTile("mine", "s4", mine.length, "Booked", mine.length ? "upcoming flights" : "nothing yet", "")}${homeTile("fleet", "s3", RENT.fleet.length, "Airplanes", "you're checked out in", "")}</div>`; })()}
     <div class="rent3cols"><div class="rent3main">
-    ${mine.length ? `<div class="stucard rent3flights"><span class="sk">Your flights</span>${mine.map(z => { const rq = (RENT.reqs || []).filter(r => r.booking_id === z.booking_id).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0]; return `<div class="rentmine"><span><b>${esc(fmtD(dayOf(z.starts)))}</b> ${hhmm(z.starts)}–${hhmm(z.ends)} · ${esc((RENT.fleet.find(a => a.aircraft_id === z.aircraft_id) || {}).tail || "")}${rq ? `<br><span class="meta">Instructor: ${esc(rq.instructor)} · <b>${esc({ pending: "waiting for an answer", accepted: "flying with you", declined: "can't make it", countered: "suggests: " + rq.reply, withdrawn: "withdrawn" }[rq.status] || rq.status)}</b>${rq.reply && rq.status !== "countered" ? " · " + esc(rq.reply) : ""}</span>` : ""}</span><button class="btn xs ghost" data-rcx="${esc(z.booking_id)}">Cancel</button><button class="btn xs ghost" data-rchg="${esc(z.booking_id)}" data-rchgac="${esc(z.aircraft_id)}" data-rchgd="${esc(dayOf(z.starts))}">Change</button></div>`; }).join("")}</div>` : ""}
+    ${mine.length ? `<div class="stucard rent3flights"><span class="sk">Your flights</span>${mine.map(z => { const rq = (RENT.reqs || []).filter(r => r.booking_id === z.booking_id).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0]; const tl0 = (RENT.fleet.find(a => a.aircraft_id === z.aircraft_id) || {}).tail || z.tail || ""; return `<div class="rentmine"><span><b>${esc(fmtD(dayOf(z.starts)))}</b><br><span class="meta">${hhmm(z.starts)}–${hhmm(z.ends)}${tl0 ? " · " + esc(tl0) : ""}</span>${rq ? `<br><span class="meta">Instructor: ${esc(rq.instructor)} · <b>${esc({ pending: "waiting for an answer", accepted: "flying with you", declined: "can't make it", countered: "suggests: " + rq.reply, withdrawn: "withdrawn" }[rq.status] || rq.status)}</b>${rq.reply && rq.status !== "countered" ? " · " + esc(rq.reply) : ""}</span>` : ""}</span><button class="btn xs ghost" data-rcx="${esc(z.booking_id)}">Cancel</button><button class="btn xs ghost" data-rchg="${esc(z.booking_id)}" data-rchgac="${esc(z.aircraft_id)}" data-rchgd="${esc(dayOf(z.starts))}">Change</button></div>`; }).join("")}</div>` : ""}
     <div class="stucard rent3book"><span class="sk">Book an airplane</span><div class="rentnav"><button class="btn ghost" id="rPrev" ${from <= today() ? "disabled" : ""} aria-label="Earlier">‹</button><b>${esc(new Date(from + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }))} – ${esc(new Date(to + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }))}</b><button class="btn ghost" id="rNext" aria-label="Later">›</button><button class="btn" id="rBook">Full schedule</button></div>
       <p class="meta" style="margin:4px 0 8px">How busy each airplane is this week. Each bar is a whole day, midnight to midnight: grey is booked, blue is yours, green is open. Tap a day to pick a time.</p>
-      ${RENT.fleet.map(a => `<div class="rentac"><b>${esc(a.tail)}</b> <span class="meta">${esc(a.model)}</span><div class="rentdays">${days.map(d => `<button class="rentday" data-rday="${d}" data-rac="${esc(a.aircraft_id)}"><span>${esc(new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric" }))}</span><span class="rentbar">${segs(a.aircraft_id, d)}</span></button>`).join("")}</div></div>`).join("") || `<p class="meta">You're not checked out in any of our airplanes yet. Call the office to set up a checkout flight.</p>`}</div></div><aside class="rent3side"><div id="rentStatus"></div><div class="stucard" id="rentViz"></div></aside></div></div>`}`;
+      ${RENT.fleet.map(a => `<div class="rentac"><b>${esc(a.tail)}</b> <span class="meta">${esc(a.model)}</span><div class="rentdays">${days.map(d => `<button class="rentday" data-rday="${d}" data-rac="${esc(a.aircraft_id)}"><span class="rdl"><small>${esc(new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short" }))}</small><b>${+d.slice(8)}</b></span><span class="rentbar">${segs(a.aircraft_id, d)}</span></button>`).join("")}</div></div>`).join("") || `<p class="meta">You're not checked out in any of our airplanes yet. Call the office to set up a checkout flight.</p>`}</div></div><aside class="rent3side"><div id="rentStatus"></div><div class="stucard" id="rentViz"></div></aside></div></div>`}`;
   $("#stuOut").onclick = () => SB.auth.signOut();
   el.querySelectorAll("[data-rtab]").forEach(b => b.onclick = () => { RENT.tab = b.dataset.rtab; RENT.cal = null; renderRenterApp(); });
   if (RENT.tab === "me") { const bx = $("#rentMe"); renderStuMe(bx).then(() => { if (!bx || !bx.isConnected) return; const d = document.createElement("div"); d.className = "stucard"; bx.appendChild(d); renderCalSync(d).catch(() => {}); }); return; }
