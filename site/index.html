@@ -1007,6 +1007,9 @@ details.cvmore[open]>summary{margin-bottom:12px}.setmain .setsec>h3.sect{color:v
 .swl{font-size:0;gap:0}.swl input[type=checkbox]{appearance:none;-webkit-appearance:none;width:42px!important;height:24px!important;min-width:42px;min-height:24px;flex:0 0 42px!important;vertical-align:middle;margin:0;border-radius:999px;background:color-mix(in srgb,var(--ink) 18%,transparent);position:relative;cursor:pointer;transition:background .15s;flex:none}
 .swl input[type=checkbox]::before{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}.swl input[type=checkbox]:checked{background:var(--blue)}.swl input[type=checkbox]:checked::before{transform:translateX(18px)}.swl input[type=checkbox]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.swl input[type=checkbox]:disabled{opacity:.5;cursor:not-allowed}
 .setrow:has(>.setc>.swl:only-child){grid-template-columns:minmax(0,1fr) auto!important;align-items:center}.setc:has(>.swl:only-child){justify-content:flex-end}
+.dhide{display:none!important}.ofhero.dchost{position:relative}.ofhero.dchost>.dcust{position:absolute;right:14px;top:10px}.dcust{display:inline-flex;align-items:center;gap:5px}.dcust.on{color:var(--blue)}.dcfloat{float:right;margin:0 0 6px}
+.dclist{display:grid;border:1px solid var(--line);border-radius:12px;overflow:hidden}.dcrow{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);background:var(--card)}.dcrow:first-child{border-top:0}.dcrow.off .dcl{color:var(--muted);text-decoration:line-through}.dcl{font-weight:600}.dcmv{display:flex;gap:4px}.dcmv .btn:disabled{opacity:.3}
+@media (max-width:600px){.ofhero.dchost>.dcust{position:static;margin-top:8px}}
 .tolay{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;margin-top:10px;align-items:start}@media (max-width:760px){.tolay{grid-template-columns:1fr}}
 .tomon{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card)}.tohead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .togrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.towd{font-size:11px;font-weight:700;color:var(--muted);text-align:center;padding:2px 0}
@@ -11674,6 +11677,54 @@ async function pubExtras(el, pg, slug, preview) { if (!el || !pg) return; const 
   if (pg.gift && /^https:\/\//.test(pg.gift.url || "")) { const host = el.querySelector(".pp-form, #pubForm"), sec = document.createElement("section"); sec.className = "pp-gift";
     sec.innerHTML = `<div><span class="pp-ico">🎁</span><h2>Give a flight</h2><p>${esc(pg.gift.text || "A discovery flight makes a gift they'll remember.")}</p></div><div class="pp-giftgo">${pg.gift.price ? `<b>${esc(pg.gift.price)}</b>` : ""}<a class="btn pri" href="${esc(pg.gift.url)}" target="_blank" rel="noopener noreferrer">${preview ? "Buy a gift certificate (opens your payment page)" : "Buy a gift certificate"}</a><span class="meta">Paid securely on ${esc(pg.name)}'s payment page.</span></div>`;
     const anchor = host ? host.closest("section") || host : null; if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(sec, anchor.nextSibling); else el.appendChild(sec); } }
+
+/* =====================================================================================
+   Every dashboard is the person's own: a Customize button on each one shows its sections, where each can be hidden
+   or moved up and down. Saved per person (in their own preferences, on every device). The school's choices still
+   come first: what the owner switched off for a role never shows, and a person can only hide or reorder the rest.
+   ===================================================================================== */
+const DASH_ROOTS = [["#dashHome", "dash", "Dashboard"], ["#ofBody > .ofhome", "office", "Office home"], ["#overview > .ofhome, #acBody > .ofhome", "mx", "Maintenance home"], ["#stBox", "stats", "Statistics"],
+  ["#stuBody", "stu", "Home"], ["#v-stu", "rent", "Home"]];
+const DASH_ITEM = ".ofstats, .ofquick, .ofsec, .stucard, .stcard, .cvkpis, .cvcard, .mxtabs [data-mxt]";
+const DASH_BOX = ".ofsec, .stucard, .stcard, .cvcard, .cvkpis, .ofstats, .ofquick, .ofhero";
+const dashP = scope => (((MYPREF || {}).set || {}).dash || {})[scope] || {};
+function dashLabel(el) { const t = s => String(s || "").replace(/\d+/g, "").replace(/\s+/g, " ").replace(/[·:•]\s*$/, "").trim();
+  if (el.matches(".ofstats")) return "Number tiles"; if (el.matches(".ofquick")) return "Quick buttons"; if (el.matches(".cvkpis")) return "Key numbers";
+  if (el.matches("[data-mxt]")) return el.dataset.mxt === "todo" ? "" : t(el.textContent) + " tab";
+  const h = el.querySelector(":scope > .ofsech h3, :scope > .stch h3, :scope > .cvch h3, :scope > .sk, :scope > h3, :scope > b, :scope .sk");
+  return h ? t(h.textContent.split(" · ")[0]).slice(0, 60) : ""; }
+const dashKey = l => l.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+function dashScopeOf(root) { const r = DASH_ROOTS.find(([sel]) => root.matches(sel)); if (!r) return null;
+  if (r[1] === "stu" && (typeof STU_TAB === "undefined" || STU_TAB !== "home" || RENT)) return null; if (r[1] === "rent" && !(RENT && RENT.tab !== "me" && RENT.tab !== "flights" && !RENT.cal)) return null;
+  if (r[1] === "mx" && !root.querySelector(".mxtabs, .fleet, .flgrid")) return null; return { scope: r[1], title: r[2] }; }
+function dashItems(root) { return [...root.querySelectorAll(DASH_ITEM)].filter(el => { let p = el.parentElement; while (p && p !== root) { if (p.matches(DASH_BOX)) return false; p = p.parentElement; } return !!p; })
+  .map(el => { if (!el.dataset.dk) { const l = dashLabel(el); if (!l) return null; el.dataset.dk = (el.matches(".stcard") ? "st-" : el.matches(".cvcard") ? "cv-" : "") + dashKey(l); el.dataset.dl = l; } return el.dataset.dl ? el : null; }).filter(Boolean); }
+let DASH_BUSY = false;
+function applyDash(root) { const sc = dashScopeOf(root); if (!sc) return; const p = dashP(sc.scope), hide = new Set(p.hide || []), ord = p.order || [], items = dashItems(root);
+  DASH_BUSY = true;
+  try { items.forEach(el => el.classList.toggle("dhide", hide.has(el.dataset.dk)));
+    if (ord.length) { const byParent = new Map(); items.forEach(el => { const k = el.parentElement; if (!byParent.has(k)) byParent.set(k, []); byParent.get(k).push(el); });
+      byParent.forEach(list => { if (list.length < 2) return; const idx = el => { const i = ord.indexOf(el.dataset.dk); return i < 0 ? 1e4 + list.indexOf(el) : i; }, want = list.slice().sort((a, b) => idx(a) - idx(b));
+        if (want.every((el, i) => el === list[i])) return; const marks = list.map(el => { const m = document.createComment("d"); el.parentNode.insertBefore(m, el); return m; }); want.forEach((el, i) => marks[i].parentNode.replaceChild(el, marks[i])); }); }
+    if (!root.querySelector(":scope .dcust")) { const host = root.querySelector(".ofhero, .stutop, .stwrap .sttop") || null, b = document.createElement("button"); b.type = "button"; b.className = "btn ghost xs dcust";
+      b.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg> Customize`;
+      b.title = "Choose what shows here, and in what order"; b.onclick = () => openDashCustom(root); if (host) { host.classList.add("dchost"); host.appendChild(b); } else { b.classList.add("dcfloat"); root.insertBefore(b, root.firstChild); } }
+    const n = hide.size, b2 = root.querySelector(".dcust"); if (b2) b2.classList.toggle("on", n > 0); } finally { setTimeout(() => { DASH_BUSY = false; }, 0); } }
+function dashSweep() { DASH_ROOTS.forEach(([sel]) => document.querySelectorAll(sel).forEach(r => { try { applyDash(r); } catch (e) { console.warn(e); } })); }
+{ let t = 0; new MutationObserver(() => { if (DASH_BUSY || t) return; t = requestAnimationFrame(() => { t = 0; if (school() || STU || RENT) dashSweep(); }); }).observe(document.body, { childList: true, subtree: true }); }
+async function openDashCustom(root) { const sc = dashScopeOf(root); if (!sc) return; await loadMyPrefs(); const items = dashItems(root);
+  const save = async patch => { MYPREF.set = { ...(MYPREF.set || {}) }; const all = { ...(MYPREF.set.dash || {}) }; all[sc.scope] = { ...dashP(sc.scope), ...patch }; if (!all[sc.scope].hide?.length && !all[sc.scope].order?.length) delete all[sc.scope]; MYPREF.set.dash = all; await saveMyPrefs(); applyDash(root); };
+  const el = $("#shareBody"), draw = () => { const p = dashP(sc.scope), hide = new Set(p.hide || []), list = dashItems(root);
+    el.innerHTML = `<h3 style="font-size:22px;margin:0">Customize: ${esc(sc.title)}</h3><p class="meta" style="margin:4px 0 10px">Only for you. Switch off what you don't need and move the rest into the order you like. Your school decides what can show at all.</p>
+      <div class="dclist">${list.map((x, i) => `<div class="dcrow ${hide.has(x.dataset.dk) ? "off" : ""}"><label class="swl"><input type="checkbox" data-dcon="${esc(x.dataset.dk)}" ${hide.has(x.dataset.dk) ? "" : "checked"} aria-label="Show ${esc(x.dataset.dl)}"></label><span class="dcl">${esc(x.dataset.dl)}${x.matches(".stcard") && x.closest(".cvmore") ? ` <span class="meta">in Details</span>` : x.closest(".cvmore") ? ` <span class="meta">in More charts</span>` : ""}</span>
+        <span class="dcmv"><button type="button" class="btn xs ghost" data-dcup="${i}" ${i === 0 || list[i - 1].parentElement !== x.parentElement ? "disabled" : ""} aria-label="Move ${esc(x.dataset.dl)} up">↑</button><button type="button" class="btn xs ghost" data-dcdn="${i}" ${i === list.length - 1 || list[i + 1].parentElement !== x.parentElement ? "disabled" : ""} aria-label="Move ${esc(x.dataset.dl)} down">↓</button></span></div>`).join("") || `<p class="meta">Nothing to change on this page.</p>`}</div>
+      <div class="row" style="margin-top:12px"><button class="btn pri" data-close>Done</button><button class="btn ghost" id="dcReset">Back to the standard layout</button></div>`;
+    el.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $("#shareDlg").classList.remove("on"));
+    el.querySelectorAll("[data-dcon]").forEach(c => c.onchange = async () => { const h = new Set(dashP(sc.scope).hide || []); c.checked ? h.delete(c.dataset.dcon) : h.add(c.dataset.dcon); await save({ hide: [...h] }); draw(); });
+    const mv = async (i, d) => { const l = dashItems(root).map(z => z.dataset.dk), [x] = l.splice(i, 1); l.splice(i + d, 0, x); await save({ order: l }); draw(); };
+    el.querySelectorAll("[data-dcup]").forEach(b => b.onclick = () => mv(+b.dataset.dcup, -1)); el.querySelectorAll("[data-dcdn]").forEach(b => b.onclick = () => mv(+b.dataset.dcdn, 1));
+    $("#dcReset").onclick = async () => { MYPREF.set = { ...(MYPREF.set || {}) }; const all = { ...(MYPREF.set.dash || {}) }; delete all[sc.scope]; MYPREF.set.dash = all; await saveMyPrefs(); bkToast("Back to the standard layout."); $("#shareDlg").classList.remove("on"); const rr = { dash: () => renderOverview(), office: () => renderOffice(true), mx: () => (location.hash === "#aircraft" ? renderAircraft() : renderOverview()), stats: () => renderOverview(), stu: () => renderStudentApp(), rent: () => renderRenterApp() }[sc.scope]; if (rr) rr(); }; };
+  draw(); $("#shareDlg").classList.add("on"); }
 
 /* ---------- importing students from a spreadsheet ---------- */
 const IMP_COLS = [["name", "Name"], ["email", "Email"], ["phone", "Phone"], ["instructor", "Instructor"], ["goal", "Goal"], ["total", "Total hours"], ["dual", "Dual received"], ["solo", "Solo"], ["pic", "PIC"], ["xcDual", "Cross-country dual"], ["xcSolo", "Cross-country solo"], ["inst", "Instrument"], ["nightDual", "Night dual"], ["nightLdg", "Night landings"], ["flights", "Number of flights"], ["balance", "Balance owed"], ["note", "Note"]];
