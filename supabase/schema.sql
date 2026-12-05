@@ -3161,7 +3161,7 @@ alter table public.schools add constraint schools_colors_ok check (
 alter table public.documents add column if not exists scope text not null default 'school' check (scope in ('school', 'mine'));
 alter table public.documents add column if not exists ratings text[] not null default '{}';
 alter table public.documents drop constraint if exists documents_ratings_ok;
-alter table public.documents add constraint documents_ratings_ok check (ratings <@ array['private', 'instrument', 'commercial', 'cfi']::text[]);
+alter table public.documents add constraint documents_ratings_ok check (ratings <@ array['private', 'instrument', 'commercial', 'cfi', 'cfii', 'multi']::text[]);
 -- the instructors a signed-in student flies with
 create or replace function public.my_instructors() returns uuid[]
 language sql stable security definer set search_path = public as $$
@@ -3746,7 +3746,7 @@ grant execute on function public.set_aircraft_mx(uuid, jsonb) to authenticated;
 
 -- approvals: staff log them as requests; only an owner decides
 alter table public.requests drop constraint if exists requests_kind_check;
-alter table public.requests add constraint requests_kind_check check (kind in ('reschedule', 'cancel', 'instructor', 'records', 'billing', 'question', 'squawk', 'other', 'approval'));
+alter table public.requests add constraint requests_kind_check check (kind in ('reschedule', 'cancel', 'instructor', 'records', 'billing', 'question', 'squawk', 'other', 'approval', 'cfi', 'handoff'));
 create or replace function public.requests_approval_guard() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
@@ -4355,6 +4355,8 @@ language sql stable security definer set search_path = public as $$
     'clubRules', coalesce(s.settings->>'clubRules', ''),
     'renterRules', case when jsonb_typeof(s.settings->'renterRules') = 'object' then s.settings->'renterRules' end,
     'ui', case when jsonb_typeof(s.settings->'ui') = 'object' then s.settings->'ui' end,
+    'fuel', case when jsonb_typeof(s.settings->'fuel') = 'object' then jsonb_build_object('routes', s.settings->'fuel'->'routes', 'receipt', s.settings->'fuel'->>'receipt', 'ask', s.settings->'fuel'->>'ask', 'tankPrice', s.settings->'fuel'->'tankPrice', 'oilPrice', s.settings->'fuel'->'oilPrice') end,
+    'school_id', s.id,
     'rules', case when jsonb_typeof(s.settings->'rules') = 'array' then s.settings->'rules' end,
     'renterReqs', case when jsonb_typeof(s.settings->'renterReqs') = 'array' then s.settings->'renterReqs' end,
     'reqs', (select reqs from people where id = public.my_person()),
@@ -4843,7 +4845,7 @@ begin
       g := public.setting_group(k);
       if g is null then raise exception 'Only an owner can change that setting.'; end if;
       -- the office designs the prospect page by default; every other group is off until the owner turns it on
-      roles := array(select jsonb_array_elements_text(coalesce(st->'perms'->g, case when g = 'prospects' then '["office"]'::jsonb when g = 'mxtimes' then '["maintenance","office"]'::jsonb else '[]'::jsonb end)));
+      roles := array(select jsonb_array_elements_text(coalesce(st->'perms'->g, case when g = 'prospects' then '["office"]'::jsonb when g = 'mxtimes' then '["maintenance","office"]'::jsonb when g = 'money' then '["office"]'::jsonb else '[]'::jsonb end)));
       if not (m.role = any(roles) or exists (select 1 from unnest(coalesce(m.also, '{}')) a where a = any(roles))
               or ('chief' = any(roles) and m.can_edit_syllabus)) then
         raise exception 'The owner hasn''t let your role change % settings.', g;
@@ -4860,7 +4862,7 @@ grant execute on function public.update_school_settings(uuid, jsonb) to authenti
 create or replace function public.can_set_group(p_school uuid, p_group text) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from members m join schools s on s.id = m.school_id where m.school_id = p_school and m.user_id = auth.uid() and m.active
-    and (m.role = 'admin' or exists (select 1 from jsonb_array_elements_text(coalesce(s.settings->'perms'->p_group, case when p_group = 'prospects' then '["office"]'::jsonb when p_group = 'mxtimes' then '["maintenance","office"]'::jsonb else '[]'::jsonb end)) r
+    and (m.role = 'admin' or exists (select 1 from jsonb_array_elements_text(coalesce(s.settings->'perms'->p_group, case when p_group = 'prospects' then '["office"]'::jsonb when p_group = 'mxtimes' then '["maintenance","office"]'::jsonb when p_group = 'money' then '["office"]'::jsonb else '[]'::jsonb end)) r
       where r.value = m.role or r.value = any(coalesce(m.also, '{}')) or (r.value = 'chief' and m.can_edit_syllabus))));
 $$;
 revoke all on function public.can_set_group(uuid, text) from public, anon;
@@ -5152,6 +5154,7 @@ language sql immutable as $$
     when k in ('durations', 'cancelHours', 'dutyBuffer', 'dutyWarn', 'fillSlots', 'openFlights', 'rebook') then 'schedule'
     when k in ('msgTemplates', 'msgGroups') then 'messages'
     when k in ('mxTimes') then 'mxtimes'
+    when k in ('fuel', 'mxLabor') then 'money'
     when k in ('mxMode', 'mxChecklists', 'mxQr', 'parts') then 'maintenance'
     when k in ('clubRules', 'clubPdf', 'renterRules', 'renterReqs', 'renterTools') then 'renters'
     when k in ('pub', 'prospect', 'firstFlight', 'pubDesign', 'discovery', 'gift') then 'prospects'
@@ -5477,7 +5480,7 @@ create table if not exists public.expenses (
   id            uuid primary key default gen_random_uuid(),
   school_id     uuid not null references public.schools(id) on delete cascade,
   day           date not null default current_date,
-  category      text not null check (category in ('fuel', 'maintenance', 'parts', 'insurance', 'loan_lease', 'hangar', 'instructor_pay', 'facility', 'marketing', 'software', 'fees', 'other')),
+  category      text not null check (category in ('fuel', 'oil', 'maintenance', 'parts', 'insurance', 'loan_lease', 'hangar', 'instructor_pay', 'facility', 'marketing', 'software', 'fees', 'other')),
   aircraft_id   uuid references public.aircraft(id) on delete set null,
   amount        numeric(10,2) not null check (amount >= 0 and amount < 10000000),
   vendor        text not null default '' check (char_length(vendor) <= 80),
@@ -5542,7 +5545,7 @@ create policy ip_write on public.instructor_pay for all to authenticated using (
 -- a monthly budget per expense category
 create table if not exists public.budgets (
   school_id  uuid not null references public.schools(id) on delete cascade,
-  category   text not null check (category in ('fuel', 'maintenance', 'parts', 'insurance', 'loan_lease', 'hangar', 'instructor_pay', 'facility', 'marketing', 'software', 'fees', 'other')),
+  category   text not null check (category in ('fuel', 'oil', 'maintenance', 'parts', 'insurance', 'loan_lease', 'hangar', 'instructor_pay', 'facility', 'marketing', 'software', 'fees', 'other')),
   monthly    numeric(10,2) not null default 0 check (monthly >= 0),
   updated_at timestamptz not null default now(),
   primary key (school_id, category)
@@ -5558,9 +5561,9 @@ create or replace function public.part_orders_expense() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   if new.status in ('bought', 'received') and new.total_cost is not null then
-    insert into expenses (school_id, day, category, aircraft_id, amount, vendor, note, receipt_link, part_order_id, created_by)
+    insert into expenses (school_id, day, category, aircraft_id, amount, vendor, note, receipt_link, part_order_id, created_by, source)
     values (new.school_id, coalesce(new.bought_at, now())::date, 'parts', new.aircraft_id, new.total_cost, new.vendor,
-            left(new.qty_bought || ' × ' || new.name || case when new.part_no <> '' then ' (' || new.part_no || ')' else '' end, 300), new.receipt_link, new.id, new.bought_by)
+            left(new.qty_bought || ' × ' || new.name || case when new.part_no <> '' then ' (' || new.part_no || ')' else '' end, 300), new.receipt_link, new.id, new.bought_by, 'parts')
     on conflict (part_order_id) do update set amount = excluded.amount, vendor = excluded.vendor, note = excluded.note, receipt_link = excluded.receipt_link, aircraft_id = excluded.aircraft_id;
   elsif new.status = 'cancelled' then
     delete from expenses where part_order_id = new.id;
@@ -5569,3 +5572,131 @@ begin
 end $$;
 drop trigger if exists part_orders_expense on public.part_orders;
 create trigger part_orders_expense after insert or update on public.part_orders for each row execute function public.part_orders_expense();
+
+-- =====================================================================================
+-- Part 39 (3.2): getting every cost in. Fuel and oil are logged by whoever bought them (instructor, renter or solo
+-- student) right after the flight, tied to the airplane and the booking, with how it was paid and a receipt.
+-- Company cards are listed (tied to an airplane or a person) so a card statement can be matched later. Maintenance and
+-- the office log shop bills. Fuel bought with someone's own money is tracked until it's reimbursed.
+-- =====================================================================================
+create table if not exists public.pay_cards (
+  id          uuid primary key default gen_random_uuid(),
+  school_id   uuid not null references public.schools(id) on delete cascade,
+  name        text not null check (char_length(name) between 1 and 60),
+  last4       text not null default '' check (last4 ~ '^[0-9]{0,4}$'),
+  kind        text not null default 'company_card' check (kind in ('company_card', 'fuel_card', 'fbo_account')),
+  aircraft_id uuid references public.aircraft(id) on delete set null,
+  holder      uuid,
+  active      boolean not null default true,
+  created_at  timestamptz not null default now()
+);
+grant select, insert, update, delete on public.pay_cards to authenticated;
+revoke all on public.pay_cards from anon;
+alter table public.pay_cards enable row level security;
+drop policy if exists pc_all on public.pay_cards;
+create policy pc_all on public.pay_cards for all to authenticated using (public.is_admin(school_id) or public.is_billing(school_id))
+  with check ((public.is_admin(school_id) or public.is_billing(school_id)) and (aircraft_id is null or exists (select 1 from aircraft a where a.id = aircraft_id and a.school_id = pay_cards.school_id)));
+
+alter table public.expenses add column if not exists paid_with text not null default 'other' check (paid_with in ('company_card', 'fuel_card', 'fbo_account', 'own_money', 'cash', 'check', 'bank', 'other'));
+alter table public.expenses add column if not exists card_id uuid references public.pay_cards(id) on delete set null;
+alter table public.expenses add column if not exists paid_by uuid;
+alter table public.expenses add column if not exists reimbursed_at timestamptz;
+alter table public.expenses add column if not exists booking_id uuid references public.bookings(id) on delete set null;
+alter table public.expenses add column if not exists qty numeric(8,2) check (qty is null or (qty >= 0 and qty <= 5000));
+create index if not exists expenses_booking on public.expenses(booking_id);
+alter table public.expenses drop constraint if exists expenses_category_check;
+alter table public.expenses add constraint expenses_category_check check (category in ('fuel', 'oil', 'maintenance', 'parts', 'insurance', 'loan_lease', 'hangar', 'instructor_pay', 'facility', 'marketing', 'software', 'fees', 'other'));
+alter table public.budgets drop constraint if exists budgets_category_check;
+alter table public.budgets add constraint budgets_category_check check (category in ('fuel', 'oil', 'maintenance', 'parts', 'insurance', 'loan_lease', 'hangar', 'instructor_pay', 'facility', 'marketing', 'software', 'fees', 'other'));
+alter table public.expenses drop constraint if exists expenses_paid_with_check;
+alter table public.expenses add constraint expenses_paid_with_check check (paid_with in ('company_card', 'fuel_card', 'fbo_account', 'school_tank', 'own_money', 'cash', 'check', 'bank', 'other'));
+alter table public.expenses add column if not exists source text not null default 'office' check (source in ('office', 'pilot', 'parts', 'shop', 'statement'));
+alter table public.expenses add column if not exists receipt_status text not null default 'none' check (receipt_status in ('none', 'photo', 'link', 'paper_awaiting', 'paper_received'));
+alter table public.expenses add column if not exists receipt_checked_by uuid;
+alter table public.expenses add column if not exists statement_ref text check (statement_ref is null or char_length(statement_ref) <= 200);
+alter table public.expenses add column if not exists matched_id uuid;
+create unique index if not exists expenses_statement_ref on public.expenses(school_id, statement_ref) where statement_ref is not null;
+
+-- the cards a pilot may pick when logging fuel for this airplane (name and last 4 digits only)
+create or replace function public.my_pay_cards(p_aircraft uuid) returns table (id uuid, name text, last4 text, kind text)
+language sql stable security definer set search_path = public as $$
+  select c.id, c.name, c.last4, c.kind from pay_cards c join aircraft a on a.id = p_aircraft and a.school_id = c.school_id
+  where c.active and (c.aircraft_id is null or c.aircraft_id = p_aircraft) and (c.holder is null or c.holder = auth.uid() or public.is_staff(c.school_id))
+    and (public.is_member(c.school_id) or c.school_id = public.renter_school()
+      or exists (select 1 from student_accounts sa join students s on s.id = sa.student_id where sa.user_id = auth.uid() and s.school_id = c.school_id));
+$$;
+revoke all on function public.my_pay_cards(uuid) from public, anon;
+grant execute on function public.my_pay_cards(uuid) to authenticated;
+
+-- log fuel or oil bought for an airplane (for a booking, or straight on the airplane). settings.fuel decides which ways of
+-- paying the school accepts (routes), what receipt it wants, and the price per gallon from the school's own tank.
+drop function if exists public.log_fuel(uuid, uuid, text, numeric, numeric, text, uuid, text, text);
+create or replace function public.log_fuel(p_booking uuid, p_aircraft uuid, p_kind text, p_qty numeric, p_amount numeric, p_paid text, p_card uuid, p_vendor text, p_receipt text, p_receipt_status text default 'none')
+returns uuid language plpgsql security definer set search_path = public as $$
+declare b bookings; ac uuid; sc uuid; ok boolean := false; nid uuid; nm text; u uuid; st jsonb; routes jsonb; amt numeric; who text;
+begin
+  if p_kind not in ('fuel', 'oil') then raise exception 'Pick fuel or oil'; end if;
+  if p_qty is null or p_qty <= 0 or p_qty > 500 then raise exception 'Enter how many % you bought', case when p_kind = 'fuel' then 'gallons' else 'quarts' end; end if;
+  if p_paid not in ('company_card', 'fuel_card', 'fbo_account', 'school_tank', 'own_money', 'cash', 'other') then raise exception 'Pick how it was paid'; end if;
+  if coalesce(p_receipt, '') <> '' and p_receipt !~* '^https?://' then raise exception 'The receipt link should start with https://'; end if;
+  if coalesce(p_receipt_status, 'none') not in ('none', 'photo', 'link', 'paper_awaiting') then raise exception 'Bad receipt'; end if;
+  if p_booking is not null then
+    select * into b from bookings where id = p_booking; if b.id is null or b.aircraft_id is null then raise exception 'That flight has no airplane'; end if;
+    ac := b.aircraft_id; sc := b.school_id;
+    ok := public.is_staff(sc) or b.instructor_id = auth.uid() or (b.person_id is not null and b.person_id = public.my_person())
+      or (b.student_id is not null and exists (select 1 from student_accounts sa where sa.user_id = auth.uid() and sa.student_id = b.student_id));
+  else
+    ac := p_aircraft; select school_id into sc from aircraft where id = ac; if sc is null then raise exception 'Pick the airplane'; end if;
+    ok := public.is_staff(sc) or exists (select 1 from public.renter_fleet() f where f.aircraft_id = ac);
+  end if;
+  if not ok then raise exception 'Not allowed'; end if;
+  select coalesce(settings->'fuel', '{}'::jsonb) into st from schools where id = sc;
+  routes := coalesce(st->'routes', '["plane_card","pilot_card","fbo_account","own_money"]'::jsonb);
+  -- the way of paying must be one the school uses
+  if not ((p_paid in ('company_card', 'fuel_card') and (routes ? 'plane_card' or routes ? 'pilot_card')) or (p_paid = 'fbo_account' and routes ? 'fbo_account')
+      or (p_paid = 'school_tank' and routes ? 'school_tank') or (p_paid = 'own_money' and routes ? 'own_money') or p_paid in ('cash', 'other')) then
+    raise exception 'The school doesn''t take that way of paying for fuel'; end if;
+  if p_paid = 'school_tank' then amt := round(p_qty * coalesce(nullif(st->>(case when p_kind = 'fuel' then 'tankPrice' else 'oilPrice' end), '')::numeric, 0), 2);
+  else if p_amount is null or p_amount < 0 or p_amount > 20000 then raise exception 'Enter what you paid'; end if; amt := round(p_amount, 2); end if;
+  if p_card is not null and not exists (select 1 from pay_cards c where c.id = p_card and c.school_id = sc and c.active) then raise exception 'That card isn''t one of the school''s'; end if;
+  insert into expenses (school_id, day, category, aircraft_id, amount, vendor, note, receipt_link, paid_with, card_id, paid_by, booking_id, qty, source, receipt_status, created_by)
+  values (sc, current_date, p_kind, ac, amt, left(coalesce(p_vendor, ''), 80),
+          p_qty || case when p_kind = 'fuel' then ' gal fuel' else ' qt oil' end, coalesce(p_receipt, ''),
+          case when p_card is not null then coalesce((select kind from pay_cards where id = p_card), 'company_card') else p_paid end, p_card,
+          case when p_paid = 'own_money' then auth.uid() end, p_booking, p_qty, 'pilot', coalesce(p_receipt_status, 'none'), auth.uid())
+  returning id into nid;
+  if p_paid = 'own_money' then
+    select coalesce(m.display_name, p.name, 'A pilot') into nm from (select 1) x left join members m on m.school_id = sc and m.user_id = auth.uid() left join people p on p.id = public.my_person();
+    who := coalesce(st->>'reimburse', 'admin');
+    for u in select m.user_id from members m where m.school_id = sc and m.active and (m.role = 'admin' or (who = 'office' and (m.role = 'office' or 'office' = any(m.also)))) loop
+      perform public.notify(sc, u, 'money', 'Reimburse ' || nm, '$' || amt || ' for ' || p_qty || case when p_kind = 'fuel' then ' gal of fuel' else ' qt of oil' end || '.', jsonb_build_object('expense', nid));
+    end loop;
+  end if;
+  return nid;
+end $$;
+revoke all on function public.log_fuel(uuid, uuid, text, numeric, numeric, text, uuid, text, text, text) from public, anon;
+grant execute on function public.log_fuel(uuid, uuid, text, numeric, numeric, text, uuid, text, text, text) to authenticated;
+
+-- a shop bill (labor, an inspection, an outside shop) for an airplane, logged by maintenance, the office or the owner
+create or replace function public.log_shop_bill(p_aircraft uuid, p_amount numeric, p_vendor text, p_note text, p_receipt text, p_day date)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare sc uuid; nid uuid;
+begin
+  select school_id into sc from aircraft where id = p_aircraft; if sc is null then raise exception 'Pick the airplane'; end if;
+  if not (public.is_maint(sc) or public.is_office(sc) or public.is_admin(sc)) then raise exception 'Not allowed'; end if;
+  if p_amount is null or p_amount < 0 or p_amount > 500000 then raise exception 'Enter the amount'; end if;
+  if coalesce(p_receipt, '') <> '' and p_receipt !~* '^https?://' then raise exception 'The receipt link should start with https://'; end if;
+  insert into expenses (school_id, day, category, aircraft_id, amount, vendor, note, receipt_link, paid_with, source, receipt_status, created_by)
+  values (sc, coalesce(p_day, current_date), 'maintenance', p_aircraft, round(p_amount, 2), left(coalesce(p_vendor, ''), 80), left(coalesce(p_note, ''), 300), coalesce(p_receipt, ''), 'other', 'shop', case when coalesce(p_receipt, '') <> '' then 'link' else 'none' end, auth.uid())
+  returning id into nid;
+  return nid;
+end $$;
+revoke all on function public.log_shop_bill(uuid, numeric, text, text, text, date) from public, anon;
+grant execute on function public.log_shop_bill(uuid, numeric, text, text, text, date) to authenticated;
+
+-- receipts: renters and students may add the photo of a receipt they logged
+drop policy if exists ph_insert on public.photos;
+create policy ph_insert on public.photos for insert to authenticated with check (by_user = auth.uid() and not hidden and (public.is_staff(school_id)
+  or (kind in ('hobbs', 'renter', 'squawk', 'receipt') and school_id = public.renter_school())
+  or (kind = 'receipt' and exists (select 1 from student_accounts sa join students s on s.id = sa.student_id where sa.user_id = auth.uid() and s.school_id = photos.school_id))
+  or (kind = 'renter' and exists (select 1 from signups s where s.user_id = auth.uid() and s.school_id = photos.school_id and s.status = 'pending' and photos.ref like s.id::text || ':%'))));
