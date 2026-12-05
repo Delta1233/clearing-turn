@@ -135,6 +135,7 @@
   const cardRx = /(\d[ -]?){13,19}/;
   const personFor = (s, by) => { if (T("people").some(x => x.student_id === s.id)) return; T("people").push({ id: id(), school_id: s.school_id, student_id: s.id, user_id: null, name: s.name, nickname: "", birthday: null, email: "", phone: "", phone2: "", address: {}, emergency: {}, billing: {}, other: "", tags: ["Student"], status: s.archived ? "former" : "active", needs_check: [], locked: [], created_by: by, created_at: now(), updated_by: by, updated_at: now() }); };
   const hist = (p, by, changed) => T("people_history").push({ id: T("people_history").length + 1, person_id: p.id, school_id: p.school_id, at: now(), by_user: by, changed, before: (() => { const o = clone(p); ["needs_check", "updated_at", "updated_by", "created_at", "created_by"].forEach(k => delete o[k]); return o; })() });
+  const URLRX = /^https?:\/\//i;
   const notify = (sc, to, kind, title, body, ref, by) => { if (!to || to === by) return; T("notifications").push({ id: id(), school_id: sc, user_id: to, kind, title: String(title).slice(0, 160), body: String(body || "").slice(0, 500), ref: ref || {}, created_at: now(), read_at: null }); };
   const partsLow = (o, r, by) => { if (!(r.qty < r.min_qty && (!o || o.qty >= o.min_qty || o.qty !== r.qty))) return; const al = (((DB.schools.find(x => x.id === r.school_id) || {}).settings || {}).parts || {}).alert || "maint"; if (al === "off") return;
     DB.members.filter(m => m.school_id === r.school_id && m.active !== false && (m.role === "maintenance" || (m.also || []).includes("maintenance") || (al === "maint_owner" && m.role === "admin"))).forEach(m => notify(r.school_id, m.user_id, "parts", "Low on " + r.name, `${r.qty} on hand, minimum ${r.min_qty}.`, { part: r.id }, by)); };
@@ -193,6 +194,7 @@
       case "hour_fixes": return stuOk(u, r.student_id) || r.student_id === acct(u).student_id;
       case "time_off": return isStaff(u, r.school_id);
       case "parts": return isMaint(u, r.school_id) || isAdmin(u, r.school_id) || isOffice(u, r.school_id);
+      case "part_orders": return isMaint(u, r.school_id) || isAdmin(u, r.school_id) || isOffice(u, r.school_id);
       case "open_slots": return isStaff(u, r.school_id);
       case "flight_declines": return isStaff(u, r.school_id);
       case "pub_assets": return isMember(u, r.school_id);
@@ -234,6 +236,11 @@
       else if (t === "people") { if (!isOffice(u, r.school_id) || r.student_id || r.user_id) return RLS(t); if ((r.tags || []).length > 12 || (r.tags || []).some(x => !String(x).trim() || String(x).length > 30)) return err("Tags are 1 to 30 characters"); if (cardRx.test(JSON.stringify(r.billing || {}) + " " + (r.other || ""))) return err("Don't store card or bank account numbers here. Keep them in your payment system.");
         r = { id: id(), student_id: null, user_id: null, nickname: "", birthday: null, email: "", phone: "", phone2: "", address: {}, emergency: {}, billing: {}, other: "", tags: [], status: "active", locked: [], created_by: u, created_at: now(), updated_by: u, updated_at: now(), ...r, needs_check: [] }; }
       else if (t === "photos") { if (r.by_user !== u || !/^data:image\/jpeg;base64,/.test(r.data || "") || String(r.data).length > 900000 || !(isStaff(u, r.school_id) || (["hobbs", "renter", "squawk"].includes(r.kind) && renterSchool(u) === r.school_id) || (r.kind === "renter" && T("signups").some(z => z.user_id === u && z.school_id === r.school_id && z.status === "pending" && String(r.ref || "").startsWith(z.id + ":"))))) return RLS(t); r = { id: id(), ref: "", at: now(), hidden: false, ...r }; }
+      else if (t === "part_orders") { if (!(isMaint(u, r.school_id) || isAdmin(u, r.school_id) || isOffice(u, r.school_id))) return RLS(t); const nm = String(r.name || "").trim(); if (!nm || nm.length > 80) return err('violates check constraint "part_orders_name_check"');
+        if (r.link && (String(r.link).length > 500 || !URLRX.test(r.link))) return err('violates check constraint "part_orders_link_check"'); const q = +r.qty_needed || 1; if (q < 1 || q > 10000) return err('violates check constraint "part_orders_qty_needed_check"');
+        r = { id: id(), part_id: null, aircraft_id: null, squawk_id: null, part_no: "", link: "", note: "", qty_bought: null, total_cost: null, vendor: "", receipt_link: "", bought_by: null, bought_at: null, received_by: null, received_at: null, ...r, name: nm, qty_needed: q, status: "requested", requested_by: u, requested_at: now(), updated_at: now() };
+        let b = (((DB.schools.find(x => x.id === r.school_id) || {}).settings || {}).parts || {}).buyer || ["admin"]; if (typeof b === "string") b = b.split(",");
+        DB.members.filter(m => m.school_id === r.school_id && m.active !== false && ((b.includes("admin") && m.role === "admin") || (b.includes("office") && (m.role === "office" || (m.also || []).includes("office"))) || (b.includes("maintenance") && (m.role === "maintenance" || (m.also || []).includes("maintenance"))))).forEach(m => notify(r.school_id, m.user_id, "parts", "Part to buy: " + r.name, `${r.qty_needed} needed${r.link ? " · link included" : ""}.`, { part_order: r.id }, u)); }
       else if (t === "parts") { if (!(isMaint(u, r.school_id) || isAdmin(u, r.school_id))) return RLS(t); const nm = String(r.name || "").trim(); if (!nm || nm.length > 80) return err('violates check constraint "parts_name_check"'); r = { id: id(), part_no: "", qty: 0, min_qty: 0, place: "", fits: "", ...clone(r), name: nm, qty: Math.max(0, Math.round(+r.qty || 0)), min_qty: Math.max(0, Math.round(+r.min_qty || 0)), updated_by: u, updated_at: now() }; partsLow(null, r, u); }
       else if (t === "time_off") { if (r.user_id !== u || !isMember(u, r.school_id)) return RLS(t); if (!r.starts || !r.ends || r.ends < r.starts) return err("The end is before the start.");
         const st0 = ((DB.schools.find(x => x.id === r.school_id) || {}).settings || {}).timeOff || {}, req = !!st0.require && r.ends >= dayOfIso(now()), td = dayOfIso(now());
@@ -352,6 +359,14 @@
         if (t === "bookings" && ("hobbs_checked_at" in op.row || "hobbs_checked_by" in op.row)) return err("Only the office checks Hobbs times");
         if (t === "bookings" && r.hobbs_checked_at && ["hobbs_out", "hobbs_in", "tach_out", "tach_in", "instr_hours"].some(k => k in op.row && op.row[k] !== r[k])) return err("The office has already checked this flight's times. Ask the office to change them.");
         if (t === "bookings") { const o = clone(r); Object.assign(r, clone(op.row)); bkNotify(o, r, u); continue; }
+        if (t === "part_orders") { if (!(isMaint(u, r.school_id) || isAdmin(u, r.school_id) || isOffice(u, r.school_id))) continue; const o = clone(r), n = { ...r, ...clone(op.row) };
+          if (n.link && !URLRX.test(n.link)) return err('violates check constraint "part_orders_link_check"'); if (n.receipt_link && !URLRX.test(n.receipt_link)) return err('violates check constraint "part_orders_receipt_link_check"');
+          if (n.total_cost != null && (+n.total_cost < 0 || +n.total_cost >= 1e6)) return err('violates check constraint "part_orders_total_cost_check"');
+          if (["received", "cancelled"].includes(o.status) && n.status !== o.status) return err("This order is closed");
+          if (n.status === "bought" && o.status === "requested") { if (n.qty_bought == null || n.total_cost == null) return err("Enter how many were bought and the total cost"); n.bought_by = u; n.bought_at = now(); notify(r.school_id, o.requested_by, "parts", "Bought: " + o.name, `${n.qty_bought} bought${n.vendor ? " from " + n.vendor : ""}.`, { part_order: r.id }, u); }
+          else if (n.status === "received" && o.status !== "received") { n.received_by = u; n.received_at = now(); const pt = T("parts").find(x => x.id === n.part_id && x.school_id === r.school_id); if (pt) { const po = clone(pt); pt.qty = Math.min(100000, pt.qty + (+n.qty_bought || +n.qty_needed || 0)); pt.updated_at = now(); pt.updated_by = u; partsLow(po, pt, u); } }
+          if (n.status === o.status) Object.assign(n, { bought_by: o.bought_by, bought_at: o.bought_at, received_by: o.received_by, received_at: o.received_at });
+          Object.assign(r, n, { requested_by: o.requested_by, requested_at: o.requested_at, updated_at: now() }); continue; }
         if (t === "parts") { if (!(isMaint(u, r.school_id) || isAdmin(u, r.school_id))) continue; const o = clone(r); Object.assign(r, clone(op.row), { updated_by: u, updated_at: now() }); r.qty = Math.max(0, Math.round(+r.qty || 0)); r.min_qty = Math.max(0, Math.round(+r.min_qty || 0)); partsLow(o, r, u); continue; }
         if ((t === "charges" || t === "payments") && ("amount" in op.row || (r.voided && op.row.voided === false))) return err("Void it and add a new one instead.");
         if (t === "squawks" && !(isMaint(u, r.school_id) || isOffice(u, r.school_id))) continue;
@@ -385,7 +400,7 @@
     if (op.op === "delete") {
       const gone = rows.filter(r => visible(t, u, r) && match(r) && (() => {
         if (t === "students" || t === "topic_questions" || t === "checkrides") return r.created_by === u || isAdmin(u, r.school_id);
-        if (t === "syllabi") return isAdmin(u, r.school_id) || r.owner === u;
+        if (t === "syllabi") return !T("student_plans").some(p => p.syllabus_id === r.id) && (r.owner === u || (!!r.archived && (isAdmin(u, r.school_id) || (!r.owner && canSyl(u, r.school_id)))));
         if (t === "resources" || t === "documents") return r.owner === u || isAdmin(u, r.school_id);
         if (t === "cover_points") return r.created_by === u || isAdmin(u, r.school_id);
         if (t === "student_log") return r.student_id === acct(u).student_id && r.status === "pending";
@@ -396,6 +411,7 @@
         if (t === "pub_assets") return canGroup(u, r.school_id, "prospects");
         if (t === "flight_declines") return r.user_id === u;
         if (t === "parts") return isMaint(u, r.school_id) || isAdmin(u, r.school_id);
+        if (t === "part_orders") return isAdmin(u, r.school_id) || (r.requested_by === u && r.status === "requested");
         if (t === "time_off") return r.user_id === u && (r.status !== "approved" || r.ends < dayOfIso(now()) || !((((DB.schools.find(x => x.id === r.school_id) || {}).settings || {}).timeOff || {}).require));
         if (t === "members") return r.user_id === u || isAdmin(u, r.school_id);
         if (t === "office_notes") return r.by_user === u;
@@ -540,6 +556,7 @@
       case "close_slot": { const o = T("open_slots").find(z => z.id === a.p_id); if (!o || !(isOffice(u, o.school_id) || isAdmin(u, o.school_id) || o.instructor_id === u || o.created_by === u)) return err("Not allowed"); if (o.status === "open") o.status = "closed"; save(); return ok(); }
       case "my_open_slots": { const me = acct(u).student_id; if (!me) return ok([]); return ok(T("open_slots").filter(o => o.status === "open" && Date.parse(o.starts) > Date.now() + 15 * 6e4 && (o.offered_to || []).includes(me)).sort((x, y) => x.starts.localeCompare(y.starts))
           .map(o => ({ id: o.id, starts: o.starts, ends: o.ends, kind: o.kind, note: o.note, instructor: o.instructor_id ? (DB.members.find(m => m.school_id === o.school_id && m.user_id === o.instructor_id) || {}).display_name || null : null, tail: o.aircraft_id ? ((T("aircraft").find(x => x.id === o.aircraft_id) || {}).data || {}).tail || null : null }))); }
+      case "syllabus_in_use": return ok(T("student_plans").filter(p => p.syllabus_id === a.p_id).length);
       case "my_open_hours": { const me = acct(u).student_id, s0 = DB.students.find(z => z.id === me); if (!s0 || !s0.self_book || !s0.created_by) return ok([]);
         const av = (T("availability").find(z => z.user_id === s0.created_by && z.school_id === s0.school_id) || {}).data || {}; if (!av.hours) return ok([]); const nm = (DB.members.find(m => m.school_id === s0.school_id && m.user_id === s0.created_by) || {}).display_name || "";
         const out = [], WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]; for (let i = 0; i <= Math.min(28, +a.p_days || 14); i++) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + i); const ds = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");

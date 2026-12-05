@@ -5364,3 +5364,105 @@ begin
 end $$;
 revoke all on function public.book_open_hour(timestamptz, timestamptz, text) from public, anon;
 grant execute on function public.book_open_hour(timestamptz, timestamptz, text) to authenticated;
+
+-- =====================================================================================
+-- Part 36 (3.2): buying parts. Maintenance (or the owner) asks for a part with a link to it; whoever the school says buys
+-- parts (settings.parts.buyer, default the owner) opens the link, buys it, and records how many, the total cost and a receipt
+-- (a photo, or a link to a digital receipt). Marking it received adds it to the parts on hand.
+-- settings.parts = { on, alert, buyer: ['admin' | 'office' | 'maintenance'], receipt: 'required' | 'optional' }
+-- =====================================================================================
+create table if not exists public.part_orders (
+  id           uuid primary key default gen_random_uuid(),
+  school_id    uuid not null references public.schools(id) on delete cascade,
+  part_id      uuid references public.parts(id) on delete set null,
+  aircraft_id  uuid references public.aircraft(id) on delete set null,
+  squawk_id    uuid references public.squawks(id) on delete set null,
+  name         text not null check (char_length(name) between 1 and 80),
+  part_no      text not null default '' check (char_length(part_no) <= 40),
+  link         text not null default '' check (char_length(link) <= 500 and (link = '' or link ~* '^https?://')),
+  qty_needed   integer not null default 1 check (qty_needed between 1 and 10000),
+  note         text not null default '' check (char_length(note) <= 300),
+  status       text not null default 'requested' check (status in ('requested', 'bought', 'received', 'cancelled')),
+  requested_by uuid default auth.uid(),
+  requested_at timestamptz not null default now(),
+  qty_bought   integer check (qty_bought between 1 and 10000),
+  total_cost   numeric(10,2) check (total_cost >= 0 and total_cost < 1000000),
+  vendor       text not null default '' check (char_length(vendor) <= 80),
+  receipt_link text not null default '' check (char_length(receipt_link) <= 500 and (receipt_link = '' or receipt_link ~* '^https?://')),
+  bought_by    uuid,
+  bought_at    timestamptz,
+  received_by  uuid,
+  received_at  timestamptz,
+  updated_at   timestamptz not null default now()
+);
+create index if not exists part_orders_school on public.part_orders(school_id, status);
+grant select, insert, update, delete on public.part_orders to authenticated;
+revoke all on public.part_orders from anon;
+alter table public.part_orders enable row level security;
+drop policy if exists po_select on public.part_orders;
+drop policy if exists po_insert on public.part_orders;
+drop policy if exists po_update on public.part_orders;
+drop policy if exists po_delete on public.part_orders;
+create policy po_select on public.part_orders for select to authenticated using (public.is_maint(school_id) or public.is_admin(school_id) or public.is_office(school_id));
+create policy po_insert on public.part_orders for insert to authenticated with check ((public.is_maint(school_id) or public.is_admin(school_id) or public.is_office(school_id)) and requested_by = auth.uid() and status = 'requested');
+create policy po_update on public.part_orders for update to authenticated using (public.is_maint(school_id) or public.is_admin(school_id) or public.is_office(school_id))
+  with check (public.is_maint(school_id) or public.is_admin(school_id) or public.is_office(school_id));
+create policy po_delete on public.part_orders for delete to authenticated using (public.is_admin(school_id) or (requested_by = auth.uid() and status = 'requested'));
+
+-- who did what is stamped here, the buyers hear about a new request, the requester hears when it's bought,
+-- and received parts go onto the shelf
+create or replace function public.part_orders_flow() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare b jsonb; u uuid;
+begin
+  new.updated_at := now();
+  if tg_op = 'INSERT' then
+    new.requested_by := auth.uid(); new.requested_at := now(); new.status := 'requested';
+    new.bought_by := null; new.bought_at := null; new.received_by := null; new.received_at := null;
+    select coalesce(settings->'parts'->'buyer', '["admin"]'::jsonb) into b from schools where id = new.school_id;
+    if jsonb_typeof(b) = 'string' then b := to_jsonb(string_to_array(b #>> '{}', ',')); end if;
+    for u in select m.user_id from members m where m.school_id = new.school_id and m.active
+        and ((b ? 'admin' and m.role = 'admin') or (b ? 'office' and (m.role = 'office' or 'office' = any(m.also)))
+          or (b ? 'maintenance' and (m.role = 'maintenance' or 'maintenance' = any(m.also)))) loop
+      perform public.notify(new.school_id, u, 'parts', 'Part to buy: ' || new.name, new.qty_needed || ' needed' || case when new.link <> '' then ' · link included' else '' end || '.', jsonb_build_object('part_order', new.id));
+    end loop;
+    return new;
+  end if;
+  if new.status = 'bought' and old.status = 'requested' then
+    if new.qty_bought is null or new.total_cost is null then raise exception 'Enter how many were bought and the total cost'; end if;
+    new.bought_by := auth.uid(); new.bought_at := now();
+    perform public.notify(new.school_id, new.requested_by, 'parts', 'Bought: ' || new.name, new.qty_bought || ' bought' || case when new.vendor <> '' then ' from ' || new.vendor else '' end || '.', jsonb_build_object('part_order', new.id));
+  elsif new.status = 'received' and old.status <> 'received' then
+    new.received_by := auth.uid(); new.received_at := now();
+    if new.part_id is not null then
+      update parts set qty = least(100000, qty + coalesce(new.qty_bought, new.qty_needed)) where id = new.part_id and school_id = new.school_id;
+    end if;
+  elsif old.status in ('received', 'cancelled') and new.status <> old.status then
+    raise exception 'This order is closed';
+  end if;
+  new.requested_by := old.requested_by; new.requested_at := old.requested_at;
+  if new.status = old.status then new.bought_by := old.bought_by; new.bought_at := old.bought_at; new.received_by := old.received_by; new.received_at := old.received_at; end if;
+  return new;
+end $$;
+drop trigger if exists part_orders_flow on public.part_orders;
+create trigger part_orders_flow before insert or update on public.part_orders for each row execute function public.part_orders_flow();
+
+-- receipts are photos like any other
+alter table public.photos drop constraint if exists photos_kind_check;
+alter table public.photos add constraint photos_kind_check check (kind in ('hobbs', 'mxlog', 'squawk', 'checklist', 'inop', 'renter', 'receipt', 'other'));
+
+-- =====================================================================================
+-- Part 37 (3.2): deleting an archived syllabus. Allowed only once it's archived and no student's training plan uses it
+-- (a plan is a student's record, so a syllabus in use can't be deleted). Syllabus editors and the owner may delete the
+-- school's once it's archived; anyone may delete their own personal copy that no student is on.
+-- =====================================================================================
+create or replace function public.syllabus_in_use(p_id uuid) returns integer
+language sql stable security definer set search_path = public as $$
+  select count(*)::integer from student_plans where syllabus_id = p_id;
+$$;
+revoke all on function public.syllabus_in_use(uuid) from public, anon;
+grant execute on function public.syllabus_in_use(uuid) to authenticated;
+drop policy if exists syllabi_delete on public.syllabi;
+create policy syllabi_delete on public.syllabi for delete to authenticated using (
+  public.syllabus_in_use(id) = 0
+  and (owner = auth.uid() or (archived and ((owner is null and public.can_edit_syllabus(school_id)) or public.is_admin(school_id)))));
