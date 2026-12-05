@@ -1010,6 +1010,25 @@ details.cvmore[open]>summary{margin-bottom:12px}.setmain .setsec>h3.sect{color:v
 .dhide{display:none!important}.ofhero.dchost{position:relative}.ofhero.dchost>.dcust{position:absolute;right:14px;top:10px}.dcust{display:inline-flex;align-items:center;gap:5px}.dcust.on{color:var(--blue)}.dcfloat{float:right;margin:0 0 6px}
 .dclist{display:grid;border:1px solid var(--line);border-radius:12px;overflow:hidden}.dcrow{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);background:var(--card)}.dcrow:first-child{border-top:0}.dcrow.off .dcl{color:var(--muted);text-decoration:line-through}.dcl{font-weight:600}.dcmv{display:flex;gap:4px}.dcmv .btn:disabled{opacity:.3}
 @media (max-width:600px){.ofhero.dchost>.dcust{position:static;margin-top:8px}}
+.wgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px;grid-auto-flow:row dense;align-items:start;margin:14px 0 0}
+.wg{position:relative;min-width:0;grid-column:span 6}.wg[data-sz=s]{grid-column:span 4}.wg[data-sz=l]{grid-column:span 8}.wg[data-sz=f]{grid-column:1/-1}
+@media (max-width:1100px){.wg[data-sz=s]{grid-column:span 6}.wg[data-sz=l]{grid-column:1/-1}}@media (max-width:760px){.wg,.wg[data-sz]{grid-column:1/-1}}
+.wg>.ofsec,.wg>.stucard,.wg>.stcard,.wg>.cvkpis,.wg>.cvcard,.wg>.ofstats,.wg>.ofquick,.wg>.mxwork{margin:0!important}.wg>.cvcard,.wg>.stcard{height:100%}
+.wg-grp,.wg-syn{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:14px 16px 16px}
+.wgh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;flex-wrap:wrap}.wgh h3{margin:0;font-size:16px;font-weight:700}.wgh-sm{justify-content:flex-end;margin:0 0 6px}
+.wg-grp .wgb>.cvcard,.wg-grp .wgb>.stcard,.wg-syn .wgb .cvcard{border:0!important;box-shadow:none!important;padding:0!important;background:none!important;margin:0!important}.wg-grp .wgb>.cvcard>.cvch>h3,.wg-grp .wgb>.stcard>.stch>h3,.wg-syn .cvch>h3{display:none}.wg-grp .cvch,.wg-grp .stch,.wg-syn .cvch{justify-content:flex-start}
+.wgoff{display:none!important}.wg .cvmore>summary{display:none}.wg .cvmore{margin:0}.wg .cvmore[open]>summary{margin:0}
+select.wgv{font:inherit;font-size:13px;font-weight:600;padding:5px 28px 5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);max-width:100%;cursor:pointer}.ofsech:has(>select.wgv),.stch:has(>select.wgv){display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ofsech>select.wgv,.stch>select.wgv{margin-left:auto}
+.wgc{display:none}.wedit .wg{padding-top:40px}.wedit .wgc{display:flex;position:absolute;top:2px;right:8px;z-index:6;gap:4px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;box-shadow:0 4px 14px -6px rgba(15,23,42,.35)}
+.wgc button,.wgc select{font:inherit;font-size:12.5px;border:0;background:none;color:var(--ink);border-radius:999px;padding:4px 8px;cursor:pointer;min-height:28px}.wgc button:hover,.wgc select:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}.wgdrag{cursor:grab!important;touch-action:none;font-size:15px!important}.wgx{color:light-dark(#b91c1c,#fca5a5)!important;font-size:16px!important}
+.wedit .wg{outline:2px dashed color-mix(in srgb,var(--blue) 35%,transparent);outline-offset:6px;border-radius:16px}.wgph{border:2px dashed var(--blue);border-radius:16px;background:color-mix(in srgb,var(--blue) 6%,transparent)}.wgdragging{opacity:.92;box-shadow:0 18px 40px -12px rgba(15,23,42,.45);cursor:grabbing}
+.wgnew{animation:wgflash 1.6s ease}@keyframes wgflash{0%,40%{box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 45%,transparent)}100%{box-shadow:none}}
+.wbar{position:sticky;top:calc(var(--toph,60px) + 6px);z-index:7;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 0;padding:10px 14px;border-radius:14px;background:light-dark(#eef4ff,#14223d);border:1px solid color-mix(in srgb,var(--blue) 35%,transparent);font-size:14px}.wbar .row{gap:6px}
+.wgcat{display:grid;gap:8px;max-height:60vh;overflow:auto}.wgci{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}.wgci>div{display:grid;gap:3px;min-width:0}.wgci .meta{font-size:12.5px}.wgcv{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}.wgcv .chip{font-size:11.5px;padding:2px 8px}
+@media (prefers-reduced-motion:reduce){.wgnew{animation:none}}
+.wgrid .s1{--c:var(--s1)}.wgrid .s2{--c:var(--s2)}.wgrid .s3{--c:var(--s3)}.wgrid .s4{--c:var(--s4)}.wgrid .s5{--c:var(--s5)}.wgrid .s6{--c:var(--s6)}.wgrid .s7{--c:var(--s7)}.wgrid .s8{--c:var(--s8)}
+.wgrid{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#008a17,#0aac23);--s7:light-dark(#6a4ce2,#9887ef);--s8:light-dark(#ec4647,#eb6263);
+  --q1:light-dark(#dbeafe,#14304f);--q2:light-dark(#a9cdf5,#1d4d80);--q3:light-dark(#6aa9ea,#2a6cb3);--q4:light-dark(#2f80dc,#3d8ae0);--q5:light-dark(#1a56a8,#7db3f0);margin:4px 0 18px}
 .tolay{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;margin-top:10px;align-items:start}@media (max-width:760px){.tolay{grid-template-columns:1fr}}
 .tomon{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card)}.tohead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .togrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.towd{font-size:11px;font-weight:700;color:var(--muted);text-align:center;padding:2px 0}
@@ -6268,8 +6287,8 @@ async function renderFleet(el, list) {
   el.innerHTML = `<div class="ofhome">${homeHero(`Fleet: ${rows.length} airplane${rows.length === 1 ? "" : "s"} · ${need ? need + " need" + (need === 1 ? "s" : "") + " a look" : "all good"}.${bks.length ? ` ${bks.length} booking${bks.length === 1 ? "" : "s"} today.` : ""}`)}
     <div class="ofstats">${homeTile("all", "s1", rows.length, "Airplanes", held ? `${held} on hold` : "none on hold", ICO.train)}${homeTile("need", "s2", need, "Need a look", need ? "inspections, squawks, tach" : "all good", ICO.shield)}${feat("squawks") ? homeTile("sq", "s3", nsq, "Open squawks", nsq ? "to fix" : "none open", ICO.note) : ""}${feat("schedule") ? homeTile("sched", "s4", bks.length, "Booked today", bks.length ? "see the list" : "nothing booked", `<svg viewBox="0 0 24 24">${NAVICO.schedule}</svg>`) : ""}</div>
     <div class="ofquick">${rows.length ? `<button class="qa" data-fq="tach"><span>${ICO.clock}</span>Log tach</button>` : ""}${feat("schedule") ? `<button class="qa" data-fq="book"><span>${ICO.clock}</span>Book maintenance</button>` : ""}${feat("squawks") && rows.length ? `<button class="qa" data-fq="sq"><span>${ICO.note}</span>Write up a squawk</button>` : ""}${mxOk ? "" : `<button class="qa" id="fleetAll"><span>${ICO.train}</span>All aircraft</button>`}</div>
-    ${mxOk ? `<div class="segtabs mxtabs" role="tablist" aria-label="Maintenance">${MX_TABS.map(([k, n]) => `<button role="tab" data-mxt="${k}" class="${mxTabNow() === k ? "on" : ""}" aria-selected="${mxTabNow() === k}">${n}${k === "todo" ? ` <span class="mxtn"></span>` : ""}</button>`).join("")}</div>` : ""}
-    <div id="mxDash" class="mxdash">${mxOk ? `<div class="ofrow meta">Loading…</div>` : `${alerts ? homeSec("Holds and alerts", `<div class="mxwarn" id="fleetAlerts">${alerts}</div>`, "", "s-unpaid fleetal") : ""}${homeSec("Airplanes, worst first", fleetHtml, "", "s-docs")}${feat("schedule") ? homeSec("Today on the schedule", schedHtml, `<a class="btn ghost xs" href="#schedule">Open schedule</a>`, "s-sched") : ""}`}</div></div>`;
+    ${mxOk ? `<div class="mxwork">` : ""}${mxOk ? `<div class="segtabs mxtabs" role="tablist" aria-label="Maintenance">${MX_TABS.map(([k, n]) => `<button role="tab" data-mxt="${k}" class="${mxTabNow() === k ? "on" : ""}" aria-selected="${mxTabNow() === k}">${n}${k === "todo" ? ` <span class="mxtn"></span>` : ""}</button>`).join("")}</div>` : ""}
+    <div id="mxDash" class="mxdash">${mxOk ? `<div class="ofrow meta">Loading…</div>` : `${alerts ? homeSec("Holds and alerts", `<div class="mxwarn" id="fleetAlerts">${alerts}</div>`, "", "s-unpaid fleetal") : ""}${homeSec("Airplanes, worst first", fleetHtml, "", "s-docs")}${feat("schedule") ? homeSec("Today on the schedule", schedHtml, `<a class="btn ghost xs" href="#schedule">Open schedule</a>`, "s-sched") : ""}`}</div>${mxOk ? "</div>" : ""}</div>`;
   el.querySelectorAll("[data-home]").forEach(b => b.onclick = () => { const k = b.dataset.home; if (k === "sched") location.hash = "schedule"; else if (k === "all") { AC_ALL = true; AC_FLEET = false; if (el.id === "overview") location.hash = "aircraft"; else renderAircraft(); } else if (mxOk) { store.set("ckr:mxtab", k === "need" || k === "sq" ? "todo" : "fleet"); paintMxTab($("#mxDash")); const bar = el.querySelector(".mxtabs"); if (bar) bar.scrollIntoView({ behavior: "smooth", block: "start" }); } else { const f = el.querySelector(".fleet"); if (f) f.scrollIntoView({ behavior: "smooth", block: "center" }); } });
   el.querySelectorAll("[data-fq]").forEach(b => b.onclick = () => { if (b.dataset.fq === "sq") return pickPlane(rows.map(r => r.x), "Write up a squawk on", a => openSquawkReport(a, redraw)); if (b.dataset.fq === "book") openBooking(null, { day: today(), kind: "maintenance" }); else pickPlane(rows.map(r => r.x).sort((x, y) => tachMissing(y) - tachMissing(x)), "Log tach for", a => openMx(a, redraw)); });
   const inDash0 = el.id === "overview";
@@ -10545,7 +10564,7 @@ async function mxDash(box, acs, ctx) { if (!box) return; const sc = school(), fr
     return { a, h, n, per: h > 0 ? 100 * n / h : n ? 99 : 0, gd: Math.round(gd), rep: Object.entries(sys).filter(([, v]) => v >= 2) }; });
   const avgPer = st.length ? st.reduce((x, y) => x + y.per, 0) / st.length : 0, prone = st.filter(z => z.n >= 2 && z.per > avgPer * 1.5);
   if (!box.isConnected) return;
-  MXD = { acs, sq, bk, plan, st, prone, avgPer, open, parts, ctx: ctx || {} }; paintMxTab(box); }
+  MXD = { acs, sq, bk, plan, st, prone, avgPer, open, parts, ctx: ctx || {}, at: Date.now() }; paintMxTab(box); }
 /* the airplane's maintenance page: a row of jump links to each section, so nothing needs scrolling to find */
 function mxJumpNav(p) { const pane = p.querySelector(".mxpane"); if (!pane) return;
   // an empty section is one line: its name, "none yet" and its add button
@@ -11199,6 +11218,8 @@ function mxVizHtml(acs, sq, bk, plan, st) { const now = today(), wk0 = (() => { 
   const card = (title, sub, inner, wide) => `<section class="cvcard ${wide ? "wide" : ""}"><div class="cvch"><h3>${esc(title)}</h3>${sub ? `<span class="meta">${esc(sub)}</span>` : ""}</div>${inner}</section>`;
   return `<div class="cvz mxviz"><div class="cvkpis">${kpis.join("")}</div><div class="cvgrid">
     ${card("Coming due", "next 60 days · hover a mark", tl, true)}
+    ${card("100-hour: hours left", "shortest first", cvHBars(leftRows, { fmt: v => fmtH(v), max: 100 }))}
+    ${card("Annual: days left", "shortest first", cvHBars(annRows, { fmt: v => v + " d", max: 365 }))}
     ${card("Squawks opened and fixed", "by week", cvLines({ labels: W.map(w => fmtD(w).slice(0, 5)), series: [{ name: "Opened", slot: 2, vals: opened }, { name: "Fixed", slot: 3, vals: fixed }], fmt: v => String(Math.round(v)), every: 2, int: true }), true)}
     ${card("What breaks", "squawks by system · 6 months", sysL.length ? cvDonut(sysL.map(([l, v], i) => ({ l, v, slot: (i % CV_SLOTS) + 1 }))) : `<p class="meta" style="margin:0">No squawks in 6 months.</p>`)}
     ${series.length ? card("Hours flown per airplane", "by week", cvStack({ labels: W.map(w => fmtD(w).slice(0, 5)), series, fmt: v => fmtH(v), every: 2 }), true) : ""}
@@ -11679,52 +11700,148 @@ async function pubExtras(el, pg, slug, preview) { if (!el || !pg) return; const 
     const anchor = host ? host.closest("section") || host : null; if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(sec, anchor.nextSibling); else el.appendChild(sec); } }
 
 /* =====================================================================================
-   Every dashboard is the person's own: a Customize button on each one shows its sections, where each can be hidden
-   or moved up and down. Saved per person (in their own preferences, on every device). The school's choices still
-   come first: what the owner switched off for a role never shows, and a person can only hide or reorder the rest.
+   Dashboards as widget boards, each person's own. Every section and chart is a widget: drag it anywhere, make it
+   small, medium, large or full width, remove it, or add it back (with every chart the app has) from "Add a widget".
+   Charts that show the same kind of thing are one widget with a clear name and a picker for what it shows.
+   Saved per person (their own preferences, on every device). The school's role settings still decide what can show.
    ===================================================================================== */
 const DASH_ROOTS = [["#dashHome", "dash", "Dashboard"], ["#ofBody > .ofhome", "office", "Office home"], ["#overview > .ofhome, #acBody > .ofhome", "mx", "Maintenance home"], ["#stBox", "stats", "Statistics"],
   ["#stuBody", "stu", "Home"], ["#v-stu", "rent", "Home"]];
-const DASH_ITEM = ".ofstats, .ofquick, .ofsec, .stucard, .stcard, .cvkpis, .cvcard, .mxtabs [data-mxt]";
-const DASH_BOX = ".ofsec, .stucard, .stcard, .cvcard, .cvkpis, .ofstats, .ofquick, .ofhero";
-const dashP = scope => (((MYPREF || {}).set || {}).dash || {})[scope] || {};
+const DASH_ITEM = ".ofstats, .ofquick, .ofsec, .stucard, .stcard, .cvkpis, .cvcard, .mxwork";
+const DASH_BOX = ".ofsec, .stucard, .stcard, .cvcard, .cvkpis, .ofstats, .ofquick, .ofhero, .mxwork, .wgsyn";
+// charts that answer the same kind of question are one widget: [key, name, what it's for, [[card key, view name], ...]]
+const WG_GROUPS = {
+  stats: [["hours", "Flying hours", "Hours flown at the school, week by week, lessons and rentals.", [["cv-hours-flown", "By week"]]],
+    ["fleet", "Fleet", "How hard each airplane works, what's airworthy and coming due, squawks and downtime.", [["cv-fleet-in-use", "Fleet in use"], ["st-fleet", "Airworthy and coming due"], ["st-maintenance", "Squawks and downtime"]]],
+    ["students", "Students", "Where students stand and who needs a nudge.", [["cv-students", "By status"], ["st-students", "Against the school average"], ["st-flying", "Not flying enough"], ["st-readiness", "Close to the checkride"], ["st-training", "Time to solo and checkride"]]],
+    ["instr", "Instructors", "Hours each instructor gave, and instructors side by side.", [["cv-instructors", "Hours given"], ["st-instructors", "Side by side"]]],
+    ["sched", "Schedule and cancellations", "When the school is busy, what was flown, and why flights didn't happen.", [["cv-busiest-times", "Busiest times"], ["st-schedule", "Flown, cancelled and no-shows"], ["cv-why-flights-were-cancelled", "Why flights were cancelled"]]],
+    ["money", "Money", "What was charged and paid.", [["cv-money", "Charged and paid"], ["st-money", "Detail"]]],
+    ["office", "Office and prospects", "Requests, Hobbs times to check, and new prospects.", [["st-office", "Office work"], ["st-requests", "Requests by type"], ["cv-prospects", "Prospect funnel"]]],
+    ["records", "Records and safety", "Documents coming due and open safety flags.", [["st-records", "Expiring records"], ["st-safety", "Safety flags"]]]] };
+// widgets made from data the page already has (maintenance: from the fleet's records)
+const WG_SYN = { mx: [["fleethealth", "Fleet health", "What's coming due on a timeline, hours to each 100-hour and days to each annual.", [["Coming due", "Coming due"], ["100-hour: hours left", "100-hour: hours left"], ["Annual: days left", "Annual: days left"]]],
+  ["squawks", "Squawks", "Squawks opened against fixed, and which systems break.", [["Squawks opened and fixed", "Opened and fixed"], ["What breaks", "What breaks"]]],
+  ["acuse", "Hours flown per airplane", "How hard each airplane is flown, week by week.", [["Hours flown per airplane", "By week"]]],
+  ["mxkpi", "Maintenance numbers", "Airworthy, open squawks, hours flown, days grounded, next due.", [["__kpis", "Numbers"]]]] };
+// shown at first; everything else waits in "Add a widget"
+const WG_DEFAULT_OFF = { stats: ["g:sched", "g:money", "g:office", "g:records"], mx: ["x:fleethealth", "x:squawks", "x:acuse", "x:mxkpi"] };
+const WG_SIZES = [["s", "Small"], ["m", "Medium"], ["l", "Large"], ["f", "Full width"]];
+const WG_DEF_SZ = { dash: { "my-flying": "f" }, office: { "this-week-across-the-school": "f", "the-month-at-a-glance": "f" } };
+const wgDefSize = (el, scope, k) => (WG_DEF_SZ[scope] || {})[k] || (el && el.matches && el.matches(".ofstats, .ofquick, .cvkpis, .mxwork") ? "f" : "m");
+const dashBoard = scope => { const s = (MYPREF || {}).set || {}, b = (s.board || {})[scope]; if (b) return b; const old = (s.dash || {})[scope]; return old ? { list: old.order || [], hid: old.hide || [] } : {}; };
 function dashLabel(el) { const t = s => String(s || "").replace(/\d+/g, "").replace(/\s+/g, " ").replace(/[·:•]\s*$/, "").trim();
-  if (el.matches(".ofstats")) return "Number tiles"; if (el.matches(".ofquick")) return "Quick buttons"; if (el.matches(".cvkpis")) return "Key numbers";
-  if (el.matches("[data-mxt]")) return el.dataset.mxt === "todo" ? "" : t(el.textContent) + " tab";
+  if (el.matches(".ofstats")) return "Number tiles"; if (el.matches(".ofquick")) return "Quick buttons"; if (el.matches(".cvkpis")) return "Key numbers"; if (el.matches(".mxwork")) return "Maintenance work";
   const h = el.querySelector(":scope > .ofsech h3, :scope > .stch h3, :scope > .cvch h3, :scope > .sk, :scope > h3, :scope > b, :scope .sk");
   return h ? t(h.textContent.split(" · ")[0]).slice(0, 60) : ""; }
 const dashKey = l => l.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
 function dashScopeOf(root) { const r = DASH_ROOTS.find(([sel]) => root.matches(sel)); if (!r) return null;
   if (r[1] === "stu" && (typeof STU_TAB === "undefined" || STU_TAB !== "home" || RENT)) return null; if (r[1] === "rent" && !(RENT && RENT.tab !== "me" && RENT.tab !== "flights" && !RENT.cal)) return null;
-  if (r[1] === "mx" && !root.querySelector(".mxtabs, .fleet, .flgrid")) return null; return { scope: r[1], title: r[2] }; }
-function dashItems(root) { return [...root.querySelectorAll(DASH_ITEM)].filter(el => { let p = el.parentElement; while (p && p !== root) { if (p.matches(DASH_BOX)) return false; p = p.parentElement; } return !!p; })
-  .map(el => { if (!el.dataset.dk) { const l = dashLabel(el); if (!l) return null; el.dataset.dk = (el.matches(".stcard") ? "st-" : el.matches(".cvcard") ? "cv-" : "") + dashKey(l); el.dataset.dl = l; } return el.dataset.dl ? el : null; }).filter(Boolean); }
+  if (r[1] === "mx" && !root.querySelector(".mxwork, .fleet, .flgrid")) return null; if (r[1] === "stats" && !root.querySelector(".stwrap")) return null; return { scope: r[1], title: r[2] }; }
+function dashItems(root) { const seen = new Set();
+  // a block the page refills on its own (it has an id, like the student's open-slot offers) moves as one widget, so its refills land in the right place
+  return [...root.querySelectorAll(DASH_ITEM)].filter(el => { let p = el.parentElement; while (p && p !== root) { if (p.matches(DASH_BOX)) return false; p = p.parentElement; } return !!p; })
+  .map(el => { let p = el.parentElement, box = null; while (p && p !== root) { if (p.id && !p.matches(".wg, .wgrid, .wghold, .oflist")) box = p; p = p.parentElement; } return box || el; })
+  .filter(el => seen.has(el) ? false : (seen.add(el), true))
+  .map(el => { if (!el.dataset.dk) { const l = dashLabel(el); if (!l) return null; el.dataset.dk = el.matches(".stcard") && el.dataset.st ? "st-" + el.dataset.st : (el.matches(".cvcard") ? "cv-" : "") + dashKey(l); el.dataset.dl = l; } return el.dataset.dl ? el : null; }).filter(Boolean); }
+// the views inside one plain widget that holds several charts (for example "My flying": summary, hours by week, what you taught)
+const wgViews = el => el.matches(".mxwork") ? [] : [...el.querySelectorAll(".cvkpis, .cvcard")].filter(c => !c.parentElement.closest(".cvcard"));
+const wgViewName = c => c.matches(".cvkpis") ? "Summary" : ((c.querySelector(".cvch h3") || {}).textContent || "Chart").trim();
+let WG_SYNCACHE = { ref: null, tpl: null };
+function wgSynTpl(scope) { if (scope !== "mx" || !MXD) return null; if (WG_SYNCACHE.ref === MXD) return WG_SYNCACHE.tpl; let html = "";
+  try { html = mxVizHtml(MXD.acs, MXD.sq, MXD.bk, MXD.plan, MXD.st); } catch (e) { return null; } const t = document.createElement("template"); t.innerHTML = html; WG_SYNCACHE = { ref: MXD, tpl: t.content }; return t.content; }
+function wgSynHtml(tpl, card) { if (!tpl) return ""; if (card === "__kpis") { const k = tpl.querySelector(".cvkpis"); return k ? `<div class="cvz">${k.outerHTML}</div>` : ""; }
+  const c = [...tpl.querySelectorAll(".cvcard")].find(z => ((z.querySelector(".cvch h3") || {}).textContent || "").trim() === card); return c ? `<div class="cvz">${c.outerHTML}</div>` : ""; }
+// every widget the page could show: plain sections, groups of charts, and widgets made from data
+function wgEntries(root, scope) { const items = dashItems(root), byKey = new Map(items.map(el => [el.dataset.dk, el])), used = new Set(), out = [];
+  (WG_GROUPS[scope] || []).forEach(([id, name, desc, mem]) => { const els = mem.map(([k, v]) => byKey.get(k) ? { el: byKey.get(k), k, v } : null).filter(Boolean); if (!els.length) return; els.forEach(z => used.add(z.k)); out.push({ k: "g:" + id, name, desc, kind: "grp", views: els, first: els[0].el }); });
+  items.forEach(el => { if (used.has(el.dataset.dk)) return; const vs = wgViews(el); out.push({ k: el.dataset.dk, name: el.dataset.dl, desc: "", kind: "el", el, views: vs.length > 1 ? vs.map(c => ({ el: c, k: c.matches(".cvkpis") ? "summary" : dashKey(wgViewName(c)), v: wgViewName(c) })) : null, first: el }); });
+  const tpl = wgSynTpl(scope); if (tpl) (WG_SYN[scope] || []).forEach(([id, name, desc, mem]) => { const vs = mem.filter(([c]) => wgSynHtml(tpl, c)).map(([c, v]) => ({ k: dashKey(c), card: c, v })); if (vs.length) out.push({ k: "x:" + id, name, desc, kind: "syn", views: vs, tpl }); });
+  return out; }
 let DASH_BUSY = false;
-function applyDash(root) { const sc = dashScopeOf(root); if (!sc) return; const p = dashP(sc.scope), hide = new Set(p.hide || []), ord = p.order || [], items = dashItems(root);
+function wgCtl(w, e, scope) { if (w.querySelector(":scope > .wgc")) return; const c = document.createElement("div"); c.className = "wgc";
+  c.innerHTML = `<button type="button" class="wgdrag" aria-label="Move ${esc(e.name)} (drag, or use the arrow keys)" title="Drag to move">⠿</button><select class="wgsz" aria-label="Size of ${esc(e.name)}">${WG_SIZES.map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select><button type="button" class="wgx" aria-label="Remove ${esc(e.name)}" title="Remove">×</button>`;
+  w.insertBefore(c, w.firstChild); }
+function wgViewSel(e, cur) { return `<select class="wgv" aria-label="What ${esc(e.name)} shows">${e.views.map(z => `<option value="${esc(z.k)}" ${z.k === cur ? "selected" : ""}>${esc(z.v)}</option>`).join("")}</select>`; }
+let WG_DRAG = false;
+function applyDash(root) { if (WG_DRAG) return; const sc = dashScopeOf(root); if (!sc) return; const scope = sc.scope, b = dashBoard(scope), list0 = b.list || [], hid = new Set(b.hid || []), sz = b.sz || {}, vw = b.v || {}, offDef = new Set(WG_DEFAULT_OFF[scope] || []);
+  const ents = wgEntries(root, scope); if (!ents.length) return;
   DASH_BUSY = true;
-  try { items.forEach(el => el.classList.toggle("dhide", hide.has(el.dataset.dk)));
-    if (ord.length) { const byParent = new Map(); items.forEach(el => { const k = el.parentElement; if (!byParent.has(k)) byParent.set(k, []); byParent.get(k).push(el); });
-      byParent.forEach(list => { if (list.length < 2) return; const idx = el => { const i = ord.indexOf(el.dataset.dk); return i < 0 ? 1e4 + list.indexOf(el) : i; }, want = list.slice().sort((a, b) => idx(a) - idx(b));
-        if (want.every((el, i) => el === list[i])) return; const marks = list.map(el => { const m = document.createComment("d"); el.parentNode.insertBefore(m, el); return m; }); want.forEach((el, i) => marks[i].parentNode.replaceChild(el, marks[i])); }); }
-    if (!root.querySelector(":scope .dcust")) { const host = root.querySelector(".ofhero, .stutop, .stwrap .sttop") || null, b = document.createElement("button"); b.type = "button"; b.className = "btn ghost xs dcust";
-      b.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg> Customize`;
-      b.title = "Choose what shows here, and in what order"; b.onclick = () => openDashCustom(root); if (host) { host.classList.add("dchost"); host.appendChild(b); } else { b.classList.add("dcfloat"); root.insertBefore(b, root.firstChild); } }
-    const n = hide.size, b2 = root.querySelector(".dcust"); if (b2) b2.classList.toggle("on", n > 0); } finally { setTimeout(() => { DASH_BUSY = false; }, 0); } }
+  try { const known = new Set(list0), pos = e => e.first ? e.first : null, fresh = ents.filter(e => !known.has(e.k)).sort((a, b) => { const x = pos(a), y = pos(b); if (!x || !y) return x ? -1 : y ? 1 : 0; return x === y ? 0 : x.compareDocumentPosition(y) & 4 ? -1 : 1; });
+    const order = [...list0.filter(k => ents.some(e => e.k === k)), ...fresh.map(e => e.k)];
+    const off = k => hid.has(k) || (!known.has(k) && offDef.has(k) && !(b.on || []).includes(k));
+    // the board: one grid, placed where the page's first section was
+    let grid = root.querySelector(":scope .wgrid"), hold = root.querySelector(":scope .wghold");
+    if (!grid) { const firsts = ents.filter(e => e.first).map(e => e.first); let lca = firsts[0] ? firsts[0].parentElement : root; while (lca && lca !== root && !firsts.every(f => lca.contains(f))) lca = lca.parentElement; lca = lca || root;
+      let anchor = firsts[0]; while (anchor && anchor.parentElement !== lca) anchor = anchor.parentElement; grid = document.createElement("div"); grid.className = "wgrid"; lca.insertBefore(grid, anchor || null);
+      hold = document.createElement("div"); hold.className = "wghold"; hold.hidden = true; lca.appendChild(hold); }
+    const wrapOf = k => grid.querySelector(`:scope > .wg[data-wk="${CSS.escape(k)}"]`) || hold.querySelector(`:scope > .wg[data-wk="${CSS.escape(k)}"]`);
+    let prev = null;
+    order.forEach(k => { const e = ents.find(z => z.k === k); if (!e) return; let w = wrapOf(k);
+      if (!w) { w = document.createElement("div"); w.className = "wg wg-" + e.kind; w.dataset.wk = k; if (e.kind !== "el") w.innerHTML = `<div class="wgh"><h3>${esc(e.name)}</h3></div><div class="wgb"></div>`; }
+      w.dataset.sz = sz[k] || wgDefSize(e.el, scope, k);
+      if (e.kind === "el") { e.el.classList.remove("dhide"); if (e.el.parentElement !== w) w.appendChild(e.el); }
+      else if (e.kind === "grp") { const body = w.querySelector(".wgb"); e.views.forEach(z => { if (z.el.parentElement !== body) body.appendChild(z.el); }); }
+      // which view shows
+      if (e.views && e.views.length) { const cur = e.views.some(z => z.k === vw[k]) ? vw[k] : e.views[0].k;
+        if (e.kind === "syn") { const body = w.querySelector(".wgb"); if (off(k)) { body.innerHTML = ""; body.dataset.v = ""; } else if (body.dataset.v !== cur || body.dataset.ref !== String(WG_SYNCACHE.ref && WG_SYNCACHE.ref.at || "")) { body.innerHTML = wgSynHtml(e.tpl, e.views.find(z => z.k === cur).card); body.dataset.v = cur; } }
+        else e.views.forEach(z => z.el.classList.toggle("wgoff", z.k !== cur));
+        if (e.views.length > 1) { const host = e.kind === "el" ? (e.el.querySelector(":scope > .ofsech") || e.el.querySelector(":scope > .stch") || null) : w.querySelector(".wgh");
+          let sel = w.querySelector("select.wgv"); if (!sel && host) { host.insertAdjacentHTML("beforeend", wgViewSel(e, cur)); sel = w.querySelector("select.wgv"); } else if (!sel) { w.insertAdjacentHTML("afterbegin", `<div class="wgh wgh-sm">${wgViewSel(e, cur)}</div>`); sel = w.querySelector("select.wgv"); }
+          if (sel && sel.value !== cur) sel.value = cur; if (sel) sel.onchange = () => wgSave(root, scope, { v: { ...(dashBoard(scope).v || {}), [k]: sel.value } }); } }
+      wgCtl(w, e, scope); const ss = w.querySelector(".wgsz"); if (ss) { ss.value = w.dataset.sz; ss.onchange = () => wgSave(root, scope, { sz: { ...(dashBoard(scope).sz || {}), [k]: ss.value } }); }
+      const x = w.querySelector(".wgx"); if (x) x.onclick = () => { const bb = dashBoard(scope), h = new Set(bb.hid || []); h.add(k); wgSave(root, scope, { hid: [...h], list: wgOrderNow(root, scope) }); bkToast(`Removed “${esc(e.name)}”. Add it back any time from Add a widget.`); };
+      const dg = w.querySelector(".wgdrag"); if (dg && !dg.dataset.on) { dg.dataset.on = "1"; wgDragBind(dg, w, root, scope); }
+      w.classList.toggle("dhide", !!(e.el && e.el.hidden));
+      if (off(k)) { if (w.parentElement !== hold) hold.appendChild(w); return; }
+      const want = prev ? prev.nextElementSibling : grid.firstElementChild; if (w !== want) grid.insertBefore(w, want || null); prev = w; });
+    // wrappers left behind by a section that's gone
+    [...grid.children].forEach(w => { if (!ents.some(e => e.k === w.dataset.wk)) w.remove(); });
+    // tidy the old containers the sections came out of
+    let p = grid.parentElement; [...p.children].forEach(c => { if (c === grid || c === hold || c.matches(".wbar, .dcust, .ofhero, .sttop, .stutop, .stutabs, script")) return; if (!c.textContent.trim() && !c.querySelector("img, svg, input, button, canvas")) c.classList.add("dhide"); });
+    root.querySelectorAll(".cvmore").forEach(d => { d.open = true; if (!d.querySelector(".cvcard, .cvkpis")) d.classList.add("dhide"); });
+    wgBar(root, sc); } finally { setTimeout(() => { DASH_BUSY = false; }, 0); } }
+function wgOrderNow(root, scope) { const grid = root.querySelector(".wgrid"), seen = grid ? [...grid.children].map(w => w.dataset.wk).filter(Boolean) : [], all = dashBoard(scope).list || []; return [...seen, ...all.filter(k => !seen.includes(k))]; }
+async function wgSave(root, scope, patch) { await loadMyPrefs(); MYPREF.set = { ...(MYPREF.set || {}) }; const all = { ...(MYPREF.set.board || {}) }; all[scope] = { ...dashBoard(scope), ...patch }; MYPREF.set.board = all;
+  if (MYPREF.set.dash) { const d = { ...MYPREF.set.dash }; delete d[scope]; MYPREF.set.dash = d; } await saveMyPrefs(); applyDash(root); }
+// the Customize button turns on editing: drag handles, sizes, remove, and Add a widget
+function wgBar(root, sc) { let btn = root.querySelector(":scope .dcust");
+  if (!btn) { const host = root.querySelector(".ofhero, .stutop, .stwrap .sttop"); btn = document.createElement("button"); btn.type = "button"; btn.className = "btn ghost xs dcust";
+    btn.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg> <span>Customize</span>`;
+    btn.title = "Move, resize, add or remove widgets"; if (host) { host.classList.add("dchost"); host.appendChild(btn); } else { btn.classList.add("dcfloat"); root.insertBefore(btn, root.firstChild); } }
+  btn.onclick = () => { root.classList.toggle("wedit"); wgBar(root, sc); if (root.classList.contains("wedit")) { const g = root.querySelector(".wgrid"); if (g) g.scrollIntoView({ behavior: "smooth", block: "start" }); } };
+  btn.querySelector("span").textContent = root.classList.contains("wedit") ? "Done" : "Customize"; btn.classList.toggle("pri", root.classList.contains("wedit")); btn.classList.toggle("ghost", !root.classList.contains("wedit"));
+  const grid = root.querySelector(".wgrid"); if (!grid) return; let bar = grid.previousElementSibling && grid.previousElementSibling.matches(".wbar") ? grid.previousElementSibling : null;
+  if (root.classList.contains("wedit")) { if (!bar) { bar = document.createElement("div"); bar.className = "wbar"; grid.parentElement.insertBefore(bar, grid); }
+    const nOff = wgEntries(root, sc.scope).filter(e => { const b = dashBoard(sc.scope); return (b.hid || []).includes(e.k) || (!(b.list || []).includes(e.k) && (WG_DEFAULT_OFF[sc.scope] || []).includes(e.k)); }).length;
+    bar.innerHTML = `<span><b>Editing your ${esc(sc.title.toLowerCase())}.</b> Drag ⠿ to move a widget, pick its size, or × to remove it. Only you see this layout.</span><span class="row"><button type="button" class="btn pri xs" data-wadd>+ Add a widget${nOff ? ` (${nOff})` : ""}</button><button type="button" class="btn ghost xs" data-wreset>Standard layout</button><button type="button" class="btn xs" data-wdone>Done</button></span>`;
+    bar.querySelector("[data-wadd]").onclick = () => wgAdd(root, sc); bar.querySelector("[data-wdone]").onclick = () => { root.classList.remove("wedit"); wgBar(root, sc); };
+    bar.querySelector("[data-wreset]").onclick = async () => { await loadMyPrefs(); MYPREF.set = { ...(MYPREF.set || {}) }; const all = { ...(MYPREF.set.board || {}) }; delete all[sc.scope]; MYPREF.set.board = all; const d = { ...(MYPREF.set.dash || {}) }; delete d[sc.scope]; MYPREF.set.dash = d; await saveMyPrefs(); bkToast("Back to the standard layout."); root.classList.remove("wedit"); wgRedraw(sc.scope); }; }
+  else if (bar) bar.remove(); }
+function wgRedraw(scope) { const rr = { dash: () => renderOverview(), office: () => renderOffice(true), mx: () => (location.hash === "#aircraft" ? renderAircraft() : renderOverview()), stats: () => renderOverview(), stu: () => renderStudentApp(), rent: () => renderRenterApp() }[scope]; if (rr) rr(); }
+function wgAdd(root, sc) { const scope = sc.scope, b = dashBoard(scope), ents = wgEntries(root, scope), offs = ents.filter(e => (b.hid || []).includes(e.k) || (!(b.list || []).includes(e.k) && (WG_DEFAULT_OFF[scope] || []).includes(e.k) && !(b.on || []).includes(e.k))), el = $("#shareBody");
+  el.innerHTML = `<h3 style="font-size:22px;margin:0">Add a widget</h3><p class="meta" style="margin:4px 0 12px">${offs.length ? "Everything not on your " + esc(sc.title.toLowerCase()) + " right now. Charts that show similar things are one widget; pick what it shows from its menu once it's added." : "Everything is already on your " + esc(sc.title.toLowerCase()) + "."}</p>
+    <div class="wgcat">${offs.map(e => `<div class="wgci"><div><b>${esc(e.name)}</b>${e.desc ? `<span class="meta">${esc(e.desc)}</span>` : ""}${e.views && e.views.length > 1 ? `<span class="wgcv">${e.views.map(z => `<span class="chip">${esc(z.v)}</span>`).join("")}</span>` : ""}</div><button type="button" class="btn pri xs" data-wgadd="${esc(e.k)}">Add</button></div>`).join("")}</div>
+    <div class="row" style="margin-top:12px"><button class="btn" data-close>Close</button></div>`;
+  $("#shareDlg").classList.add("on"); el.querySelectorAll("[data-close]").forEach(x => x.onclick = () => $("#shareDlg").classList.remove("on"));
+  el.querySelectorAll("[data-wgadd]").forEach(x => x.onclick = async () => { const k = x.dataset.wgadd, bb = dashBoard(scope), h = new Set(bb.hid || []); h.delete(k); const list = wgOrderNow(root, scope).filter(z => z !== k); list.push(k);
+    await wgSave(root, scope, { hid: [...h], list, on: [...new Set([...(bb.on || []), k])] }); $("#shareDlg").classList.remove("on"); const w = root.querySelector(`.wgrid > .wg[data-wk="${CSS.escape(k)}"]`); if (w) { w.scrollIntoView({ behavior: "smooth", block: "center" }); w.classList.add("wgnew"); setTimeout(() => w.classList.remove("wgnew"), 1600); } }); }
+// dragging: mouse, finger or pen on the ⠿ handle; arrow keys move it one place
+function wgDragBind(handle, w, root, scope) {
+  handle.onkeydown = e => { const k = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key]; if (!k) return; e.preventDefault(); const sib = k < 0 ? w.previousElementSibling : w.nextElementSibling; if (!sib || !sib.matches(".wg")) return;
+    w.parentElement.insertBefore(w, k < 0 ? sib : sib.nextElementSibling); wgSave(root, scope, { list: wgOrderNow(root, scope) }).then(() => { const h2 = root.querySelector(`.wg[data-wk="${CSS.escape(w.dataset.wk)}"] .wgdrag`); if (h2) h2.focus(); }); };
+  handle.onpointerdown = e => { if (e.button > 0) return; e.preventDefault(); const grid = w.parentElement, r = w.getBoundingClientRect(), ph = document.createElement("div"); ph.className = "wg wgph"; ph.dataset.sz = w.dataset.sz; ph.style.height = r.height + "px";
+    grid.insertBefore(ph, w); const dx = e.clientX - r.left, dy = e.clientY - r.top; DASH_BUSY = true; WG_DRAG = true;
+    Object.assign(w.style, { position: "fixed", left: r.left + "px", top: r.top + "px", width: r.width + "px", zIndex: 60, pointerEvents: "none" }); w.classList.add("wgdragging");
+    const mv = ev => { w.style.left = (ev.clientX - dx) + "px"; w.style.top = (ev.clientY - dy) + "px"; const t = document.elementFromPoint(ev.clientX, ev.clientY), tw = t && t.closest(".wgrid > .wg:not(.wgph)");
+      if (ev.clientY < 70) scrollBy(0, -12); else if (ev.clientY > innerHeight - 50) scrollBy(0, 12);
+      if (!tw || tw === w || tw.parentElement !== grid) return; const tr = tw.getBoundingClientRect(), after = (ev.clientY > tr.top + tr.height / 2 && ev.clientX > tr.left) || ev.clientX > tr.left + tr.width * 0.66;
+      grid.insertBefore(ph, after ? tw.nextElementSibling : tw); };
+    const up = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); w.removeAttribute("style"); w.classList.remove("wgdragging"); grid.insertBefore(w, ph); ph.remove(); DASH_BUSY = false; WG_DRAG = false; wgSave(root, scope, { list: wgOrderNow(root, scope) }); };
+    addEventListener("pointermove", mv); addEventListener("pointerup", up); addEventListener("pointercancel", up); }; }
+function openDashCustom(root) { root.classList.add("wedit"); const sc = dashScopeOf(root); if (sc) wgBar(root, sc); }
 function dashSweep() { DASH_ROOTS.forEach(([sel]) => document.querySelectorAll(sel).forEach(r => { try { applyDash(r); } catch (e) { console.warn(e); } })); }
-{ let t = 0; new MutationObserver(() => { if (DASH_BUSY || t) return; t = requestAnimationFrame(() => { t = 0; if (school() || STU || RENT) dashSweep(); }); }).observe(document.body, { childList: true, subtree: true }); }
-async function openDashCustom(root) { const sc = dashScopeOf(root); if (!sc) return; await loadMyPrefs(); const items = dashItems(root);
-  const save = async patch => { MYPREF.set = { ...(MYPREF.set || {}) }; const all = { ...(MYPREF.set.dash || {}) }; all[sc.scope] = { ...dashP(sc.scope), ...patch }; if (!all[sc.scope].hide?.length && !all[sc.scope].order?.length) delete all[sc.scope]; MYPREF.set.dash = all; await saveMyPrefs(); applyDash(root); };
-  const el = $("#shareBody"), draw = () => { const p = dashP(sc.scope), hide = new Set(p.hide || []), list = dashItems(root);
-    el.innerHTML = `<h3 style="font-size:22px;margin:0">Customize: ${esc(sc.title)}</h3><p class="meta" style="margin:4px 0 10px">Only for you. Switch off what you don't need and move the rest into the order you like. Your school decides what can show at all.</p>
-      <div class="dclist">${list.map((x, i) => `<div class="dcrow ${hide.has(x.dataset.dk) ? "off" : ""}"><label class="swl"><input type="checkbox" data-dcon="${esc(x.dataset.dk)}" ${hide.has(x.dataset.dk) ? "" : "checked"} aria-label="Show ${esc(x.dataset.dl)}"></label><span class="dcl">${esc(x.dataset.dl)}${x.matches(".stcard") && x.closest(".cvmore") ? ` <span class="meta">in Details</span>` : x.closest(".cvmore") ? ` <span class="meta">in More charts</span>` : ""}</span>
-        <span class="dcmv"><button type="button" class="btn xs ghost" data-dcup="${i}" ${i === 0 || list[i - 1].parentElement !== x.parentElement ? "disabled" : ""} aria-label="Move ${esc(x.dataset.dl)} up">↑</button><button type="button" class="btn xs ghost" data-dcdn="${i}" ${i === list.length - 1 || list[i + 1].parentElement !== x.parentElement ? "disabled" : ""} aria-label="Move ${esc(x.dataset.dl)} down">↓</button></span></div>`).join("") || `<p class="meta">Nothing to change on this page.</p>`}</div>
-      <div class="row" style="margin-top:12px"><button class="btn pri" data-close>Done</button><button class="btn ghost" id="dcReset">Back to the standard layout</button></div>`;
-    el.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $("#shareDlg").classList.remove("on"));
-    el.querySelectorAll("[data-dcon]").forEach(c => c.onchange = async () => { const h = new Set(dashP(sc.scope).hide || []); c.checked ? h.delete(c.dataset.dcon) : h.add(c.dataset.dcon); await save({ hide: [...h] }); draw(); });
-    const mv = async (i, d) => { const l = dashItems(root).map(z => z.dataset.dk), [x] = l.splice(i, 1); l.splice(i + d, 0, x); await save({ order: l }); draw(); };
-    el.querySelectorAll("[data-dcup]").forEach(b => b.onclick = () => mv(+b.dataset.dcup, -1)); el.querySelectorAll("[data-dcdn]").forEach(b => b.onclick = () => mv(+b.dataset.dcdn, 1));
-    $("#dcReset").onclick = async () => { MYPREF.set = { ...(MYPREF.set || {}) }; const all = { ...(MYPREF.set.dash || {}) }; delete all[sc.scope]; MYPREF.set.dash = all; await saveMyPrefs(); bkToast("Back to the standard layout."); $("#shareDlg").classList.remove("on"); const rr = { dash: () => renderOverview(), office: () => renderOffice(true), mx: () => (location.hash === "#aircraft" ? renderAircraft() : renderOverview()), stats: () => renderOverview(), stu: () => renderStudentApp(), rent: () => renderRenterApp() }[sc.scope]; if (rr) rr(); }; };
-  draw(); $("#shareDlg").classList.add("on"); }
+{ let t = 0; new MutationObserver(() => { if (DASH_BUSY || t) return; t = requestAnimationFrame(() => { t = 0; if (school() || STU || RENT) dashSweep(); }); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] }); }
 
 /* ---------- importing students from a spreadsheet ---------- */
 const IMP_COLS = [["name", "Name"], ["email", "Email"], ["phone", "Phone"], ["instructor", "Instructor"], ["goal", "Goal"], ["total", "Total hours"], ["dual", "Dual received"], ["solo", "Solo"], ["pic", "PIC"], ["xcDual", "Cross-country dual"], ["xcSolo", "Cross-country solo"], ["inst", "Instrument"], ["nightDual", "Night dual"], ["nightLdg", "Night landings"], ["flights", "Number of flights"], ["balance", "Balance owed"], ["note", "Note"]];
