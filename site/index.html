@@ -1684,6 +1684,44 @@ body:not(.stumode) .ofsec>.ofsech h3{font-size:14px!important;font-weight:600!im
 body:not(.stumode) .ofsec .ofrow{padding:10px 18px}
 /* status tags: soft pastel pills */
 body:not(.stumode) .tag,body:not(.stumode) .chip{border-radius:5px;font-weight:500}
+
+/* 3.1 instructor dashboard pieces */
+.dhome.f3 .ofhero{grid-template-columns:1fr auto!important;align-items:end}
+.dhacts{display:flex;gap:8px;align-items:center;justify-self:end}
+.dhacts .btn{height:32px;min-height:0;padding:0 13px;border-radius:7px;font-size:13px;font-weight:500}
+.dhome.f3 .ofhero .ofdate{display:none}
+#v-dashboard.f3dash>#overview{display:none}
+.pill{display:inline-flex;align-items:center;font-size:12px;font-weight:500;border-radius:5px;padding:2px 8px;background:light-dark(#f3f4f6,#222b36);color:light-dark(#4b5563,#cbd5e1);white-space:nowrap}
+.pill.p-ind{background:light-dark(#f1f2fe,#1d2140);color:light-dark(#4f53b8,#a5b4fc)}.pill.p-ok{background:light-dark(#e9f7f0,#13281e);color:light-dark(#2f7d58,#86d5ae)}.pill.p-warn{background:light-dark(#fdf6e7,#2b2414);color:light-dark(#8a6116,#f2c46d)}
+.seg.sm{display:inline-flex;gap:2px;background:light-dark(#f1f2f5,#1b242f);border-radius:6px;padding:2px}.seg.sm button{font:inherit;font-size:12px;font-weight:500;border:0;background:none;color:var(--mute);padding:3px 9px;border-radius:4px;min-height:0;cursor:pointer}.seg.sm button.on{background:var(--sheet);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.dtable{display:block}.dth,.dtr{display:grid;grid-template-columns:96px 1.3fr 1.6fr 80px 120px 44px;gap:12px;align-items:center;padding:0 18px}
+.dth{height:34px;background:light-dark(#fafbfc,#18212b);border-bottom:1px solid var(--line2);font-size:12px;color:var(--mute);font-weight:500}
+.dtr{width:100%;min-height:46px;border:0;border-bottom:1px solid var(--line2);background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}.dtr:hover{background:var(--soft)}
+.dtt{font-weight:500;font-variant-numeric:tabular-nums}.dts{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dtl{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dto{color:var(--blue);font-weight:500;text-align:right}
+.av{flex:none;width:22px;height:22px;border-radius:50%;background:light-dark(#eef0fe,#1d2140);color:light-dark(#4f53b8,#a5b4fc);font-size:10px;font-weight:600;display:inline-grid;place-items:center}
+.dtnone{padding:14px 18px}
+.dtmr{padding:12px 18px 14px}.dtmrh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.dtmrf{display:flex;justify-content:flex-end;margin-top:6px;font-size:13px}.dtmrf a{font-weight:500;text-decoration:none}
+.dbar .dbtrack{position:relative;height:34px;background:light-dark(#f9fafb,#18212b);border:1px solid var(--line2);border-radius:6px}.dbar .dbtrack>i{position:absolute;top:0;bottom:0;border-left:1px solid var(--line2)}
+.dbk{position:absolute;top:5px;bottom:5px;border:0;border-radius:5px;background:light-dark(#e5e7eb,#2a3340);color:var(--ink);font:inherit;font-size:11.5px;font-weight:500;padding:0 8px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;min-height:0}
+.dbk.open{background:var(--sheet);border:1.5px dashed var(--p-ind);color:var(--blue)}
+.dblabs{position:relative;height:14px;margin-top:4px;font-size:10.5px;color:var(--mute)}.dblabs span{position:absolute;transform:translateX(-50%)}.dblabs span:first-child{transform:none}.dblabs span:last-child{transform:translateX(-100%)}
+.dsh,.dsr{display:grid;grid-template-columns:1.4fr 1.2fr 1fr 80px;gap:12px;align-items:center;padding:0 18px}
+.dsh{height:34px;background:light-dark(#fafbfc,#18212b);border-bottom:1px solid var(--line2);font-size:12px;color:var(--mute);font-weight:500}.dsh span:last-child,.dsr>span:last-child{text-align:right}
+.dsr{width:100%;min-height:42px;border:0;border-bottom:1px solid var(--line2);background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}.dsr:last-child{border-bottom:0}.dsr:hover{background:var(--soft)}.dsr b{font-weight:500}
+.dsp{display:flex;align-items:center;gap:8px}.dsp i{flex:1;height:5px;border-radius:3px;background:light-dark(#eef0f3,#232d3a)}.dsp u{display:block;height:100%;border-radius:3px;background:var(--p-ind)}.dsp>span{width:34px;font-size:12px;color:var(--mute)}
+.dsr .warn{color:var(--c-warn);font-weight:500}
+.dhleg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}.dhleg i{width:10px;height:10px;border-radius:3px;margin-left:6px}
+.dchart{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:14px 18px 12px}.dcax{display:flex;flex-direction:column;justify-content:space-between;height:120px;font-size:11px;color:var(--mute);text-align:right}
+.dcplot{height:120px;border-bottom:1px solid var(--line);display:flex;align-items:flex-end;gap:16px;background:repeating-linear-gradient(to bottom,var(--line2) 0,var(--line2) 1px,transparent 1px,transparent 40px)}
+.dccol{flex:1;display:flex;flex-direction:column;gap:2px;min-height:0}.dccol i{display:block}.dccol i.g{background:var(--p-mint);border-radius:3px 3px 0 0}.dccol i.f{background:var(--p-ind)}.dccol i.f:first-child{border-radius:3px 3px 0 0}
+.dcx{display:flex;gap:16px;font-size:11px;color:var(--mute)}.dcx span{flex:1;text-align:center}
+.ofstats .stats .up{color:var(--c-ok)}.ofstats .stats .down{color:var(--c-warn)}
+@media (max-width:760px){.dth{display:none}.dtr{grid-template-columns:70px 1fr auto;padding:8px 14px}.dtl,.dta,.dto{display:none}.dhome.f3 .ofhero{grid-template-columns:1fr!important}.dhacts{justify-self:start}.dsh{display:none}.dsr{grid-template-columns:1fr auto}.dsr>span:nth-child(2),.dsr>span:nth-child(3){display:none}}
+
+#dhNeeds{font-size:13px}#dhNeeds .oflist>*{padding-left:18px;padding-right:18px}
+#dhNeeds .btn,#dhNeeds button.pri{min-height:0!important;height:28px;padding:0 10px!important;font-size:12.5px!important;border-radius:6px!important}
+#dhNeeds .mxw{line-height:1.45}#dhNeeds .mxw b{font-weight:600}
+#dhNeeds .ofpick,#dhNeeds .ofbar,#dhNeeds [class*="fit"]{font-size:12.5px}
 </style>
 </head>
 <body>
@@ -5708,30 +5746,36 @@ function bkTodayRows(bks, who2) { const nowIso = new Date().toISOString();
   return bks.map(b => `<button class="ofrow ofprow tdrow ${b.ends < nowIso ? "past" : b.starts <= nowIso ? "now" : ""} k-${esc(b.kind)}" data-hbk="${esc(b.id)}"><span class="tdtime"><b>${hhmm(b.starts)}</b><span class="meta">${hhmm(b.ends)}</span></span><span class="tdbar" style="background:${bkColor(b)}"></span><span><b>${esc(bkWho(b) || BK_KIND[b.kind] || "")}</b><span class="meta">${esc(who2(b))}</span></span>${b.starts <= nowIso && b.ends > nowIso ? `<span class="tag t-green" style="margin-left:auto">Flying now</span>` : ""}</button>`).join(""); }
 async function todayBookings(filter) { const sc = school(); if (!sc || !SB) return []; try { const { data } = await SB.from("bookings").select("*").eq("school_id", sc.id).gte("starts", localIso(today())).lt("starts", localIso(addDays(today(), 1))); return (data || []).filter(b => b.status !== "cancelled" && (!filter || filter(b))).sort((a, b) => a.starts.localeCompare(b.starts)); } catch (e) { return []; } }
 const DH = { bks: [] };
-async function renderDashHome(bx) {
+async function renderDashHome(bx) { if (DH.scope == null) DH.scope = store.get("ckr:dhScope", "mine");
   const v = $("#v-dashboard"), ov = $("#overview"); if (!v || !ov) return; let h = $("#dashHome"); try { if (!MYPREF) await loadMyPrefs(); } catch (e) {}
   if (!h) { h = document.createElement("div"); h.id = "dashHome"; v.insertBefore(h, v.firstChild); }
+  try { v.classList.toggle("f3dash", !isChiefOrOwner() && !staffRole()); } catch (e) {}
   const list = visibleStudents(), held = list.filter(x => holdOf(x)).length, act = list.length - held, sch = feat("schedule");
   const acT = id => ((acList().find(a => a.dbId === id) || {}).tail || "");
   const paint = () => { try { paint0(); } catch (e) { console.error("dashboard", e); if (bx && !bx.isConnected) { const sl = h.querySelector("#dhNeeds .oflist"); if (sl) sl.appendChild(bx); } } };
   const paint0 = () => { const bks = DH.bks, nowIso = new Date().toISOString(), nx = bks.find(b => b.ends > nowIso); bx = bx || $("#dashAlerts"); if (bx && bx.parentNode) bx.remove();
-    h.innerHTML = `<div class="ofhome dhome">${homeHero(`${sch ? (bks.length ? `${bks.length} on your schedule today${nx ? `; next at <b>${hhmm(nx.starts)}</b>${bkWho(nx) ? " with " + esc(bkWho(nx).split(" ")[0]) : ""}` : ""}.` : "Nothing on your schedule today.") : ""} <span id="dhSum"></span>`, list.length ? { id: "dhFind", ph: "Find a student…" } : null)}
-      <div class="ofstats">${sch ? homeTile("sched", "s1", bks.length, "Flights today", nx ? `next ${hhmm(nx.starts)}` : bks.length ? "all done" : "none booked", `<svg viewBox="0 0 24 24">${NAVICO.schedule}</svg>`) : ""}
-        ${homeTile("students", "s4", act, "Active students", held ? `${held} on hold` : "none on hold", ICO.person)}
-        ${homeTile("needs", "s2", "–", "Need you", "checking…", ICO.shield, "dhNeedT")}
-        ${homeTile("due", "s3", "–", "Due for a flight", "14+ days since the last one", ICO.clock, "dhDueT")}</div>
-      <div class="ofquick">${sch && canBook() && uiOn("ins.book") ? `<button class="qa" data-hq="book"><span>${ICO.clock}</span>Book a flight</button>` : ""}${uiOn("ins.addStudent") ? `<button class="qa" data-hq="add"><span>${ICO.person}</span>Add a student</button>` : ""}${caps().teach ? `<button class="qa" data-hq="log"><span>${ICO.file}</span>My logbook</button>` : ""}${document.querySelector('.tabs a[data-v="weather"]:not([hidden])') ? `<button class="qa" data-hq="wx"><span>${ICO.train}</span>Weather</button>` : ""}</div>
+    const acts = `<div class="dhacts">${sch && canBook() && uiOn("ins.book") ? `<button class="btn pri" data-hq="book">New booking</button>` : ""}${caps().teach ? `<button class="btn" data-hq="log">Log flight</button>` : ""}${uiOn("ins.addStudent") ? `<button class="btn" data-hq="add">Add student</button>` : ""}</div>`;
+    h.innerHTML = `<div class="ofhome dhome f3">${homeHero(`${sch ? (bks.length ? `${bks.length} flight${bks.length === 1 ? "" : "s"} on your schedule today${nx ? `, next at <b>${hhmm(nx.starts)}</b>${bkWho(nx) ? " with " + esc(bkWho(nx).split(" ")[0]) : ""}` : ""}.` : "Nothing on your schedule today.") : ""} <span id="dhSum"></span>`).replace("</section>", acts + "</section>")}
+      <div class="ofstats">${sch ? homeTile("sched", "s1", bks.length, "Flights today", nx ? `next ${hhmm(nx.starts)}` : bks.length ? "all done" : "none booked", "") : ""}
+        ${homeTile("students", "s4", act, "Active students", held ? `${held} on hold` : "none on hold", "")}
+        ${homeTile("needs", "s2", "–", "Action items", "checking…", "", "dhNeedT")}
+        ${caps().teach ? homeTile("dual", "s5", "–", "Dual given · 30 d", "loading…", "", "dhDualT") : ""}
+        ${homeTile("due", "s3", "–", "Due for a flight", "14+ days since the last one", "", "dhDueT")}</div>
+      <div class="ofcols f3cols">${sch ? homeSec("Today's schedule", `<div id="dhSched"><div class="ofrow meta">Loading…</div></div>`, `<span class="seg sm" id="dhScope"><button type="button" data-dsc="mine" class="${DH.scope !== "all" ? "on" : ""}">Mine</button><button type="button" data-dsc="all" class="${DH.scope === "all" ? "on" : ""}">Whole school</button></span>`, "s-sched dhsched") : ""}
+        ${homeSec("Action items", `<div class="ofrow meta dhnone">All caught up.</div>`, "", "s-check dhneeds", "dhNeeds")}</div>
+      <div class="ofcols f3cols2">${homeSec("Students", `<div id="dhStu"><div class="ofrow meta">Loading…</div></div>`, `<a href="#home">View all</a>`, "s-stu dhstu")}
+        ${caps().teach ? homeSec("Dual given", `<div id="dhDual"><div class="ofrow meta">Loading…</div></div>`, `<span class="dhleg"><i style="background:var(--p-ind)"></i>Flight<i style="background:var(--p-mint)"></i>Ground</span>`, "s-dual dhdual") : ""}</div>
       ${caps().teach && myPref("insViz") !== false ? homeSec("My flying", `<div id="dhViz"><div class="ofrow meta">Loading…</div></div>`, "", "s-sched") : ""}
       ${canReadiness() && myPref("dashReady") !== false ? homeSec("Close to the checkride", `<div id="dhReady"><div class="ofrow meta">Loading…</div></div>`, "", "s-dates") : ""}
-      <div class="ofcols">${sch && caps().teach && myPref("dashWeek") !== false && uiOn("ins.week") ? homeSec("My day and week", `<div id="dhWeek"><div class="ofrow meta">Loading…</div></div>`, `<a class="btn ghost xs" href="#schedule">Open schedule</a>`, "s-sched") : sch ? homeSec("Today on your schedule", bkTodayRows(bks, b => [BK_KIND[b.kind], acT(b.aircraft_id)].filter(Boolean).join(" · ")) || `<div class="ofrow meta">Nothing booked for you today.</div>`, `<a class="btn ghost xs" href="#schedule">Open schedule</a>`, "s-sched") : ""}
-        <div class="oftoday">${homeSec("Needs you", `<div class="ofrow meta dhnone">All caught up.</div>`, "", "s-check dhneeds", "dhNeeds")}
-        ${caps().teach && myPref("dashMs") !== false && uiOn("ins.milestones") ? homeSec("Coming-up milestones", `<div id="dhMs"><div class="ofrow meta">Loading…</div></div>`, "", "s-dates") : ""}
-        ${DH.bal && DH.bal.length && uiOn("ins.balances") ? homeSec("Your students' accounts", DH.bal.filter(r => +r.balance > 0.005 || r.unpaid > 0).sort((a, b) => b.unpaid - a.unpaid || b.balance - a.balance).map(r => `<div class="ofrow acctrow"><span><b>${esc(r.name)}</b> <span class="meta">${r.unpaid ? `${r.unpaid} unpaid flight${r.unpaid === 1 ? "" : "s"}` : ""}${r.unpaid && +r.balance > 0.005 ? " · " : ""}${+r.balance > 0.005 ? "owes " + money(r.balance) : ""}</span></span>${r.on_hold ? `<span class="tag t-rose">Billing hold</span>` : ""}</div>`).join("") || `<div class="ofrow meta">Everyone is paid up.</div>`, "", "s-unpaid", "dhAcct") : ""}</div></div>
-      <div class="ofsech dhstuh"><h3>Your students</h3></div></div>`;
+      ${sch && caps().teach && myPref("dashWeek") !== false && uiOn("ins.week") ? homeSec("My day and week", `<div id="dhWeek"><div class="ofrow meta">Loading…</div></div>`, `<a class="btn ghost xs" href="#schedule">Open schedule</a>`, "s-sched") : ""}
+      ${caps().teach && myPref("dashMs") !== false && uiOn("ins.milestones") ? homeSec("Coming-up milestones", `<div id="dhMs"><div class="ofrow meta">Loading…</div></div>`, "", "s-dates") : ""}
+      ${DH.bal && DH.bal.length && uiOn("ins.balances") ? homeSec("Your students' accounts", DH.bal.filter(r => +r.balance > 0.005 || r.unpaid > 0).sort((a, b) => b.unpaid - a.unpaid || b.balance - a.balance).map(r => `<div class="ofrow acctrow"><span><b>${esc(r.name)}</b> <span class="meta">${r.unpaid ? `${r.unpaid} unpaid flight${r.unpaid === 1 ? "" : "s"}` : ""}${r.unpaid && +r.balance > 0.005 ? " · " : ""}${+r.balance > 0.005 ? "owes " + money(r.balance) : ""}</span></span>${r.on_hold ? `<span class="tag t-rose">Billing hold</span>` : ""}</div>`).join("") || `<div class="ofrow meta">Everyone is paid up.</div>`, "", "s-unpaid", "dhAcct") : ""}</div>`;
     const slot = h.querySelector("#dhNeeds .oflist"); { const cn = caps().teach ? coverNew(null) : [], n = cn.reduce((a, z) => a + z.pts.length, 0); if (n) slot.insertAdjacentHTML("afterbegin", `<div class="mxw cvpush"><span><b>${n} new “What to cover” point${n === 1 ? "" : "s"}</b> from other instructors. Take the ones you like.</span><button class="btn xs" data-cvrev="">Review</button></div>`); } if (bx) { slot.appendChild(bx); paintDashNeeds(bx); }
     h.querySelectorAll("[data-hbk]").forEach(b => b.onclick = () => { const bk = DH.bks.find(z => z.id === b.dataset.hbk); if (bk) { SCH.list = SCH.list && SCH.list.length ? SCH.list : DH.bks; openBookingDetail(bk); } });
     { const vz = $("#dhViz"); if (vz) insViz(vz).catch(() => { vz.innerHTML = ""; }); const rd = $("#dhReady"); if (rd) readinessRows(!isChiefOrOwner()).then(r => { if (rd.isConnected) rd.innerHTML = `<div class="cvz">${readinessHtml(r)}</div>`; }).catch(() => { rd.innerHTML = ""; }); }
     { const wk = $("#dhWeek"); if (wk) weekHtml(wk).catch(() => {}); const ms = $("#dhMs"); if (ms) msCompact(ms, 6).catch(() => { ms.innerHTML = ""; }); }
+    dhSched().catch(e => console.warn(e)); dhStu().catch(e => console.warn(e)); if (caps().teach) dhDual().catch(e => console.warn(e));
+    h.querySelectorAll("[data-dsc]").forEach(b => b.onclick = () => { DH.scope = b.dataset.dsc; store.set("ckr:dhScope", DH.scope); h.querySelectorAll("[data-dsc]").forEach(z => z.classList.toggle("on", z === b)); dhSched().catch(() => {}); });
     h.querySelectorAll("[data-home]").forEach(b => b.onclick = () => { const k = b.dataset.home;
       if (k === "sched") location.hash = "schedule"; else if (k === "needs") $("#dhNeeds").scrollIntoView({ behavior: "smooth", block: "start" });
       else { if (k === "due") { OV_SORT = "days"; store.set("ckr:ovSort", OV_SORT); OV_TAB = "students"; renderOverview(); } setTimeout(() => $("#overview").scrollIntoView({ behavior: "smooth", block: "start" }), 50); } });
@@ -5745,8 +5789,47 @@ async function renderDashHome(bx) {
   DH.bks = sch ? await todayBookings(b => b.instructor_id === ME) : [];
   if (caps().billview && caps().teach && !caps().billing && feat("billing")) { try { const { data, error } = await SB.rpc("my_student_balances", { p_school: school().id }); DH.bal = error ? null : data || []; } catch (e) { DH.bal = null; } } else DH.bal = null; try { if (caps().teach) await Promise.all([loadCover(), loadMyPrefs(), loadQB()]); } catch (e) {} if (!h.isConnected) return; paint();
 }
+
+/* ---------- 3.1 instructor dashboard: today's schedule as a table, tomorrow as a bar, students as a table, dual given split into flight and ground ---------- */
+const dhAmPm = iso => { const d = new Date(iso), h = d.getHours(), m = d.getMinutes(); return `${h % 12 || 12}${m ? ":" + pad2(m) : ""}${h < 12 ? "a" : "p"}`; };
+function dhStatus(b) { const now = Date.now(), a = Date.parse(b.starts), e = Date.parse(b.ends);
+  if (b.status === "done") return `<span class="pill p-ok">Done</span>`;
+  if (a <= now && e > now) return `<span class="pill p-ok">Flying now</span>`;
+  if (e <= now) return `<span class="pill p-warn">Close out</span>`;
+  const min = Math.round((a - now) / 6e4); if (min <= 180) return `<span class="pill p-ind">Starts in ${min < 60 ? min + " min" : Math.round(min / 60 * 10) / 10 + " h"}</span>`;
+  return `<span class="pill">Confirmed</span>`; }
+function dhBar(list, d, opts) { const H0 = 7, H1 = 19, X = t => (Math.max(H0, Math.min(H1, t)) - H0) / (H1 - H0) * 100, hr = iso => { const x = new Date(iso); return x.getHours() + x.getMinutes() / 60; };
+  const ticks = [...Array(H1 - H0 - 1)].map((_, i) => `<i style="left:${X(H0 + i + 1).toFixed(2)}%"></i>`).join(""), labs = [7, 9, 11, 13, 15, 17, 19].map(t => `<span style="left:${X(t).toFixed(2)}%">${pad2(t)}:00</span>`).join("");
+  const blocks = list.map(b => { const a = dayOf(b.starts) < d ? H0 : hr(b.starts), e = dayOf(b.ends) > d ? H1 : hr(b.ends); if (e <= H0 || a >= H1) return "";
+    return `<button type="button" class="dbk ${b._open ? "open" : ""}" data-hbk="${esc(b.id || "")}" style="left:${X(a).toFixed(2)}%;width:calc(${(X(e) - X(a)).toFixed(2)}% - 3px)" title="${esc(hhmm(b.starts) + "–" + hhmm(b.ends) + " " + (bkWho(b) || BK_KIND[b.kind] || ""))}">${esc((bkWho(b) || BK_KIND[b.kind] || "") + (b.lesson_title ? " · " + b.lesson_title.split(":")[0] : ""))}</button>`; }).join("");
+  return `<div class="dbar" role="img" aria-label="${esc((opts && opts.label) || "Day")}"><div class="dbtrack">${ticks}${blocks}</div><div class="dblabs">${labs}</div></div>`; }
+async function dhSched() { const box = $("#dhSched"); if (!box) return; const all = DH.scope === "all", sc = school();
+  let bks = all ? await todayBookings() : DH.bks, tm = [];
+  try { const { data } = await SB.from("bookings").select("*").eq("school_id", sc.id).gte("starts", localIso(addDays(today(), 1))).lt("starts", localIso(addDays(today(), 2))); tm = (data || []).filter(b => b.status !== "cancelled" && (all || b.instructor_id === ME)).sort((a, b) => a.starts.localeCompare(b.starts)); } catch (e) {}
+  if (!box.isConnected) return; const acT = id => ((acList().find(a => a.dbId === id) || {}).tail || "");
+  const row = b => { const nm = bkWho(b) || BK_KIND[b.kind] || ""; return `<button type="button" class="dtr" data-hbk="${esc(b.id)}"><span class="dtt">${hhmm(b.starts)}–${hhmm(b.ends)}</span><span class="dts">${nm ? `<span class="av">${esc(initials(nm))}</span>` : ""}${esc(nm)}</span><span class="dtl">${esc(b.lesson_title ? b.lesson_title : BK_KIND[b.kind] || "")}</span><span class="dta">${esc(acT(b.aircraft_id) || "–")}</span><span class="dtst">${dhStatus(b)}</span><span class="dto">Open</span></button>`; };
+  const d1 = addDays(today(), 1), dl = new Date(d1 + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+  box.innerHTML = `<div class="dtable"><div class="dth"><span>Time</span><span>Student</span><span>Lesson</span><span>Aircraft</span><span>Status</span><span></span></div>${bks.length ? bks.map(row).join("") : `<div class="dtnone meta">Nothing booked today.</div>`}</div>
+    <div class="dtmr"><div class="dtmrh"><b>Tomorrow · ${esc(dl)}</b><span class="meta">${tm.length ? `${tm.length} booked` : "Nothing booked yet"}</span></div>${dhBar(tm, d1, { label: "Tomorrow: " + tm.map(b => hhmm(b.starts) + " " + (bkWho(b) || "")).join(", ") })}<div class="dtmrf"><a href="#schedule">Full schedule</a></div></div>`;
+  box.querySelectorAll("[data-hbk]").forEach(b => b.onclick = () => { const bk = [...bks, ...tm].find(z => z.id === b.dataset.hbk); if (bk) { SCH.list = SCH.list && SCH.list.length ? SCH.list : [...bks, ...tm]; openBookingDetail(bk); } }); }
+async function dhStu() { const box = $("#dhStu"); if (!box) return; let data = []; try { data = await msData(); } catch (e) {} if (!box.isConnected) return;
+  const mine = visibleStudents().filter(x => !x.archived), by = new Map(data.map(z => [z.id, z]));
+  const rows = mine.map(x => { const z = by.get(x.id), ms = z ? msOf(z) : [], pl = z && z.y && z.plan ? planLessons(z.y, z.plan) : [], L = (z && z.plan && z.plan.L) || {}, dn = pl.filter(l => ["done", "credit", "skip"].includes((L[l.id] || {}).st)).length;
+    const pct = pl.length ? Math.round(100 * dn / pl.length) : null, m = ms[0], last = z && z.last ? z.last : x.lastAt ? dayOf(new Date(x.lastAt).toISOString()) : "", days = last ? Math.max(0, Math.round((Date.parse(today() + "T12:00") - Date.parse(last + "T12:00")) / 864e5)) : null;
+    return { x, pct, ms: m ? (m.t === "ckr" ? "Checkride " + fmtD(m.date).slice(0, 5) : m.t === "custom" ? (m.l.msLabel || "Milestone") : msName(m.l, m.t)) : "", days, hold: holdOf(x) }; })
+    .sort((a, b) => (!!a.hold - !!b.hold) || ((a.days == null ? 999 : a.days) - (b.days == null ? 999 : b.days))).slice(0, 6);
+  box.innerHTML = rows.length ? `<div class="dstable"><div class="dsh"><span>Name</span><span>Progress</span><span>Next milestone</span><span>Last flight</span></div>${rows.map(r => `<button type="button" class="dsr" data-ov2="${esc(r.x.id)}"><b>${esc(r.x.name)}${r.hold ? ` <span class="pill p-warn">On hold</span>` : ""}</b><span class="dsp">${r.pct == null ? `<span class="meta">No plan yet</span>` : `<i><u style="width:${r.pct}%"></u></i><span>${r.pct}%</span>`}</span><span>${esc(r.ms || "–")}</span><span class="${r.days != null && r.days > 14 ? "warn" : "meta"}">${r.days == null ? "–" : r.days + " d"}</span></button>`).join("")}</div>` : `<div class="ofrow meta">No students yet.</div>`;
+  box.querySelectorAll("[data-ov2]").forEach(b => b.onclick = () => openStudent(b.dataset.ov2, "student")); }
+async function dhDual() { const box = $("#dhDual"), t = $("#dhDualT"); if (!box && !t) return; let fl = []; try { fl = await loadMyFlights2(addDays(today(), -60), today()); } catch (e) { if (box) box.innerHTML = `<div class="ofrow meta">Your logbook needs the database update.</div>`; return; }
+  const wk0 = (() => { const d = new Date(today() + "T12:00"); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayOf(d.toISOString()); })(), W = [...Array(8)].map((_, i) => addDays(wk0, 7 * (i - 7)));
+  const rows = fl.filter(f => f.role === "given").map(f => ({ d: dayOf(f.starts), h: f.kind === "ground" ? 0 : +logRow(f)[11] || 0, g: f.kind === "ground" ? Math.max(0, (Date.parse(f.ends) - Date.parse(f.starts)) / 36e5) : 0 }));
+  const inW = (r, w) => r.d >= w && r.d < addDays(w, 7), fly = W.map(w => rows.filter(r => inW(r, w)).reduce((n, r) => n + r.h, 0)), gnd = W.map(w => rows.filter(r => inW(r, w)).reduce((n, r) => n + r.g, 0));
+  const l30 = rows.filter(r => r.d >= addDays(today(), -30)), p30 = rows.filter(r => r.d < addDays(today(), -30)), f30 = l30.reduce((n, r) => n + r.h, 0), g30 = l30.reduce((n, r) => n + r.g, 0), prev = p30.reduce((n, r) => n + r.h + r.g, 0), diff = f30 + g30 - prev;
+  if (t) { t.querySelector(".statn").textContent = fmtH(f30 + g30) + " h"; t.querySelector(".stats").innerHTML = `${fmtH(f30)} flight · ${fmtH(g30)} ground${prev || f30 + g30 ? ` · <span class="${diff >= 0 ? "up" : "down"}">${diff >= 0 ? "+" : "−"}${fmtH(Math.abs(diff))}</span>` : ""}`; }
+  if (!box || !box.isConnected) return; const mx = Math.max(1, ...W.map((_, i) => fly[i] + gnd[i])), top = Math.max(1, Math.ceil(mx)), ax = [top, top * 2 / 3, top / 3, 0].map(v => v ? (Math.round(v * 10) / 10) + "h" : "0");
+  box.innerHTML = `<div class="dchart"><div class="dcax">${ax.map(a => `<span>${a}</span>`).join("")}</div><div class="dcplot">${W.map((w, i) => `<div class="dccol" title="Week of ${esc(fmtD(w))}: ${fmtH(fly[i])} h flight, ${fmtH(gnd[i])} h ground" style="height:${(100 * (fly[i] + gnd[i]) / top).toFixed(1)}%">${gnd[i] ? `<i class="g" style="flex:${gnd[i]}"></i>` : ""}${fly[i] ? `<i class="f" style="flex:${fly[i]}"></i>` : ""}</div>`).join("")}</div><span></span><div class="dcx">${W.map(w => `<span>${esc(new Date(w + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }))}</span>`).join("")}</div></div>`; }
 function paintDashNeeds(bx) { const t = $("#dhNeedT"); if (!t || !bx) return; const n = [...bx.querySelectorAll(".mxw, .bknag, .remind")].filter(r => !r.parentElement.closest(".mxw")).length + document.querySelectorAll("#dhNeeds .cvpush").length;
-  t.querySelector(".statn").textContent = n; t.querySelector(".stats").textContent = n ? "below" : "all caught up"; const no = document.querySelector("#dhNeeds .dhnone"); if (no) no.hidden = n > 0; const sm = $("#dhSum"); if (sm) sm.textContent = n ? `${n} thing${n === 1 ? "" : "s"} for you below.` : "Nothing waiting on you."; }
+  t.querySelector(".statn").textContent = n; t.querySelector(".stats").textContent = n ? (n === 1 ? "1 to look at" : n + " to look at") : "all caught up"; const no = document.querySelector("#dhNeeds .dhnone"); if (no) no.hidden = n > 0; const sm = $("#dhSum"); if (sm) sm.textContent = n ? `${n} thing${n === 1 ? "" : "s"} for you below.` : "Nothing waiting on you."; }
 function paintDashDue(n) { DH.due = n; const t = $("#dhDueT"); if (!t) return; t.querySelector(".statn").textContent = n; t.querySelector(".stats").textContent = n ? "14+ days since the last one" : "everyone flew lately"; }
 
 /* ---------- holds (why a student isn't flying), reach-out reminders, instructor remarks ---------- */
@@ -11945,10 +12028,10 @@ const WG_SYN = { mx: [["fleethealth", "Fleet health", "What's coming due on a ti
   ["acuse", "Hours flown per airplane", "How hard each airplane is flown, week by week.", [["Hours flown per airplane", "By week"]]],
   ["mxkpi", "Maintenance numbers", "Airworthy, open squawks, hours flown, days grounded, next due.", [["__kpis", "Numbers"]]]] };
 // shown at first; everything else waits in "Add a widget"
-const WG_DEFAULT_OFF = { stats: ["g:sched", "g:money", "g:office", "g:records"], mx: ["x:fleethealth", "x:squawks", "x:acuse", "x:mxkpi"] };
+const WG_DEFAULT_OFF = { dash: ["my-flying", "close-to-the-checkride", "my-day-and-week", "coming-up-milestones"], stats: ["g:sched", "g:money", "g:office", "g:records"], mx: ["x:fleethealth", "x:squawks", "x:acuse", "x:mxkpi"] };
 const WG_SIZES = [["s", "Small"], ["m", "Medium"], ["l", "Large"], ["f", "Full width"]];
 const WG_FIRST = { rent: ["number-tiles", "quick-buttons"], stu: ["number-tiles", "quick-buttons"] };
-const WG_DEF_SZ = { dash: { "my-flying": "f" }, office: { "this-week-across-the-school": "f", "the-month-at-a-glance": "f" } };
+const WG_DEF_SZ = { dash: { "my-flying": "f", "today-s-schedule": "l", "action-items": "s", "students": "m", "dual-given": "m" }, office: { "this-week-across-the-school": "f", "the-month-at-a-glance": "f" } };
 const wgDefSize = (el, scope, k) => (WG_DEF_SZ[scope] || {})[k] || (el && el.matches && el.matches(".ofstats, .ofquick, .cvkpis, .mxwork") ? "f" : "m");
 const dashBoard = scope => { const s = (MYPREF || {}).set || {}, b = (s.board || {})[scope]; if (b) return b; const old = (s.dash || {})[scope]; return old ? { list: old.order || [], hid: old.hide || [] } : {}; };
 function dashLabel(el) { const t = s => String(s || "").replace(/\d+/g, "").replace(/\s+/g, " ").replace(/[·:•]\s*$/, "").trim();
