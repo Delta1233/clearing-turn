@@ -1471,6 +1471,160 @@ button.insl{border:1px solid var(--line);background:var(--sheet);color:var(--ink
 .wt.mrgwk .wtb.bk span.wtl,.wt.mrgwk .wtb.bk span.wtl span{display:flex}
 .wt.mrgwk .wtb.bk span.wtl span{display:block}
 @media(max-width:600px){.wt.mrgwk{min-width:calc(36px + 7 * 96px)}.wt.mrgwk .wtb.bk span.wtl{display:flex!important;padding:2px 3px}.wt.mrgwk .wtb.bk .wtx{display:none!important}}
+/* =====================================================================================
+   3.0 design layer: one calm, consistent look across every screen.
+   Cool neutral canvas, white surfaces with hairline borders instead of shadows, one flight-blue accent, status colors
+   only for status. Sidebar navigation on wide screens. Cards, section headers, rows, buttons and fields share one scale.
+   ===================================================================================== */
+:root{--bg:light-dark(#f2f4f7,#0d1218);--sheet:light-dark(#ffffff,#141b23);--card:var(--sheet);--ink:light-dark(#17212c,#e6ebf1);--mute:light-dark(#5e6b7a,#94a1b2);--muted:var(--mute);
+  --line:light-dark(#e2e7ee,#232d3a);--line2:light-dark(#edf0f4,#1b242f);--blue:light-dark(#1e5bd8,#5b8cf0);--blue2:light-dark(#eaf1fe,#17243b);--soft:light-dark(#f5f7fa,#18212b);
+  --sh:0 1px 2px rgba(23,33,44,.04);--sh2:0 8px 24px -12px rgba(23,33,44,.22);--r:12px;--r2:8px;--sbw:232px;
+  --c-ok:light-dark(#1f9d55,#4ade80);--c-warn:light-dark(#b97f04,#fbbf24);--c-bad:light-dark(#d13d2e,#f87171)}
+body{background:var(--bg);color:var(--ink);font-family:"Inter","SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
+h1,h2,h3,h4{letter-spacing:-.012em;color:var(--ink)}
+.meta{color:var(--mute)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+/* ---------- page frame ---------- */
+.wrap{max-width:1320px;padding:24px clamp(14px,3vw,36px) 72px}
+.wrap>.view>.card:first-child,.wrap .view>.card{background:transparent;border:0;box-shadow:none;padding:0}
+.view>.card>h2:first-child,.card>h2:first-child{font-size:clamp(24px,2.4vw,30px)!important;font-weight:700;letter-spacing:-.02em;margin:0 0 4px}
+
+/* ---------- top bar (phones and tablets) ---------- */
+.top{background:var(--sheet)!important;color:var(--ink)!important;border-bottom:1px solid var(--line);box-shadow:none!important}
+.top .tabs a{color:var(--mute)!important;font-weight:600;font-size:14.5px;border-radius:8px}
+.top .tabs a:hover{color:var(--ink)!important;background:var(--soft)}
+.top .tabs a.on,.top .tabs a[aria-current=page]{color:var(--blue)!important;background:var(--blue2)!important}
+.top .tabs a svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.top .tabs a .nvl{white-space:nowrap}
+@media (max-width:1099px){.top .tabs a svg{display:none}}
+
+/* ---------- sidebar (wide screens, signed-in staff) ---------- */
+@media (min-width:1100px){
+  body.sbon .top{position:fixed;inset:0 auto 0 0;width:var(--sbw);display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto 1fr;grid-auto-rows:auto;align-content:start;gap:6px;padding:18px 12px 14px!important;border-bottom:0;border-right:1px solid var(--line);z-index:40;overflow:hidden}
+  body.sbon .top>.logo{grid-column:1/-1;grid-row:1;margin:0 6px 14px}
+  body.sbon .top>.logo svg{height:28px;width:auto}
+  body.sbon .top>.tabs{grid-column:1/-1;grid-row:2;align-self:start!important;justify-content:flex-start!important;justify-self:stretch;width:auto!important;display:flex!important;flex-direction:column;align-items:stretch;gap:2px;overflow:auto;min-height:0;padding:0;margin:0 0 8px;background:none!important;flex-wrap:nowrap}
+  body.sbon .top>.tabs a{display:flex;align-items:center;gap:12px;padding:9px 12px!important;min-height:40px;font-size:14.5px}
+  body.sbon .top>.tabs a[hidden]{display:none!important}
+  body.sbon .top>.tabs a[data-badge]:not([data-badge=""])::after{margin-left:auto}
+  body.sbon .top>button:not([hidden]),body.sbon .top>.topreq:not([hidden]){align-self:end;justify-self:center;width:40px;height:40px;min-width:0;padding:0!important;border-radius:10px;display:inline-flex;align-items:center;justify-content:center}
+  body.sbon .top>.topreq:not(.topsearch){font-size:0}
+  body.sbon .top>.topreq:not(.topsearch)::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16v12H7l-3 3z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16v12H7l-3 3z'/%3E%3C/svg%3E") center/contain no-repeat}
+  body.sbon .top .tlabel,body.sbon .top .simlabel{display:none!important}
+  body.sbon .top>.who,body.sbon .top>.wssel{grid-column:1/-1;justify-self:stretch;text-align:left;margin-top:4px}
+  body.sbon .top>.who:not([hidden]){display:block;padding:9px 12px;border-radius:10px;background:var(--soft);color:var(--ink);font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  body.sbon .wrap,body.sbon #wsBar{margin-left:calc(var(--sbw) + max(0px,(100vw - var(--sbw) - 1320px) / 2))}
+  body.sbon .wrap{max-width:1320px}
+  body.sbon .bnav,body.sbon .bmore{display:none!important}
+}
+
+/* ---------- surfaces: one card style everywhere ---------- */
+.panel,.ofsec,.stucard,.cvcard,.stcard,.cvkpi,.flc,.accard,.wg-grp,.wg-syn,.mycard,.setsec>.panel,.ovcard,.dlg .dlgbox,.gatebox{background:var(--sheet);border:1px solid var(--line)!important;border-radius:var(--r)!important;box-shadow:var(--sh)!important}
+.panel{padding:16px}
+
+/* section cards: the title lives inside the card, quiet and left aligned */
+.ofsec{padding:0!important;overflow:hidden;margin:0}
+.ofsec>.ofsech{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px!important;margin:0!important;border-bottom:1px solid var(--line2);min-height:48px;background:none}
+.ofsec>.ofsech h3{font-size:15px!important;font-weight:650;margin:0!important;color:var(--ink)!important;text-transform:none;letter-spacing:-.005em}
+.ofsec>.ofsech h3::before,.ofsec::before{display:none!important}
+.ofsec>.ofsech .btn,.ofsec>.ofsech a{font-size:13px}
+.ofsec>.oflist,.ofsec>div:not(.ofsech){background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;margin:0!important}
+.ofsec .ofrow{padding:11px 16px;border-top:1px solid var(--line2);border-left:0;border-right:0;border-radius:0;background:none}
+.ofsec .ofrow:first-child{border-top:0}
+.ofsec>.oflist>.ofrow.meta:only-child{color:var(--mute)}
+.ofsech h3 .meta,.ofsech .tag{font-weight:600}
+
+/* ---------- dashboard header: greeting, summary, search ---------- */
+.ofhero{background:none!important;border:0!important;box-shadow:none!important;padding:4px 0 6px!important;margin:0 0 4px!important;border-radius:0!important;min-height:0}
+.ofhero::before,.ofhero::after{display:none!important}
+.ofhero h2{font-size:clamp(24px,2.3vw,30px)!important;font-weight:700;letter-spacing:-.022em;margin:2px 0 4px!important}
+.ofhero .ofdate{color:var(--mute)!important;font-weight:600;font-size:13px;margin:0}
+.ofhero .ofsum{font-size:15px;color:var(--mute);margin:0}
+.ofhero .dirsearch input,.ofhero input[type=search]{height:40px;border-radius:10px;background:var(--sheet);border:1px solid var(--line)}
+.ofhero.dchost>.dcust{top:0!important}
+
+/* ---------- number tiles: one strip, not a row of boxes ---------- */
+.ofstats{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important;gap:0!important;background:var(--sheet);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.ofstats>.stat{display:grid!important;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:12px;align-items:center;text-align:left;background:none!important;border:0!important;border-left:1px solid var(--line2)!important;border-radius:0!important;box-shadow:none!important;padding:14px 18px!important;min-height:0;transform:none!important;cursor:pointer}
+.ofstats>.stat:first-child{border-left:0!important}
+.ofstats>.stat::after,.ofstats>.stat::before{display:none!important}
+.ofstats>.stat:hover{background:var(--soft)!important}
+.ofstats>.stat .static{grid-row:1/4;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--sc,var(--blue)) 12%,transparent)!important;color:var(--sc,var(--blue))}
+.ofstats>.stat .static svg{width:18px;height:18px}
+.ofstats>.stat .statn{font-size:24px!important;font-weight:700;line-height:1.1;letter-spacing:-.02em;color:var(--ink)!important;font-variant-numeric:tabular-nums}
+.ofstats>.stat .statl{font-size:13.5px;font-weight:600;color:var(--ink)}
+.ofstats>.stat .stats{font-size:12px;color:var(--mute)}
+@media (max-width:760px){.ofstats{grid-template-columns:1fr 1fr!important}.ofstats>.stat{border-left:0!important;border-top:1px solid var(--line2)!important}.ofstats>.stat:nth-child(-n+2){border-top:0!important}.ofstats>.stat:nth-child(2n){border-left:1px solid var(--line2)!important}}
+
+/* ---------- quick actions: a quiet toolbar ---------- */
+.ofquick{display:flex!important;flex-wrap:wrap;gap:8px!important;margin:0!important}
+.ofquick .qa{height:36px;min-height:0;padding:0 14px 0 10px!important;border-radius:999px!important;background:var(--sheet)!important;border:1px solid var(--line)!important;box-shadow:none!important;font-size:14px!important;font-weight:600;color:var(--ink);gap:8px;display:inline-flex;align-items:center}
+.ofquick .qa>span{width:22px!important;height:22px!important;border-radius:6px;background:var(--blue2)!important;color:var(--blue);display:grid;place-items:center}
+.ofquick .qa>span svg{width:14px;height:14px}
+.ofquick .qa:hover{border-color:color-mix(in srgb,var(--blue) 40%,var(--line))!important;background:var(--soft)!important}
+
+/* ---------- buttons, fields, chips ---------- */
+.btn{border-radius:var(--r2);font-weight:600;font-size:14px;min-height:36px;padding:7px 14px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);box-shadow:none;transition:background .12s,border-color .12s}
+.btn:hover{background:var(--soft);border-color:color-mix(in srgb,var(--ink) 18%,var(--line))}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.pri:hover{background:color-mix(in srgb,var(--blue) 88%,#000);border-color:transparent}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--blue)}
+.btn.ghost:hover{background:var(--blue2)}
+.btn.xs{min-height:30px;padding:4px 10px;font-size:13px;border-radius:7px}
+.f,input[type=text],input[type=email],input[type=tel],input[type=number],input[type=date],input[type=time],input[type=search],input[type=url],select,textarea{border:1px solid var(--line);border-radius:var(--r2);background:var(--sheet);color:var(--ink)}
+.f:focus,input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 18%,transparent);outline:0}
+.tag,.duest{border-radius:6px;font-weight:600;font-size:12px}
+.chip{border-radius:999px;border:1px solid var(--line);background:var(--sheet);font-weight:600}
+.chip.on{background:var(--blue2);border-color:color-mix(in srgb,var(--blue) 40%,transparent);color:var(--blue)}
+
+/* segmented tabs: a soft track with a raised choice */
+.segtabs{background:color-mix(in srgb,var(--ink) 6%,transparent)!important;border:0!important;border-radius:10px!important;padding:3px!important;gap:2px!important;box-shadow:none!important}
+.segtabs>button,.segtabs>a{border-radius:8px!important;font-weight:600;font-size:14px;color:var(--mute);border:0!important;background:transparent;min-height:34px}
+.segtabs>button.on,.segtabs>a.on{background:var(--sheet)!important;color:var(--ink)!important;box-shadow:0 1px 2px rgba(23,33,44,.1)!important}
+
+/* ---------- widget boards ---------- */
+.wgrid{gap:16px!important;margin-top:16px!important}
+.wg-grp,.wg-syn{padding:0!important;overflow:hidden}
+.wg-grp>.wgh,.wg-syn>.wgh{padding:12px 16px;margin:0;border-bottom:1px solid var(--line2);min-height:48px}
+.wg-grp>.wgh h3,.wg-syn>.wgh h3{font-size:15px;font-weight:650}
+.wg-grp>.wgb,.wg-syn>.wgb{padding:14px 16px 16px}
+.wg-grp .wgb>.stcard,.wg-grp .wgb>.cvcard{border:0!important;box-shadow:none!important}
+.cvcard,.stcard{padding:14px 16px 16px!important}
+.cvch h3,.stch h3{font-size:15px!important;font-weight:650}
+.cvkpis{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;gap:12px}
+.ofsec .cvkpis,.wg-grp .cvkpis,.wg-syn .cvkpis{gap:0!important;border-bottom:0}.ofsec .cvkpi,.wg-grp .cvkpi,.wg-syn .cvkpi{border:0!important;border-left:1px solid var(--line2)!important;border-radius:0!important;box-shadow:none!important;background:none!important}.ofsec .cvkpi:first-child,.wg-grp .cvkpi:first-child,.wg-syn .cvkpi:first-child{border-left:0!important}
+.ofsec .cvz{padding:0!important}.ofsec .cvcard{border:0!important;box-shadow:none!important;border-radius:0!important}
+.cvkpi{padding:14px 16px!important}
+.cvkpi .cvkl{font-size:12.5px!important;font-weight:600;color:var(--mute);text-transform:none!important;letter-spacing:0!important}
+.cvkpi .cvkv{font-size:24px!important;font-weight:700;letter-spacing:-.02em}
+select.wgv{background:var(--soft);border-color:transparent}
+.wedit .wg{outline-color:color-mix(in srgb,var(--blue) 30%,transparent)}
+.dcust{color:var(--mute)}.dcust:hover{color:var(--blue)}
+
+/* small caps-style labels read as shouting: sentence case everywhere */
+.sk,.sk2,.mxtdk,.mych,.cvkl{text-transform:none!important;letter-spacing:0!important}
+.sk,.sk2{font-size:13px;font-weight:650;color:var(--mute)}
+
+/* ---------- tables ---------- */
+table.stack th,table.sttbl th,.insp th{font-size:12.5px;font-weight:600;color:var(--mute);text-transform:none;letter-spacing:0;background:var(--soft)}
+table.stack td,table.sttbl td{border-color:var(--line2)}
+
+/* ---------- dialogs ---------- */
+.dlg .dlgbox,#shareDlg .dlgbox{border-radius:16px!important;box-shadow:0 24px 60px -20px rgba(15,23,42,.45)!important}
+
+/* ---------- phone bottom bar ---------- */
+.bnav{background:color-mix(in srgb,var(--sheet) 92%,transparent)!important;backdrop-filter:saturate(1.4) blur(12px);border-top:1px solid var(--line)!important;box-shadow:none!important}
+.bnav a.on,.bnav button.on{color:var(--blue)!important}
+
+
+.ofsec.mxtodosec>.ofsech{display:none!important}
+.htitle{font-size:clamp(24px,2.4vw,30px)!important;font-weight:700;letter-spacing:-.022em;line-height:1.15}
+.scard{background:var(--sheet);border:1px solid var(--line)!important;border-radius:var(--r)!important;box-shadow:var(--sh)!important}
+.scard .btn.pri{min-height:34px}
+.wsbar{background:var(--sheet);border-bottom:1px solid var(--line)}
+
+@media (max-width:760px){.ofstats>.stat{grid-template-columns:1fr;padding:12px 14px!important}.ofstats>.stat .static{display:none!important}.ofstats>.stat .statn{font-size:22px!important}.ofhero h2{font-size:24px!important}}
 </style>
 </head>
 <body>
@@ -8580,8 +8734,15 @@ const NAVICO = {
   more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'
 };
 const navIco = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${NAVICO[k] || NAVICO.more}</svg>`;
+// wide screens: the main tabs become a sidebar with icons; the sticky bits then measure from the very top
+function syncSide() { const t = document.querySelector(".top"); if (!t) return; const g = document.getElementById("gate"), b = document.body;
+  const on = innerWidth >= 1100 && !b.classList.contains("stumode") && !b.classList.contains("pubmode") && !!t.querySelector(".tabs a[data-v]:not([hidden])") && !(g && !g.hidden);
+  b.classList.toggle("sbon", on);
+  t.querySelectorAll(".tabs a[data-v]").forEach(a => { if (!a.querySelector(":scope > svg")) { const txt = a.dataset.v === "help" ? "Help" : a.textContent.trim(); a.innerHTML = navIco(a.dataset.v) + `<span class="nvl">${esc(txt)}</span>`; } }); }
+addEventListener("resize", () => { clearTimeout(syncSide.t); syncSide.t = setTimeout(() => { try { buildBnav(); } catch (e) {} }, 120); });
 function buildBnav() {
-  { const t = document.querySelector(".top"); if (t) document.documentElement.style.setProperty("--toph", t.offsetHeight + "px"); }
+  try { syncSide(); } catch (e) {}
+  { const t = document.querySelector(".top"); if (t) document.documentElement.style.setProperty("--toph", (document.body.classList.contains("sbon") ? 0 : t.offsetHeight) + "px"); }
   let bar = document.getElementById("bnav"), more = document.getElementById("bmore");
   if (!bar) { bar = document.createElement("nav"); bar.id = "bnav"; bar.className = "bnav"; bar.setAttribute("aria-label", "Main"); document.body.appendChild(bar);
     more = document.createElement("div"); more.id = "bmore"; more.className = "bmore"; more.hidden = true; document.body.appendChild(more);
@@ -11727,6 +11888,7 @@ const WG_SYN = { mx: [["fleethealth", "Fleet health", "What's coming due on a ti
 // shown at first; everything else waits in "Add a widget"
 const WG_DEFAULT_OFF = { stats: ["g:sched", "g:money", "g:office", "g:records"], mx: ["x:fleethealth", "x:squawks", "x:acuse", "x:mxkpi"] };
 const WG_SIZES = [["s", "Small"], ["m", "Medium"], ["l", "Large"], ["f", "Full width"]];
+const WG_FIRST = { rent: ["number-tiles", "quick-buttons"], stu: ["number-tiles", "quick-buttons"] };
 const WG_DEF_SZ = { dash: { "my-flying": "f" }, office: { "this-week-across-the-school": "f", "the-month-at-a-glance": "f" } };
 const wgDefSize = (el, scope, k) => (WG_DEF_SZ[scope] || {})[k] || (el && el.matches && el.matches(".ofstats, .ofquick, .cvkpis, .mxwork") ? "f" : "m");
 const dashBoard = scope => { const s = (MYPREF || {}).set || {}, b = (s.board || {})[scope]; if (b) return b; const old = (s.dash || {})[scope]; return old ? { list: old.order || [], hid: old.hide || [] } : {}; };
@@ -11767,7 +11929,7 @@ let WG_DRAG = false;
 function applyDash(root) { if (WG_DRAG) return; const sc = dashScopeOf(root); if (!sc) return; const scope = sc.scope, b = dashBoard(scope), list0 = b.list || [], hid = new Set(b.hid || []), sz = b.sz || {}, vw = b.v || {}, offDef = new Set(WG_DEFAULT_OFF[scope] || []);
   const ents = wgEntries(root, scope); if (!ents.length) return;
   DASH_BUSY = true;
-  try { const known = new Set(list0), pos = e => e.first ? e.first : null, fresh = ents.filter(e => !known.has(e.k)).sort((a, b) => { const x = pos(a), y = pos(b); if (!x || !y) return x ? -1 : y ? 1 : 0; return x === y ? 0 : x.compareDocumentPosition(y) & 4 ? -1 : 1; });
+  try { const known = new Set(list0), pos = e => e.first ? e.first : null, pri = k => { const i = (WG_FIRST[scope] || []).indexOf(k); return i < 0 ? 99 : i; }, fresh = ents.filter(e => !known.has(e.k)).sort((a, b) => { if (pri(a.k) !== pri(b.k)) return pri(a.k) - pri(b.k); const x = pos(a), y = pos(b); if (!x || !y) return x ? -1 : y ? 1 : 0; return x === y ? 0 : x.compareDocumentPosition(y) & 4 ? -1 : 1; });
     const order = [...list0.filter(k => ents.some(e => e.k === k)), ...fresh.map(e => e.k)];
     const off = k => hid.has(k) || (!known.has(k) && offDef.has(k) && !(b.on || []).includes(k));
     // the board: one grid, placed where the page's first section was
