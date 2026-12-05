@@ -1625,6 +1625,65 @@ table.stack td,table.sttbl td{border-color:var(--line2)}
 .wsbar{background:var(--sheet);border-bottom:1px solid var(--line)}
 
 @media (max-width:760px){.ofstats>.stat{grid-template-columns:1fr;padding:12px 14px!important}.ofstats>.stat .static{display:none!important}.ofstats>.stat .statn{font-size:22px!important}.ofhero h2{font-size:24px!important}}
+
+/* =====================================================================================
+   3.1 look (approved on the design canvas, "F3"): dark slate top bar on wide screens, a soft cool page,
+   pastel status colors, one gentle indigo for the main action, open number strips instead of boxed tiles.
+   Staff screens only; the student and renter apps keep their own look until they are redone.
+   ===================================================================================== */
+body:not(.stumode):not(.pubmode){--bg:light-dark(#f6f7fb,#0d1218);--line:light-dark(#eceef2,#232d3a);--line2:light-dark(#f3f4f6,#1b242f);--blue:light-dark(#5b61d6,#8b93f0);--blue2:light-dark(#f1f2fe,#1d2140);--soft:light-dark(#f8f9fc,#18212b);--r:10px;--r2:7px;--ink:light-dark(#1f2937,#e6ebf1);--mute:light-dark(#6b7280,#94a1b2);
+  --acc:#6366f1;--c-ok:light-dark(#2f7d58,#86d5ae);--c-warn:light-dark(#b7791f,#f2c46d);--c-bad:light-dark(#c0504d,#f08a8a);--p-ind:#a5b4fc;--p-sky:#7cc4ea;--p-gold:#f2c46d;--p-mint:#8ee3d6;--p-green:#86d5ae;--p-lilac:#c4b5fd;font-size:14px}
+body:not(.stumode):not(.pubmode) .btn.pri,body:not(.stumode):not(.pubmode) button.pri{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important;box-shadow:none!important}
+body:not(.stumode):not(.pubmode) a{color:var(--blue)}
+/* top bar: one slim dark slate band across the top on wide screens (replaces the sidebar) */
+@media (min-width:1100px){
+  body.sbon .top{position:sticky!important;inset:auto!important;top:0;width:auto!important;height:52px;display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:18px!important;padding:0 24px!important;background:#1a2131!important;color:#cbd5e1!important;border:0!important;border-right:0!important;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible}
+  body.sbon .top>.logo{order:0;margin:0!important;grid-column:auto;grid-row:auto;flex:none}
+  body.sbon .top>.logo svg{height:22px!important;width:auto}
+  body.sbon .top>.logo a{color:#ffffff!important;flex-direction:row!important;gap:8px;align-items:center}
+  body.sbon .top>.logo .lgsw{width:96px!important;height:19px!important}
+  body.sbon .top>.logo span{font-size:13px!important;letter-spacing:.06em;margin:0!important;color:#ffffff!important}
+  body.sbon .top>.tabs{order:1;align-self:center!important;height:auto!important;grid-column:auto;grid-row:auto;flex-direction:row!important;align-items:center;gap:2px!important;margin:0!important;overflow:visible;flex:1 1 auto;min-width:0}
+  body.sbon .top>.tabs a{white-space:nowrap;min-height:0!important;padding:6px 10px!important;font-size:13.5px!important;font-weight:500!important;color:#94a3b8!important;background:none!important;border-radius:6px;gap:0!important}
+  body.sbon .top>.tabs a:hover{color:#ffffff!important;background:rgba(255,255,255,.06)!important}
+  body.sbon .top>.tabs a.on,body.sbon .top>.tabs a[aria-current=page]{color:#ffffff!important;background:rgba(255,255,255,.1)!important}
+  body.sbon .top>.tabs a svg{display:none!important}
+  body.sbon .top>button:not([hidden]),body.sbon .top>.topreq:not([hidden]){order:2;align-self:center!important;width:32px!important;height:32px!important;border-radius:8px!important;background:transparent!important;border:0!important;color:#cbd5e1!important}
+  body.sbon .top>.topsearch:not([hidden]){order:2;width:260px!important;white-space:nowrap;overflow:hidden;justify-content:flex-start!important;gap:8px;padding:0 10px!important;background:rgba(255,255,255,.07)!important;color:#94a3b8!important;font-size:13px!important}
+  body.sbon .top>.topsearch:not([hidden])::after{content:"Search people, aircraft, bookings";font-size:13px;color:#94a3b8}
+  body.sbon .top>button:hover{background:rgba(255,255,255,.08)!important;color:#fff!important}
+  body.sbon .top>.who:not([hidden]){order:3;height:30px;box-sizing:border-box;display:flex!important;align-items:center;white-space:nowrap;margin:0!important;padding:5px 10px!important;border-radius:16px!important;background:rgba(255,255,255,.08)!important;color:#e2e8f0!important;font-size:12.5px!important;max-width:200px}
+  body.sbon .top>.wssel:not([hidden]){order:3;margin:0!important;width:auto!important;background:rgba(255,255,255,.08)!important;color:#e2e8f0!important;border:0!important;min-height:32px;font-size:13px}
+  body.sbon .wrap,body.sbon #wsBar{margin-left:auto!important;margin-right:auto!important}
+  body.sbon .wrap{max-width:1440px!important;padding:22px 32px 72px!important}
+}
+/* page greeting: plain text on the page, no band */
+body:not(.stumode) .ofhero h2{font-size:22px!important;font-weight:600!important;letter-spacing:-.015em}
+body:not(.stumode) .ofhero .ofdate{font-weight:500;font-size:12.5px}
+/* number strip: open numbers on the page with a small colored square, thin dividers, one line under */
+body:not(.stumode) .ofstats{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;padding:0 0 14px!important;margin-bottom:4px!important}
+body:not(.stumode) .ofstats>.stat{grid-template-columns:1fr!important;padding:2px 22px!important;border-left:1px solid var(--line)!important;background:none!important}
+body:not(.stumode) .ofstats>.stat:first-child{padding-left:0!important;border-left:0!important}
+body:not(.stumode) .ofstats>.stat:hover{background:none!important}
+body:not(.stumode) .ofstats>.stat:hover .statn{color:var(--blue)!important}
+body:not(.stumode) .ofstats>.stat .static{display:none!important}
+body:not(.stumode) .ofstats>.stat .statl{order:-1;grid-row:1;display:flex;align-items:center;gap:7px;font-size:12px!important;font-weight:400!important;color:var(--mute)!important}
+body:not(.stumode) .ofstats>.stat .statl::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--sq,var(--p-ind));flex:none}
+body:not(.stumode) .ofstats>.stat .statn{grid-row:2;font-size:22px!important;font-weight:600!important;margin-top:2px}
+body:not(.stumode) .ofstats>.stat .stats{grid-row:3}
+body:not(.stumode) .ofstats>.stat:nth-child(2){--sq:var(--p-sky)}body:not(.stumode) .ofstats>.stat:nth-child(3){--sq:var(--p-gold)}body:not(.stumode) .ofstats>.stat:nth-child(4){--sq:var(--p-mint)}body:not(.stumode) .ofstats>.stat:nth-child(5){--sq:var(--p-green)}body:not(.stumode) .ofstats>.stat:nth-child(6){--sq:var(--p-lilac)}
+@media (max-width:760px){body:not(.stumode) .ofstats>.stat{padding:10px 12px!important;border-left:0!important}}
+/* quick actions: plain small buttons, no icon chips */
+body:not(.stumode) .ofquick .qa{height:32px!important;padding:0 12px!important;border-radius:7px!important;font-size:13px!important;font-weight:500!important}
+body:not(.stumode) .ofquick .qa>span{display:none!important}
+body:not(.stumode) .ofquick .qa:first-child{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important}
+/* cards: soft border, 10px corners, no shadow */
+body:not(.stumode) .panel,body:not(.stumode) .ofsec,body:not(.stumode) .stcard,body:not(.stumode) .cvcard,body:not(.stumode) .accard,body:not(.stumode) .flc,body:not(.stumode) .wg-grp,body:not(.stumode) .wg-syn{box-shadow:none!important;border-radius:10px!important;border-color:var(--line)!important}
+body:not(.stumode) .ofsec>.ofsech{min-height:46px;padding:12px 18px!important}
+body:not(.stumode) .ofsec>.ofsech h3{font-size:14px!important;font-weight:600!important}
+body:not(.stumode) .ofsec .ofrow{padding:10px 18px}
+/* status tags: soft pastel pills */
+body:not(.stumode) .tag,body:not(.stumode) .chip{border-radius:5px;font-weight:500}
 </style>
 </head>
 <body>
