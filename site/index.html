@@ -2491,6 +2491,11 @@ ul.stulist.bk2{padding-left:0;list-style:none}.billtab{width:100%;border-collaps
 .merow>span:first-child{color:var(--mute);font-size:13px}.merow>span:last-child{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .mecols .savednote{display:none}.mesafe{display:flex;gap:8px;align-items:flex-start;margin:6px 0 0;padding:8px 10px;border-radius:10px;background:#ecfdf5;color:#065f46;font-size:13px}.mesafe svg{width:16px;height:16px;flex:none;margin-top:1px}
 @media (max-width:900px){.mecols{grid-template-columns:1fr}.merow{grid-template-columns:1fr;gap:2px}.mecard .mehead{flex-wrap:wrap}}
+/* how to pay: one row per way, exactly where it goes */
+.paycard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.pmws{display:grid;border:1px solid var(--line);border-radius:12px;overflow:hidden}.pmw{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border-top:1px solid var(--line)}.pmws>.pmw:first-child{border-top:0}
+.pmk{font-weight:600}.pmv{min-width:0;overflow-wrap:anywhere}.pma{display:flex;gap:6px}.pmnote{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--bg);font-size:13.5px}
+@media (max-width:520px){.pmw{grid-template-columns:1fr auto}.pmw .pmk{grid-column:1/-1}}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -14353,19 +14358,26 @@ async function fillStuOwe(body) { const box = body.querySelector("#stuOwe"), sid
 async function payBoxHtml(bal) { let o = null; try { const { data } = await SB.rpc("my_pay_options"); o = data; } catch (e) {}
   const m = (o && o.methods) || {}, list = PM_LIST.filter(([k]) => m[k] && m[k].on && (m[k].to || ["cash", "bank"].includes(k)));
   if (!o || (!o.stripe && !list.length)) return payInfoHtml((((typeof STU !== "undefined" && STU) || (typeof RENT !== "undefined" && RENT) || {}).brand || {}).payInfo);
-  const line = ([k, n]) => { const to = String((m[k] || {}).to || "");
-    if (k === "zelle") return `<li><b>Zelle</b> to <span class="pmto">${esc(to)}</span> <button type="button" class="btn ghost xs" data-copy="${esc(to)}">Copy</button></li>`;
-    if (k === "venmo") { const h = to.replace(/^@/, ""); return `<li><b>Venmo</b> <a href="https://venmo.com/${encodeURIComponent(h)}" target="_blank" rel="noopener noreferrer">@${esc(h)}</a></li>`; }
-    if (k === "paypal") { const u = /^paypal\.me\//i.test(to) ? "https://" + to : /^https:\/\//.test(to) ? to : ""; return `<li><b>PayPal</b> ${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(to)}</a>` : esc(to)}</li>`; }
-    if (k === "check") return `<li><b>Check</b> ${to ? "made out to " + esc(to) : ""}</li>`;
-    if (k === "link") return `<li><a class="btn" href="${esc(to)}" target="_blank" rel="noopener noreferrer">Pay online</a></li>`;
-    return `<li><b>${esc(n)}</b> ${esc(to)}</li>`; };
+  // each way the school takes money, on its own row: what it is, exactly where it goes, and a Copy or Open button
+  const copy = v => `<button type="button" class="btn ghost xs" data-copy="${esc(v)}">Copy</button>`;
+  const line = ([k, n]) => { const to = String((m[k] || {}).to || "").trim();
+    let what = "", act = "";
+    if (k === "zelle") { what = `Send to <b class="pmto">${esc(to)}</b>`; act = copy(to); }
+    else if (k === "venmo") { const h = to.replace(/^@/, ""); what = `Send to <b class="pmto">@${esc(h)}</b>`; act = `<a class="btn ghost xs" href="https://venmo.com/${encodeURIComponent(h)}" target="_blank" rel="noopener noreferrer">Open Venmo</a>`; }
+    else if (k === "paypal") { const u = /^paypal\.me\//i.test(to) ? "https://" + to : /^https:\/\//.test(to) ? to : ""; what = `Send to <b class="pmto">${esc(to)}</b>`; act = u ? `<a class="btn ghost xs" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Open PayPal</a>` : copy(to); }
+    else if (k === "check") { what = to ? `Make it out to <b>${esc(to)}</b>` : "Bring it to the front desk"; act = to ? copy(to) : ""; }
+    else if (k === "cash") { what = esc(to || "At the front desk"); }
+    else if (k === "bank") { what = esc(to || "Ask the office for the account details"); }
+    else if (k === "link") { what = "Pay on the school's payment page"; act = `<a class="btn ghost xs" href="${esc(to)}" target="_blank" rel="noopener noreferrer">Pay online</a>`; }
+    else { what = esc(to); }
+    return `<div class="pmw"><span class="pmk">${esc(n)}</span><span class="pmv">${what}</span><span class="pma">${act}</span></div>`; };
   const due = Math.max(0, Math.round(bal * 100) / 100);
-  return `<div class="payinfo"><p class="sk2" style="margin:6px 0 4px">How to pay</p>
-    ${o.stripe ? `<div class="paynow"><label class="meta">Amount<input type="number" id="payAmt" class="f" min="1" max="20000" step="0.01" value="${due >= 1 ? due.toFixed(2) : ""}" placeholder="0.00"></label><button type="button" class="btn pri" id="payGo">Pay by ${o.ach ? "card or bank" : "card"}</button></div>
-      <p class="meta" style="margin:4px 0 8px">Secure payment through Stripe.${o.fee === "student" ? " Credit cards may have a card fee of up to 3%, shown before you pay. Debit cards" + (o.ach ? ", bank payments" : "") + " and the ways below have no fee." : ""}</p>` : ""}
-    ${list.length ? `<ul class="pmways">${list.map(line).join("")}</ul>` : ""}${m.note ? `<p class="meta" style="margin:4px 0 0">${esc(m.note)}</p>` : ""}
-    <p class="meta" style="margin:6px 0 0">${o.stripe ? "Payments in the app show here by themselves. " : ""}${list.length ? "For the others, the office records your payment and your balance updates." : ""}</p></div>`; }
+  return `<div class="payinfo"><p class="sk2" style="margin:0 0 6px">How to pay</p>
+    ${o.stripe ? `<div class="paycard"><div class="paynow"><label class="meta">Amount<input type="number" id="payAmt" class="f" min="1" max="20000" step="0.01" value="${due >= 1 ? due.toFixed(2) : ""}" placeholder="0.00"></label><button type="button" class="btn pri" id="payGo">Pay by ${o.ach ? "card or bank" : "card"}</button></div>
+      <p class="meta" style="margin:4px 0 0">Secure payment through Stripe. It shows on your account by itself.${o.fee === "student" ? " Credit cards may have a card fee of up to 3%, shown before you pay. Debit cards" + (o.ach ? ", bank payments" : "") + " and the ways below have no fee." : ""}</p></div>` : ""}
+    ${list.length ? `${o.stripe ? `<p class="meta" style="margin:10px 0 4px">Or pay another way:</p>` : ""}<div class="pmws">${list.map(line).join("")}</div>` : ""}
+    ${m.note ? `<p class="pmnote">${esc(m.note)}</p>` : ""}
+    ${list.length ? `<p class="meta" style="margin:6px 0 0">Put your name in the note so the office knows it's from you.</p>` : ""}</div>`; }
 function bindPayBox(el) { if (!el) return;
   el.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied"; } catch (e) { b.textContent = b.dataset.copy; } });
   const go = el.querySelector("#payGo"); if (go) go.onclick = async () => { const amt = Math.round(+(el.querySelector("#payAmt") || {}).value * 100) / 100; if (!(amt >= 1 && amt <= 20000)) return alertMsg("Enter an amount from $1 to $20,000.");
@@ -15470,7 +15482,7 @@ async function renderStuAcs(body, v) {
 function payInfoHtml(t) {
   t = String(t || "").trim(); if (!t) return `<div class="payinfo"><p class="sk2" style="margin:6px 0 2px">How to pay</p><p style="margin:2px 0">At the front desk: cash, check, Zelle or bank transfer.</p></div>`;
   const lines = t.split(/\n+/).map(l => l.trim()).filter(Boolean);
-  return `<div class="payinfo"><p class="sk2" style="margin:6px 0 2px">How to pay</p>${lines.map(l => { const m = /(https:\/\/[^\s<>"]+)/.exec(l); if (!m) return `<p style="margin:2px 0">${esc(l)}</p>`; const label = l.replace(m[1], "").replace(/[:\-–\s]+$/, "").trim() || "Pay online"; return `<p style="margin:4px 0"><a class="btn pri" href="${esc(m[1])}" target="_blank" rel="noopener noreferrer">${esc(label)}</a></p>`; }).join("")}<p class="meta" style="margin:4px 0 0">The office records your payment and your balance updates.</p></div>`;
+  return `<div class="payinfo"><p class="sk2" style="margin:0 0 6px">How to pay</p>${lines.map(l => { const m = /(https:\/\/[^\s<>"]+)/.exec(l); if (!m) { const kv = /^([^:]{2,20}):\s*(.+)$/.exec(l); return kv ? `<div class="pmw"><span class="pmk">${esc(kv[1])}</span><span class="pmv"><b>${esc(kv[2])}</b></span><span class="pma"><button type="button" class="btn ghost xs" data-copy="${esc(kv[2])}">Copy</button></span></div>` : `<p style="margin:2px 0">${esc(l)}</p>`; } const label = l.replace(m[1], "").replace(/[:\-–\s]+$/, "").trim() || "Pay online"; return `<p style="margin:4px 0"><a class="btn pri" href="${esc(m[1])}" target="_blank" rel="noopener noreferrer">${esc(label)}</a></p>`; }).join("")}<p class="meta" style="margin:4px 0 0">The office records your payment and your balance updates.</p></div>`;
 }
 let SFIN = { tab: "bills" };
 async function renderStuAccount(el) {
