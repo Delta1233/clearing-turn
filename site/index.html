@@ -2297,6 +2297,8 @@ html body span.stat.pc{padding:1px 8px;border-radius:999px;background:light-dark
 input[type=date],input[type=time],input[type=datetime-local]{max-width:100%;min-width:0;box-sizing:border-box}
 @supports (-webkit-touch-callout:none){label input[type=date]:not(#schDay),label input[type=time],input.f[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-height:44px;text-align:left}}
 .acpick{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.acpick .acpickhint{flex-basis:100%;font-size:13px}
+/* editing a home: room between widgets so each one's dashed outline and controls stay clear of the next */
+html body .wedit .wgrid.wgpack{--wgap:30px;column-gap:28px!important}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -14470,7 +14472,7 @@ function applyDash(root) { if (WG_DRAG) return; const sc = dashScopeOf(root); if
     wgBar(root, sc); wgPack(grid); } finally { setTimeout(() => { DASH_BUSY = false; }, 0); } }
 // pack the board: each widget takes as many thin rows as it is tall, so shorter widgets slide up into gaps instead of leaving holes
 const WG_RO = typeof ResizeObserver === "function" ? new ResizeObserver(es => es.forEach(en => wgSpan(en.target))) : null;
-function wgSpan(w) { if (!w || !w.parentElement || !w.parentElement.classList.contains("wgrid")) return; const g = w.parentElement, gap = parseFloat(getComputedStyle(g).getPropertyValue("--wgap")) || 16, h = w.firstElementChild ? Math.ceil([...w.children].reduce((n, c) => n + (c.hidden || getComputedStyle(c).position === "absolute" ? 0 : c.getBoundingClientRect().height), 0)) : w.scrollHeight; const sp = Math.max(1, Math.ceil((h + gap) / 4)); if (w.style.gridRowEnd !== "span " + sp) w.style.gridRowEnd = "span " + sp; }
+function wgSpan(w) { if (!w || !w.parentElement || !w.parentElement.classList.contains("wgrid")) return; const g = w.parentElement, gap = parseFloat(getComputedStyle(g).getPropertyValue("--wgap")) || 16, h = w.firstElementChild ? Math.ceil([...w.children].reduce((n, c) => n + (c.hidden || getComputedStyle(c).position === "absolute" ? 0 : c.getBoundingClientRect().height), 0) + (parseFloat(getComputedStyle(w).paddingTop) || 0) + (parseFloat(getComputedStyle(w).paddingBottom) || 0)) : w.scrollHeight; const sp = Math.max(1, Math.ceil((h + gap) / 4)); if (w.style.gridRowEnd !== "span " + sp) w.style.gridRowEnd = "span " + sp; }
 function wgPack(grid) { if (!grid) return; grid.classList.add("wgpack"); [...grid.children].forEach(w => { if (WG_RO && !w.dataset.ro) { w.dataset.ro = "1"; WG_RO.observe(w); [...w.children].forEach(c => WG_RO.observe(c)); } wgSpan(w); }); }
 function wgOrderNow(root, scope) { const grid = root.querySelector(".wgrid"), seen = grid ? [...grid.children].map(w => w.dataset.wk).filter(Boolean) : [], all = dashBoard(scope).list || []; return [...seen, ...all.filter(k => !seen.includes(k))]; }
 async function wgSave(root, scope, patch) { await loadMyPrefs(); MYPREF.set = { ...(MYPREF.set || {}) }; const all = { ...(MYPREF.set.board || {}) }; all[scope] = { ...dashBoard(scope), ...patch }; MYPREF.set.board = all;
@@ -14480,13 +14482,13 @@ function wgBar(root, sc) { let btn = root.querySelector(":scope .dcust");
   if (!btn) { const host = root.querySelector(".ofhero, .stutop, .stwrap .sttop"); btn = document.createElement("button"); btn.type = "button"; btn.className = "btn ghost xs dcust";
     btn.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg> <span>Customize</span>`;
     btn.title = "Move, resize, add or remove widgets"; if (host) { host.classList.add("dchost"); host.appendChild(btn); } else { btn.classList.add("dcfloat"); root.insertBefore(btn, root.firstChild); } }
-  btn.onclick = () => { root.classList.toggle("wedit"); wgBar(root, sc); if (root.classList.contains("wedit")) { const g = root.querySelector(".wgrid"); if (g) g.scrollIntoView({ behavior: "smooth", block: "start" }); } };
+  btn.onclick = () => { root.classList.toggle("wedit"); wgBar(root, sc); wgPack(root.querySelector(".wgrid")); if (root.classList.contains("wedit")) { const g = root.querySelector(".wgrid"); if (g) g.scrollIntoView({ behavior: "smooth", block: "start" }); } };
   btn.querySelector("span").textContent = root.classList.contains("wedit") ? "Done" : "Customize"; btn.classList.toggle("pri", root.classList.contains("wedit")); btn.classList.toggle("ghost", !root.classList.contains("wedit"));
   const grid = root.querySelector(".wgrid"); if (!grid) return; let bar = grid.previousElementSibling && grid.previousElementSibling.matches(".wbar") ? grid.previousElementSibling : null;
   if (root.classList.contains("wedit")) { if (!bar) { bar = document.createElement("div"); bar.className = "wbar"; grid.parentElement.insertBefore(bar, grid); }
     const nOff = wgEntries(root, sc.scope).filter(e => { const b = dashBoard(sc.scope); return (b.hid || []).includes(e.k) || (!(b.list || []).includes(e.k) && (WG_DEFAULT_OFF[sc.scope] || []).includes(e.k)); }).length;
     bar.innerHTML = `<span><b>Editing your ${esc(sc.title.toLowerCase())}.</b> Drag ⠿ to move a widget, pick its size, or × to remove it. Only you see this layout.</span><span class="row"><button type="button" class="btn pri xs" data-wadd>+ Add a widget${nOff ? ` (${nOff})` : ""}</button><button type="button" class="btn ghost xs" data-wreset>Standard layout</button><button type="button" class="btn xs" data-wdone>Done</button></span>`;
-    bar.querySelector("[data-wadd]").onclick = () => wgAdd(root, sc); bar.querySelector("[data-wdone]").onclick = () => { root.classList.remove("wedit"); wgBar(root, sc); };
+    bar.querySelector("[data-wadd]").onclick = () => wgAdd(root, sc); bar.querySelector("[data-wdone]").onclick = () => { root.classList.remove("wedit"); wgBar(root, sc); wgPack(root.querySelector(".wgrid")); };
     bar.querySelector("[data-wreset]").onclick = async () => { await loadMyPrefs(); MYPREF.set = { ...(MYPREF.set || {}) }; const all = { ...(MYPREF.set.board || {}) }; delete all[sc.scope]; MYPREF.set.board = all; const d = { ...(MYPREF.set.dash || {}) }; delete d[sc.scope]; MYPREF.set.dash = d; await saveMyPrefs(); bkToast("Back to the standard layout."); root.classList.remove("wedit"); wgRedraw(sc.scope); }; }
   else if (bar) bar.remove(); }
 function wgRedraw(scope) { const rr = { dash: () => renderOverview(), office: () => renderOffice(true), mx: () => (location.hash === "#aircraft" ? renderAircraft() : renderOverview()), stats: () => renderOverview(), stu: () => renderStudentApp(), rent: () => renderRenterApp() }[scope]; if (rr) rr(); }
@@ -14510,7 +14512,7 @@ function wgDragBind(handle, w, root, scope) {
       grid.insertBefore(ph, after ? tw.nextElementSibling : tw); };
     const up = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); w.removeAttribute("style"); w.classList.remove("wgdragging"); grid.insertBefore(w, ph); ph.remove(); DASH_BUSY = false; WG_DRAG = false; wgSave(root, scope, { list: wgOrderNow(root, scope) }); };
     addEventListener("pointermove", mv); addEventListener("pointerup", up); addEventListener("pointercancel", up); }; }
-function openDashCustom(root) { root.classList.add("wedit"); const sc = dashScopeOf(root); if (sc) wgBar(root, sc); }
+function openDashCustom(root) { root.classList.add("wedit"); const sc = dashScopeOf(root); if (sc) wgBar(root, sc); wgPack(root.querySelector(".wgrid")); }
 function dashSweep() { DASH_ROOTS.forEach(([sel]) => document.querySelectorAll(sel).forEach(r => { try { applyDash(r); } catch (e) { console.warn(e); } })); }
 { let t = 0; new MutationObserver(() => { if (DASH_BUSY || t) return; t = requestAnimationFrame(() => { t = 0; if (school() || STU || RENT) dashSweep(); }); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] }); }
 
