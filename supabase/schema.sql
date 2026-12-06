@@ -7493,3 +7493,85 @@ begin
   update signups set status = case when p_ok then 'approved' else 'declined' end, note = left(coalesce(p_note, ''), 300), person_id = pid, decided_by = auth.uid(), decided_at = now() where id = p_id;
   perform public.notify(s.school_id, s.user_id, 'request', case when p_ok then 'You''re in! Open the app to get started.' else 'Your sign-up wasn''t approved' end, coalesce(p_note, ''), '{}'::jsonb);
 end $$;
+
+-- Part 66 (2.3): (1) a rental with an instructor is a request, not a booking: the renter picks the airplane and time,
+-- what it's for and (optionally) the instructor. Nothing goes on the schedule until an instructor accepts; accepting
+-- books the airplane with that instructor, if both are still free. The renter can withdraw it while it's waiting.
+-- (2) the office asks a renter or student to send a document; the notice takes them to their checklist.
+create or replace function public.renter_ask_flight(p_for text, p_instructor uuid, p_aircraft uuid, p_starts timestamptz, p_ends timestamptz, p_note text) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare sc uuid := public.renter_school(); me uuid := public.my_person(); v uuid; nm text; tl text; miss text[];
+begin
+  if sc is null or me is null then raise exception 'Your renter access is off. Ask the office.'; end if;
+  if p_for not in ('flight review', 'IPC', 'checkout', 'other') then raise exception 'Pick what it''s for'; end if;
+  if p_instructor is not null and not exists (select 1 from public.renter_instructors() i where i.user_id = p_instructor) then raise exception 'Pick an instructor'; end if;
+  if not exists (select 1 from public.renter_fleet() f where f.aircraft_id = p_aircraft) then raise exception 'Pick one of the rental airplanes'; end if;
+  miss := public.renter_reqs_missing(me);
+  if array_length(miss, 1) > 0 then raise exception 'Before you can book, the office needs to approve: %', array_to_string(miss, ', '); end if;
+  if p_starts is null or p_ends is null or p_ends <= p_starts then raise exception 'The end has to be after the start'; end if;
+  if p_starts < now() then raise exception 'That time has already passed'; end if;
+  if exists (select 1 from bookings b where b.aircraft_id = p_aircraft and b.status in ('booked', 'done') and b.starts < p_ends and b.ends > p_starts) then raise exception 'That airplane is already booked then. Pick another time.'; end if;
+  if (select count(*) from requests where person_id = me and kind = 'cfi' and status = 'open') >= 3 then raise exception 'You already have 3 requests waiting. Withdraw one first.'; end if;
+  select name into nm from people where id = me; select data->>'tail' into tl from aircraft where id = p_aircraft;
+  insert into requests (school_id, kind, person_id, from_name, to_role, to_user, note, meta)
+    values (sc, 'cfi', me, left(coalesce(nm, ''), 80), 'instructor', p_instructor, left(coalesce(p_note, ''), 1000),
+      jsonb_build_object('for', p_for, 'any', p_instructor is null, 'aircraft', p_aircraft, 'tail', coalesce(tl, ''), 'starts', p_starts, 'ends', p_ends,
+        'times', to_char(p_starts at time zone 'UTC', 'YYYY-MM-DD HH24:MI') || ' UTC, ' || round(extract(epoch from p_ends - p_starts) / 3600.0, 1) || ' h in ' || coalesce(tl, 'the airplane')))
+    returning id into v;
+  perform public.notify(sc, m.user_id, 'request', coalesce(nm, 'A renter') || ' asks for an instructor: ' || p_for, 'In ' || coalesce(tl, 'an airplane') || '. Nothing is booked until an instructor accepts.', jsonb_build_object('request', v, 'starts', p_starts))
+    from members m where m.school_id = sc and m.active and (
+      m.role in ('admin', 'office') or 'office' = any(m.also)
+      or (p_instructor is null and (m.role = 'instructor' or 'instructor' = any(m.also)))
+      or m.user_id = p_instructor);
+  return v;
+end $$;
+revoke all on function public.renter_ask_flight(text, uuid, uuid, timestamptz, timestamptz, text) from public, anon;
+grant execute on function public.renter_ask_flight(text, uuid, uuid, timestamptz, timestamptz, text) to authenticated;
+create or replace function public.renter_withdraw_request(p_id uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  update requests set status = 'done', done_at = now(), reply = 'Withdrawn by the renter.' where id = p_id and person_id = public.my_person() and kind = 'cfi' and status = 'open';
+  if not found then raise exception 'That request isn''t waiting any more.'; end if;
+end $$;
+revoke all on function public.renter_withdraw_request(uuid) from public, anon;
+grant execute on function public.renter_withdraw_request(uuid) to authenticated;
+-- taking a request: one with a time books the airplane with the instructor who takes it
+create or replace function public.take_request(p_id uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare r requests; nm text; u uuid; bid uuid; pn text;
+begin
+  select * into r from requests where id = p_id for update;
+  if r.id is null or not public.is_member(r.school_id) then raise exception 'Not allowed'; end if;
+  if r.kind <> 'cfi' or r.status <> 'open' then raise exception 'Someone already took this one.'; end if;
+  if r.to_user is not null and r.to_user <> auth.uid() and coalesce((r.meta->>'any')::boolean, false) = false then raise exception 'This request is for another instructor.'; end if;
+  select display_name into nm from members where school_id = r.school_id and user_id = auth.uid();
+  if r.meta ? 'starts' and r.person_id is not null then
+    if (r.meta->>'starts')::timestamptz < now() then raise exception 'That time has passed. Ask them for a new one.'; end if;
+    select name into pn from people where id = r.person_id;
+    begin
+      insert into bookings (school_id, kind, aircraft_id, person_id, who, instructor_id, starts, ends, status, created_by, notes)
+        values (r.school_id, 'rental', (r.meta->>'aircraft')::uuid, r.person_id, left(coalesce(pn, ''), 60), auth.uid(), (r.meta->>'starts')::timestamptz, (r.meta->>'ends')::timestamptz, 'booked', auth.uid(), left('With an instructor: ' || coalesce(r.meta->>'for', ''), 300)) returning id into bid;
+    exception when exclusion_violation then raise exception 'The airplane or you are already booked then. Message them about another time.';
+    end;
+    update requests set to_user = auth.uid(), status = 'done', done_by = auth.uid(), done_at = now(), booking_id = bid, reply = left('Accepted by ' || coalesce(nm, 'an instructor') || '. It''s on the schedule now.', 500) where id = p_id;
+  else
+    update requests set to_user = auth.uid(), status = 'done', done_by = auth.uid(), done_at = now(), reply = left('Accepted by ' || coalesce(nm, 'an instructor') || '. They will set up a time with you.', 500) where id = p_id;
+  end if;
+  u := r.from_user;
+  if u is null then select coalesce(user_id, (select ra.user_id from renter_accounts ra where ra.person_id = r.person_id limit 1)) into u from people where id = r.person_id; end if;
+  perform public.notify(r.school_id, u, 'request', coalesce(nm, 'An instructor') || ' will fly with you', case when bid is not null then 'It''s on the schedule now.' else 'For your ' || coalesce(r.meta->>'for', 'request') || '.' end, jsonb_build_object('request', r.id) || case when bid is not null then jsonb_build_object('starts', r.meta->>'starts') else '{}'::jsonb end);
+end $$;
+-- the office asks someone to send a document; the notice opens their checklist
+create or replace function public.ask_for_document(p_person uuid, p_item text, p_note text) returns void
+language plpgsql security definer set search_path = public as $$
+declare p people; u uuid;
+begin
+  select * into p from people where id = p_person;
+  if not found or not public.is_office(p.school_id) then raise exception 'Not allowed'; end if;
+  if char_length(trim(coalesce(p_item, ''))) < 2 then raise exception 'Say which document.'; end if;
+  u := coalesce((select ra.user_id from renter_accounts ra where ra.person_id = p.id limit 1), (select sa.user_id from student_accounts sa where sa.student_id = p.student_id limit 1), p.user_id);
+  if u is null then raise exception 'They haven''t joined the app yet. Call or email them instead.'; end if;
+  perform public.notify(p.school_id, u, 'request', 'Please send your ' || left(trim(p_item), 80), coalesce(nullif(trim(p_note), ''), 'Open My info to send it. The office checks it, then marks it approved.'), jsonb_build_object('needdoc', left(trim(p_item), 80)));
+end $$;
+revoke all on function public.ask_for_document(uuid, text, text) from public, anon;
+grant execute on function public.ask_for_document(uuid, text, text) to authenticated;
