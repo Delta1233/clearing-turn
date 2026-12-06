@@ -2483,6 +2483,7 @@ ul.stulist.bk2{padding-left:0;list-style:none}.billtab{width:100%;border-collaps
 .owepanel>.sk2+.owelist{border-top:0;padding-top:2px}.owepanel .owel{padding:6px 0}.owepanel .owelist .owel{border-top:0}
 .owepay .payinfo .sk2{margin-top:0!important}.owepay .pmways{margin:4px 0 0;padding-left:18px}.owepay .paynow{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:4px 0}
 .oweclaim{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap}.oweclaim .meta{flex:1 1 240px}.owepanel [data-claim]{margin-top:0}
+.morebtn{display:block;margin:8px auto 0;font-weight:600}.lnnote{display:block;margin-top:4px;padding:6px 10px;border-left:3px solid var(--acc,#6366f1);background:var(--bg);border-radius:0 8px 8px 0;font-size:13.5px}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -9753,7 +9754,7 @@ async function buildStudentView(x, y, plan) {
     covers: (nx.items || []).map(it => { const k = itemKey(it, nx.tasks); return { k, t: k ? topicTitle(k) : it.text }; }).filter(z => z.t).slice(0, 12),
     read: [...new Set((nx.items || []).flatMap(it => refs(itemKey(it, nx.tasks))))].slice(0, 8), date: (L[nx.id] || {}).date || "" } : null;
   const nextLesson = lessonOut(nx), nx2 = nx ? ls.slice(ls.findIndex(l => l.id === nx.id) + 1).find(l => l.id !== nx.id && !l.endorse && !["done", "credit", "skip", "prog"].includes((L[l.id] || {}).st)) : null, next2 = lessonOut(nx2);
-  const lessons = ls.filter(l => !l.endorse).map(l => { const r = L[l.id] || {}, lg = sh.grades && ["done"].includes(r.st) ? lessonWordOf(l, r) : ""; return { code: l.code || "", title: studentTitle(l.title), st: ["done", "credit"].includes(r.st) ? "Done" : r.st === "prog" ? "In progress" : nx && l.id === nx.id ? "Next" : r.st === "skip" ? "" : "Coming up", word: lg }; }).filter(l => l.st);
+  const lessons = ls.filter(l => !l.endorse).map(l => { const r = L[l.id] || {}, lg = sh.grades && ["done"].includes(r.st) ? lessonWordOf(l, r) : ""; return { code: l.code || "", title: studentTitle(l.title), date: r.date || "", note: ["done", "credit", "prog"].includes(r.st) && r.sn ? String(r.sn).trim().slice(0, 600) : "", st: ["done", "credit"].includes(r.st) ? "Done" : r.st === "prog" ? "In progress" : nx && l.id === nx.id ? "Next" : r.st === "skip" ? "" : "Coming up", word: lg }; }).filter(l => l.st);
   const instr = [x.createdBy, ...(x.sharedWith || [])].filter(Boolean).slice(0, 3);
   const out = { v: 2, at: Date.now(), name: x.name, school: (school() || {}).name || "", instr: instr.map(u => (MEMBERS.find(m => m.user_id === u) || {}).display_name || (u === ME ? MYNAME : "")).filter(Boolean), instrIds: instr, rating: y.course || "Private Pilot ASEL", ratingKey: /instrument/i.test(y.course || "") ? "instrument" : "private",
     ac: stuType(x), acTail: CUR_AC && CUR_AC.tail ? CUR_AC.tail : "", next: nextLesson, next2, stage, homework: [...hw.filter(z => z.kind !== "prep").slice(0, 30), ...hw.filter(z => z.kind === "prep").slice(0, 24)], wins, heads,
@@ -9768,7 +9769,7 @@ async function buildStudentView(x, y, plan) {
 /* what an instructor lets their own students see (School → You → My settings) */
 function applyStuSee(x, o) { if (x.createdBy && x.createdBy !== ME) return o; const on = k => myPref(k) !== false;
   if (!on("stuGrades")) { o.grades = false; (o.lessons || []).forEach(l => { if (l.word) l.word = ""; if (l.lg) l.lg = ""; }); if (o.stage) { o.stage.skill = null; o.stage.word = ""; o.stage.polish = []; } }
-  if (!on("stuNotes")) o.homework = (o.homework || []).filter(z => z.kind !== "note");
+  if (!on("stuNotes")) { o.homework = (o.homework || []).filter(z => z.kind !== "note"); (o.lessons || []).forEach(l => { l.note = ""; }); }
   if (!on("stuFlags")) o.homework = (o.homework || []).filter(z => !String(z.id || "").startsWith("f|"));
   if (!on("stuProg") && o.stage) o.stage.reqs = [];
   if (!on("stuMs") && o.stage) o.stage.msg = "";
@@ -9956,10 +9957,20 @@ async function irEventsFor(sid) {
 /* ---------- student side ---------- */
 let SL_EDIT = null;
 let SLB = { tab: "log", f: "all" };
+// long lists show the newest five; "Show all" opens the rest (remembered while you're on the page)
+const MORE = {}, FIVE = 5;
+const fiveOf = (key, list) => MORE[key] ? list : list.slice(0, FIVE);
+const moreBtn = (key, list) => list.length > FIVE ? `<button type="button" class="linkbtn morebtn" data-more="${esc(key)}">${MORE[key] ? "Show fewer" : `Show all ${list.length}`}</button>` : "";
+const bindMore = (root, redraw) => root.querySelectorAll("[data-more]").forEach(b => b.onclick = () => { MORE[b.dataset.more] = !MORE[b.dataset.more]; redraw(); });
 async function renderStuLogbook(body, v) {
-  const head = `<div class="segtabs slbtabs" role="tablist">${[["log", "Logbook"], ["kt", "Knowledge test"], ["iacra", "IACRA summary"]].map(([k, t]) => `<button type="button" role="tab" data-slbt="${k}" class="${SLB.tab === k ? "on" : ""}">${t}</button>`).join("")}</div>`;
+  const head = `<div class="segtabs slbtabs" role="tablist">${[["log", "Logbook"], ["lessons", "Lessons"], ["kt", "Knowledge test"], ["iacra", "IACRA summary"]].map(([k, t]) => `<button type="button" role="tab" data-slbt="${k}" class="${SLB.tab === k ? "on" : ""}">${t}</button>`).join("")}</div>`;
   const wire = () => body.querySelectorAll("[data-slbt]").forEach(b => b.onclick = () => { SLB.tab = b.dataset.slbt; renderStuLogbook(body, v); });
   if (SLB.tab === "kt") { body.innerHTML = head + `<div id="stuKt"></div>`; wire(); renderStuKt($("#stuKt")); return; }
+  if (SLB.tab === "lessons") { // the running record: every lesson so far, newest first, with the instructor's note
+    const L = ((v && v.lessons) || []).filter(l => ["Done", "In progress"].includes(l.st)).slice().reverse().sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    const row = l => `<li>${l.date ? (() => { const x = new Date(String(l.date).slice(0, 10) + "T12:00"); return `<span class="bk2d"><i>${esc(x.toLocaleDateString(undefined, { month: "short" }))}</i><b>${x.getDate()}</b><i>${x.getFullYear()}</i></span>`; })() : `<span class="bk2d"><b>–</b></span>`}<span class="bk2m"><b>${esc((l.code ? l.code + ": " : "") + l.title)}</b>${l.word ? `<span class="meta">${esc(l.word)}</span>` : ""}${l.note ? `<span class="lnnote">${esc(l.note)}</span>` : ""}</span><span class="slsrc ${l.st === "Done" ? "ok" : "wait"}">${esc(l.st)}</span></li>`;
+    const paint = () => { body.innerHTML = head + `<div class="stucard"><span class="sk">Your lessons</span><p class="meta" style="margin:2px 0 8px">Every lesson so far, with the notes your instructor wrote for you.</p>${L.length ? `<ul class="stulist bk2">${fiveOf("lessons", L).map(row).join("")}</ul>${moreBtn("lessons", L)}` : `<p class="meta">No lessons yet.</p>`}</div>`; wire(); bindMore(body, paint); };
+    paint(); return; }
   if (SLB.tab === "iacra") { body.innerHTML = head + `<div id="stuIacra"><div class="stucard"><p class="meta">Loading…</p></div></div>`; wire(); renderStuIacra($("#stuIacra")); return; }
   body.innerHTML = head + `<div class="stucard"><p class="meta">Loading your logbook…</p></div>`; wire();
   const [{ data, error }, FL] = await Promise.all([SB.from("student_log").select("*").order("day", { ascending: false }).limit(300), loadMyFlights2(null, null).catch(() => [])]);
@@ -9982,10 +9993,10 @@ async function renderStuLogbook(body, v) {
       <div class="slsum">${[["Total", tot.total], ["Dual received", tot.dual], ["Solo", tot.solo], ["Cross-country", tot.xc], ["Night", tot.night]].map(([t, n]) => `<span><i>${t}</i><b>${fmtH(n)}</b></span>`).join("")}</div>
       <div id="slForm"></div>
       ${items.length ? `<div class="chips slf">${[["all", "All"], ["ins", "Logged by your instructor"], ["me", "Added by you"], ["wait", "Waiting for your instructor"]].filter(([k]) => k === "all" || F[k].length).map(([k, t]) => `<button type="button" class="chip ${SLB.f === k ? "on" : ""}" data-slf="${k}">${t} <b>${F[k].length}</b></button>`).join("")}</div>
-      <ul class="stulist bk2 sllist2">${F[SLB.f].map(i => i.src === "ins" ? insRow(i.z) : meRow(i.r)).join("")}</ul>` : `<p class="meta">No flights yet. They show up here after each lesson.</p>`}</div>
+      <ul class="stulist bk2 sllist2">${fiveOf("log" + SLB.f, F[SLB.f]).map(i => i.src === "ins" ? insRow(i.z) : meRow(i.r)).join("")}</ul>${moreBtn("log" + SLB.f, F[SLB.f])}` : `<p class="meta">No flights yet. They show up here after each lesson.</p>`}</div>
     <div id="stuPrior"></div>`;
   wire();
-  body.querySelectorAll("[data-slf]").forEach(b => b.onclick = () => { SLB.f = b.dataset.slf; renderStuLogbook(body, v); });
+  body.querySelectorAll("[data-slf]").forEach(b => b.onclick = () => { SLB.f = b.dataset.slf; renderStuLogbook(body, v); }); bindMore(body, () => renderStuLogbook(body, v));
   const xb = $("#slX"); if (xb) xb.onclick = () => downloadBlob(`Logbook ${today()}.xlsx`, logXlsx("Logbook", insRows));
   renderStuPrior($("#stuPrior"));
   const form = r => { SL_EDIT = r || null; const h = (r && r.hrs) || {}, kind = r ? (h.solo && !h.dual ? "solo" : h.dual && !h.solo ? "dual" : "both") : "dual";
@@ -15475,9 +15486,9 @@ async function renderStuAccount(el) {
       <span class="meta">${bal > 0.005 ? `${open.length} bill${open.length === 1 ? "" : "s"} not paid yet` : bal < -0.005 ? "It comes off your next bill." : "Nothing to pay right now. Thank you!"}</span></div></div>
       ${payBox ? `<div class="finpay">${payBox}</div>` : ""}</div>
     <div class="stucard"><div class="hw2top"><span class="sk">History</span><div class="segtabs fintabs" role="tablist"><button type="button" role="tab" data-fint="bills" class="${SFIN.tab !== "pays" ? "on" : ""}">Bills (${bills.length})</button><button type="button" role="tab" data-fint="pays" class="${SFIN.tab === "pays" ? "on" : ""}">Payments (${P.length})</button></div></div>
-      ${SFIN.tab === "pays" ? (P.length ? `<ul class="stulist bk2">${P.map(z => `<li><span class="bk2m"><b>${money(+z.amount)} · ${esc(PAY_METHOD[z.method] || z.method)}</b><span class="meta">${esc(dt(z.day))}${z.ref ? " · " + esc(z.ref) : ""}${z.receipt_no ? " · receipt #" + esc(z.receipt_no) : ""}</span></span><button class="btn ghost xs" data-rcpt="${esc(z.id)}">Receipt</button></li>`).join("")}</ul>` : `<p class="meta">No payments yet.</p>`)
-        : bills.length ? `<ul class="stulist bk2">${bills.map(b => `<li><span class="bk2m"><b>${esc(b.title)}</b><span class="meta">${esc(dt(b.day))}${b.hrs && b.lines.length > 1 ? ` · ${(+b.hrs).toFixed(1)} h` : ""} · ${money(b.total)}</span></span>${st(b)}<button class="btn ghost xs" data-bill="${esc(b.k)}">View</button></li>`).join("")}</ul>` : `<p class="meta">No bills yet.</p>`}</div>`;
-  el.querySelectorAll("[data-fint]").forEach(b => b.onclick = () => { SFIN.tab = b.dataset.fint; renderStuAccount(el); });
+      ${SFIN.tab === "pays" ? (P.length ? `<ul class="stulist bk2">${fiveOf("pays", P).map(z => `<li><span class="bk2m"><b>${money(+z.amount)} · ${esc(PAY_METHOD[z.method] || z.method)}</b><span class="meta">${esc(dt(z.day))}${z.ref ? " · " + esc(z.ref) : ""}${z.receipt_no ? " · receipt #" + esc(z.receipt_no) : ""}</span></span><button class="btn ghost xs" data-rcpt="${esc(z.id)}">Receipt</button></li>`).join("")}</ul>${moreBtn("pays", P)}` : `<p class="meta">No payments yet.</p>`)
+        : bills.length ? `<ul class="stulist bk2">${fiveOf("bills", bills).map(b => `<li><span class="bk2m"><b>${esc(b.title)}</b><span class="meta">${esc(dt(b.day))}${b.hrs && b.lines.length > 1 ? ` · ${(+b.hrs).toFixed(1)} h` : ""} · ${money(b.total)}</span></span>${st(b)}<button class="btn ghost xs" data-bill="${esc(b.k)}">View</button></li>`).join("")}</ul>${moreBtn("bills", bills)}` : `<p class="meta">No bills yet.</p>`}</div>`;
+  el.querySelectorAll("[data-fint]").forEach(b => b.onclick = () => { SFIN.tab = b.dataset.fint; renderStuAccount(el); }); bindMore(el, () => renderStuAccount(el));
   el.querySelectorAll("[data-rcpt]").forEach(b => b.onclick = () => printDoc(receiptHtml(P.find(z => z.id === b.dataset.rcpt), (STU.view && STU.view.name) || "")));
   el.querySelectorAll("[data-bill]").forEach(x => x.onclick = () => { const b = bills.find(z => z.k === x.dataset.bill); if (!b) return;
     const body = `<div class="billview"><p class="meta" style="margin:0">${esc(dt(b.day))} · ${esc((STU.brand || {}).name || "")}</p><table class="billtab"><tbody>${b.lines.map(z => `<tr><td>${esc(z.description)}${+z.qty && +z.qty !== 1 ? `<span class="meta"> · ${(+z.qty).toFixed(1)} × ${money(+z.rate)}</span>` : ""}</td><td>${money(+z.amount)}</td></tr>`).join("")}</tbody><tfoot><tr><td>Total</td><td>${money(b.total)}</td></tr>${b.total > 0 ? `<tr><td>Paid</td><td>${money(b.paid)}</td></tr><tr><td><b>Still owed</b></td><td><b>${money(b.left)}</b></td></tr>` : ""}</tfoot></table></div>`;
