@@ -2452,6 +2452,7 @@ html body.stumode .ofstats:not(#z){border-bottom:1px solid var(--line)!important
 .bk2d i{font-style:normal;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}.bk2d b{font-size:14px}
 .bk2m{display:flex;flex-direction:column;min-width:0;flex:1}.bk2m b{overflow:hidden;text-overflow:ellipsis}.bk2>li>.row{flex:none;margin:0}
 .askcard{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap}.askcard>span{display:flex;flex-direction:column;gap:2px}
+.upcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;align-items:start}.upcols>.stucard{margin:0}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -9718,13 +9719,14 @@ async function buildStudentView(x, y, plan) {
   // heads-up: expiring endorsements and medical (never retest or failed-checkride items)
   const heads = deadlinesOf(x).filter(d => d.st !== "ok" && !/retest/i.test(d.label)).map(d => ({ t: d.d < 0 ? `${d.label}: expired ${fmtD(d.date)}. Talk to your instructor.` : `${d.label}: ${d.d === 0 ? "today" : "due " + fmtD(d.date)}` }));
   ((n.docs || {}).items || []).filter(z => !z.have).forEach(z => heads.push({ t: `Please bring your ${z.name} so the office can take a copy.`, doc: true }));
-  const nextLesson = nx ? { code: nx.code || "", title: studentTitle(nx.title), objective: nx.objective || "", kind: nx.kind, ckr: !!nx.ckr,
+  const lessonOut = nx => nx ? { code: nx.code || "", title: studentTitle(nx.title), objective: nx.objective || "", kind: nx.kind, ckr: !!nx.ckr,
     covers: (nx.items || []).map(it => { const k = itemKey(it, nx.tasks); return { k, t: k ? topicTitle(k) : it.text }; }).filter(z => z.t).slice(0, 12),
     read: [...new Set((nx.items || []).flatMap(it => refs(itemKey(it, nx.tasks))))].slice(0, 8), date: (L[nx.id] || {}).date || "" } : null;
+  const nextLesson = lessonOut(nx), nx2 = nx ? ls.slice(ls.findIndex(l => l.id === nx.id) + 1).find(l => l.id !== nx.id && !l.endorse && !["done", "credit", "skip", "prog"].includes((L[l.id] || {}).st)) : null, next2 = lessonOut(nx2);
   const lessons = ls.filter(l => !l.endorse).map(l => { const r = L[l.id] || {}, lg = sh.grades && ["done"].includes(r.st) ? lessonWordOf(l, r) : ""; return { code: l.code || "", title: studentTitle(l.title), st: ["done", "credit"].includes(r.st) ? "Done" : r.st === "prog" ? "In progress" : nx && l.id === nx.id ? "Next" : r.st === "skip" ? "" : "Coming up", word: lg }; }).filter(l => l.st);
   const instr = [x.createdBy, ...(x.sharedWith || [])].filter(Boolean).slice(0, 3);
   const out = { v: 2, at: Date.now(), name: x.name, school: (school() || {}).name || "", instr: instr.map(u => (MEMBERS.find(m => m.user_id === u) || {}).display_name || (u === ME ? MYNAME : "")).filter(Boolean), instrIds: instr, rating: y.course || "Private Pilot ASEL", ratingKey: /instrument/i.test(y.course || "") ? "instrument" : "private",
-    ac: stuType(x), acTail: CUR_AC && CUR_AC.tail ? CUR_AC.tail : "", next: nextLesson, stage, homework: [...hw.filter(z => z.kind !== "prep").slice(0, 30), ...hw.filter(z => z.kind === "prep").slice(0, 24)], wins, heads,
+    ac: stuType(x), acTail: CUR_AC && CUR_AC.tail ? CUR_AC.tail : "", next: nextLesson, next2, stage, homework: [...hw.filter(z => z.kind !== "prep").slice(0, 30), ...hw.filter(z => z.kind === "prep").slice(0, 24)], wins, heads,
     hours: { total: h.total || 0, dual: h.dual || 0, inst: h.inst || 0, solo: h.solo || 0, xc: (h.xc || 0) + (h.soloxc || 0), soloxc: h.soloxc || 0, night: h.night || 0 },
     lessons, grades: !!sh.grades, hideRes: [...new Set([...(plan.HR || []), ...(((MYPREF || {}).resOff) || [])])].slice(0, 400), weakTopics: hw.filter(z => z.k && z.kind !== "prep").map(z => z.k), nextTopics: nextLesson ? nextLesson.covers.map(c => c.k).filter(Boolean) : [],
     briefs: inPrep ? ls.filter(l => l.ckr && !["done", "credit"].includes((L[l.id] || {}).st)).slice(0, 1).map(l => l.ckr.oral) : [],
@@ -10141,10 +10143,12 @@ function renderStuHomework(body, v) {
 }
 function renderStuUpcoming(body, v) {
   const nx = v && v.next; if (!nx) { body.innerHTML = `<div class="stucard"><p>No upcoming lesson yet.</p></div>`; return; }
-  body.innerHTML = `<div class="stucard"><span class="sk">Coming up</span><h3>${esc((nx.code ? nx.code + ": " : "") + nx.title)}</h3>${nx.objective ? `<p style="margin:4px 0 8px"><b>Goal:</b> ${esc(nx.objective)}</p>` : ""}
-    ${nx.covers.length ? `<p class="sk2">What we'll cover</p><ul class="stulist">${nx.covers.map(c => `<li>${esc(c.t)}<div class="hwres" data-hwres="${esc(c.k || "")}"></div></li>`).join("")}</ul>` : ""}
-    ${stuRefs(v, nx.read).length ? `<p class="sk2">Read ahead</p><ul class="stulist">${stuRefs(v, nx.read).map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
-    <div id="stuBrief"></div></div>`;
+  // the next two lessons, side by side: what each covers and what to read
+  const card = (z, lab, first) => `<div class="stucard upc"><span class="sk">${lab}${z.date ? " · " + esc(fmtD(z.date)) : ""}</span><h3>${esc((z.code ? z.code + ": " : "") + z.title)}</h3>${z.objective ? `<p style="margin:4px 0 8px"><b>Goal:</b> ${esc(z.objective)}</p>` : ""}
+    ${z.covers.length ? `<p class="sk2">What we'll cover</p><ul class="stulist">${z.covers.map(c => `<li>${esc(c.t)}<div class="hwres" data-hwres="${esc(c.k || "")}"></div></li>`).join("")}</ul>` : ""}
+    ${stuRefs(v, z.read).length ? `<p class="sk2">Read ahead</p><ul class="stulist">${stuRefs(v, z.read).map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
+    ${first ? `<div id="stuBrief"></div>` : ""}</div>`;
+  body.innerHTML = `<div class="upcols">${card(nx, "Next lesson", true)}${v.next2 ? card(v.next2, "After that", false) : ""}</div>`;
   fillResources(body, v);
   if ((v.briefs || []).length) getRoute(v.briefs[0]).then(R => { const b = $("#stuBrief"); if (b && R) b.innerHTML = `<p class="sk2">Your checkride scenario</p>${studentBriefHtml(R)}`; }).catch(() => {});
 }
