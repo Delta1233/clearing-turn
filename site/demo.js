@@ -54,6 +54,8 @@
       ownKeys: () => mine(), getOwnPropertyDescriptor: (t, k) => mine().includes(k) ? { value: t.getItem(k), enumerable: true, configurable: true, writable: true } : undefined, deleteProperty: (t, k) => { t.removeItem(k); return true; } });
     try { Object.defineProperty(window, "localStorage", { value: box, configurable: true }); } catch (e) {}
     window.__CKR_PUBLIC_DEMO = true;
+    // the demo shows every feature for every role, unless the visitor turns it off in the DEMO panel
+    try { if (localStorage.getItem("ckr:fullApp") === null) localStorage.setItem("ckr:fullApp", "true"); } catch (e) {}
     if ("serviceWorker" in navigator) { const r0 = navigator.serviceWorker.register; navigator.serviceWorker.register = () => Promise.resolve(null); }
   }
   const K = "ckr:demoDB25", UK = "ckr:demoUser";
@@ -983,7 +985,7 @@
     bar.className = open ? "" : "min";
     bar.innerHTML = `<button id="demoTab" aria-expanded="${open}" title="Test version tools">TEST ${open ? "▾" : "▴"}</button><b>${window.__CKR_PUBLIC_DEMO ? "DEMO" : "TEST VERSION"}</b><span>${window.__CKR_PUBLIC_DEMO ? "A sample flight school to try every feature. Nothing here is real, and nothing you do reaches a real school or account. Pick who to be: " : ""}Sample data, saved only in this browser. Weather is made up. Downloads don't work inside Claude.</span>
       <label>See the app as <select id="demoWho">${PEOPLE.map(p => `<option value="${p.id}" ${p.id === me ? "selected" : ""}>${p.label}</option>`).join("")}${extra.map(u => `<option value="${u.id}" ${u.id === me ? "selected" : ""}>${(u.user_metadata || {}).name || u.email} (you made this account)</option>`).join("")}</select></label>
-      ${(window.CKR_CONFIG || {}).lite && !window.__CKR_PUBLIC_DEMO ? `<label title="Office, owner, maintenance and renter tools that are built but not in the current release"><input type="checkbox" id="demoFull" ${ls.get("ckr:fullApp", false) ? "checked" : ""}> Show everything (not just this release)</label>` : ""}
+      ${(window.CKR_CONFIG || {}).lite ? `<label title="Office, owner, maintenance and renter tools that are built but not switched on for schools yet"><input type="checkbox" id="demoFull" ${ls.get("ckr:fullApp", false) ? "checked" : ""}> Show every feature (some aren't switched on for schools yet)</label>` : ""}
       ${window.__CKR_PUBLIC_DEMO ? "" : `<label title="See what each plan includes. The real app uses the school's own plan.">Preview a plan <select id="demoPlan">${[["", "Free while testing (everything)"], ["cfi", "Independent CFI"], ["small", "Small school"], ["full", "Full school"], ["academy", "Academy (Part 141)"]].map(([v, n]) => `<option value="${v}" ${(ls.get("ckr:simPlan", "") || "") === v ? "selected" : ""}>${n}</option>`).join("")}</select></label>`}
       <button id="demoReset">Reset sample data</button><button id="demoHide">Hide</button>${window.__CKR_PUBLIC_DEMO ? `<button id="demoLeave">Leave the demo</button>` : ""}`;
     document.body.appendChild(bar);
