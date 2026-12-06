@@ -5160,7 +5160,7 @@ language sql immutable as $$
     when k in ('pub', 'prospect', 'firstFlight', 'pubDesign', 'discovery', 'gift') then 'prospects'
     when k in ('mins', 'rules') then 'safety'
     when k in ('signupForm', 'hobbsCheck', 'docItems', 'reminders', 'licenseScan') then 'office'
-    when k in ('part', 'reqs141', 'instrTools', 'readiness') then 'training'
+    when k in ('part', 'reqs141', 'instrTools', 'readiness', 'stageChecks') then 'training'
     else null end;
 $$;
 
@@ -5737,3 +5737,137 @@ begin
 end $$;
 revoke all on function public.mx_jobs_without_hours(uuid, int) from public, anon;
 grant execute on function public.mx_jobs_without_hours(uuid, int) to authenticated;
+
+-- Part 41 (3.0): students likely to quit. The app works out a risk score from signals it already has (gaps, cancellations,
+-- pace, grades, balance). This table keeps what happened next: the office reaching out, and why a student left (finished,
+-- quit, moved, paused) with the signals at that moment, so the school can see which signals really predicted quitting.
+create table if not exists public.retention_events (
+  id          uuid primary key default gen_random_uuid(),
+  school_id   uuid not null references public.schools(id) on delete cascade,
+  student_id  uuid not null references public.students(id) on delete cascade,
+  kind        text not null check (kind in ('reached', 'outcome')),
+  outcome     text check (outcome is null or outcome in ('finished', 'quit', 'moved', 'paused', 'other')),
+  score       int check (score is null or score between 0 and 100),
+  signals     jsonb not null default '{}'::jsonb check (length(signals::text) <= 2000),
+  note        text not null default '' check (char_length(note) <= 300),
+  by_user     uuid not null default auth.uid(),
+  at          timestamptz not null default now()
+);
+create index if not exists retention_events_school_idx on public.retention_events (school_id, at desc);
+alter table public.retention_events enable row level security;
+revoke all on public.retention_events from anon, authenticated;
+
+create or replace function public.log_retention(p_student uuid, p_kind text, p_outcome text, p_score int, p_signals jsonb, p_note text)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare sc uuid; nid uuid;
+begin
+  select school_id into sc from students where id = p_student; if sc is null then raise exception 'Student not found'; end if;
+  if not (public.is_admin(sc) or public.is_office(sc) or public.can_see_student(p_student)) then raise exception 'Not allowed'; end if;
+  if p_kind not in ('reached', 'outcome') then raise exception 'Unknown kind'; end if;
+  if p_kind = 'outcome' and coalesce(p_outcome, '') not in ('finished', 'quit', 'moved', 'paused', 'other') then raise exception 'Pick why they left'; end if;
+  if p_kind = 'reached' and not (public.is_admin(sc) or public.is_office(sc)) then raise exception 'Not allowed'; end if;
+  if p_signals is not null and jsonb_typeof(p_signals) <> 'object' then raise exception 'Bad signals'; end if;
+  insert into retention_events (school_id, student_id, kind, outcome, score, signals, note)
+  values (sc, p_student, p_kind, case when p_kind = 'outcome' then p_outcome end, case when p_score between 0 and 100 then p_score end, coalesce(p_signals, '{}'::jsonb), left(coalesce(p_note, ''), 300))
+  returning id into nid;
+  return nid;
+end $$;
+revoke all on function public.log_retention(uuid, text, text, int, jsonb, text) from public, anon;
+grant execute on function public.log_retention(uuid, text, text, int, jsonb, text) to authenticated;
+
+create or replace function public.retention_list(p_school uuid)
+returns setof public.retention_events language plpgsql stable security definer set search_path = public as $$
+begin
+  if not (public.is_admin(p_school) or public.is_office(p_school)) then raise exception 'Not allowed'; end if;
+  return query select * from retention_events where school_id = p_school order by at desc limit 2000;
+end $$;
+revoke all on function public.retention_list(uuid) from public, anon;
+grant execute on function public.retention_list(uuid) to authenticated;
+
+drop function if exists public.retention_inputs(uuid);
+-- what the risk score needs about each active student, for the owner and office (who can't open every training plan)
+create or replace function public.retention_inputs(p_school uuid)
+returns table (student_id uuid, name text, hold jsonb, last_lesson date, g_recent numeric, n_recent int, g_before numeric, n_before int, last_at timestamptz)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not (public.is_admin(p_school) or public.is_office(p_school)) then raise exception 'Not allowed'; end if;
+  return query
+  with p as (
+    select s.id sid, s.name sname, s.notes->'hold' shold, s.last_at slast,
+      (select sp.data from student_plans sp where sp.student_id = s.id order by sp.updated_at desc limit 1) d
+    from students s where s.school_id = p_school and not s.archived
+  ), les as (
+    select p.sid, e.v
+    from p, jsonb_each(case when jsonb_typeof(p.d->'L') = 'object' then p.d->'L' else '{}'::jsonb end) e(k, v)
+    where jsonb_typeof(e.v) = 'object' and (e.v->>'date') ~ '^\d{4}-\d{2}-\d{2}$'
+  ), g as (
+    select les.sid, (les.v->>'date')::date dt, gv.value::int gr
+    from les, jsonb_each_text(case when jsonb_typeof(les.v->'g') = 'object' then les.v->'g' else '{}'::jsonb end) gv
+    where gv.value ~ '^[1-5]$'
+  )
+  select p.sid, p.sname, p.shold,
+    (select max((les.v->>'date')::date) from les where les.sid = p.sid and les.v->>'st' in ('done', 'credit')),
+    (select avg(g.gr) from g where g.sid = p.sid and g.dt >= current_date - 30),
+    (select count(*)::int from g where g.sid = p.sid and g.dt >= current_date - 30),
+    (select avg(g.gr) from g where g.sid = p.sid and g.dt < current_date - 30),
+    (select count(*)::int from g where g.sid = p.sid and g.dt < current_date - 30),
+    p.slast
+  from p;
+end $$;
+revoke all on function public.retention_inputs(uuid) from public, anon;
+grant execute on function public.retention_inputs(uuid) to authenticated;
+
+-- Part 42 (3.0): a student enters their own knowledge test report (date, score, missed ACS codes). The codes go on the
+-- student's homework and on the instructor's training plan; the instructor still ticks each one off.
+create or replace function public.student_set_kt(p_date date, p_score int, p_codes text[])
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare sid uuid; sc uuid; old jsonb; miss jsonb := '[]'::jsonb; c text; prev jsonb; kt jsonb; ins uuid; nm text;
+begin
+  sid := public.my_student(); if sid is null then raise exception 'Only a student can do this'; end if;
+  select school_id, notes->'kt', created_by, name into sc, old, ins, nm from students where id = sid;
+  if p_date is null or p_date > current_date or p_date < current_date - 365 * 5 then raise exception 'Check the test date'; end if;
+  if p_score is not null and (p_score < 70 or p_score > 100) then raise exception 'The score is 70 to 100'; end if;
+  if coalesce(array_length(p_codes, 1), 0) > 60 then raise exception 'Too many codes'; end if;
+  foreach c in array coalesce(p_codes, '{}'::text[]) loop
+    c := upper(trim(c));
+    if c !~ '^[A-Z]{2}\.[IVX]+\.[A-Z]\.[KRS][0-9]+[A-Z]?$' then raise exception 'Not an ACS code: %', left(c, 20); end if;
+    select e into prev from jsonb_array_elements(coalesce(old->'missed', '[]'::jsonb)) e where e->>'code' = c limit 1;
+    if not exists (select 1 from jsonb_array_elements(miss) m where m->>'code' = c) then
+      miss := miss || jsonb_build_array(coalesce(prev, jsonb_build_object('code', c, 'done', false)));
+    end if;
+  end loop;
+  kt := jsonb_build_object('date', p_date, 'score', coalesce(p_score::text, ''), 'missed', miss, 'at', (extract(epoch from now()) * 1000)::bigint, 'by', auth.uid(), 'self', true);
+  update students set notes = jsonb_set(coalesce(notes, '{}'::jsonb), '{kt}', kt) where id = sid;
+  if ins is not null and jsonb_array_length(miss) > 0 then
+    insert into notifications (school_id, user_id, kind, title, body, ref)
+    values (sc, ins, 'kt', left(nm || ' entered their knowledge test report', 160), jsonb_array_length(miss) || ' missed area(s) to review before the checkride.', jsonb_build_object('student', sid));
+  end if;
+  return kt;
+end $$;
+revoke all on function public.student_set_kt(date, int, text[]) from public, anon;
+grant execute on function public.student_set_kt(date, int, text[]) to authenticated;
+
+create or replace function public.student_kt() returns jsonb language sql stable security definer set search_path = public as $$
+  select notes->'kt' from students where id = public.my_student();
+$$;
+revoke all on function public.student_kt() from public, anon;
+grant execute on function public.student_kt() to authenticated;
+
+-- Part 43 (3.0): stage checks. An instructor says a student is ready; the people who give stage checks are told.
+create or replace function public.request_stage_check(p_student uuid, p_label text, p_to text)
+returns int language plpgsql security definer set search_path = public as $$
+declare sc uuid; nm text; n int := 0; r record; who text;
+begin
+  select school_id, name into sc, nm from students where id = p_student; if sc is null then raise exception 'Student not found'; end if;
+  if not public.can_see_student(p_student) then raise exception 'Not allowed'; end if;
+  select display_name into who from members where school_id = sc and user_id = auth.uid();
+  for r in select m.user_id from members m where m.school_id = sc and m.user_id <> auth.uid() and coalesce(m.active, true)
+      and (m.role = 'admin' or coalesce(m.can_edit_syllabus, false) or (coalesce(p_to, 'chief') = 'any' and m.role = 'instructor')) loop
+    insert into notifications (school_id, user_id, kind, title, body, ref)
+    values (sc, r.user_id, 'stage', left(nm || ' is ready for a stage check', 160), left(coalesce(nullif(p_label, ''), 'Stage check') || coalesce(' · asked by ' || nullif(who, ''), ''), 500), jsonb_build_object('student', p_student));
+    n := n + 1;
+  end loop;
+  return n;
+end $$;
+revoke all on function public.request_stage_check(uuid, text, text) from public, anon;
+grant execute on function public.request_stage_check(uuid, text, text) to authenticated;

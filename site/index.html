@@ -148,6 +148,7 @@ td.n{text-align:right;white-space:nowrap}
 .kpi{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .kpi b{display:block;font:700 clamp(26px,3vw,34px)/1.05 "Barlow Semi Condensed",sans-serif}
 .kpi span{font-size:13px;color:var(--mute)}
+.panel.rusty{margin-top:12px}
 .panel{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .list{list-style:none;margin:0;padding:0}.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
@@ -2098,6 +2099,24 @@ body .rep3main .ofstats.rep3k>.stat:first-child{padding-left:0!important;border-
 
 .rentday .rdl{display:grid;justify-items:center;line-height:1.15}.rentday .rdl small{font-size:11px;color:var(--mute)}.rentday .rdl b{font-size:14px}
 .fin3ways{display:grid;gap:0;margin:10px 0 12px;border:1px solid var(--line2);border-radius:10px;padding:8px 12px}.fin3ways>b{font-size:13.5px;padding:2px 0 4px}.fin3ways .ofrow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line2);font-size:13.5px}.fin3ways .ofrow .pill,.fin3ways .ofrow .btn{flex:none}
+.retrow{display:flex;justify-content:space-between;align-items:center;gap:10px}.retmain{display:grid;gap:2px;min-width:0}.retname{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.retside{display:flex;align-items:center;gap:8px;flex:none}
+.retsc{font-variant-numeric:tabular-nums;min-width:28px;text-align:right}.retsc.high{color:var(--req)}.retsc.watch{color:#b7791f}.retfoot{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.retd{border-top:1px solid var(--line);padding:8px 0}.retd>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}.retd>summary::-webkit-details-marker{display:none}.retd>summary .retsc{margin-left:auto}
+.retlist{max-height:60vh;overflow:auto}.retsig{display:grid;margin:6px 0 0}.retsig>div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line2);font-size:13.5px}.retsig>div>span:last-child{text-align:right;color:var(--mute)}.retsig>div.hit>span:last-child{color:var(--ink);font-weight:600}.retd .rep3tab{table-layout:fixed;width:100%}.retd .rep3tab td,.retd .rep3tab th{white-space:normal;word-break:break-word}.retd .rep3tab th:last-child,.retd .rep3tab td:last-child{width:60px}.retw{border:1px solid var(--line2);border-radius:10px;padding:10px 12px;margin-top:10px}.retwrow{display:grid;grid-template-columns:minmax(0,1fr) 80px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line2)}.retwrow:first-of-type{border-top:0}.retwrow>span{display:grid;gap:2px}.retwrow .meta{font-size:12.5px}
+.scban{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:10px;padding:10px 12px;margin:10px 0;background:var(--sheet);font-size:14px}.scban.wait{border-left-color:#d97706}.scban .row{flex:none;gap:6px}
+@media (max-width:600px){.scban{flex-direction:column;align-items:flex-start}}
+.mapfold{border:1px solid var(--line2);border-radius:10px;padding:8px 12px}.mapfold>summary{cursor:pointer;font-weight:600;font-size:14px}.mapgrid{display:grid;gap:6px;margin-top:8px}.maprow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px;align-items:center;font-size:13.5px}.maprow select{min-height:34px}
+.lisum{border:1px solid var(--line2);border-radius:10px;padding:10px 12px}.lisgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:8px}.lisgrid>span{display:grid;gap:0;border:1px solid var(--line2);border-radius:8px;padding:6px 8px}.lisgrid b{font-size:17px;font-variant-numeric:tabular-nums}
+.mvsum{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.mvlist{max-height:44vh;overflow:auto;border:1px solid var(--line2);border-radius:10px}.mvrow{display:grid;gap:1px;padding:7px 10px;border-top:1px solid var(--line2);font-size:13.5px}.mvrow:first-child{border-top:0}.mvrow.bad{opacity:.6}.mvrow.bad .meta{color:var(--req)}.mvrow.warn .meta{color:#b7791f}
+.mvsteps{display:grid;gap:0;border:1px solid var(--line2);border-radius:10px}.mvstep{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line2)}.mvstep:first-child{border-top:0}.mvn{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--blue2);color:var(--blue)}.mvstep.done .mvn{background:#e5f4e4;color:#2e7d32}.mvt{display:grid;gap:1px;min-width:0}
+.tplban{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:10px;background:var(--sheet);padding:12px 14px;margin:0 0 12px;font-size:14px}.tplban .row{flex:none;gap:6px}
+.tplrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px}
+.tplgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;max-height:62vh;overflow:auto;padding:2px}.tplcard{display:grid;gap:6px;border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;background:var(--sheet);align-content:start}.tplcard.on{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 25%,transparent)}
+.tplcard>input{position:absolute;opacity:0;pointer-events:none}.tplh{display:grid;gap:2px}.tplh b{font-size:16px}.tplb ul{margin:4px 0 6px;padding-left:18px;font-size:13.5px}.tplb li{margin:2px 0}.tplio{display:grid;gap:3px;font-size:12.5px;border-top:1px solid var(--line2);padding-top:6px}
+@media (max-width:600px){.tplban,.tplrow{flex-direction:column;align-items:flex-start}.tplgrid{grid-template-columns:1fr}}
+.lgh{font-size:16px;margin:10px 0 0}.lgul{margin:0;padding-left:20px;display:grid;gap:4px}.ph{background:light-dark(#fff3c4,#4a3b0a);border-radius:4px;padding:0 3px}
+.footlegal{flex-basis:100%}
+.exprow{display:flex;justify-content:space-between;align-items:center;gap:10px}.exprow>.btn{flex:none;white-space:nowrap}
 /* 3.2 phone polish: one column cards, tidy button rows, tab strips that scroll instead of wrapping */
 .btn,a.btn,.btn:hover{text-decoration:none!important}
 .ofwkd b{line-height:1.1}
@@ -2502,7 +2521,7 @@ body .rep3main .ofstats.rep3k>.stat:first-child{padding-left:0!important;border-
   </section>
 
 </main>
-<footer class="appfoot"><button type="button" class="btn" id="reqBtn" hidden style="display:none">Requests</button><button type="button" class="btn" id="stuAskBtn" hidden>Ask the school</button><button type="button" class="linkbtn" id="reportBtn">Report a problem</button><span class="meta">Something not working or confusing? Tell us in a sentence.</span></footer>
+<footer class="appfoot"><button type="button" class="btn" id="reqBtn" hidden style="display:none">Requests</button><button type="button" class="btn" id="stuAskBtn" hidden>Ask the school</button><button type="button" class="linkbtn" id="reportBtn">Report a problem</button><span class="meta">Something not working or confusing? Tell us in a sentence.</span><span class="meta footlegal"><button type="button" class="linkbtn" id="footPriv">Privacy</button> · <button type="button" class="linkbtn" id="footTerms">Terms</button></span></footer>
 
 <div class="dlg" id="pre"><div class="card" style="max-width:520px">
   <p class="meta" style="margin:0">Before you start</p>
@@ -3648,6 +3667,9 @@ async function renderDash() {
     const sc = recs.reduce((a, r) => a + (isWeak(r.g) && r.rec === "y" ? Math.max(GSCORE[r.g], 60) : GSCORE[r.g]), 0) / recs.length;
     return { code, name: TASK_NAMES[code] || "", n: recs.length, sc: Math.round(sc), weak: recs.filter(r => isWeak(r.g) && r.rec !== "y").length };
   });
+  const rustyN = +rdSet().rusty || 0, lastAt = {}; Object.entries(byTask).forEach(([c, recs]) => { lastAt[c] = Math.max(0, ...recs.map(r => +r.at || 0)); });
+  const sessDays = [...new Set(Object.values(sess).map(S => S.day))].sort(), dayOfMs = ms => isoOf(ms);
+  const rusty = rustyN ? tasks.map(t => ({ ...t, since: lastAt[t.code] ? sessDays.filter(d => d > dayOfMs(lastAt[t.code])).length : 0, last: lastAt[t.code] })).filter(t => t.last && t.since >= rustyN).sort((a, b) => b.since - a.since).slice(0, 10) : [];
   const well = tasks.filter(t => t.n >= 2 && t.sc >= 80 && !t.weak).sort((a, b) => b.sc - a.sc || b.n - a.n).slice(0, 8);
   const poor = tasks.filter(t => t.sc < 70 || t.weak).sort((a, b) => a.sc - b.sc || b.weak - a.weak).slice(0, 8);
   const pct = graded ? Math.round(100 * strong / graded) : 0;
@@ -3690,6 +3712,7 @@ async function renderDash() {
       <div class="panel"><h3 style="font-size:20px;margin-bottom:4px" class="good">Doing well</h3>${well.length ? `<ul class="list">${well.map(t => tl(t, false)).join("")}</ul>` : `<p class="meta">Tasks show here once they have at least two strong answers.</p>`}</div>
       <div class="panel"><h3 style="font-size:20px;margin-bottom:4px" class="badc">Needs work</h3>${poor.length ? `<ul class="list">${poor.map(t => tl(t, true)).join("")}</ul>` : `<p class="meta">Nothing weak so far.</p>`}</div>
     </div>
+    ${rustyN ? `<div class="panel rusty"><h3 style="font-size:20px;margin-bottom:4px">Getting rusty</h3><p class="meta" style="margin:0 0 6px">Graded before, but not flown or asked in the last ${rustyN} checkride prep lessons. Worth a refresher.</p>${rusty.length ? `<ul class="list">${rusty.map(t => `<li><span><b>${esc(t.code)}</b> ${esc(t.name)}<br><span class="meta">last graded ${esc(new Date(t.last).toLocaleDateString(undefined, { month: "short", day: "numeric" }))} · ${t.since} lessons ago</span></span><b>${t.sc}%</b></li>`).join("")}</ul>` : `<p class="meta" style="margin:0">Nothing rusty. Every graded task has come up in the last ${rustyN} lessons.</p>`}</div>` : ""}
     <h3 class="sect">By Area of Operation</h3>
     <div class="legend">${GRADES.map(([k, l]) => `<span><i style="background:${GCOL[k]}"></i>${l}</span>`).join("")}<span>Score: S 100 · S− 85 · M 60 · U 0 (a U recovered by probing counts as M)</span></div>
     <div class="scroll"><table class="stack" style="margin-top:8px"><thead><tr><th>Area</th><th style="width:40%">Grades</th><th class="n">Graded</th><th class="n">Score</th></tr></thead><tbody>${areaRows}</tbody></table></div>`}
@@ -3773,6 +3796,7 @@ async function openManage(id) {
     x.name = name; x.goal = goal; $("#shareDlg").classList.remove("on"); renderWho(); renderHome(); if (location.hash === "#student") renderDash(); if (location.hash === "#dashboard") renderOverview();
   };
   const ar = $("#mgArchive"); if (ar) ar.onclick = async () => {
+    if (!x.archived && retSet().on && ar.dataset.asked !== "1") { ar.dataset.asked = "1"; return retAskOutcome(x, async () => { ar.click(); }); }
     const { error } = await SB.from("students").update({ archived: !x.archived }).eq("id", x.id);
     if (error) return msg(errText(error), true);
     $("#shareDlg").classList.remove("on");
@@ -4045,7 +4069,7 @@ async function renderSchool(skipFetch) {
     </div>
     ${admin ? `<div class="sct" data-sct="setup">${setupHtml()}<h3 class="sect">Problem reports <span class="meta" style="text-transform:none;font-weight:400">sent with Report a problem, newest first</span></h3><div class="panel" id="probBox"><p class="meta">Loading…</p></div><h3 class="sect">Activity log <span class="meta" style="text-transform:none;font-weight:400">who changed what, newest first</span></h3><div class="panel" id="auditBox"><p class="meta">Loading…</p></div></div>` : ""}
     <div class="sct" data-sct="people">${staffHtml(sc, admin)}</div>
-    <div class="sct" data-sct="logbook"><h3 class="sect">My logbook</h3><div class="panel" id="myLb"></div></div>
+    <div class="sct" data-sct="logbook"><h3 class="sect">My logbook</h3><div class="panel" id="myLb"></div><div id="myPrior" style="margin-top:12px"></div></div>
     <div class="sct" data-sct="content">${caps().teach ? `<details class="panel" id="covBox" style="margin-top:18px"><summary><b>My material: what's missing</b> <span class="meta" id="covSum">videos, links and documents per topic</span></summary><div id="covBody"><p class="meta">Loading…</p></div></details>` : ""}<div class="panel" id="bankBox" style="margin-top:18px"><p class="meta">Loading the question bank…</p></div>
     ${feat("documents") ? `<div class="panel" id="docsBox" style="margin-top:18px"><p class="meta">Loading documents…</p></div>` : ""}</div>
     ${!admin && anySet() ? `<div class="sct" data-sct="setup"><div id="setupBox2" class="setwrap">${setSearchHtml()}${moreSetupHtml(false)}</div></div>` : ""}
@@ -4555,7 +4579,7 @@ function priorCardHtml(plan, x) {
     <div class="prbox">${PRIOR_BOX.map(([k, n]) => `<label class="ahbox"><span>${n}</span><input type="number" inputmode="decimal" step="0.1" min="0" max="3000" data-pv="${k}" value="${val(k)}" placeholder="–" aria-label="Previous ${n} hours"></label>`).join("")}
       <label class="ahbox"><span>As of</span><input type="date" id="prAsof" value="${esc((P && P.asof) || today())}" max="${today()}"></label></div>
     <p class="meta" style="margin:6px 0 0">XC, night and instrument are part of the dual or solo time. Total can include other pilot time.</p>
-    <div class="row" style="margin-top:8px"><button class="btn pri" id="prSave">Save</button><button class="btn ghost" id="prCancel">Cancel</button>${hasPrior(P) ? `<button class="btn ghost" id="prClear">Clear previous time</button>` : ""}<span class="msg err" id="prMsg"></span></div></div>`;
+    <div class="row" style="margin-top:8px"><button class="btn pri" id="prSave">Save</button><button class="btn" id="prFile">Fill from their logbook file</button><button class="btn ghost" id="prCancel">Cancel</button>${hasPrior(P) ? `<button class="btn ghost" id="prClear">Clear previous time</button>` : ""}<span class="msg err" id="prMsg"></span></div></div>`;
 }
 function priorReached(y, plan, x) {
   if (ckrMode(x)) return true;
@@ -4575,6 +4599,9 @@ function bindPriorCard(x, y, plan) {
   const cc = $("#prCancel"); if (cc) cc.onclick = () => { PRIOR_OPEN = null; redraw(); };
   const cl = $("#prClear"); if (cl) cl.onclick = () => { if (cl.dataset.sure !== "1") { cl.dataset.sure = "1"; cl.textContent = "Tap again to clear"; return; } plan.P = { hrs: {}, asof: "", src: "", note: "", cleared: true, by: ME, at: Date.now() }; PRIOR_OPEN = null; savePlan(); redraw(); };
   const card = $("#prCard"); if (!card) return;
+  { const pf = $("#prFile"); if (pf) pf.onclick = () => openLogImport("plan", async S => { const set = (k, v) => { const i = card.querySelector(`[data-pv="${k}"]`); if (i) i.value = v > 0 ? Math.round(v * 10) / 10 : ""; };
+    set("total", S.total); set("dual", S.dual); set("solo", S.solo); set("xc", S.xcDual); set("soloxc", S.xcSolo); set("night", S.nightDual + Math.min(S.night - S.nightDual, S.solo)); set("inst", S.inst); if (S.last) $("#prAsof").value = S.last;
+    $("#prMsg").textContent = `Filled from ${S.flights} flights. Check the numbers, then Save.`; }); }
   card.querySelectorAll("input").forEach(i => i.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("#prSave").click(); } });
   $("#prSave").onclick = () => {
     const msg = t => { $("#prMsg").textContent = t; }, v = {};
@@ -4645,6 +4672,7 @@ async function renderTraining0() {
   if (PLAN_OPEN && PLAN_OPEN.kind === "H") return renderHoursEditor(x, y);
   if (PLAN_OPEN) return renderPlanLesson(x, y);
   const plan = PLAN.data, ls = planLessons(y, plan), Lr = plan.L || {};
+  { const miss = ((notesOf(x).kt || {}).missed || []).filter(m => !m.done && !(plan.F || {})["kt:" + m.code]); if (miss.length) { miss.forEach(m => { const t = ktCodeTask(m.code); setFlag(plan, "kt:" + m.code, `Knowledge test ${m.code}${t && TASK_NAMES[t] ? " (" + TASK_NAMES[t] + ")" : ""}`, "Knowledge test", true); }); try { savePlan(); } catch (e) {} } }
   const doneN = ls.filter(l => ["done", "credit", "skip"].includes((Lr[l.id] || {}).st)).length;
   const nxo = nextOf(y, plan), next = nxo.l, pin = nxo.pin;
   setCkrStage(x.id, !!(next && (next.prep || next.ckr)) || planLessons(y, plan).some(l => (l.prep || l.ckr) && ((plan.L || {})[l.id] || {}).st && !((plan.L || {})[l.id] || {}).prior));
@@ -4655,6 +4683,7 @@ async function renderTraining0() {
       <p class="meta" style="margin:4px 0 0">${PLANS.length > 1 || live.length > 1 ? `Syllabus: <select id="tpSwitch" class="f" style="min-height:32px;padding:2px 6px">${live.concat(SYLLABI.filter(z => z.archived && PLANS.some(p => p.yid === z.id))).map(z => `<option value="${esc(z.id)}" ${z.id === y.id ? "selected" : ""}>${PLANS.some(p => p.yid === z.id) ? "" : "Start: "}${esc(z.name)}</option>`).join("")}</select>` : esc(y.name)}</p></div>
       <div class="row"><label class="meta">Aircraft type <select id="tpAc" class="f" style="min-height:36px">${stuType(x) ? "" : `<option value="">Choose…</option>`}${acTypes().map(t => `<option ${stuType(x) === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label><button class="btn" id="tpUns">+ Log unscheduled lesson</button><details class="tpmore" ${OPEN_ALL() ? "open" : ""}><summary class="btn ghost">Plan tools</summary><div class="tpmenu"><button class="btn" id="tpAddL">+ Add lesson to plan</button><button class="btn" id="tpCombine">Combine lessons…</button>${canSyl() ? `<a class="btn ghost" href="#syllabus" id="tpEditSyl" style="text-decoration:none;display:inline-flex;align-items:center">Edit syllabus</a>` : ""}</div></details></div></div>
     <div class="kstrip"><span><b>${doneN}/${ls.length}</b> lessons</span><span><b>${fmtH(h.total)}</b> flight h${plan.P && priorTotal(plan.P) ? ` (incl. ${fmtH(priorTotal(plan.P))} previous)` : ""}</span><span class="meta">dual ${fmtH(h.dual)} · solo ${fmtH(h.solo)} · ground ${fmtH(h.gnd)}</span>${(plan.U || []).filter(u => !u.del).length ? `<span><b>${(plan.U || []).filter(u => !u.del).length}</b> unscheduled</span>` : ""}</div>
+    ${stageBannerHtml(x, y, plan)}
     ${(() => { const un = [...ls.filter(l => ["done", "credit"].includes((Lr[l.id] || {}).st) && !(Lr[l.id] || {}).prior && !((Lr[l.id] || {}).log || {}).signed).map(l => ({ k: "L", id: l.id })), ...(plan.U || []).filter(u => !u.del && !(u.log || {}).signed).map(u => ({ k: "U", id: u.id }))]; return un.length && esignOn() ? `<div class="unsigned"><span><b>${un.length} logbook ${un.length === 1 ? "entry needs" : "entries need"} a signature</b></span><button class="btn" id="tpSignNext" data-k="${un[0].k}" data-id="${esc(un[0].id)}">Sign next</button></div>` : ""; })()}
     ${(() => { const fl = Object.entries(plan.F || {}).filter(([k, f]) => f.on); return fl.length ? `<div class="practice"><div><b>Needs more practice (${fl.length})</b><div class="chips">${fl.map(([k, f]) => `<span class="chip2">${esc(f.text)}${f.from ? ` <span class="meta">${esc(f.from)}</span>` : ""}<button data-unflag="${esc(k)}" aria-label="Remove">×</button></span>`).join("")}</div></div><button class="btn pri big" id="tpPractice">Start practice session</button></div>` : ""; })()}
     ${next ? `<div class="nextup ${pin ? "pinned" : ""}"><span class="meta">${pin ? `Next up · set by ${esc(who(pin.by))}${pin.d ? " on " + esc(fmtD(pin.d)) : ""}` : "Next up · in syllabus order"}</span><b>${esc((next.code ? next.code + ": " : "") + next.title)}</b><span class="meta">${esc(next.stage.name)}</span>${pin && pin.note ? `<p class="pinmsg">${esc(pin.note)}</p>` : ""}<div class="row" style="margin-top:6px"><button class="btn pri" data-lopen="${esc(next.id)}">Open lesson</button><button class="btn ghost" data-setnext="${esc(next.id)}">${pin ? "Edit note" : "Add a note for the next instructor"}</button>${pin ? `<button class="btn ghost" id="tpUnpin">Back to syllabus order</button>` : ""}</div></div>` : `<p class="empty">Every lesson is complete or credited. Time for the checkride.</p>`}
@@ -6217,7 +6246,7 @@ async function renderOverview() {
   const el = $("#overview"); if (!el) return;
   if (maintMode()) { ["#dashHome", "#dashAlerts", "#wnBox"].forEach(q => { const z = $(q); if (z) z.innerHTML = ""; }); const list = await loadAircraft(); try { await loadHolds(); } catch (e) {} return renderFleet(el, list); }
   const wn = whatsNewHtml(); let wb = $("#wnBox"); if (!wb) { wb = document.createElement("div"); wb.id = "wnBox"; el.parentNode.insertBefore(wb, el); }
-  wb.innerHTML = wn; const wk = $("#wnOk"); if (wk) wk.onclick = () => { store.set("ct:seenVer", NEW_VER); wb.innerHTML = ""; };
+  wb.innerHTML = setupBannerHtml() + wn; bindSetupBanner(wb); const wk = $("#wnOk"); if (wk) wk.onclick = () => { store.set("ct:seenVer", NEW_VER); wb.innerHTML = setupBannerHtml(); bindSetupBanner(wb); };
   let bx = $("#dashAlerts"); if (!bx) { bx = document.createElement("div"); bx.id = "dashAlerts"; el.parentNode.insertBefore(bx, el); }
   try { renderDashHome(bx); } catch (e) {}
   loadAircraft(true).then(async () => { let sa = "", ha = "", rn = ""; try { await loadHolds(true); } catch (e) {} try { sa = await staffAlertsHtml(); } catch (e) {} try { ha = await holdAlertsHtml(); } catch (e) {} try { rn = await recordsNagHtml(); } catch (e) {} if (!bx.isConnected) return; let mn = "", sl = ""; try { mn = await mfaNagHtml(); } catch (e) {} try { sl = await slogPendingAlert(); } catch (e) {} let po = ""; try { po = await poAlertHtml(); } catch (e) {} if (!bx.isConnected) return; bx.innerHTML = backupNagHtml() + ha + po + sa + sl + rn + (feat("aircraft") ? mxWarnHtml() : "") + mn; bindMxWarn(bx); bindMfaNag(bx); bx.querySelectorAll("[data-slgo]").forEach(z => z.onclick = () => openStudent(z.dataset.slgo, "student")); bindStaffAlerts(bx); bindHoldAlerts(bx); bindRecordsNag(bx); holdRequestPopup().catch(() => {}); compactAlerts(bx); paintDashNeeds(bx); const bn = $("#bkNag"); if (bn) bn.onclick = () => { setTimeout(() => { const b = $("#bkEvery"); if (b) b.scrollIntoView({ block: "center" }); }, 700); }; const bl = $("#bkLater"); if (bl) bl.onclick = () => { store.set("ct:bkLater:" + school().id, Date.now()); bx.querySelector(".bknag").remove(); }; }).catch(() => {});
@@ -6438,6 +6467,267 @@ async function mxHoursDue(el) { const host = el.querySelector(".ofquick"); if (!
   let B = []; try { const r = await SB.from("bookings").select("*").in("id", ids); B = (r.data || []).sort((x, y) => String(y.ends).localeCompare(String(x.ends))); } catch (e) { return; } if (!B.length || !host.isConnected) return;
   host.insertAdjacentHTML("afterend", `<div id="mxHrsDue">${homeSec(`Hours to log (${B.length})`, B.map(b => `<div class="ofrow"><span><b>${esc((acList().find(a => a.dbId === b.aircraft_id) || {}).tail || "")}</b> <span class="meta">${esc(fmtD(dayOf(b.starts)))}${b.notes ? " · " + esc(b.notes) : ""}</span></span><button class="btn xs" data-mxhrs="${esc(b.id)}">Log hours</button></div>`).join("") + `<p class="meta" style="margin:6px 0 0">Maintenance bookings from the last two weeks with no hours logged.</p>`, "", "s-due")}</div>`);
   el.querySelectorAll("[data-mxhrs]").forEach(x => x.onclick = () => { const b = B.find(z => z.id === x.dataset.mxhrs); if (b) openMxHours({ booking_id: b.id, aircraft_id: b.aircraft_id, day: dayOf(b.starts), note: b.notes || "" }); }); }
+/* 3.0 spreadsheet files in: a small CSV reader, column matching with a guess for each field, durations as 1.5 or 1:30 */
+function csvRows(text) { const t = String(text || "").replace(/^﻿/, ""), d = (t.split("\n")[0] || "").split("\t").length > (t.split("\n")[0] || "").split(",").length ? "\t" : ",", out = []; let row = [], f = "", q = false;
+  for (let i = 0; i < t.length; i++) { const c = t[i]; if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; continue; }
+    if (c === '"') q = true; else if (c === d) { row.push(f); f = ""; } else if (c === "\n") { row.push(f.replace(/\r$/, "")); out.push(row); row = []; f = ""; } else f += c; }
+  if (f !== "" || row.length) { row.push(f.replace(/\r$/, "")); out.push(row); } return out.filter(r => r.some(v => String(v).trim() !== "")); }
+const durH = v => { const s0 = String(v == null ? "" : v).trim(); if (!s0) return 0; const m = /^(\d+):(\d{1,2})$/.exec(s0); if (m) return +m[1] + +m[2] / 60; const n = parseFloat(s0.replace(/[^0-9.\-]/g, "")); return isFinite(n) && n > 0 ? n : 0; };
+const intN = v => { const n = parseInt(String(v == null ? "" : v).replace(/[^0-9\-]/g, ""), 10); return isFinite(n) && n > 0 ? n : 0; };
+function anyDate(v) { const s0 = String(v || "").trim(); let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s0); if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`; m = /^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(s0); if (m) { const y = m[3].length === 2 ? (+m[3] > 50 ? "19" : "20") + m[3] : m[3]; return `${y}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}`; } const d = new Date(s0); return isNaN(d) ? "" : isoOf(d.getTime()); }
+// find the header row that best matches the fields, then guess a column for each field
+function csvHeader(rows, fields) { let best = -1, bi = 0; rows.slice(0, 80).forEach((r, i) => { const n = fields.filter(([, , rx]) => r.some(h => rx.test(String(h).trim()))).length; if (n > best) { best = n; bi = i; } });
+  const head = (rows[bi] || []).map(h => String(h).trim()), guess = {}; fields.forEach(([k, , rx]) => { const j = head.findIndex((h, ix) => rx.test(h) && !Object.values(guess).includes(ix)); if (j >= 0) guess[k] = j; }); return { at: bi, head, guess, matched: best }; }
+function mapRowsHtml(head, fields, guess, pre) { return `<div class="mapgrid">${fields.map(([k, n]) => `<label class="maprow"><span>${esc(n)}</span><select class="f" data-map${pre || ""}="${k}"><option value="">Not in the file</option>${head.map((h, i) => `<option value="${i}" ${guess[k] === i ? "selected" : ""}>${esc(h || "Column " + (i + 1))}</option>`).join("")}</select></label>`).join("")}</div>`; }
+const readMap = (root, pre) => { const m = {}; root.querySelectorAll(`[data-map${pre || ""}]`).forEach(s0 => { if (s0.value !== "") m[s0.dataset["map" + (pre || "")] || s0.getAttribute(`data-map${pre || ""}`)] = +s0.value; }); return m; };
+async function readFileText(f) { if (!f) throw new Error("Pick a file first."); if (f.size > 15 * 1024 * 1024) throw new Error("That file is over 15 MB."); if (/\.(xlsx|xls|numbers|pdf)$/i.test(f.name)) throw new Error("Save it as a CSV file first (most apps have Export as CSV), then pick that."); return await f.text(); }
+/* ---------- previous flight time from a logbook file (ForeFlight, MyFlightbook, LogTen Pro, Garmin Pilot, a spreadsheet) ---------- */
+const LOG_F = [["date", "Date", /^date$|^flight ?date$/i], ["total", "Total time", /^total( ?flight)?( ?time)?$|^totaltime$|^duration$/i], ["pic", "PIC", /^pic$|pilot in command/i], ["sic", "SIC", /^sic$/i], ["dual", "Dual received", /dual ?rec|^dual$|instruction received/i], ["given", "Dual given (as instructor)", /dual ?given|^cfi$|instructor time/i], ["solo", "Solo", /^solo$/i],
+  ["xc", "Cross-country", /cross ?country|x-?country|^xc$/i], ["night", "Night", /^night( time)?$/i], ["act", "Actual instrument", /actual ?inst|^imc$|^actual$/i], ["sim", "Simulated instrument (hood)", /simulated ?inst|^hood$|sim(ulated)? ?imc/i], ["dayLdg", "Day landings", /^day ?landings|day ?landings ?full|fs day|^day ldg/i], ["nightLdg", "Night landings", /^night ?landings|night ?landings ?full|fs night|^night ldg/i], ["ldg", "All landings", /^all ?landings$|^landings$|^total landings$/i], ["dist", "Distance (NM)", /distance/i], ["sim2", "Flight simulator or FTD (left out)", /simulated ?flight|ground ?sim|^ftd|simulator/i]];
+function logFileSum(rows, map) { const S = { total: 0, pic: 0, sic: 0, dual: 0, given: 0, solo: 0, xcDual: 0, xcSolo: 0, xcPic: 0, xc: 0, inst: 0, nightDual: 0, nightPic: 0, night: 0, nightLdg: 0, nightLdgPic: 0, dayLdg: 0, flights: 0, first: "", last: "", longXc: 0, longXcSolo: 0, nightXc100: false, skipped: 0 };
+  const g = (r, k) => map[k] != null ? r[map[k]] : "";
+  rows.forEach(r => { const tot = durH(g(r, "total")); if (!tot) { if (durH(g(r, "sim2"))) S.skipped++; return; } if (map.sim2 != null && durH(g(r, "sim2")) && !durH(g(r, "pic")) && !durH(g(r, "dual")) && !durH(g(r, "solo"))) { S.skipped++; return; }
+    const d = anyDate(g(r, "date")), pic = durH(g(r, "pic")), dual = durH(g(r, "dual")), solo = durH(g(r, "solo")), xc = durH(g(r, "xc")), ni = durH(g(r, "night")), nl = intN(g(r, "nightLdg")), dist = durH(g(r, "dist"));
+    S.flights++; S.total += tot; S.pic += pic; S.sic += durH(g(r, "sic")); S.dual += dual; S.given += durH(g(r, "given")); S.solo += solo; S.xc += xc; S.night += ni; S.inst += durH(g(r, "act")) + durH(g(r, "sim"));
+    if (xc) { if (dual) S.xcDual += Math.min(xc, dual); if (solo) S.xcSolo += Math.min(xc, solo); if (pic) S.xcPic += Math.min(xc, pic); if (dist > S.longXc) S.longXc = dist; if (solo && dist > S.longXcSolo) S.longXcSolo = dist; if (ni && dist >= 100) S.nightXc100 = true; }
+    if (ni) { if (dual) S.nightDual += Math.min(ni, dual); if (pic) S.nightPic += Math.min(ni, pic); } S.nightLdg += nl; if (pic) S.nightLdgPic += nl; S.dayLdg += intN(g(r, "dayLdg")) || (map.dayLdg == null ? Math.max(0, intN(g(r, "ldg")) - nl) : 0);
+    if (d) { if (!S.first || d < S.first) S.first = d; if (!S.last || d > S.last) S.last = d; } });
+  Object.keys(S).forEach(k => { if (typeof S[k] === "number" && !["flights", "nightLdg", "nightLdgPic", "dayLdg", "skipped", "longXc", "longXcSolo"].includes(k)) S[k] = Math.round(S[k] * 10) / 10; }); return S; }
+// who: "student" (their own Flight time from before), "plan" (instructor, for a student's training plan), "me" (an instructor's own time)
+function openLogImport(who, onSave) { let rows = [], hdr = null, name = "";
+  dlgShell("Bring in time from a logbook file", `<p class="meta" style="margin:0">Export your logbook as a CSV file from ForeFlight (More → Logbook → Export), MyFlightbook, LogTen Pro, Garmin Pilot or a spreadsheet, then pick it here. Nothing is saved until you check the totals.</p>
+    <input type="file" id="liF" accept=".csv,.txt,.tsv,text/csv,text/plain"><div id="liMap"></div><div id="liSum"></div>`, async () => {
+      if (!rows.length) throw new Error("Pick your logbook file first."); const S = logFileSum(rows, readMap($("#liMap")));
+      if (!S.flights) throw new Error("No flights with a total time were found. Check that Total time points at the right column."); await onSave(S, name); }, "Save these totals");
+  const show = () => { const box = $("#liSum"); if (!box || !hdr) return; const S = logFileSum(rows, readMap($("#liMap")));
+    box.innerHTML = `<div class="lisum"><b>${S.flights} flight${S.flights === 1 ? "" : "s"}${S.first ? ` · ${esc(fmtD(S.first))} to ${esc(fmtD(S.last))}` : ""}</b>${S.skipped ? `<span class="meta"> · ${S.skipped} simulator or blank rows left out</span>` : ""}
+      <div class="lisgrid">${[["Total", S.total], ["PIC", S.pic], ["Dual received", S.dual], ["Solo", S.solo], ["Cross-country", S.xc], ["Night", S.night], ["Instrument", S.inst], ...(who === "me" ? [["Dual given", S.given]] : [])].map(([n, v]) => `<span><span class="meta">${n}</span><b>${fmtH(v)}</b></span>`).join("")}<span><span class="meta">Night landings</span><b>${S.nightLdg}</b></span></div>
+      ${S.longXc ? `<p class="meta" style="margin:6px 0 0">Longest cross-country ${Math.round(S.longXc)} NM${S.longXcSolo ? `, longest solo ${Math.round(S.longXcSolo)} NM` : ""}${S.nightXc100 ? ", including a night cross-country of 100 NM or more" : ""}.</p>` : ""}</div>`; };
+  $("#liF").onchange = async e => { const f = e.target.files[0]; $("#dsMsg").textContent = ""; try { const t = await readFileText(f); name = f.name; const all = csvRows(t); hdr = csvHeader(all, LOG_F); rows = all.slice(hdr.at + 1).filter(r => r.length >= Math.min(3, hdr.head.length));
+      if (hdr.guess.total == null) $("#dsMsg").textContent = "Couldn't find a Total time column. Pick it below.";
+      $("#liMap").innerHTML = `<details class="mapfold" ${hdr.guess.total == null ? "open" : ""}><summary>Which column is which <span class="meta">(${Object.keys(hdr.guess).length} of ${LOG_F.length} found)</span></summary>${mapRowsHtml(hdr.head, LOG_F, hdr.guess)}</details>`;
+      $("#liMap").querySelectorAll("select").forEach(x => x.onchange = show); show(); } catch (er) { $("#dsMsg").textContent = er.message; } }; }
+const priorFromSum = S => { const r = v => Math.round(v * 10) / 10, o = { total: r(S.total), pic: r(S.pic), sic: r(S.sic), dual: r(S.dual), solo: r(S.solo), xcDual: r(S.xcDual), xcSolo: r(S.xcSolo), xcPic: r(S.xcPic), inst: r(S.inst), nightDual: r(S.nightDual), nightLdg: S.nightLdg, nightPic: r(S.nightPic), nightLdgPic: S.nightLdgPic, flights: S.flights };
+  Object.keys(o).forEach(k => { if (!(o[k] > 0)) delete o[k]; else o[k] = Math.min(30000, o[k]); }); o.note = `From ${S.flights} flights in a logbook file${S.first ? `, ${fmtD(S.first)} to ${fmtD(S.last)}` : ""}${S.longXc ? `; longest XC ${Math.round(S.longXc)} NM` : ""}${S.nightXc100 ? "; night XC 100 NM+" : ""}`.slice(0, 300); return o; };
+/* an instructor's own time from before the app, shown with the logbook */
+async function renderMyPrior(box) { if (!box) return; try { await loadMyPrefs(); } catch (e) {} const P = (MYPREF || {}).prior || null, H = (P && P.hrs) || {};
+  box.innerHTML = `<div class="panel myprior"><div class="ofsech"><h3>Time before Clearing Turn</h3></div><p class="meta" style="margin:0 0 8px">Your logbook totals from before you used this app, so your totals are complete. Type them in or bring them in from a logbook file.</p>
+    ${P ? `<div class="lisgrid">${[["Total", H.total], ["PIC", H.pic], ["Dual given", H.given], ["Dual received", H.dual], ["Cross-country", H.xc], ["Night", H.night], ["Instrument", H.inst]].filter(([, v]) => +v > 0).map(([n, v]) => `<span><span class="meta">${n}</span><b>${fmtH(+v)}</b></span>`).join("")}${+H.ldg ? `<span><span class="meta">Landings</span><b>${H.ldg}</b></span>` : ""}</div><p class="meta" style="margin:6px 0 0">${esc(P.src || "Typed in")}${P.asof ? ` · as of ${esc(fmtD(P.asof))}` : ""}</p>` : ""}
+    <div class="row" style="margin-top:8px"><button class="btn" id="mpType">${P ? "Change" : "Type in totals"}</button><button class="btn" id="mpFile">From a logbook file</button>${P ? `<button class="btn ghost" id="mpClear">Clear</button>` : ""}</div></div>`;
+  const save = async v => { await loadMyPrefs(); MYPREF.prior = v; await saveMyPrefs(); bkToast("Saved."); renderMyPrior(box); };
+  $("#mpFile").onclick = () => openLogImport("me", async (S, nm) => save({ hrs: { total: S.total, pic: S.pic, given: S.given, dual: S.dual, xc: S.xc, night: S.night, inst: S.inst, ldg: S.nightLdg + S.dayLdg }, src: `From ${S.flights} flights in ${nm}${S.first ? `, ${fmtD(S.first)} to ${fmtD(S.last)}` : ""}`, asof: S.last || today() }));
+  const F = [["total", "Total"], ["pic", "PIC"], ["given", "Dual given"], ["dual", "Dual received"], ["xc", "Cross-country"], ["night", "Night"], ["inst", "Instrument"], ["ldg", "Landings"]];
+  $("#mpType").onclick = () => dlgShell("Time before Clearing Turn", `<p class="meta" style="margin:0">From your logbook totals. Every box is optional.</p><div class="sgrid">${F.map(([k, n]) => `<label class="meta">${n}<input type="number" inputmode="decimal" min="0" max="50000" step="${k === "ldg" ? 1 : 0.1}" data-mp="${k}" value="${H[k] ?? ""}"></label>`).join("")}</div><label class="meta">As of<input type="date" id="mpAsof" max="${today()}" value="${esc((P && P.asof) || today())}"></label>`, async () => {
+    const hrs = {}; document.querySelectorAll("[data-mp]").forEach(i => { const v = String(i.value || "").trim(); if (v === "") return; const x = +v; if (!isFinite(x) || x < 0 || x > 50000) throw new Error("Hours are 0 to 50,000."); hrs[i.dataset.mp] = Math.round(x * 10) / 10; });
+    if (hrs.pic != null && hrs.total != null && hrs.pic > hrs.total + 0.05) throw new Error("PIC can't be more than total time."); await save({ hrs, src: "Typed in", asof: $("#mpAsof").value || today() }); }, "Save");
+  const cl = $("#mpClear"); if (cl) cl.onclick = () => save(null); }
+/* 3.0 a student enters their own knowledge test report; the missed areas go on their homework and their instructor's plan */
+async function renderStuKt(box) { if (!box) return; let k = null; try { const r = await SB.rpc("student_kt"); if (!r.error) k = r.data; } catch (e) {} if (!box.isConnected) return; const miss = (k && k.missed) || [];
+  box.innerHTML = `<div class="stucard"><span class="sk">Knowledge test</span>${k && k.date ? `<p style="margin:2px 0 6px">Passed ${esc(fmtD(k.date))}${k.score ? ` with ${esc(String(k.score))}%` : ""}.${miss.length ? ` ${miss.length} area${miss.length === 1 ? "" : "s"} to review:` : " Nothing missed."}</p>${miss.length ? `<div class="chips">${miss.map(m => `<span class="tag ${m.done ? "t-green" : "t-amber"}">${esc(m.code)}${m.done ? " · reviewed" : ""}</span>`).join("")}</div>` : ""}`
+    : `<p class="meta" style="margin:2px 0 8px">Passed your written test? Enter the date, score and the ACS codes listed on your test report. Each missed area goes on your homework, and your instructor reviews them with you before the checkride.</p>`}
+    <button class="btn" id="ktS" style="margin-top:8px">${k && k.date ? "Change" : "Enter my test report"}</button></div>`;
+  $("#ktS").onclick = () => dlgShell("Knowledge test report", `<div class="sgrid"><label class="meta">Date passed<input type="date" id="ktsD" max="${today()}" value="${esc((k && k.date) || today())}"></label><label class="meta">Score %<input type="number" id="ktsS" min="70" max="100" value="${esc((k && k.score) || "")}"></label></div>
+    <label class="meta">Missed ACS codes, as printed on the report<textarea id="ktsC" rows="3" placeholder="PA.I.C.K2, PA.III.B.K1">${esc(miss.map(m => m.code).join(", "))}</textarea></label><p class="meta" style="margin:0">Codes look like PA.I.C.K2. Leave it empty if nothing was missed.</p>`, async () => {
+    const d = $("#ktsD").value, sc = $("#ktsS").value.trim(); if (!d) throw new Error("Enter the date you passed."); if (sc && !(+sc >= 70 && +sc <= 100)) throw new Error("The score is a whole number from 70 to 100.");
+    const codes = [...new Set($("#ktsC").value.toUpperCase().split(/[\s,;]+/).map(z => z.trim()).filter(Boolean))], odd = codes.filter(c => !/^[A-Z]{2}\.[IVX]+\.[A-Z]\.[KRS]\d+[A-Z]?$/.test(c));
+    if (odd.length) throw new Error(`These don't look like ACS codes: ${odd.slice(0, 4).join(", ")}. Codes look like PA.I.C.K2.`);
+    const { error } = await SB.rpc("student_set_kt", { p_date: d, p_score: sc ? +sc : null, p_codes: codes }); if (error) throw new Error(/student_set_kt|schema cache|does not exist/i.test(error.message || "") ? "This needs the school's database update." : errText(error));
+    bkToast("Saved. Your instructor has been told."); renderStuKt(box); }, "Save"); }
+/* 3.0 stage checks: the instructor says the student is ready, a chief instructor (or another instructor) gives it, the result is logged against the stage */
+const scSet = () => ({ on: true, who: "chief", other: true, ...(settingsOf().stageChecks || {}) });
+function stageNext(y, plan) { const L = plan.L || {}; return planLessons(y, plan).find(l => msTypeOf(l) === "stage" && !["done", "credit", "skip"].includes((L[l.id] || {}).st)) || null; }
+const scGiver = () => scSet().who === "any" ? caps().teach : isChiefOrOwner();
+function stageBannerHtml(x, y, plan) { if (!scSet().on) return ""; const n = notesOf(x), req = n.stageReq, hist = (n.stageChecks || []).slice(-1)[0], nx = stageNext(y, plan), fn = esc(x.name.split(" ")[0]);
+  const last = hist ? `<span class="meta">Last: ${esc(hist.label)} ${hist.result === "pass" ? "passed" : "not passed yet"} ${esc(fmtD(hist.date))}${hist.by ? " with " + esc(who(hist.by)) : ""}${hist.note ? ": " + esc(hist.note) : ""}</span>` : "";
+  if (req) return `<div class="scban wait"><span><b>${req.status === "retest" ? "Stage check retest" : "Waiting for a stage check"}</b> · ${esc(req.label)} · asked ${esc(fmtD(isoOf(req.at)))}${req.by ? " by " + esc(who(req.by)) : ""}${last ? "<br>" + last : ""}</span><span class="row">${scGiver() ? `<button class="btn pri xs" data-scres="${esc(x.id)}">Record result</button>` : ""}<button class="btn ghost xs" data-sccancel="${esc(x.id)}">Cancel request</button></span></div>`;
+  if (nx) return `<div class="scban"><span><b>${esc(nx.code ? nx.code + ": " : "")}${esc(nx.title)}</b> is the next stage check. When ${fn} is ready, tell the ${scSet().who === "any" ? "other instructors" : "chief instructor"}.${last ? "<br>" + last : ""}</span><button class="btn xs" data-scready="${esc(x.id)}" data-sclesson="${esc(nx.id)}" data-sclabel="${esc((nx.code ? nx.code + ": " : "") + nx.title)}">Ready for stage check</button></div>`;
+  return last ? `<div class="scban">${last}</div>` : ""; }
+async function stageReady(x, lesson, label) { await changeNotes(x, n => { n.stageReq = { label: label || "Stage check", lesson, by: ME, at: Date.now(), status: "waiting" }; });
+  try { const r = await SB.rpc("request_stage_check", { p_student: x.id, p_label: label || "Stage check", p_to: scSet().who }); bkToast(r.error ? "Saved." : r.data ? `Saved. ${r.data} ${r.data === 1 ? "person was" : "people were"} told.` : "Saved."); } catch (e) { bkToast("Saved."); } }
+function stageResult(x) { const req = notesOf(x).stageReq || {}, teach = MEMBERS.filter(TEACHER);
+  dlgShell(`Stage check: ${esc(x.name)}`, `<p class="meta" style="margin:0">${esc(req.label || "Stage check")}</p><div class="sgrid"><label class="meta">Date<input type="date" id="scD" max="${today()}" value="${today()}"></label><label class="meta">Result<select id="scR" class="f"><option value="pass">Passed</option><option value="retest">Not yet: needs more work</option></select></label></div>
+    <label class="meta">Given by<select id="scB" class="f">${teach.map(m => `<option value="${esc(m.user_id)}" ${m.user_id === ME ? "selected" : ""}>${esc(m.display_name || "")}</option>`).join("")}</select></label><label class="meta">Notes (optional)<input id="scN" class="f" maxlength="300" placeholder="e.g. Steep turns and slow flight to work on"></label>`, async () => {
+    const d = $("#scD").value || today(), res = $("#scR").value, by = $("#scB").value, note = clean($("#scN").value, 300);
+    if (scSet().other && by && by === x.createdBy) throw new Error(`${x.name.split(" ")[0]}'s own instructor can't give the stage check at your school. Pick someone else, or change this in Set-up → Training → Stage checks.`);
+    await changeNotes(x, n => { n.stageChecks = [...(n.stageChecks || []), { label: req.label || "Stage check", lesson: req.lesson || "", result: res, date: d, by, note, at: Date.now() }].slice(-40); if (res === "pass") delete n.stageReq; else n.stageReq = { ...(n.stageReq || req), status: "retest", at: Date.now() }; });
+    if (res === "pass" && req.lesson) await withPlan(x, (y, plan) => { const L = plan.L = plan.L || {}, r = L[req.lesson] = L[req.lesson] || {}; Object.assign(r, { st: "done", date: d, by, at: Date.now() }); });
+    bkToast(res === "pass" ? "Stage check passed and logged." : "Logged. It stays on the list as a retest."); if (location.hash === "#training") renderTraining(); }, "Save"); }
+async function stageAlertsHtml() { if (!scSet().on || !scGiver()) return ""; const L = (STUDENTS || []).filter(x => !x.archived && notesOf(x).stageReq && !(scSet().other && x.createdBy === ME)); if (!L.length) return "";
+  return L.slice(0, 6).map(x => { const r = notesOf(x).stageReq; return `<div class="mxw"><span><b>Stage check${r.status === "retest" ? " retest" : ""}:</b> ${esc(x.name)} is ready for ${esc(r.label)}${r.by ? ` (asked by ${esc(who(r.by))}, ${esc(fmtD(isoOf(r.at)))})` : ""}</span> <span class="row"><button class="btn xs" data-scbook="${esc(x.id)}">Book it</button><button class="btn pri xs" data-scres="${esc(x.id)}">Record result</button></span></div>`; }).join(""); }
+document.addEventListener("click", e => { if (e.target.closest("#footPriv")) return openPrivacy(); if (e.target.closest("#footTerms")) return openTerms(); });
+document.addEventListener("click", e => { const t = e.target.closest("[data-scready],[data-sccancel],[data-scres],[data-scbook]"); if (!t) return; const id = t.dataset.scready || t.dataset.sccancel || t.dataset.scres || t.dataset.scbook, x = (STUDENTS || []).find(z => z.id === id); if (!x) return; e.preventDefault();
+  if (t.dataset.scready) stageReady(x, t.dataset.sclesson, t.dataset.sclabel).then(() => { if (location.hash === "#training") renderTraining(); });
+  else if (t.dataset.sccancel) changeNotes(x, n => { delete n.stageReq; }).then(() => { bkToast("Request cancelled."); if (location.hash === "#training") renderTraining(); });
+  else if (t.dataset.scres) stageResult(x); else if (t.dataset.scbook) openBooking(null, { student_id: x.id, kind: "lesson", instructor_id: ME, who: x.name }); });
+/* 3.0 move from another system: the old app's spreadsheet exports, one at a time, matched column by column, checked before anything is saved */
+const MV_KINDS = [
+  ["people", "Students and renters", "Names, email, phone, instructor, hours already flown, what each owes.", [["name", "Full name", /^(full ?)?name$|^customer( name)?$|^member( name)?$|^pilot( name)?$|^student( name)?$/i], ["first", "First name", /^first( ?name)?$/i], ["last", "Last name", /^last( ?name)?$|^surname$/i], ["email", "Email", /e-?mail/i], ["phone", "Phone", /phone|mobile|cell/i], ["type", "Type (student or renter)", /^(customer |member |user )?(type|role|category|group)$/i], ["instructor", "Instructor", /instructor|cfi/i], ["goal", "Training goal", /goal|course|program|rating/i], ["total", "Total hours", /^total( ?time| ?hours)?$/i], ["dual", "Dual received", /dual/i], ["solo", "Solo", /^solo/i], ["balance", "Balance owed", /balance|amount ?due|owed/i], ["status", "Active or not", /^(status|active)$/i]]],
+  ["aircraft", "Airplanes", "Tail numbers, make and model, year.", [["tail", "Tail number", /tail|registration|^n-?number$|^aircraft( id)?$|^ident/i], ["make", "Make", /^make|manufacturer/i], ["model", "Model", /model|type/i], ["year", "Year", /^year/i], ["rate", "Hourly rate", /rate|price/i]]],
+  ["bookings", "Bookings and past flights", "Future bookings come over as bookings; past ones as finished flights (already billed in the old system).", [["date", "Date (or start)", /^(start( date| time)?|date|from|begin|reservation (date|start))$/i], ["time", "Start time", /^start ?time$|^time( out)?$|^from time$/i], ["end", "End (or end time)", /^(end( date| time)?|to|until|finish|reservation end)$/i], ["hours", "Length in hours", /^(duration|hours|length|block)$/i], ["aircraft", "Airplane (tail)", /aircraft|tail|plane|registration|resource/i], ["instructor", "Instructor", /instructor|cfi/i], ["person", "Student or renter", /student|customer|pilot|member|renter|name/i], ["kind", "Type", /^(type|activity|kind|purpose|reservation type)$/i], ["status", "Status", /status|cancel/i], ["hobbsOut", "Hobbs out", /hobbs ?(out|start|begin)/i], ["hobbsIn", "Hobbs in", /hobbs ?(in|end|stop)/i], ["notes", "Notes", /note|comment|remark|description/i]]],
+  ["balances", "Account balances", "What each student owes today, as an opening balance.", [["name", "Name", /^(name|customer|member|pilot|student|account)( name)?$/i], ["first", "First name", /^first( ?name)?$/i], ["last", "Last name", /^last( ?name)?$/i], ["balance", "Balance owed", /balance|amount ?due|owed|total/i]]],
+  ["notes", "Training notes", "Lesson notes or remarks per student, kept as remarks on each student.", [["person", "Student", /student|customer|pilot|name/i], ["date", "Date", /date/i], ["instructor", "Instructor", /instructor|cfi|author|by/i], ["lesson", "Lesson", /lesson|activity|course/i], ["text", "Notes", /note|comment|remark|debrief|text/i]]]];
+const MV_LOG = () => store.get("ckr:moved", {}) || {};
+const mvName = (r, g) => (g(r, "name") || [g(r, "first"), g(r, "last")].filter(Boolean).join(" ")).replace(/\s+/g, " ").replace(/^([^,]+),\s*(.+)$/, "$2 $1").trim();
+const nkey = v => String(v || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+function mvDT(dv, tv) { const d = anyDate(dv); if (!d) return null; let t = String(tv || "").trim(); if (!t) { const m = /(\d{1,2}):(\d{2})\s*([ap]\.?m\.?)?/i.exec(String(dv)); t = m ? m[0] : ""; }
+  const m = /(\d{1,2}):(\d{2})\s*([ap])?/i.exec(t); let h = m ? +m[1] : 0, mi = m ? +m[2] : 0; if (m && m[3]) { const pm = /p/i.test(m[3]); if (pm && h < 12) h += 12; if (!pm && h === 12) h = 0; }
+  const dt = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10), h, mi); return isNaN(dt) ? null : dt; }
+function mvKindOf(v) { const t = nkey(v); return /discovery|intro|demo/.test(t) ? "discovery" : /ground|class|brief/.test(t) ? "ground" : /maint|service|inspect|annual|100/.test(t) ? "maintenance" : /check ?ride|practical|stage/.test(t) ? "checkride" : /rent|solo flight|block/.test(t) ? "rental" : /solo/.test(t) ? "solo" : "lesson"; }
+// turn rows into what would be saved, with a reason for anything that can't be
+async function mvPlan(kind, rows, map) { const g = (r, k) => map[k] != null ? String(r[map[k]] || "").trim() : "", out = [], seenK = new Set(); try { await loadAircraft(); } catch (e) {}
+  const stuBy = new Map((STUDENTS || []).map(x => [nkey(x.name), x])), insBy = new Map(MEMBERS.filter(TEACHER).map(m => [nkey(m.display_name), m])), acBy = new Map(acList().filter(a => a.dbId && a.tail).map(a => [a.tail.toUpperCase().replace(/[^A-Z0-9]/g, ""), a]));
+  const findIns = v => { const k = nkey(v); if (!k) return null; if (insBy.has(k)) return insBy.get(k); const hit = [...insBy.entries()].find(([n]) => n.split(" ")[0] === k.split(" ")[0] && (n.split(" ").pop() === k.split(" ").pop() || k.split(" ").length === 1)); return hit ? hit[1] : null; };
+  let ppl = []; if (kind === "people" || kind === "bookings") { try { if (!DIR.list.length) await loadPeople(); ppl = DIR.list || []; } catch (e) {} } const pplBy = new Map(ppl.map(p => [nkey(p.name), p]));
+  rows.forEach((r, i) => { const o = { i: i + 1, src: r };
+    if (kind === "people") { o.name = mvName(r, g); o.email = g(r, "email"); o.phone = g(r, "phone"); o.renter = /rent|member|club|pilot/i.test(g(r, "type")) && !/student/i.test(g(r, "type")); o.ins = g(r, "instructor"); o.goal = g(r, "goal"); o.total = durH(g(r, "total")); o.dual = durH(g(r, "dual")); o.solo = durH(g(r, "solo")); o.balance = parseFloat(g(r, "balance").replace(/[$,()\s]/g, "")) || 0; if (/\(/.test(g(r, "balance"))) o.balance = -Math.abs(o.balance);
+      if (o.name.length < 2) o.err = "No name"; else if (/inactive|former|closed|no/i.test(g(r, "status"))) o.err = "Marked inactive in the old system"; else if (stuBy.has(nkey(o.name)) || pplBy.has(nkey(o.name))) o.err = "Already here"; else if (seenK.has("p" + nkey(o.name))) o.err = "Listed twice in the file"; else if (o.ins && !findIns(o.ins)) o.warn = `No instructor called ${o.ins} here; they'll be yours`; }
+    if (kind === "aircraft") { o.tail = g(r, "tail").toUpperCase().replace(/\s+/g, ""); o.model = [g(r, "make"), g(r, "model")].filter(Boolean).join(" ").trim(); o.year = (g(r, "year").match(/\d{4}/) || [""])[0];
+      if (!/^[A-Z0-9][A-Z0-9-]{1,9}$/.test(o.tail)) o.err = "No tail number"; else if (acBy.has(o.tail.replace(/[^A-Z0-9]/g, ""))) o.err = "Already here"; else if (seenK.has("a" + o.tail)) o.err = "Listed twice in the file"; seenK.add("a" + o.tail); }
+    if (kind === "bookings") { const st = mvDT(g(r, "date"), g(r, "time")); let en = g(r, "end") ? mvDT(/\d{4}|\//.test(g(r, "end")) ? g(r, "end") : g(r, "date"), /\d{4}|\//.test(g(r, "end")) ? "" : g(r, "end")) : null; const hrs = durH(g(r, "hours"));
+      if (st && (!en || en <= st) && hrs) en = new Date(st.getTime() + hrs * 36e5); o.st = st; o.en = en; o.kind = mvKindOf(g(r, "kind")); o.cx = /cancel|no.?show|deleted/i.test(g(r, "status"));
+      const a = acBy.get(g(r, "aircraft").toUpperCase().replace(/[^A-Z0-9]/g, "")), ins = findIns(g(r, "instructor")), pn = g(r, "person"), stu = stuBy.get(nkey(pn)), pe = pplBy.get(nkey(pn));
+      o.ac = a || null; o.ins = ins || null; o.stu = stu || null; o.pe = !stu && pe ? pe : null; o.who = pn.slice(0, 60); o.notes = g(r, "notes").slice(0, 300); o.ho = durH(g(r, "hobbsOut")); o.hi = durH(g(r, "hobbsIn"));
+      if (!st || !en || en <= st) o.err = "Can't read the date and time"; else if (en - st > 24 * 36e5) o.err = "Longer than 24 hours"; else if (o.cx) o.err = "Cancelled in the old system"; else if (g(r, "aircraft") && !a) o.err = `No airplane ${g(r, "aircraft")} here (bring in airplanes first)`;
+      else if (!a && !ins) o.err = "No airplane or instructor"; else if (pn && !stu && !pe) o.warn = `${pn} isn't here yet; kept as a name`; if (!o.err && g(r, "instructor") && !ins) o.warn = `No instructor called ${g(r, "instructor")} here`; }
+    if (kind === "balances") { o.name = mvName(r, g); o.stu = stuBy.get(nkey(o.name)) || null; o.balance = parseFloat(g(r, "balance").replace(/[$,()\s]/g, "")) || 0; if (/\(/.test(g(r, "balance"))) o.balance = -Math.abs(o.balance);
+      if (!o.stu) o.err = o.name ? `${o.name} isn't a student here` : "No name"; else if (!(o.balance > 0.004)) o.err = "Nothing owed"; else if (!feat("billing")) o.err = "Billing is off at your school"; }
+    if (kind === "notes") { o.stu = stuBy.get(nkey(g(r, "person"))) || null; o.d = anyDate(g(r, "date")) || today(); o.by = findIns(g(r, "instructor")); o.text = [g(r, "lesson"), g(r, "text")].filter(Boolean).join(": ").replace(/\s+/g, " ").slice(0, 600);
+      if (!o.stu) o.err = g(r, "person") ? `${g(r, "person")} isn't a student here` : "No student"; else if (o.text.length < 2) o.err = "No note"; }
+    if (kind === "people" && o.name) seenK.add("p" + nkey(o.name)); out.push(o); }); return out; }
+const mvLine = (kind, o) => kind === "people" ? `${o.name}${o.renter ? " (renter)" : ""}${o.total ? ` · ${fmtH(o.total)} h` : ""}${o.balance > 0 ? ` · owes ${money(o.balance)}` : ""}` : kind === "aircraft" ? `${o.tail}${o.model ? " · " + o.model : ""}${o.year ? " (" + o.year + ")" : ""}`
+  : kind === "bookings" ? `${o.st ? o.st.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) + " " + o.st.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "?"} · ${o.ac ? o.ac.tail : "no airplane"} · ${o.stu ? o.stu.name : o.who || "–"}${o.ins ? " with " + o.ins.display_name : ""}${o.en && o.en < new Date() ? " · finished" : ""}`
+  : kind === "balances" ? `${o.name} · ${money(o.balance)}` : `${o.stu ? o.stu.name : "?"} · ${fmtD(o.d)} · ${o.text.slice(0, 60)}`;
+async function mvSave(kind, list, prog) { const sc = school(), ok = list.filter(o => !o.err); let n = 0; const fails = [];
+  if (kind === "people") { const stu = ok.filter(o => !o.renter), ren = ok.filter(o => o.renter);
+    for (let k = 0; k < stu.length; k += 200) { const chunk = stu.slice(k, k + 200); const { data, error } = await SB.rpc("import_students", { p_school: sc.id, p_rows: chunk.map(o => ({ name: o.name, email: o.email, phone: o.phone, instructor: o.ins && !o.warn ? o.ins : "", goal: o.goal, total: o.total ? String(o.total) : "", dual: o.dual ? String(o.dual) : "", solo: o.solo ? String(o.solo) : "", balance: o.balance > 0 ? o.balance.toFixed(2) : "", note: "Moved from another system" })) }); if (error) throw new Error(errText(error)); n += data || 0; prog(n); }
+    for (const o of ren) { const { error } = await SB.from("people").insert({ school_id: sc.id, name: o.name.slice(0, 80), email: o.email.toLowerCase().slice(0, 120), phone: o.phone.slice(0, 30), tags: ["renter"], status: "active" }); if (error) fails.push(`${o.name}: ${errText(error)}`); else n++; prog(n); }
+    try { await loadStudents(); } catch (e) {} try { await loadPeople(); } catch (e) {} }
+  if (kind === "aircraft") { let T0 = []; try { T0 = await (await fetch("aircraft-templates.json")).json(); T0 = Array.isArray(T0) ? T0 : (T0.templates || T0.list || []); } catch (e) {}
+    for (const o of ok) { const num = (o.model.match(/\b(\d{3})\b/) || [""])[0], tpl = num ? T0.find(t => String(t.model || "").includes(num)) : null, base = tpl ? JSON.parse(JSON.stringify(tpl)) : blankAc();
+      Object.assign(base, { tail: o.tail, year: o.year || base.year || "", model: o.model || base.model || "Aircraft" }); delete base.id; const id = await saveAc(null, base, null); if (id) n++; else fails.push(`${o.tail}: couldn't save`); prog(n); }
+    try { await loadAircraft(true); } catch (e) {} }
+  if (kind === "bookings") { const now = new Date();
+    for (const o of ok) { const past = o.en < now, row = { school_id: sc.id, kind: o.kind, aircraft_id: o.ac ? o.ac.dbId : null, instructor_id: o.ins ? o.ins.user_id : null, student_id: o.stu ? o.stu.id : null, person_id: o.pe ? o.pe.id : null, who: o.stu ? o.stu.name : o.who, starts: o.st.toISOString(), ends: o.en.toISOString(), status: past ? "done" : "booked", notes: o.notes };
+      if (past) { row.billed_at = new Date().toISOString(); row.log = { imported: true }; if (o.ho && o.hi > o.ho) { row.hobbs_out = o.ho; row.hobbs_in = o.hi; } }
+      const { error } = await SB.from("bookings").insert(row); if (error) fails.push(`Row ${o.i}: ${/no_double/.test(error.message || "") ? "clashes with another booking" : errText(error)}`); else n++; prog(n); } }
+  if (kind === "balances") { for (const o of ok) { const { error } = await SB.from("charges").insert({ school_id: sc.id, student_id: o.stu.id, day: today(), description: "Opening balance (moved from another system)", qty: 1, rate: o.balance, amount: o.balance, created_by: ME }); if (error) fails.push(`${o.name}: ${errText(error)}`); else n++; prog(n); } }
+  if (kind === "notes") { const by = new Map(); ok.forEach(o => { if (!by.has(o.stu.id)) by.set(o.stu.id, []); by.get(o.stu.id).push(o); });
+    for (const [sid, L] of by) { const x = STUDENTS.find(z => z.id === sid); try { await changeNotes(x, nn => { nn.remarks = nn.remarks || []; L.forEach(o => nn.remarks.push({ id: uid8() + uid8(), d: o.d, tags: [], text: o.text, c: "", share: false, at: Date.now(), by: o.by ? o.by.user_id : ME, made: Date.now(), imported: true })); }); n += L.length; } catch (e) { fails.push(`${x ? x.name : "Student"}: ${e.message}`); } prog(n); } }
+  const log = MV_LOG(); log[kind] = { at: Date.now(), n }; store.set("ckr:moved", log); return { n, fails }; }
+function openMove(kind) { const K = MV_KINDS.find(k => k[0] === kind); if (!K) return; const F = K[3]; let rows = [], hdr = null, plan = [];
+  dlgShell(`Bring in: ${esc(K[1])}`, `<p class="meta" style="margin:0">${esc(K[2])} Export it from your old system as CSV (or save the Excel file as CSV), then pick it here. Nothing is saved until you check the list.</p><input type="file" id="mvF" accept=".csv,.txt,.tsv,text/csv"><div id="mvMap"></div><div id="mvPrev"></div>`, async () => {
+    if (!plan.length) throw new Error("Pick the file first."); const good = plan.filter(o => !o.err).length; if (!good) throw new Error("Nothing in this file can be brought in. Check the column matches.");
+    const b = $("#dsSave"); b.disabled = true; const res = await mvSave(kind, plan, n => { b.textContent = `Saving ${n} of ${good}…`; }); b.disabled = false;
+    bkToast(`${res.n} brought in${res.fails.length ? `, ${res.fails.length} couldn't be` : ""}.`); if (res.fails.length) setTimeout(() => alertMsg(`Brought in ${res.n}. These couldn't be:\n${res.fails.slice(0, 12).join("\n")}${res.fails.length > 12 ? `\n…and ${res.fails.length - 12} more` : ""}`), 300);
+    const box = $("#mvBox"); if (box) mvPaint(box); }, "Bring them in");
+  const prev = async () => { plan = await mvPlan(kind, rows, readMap($("#mvMap"))); const good = plan.filter(o => !o.err), bad = plan.filter(o => o.err), warn = good.filter(o => o.warn);
+    $("#mvPrev").innerHTML = `<div class="mvsum"><span class="tag t-green">${good.length} ready</span>${warn.length ? ` <span class="tag t-amber">${warn.length} with a note</span>` : ""}${bad.length ? ` <span class="tag t-rose">${bad.length} left out</span>` : ""}</div>
+      <div class="mvlist">${plan.slice(0, 300).map(o => `<div class="mvrow ${o.err ? "bad" : o.warn ? "warn" : ""}"><span>${esc(mvLine(kind, o))}</span>${o.err || o.warn ? `<span class="meta">${esc(o.err || o.warn)}</span>` : ""}</div>`).join("")}${plan.length > 300 ? `<p class="meta">…and ${plan.length - 300} more</p>` : ""}</div>`;
+    $("#dsSave").textContent = good.length ? `Bring in ${good.length}` : "Bring them in"; };
+  $("#mvF").onchange = async e => { const f = e.target.files[0]; $("#dsMsg").textContent = ""; try { const t = await readFileText(f), all = csvRows(t); hdr = csvHeader(all, F); rows = all.slice(hdr.at + 1).slice(0, 5000);
+      $("#mvMap").innerHTML = `<details class="mapfold"><summary>Which column is which <span class="meta">(${Object.keys(hdr.guess).length} of ${F.length} found)</span></summary>${mapRowsHtml(hdr.head, F, hdr.guess)}</details>`;
+      $("#mvMap").querySelectorAll("select").forEach(x => x.onchange = prev); await prev(); } catch (er) { $("#dsMsg").textContent = er.message; } }; }
+function mvPaint(box) { const log = MV_LOG(); box.innerHTML = `<p class="meta" style="margin:0 0 8px">Leaving Flight Schedule Pro, Flight Circle, MyFBO or another system? Export each list from it as a spreadsheet (CSV) and bring them in here, in this order. Each file is checked line by line before anything is saved, and people or airplanes already here are skipped.</p>
+  <div class="mvsteps">${MV_KINDS.map(([k, n, d], i) => `<div class="mvstep ${log[k] ? "done" : ""}"><span class="mvn">${log[k] ? "✓" : i + 1}</span><span class="mvt"><b>${esc(n)}</b><span class="meta">${log[k] ? `${log[k].n} brought in ${esc(new Date(log[k].at).toLocaleDateString())}` : esc(d)}</span></span><button type="button" class="btn ${log[k] ? "ghost" : ""} xs" data-mv="${k}">${log[k] ? "Bring in more" : "Choose file"}</button></div>`).join("")}</div>
+  <p class="meta" style="margin:8px 0 0">Ask your old system's support for a full export if a list is missing. Logbook PDFs can't be read; each student can bring in their own logbook file from their app.</p>`;
+  box.querySelectorAll("[data-mv]").forEach(b => b.onclick = () => openMove(b.dataset.mv)); }
+/* 3.0 setup templates: pick how your school runs and the right parts switch on in one tap; everything can be changed later */
+const SETUP_TPL = [
+  { k: "cfi", n: "Independent CFI", who: "One instructor and their own students.", kind: "cfi", part: "61", does: ["Your students, lessons, grades and logbooks in one place", "A student app with homework and their next lesson", "Your own schedule and airplanes"], set: { stageChecks: { on: false } } },
+  { k: "group", n: "Several CFIs sharing airplanes", who: "Independent instructors who share a schedule, without an office.", kind: "group", part: "61", does: ["One schedule for everyone's students and airplanes", "Each instructor keeps their students private unless shared", "Squawks anyone can report"], set: { stageChecks: { on: true, who: "any", other: true } } },
+  { k: "small61", n: "Small Part 61 school", who: "2 to 5 instructors; the owner or chief instructor runs the desk.", kind: "school", part: "61", does: ["A shared syllabus with stage checks by the chief instructor", "Open flights instructors can pick up", "Billing and balances, prospects and discovery flights"], set: { stageChecks: { on: true, who: "chief", other: false }, readiness: { on: true, who: "chief" } } },
+  { k: "big61", n: "Larger Part 61 school", who: "6 or more instructors, office staff, maybe a mechanic.", kind: "full", part: "61", does: ["Everything in the small school", "An office home page with the inbox, documents and follow-ups", "Maintenance staff, parts and inspections", "The likely-to-quit list for the office and owner"], set: { stageChecks: { on: true, who: "chief", other: true }, readiness: { on: true, who: "chief" } } },
+  { k: "p141", n: "Part 141 school", who: "An approved course with a chief instructor and stage checks.", kind: "full", part: "141", does: ["Part 141 course hours instead of Part 61 minimums", "Stage checks by the chief or a check instructor, never the student's own", "Checkride readiness for the chief instructor", "Office, maintenance and billing"], set: { stageChecks: { on: true, who: "chief", other: true }, readiness: { on: true, who: "chief" } } },
+  { k: "club", n: "Flying club or rental fleet", who: "Members rent airplanes; instructors teach some of them.", kind: "school", part: "61", features: { prospects: false, flights: false, availability: false }, does: ["Renters book airplanes, finish rentals and log fuel", "Rental requirements and currency (90-day landings, checkouts)", "Squawks and holds so members see airworthiness", "Billing and balances"], set: { renterTools: { again: true, currency: true }, stageChecks: { on: false } } }];
+const tplFeats = t => { const out = {}; FEATS.forEach(([f]) => { out[f] = (KINDS[t.kind] || KINDS.full).f.includes(f); }); Object.assign(out, t.features || {}); if (isLite()) LITE_OFF.forEach(f => out[f] = false); return out; };
+function openSetupTemplates() { const cur = (settingsOf().setup || {}).tpl;
+  dlgShell("Set up your school in one step", `<p class="meta" style="margin:0">Pick the closest fit. It switches the right parts on and off, and you can change any of it later in Set-up.${isLite() ? " This release is for instructors and students: office, billing and maintenance tools come later, so they stay off for now." : ""}</p>
+    <div class="tplgrid">${SETUP_TPL.map(t => { const f = tplFeats(t), on = FEATS.filter(([k]) => f[k]).map(z => z[1]), off = FEATS.filter(([k]) => !f[k]).map(z => z[1]);
+      return `<label class="tplcard ${cur === t.k ? "on" : ""}"><input type="radio" name="tplK" value="${t.k}" ${cur === t.k ? "checked" : ""}><span class="tplh"><b>${esc(t.n)}</b><span class="meta">${esc(t.who)}</span></span>
+        <span class="tplb"><span class="sk2">What it does</span><ul>${t.does.map(d => `<li>${esc(d)}</li>`).join("")}</ul><span class="tplio"><span><span class="meta">On:</span> ${esc(on.join(", "))}</span>${off.length ? `<span><span class="meta">Off:</span> ${esc(off.join(", "))}</span>` : ""}<span><span class="meta">Hours:</span> Part ${t.part}</span></span></span></label>`; }).join("")}</div>`, async () => {
+    const k = (document.querySelector("input[name=tplK]:checked") || {}).value; if (!k) throw new Error("Pick the one that fits best."); const t = SETUP_TPL.find(z => z.k === k), st = settingsOf(), patch = { kind: t.kind, features: t.features || null, part: t.part, setup: { tpl: k, at: Date.now(), by: ME } };
+    Object.entries(t.set || {}).forEach(([key, v]) => { patch[key] = { ...(st[key] || {}), ...v }; }); await setSv(patch, `Set up as ${t.n}.`); setTimeout(() => location.reload(), 600); }, "Use this set-up");
+  document.querySelectorAll("#shareBody .tplcard input").forEach(i => i.onchange = () => document.querySelectorAll("#shareBody .tplcard").forEach(c => c.classList.toggle("on", c.contains(i) && i.checked))); }
+function setupBannerHtml() { const st = settingsOf(); if (!caps().admin || st.setup || (STUDENTS || []).length > 2 || store.get("ckr:tplNo:" + ((school() || {}).id || ""), false)) return "";
+  return `<div class="tplban"><span><b>Set up your school in one step.</b> Pick how you run (independent CFI, small or large Part 61, Part 141, club) and the right parts switch on.</span><span class="row"><button class="btn pri xs" id="tplGo">Pick a set-up</button><button class="btn ghost xs" id="tplNo">Not now</button></span></div>`; }
+function bindSetupBanner(root) { const g = root.querySelector("#tplGo"); if (g) g.onclick = openSetupTemplates; const n = root.querySelector("#tplNo"); if (n) n.onclick = () => { store.set("ckr:tplNo:" + school().id, true); const b = n.closest(".tplban"); if (b) b.remove(); }; }
+/* 3.0 students likely to quit: a score from signals the app already has, weighted by the owner, checked against what really happened */
+const RET_SIG = [
+  ["gap", "Long gap since the last flight", 25, "Nothing under 10 days; full weight at 30 days or more."],
+  ["nonext", "No next lesson booked", 20, "Nothing on the schedule for them."],
+  ["pace", "Flying less than usual", 15, "Flights in the last 30 days against their usual month (needs at least a few months of flying)."],
+  ["cancels", "Cancellations and no-shows", 10, "In the last 45 days; full weight at 3. Weather days count too, so keep this one modest."],
+  ["stuck", "Stuck on the same lesson", 10, "Days since a lesson was last finished: nothing under 21 days, full weight at 60."],
+  ["grades", "Grades slipping", 10, "Training score in the last 30 days against before; full weight at a drop of 1 point."],
+  ["owed", "Unpaid balance", 10, "Owes the school; full weight when nothing has been paid in 30 days."]];
+const RET_OUT = [["finished", "Finished training"], ["quit", "Quit"], ["moved", "Moved or changed schools"], ["paused", "Taking a break"], ["other", "Other"]];
+const retDefW = () => Object.fromEntries(RET_SIG.map(([k, , w]) => [k, w]));
+const retSet = () => { const r = settingsOf().retention || {}; return { on: r.on !== false, watch: +r.watch || 30, high: +r.high || 55, w: { ...retDefW(), ...(r.w || {}) } }; };
+const retOn = () => { const c = caps(); return retSet().on && !!(c.office || c.admin); };
+const retLevel = (v, rs) => v >= rs.high ? "high" : v >= rs.watch ? "watch" : "low";
+const retScore = (sig, w) => { const tw = RET_SIG.reduce((n, [k]) => n + Math.max(0, +w[k] || 0), 0); return tw ? Math.round(100 * RET_SIG.reduce((n, [k]) => n + Math.max(0, +w[k] || 0) * (+sig[k] || 0), 0) / tw) : 0; };
+const clamp01 = v => Math.max(0, Math.min(1, v));
+let RET = null;
+function retSignals(st, B, bal) { const now = today(), nowIso = new Date().toISOString(), FL = b => !["ground", "maintenance", "other"].includes(b.kind);
+  const mine = B.filter(b => b.student_id === st.student_id), done = mine.filter(b => b.status === "done" && FL(b)).map(b => b.starts).sort(), sig = {}, why = {};
+  const cand = [done.length ? dayOf(done[done.length - 1]) : null, st.last_lesson ? String(st.last_lesson).slice(0, 10) : null, st.last_at ? dayOf(st.last_at) : null].filter(Boolean).sort(), last = cand.length ? cand[cand.length - 1] : null, gapD = last ? daysSince(last) : null;
+  sig.gap = gapD == null ? 0 : clamp01((gapD - 10) / 20); if (gapD != null && gapD > 10) why.gap = `${gapD} days since the last flight`;
+  const next = mine.some(b => b.status === "booked" && b.ends > nowIso); sig.nonext = next ? 0 : 1; if (!next) why.nonext = "nothing booked";
+  const rec = done.filter(d => dayOf(d) >= addDays(now, -30)).length, prev = done.filter(d => dayOf(d) < addDays(now, -30) && dayOf(d) >= addDays(now, -120)).length / 3;
+  sig.pace = prev >= 1.5 ? clamp01((prev - rec) / prev) : 0; if (sig.pace >= 0.3) why.pace = `${rec} flight${rec === 1 ? "" : "s"} this month, usually about ${Math.round(prev)}`;
+  const cx = mine.filter(b => (b.status === "cancelled" || b.status === "noshow") && dayOf(b.starts) >= addDays(now, -45) && dayOf(b.starts) <= now).length;
+  sig.cancels = clamp01(cx / 3); if (cx) why.cancels = `${cx} cancelled or missed in 45 days`;
+  const lastLes = st.last_lesson || null, stD = lastLes ? daysSince(String(lastLes).slice(0, 10)) : null; sig.stuck = stD == null ? 0 : clamp01((stD - 21) / 39); if (stD != null && stD > 21) why.stuck = `no lesson finished in ${stD} days`;
+  const gd = (+st.n_recent >= 3 && +st.n_before >= 3) ? (+st.g_before - +st.g_recent) : 0;
+  sig.grades = clamp01(gd); if (gd >= 0.3) why.grades = `grades down ${gd.toFixed(1)} this month`;
+  const bl = (bal || []).find(r => r.student_id === st.student_id), owed = bl ? +bl.balance : 0, lp = bl && bl.last_payment ? daysSince(dayOf(bl.last_payment)) : null;
+  sig.owed = owed > 0.005 ? (lp == null || lp >= 30 ? 1 : 0.5) : 0; if (owed > 0.005) why.owed = `owes ${money(owed)}`;
+  Object.keys(sig).forEach(k => sig[k] = Math.round(sig[k] * 100) / 100); return { sig, why, gapD, last }; }
+async function retData(force) { if (RET && !force && Date.now() - RET.at < 90000) return RET; const sc = school(), rs = retSet();
+  const [stu, bk, bl, ev] = await Promise.all([SB.rpc("retention_inputs", { p_school: sc.id }).then(r => { if (r.error) throw r.error; return r.data || []; }), SB.from("bookings").select("student_id, starts, ends, status, kind").eq("school_id", sc.id).gte("starts", localIso(addDays(today(), -150))).then(r => r.data || []).catch(() => []),
+    feat("billing") ? SB.rpc("balances", { p_school: sc.id }).then(r => r.error ? [] : r.data || []).catch(() => []) : Promise.resolve([]), SB.rpc("retention_list", { p_school: sc.id }).then(r => r.error ? [] : r.data || []).catch(() => [])]);
+  const reached = {}; ev.filter(e => e.kind === "reached").forEach(e => { if (!reached[e.student_id]) reached[e.student_id] = e; });
+  const rows = stu.map(st => { const hold = st.hold && st.hold.on ? st.hold : null; const r = retSignals(st, bk, bl); const v = retScore(r.sig, rs.w); return { id: st.student_id, name: st.name, hold, ...r, score: v, level: hold ? "hold" : retLevel(v, rs), reached: reached[st.id] || null }; });
+  RET = { at: Date.now(), rows: rows.sort((a, b) => b.score - a.score), ev, rs }; return RET; }
+const retWhy = (r, rs, n) => RET_SIG.filter(([k]) => r.why[k] && r.sig[k] >= 0.3).sort((a, b) => (rs.w[b[0]] || 0) * r.sig[b[0]] - (rs.w[a[0]] || 0) * r.sig[a[0]]).slice(0, n || 3).map(([k]) => r.why[k]);
+const retTag = l => l === "high" ? `<span class="tag t-rose">Likely to quit</span>` : l === "watch" ? `<span class="tag t-amber">Watch</span>` : l === "hold" ? `<span class="tag">On hold</span>` : `<span class="tag t-green">On track</span>`;
+function retRow(r, rs) { const rc = r.reached && (Date.now() - Date.parse(r.reached.at)) < 21 * 864e5;
+  return `<div class="ofrow retrow"><span class="retmain"><span class="retname"><button type="button" class="linkbtn" data-retopen="${esc(r.id)}">${esc(r.name)}</button> ${retTag(r.level)}</span><span class="meta">${esc(retWhy(r, rs).join(" · ") || "no warning signs")}${rc ? ` · reached out ${esc(new Date(r.reached.at).toLocaleDateString(undefined, { month: "short", day: "numeric" }))}` : ""}</span></span><span class="retside"><b class="retsc ${r.level}">${r.score}</b><button type="button" class="btn xs" data-retreach="${esc(r.id)}">${rc ? "Again" : "Reached out"}</button></span></div>`; }
+async function retFill(box, lim) { if (!box) return; if (!retOn()) { const sec0 = box.closest(".ofsec"); if (sec0) sec0.remove(); return; }
+  let D; try { D = await retData(); } catch (e) { box.innerHTML = `<div class="ofrow meta">${/retention_inputs|schema cache|does not exist/i.test((e && e.message) || "") ? "This needs the latest database update (schema.sql)." : "Couldn't work this out right now."}</div>`; return; } if (!box.isConnected) return;
+  const rs = D.rs, at = D.rows.filter(r => r.level === "high" || r.level === "watch"), sh = at.slice(0, lim || 6);
+  box.innerHTML = (sh.length ? sh.map(r => retRow(r, rs)).join("") : `<div class="ofrow meta">No one looks likely to quit right now. ${D.rows.length} active student${D.rows.length === 1 ? "" : "s"} checked.</div>`)
+    + `<div class="ofrow retfoot"><span class="meta">${at.length > sh.length ? `${at.length - sh.length} more to watch · ` : ""}From flying gaps, bookings, cancellations, grades${feat("billing") ? " and balances" : ""}.</span><button type="button" class="btn ghost xs" data-retall="1">Every student</button></div>`;
+  retBind(box); }
+function retBind(root) { root.querySelectorAll("[data-retopen]").forEach(b => b.onclick = () => { if (caps().office && typeof openOfficeStudent === "function") openOfficeStudent(b.dataset.retopen); else openStudent(b.dataset.retopen, "student"); });
+  root.querySelectorAll("[data-retreach]").forEach(b => b.onclick = () => retReach(b.dataset.retreach));
+  root.querySelectorAll("[data-retall]").forEach(b => b.onclick = () => retAll()); }
+function retReach(sid) { const r = ((RET || {}).rows || []).find(z => z.id === sid); if (!r) return;
+  dlgShell(`Reached out to ${esc(r.name)}`, `<p class="meta" style="margin:0">Keeps a note of who talked to them and what came of it. They stay on the list while the signs are there, marked as reached out.</p><label class="meta">What happened (optional)<input id="rtN" class="f" maxlength="300" placeholder="e.g. Called; busy with work, booking again next week"></label>`, async () => {
+    const { error } = await SB.rpc("log_retention", { p_student: sid, p_kind: "reached", p_outcome: null, p_score: r.score, p_signals: r.sig, p_note: clean($("#rtN").value, 300) });
+    if (error) throw new Error(/log_retention|schema cache|does not exist/i.test(error.message || "") ? "This needs the latest database update (schema.sql)." : errText(error));
+    RET = null; bkToast("Saved."); document.querySelectorAll("#retBox").forEach(b => retFill(b)); }, "Save"); }
+async function retAll() { let D; try { D = await retData(); } catch (e) { return alertMsg("Couldn't work this out right now."); } const rs = D.rs;
+  const cell = (r, k) => { const v = r.sig[k] || 0; return `<td class="n"><span class="retbar" title="${esc(r.why[k] || "")}"><i style="width:${Math.round(v * 100)}%"></i></span></td>`; };
+  dlgShell("Every student, by risk of quitting", `<p class="meta" style="margin:0">Score 0 to 100. ${rs.watch}+ is Watch, ${rs.high}+ is Likely to quit. The owner can change the weights in Set-up.</p>
+    <div class="retlist">${D.rows.map(r => `<details class="retd"><summary>${retTag(r.level)} <b>${esc(r.name)}</b><b class="retsc ${r.level}">${r.score}</b></summary><div class="retsig">${RET_SIG.map(([k, n]) => `<div class="${r.why[k] && r.sig[k] >= 0.3 ? "hit" : ""}"><span>${esc(n)}<span class="meta"> · counts ${rs.w[k]}</span></span><span>${esc(r.why[k] || "fine")}</span></div>`).join("")}</div>${r.reached ? `<p class="meta" style="margin:6px 0 0">Reached out ${esc(new Date(r.reached.at).toLocaleDateString())}${r.reached.note ? ": " + esc(r.reached.note) : ""}</p>` : ""}</details>`).join("") || `<p class="meta">No active students.</p>`}</div>`, async () => {}, "Close"); { const c = document.querySelector("#shareBody [data-close]"); if (c) c.hidden = true; } }
+// learn from real outcomes: which signals were higher for students who quit than for those who finished
+function retLearn(ev) { const out = (ev || []).filter(e => e.kind === "outcome" && e.signals && typeof e.signals === "object"), Q = out.filter(e => e.outcome === "quit"), F = out.filter(e => e.outcome === "finished");
+  const need = Math.max(0, 3 - Q.length) + Math.max(0, 3 - F.length); if (Q.length < 3 || F.length < 3) return { ok: false, q: Q.length, f: F.length, need };
+  const mean = (L, k) => L.reduce((n, e) => n + (+e.signals[k] || 0), 0) / L.length, d = {}; RET_SIG.forEach(([k]) => { d[k] = { q: mean(Q, k), f: mean(F, k), diff: Math.max(0, mean(Q, k) - mean(F, k)) }; });
+  const tot = Object.values(d).reduce((n, z) => n + z.diff, 0); if (tot <= 0.001) return { ok: false, q: Q.length, f: F.length, flat: true };
+  const w = {}; RET_SIG.forEach(([k]) => { w[k] = Math.round(100 * d[k].diff / tot); }); return { ok: true, q: Q.length, f: F.length, d, w }; }
+async function retSetupBox(box) { if (!box) return; const rs = retSet(); let ev = []; try { const r = await SB.rpc("retention_list", { p_school: school().id }); ev = r.error ? [] : r.data || []; } catch (e) {} if (!box.isConnected) return;
+  const L = retLearn(ev); box.innerHTML = L.ok ? `<p class="meta" style="margin:0 0 6px">From ${L.q} students who quit and ${L.f} who finished. A signal gets more weight the more it set the quitters apart.</p><div class="scroll"><table class="rep3tab"><thead><tr><th>Signal</th><th class="n">Quit</th><th class="n">Finished</th><th class="n">Now</th><th class="n">Suggested</th></tr></thead><tbody>${RET_SIG.map(([k, n]) => `<tr><td>${esc(n)}</td><td class="n">${Math.round(L.d[k].q * 100)}%</td><td class="n">${Math.round(L.d[k].f * 100)}%</td><td class="n">${rs.w[k]}</td><td class="n"><b>${L.w[k]}</b></td></tr>`).join("")}</tbody></table></div><button type="button" class="btn pri xs" id="retUseL" style="margin-top:8px">Use the suggested weights</button>`
+    : `<p class="meta" style="margin:0">${L.flat ? "Students who quit and finished looked alike on every signal so far, so there's nothing to learn yet." : `Learns once ${3} students have quit and ${3} have finished (so far ${L.q} quit, ${L.f} finished). When a student is archived, the app asks why they left and keeps their signals from that day.`}</p>`;
+  const u = box.querySelector("#retUseL"); if (u) u.onclick = async () => { await setSv({ retention: { ...(settingsOf().retention || {}), w: L.w } }, "Weights updated."); RET = null; if (typeof renderSchool === "function") renderSchool(); }; }
+// when a student is archived: why they left, with their signals from that day
+function retAskOutcome(x, done) { const caps0 = caps(); if (!SB) return done();
+  dlgShell(`Why is ${esc(x.name)} leaving?`, `<p class="meta" style="margin:0">This teaches the "likely to quit" score which warning signs really matter at your school. Only the owner and office see it.</p><div class="kindrow" style="display:grid;gap:6px">${RET_OUT.map(([k, n], i) => `<label class="ckl"><input type="radio" name="rtO" value="${k}" ${i === 0 ? "checked" : ""}> <span>${esc(n)}</span></label>`).join("")}</div><label class="meta">Note (optional)<input id="rtON" class="f" maxlength="300"></label>`, async () => {
+    const o = (document.querySelector("input[name=rtO]:checked") || {}).value || "other"; let sig = {}, sc0 = null;
+    try { const D = await retData(true); const r = D.rows.find(z => z.id === x.id); if (r) { sig = r.sig; sc0 = r.score; } } catch (e) {}
+    try { await SB.rpc("log_retention", { p_student: x.id, p_kind: "outcome", p_outcome: o, p_score: sc0, p_signals: sig, p_note: clean($("#rtON").value, 300) }); } catch (e) {}
+    RET = null; await done(); }, "Archive"); }
 /* 3.2 Finances: cards, statements, reimbursements, paper receipts, and a check of what's missing */
 function stmtParse(text) { const rows = parseTable(text).filter(r => r.some(c => String(c).trim())); const out = [];
   const dOf = v => { v = String(v || "").trim(); let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(v); if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`; m = /^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(v); if (m) { const y = m[3].length === 2 ? "20" + m[3] : m[3]; return `${y}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}`; } return null; };
@@ -6596,11 +6886,13 @@ async function ownerHome(h, bx) { if (OH.per == null) OH.per = store.get("ckr:oh
     <div class="ofcols ohcols3">${homeSec("Fleet use", `<div id="ohFleet"><div class="ofrow meta">Loading…</div></div>`, `<a href="#aircraft">Aircraft</a>`, "s-docs")}
       ${homeSec("Instructors", `<div id="ohIns"><div class="ofrow meta">Loading…</div></div>`, "", "s-stu")}
       ${homeSec("Students by stage", `<div id="ohStage"><div class="ofrow meta">Loading…</div></div>`, `<a href="#home">Students</a>`, "s-stu")}</div>
+    ${retOn() ? homeSec("Students who may quit", `<div id="retBox"><div class="ofrow meta">Working it out…</div></div>`, "", "s-unpaid retsec") : ""}
     <span id="dhNeedT" hidden><span class="statn"></span><span class="stats"></span></span></div>`;
   { const hero = h.querySelector(".ofhero"); if (hero) hero.insertAdjacentHTML("beforeend", `<div class="dhacts"><span class="seg sm" id="ohPer">${[["month", "This month"], ["quarter", "Quarter"], ["year", "Year"]].map(([k, t]) => `<button type="button" data-ohp="${k}" class="${OH.per === k ? "on" : ""}">${t}</button>`).join("")}</span>${typeof openReportDlg === "function" ? `<button class="btn" id="ohRep">Training report</button>` : ""}<button class="btn ghost" id="ohMine" title="Your own day as an instructor: today's schedule, students and dual given">My instructor view</button></div>`); }
   h.querySelectorAll("[data-ohp]").forEach(b => b.onclick = () => { OH.per = b.dataset.ohp; store.set("ckr:ohPer", OH.per); ownerHome(h, $("#dashAlerts")); });
   { const r = $("#ohRep"); if (r) r.onclick = openReportDlg; const mi = $("#ohMine"); if (mi) mi.hidden = !caps().teach; if (mi) mi.onclick = async () => { await loadMyPrefs(); MYPREF.set = { ...(MYPREF.set || {}), ownerHome: false }; await saveMyPrefs(); renderOverview(); }; }
   { const slot = h.querySelector("#dhNeeds .oflist"); if (slot) { const cn = caps().teach ? coverNew(null) : [], n = cn.reduce((a, z) => a + z.pts.length, 0); if (n) slot.insertAdjacentHTML("afterbegin", `<div class="mxw cvpush"><span><b>${n} new “What to cover” point${n === 1 ? "" : "s"}</b> from other instructors. Take the ones you like.</span><button class="btn xs" data-cvrev="">Review</button></div>`); if (bx) slot.appendChild(bx); } }
+  { const rb = h.querySelector("#retBox"); if (rb) retFill(rb); }
   // the numbers
   try { await loadAircraft(); await loadHolds(); } catch (e) {}
   let bk = []; try { const { data } = await SB.from("bookings").select("*").eq("school_id", sc.id).gte("starts", localIso(from12)); bk = data || []; } catch (e) {}
@@ -7338,12 +7630,61 @@ function avLessonHtml(a, topics) {
 
 /* ----- Aircraft tab ----- */
 /* a short, plain privacy note: shown from the sign-in screen, the School tab and Help */
-const PRIVACY = `<h3 style="font-size:22px">Privacy</h3>
-  <p style="margin:0"><b>What's stored:</b> your name, email and school; your students' names and training records (lessons, grades, hours, remarks, endorsement dates); your school's aircraft and syllabi. Passwords are handled by Supabase and never seen by the app.</p>
-  <p style="margin:0"><b>Who sees it:</b> only people at your school. Students are private to the instructor who added them unless shared, and admins see the whole school. In 2.0, students see only their own student-safe summary, and office staff see only what the front desk needs. Instructor-only notes are never shown to students. Other schools never see your data.</p>
-  <p style="margin:0"><b>Where it lives:</b> in your school's Supabase database, protected by row-level security that the database enforces. It's not sold, shared or used for advertising. The weather finder asks public aviation weather services for airport weather only.</p>
-  <p style="margin:0"><b>Your choices:</b> download a backup any time (School tab). <b>Delete my account</b> (School tab, You) removes your account; your students move to another instructor at your school so their training records aren't lost.</p>
-  <p class="meta" style="margin:0">Questions? Ask your school's admin.</p>`;
+const PRIVACY = `<h3 style="font-size:22px">Privacy policy</h3>
+  <p style="margin:0">Effective <span class="ph">[EFFECTIVE DATE]</span>. This policy explains what Clearing Turn stores, why, who can see it and what you can do about it. Clearing Turn is made by <span class="ph">[BUSINESS NAME]</span> ("we", "us").</p>
+  <h4 class="lgh">Who this covers</h4>
+  <p style="margin:0">Clearing Turn is software for flight schools, flying clubs and independent flight instructors (each a "school"). The school decides what to record about its students, renters and staff, and it controls that information. We store and process it for the school. If you are a student, renter or staff member, your school is your first contact for questions about your records.</p>
+  <h4 class="lgh">What we store</h4>
+  <ul class="lgul">
+  <li><b>Account details:</b> your name, email address and role at your school. Sign-in and passwords are handled by our database provider; we never see your password.</li>
+  <li><b>Contact and personal details</b> a school enters: phone numbers, address, birthday, emergency contact and notes.</li>
+  <li><b>Pilot and identity documents:</b> pilot certificate details, medical certificate class and expiry date, driver's license or passport number, proof of citizenship (needed for TSA flight training rules) and photos or scans of these documents.</li>
+  <li><b>Training records:</b> lessons, grades, remarks, homework, quiz results, endorsements, logbook entries, flight hours, knowledge test results and stage checks.</li>
+  <li><b>Schedule and aircraft records:</b> bookings, Hobbs and tach times, squawks, inspections, parts and maintenance work.</li>
+  <li><b>Money records:</b> charges, payments recorded by the school, balances, fuel and expense records, receipt photos, and the last 4 digits of a school's payment cards. Card payments go through the school's own payment page; Clearing Turn never receives full card numbers.</li>
+  <li><b>Retention signals:</b> a "likely to quit" score worked out from activity already in the app (flying gaps, bookings, cancellations, grades, balance) and why a student left. Only the school's owner and office see this, never students or instructors.</li>
+  <li><b>Logbook files you choose to bring in:</b> the file is read on your device; only the totals you approve are saved.</li>
+  <li><b>On your device:</b> your settings and recent screens are kept in your browser's storage so the app opens quickly and works without signal.</li>
+  <li><b>Technical logs:</b> our hosting and database providers keep standard logs (IP address, time, the request made) to run and protect the service.</li>
+  </ul>
+  <p style="margin:0">We do not use advertising trackers or third-party analytics.</p>
+  <h4 class="lgh">How we use it</h4>
+  <ul class="lgul">
+  <li>To run Clearing Turn for your school: scheduling, training records, notices, reports and backups.</li>
+  <li>To send the notices your school turns on, in the app and by email or text message.</li>
+  <li>To keep the service secure, prevent misuse and fix problems.</li>
+  <li>To answer support requests.</li>
+  <li>To meet legal obligations.</li>
+  </ul>
+  <p style="margin:0">We do not sell personal information, and we do not share it for advertising.</p>
+  <h4 class="lgh">Who can see it</h4>
+  <ul class="lgul">
+  <li><b>People at your school, by role.</b> Each role sees only what its job needs, and the database enforces these rules. Students see their own student-safe summary. Instructors see their own students unless a student is shared. Owners and office staff see what the school's settings allow. Other schools never see your school's data.</li>
+  <li><b>Service providers</b> that run parts of Clearing Turn for us, under contracts that limit their use of the data: Supabase (database, sign-in and file storage), Netlify (hosting the app), Resend (email notices, if your school turns them on), Twilio (text messages, if your school turns them on) and Google Fonts (typefaces). Weather lookups send airport identifiers only to aviationweather.gov. <span class="ph">[ADD: the payment processor for Clearing Turn subscriptions, if any.]</span></li>
+  <li><b>When the law requires it</b>, such as a valid court order, or to protect someone's safety.</li>
+  <li><b>If the business changes hands</b>, the new owner must keep this policy's promises or tell you first.</li>
+  </ul>
+  <h4 class="lgh">Sensitive information</h4>
+  <p style="margin:0">Identity numbers, document scans and medical details are visible only to staff the school allows. Schools should collect only what they need, for example what TSA rules require of flight training providers. A school can delete a document or number at any time.</p>
+  <h4 class="lgh">Children</h4>
+  <p style="margin:0">Clearing Turn is not for children under 13. Student pilots aged 13 to 17 may use it only when their school has the consent of a parent or guardian. If you believe a child under 13 has an account, contact us and we will delete it.</p>
+  <h4 class="lgh">How long we keep it</h4>
+  <p style="margin:0">We keep a school's records while its account is open, so training and logbook records stay complete. A school can export everything at any time. After a school closes its account, we delete its data within [90] days, and backups expire within a further [30] days. An instructor's own records of training given (14 CFR 61.189) stay available to that instructor.</p>
+  <h4 class="lgh">Security</h4>
+  <p style="margin:0">Data is sent over encrypted connections and stored encrypted by our database provider. Row-level security in the database limits each person to what their role allows. Owners can turn on two-step sign-in and make password-protected backups. If a breach affects your information, we will tell your school, and you where the law requires, without undue delay.</p>
+  <h4 class="lgh">Your choices and rights</h4>
+  <ul class="lgul">
+  <li><b>See, correct or export</b> your information: ask your school, or use the export tools in the app.</li>
+  <li><b>Delete your account:</b> School tab, then You, then Delete my account. Training records your school must keep stay with the school.</li>
+  <li><b>Notices:</b> turn email or text notices on or off in your settings.</li>
+  <li>Depending on where you live, you may have further rights, such as knowing what we hold about you or asking us to delete it. Contact us at <span class="ph">[CONTACT EMAIL]</span> and we will respond within the time the law allows. We will not treat you differently for using these rights.</li>
+  </ul>
+  <h4 class="lgh">Where it is stored</h4>
+  <p style="margin:0">Your information is stored in the United States <span class="ph">[CONFIRM: the region of your Supabase project]</span>.</p>
+  <h4 class="lgh">Changes</h4>
+  <p style="margin:0">If this policy changes, we will post the new version here with a new effective date and tell schools in the app before it takes effect.</p>
+  <h4 class="lgh">Contact</h4>
+  <p style="margin:0"><span class="ph">[BUSINESS NAME]</span>, <span class="ph">[MAILING ADDRESS]</span>, <span class="ph">[CONTACT EMAIL]</span>.</p>`;
 function openPrivacy() { const el = $("#shareBody"); el.innerHTML = `<div style="display:grid;gap:10px">${PRIVACY}</div><div class="row" style="margin-top:12px"><button class="btn pri" data-close>Close</button></div>`; $("#shareDlg").classList.add("on", "ontop"); el.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $("#shareDlg").classList.remove("on", "ontop")); }
 function openDeleteAccount() {
   const sc = school(), mine = STUDENTS.filter(z => z.created_by === ME).length;
@@ -8591,6 +8932,8 @@ async function buildStudentView(x, y, plan) {
       const why = flt ? "More practice" : q && q.pct != null ? "Quiz review" : "Review";
       hw.push({ id: `w|${k}|${flt ? "g" + g : q && q.pct != null ? "q" + Math.round(q.pct) : "r"}|${when}`.slice(0, 200), kind: "fix", k, title: topicTitle(k), src: refs(k), practice: practiceLine(k, flt), why, from: lname(l), d: r.date || "" }); });
     if (r.sn && String(r.sn).trim() && hw.filter(z => z.note).length < 2) hw.push({ id: `n|${l.id}|${when}`.slice(0, 200), kind: "note", note: String(r.sn).trim().slice(0, 600), from: lname(l), d: r.date || "" }); });
+  try { const tl = await acsTasks(), tn = c => (tl.find(t => t.code === c) || {}).name || ""; ((n.kt || {}).missed || []).filter(m => !m.done).forEach(m => { const t = ktCodeTask(m.code), k = t ? Object.keys(QB || {}).find(z => ((QB[z] || {}).acs || []).includes(t)) || "" : "";
+    hw.push({ id: `kt|${m.code}`.slice(0, 200), kind: "fix", k, title: `Knowledge test ${m.code}${t && tn(t) ? ": " + tn(t) : ""}`, src: k ? refs(k) : [], practice: "Review it until you can explain it in your own words; your instructor goes over it with you before the checkride.", why: "Missed on your knowledge test", from: "", d: (n.kt || {}).date || "" }); }); } catch (e) {}
   Object.entries(plan.F || {}).forEach(([k, f]) => { if (f.on && !hw.some(z => z.k === k) && topicOf(k)) hw.push({ id: `f|${k}`.slice(0, 200), kind: "fix", k, title: topicTitle(k), src: refs(k), practice: practiceLine(k, true), why: "Your instructor wants you to focus on this", from: "", d: "" }); });
   const open = l => !["done", "credit", "skip"].includes((L[l.id] || {}).st) && !l.endorse, i0 = nx ? ls.findIndex(l => l.id === nx.id) : -1;
   const ahead = i0 < 0 ? [] : [ls[i0], ...ls.slice(i0 + 1).filter(open)].slice(0, 2);
@@ -9287,15 +9630,58 @@ function caps() {
 
 /* ================= 2.2: terms, activity log, two-step sign-in, logo, export, moving students, help per plan ================= */
 const TERMS = `<h3 style="font-size:22px">Terms of service</h3>
-  <p style="margin:0">Plain language, short. Using Clearing Turn means you agree to this.</p>
-  <p style="margin:0"><b>It's a training aid, not the FAA.</b> Clearing Turn helps you plan, grade and record training. It doesn't replace the regulations, the ACS, the POH or your own judgment as an instructor or pilot in command. Endorsements and logbook entries are your responsibility; the app helps you write them.</p>
-  <p style="margin:0"><b>Weather and performance numbers are for planning only.</b> Always get an official briefing and check the POH before you fly.</p>
-  <p style="margin:0"><b>Your data stays yours.</b> Your school's records belong to your school; your instructor records (14 CFR 61.189) stay with you even if you leave. You can export them any time, and nothing is deleted automatically.</p>
-  <p style="margin:0"><b>Be fair with other people's information.</b> Only add students and staff who know they're being added, and keep instructor-only notes professional.</p>
-  <p style="margin:0"><b>Keep your account safe.</b> Use a strong password, don't share it, and turn on two-step sign-in if you're an admin.</p>
-  <p style="margin:0"><b>Money.</b> Billing records what your school charges and receives. It doesn't move money; your school is responsible for its prices, receipts and taxes.</p>
-  <p style="margin:0"><b>No warranty.</b> We work hard to keep the app correct and available, but it's provided as is. Keep your own backups (School tab) for anything you can't afford to lose.</p>
-  <p style="margin:0"><b>Changes.</b> If these terms change, the app tells you in What's new.</p>`;
+  <p style="margin:0">Effective <span class="ph">[EFFECTIVE DATE]</span>. These terms are an agreement between you and <span class="ph">[BUSINESS NAME]</span> ("we", "us"), the maker of Clearing Turn. By creating an account or using Clearing Turn, you agree to them.</p>
+  <h4 class="lgh">Who can use Clearing Turn</h4>
+  <p style="margin:0">You must be at least 18 to create a school account. Students under 18 may use Clearing Turn only through a school that has a parent's or guardian's consent. If you set up a school, you confirm you have the authority to act for it.</p>
+  <h4 class="lgh">Accounts</h4>
+  <p style="margin:0">Keep your password private and use a strong one. You are responsible for what happens under your account. Owners should turn on two-step sign-in. Tell us at <span class="ph">[CONTACT EMAIL]</span> if you think your account has been used without permission.</p>
+  <h4 class="lgh">The school's responsibilities</h4>
+  <p style="margin:0">The school that sets up Clearing Turn agrees to:</p>
+  <ul class="lgul">
+  <li>Add only people who know they are being added, and give them any notice the law requires.</li>
+  <li>Collect only the personal information it needs, and keep it accurate.</li>
+  <li>Follow the rules that apply to it, including FAA and TSA requirements.</li>
+  <li>Decide its own prices, collect its own payments and handle its own taxes.</li>
+  <li>Keep instructor-only notes professional.</li>
+  </ul>
+  <h4 class="lgh">A training aid, not the FAA</h4>
+  <p style="margin:0">Clearing Turn helps you plan, grade, schedule and record flight training. It does not replace federal aviation regulations, the Airman Certification Standards, the airplane's flight manual, maintenance records required by law or anyone's judgment as an instructor, pilot in command or mechanic.</p>
+  <ul class="lgul">
+  <li><b>Weather, weight and balance and performance figures are for planning only.</b> Get an official weather briefing and check the flight manual before every flight.</li>
+  <li><b>Endorsements and logbook entries</b> are the instructor's and pilot's responsibility. The app helps write them; the person signing must check them.</li>
+  <li><b>Airworthiness</b> stays the responsibility of the owner or operator and the pilot in command (14 CFR 91.403 and 91.7). Due dates and forecasts in the app are reminders, not maintenance records.</li>
+  <li><b>Predictions</b>, such as 100-hour forecasts and the likely-to-quit score, are estimates to help people decide, not facts.</li>
+  </ul>
+  <h4 class="lgh">Acceptable use</h4>
+  <p style="margin:0">Do not use Clearing Turn to break the law, harass anyone, store content you have no right to store, try to reach another school's data, interfere with the service, or copy or resell the software.</p>
+  <h4 class="lgh">Fees</h4>
+  <p style="margin:0"><span class="ph">[PRICING: describe plans, what each costs and how often it is billed.]</span> Fees are billed through <span class="ph">[PAYMENT PROCESSOR]</span>. You can cancel at any time; your plan runs to the end of the period already paid. <span class="ph">[REFUND POLICY.]</span> We will give at least 30 days' notice of any price change. Test and demo versions are free and may be reset.</p>
+  <h4 class="lgh">Money between a school and its customers</h4>
+  <p style="margin:0">Billing in Clearing Turn records what a school charges and receives. Clearing Turn does not move money between a school and its students or renters; payments go through the school's own payment page or methods. Disputes over a school's charges are between the school and its customer.</p>
+  <h4 class="lgh">Your data</h4>
+  <p style="margin:0">Your school's records belong to your school. You give us permission to store, process and display them only to provide Clearing Turn to you. You can export your data at any time. After an account is closed, we keep the data for [90] days so it can be recovered or exported, then delete it as described in the privacy policy.</p>
+  <h4 class="lgh">Our software</h4>
+  <p style="margin:0">Clearing Turn, its design and its content belong to <span class="ph">[BUSINESS NAME]</span>. You may use it while your account is active. If you send us ideas or feedback, we may use them without owing you anything.</p>
+  <h4 class="lgh">Features marked Coming soon</h4>
+  <p style="margin:0">Features marked Coming soon or test are not finished. They may change or be removed, and they may not work as described.</p>
+  <h4 class="lgh">Other services</h4>
+  <p style="margin:0">Some features rely on other companies, such as email and text message providers, weather services and payment pages. Their own terms apply to them, and we are not responsible for their services.</p>
+  <h4 class="lgh">Availability and changes</h4>
+  <p style="margin:0">We work to keep Clearing Turn available and correct, but we do not promise it will always be available or free of errors. We may improve or change features. If we make a change that significantly reduces what a paid plan includes, we will tell you first. Keep your own backups (School tab) of anything you can't afford to lose.</p>
+  <h4 class="lgh">Disclaimers</h4>
+  <p style="margin:0">Clearing Turn is provided as is. To the extent the law allows, we disclaim all warranties not stated in these terms, including fitness for a particular purpose.</p>
+  <h4 class="lgh">Limits on liability</h4>
+  <p style="margin:0">To the extent the law allows, we are not liable for indirect, incidental or consequential losses, or for lost profits or data. Our total liability for any claim is limited to the fees you paid us in the 12 months before the claim. Nothing in these terms limits liability that cannot be limited by law.</p>
+  <h4 class="lgh">Indemnity</h4>
+  <p style="margin:0">The school agrees to cover our reasonable costs if a claim against us arises from the school's records, its use of Clearing Turn in breach of these terms, or its breach of the law.</p>
+  <h4 class="lgh">Ending the agreement</h4>
+  <p style="margin:0">You can close your account at any time. We may suspend or close an account that breaks these terms, after a warning where reasonable. The sections on your data, disclaimers, limits on liability and indemnity continue after the agreement ends.</p>
+  <h4 class="lgh">Law and disputes</h4>
+  <p style="margin:0">These terms are governed by the laws of <span class="ph">[STATE]</span>, without regard to its conflict of law rules. Disputes will be resolved in the courts of <span class="ph">[COUNTY, STATE]</span>, unless the law where you live gives you the right to bring a claim there.</p>
+  <h4 class="lgh">Changes to these terms</h4>
+  <p style="margin:0">If these terms change, we will post the new version with a new effective date and tell schools in the app at least 30 days before material changes take effect. Continuing to use Clearing Turn after that means you accept them.</p>
+  <h4 class="lgh">Contact</h4>
+  <p style="margin:0"><span class="ph">[BUSINESS NAME]</span>, <span class="ph">[MAILING ADDRESS]</span>, <span class="ph">[CONTACT EMAIL]</span>.</p>`;
 function openTerms() { const el = $("#shareBody"); el.innerHTML = `<div style="display:grid;gap:10px">${TERMS}<hr style="border:0;border-top:1px solid var(--line);margin:6px 0">${PRIVACY}</div><div class="row" style="margin-top:12px"><button class="btn pri" data-close>Close</button></div>`; $("#shareDlg").classList.add("on", "ontop"); el.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $("#shareDlg").classList.remove("on", "ontop")); }
 
 /* ---------- activity log (admins): role changes, removals, reinstates, settings, moves ---------- */
@@ -9945,7 +10331,7 @@ const SCT = [["you", "You"], ["logbook", "Logbook"], ["school", "School"], ["set
 function schoolTabsHtml(admin) { const cur = store.get("ckr:sct", admin ? "school" : "you"); return `<nav class="segtabs scnav" role="tablist">${SCT.filter(([k]) => (admin || anySet() || k !== "setup") && (k !== "logbook" || caps().teach)).map(([k, t]) => `<button role="tab" data-sct-go="${k}" class="${cur === k ? "on" : ""}">${t}</button>`).join("")}</nav>`; }
 function bindSchoolTabs(el, admin) {
   let cur = store.get("ckr:sct", admin ? "school" : "you"); if (!admin && !anySet() && cur === "setup") cur = "you";
-  const show = k => { el.querySelectorAll(".sct").forEach(d => d.hidden = d.dataset.sct !== k); el.querySelectorAll("[data-sct-go]").forEach(b => b.classList.toggle("on", b.dataset.sctGo === k)); store.set("ckr:sct", k); if (k === "logbook" && $("#myLb")) renderLogbook($("#myLb")); };
+  const show = k => { el.querySelectorAll(".sct").forEach(d => d.hidden = d.dataset.sct !== k); el.querySelectorAll("[data-sct-go]").forEach(b => b.classList.toggle("on", b.dataset.sctGo === k)); store.set("ckr:sct", k); if (k === "logbook" && $("#myLb")) { renderLogbook($("#myLb")); renderMyPrior($("#myPrior")); } };
   el.querySelectorAll("[data-sct-go]").forEach(b => b.onclick = () => show(b.dataset.sctGo)); show(cur);
   if (OPEN_ALL()) el.querySelectorAll(".sct").forEach(d => d.hidden = false); // older function tests see every section at once
 }
@@ -9969,7 +10355,7 @@ function setupHtml() {
   const sel = (id, opts, cur, attr) => `<select class="f" ${id ? `id="${id}"` : ""} ${attr || ""}>${opts.map(([v, t]) => `<option value="${v}" ${String(cur) === String(v) ? "selected" : ""}>${t}</option>`).join("")}</select>`;
   let _n = 0; return (`<div id="setupBox" class="setwrap">${setSearchHtml()}<p class="meta setsaved">Changes save as soon as you make them. Nothing here deletes data: turning something off only hides it.</p>
     ${sec(1, "Your operation", "Sets which parts of the app your school uses. Pick the closest fit, then fine-tune below.",
-      `<div class="kindpick">${Object.entries(KINDS).filter(([id]) => L ? ["cfi", "group"].includes(id) : id !== "group").map(([id, v]) => `<button type="button" class="kindbtn ${k === id ? "on" : ""}" data-kind="${id}"><b>${esc(v.label)}</b><span class="meta">${esc(v.sub)}</span></button>`).join("")}</div>
+      `<div class="tplrow"><span class="meta">${(st.setup || {}).tpl ? `Set up from: <b>${esc((SETUP_TPL.find(z => z.k === st.setup.tpl) || {}).n || "a template")}</b>.` : "Quickest: start from a ready-made set-up."}</span><button type="button" class="btn xs" id="tplOpen">${(st.setup || {}).tpl ? "Pick another set-up" : "Start from a set-up"}</button></div><div class="kindpick">${Object.entries(KINDS).filter(([id]) => L ? ["cfi", "group"].includes(id) : id !== "group").map(([id, v]) => `<button type="button" class="kindbtn ${k === id ? "on" : ""}" data-kind="${id}"><b>${esc(v.label)}</b><span class="meta">${esc(v.sub)}</span></button>`).join("")}</div>
       ${L ? `<p class="meta" style="margin:8px 0 0">This release is for instructors and students. Office, billing, payroll and prospects come in a later release.</p>` : ""}<details class="setmore" ${st.features ? "open" : ""} ${L ? "hidden" : ""}><summary>Turn single features on or off</summary>
         <div class="featlist">${FEATS.map(([id, n, d]) => `<label class="ckl"><input type="checkbox" data-feat="${id}" ${f[id] ? "checked" : ""}> <span><b>${esc(n)}</b> <span class="meta">${esc(d)}</span></span></label>`).join("")}</div></details>
       <p class="meta" id="setMsg" style="margin:6px 0 0"></p>`)}
@@ -10000,6 +10386,7 @@ function setupHtml() {
       + row("Fly at least every", "Renters who haven't flown here in this many days are asked to book a checkout first.", sel("setRrDays", [[0, "No rule"], [30, "30 days"], [60, "60 days"], [90, "90 days"], [180, "180 days"]], (st.renterRules || {}).days ?? 0))
       + row("Club checkout every", "Renters are reminded when their checkout with an instructor comes due.", sel("setRrMo", [[0, "No rule"], [6, "6 months"], [12, "12 months"], [24, "24 months"]], (st.renterRules || {}).checkoutMonths ?? 0)))}
     ${L ? "" : sec(9, "Public page", "A page anyone can open, with your programs and prices and a form to ask for a discovery flight. Requests land in Prospects and you get a notice.", pubPageHtml(st.pub || {}))}
+    ${sec(9, "Move from another system", "Bring students, renters, airplanes, bookings, past flights, balances and training notes over from the app you use now.", `<div id="mvBox"></div>`)}
     ${L ? "" : sec(9, "Import students", "Bring students over from a spreadsheet: names, contact details, hours they've already flown and opening balances.", `<div id="stImpBox">${importHtml()}</div>`)}
     ${sec(9, "Text and email notices", "In-app notices (the bell) always work. Texts and email go out too once you turn them on here.", messagingHtml().replace(/^<h3[^>]*>.*?<\/h3>/, ""))}
     ${moreSetupHtml(true)}
@@ -10016,7 +10403,7 @@ function bindSetup(sc) {
     bindMessaging(sc, sv);
     { const cr = $("#setClub"); if (cr) cr.onchange = () => sv({ clubRules: String(cr.value || "").replace(/[<>]/g, "").trim().slice(0, 3000) }, "Club rules saved."); }
     { const a1 = $("#setRrDays"), a2 = $("#setRrMo"); if (a1) { const f2 = () => sv({ renterRules: { days: +a1.value, checkoutMonths: +a2.value } }, "Renter rules saved."); a1.onchange = f2; a2.onchange = f2; } }
-    bindPubPage(sc, sv); bindImport();
+    bindPubPage(sc, sv); bindImport(); { const mb = $("#mvBox"); if (mb) mvPaint(mb); }
     $("#setIns").onchange = e => sv({ insReq: e.target.checked }, e.target.checked ? "Insurance is now on every student's checklist." : "Insurance is no longer required.");
     $("#setPhone").onchange = e => { const v = String(e.target.value || "").replace(/[^0-9+()\-. x]/g, "").trim().slice(0, 30); if (v && v.replace(/\D/g, "").length < 7) return alertMsg("That phone number looks too short."); e.target.value = v; sv({ officePhone: v }, v ? "Office phone saved." : "Office phone removed."); };
     if ($("#setPer")) $("#setPer").onchange = e => sv({ period: { ...perOf(), every: e.target.value } }, "Period saved.");
@@ -10029,6 +10416,7 @@ function bindSetup(sc) {
     document.querySelectorAll("[data-dur]").forEach(x => x.onchange = () => sv({ durations: { ...(settingsOf().durations || {}), [x.dataset.dur]: +x.value } }, "Default length saved.")); }
   const save = async (patch, note) => { const st = { ...(sc.settings || {}), ...patch }; const { error } = await SB.from("schools").update({ settings: st }).eq("id", sc.id);
     if (error) return msg(/settings|schema cache|column/i.test(error.message || "") ? "This needs the 2.0 database update: run schema.sql again in Supabase." : errText(error)); sc.settings = st; store.set("ckr:schools", SCHOOLS); try { syncRoutes(); } catch (e) {} try { paintTabs(); } catch (e) { console.warn(e); } renderSchool(true); setTimeout(() => { const m2 = $("#setMsg"); if (m2) m2.textContent = note || "Saved."; }, 30); };
+  { const to = box.querySelector("#tplOpen"); if (to) to.onclick = openSetupTemplates; }
   box.querySelectorAll("[data-kind]").forEach(b => b.onclick = () => save({ kind: b.dataset.kind, features: null }, `Set up as ${KINDS[b.dataset.kind].label}.`));
   box.querySelectorAll("[data-feat]").forEach(c => c.onchange = () => { const f = { ...((sc.settings || {}).features || {}) }; f[c.dataset.feat] = c.checked; save({ features: f }); });
   box.querySelectorAll("[data-route]").forEach(c => c.onchange = () => { const h = new Set((sc.settings || {}).hideRoutes || []); c.checked ? h.delete(c.dataset.route) : h.add(c.dataset.route); save({ hideRoutes: [...h] }); });
@@ -10978,11 +11366,14 @@ async function renderStuIacra(box) {
   const [fl, pr, sl] = await Promise.all([loadMyFlights2(null, null).catch(() => []), SB.from("student_prior").select("*").eq("student_id", sid).maybeSingle(), SB.from("student_log").select("*").eq("student_id", sid)]);
   if (!box.isConnected) return; const prior = (pr.data || {}).data || {}, sum = iacraOf(fl, prior, sl.data || []), known = Object.keys(prior).length;
   box.innerHTML = `<div class="stucard"><span class="sk">Flight time from before</span><p class="meta" style="margin:2px 0 8px">Totals from your logbook before you started here. Leave anything you don't know blank.</p>
-      ${known ? `<p style="margin:0 0 6px">${PRIOR_F.filter(([k]) => prior[k] != null).map(([k, t]) => `${esc(t)}: <b>${k === "flights" || /Ldg/i.test(k) ? prior[k] : fmtH(+prior[k])}</b>`).join(" · ")}</p>` : ""}<button class="btn" id="prEdit">${known ? "Change" : "Add my earlier time"}</button></div>
+      ${known ? `<p style="margin:0 0 6px">${PRIOR_F.filter(([k]) => prior[k] != null).map(([k, t]) => `${esc(t)}: <b>${k === "flights" || /Ldg/i.test(k) ? prior[k] : fmtH(+prior[k])}</b>`).join(" · ")}</p>` : ""}<div class="row"><button class="btn" id="prEdit">${known ? "Change" : "Type in my earlier time"}</button><button class="btn" id="prFileS">From my logbook file</button></div>${prior.note ? `<p class="meta" style="margin:6px 0 0">${esc(prior.note)}</p>` : ""}</div><div id="stuKt"></div>
     <div class="stucard"><span class="sk">IACRA summary</span><p class="meta" style="margin:2px 0 8px">The Record of Pilot Time section of FAA Form 8710-1 (Airplanes), from your earlier time plus every flight here. <b>Check every number against your own logbook before you submit to the FAA.</b> Blank means not entered.</p>
       <table class="iacra"><thead><tr><th>Record of pilot time</th><th>Airplanes</th></tr></thead><tbody>${PRIOR_F.map(([k, t]) => `<tr><td>${esc(t)}</td><td>${sum[k] != null ? (k === "flights" || /Ldg/i.test(k) ? Math.round(sum[k]) : lr1(sum[k])) : `<span class="meta">not entered</span>`}</td></tr>`).join("")}</tbody></table>
       <button class="btn" id="iaX" style="margin-top:8px">Download (Excel)</button></div>`;
   $("#iaX").onclick = () => downloadBlob("IACRA pilot time summary.xlsx", makeXlsx([{ name: "Record of Pilot Time", rows: [["Record of pilot time", "Airplanes"], ...PRIOR_F.map(([k, t]) => [t, sum[k] != null ? lr1(sum[k]) : "not entered"]), ["", ""], ["Check every number against your own logbook before you submit to the FAA.", ""]] }]));
+  $("#prFileS").onclick = () => openLogImport("student", async S => { const d = priorFromSum(S); const r = pr.data ? await SB.from("student_prior").update({ data: d }).eq("student_id", sid) : await SB.from("student_prior").insert({ student_id: sid, school_id: STU.school_id, data: d });
+    if (r.error) throw new Error(/student_prior|schema cache|does not exist/i.test(r.error.message || "") ? "This needs the database update." : errText(r.error)); bkToast("Saved."); renderStuIacra(box); });
+  renderStuKt($("#stuKt"));
   $("#prEdit").onclick = () => dlgShell("Flight time from before", `<p class="meta" style="margin:0">From your logbook totals. Every box is optional.</p><div class="sgrid">${PRIOR_F.map(([k, t]) => `<label class="meta">${esc(t)}<input type="number" inputmode="decimal" min="0" max="30000" step="${k === "flights" || /Ldg/i.test(k) ? 1 : 0.1}" data-pr="${k}" value="${prior[k] ?? ""}"></label>`).join("")}</div>`, async () => {
     const d = {}; document.querySelectorAll("[data-pr]").forEach(i => { const v = String(i.value || "").trim(); if (v === "") return; const x = +v; if (!isFinite(x) || x < 0 || x > 30000) throw new Error("Hours are 0 to 30,000."); d[i.dataset.pr] = Math.round(x * 10) / 10; });
     if (d.dual != null && d.total != null && d.dual > d.total + 0.05) throw new Error("Instruction received can't be more than total time."); if (d.solo != null && d.total != null && d.solo > d.total + 0.05) throw new Error("Solo can't be more than total time.");
@@ -12718,7 +13109,7 @@ document.addEventListener("keydown", e => { if (!school() || STU || RENT || myPr
    ===================================================================================== */
 const itSet = () => ({ brief: true, voice: true, report: true, ...(settingsOf().instrTools || {}) });
 const rbSet = () => ({ on: true, weeks: 1, ...(settingsOf().rebook || {}) });
-const rdSet = () => ({ on: true, at: 75, who: "chief", ...(settingsOf().readiness || {}) });
+const rdSet = () => ({ on: true, at: 75, who: "chief", rusty: 3, ...(settingsOf().readiness || {}) });
 const tgSet = () => ({ hours: 0, flights: 0, students: 0, use: 0, ...((settingsOf().stats || {}).targets || {}) });
 const wkSet = () => ({ on: false, day: 1, to: "owner", ...(settingsOf().weekly || {}) });
 const rmSet = () => ({ on: true, hours: 24, students: true, renters: true, instructors: true, ...(settingsOf().reminders || {}) });
@@ -12759,7 +13150,12 @@ function easeSetupSecs(sec, row, sel) { const L = isLite(), f = feats(), sw = (i
     sec("training", "Checkride readiness", "Students closest to their checkride, by how much of the training plan is done. Shows on Statistics and on the dashboard.",
       row("Show the readiness board", "", sw("rdOn", rd.on))
       + row("Close to the checkride from", "Students at or past this share of their plan are marked close.", sel("rdAt", [[50, "50%"], [60, "60%"], [70, "70%"], [75, "75%"], [80, "80%"], [90, "90%"]], rd.at))
-      + row("Who sees it", "Each instructor sees only their own students.", sel("rdWho", [["chief", "The owner and chief instructors"], ["all", "Every instructor too"]], rd.who))),
+      + row("Who sees it", "Each instructor sees only their own students.", sel("rdWho", [["chief", "The owner and chief instructors"], ["all", "Every instructor too"]], rd.who))
+      + row("Flag rusty tasks in checkride prep", "A task graded earlier but not flown or asked again in this many checkride prep lessons shows under Getting rusty, so it gets a refresher before the checkride. Only in checkride prep.", sel("rdRusty", [[0, "Off"], [2, "After 2 lessons"], [3, "After 3 lessons"], [4, "After 4 lessons"], [5, "After 5 lessons"]], rd.rusty))),
+    sec("training", "Stage checks", "An instructor taps Ready for stage check on the training plan when the next stage check is due; the people who give stage checks get a notice and see it on their dashboard, then record the result, which marks the stage check lesson done.",
+      row("Use stage check requests", "", sw("scOn", scSet().on))
+      + row("Who gives stage checks", "", sel("scWho", [["chief", "The owner and chief instructors"], ["any", "Any instructor"]], scSet().who))
+      + row("Must be someone other than the student's own instructor", "Part 141 schools need this; many Part 61 schools do it too.", sw("scOther", scSet().other))),
     sec("schedule", "Book the same again", "A button on finished and booked lessons that opens a new booking with the same student, instructor, airplane, time and length, a week or more later.",
       row("Show “Book the same again”", "", sw("rbOn", rb.on))
       + row("How far ahead", "The new booking starts this far after the original; you can still change it.", sel("rbWeeks", [[1, "1 week"], [2, "2 weeks"], [3, "3 weeks"], [4, "4 weeks"]], rb.weeks))),
@@ -12812,6 +13208,12 @@ function easeSetupSecs(sec, row, sel) { const L = isLite(), f = feats(), sw = (i
       + row("Whole-school calendar for the office and owner", "A link with every booking at the school.", sw("clSchool", cl.school))),
     sec("owner", "Goals on the charts", "Monthly goals show as a marker on the Statistics charts and as gauges at the top. Leave a goal at 0 to hide it. Only the owner sets these.",
       `<div class="sgrid">${[["tgHours", "Hours flown a month", tg.hours], ["tgFlights", "Flights a month", tg.flights], ["tgStudents", "New students a month", tg.students], ["tgUse", "Fleet in use (%)", tg.use]].map(([id, n, v]) => `<label class="meta">${n}<input class="f" type="number" min="0" max="100000" step="1" id="${id}" value="${+v || 0}"></label>`).join("")}</div>`),
+    sec("owner", "Students likely to quit", "A score from 0 to 100 for each active student, from warning signs the app already has. It shows on the owner and office home pages so someone can reach out in time. Students never see it, and neither do instructors.",
+      row("Show students likely to quit", "", sw("retOn", retSet().on))
+      + row("Mark as Watch from", "", sel("retWatch", [[25, "25"], [30, "30"], [35, "35"], [40, "40"], [45, "45"]], retSet().watch))
+      + row("Mark as Likely to quit from", "", sel("retHigh", [[50, "50"], [55, "55"], [60, "60"], [65, "65"], [70, "70"], [80, "80"]], retSet().high))
+      + `<div class="retw"><p class="meta" style="margin:0 0 6px"><b>How much each sign counts.</b> Bigger numbers count more; 0 ignores a sign. They don't need to add up to anything.</p>${RET_SIG.map(([k, n, , d]) => `<label class="retwrow"><span><b>${esc(n)}</b><span class="meta">${esc(d)}</span></span><input class="f" type="number" min="0" max="100" step="1" data-retw="${k}" value="${+retSet().w[k] || 0}"></label>`).join("")}<button type="button" class="btn ghost xs" id="retReset">Back to the starting weights</button></div>`
+      + `<div class="retw"><p class="meta" style="margin:0 0 6px"><b>Learned from your school</b></p><div id="retLearn"><p class="meta" style="margin:0">Checking…</p></div></div>`),
     sec("owner", "Weekly summary", "Once a week, a notice in the bell with flights, hours, cancellations, new students and open squawks for the last 7 days.",
       row("Send the weekly summary", "", sw("wkOn", wk.on))
       + row("On", "", sel("wkDay", DOW.map((d, i) => [i, d]), wk.day))
@@ -12821,7 +13223,13 @@ function bindEaseSetup(root) { if (!root) return; const g = id => root.querySele
   const chk = (id, key, cur, k) => { const c = g(id); if (c) c.onchange = () => put(key, cur, { [k]: c.checked }); };
   const pick = (id, key, cur, k, num) => { const c = g(id); if (c) c.onchange = () => put(key, cur, { [k]: num ? +c.value : c.value }); };
   chk("itBrief", "instrTools", itSet, "brief"); chk("itVoice", "instrTools", itSet, "voice"); chk("itReport", "instrTools", itSet, "report");
-  chk("rdOn", "readiness", rdSet, "on"); pick("rdAt", "readiness", rdSet, "at", 1); pick("rdWho", "readiness", rdSet, "who");
+  { const rput = patch => setSv({ retention: { ...(settingsOf().retention || {}), ...patch } }, "Saved.").then(() => { RET = null; }); const ro = g("retOn"); if (ro) ro.onchange = () => rput({ on: ro.checked });
+    const rw = g("retWatch"); if (rw) rw.onchange = () => rput({ watch: +rw.value }); const rh = g("retHigh"); if (rh) rh.onchange = () => rput({ high: +rh.value });
+    root.querySelectorAll("[data-retw]").forEach(i => i.onchange = () => { const v = Math.max(0, Math.min(100, Math.round(+i.value || 0))); i.value = v; rput({ w: { ...retSet().w, [i.dataset.retw]: v } }); });
+    const rr = g("retReset"); if (rr) rr.onclick = async () => { await rput({ w: retDefW() }); root.querySelectorAll("[data-retw]").forEach(i => { i.value = retDefW()[i.dataset.retw]; }); };
+    const rl = g("retLearn"); if (rl) retSetupBox(rl); }
+  chk("rdOn", "readiness", rdSet, "on"); pick("rdAt", "readiness", rdSet, "at", 1); pick("rdWho", "readiness", rdSet, "who"); pick("rdRusty", "readiness", rdSet, "rusty", 1);
+  chk("scOn", "stageChecks", scSet, "on"); pick("scWho", "stageChecks", scSet, "who"); chk("scOther", "stageChecks", scSet, "other");
   chk("rbOn", "rebook", rbSet, "on"); pick("rbWeeks", "rebook", rbSet, "weeks", 1);
   chk("rmOn", "reminders", rmSet, "on"); pick("rmHrs", "reminders", rmSet, "hours", 1); chk("rmStu", "reminders", rmSet, "students"); chk("rmRen", "reminders", rmSet, "renters"); chk("rmIns", "reminders", rmSet, "instructors");
   chk("lsOn", "licenseScan", lsSet, "on"); chk("qrOn", "mxQr", qrSet, "on"); chk("ptOn", "parts", ptSet, "on"); pick("ptAlert", "parts", ptSet, "alert"); pick("ptBuyer", "parts", ptSet, "buyer"); pick("ptRcpt", "parts", ptSet, "receipt"); { const fput = patch => setSv({ fuel: { ...fuelSet(), ...patch } }, "Saved."); document.querySelectorAll("[data-fuelr]").forEach(c => c.onchange = () => fput({ routes: [...document.querySelectorAll("[data-fuelr]:checked")].map(z => z.dataset.fuelr) })); const g2 = id => document.getElementById(id);
@@ -12847,7 +13255,7 @@ function bindEaseSetup(root) { if (!root) return; const g = id => root.querySele
 
 /* ---------- set-up: a category index above the settings, so the long page is quick to get around ---------- */
 const SET_CATS = [["school", "School basics"], ["access", "People and access"], ["students", "Students"], ["schedule", "Scheduling"], ["safety", "Safety"], ["training", "Training"], ["office", "Office"], ["messages", "Messages and notices"], ["maintenance", "Maintenance"], ["renters", "Renters"], ["prospects", "Prospects"], ["owner", "Owner only"]];
-const SET_TITLE_CAT = [[/^Your operation/, "school"], [/^Who (sees what|edits|may)|^Pages for each role|permission/i, "access"], [/^What students see|^Students and contact|^Import students/, "students"], [/^Booking/, "schedule"], [/^Safety/, "safety"], [/^Mock checkrides/, "training"], [/^Renters$/, "renters"], [/^Public page/, "prospects"], [/^Text and email notices/, "messages"], [/^Owner's view/, "access"], [/^Time off/, "schedule"], [/^Exports/, "school"]];
+const SET_TITLE_CAT = [[/^Your operation/, "school"], [/^Who (sees what|edits|may)|^Pages for each role|permission/i, "access"], [/^What students see|^Students and contact|^Import students|^Move from another system/, "students"], [/^Booking/, "schedule"], [/^Safety/, "safety"], [/^Mock checkrides/, "training"], [/^Renters$/, "renters"], [/^Public page/, "prospects"], [/^Text and email notices/, "messages"], [/^Owner's view/, "access"], [/^Time off/, "schedule"], [/^Exports/, "school"]];
 // Set-up as two panes: categories on the left (a scrolling row of chips on phones), one category's settings at a time on the right
 function bindSetCats(root) { if (!root || root.querySelector(".setlayout")) return; const ss = root.querySelector(".setsearch"); if (!ss) return;
   const secs = [...root.querySelectorAll(".setsec")].filter(x => !x.closest(".mysets") && !x.classList.contains("mysets")); if (secs.length < 3) return;
@@ -14209,6 +14617,7 @@ function ofToday(body) {
   if (poOn() && poIBuy()) { if (PORD == null) loadPartOrders().then(() => { if (body.isConnected && (PORD || []).some(o => o.status === "requested")) ofToday(body); }).catch(() => {});
     const w = (PORD || []).filter(o => o.status === "requested"); if (w.length) parts.push(sec("Parts to buy", w.slice(0, 5).map(o => `<div class="ofrow"><span><b>${esc(o.name)}</b> <span class="meta">${o.qty_needed} needed${o.part_no ? " · " + esc(o.part_no) : ""}${poTail(o.aircraft_id) ? " · for " + esc(poTail(o.aircraft_id)) : ""}</span></span><span class="row">${o.link ? `<a class="btn xs" href="${esc(o.link)}" target="_blank" rel="noopener noreferrer">Get part ↗</a>` : ""}<button type="button" class="btn pri xs" data-pobuy="${esc(o.id)}">Mark bought</button></span></div>`).join(""), "", "s-docs")); }
   if (due.length) parts.push(sec("Reach out today", due.slice(0, 6).map(p => `<div class="ofrow"><b>${esc(p.name)}</b> ${p.phone ? `<a href="${telHref(p.phone)}">${esc(p.phone)}</a>` : ""} <span class="meta">${esc(PRO_ST[p.status] || p.status)}${p.goal ? " · " + esc(p.goal) : ""}</span></div>`).join(""), `<button class="btn ghost xs" data-ofgo="students">Prospects</button>`, "s-call"));
+  if (retOn()) parts.push(sec("Students who may quit", `<div id="retBox"><div class="ofrow meta">Working it out…</div></div>`, "", "s-unpaid retsec"));
   if ((OF.notes || []).length) parts.push(sec("Notes from instructors", OF.notes.slice(0, 6).map(nn => `<div class="ofrow"><button class="linkbtn" data-ofstu="${esc(nn.student_id)}">${esc((OF.roster.find(z => z.student_id === nn.student_id) || {}).name || "Student")}</button> <span class="meta">${esc(mname(nn.by_user))}</span><div>${esc(nn.text)}</div></div>`).join(""), "", "s-note"));
   if (dates.length) parts.push(sec("Coming up", dates.slice(0, 10).map(z => `<div class="ofrow ${z.bad ? "bad" : ""}"><b>${esc(fmtD(z.d))}</b> · ${esc(z.t)}${z.bday ? ` <span class="tag t-rose">Birthday</span>` : ""}</div>`).join(""), "", "s-dates"));
   const folds = [];
@@ -14235,6 +14644,7 @@ function ofToday(body) {
   body.querySelectorAll("[data-inb]").forEach(b => b.onclick = () => { OF.inb = b.dataset.inb; body.querySelectorAll("[data-inb]").forEach(z => z.classList.toggle("on", z === b)); body.querySelectorAll("[data-inbg]").forEach(g => g.hidden = !!OF.inb && g.dataset.inbg !== OF.inb); });
   body.querySelectorAll("[data-ofgo]").forEach(b => b.onclick = () => { OF.tab = b.dataset.ofgo; OF.person = null; store.set("ckr:oftab", OF.tab); renderOffice(true); });
   body.querySelectorAll("[data-ofstu]").forEach(b => b.onclick = () => openOfficeStudent(b.dataset.ofstu));
+  { const rb = body.querySelector("#retBox"); if (rb) retFill(rb); }
   body.querySelectorAll("[data-ofacct]").forEach(b => b.onclick = () => openAccount(b.dataset.ofacct, (owed.find(r => r.student_id === b.dataset.ofacct) || {}).name, async () => { await loadOffice(); renderOffice(true); }));
   body.querySelectorAll("[data-gop]").forEach(b => b.onclick = () => { OF.tab = "students"; OF.person = b.dataset.gop; store.set("ckr:oftab", "students"); renderOffice(true); scrollTo(0, 0); });
   body.querySelectorAll("[data-ofstat]").forEach(b => b.onclick = () => { const k = b.dataset.ofstat; if (k === "sched") { location.hash = "schedule"; return; } OF.person = null;
@@ -14389,7 +14799,7 @@ async function renderAvailBox() {
 /* ---------- instructor dashboard: open flights, documents banner, prospects handed to me ---------- */
 async function staffAlertsHtml() {
   if (!SB || !caps().teach) return "";
-  const t = today(); let out = ""; try { out += await openSlotsHtml(); } catch (e) {}
+  const t = today(); let out = ""; try { out += await stageAlertsHtml(); } catch (e) {} try { out += await openSlotsHtml(); } catch (e) {}
   try { out += await openFlightsHtml(); } catch (e) { console.warn(e); }
   const { data: pr } = !feat("prospects") ? { data: [] } : await SB.from("prospects").select("name, next_at, status").eq("school_id", school().id).eq("instructor", ME);
   const due = (pr || []).filter(z => !["converted", "closed"].includes(z.status) && z.next_at && z.next_at <= t);
