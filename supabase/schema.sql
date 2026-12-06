@@ -7312,3 +7312,120 @@ begin
     end if;
   end loop;
 end $$;
+
+-- Part 63 (2.3): (1) who each document is for, chosen when it's added: everyone (students and renters: POH, weight and
+-- balance), all students, all renters, or staff only; an instructor's own library goes to their students or stays theirs.
+-- Renters never see student documents, students never see renter documents. (2) Renters keep their flight review and
+-- endorsements (complex, high-performance, tailwheel...). They can type them in, ask an instructor at the school to sign,
+-- or an instructor signs them from a flight on their schedule.
+alter table public.documents add column if not exists audience text;
+alter table public.documents drop constraint if exists documents_audience_ok;
+alter table public.documents add constraint documents_audience_ok check (audience is null or audience in ('staff', 'everyone', 'students', 'renters'));
+update public.documents set audience = case when shared then 'students' else 'staff' end where audience is null and folder <> 'Aircraft';
+create or replace function public.documents_audience_sync() returns trigger
+language plpgsql as $$
+begin
+  if new.audience is not null then
+    if coalesce(new.scope, 'school') = 'mine' and new.audience in ('everyone', 'renters') then raise exception 'Your own library goes to your students only.'; end if;
+    new.shared := new.audience in ('everyone', 'students');
+  end if;
+  return new;
+end $$;
+drop trigger if exists documents_audience_sync on public.documents;
+create trigger documents_audience_sync before insert or update on public.documents for each row execute function public.documents_audience_sync();
+drop policy if exists doc_select on public.documents;
+create policy doc_select on public.documents for select to authenticated using (
+  (public.is_member(school_id) and (scope = 'school' or owner = auth.uid() or public.is_admin(school_id)))
+  or (shared and school_id = public.student_school() and (scope = 'school' or owner = any(public.my_instructors())))
+  or (school_id = public.renter_school() and (public.is_club_pdf(id) or (coalesce(scope, 'school') = 'school' and audience in ('everyone', 'renters')))));
+do $$ begin
+  if exists (select 1 from information_schema.tables where table_schema = 'storage' and table_name = 'objects') then
+    execute 'drop policy if exists docs_read on storage.objects';
+    execute $p$create policy docs_read on storage.objects for select to authenticated using (bucket_id = 'docs' and exists (
+      select 1 from public.documents d where d.path = objects.name and (
+        (public.is_member(d.school_id) and (d.scope = 'school' or d.owner = auth.uid() or public.is_admin(d.school_id)))
+        or (d.shared and d.school_id = public.student_school() and (d.scope = 'school' or d.owner = any(public.my_instructors())))
+        or (d.school_id = public.renter_school() and (public.is_club_pdf(d.id) or (coalesce(d.scope, 'school') = 'school' and d.audience in ('everyone', 'renters')))))))$p$;
+  end if;
+exception when insufficient_privilege then null;
+end $$;
+
+create table if not exists public.pilot_records (
+  id          uuid primary key default gen_random_uuid(),
+  person_id   uuid not null references public.people(id) on delete cascade,
+  school_id   uuid not null references public.schools(id) on delete cascade,
+  kind        text not null check (kind in ('review', 'ipc', 'complex', 'hp', 'tailwheel', 'highalt', 'other')),
+  title       text not null default '' check (char_length(title) <= 80),
+  day         date not null check (day >= date '1950-01-01'),
+  by_name     text not null default '' check (char_length(by_name) <= 80),
+  note        text not null default '' check (char_length(note) <= 300),
+  entered_by  uuid not null default auth.uid(),
+  ask_to      uuid,
+  signed_by   uuid,
+  signed_at   timestamptz,
+  booking_id  uuid references public.bookings(id) on delete set null,
+  created_at  timestamptz not null default now()
+);
+create index if not exists pilot_records_person_idx on public.pilot_records (person_id, day desc);
+alter table public.pilot_records enable row level security;
+revoke all on public.pilot_records from anon;
+grant select, insert, update, delete on public.pilot_records to authenticated;
+drop policy if exists pr_select on public.pilot_records;
+drop policy if exists pr_insert on public.pilot_records;
+drop policy if exists pr_update on public.pilot_records;
+drop policy if exists pr_delete on public.pilot_records;
+create policy pr_select on public.pilot_records for select to authenticated using (person_id = public.my_person() or public.is_staff(school_id));
+create policy pr_insert on public.pilot_records for insert to authenticated with check (person_id = public.my_person() and school_id = public.renter_school()
+  and signed_by is null and signed_at is null and ask_to is null and booking_id is null and day <= current_date);
+create policy pr_update on public.pilot_records for update to authenticated using (person_id = public.my_person() and signed_by is null)
+  with check (person_id = public.my_person() and school_id = public.renter_school() and signed_by is null and signed_at is null and booking_id is null and day <= current_date);
+create policy pr_delete on public.pilot_records for delete to authenticated using (person_id = public.my_person() and signed_by is null);
+-- the renter asks one of the school's instructors to sign
+create or replace function public.pilot_record_ask(p_id uuid, p_instructor uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare r pilot_records; nm text;
+begin
+  select * into r from pilot_records where id = p_id for update;
+  if not found or r.person_id is distinct from public.my_person() or r.school_id is distinct from public.renter_school() then raise exception 'Not allowed'; end if;
+  if r.signed_by is not null then raise exception 'It''s already signed.'; end if;
+  if not exists (select 1 from members m where m.school_id = r.school_id and m.user_id = p_instructor and m.active and (m.role in ('admin', 'instructor') or 'instructor' = any(m.also))) then raise exception 'Pick one of the school''s instructors.'; end if;
+  update pilot_records set ask_to = p_instructor where id = p_id;
+  select name into nm from people where id = r.person_id;
+  perform public.notify(r.school_id, p_instructor, 'request', coalesce(nm, 'A renter') || ' asks you to sign: ' || case r.kind when 'review' then 'flight review' when 'ipc' then 'IPC' when 'complex' then 'complex endorsement' when 'hp' then 'high-performance endorsement' when 'tailwheel' then 'tailwheel endorsement' when 'highalt' then 'high-altitude endorsement' else coalesce(nullif(r.title, ''), 'endorsement') end,
+    to_char(r.day, 'Mon DD, YYYY') || case when r.note <> '' then ' · ' || left(r.note, 150) else '' end, jsonb_build_object('precord', p_id));
+end $$;
+revoke all on function public.pilot_record_ask(uuid, uuid) from public, anon;
+grant execute on function public.pilot_record_ask(uuid, uuid) to authenticated;
+-- an instructor at the school signs a renter's record (one they were asked to sign, or any as the owner)
+create or replace function public.pilot_record_sign(p_id uuid, p_day date, p_note text) returns void
+language plpgsql security definer set search_path = public as $$
+declare r pilot_records; u uuid;
+begin
+  select * into r from pilot_records where id = p_id for update;
+  if not found or not exists (select 1 from members m where m.school_id = r.school_id and m.user_id = auth.uid() and m.active and (m.role in ('admin', 'instructor') or 'instructor' = any(m.also))) then raise exception 'Not allowed'; end if;
+  if r.signed_by is not null then raise exception 'It''s already signed.'; end if;
+  if p_day is null or p_day > current_date then raise exception 'Pick the date of the flight.'; end if;
+  update pilot_records set signed_by = auth.uid(), signed_at = now(), day = p_day, by_name = coalesce((select display_name from members where school_id = r.school_id and user_id = auth.uid() limit 1), ''),
+    note = left(coalesce(nullif(trim(p_note), ''), note), 300) where id = p_id;
+  select user_id into u from renter_accounts where person_id = r.person_id limit 1;
+  if u is not null then perform public.notify(r.school_id, u, 'request', 'Signed: ' || case r.kind when 'review' then 'your flight review' else 'your endorsement' end, 'Your logbook here shows it now.', jsonb_build_object('precord', p_id)); end if;
+end $$;
+revoke all on function public.pilot_record_sign(uuid, date, text) from public, anon;
+grant execute on function public.pilot_record_sign(uuid, date, text) to authenticated;
+-- an instructor signs one off from a flight on their schedule with that renter
+create or replace function public.pilot_record_from_booking(p_booking uuid, p_kind text, p_title text, p_day date, p_note text) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare b bookings; rid uuid; u uuid;
+begin
+  select * into b from bookings where id = p_booking;
+  if not found or b.person_id is null or b.instructor_id is distinct from auth.uid() or not public.is_staff(b.school_id) then raise exception 'Not allowed'; end if;
+  if p_kind not in ('review', 'ipc', 'complex', 'hp', 'tailwheel', 'highalt', 'other') then raise exception 'Pick what you''re signing.'; end if;
+  if p_day is null or p_day > current_date then raise exception 'Pick the date of the flight.'; end if;
+  insert into pilot_records (person_id, school_id, kind, title, day, by_name, note, signed_by, signed_at, booking_id)
+    values (b.person_id, b.school_id, p_kind, left(coalesce(p_title, ''), 80), p_day, coalesce((select display_name from members where school_id = b.school_id and user_id = auth.uid() limit 1), ''), left(coalesce(p_note, ''), 300), auth.uid(), now(), b.id) returning id into rid;
+  select user_id into u from renter_accounts where person_id = b.person_id limit 1;
+  if u is not null then perform public.notify(b.school_id, u, 'request', 'Signed: ' || case p_kind when 'review' then 'your flight review' else 'an endorsement' end, 'Your logbook here shows it now.', jsonb_build_object('precord', rid)); end if;
+  return rid;
+end $$;
+revoke all on function public.pilot_record_from_booking(uuid, text, text, date, text) from public, anon;
+grant execute on function public.pilot_record_from_booking(uuid, text, text, date, text) to authenticated;
