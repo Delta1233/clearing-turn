@@ -2434,6 +2434,8 @@ html body .appfoot>#stuAskBtn:not(#z),html body .appfoot>#safetyBtn:not(#z),html
 .lrrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center;margin:6px 0}
 .bkav{margin:0 0 6px}.bkav.warn{color:#b45309}.s3av{display:flex;flex-direction:column;gap:2px;font-size:13px}.s3away{color:#b45309}
 @media (max-width:640px){.awadd{grid-template-columns:1fr 1fr}.awadd .btn{grid-column:1/-1}.avgrid{grid-template-columns:auto repeat(7,minmax(0,1fr))}}
+.avp small{display:block;font-size:11px;color:var(--mute);opacity:.8}.sspart{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.sspart label{display:flex;flex-direction:column}.sspart input{width:136px;max-width:none}
+.s3pend{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:#b45309;margin-top:4px}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -9474,57 +9476,82 @@ function setSimple(on, keep) { document.documentElement.classList.toggle("simple
 function loadSimple(meta) { const v = store.get(simpleKey(), null); setSimple(v != null ? v : meta && meta.simple != null ? meta.simple : store.get("ckr:simple:last", false), false); }
 $("#simpleBtn").onclick = () => setSimple(!document.documentElement.classList.contains("simple"));
 
+
+// the owner's settings for student lesson times (settings.stuSched)
+const SCHED_DEF = { avail: true, away: true, request: true, reqTo: "both", ahead: 120, maxTimes: 6, awayTell: "instructor", awayApprove: false, seeAll: false, parts: { am: "08:00", pm: "13:00", eve: "17:00" } };
+const schedOf = st => { st = st || {}; const solo = st.kind === "cfi" || !!st.personal, r = { ...SCHED_DEF, ...(st.stuSched || {}) }; r.parts = { ...SCHED_DEF.parts, ...((st.stuSched || {}).parts || {}) }; return solo ? { ...r, reqTo: "instructor", awayTell: "instructor", seeAll: false } : r; };
+function stuSchedSetHtml(st) { const r = schedOf(st), solo = st.kind === "cfi" || !!st.personal, row = (t, w, c) => `<div class="setrow"><div class="setl"><b>${t}</b><span class="meta">${w}</span></div><div class="setc">${c}</div></div>`;
+  const sw = (k, on) => `<label class="swl"><input type="checkbox" data-ss="${k}" ${on ? "checked" : ""}> On</label>`, sel = (k, opts, cur) => `<select class="f" data-ss="${k}">${opts.map(([v, t]) => `<option value="${v}" ${String(cur) === String(v) ? "selected" : ""}>${t}</option>`).join("")}</select>`;
+  return row("Students set when they can fly", "A weekly grid of mornings, afternoons and evenings.", sw("avail", r.avail))
+    + row("Students mark time off", "Days they're away. Shows on the student panel and warns when someone books them that day.", sw("away", r.away))
+    + row("Time off needs approval", `Off: it counts right away. On: it waits until their instructor${solo ? "" : " or the office"} approves, and the student is told.`, sw("awayApprove", r.awayApprove))
+    + (solo ? "" : row("Who hears about student time off", "Gets a notice each time a student adds some.", sel("awayTell", [["instructor", "Their instructor"], ["both", "Their instructor and the office"]], r.awayTell)))
+    + row("Students can request lessons", "They pick times that work; you book one in a tap or suggest another.", sw("request", r.request))
+    + (solo ? "" : row("Lesson requests go to", "They get a notice and see it under Requests.", sel("reqTo", [["both", "Their instructor and the office"], ["instructor", "Their instructor only"], ["office", "The office only"]], r.reqTo)))
+    + row("How far ahead students can ask", "", sel("ahead", [[14, "2 weeks"], [30, "1 month"], [60, "2 months"], [90, "3 months"], [120, "4 months"]], r.ahead))
+    + row("Times per request", "How many choices a student can offer in one request.", sel("maxTimes", [[1, "1"], [2, "2"], [3, "3"], [4, "4"], [5, "5"], [6, "6"]], r.maxTimes))
+    + (solo ? "" : row("Every instructor sees students' times", "Off: only a student's own instructors and the office. On: any instructor can see when a student is free, to fill a slot.", sw("seeAll", r.seeAll)))
+    + row("Morning, afternoon and evening start at", "Used for Book it on a lesson request, and shown to students.", `<span class="sspart">${[["am", "Morning"], ["pm", "Afternoon"], ["eve", "Evening"]].map(([k, n]) => `<label class="meta">${n}<input type="time" step="900" class="f" data-ssp="${k}" value="${esc(r.parts[k])}"></label>`).join("")}</span>`); }
+function bindStuSchedSet(root) { const cur = () => ({ ...((settingsOf().stuSched) || {}) }), put = (k, v) => setSv({ stuSched: { ...cur(), [k]: v } }, "Saved.");
+  root.querySelectorAll("[data-ss]").forEach(x => x.onchange = () => { const k = x.dataset.ss; put(k, x.type === "checkbox" ? x.checked : ["ahead", "maxTimes"].includes(k) ? +x.value : x.value); });
+  root.querySelectorAll("[data-ssp]").forEach(x => x.onchange = () => { if (!/^\d\d:\d\d$/.test(x.value)) return; const c = cur(); put("parts", { ...SCHED_DEF.parts, ...(c.parts || {}), [x.dataset.ssp]: x.value }); }); }
 /* ---- students: when they can fly, time away, and asking for a lesson (Part 56). Staff see it on the student panel
    and in the booking form. ---- */
 const AV_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], AV_ORDER = [1, 2, 3, 4, 5, 6, 0], AV_PARTS = [["am", "Morning"], ["pm", "Afternoon"], ["eve", "Evening"]], AV_START = { am: "09:00", pm: "13:00", eve: "17:00", any: "09:00" };
 const AV_WORD = { am: "morning", pm: "afternoon", eve: "evening", any: "any time" };
+async function stuRules() { if (STU && STU.sched) return STU.sched; let r = null; try { const { data } = await SB.rpc("my_sched_rules"); r = data; } catch (e) {} r = { ...SCHED_DEF, ...(r || {}) }; r.parts = { ...SCHED_DEF.parts, ...(r.parts || {}) }; if (STU) STU.sched = r; return r; }
+const hm12 = t => { const [h, m] = String(t || "").split(":").map(Number); if (isNaN(h)) return ""; return new Date(2000, 0, 1, h, m || 0).toLocaleTimeString(undefined, { hour: "numeric", minute: m ? "2-digit" : undefined }); };
 async function stuSchedData(sid) { const [a, w] = await Promise.all([
     SB.from("student_avail").select("*").eq("student_id", sid).then(r => (r.data || [])[0] || null).catch(() => null),
     SB.from("student_away").select("*").eq("student_id", sid).then(r => (r.data || []).filter(x => x.ends >= today()).sort((x, y) => x.starts.localeCompare(y.starts))).catch(() => [])]);
   return { avail: a, away: w }; }
 function availText(av) { const d = (av && av.days) || {}; const L = AV_ORDER.filter(i => (d[i] || []).length).map(i => `${AV_DAYS[i]} ${AV_PARTS.filter(([k]) => d[i].includes(k)).map(([k]) => AV_WORD[k]).join(", ")}`); return L.join(" · "); }
 const awayText = w => { const f = z => new Date(z + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }); return w.starts === w.ends ? f(w.starts) : `${f(w.starts)}–${f(w.ends)}`; };
-async function fillStuSched(el) { const sid = STU.student_id; const { avail, away } = await stuSchedData(sid); if (!el.isConnected) return; const days = JSON.parse(JSON.stringify((avail && avail.days) || {}));
-  const paint = () => { el.innerHTML = `<div class="schedhd"><span class="sk">Lesson times</span><button type="button" class="btn pri" id="slReq">Request a lesson</button></div>
-    <p class="sk2">When I can usually fly</p><p class="meta" style="margin:0 0 6px">Tap the times that usually work. Your instructor and the school see this when they book you.</p>
+async function fillStuSched(el) { const sid = STU.student_id; const [{ avail, away }, R] = await Promise.all([stuSchedData(sid), stuRules()]); if (!el.isConnected) return; const days = JSON.parse(JSON.stringify((avail && avail.days) || {}));
+  if (!R.avail && !R.away && !R.request) { el.remove(); return; }
+  const stTag = w => w.status === "pending" ? ` <span class="tag t-amber">Waiting for approval</span>` : w.status === "declined" ? ` <span class="tag t-rose">Declined</span>` : "";
+  const paint = () => { el.innerHTML = `<div class="schedhd"><span class="sk">Lesson times</span>${R.request ? `<button type="button" class="btn pri" id="slReq">Request a lesson</button>` : ""}</div>
+    ${R.avail ? `<p class="sk2">When I can usually fly</p><p class="meta" style="margin:0 0 6px">Tap the times that usually work. ${((STU.brand || {}).solo || isLite()) ? "Your instructor sees" : "Your instructor and the school see"} this when they book you.</p>
     <div class="avgrid" role="group" aria-label="When I can usually fly"><span></span>${AV_ORDER.map(i => `<b>${AV_DAYS[i]}</b>`).join("")}
-      ${AV_PARTS.map(([p, n]) => `<span class="avp">${n}</span>${AV_ORDER.map(i => `<button type="button" class="avc ${(days[i] || []).includes(p) ? "on" : ""}" data-av="${i}|${p}" aria-pressed="${(days[i] || []).includes(p)}" aria-label="${AV_DAYS[i]} ${n}"></button>`).join("")}`).join("")}</div>
-    <label class="meta" style="display:block;margin-top:8px">Anything else (optional)<input class="f" id="avNote" maxlength="200" value="${esc((avail && avail.note) || "")}" placeholder="e.g. Not Thursdays in December"></label>
-    <p class="sk2" style="margin-top:14px">Time off</p>
-    ${away.length ? `<div class="awlist">${away.map(w => `<div class="awrow"><span><b>${esc(awayText(w))}</b>${w.note ? ` <span class="meta">${esc(w.note)}</span>` : ""}</span><button type="button" class="linkbtn" data-awx="${esc(w.id)}">Remove</button></div>`).join("")}</div>` : `<p class="meta" style="margin:0 0 6px">Nothing marked.</p>`}
-    <div class="awadd"><label class="meta">First day<input class="f" type="date" id="awF" min="${today()}" value="${today()}"></label><label class="meta">Last day<input class="f" type="date" id="awT" min="${today()}" value="${today()}"></label><label class="meta">Why (optional)<input class="f" id="awN" maxlength="120" placeholder="e.g. Family trip"></label><button type="button" class="btn" id="awAdd">Add time off</button></div>`;
-    el.querySelector("#slReq").onclick = () => openLessonRequest(days);
+      ${AV_PARTS.map(([p, n]) => `<span class="avp">${n}<small>from ${esc(hm12(R.parts[p]))}</small></span>${AV_ORDER.map(i => `<button type="button" class="avc ${(days[i] || []).includes(p) ? "on" : ""}" data-av="${i}|${p}" aria-pressed="${(days[i] || []).includes(p)}" aria-label="${AV_DAYS[i]} ${n}"></button>`).join("")}`).join("")}</div>
+    <label class="meta" style="display:block;margin-top:8px">Anything else (optional)<input class="f" id="avNote" maxlength="200" value="${esc((avail && avail.note) || "")}" placeholder="e.g. Not Thursdays in December"></label>` : ""}
+    ${R.away ? `<p class="sk2" style="margin-top:14px">Time off</p>${R.awayApprove ? `<p class="meta" style="margin:0 0 6px">Your ${((STU.brand || {}).solo || isLite()) ? "instructor" : "instructor or the office"} approves time off. You'll get a notice.</p>` : ""}
+    ${away.length ? `<div class="awlist">${away.map(w => `<div class="awrow"><span><b>${esc(awayText(w))}</b>${stTag(w)}${w.note ? ` <span class="meta">${esc(w.note)}</span>` : ""}</span><button type="button" class="linkbtn" data-awx="${esc(w.id)}">Remove</button></div>`).join("")}</div>` : `<p class="meta" style="margin:0 0 6px">Nothing marked.</p>`}
+    <div class="awadd"><label class="meta">First day<input class="f" type="date" id="awF" min="${today()}" value="${today()}"></label><label class="meta">Last day<input class="f" type="date" id="awT" min="${today()}" value="${today()}"></label><label class="meta">Why (optional)<input class="f" id="awN" maxlength="120" placeholder="e.g. Family trip"></label><button type="button" class="btn" id="awAdd">${R.awayApprove ? "Ask for time off" : "Add time off"}</button></div>` : ""}`;
+    const rq = el.querySelector("#slReq"); if (rq) rq.onclick = () => openLessonRequest(days);
     el.querySelectorAll("[data-av]").forEach(b => b.onclick = () => { const [i, p] = b.dataset.av.split("|"); const L = days[i] = days[i] || []; const on = !L.includes(p); if (on) L.push(p); else L.splice(L.indexOf(p), 1); if (!L.length) delete days[i]; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); save(); });
-    el.querySelector("#avNote").onchange = save;
+    const an = el.querySelector("#avNote"); if (an) an.onchange = save; if (!el.querySelector("#awF")) return;
     el.querySelector("#awF").onchange = () => { const t = el.querySelector("#awT"); if (t.value < el.querySelector("#awF").value) t.value = el.querySelector("#awF").value; };
-    el.querySelector("#awAdd").onclick = async () => { const { error } = await SB.rpc("add_student_away", { p_student: sid, p_from: el.querySelector("#awF").value, p_to: el.querySelector("#awT").value, p_note: el.querySelector("#awN").value.trim() }); if (error) return alertMsg(schedErr(error)); bkToast("Time off added. Your instructor is told."); fillStuSched(el); };
+    el.querySelector("#awAdd").onclick = async () => { const { error } = await SB.rpc("add_student_away", { p_student: sid, p_from: el.querySelector("#awF").value, p_to: el.querySelector("#awT").value, p_note: el.querySelector("#awN").value.trim() }); if (error) return alertMsg(schedErr(error)); bkToast(R.awayApprove ? "Sent for approval. You'll get a notice." : "Time off added. Your instructor is told."); fillStuSched(el); };
     el.querySelectorAll("[data-awx]").forEach(b => b.onclick = async () => { const { error } = await SB.rpc("remove_student_away", { p_id: b.dataset.awx }); if (error) return alertMsg(schedErr(error)); fillStuSched(el); }); };
   let t; const save = () => { clearTimeout(t); t = setTimeout(async () => { const { error } = await SB.rpc("set_student_avail", { p_student: sid, p_days: days, p_note: (el.querySelector("#avNote") || {}).value || "" }); if (error) return alertMsg(schedErr(error)); bkToast("Saved."); }, 500); };
   paint(); }
 const schedErr = e => /student_avail|student_away|request_lesson|schema cache|function/i.test((e && e.message) || "") ? "This needs the school's 2.3 database update. Ask the office." : errText(e);
-async function openLessonRequest(days) { if (!days) { try { days = ((await stuSchedData(STU.student_id)).avail || {}).days || {}; } catch (e) { days = {}; } }
+async function openLessonRequest(days) { const R = await stuRules(); if (!R.request) return alertMsg("Your school doesn't take lesson requests in the app. Ask your instructor."); const mx = Math.max(1, Math.min(6, +R.maxTimes || 6)), last = addDays(today(), +R.ahead || 120); if (!days) { try { days = ((await stuSchedData(STU.student_id)).avail || {}).days || {}; } catch (e) { days = {}; } }
   // start with the next three days that match their usual times
-  const sug = []; for (let i = 1; i <= 21 && sug.length < 3; i++) { const d = addDays(today(), i), wd = new Date(d + "T12:00").getDay(), P = (days[wd] || []); if (P.length) sug.push({ day: d, part: P[0] }); }
+  const sug = []; for (let i = 1; i <= Math.min(21, +R.ahead || 21) && sug.length < Math.min(3, mx); i++) { const d = addDays(today(), i), wd = new Date(d + "T12:00").getDay(), P = (days[wd] || []); if (P.length) sug.push({ day: d, part: P[0] }); }
   const rows = sug.length ? sug : [{ day: addDays(today(), 1), part: "am" }];
-  const rowHtml = (z, i) => `<div class="lrrow" data-lr="${i}"><input class="f" type="date" min="${today()}" max="${addDays(today(), 120)}" value="${z.day}" data-lrd><select class="f" data-lrp>${[...AV_PARTS, ["any", "Any time"]].map(([k, n]) => `<option value="${k}" ${z.part === k ? "selected" : ""}>${n}</option>`).join("")}</select><button type="button" class="linkbtn" data-lrx aria-label="Remove this time">Remove</button></div>`;
+  const rowHtml = (z, i) => `<div class="lrrow" data-lr="${i}"><input class="f" type="date" min="${today()}" max="${last}" value="${z.day}" data-lrd><select class="f" data-lrp>${[...AV_PARTS.map(([k, n]) => [k, `${n} (from ${hm12(R.parts[k])})`]), ["any", "Any time"]].map(([k, n]) => `<option value="${k}" ${z.part === k ? "selected" : ""}>${esc(n)}</option>`).join("")}</select><button type="button" class="linkbtn" data-lrx aria-label="Remove this time">Remove</button></div>`;
   dlgShell("Request a lesson", `<p class="meta" style="margin:0">Pick the times that work for you. ${((STU.brand || {}).solo || isLite()) ? "Your instructor" : "Your instructor and the office"} get it and book one, or suggest another time.</p>
-    <div id="lrRows">${rows.map(rowHtml).join("")}</div><button type="button" class="btn ghost xs" id="lrAdd">+ Another time</button>
+    <div id="lrRows">${rows.map(rowHtml).join("")}</div>${mx > 1 ? `<button type="button" class="btn ghost xs" id="lrAdd">+ Another time</button><span class="meta"> Up to ${mx}, within ${R.ahead >= 30 ? Math.round(R.ahead / 30) + " month" + (R.ahead >= 60 ? "s" : "") : Math.round(R.ahead / 7) + " weeks"}.</span>` : ""}
     <label class="meta">Note (optional)<input class="f" id="lrN" maxlength="300" placeholder="e.g. I'd like to work on landings"></label>`, async () => {
     const slots = [...document.querySelectorAll("#lrRows [data-lr]")].map(r => ({ day: r.querySelector("[data-lrd]").value, part: r.querySelector("[data-lrp]").value })).filter(z => /^\d{4}-\d{2}-\d{2}$/.test(z.day));
     if (!slots.length) throw new Error("Pick at least one time.");
     const { error } = await SB.rpc("request_lesson", { p_slots: slots, p_note: $("#lrN").value.trim() }); if (error) throw new Error(schedErr(error));
     bkToast("Sent. You'll get a notice when it's booked."); if (STU_TAB === "upcoming" || STU_TAB === "home") renderStudentApp(); }, "Send request");
   const wire = () => document.querySelectorAll("#lrRows [data-lrx]").forEach(x => x.onclick = () => { if (document.querySelectorAll("#lrRows [data-lr]").length > 1) x.closest("[data-lr]").remove(); });
-  $("#lrAdd").onclick = () => { const n = document.querySelectorAll("#lrRows [data-lr]").length; if (n >= 6) return; $("#lrRows").insertAdjacentHTML("beforeend", rowHtml({ day: addDays(today(), n + 1), part: "am" }, n)); wire(); }; wire(); }
+  if ($("#lrAdd")) $("#lrAdd").onclick = () => { const n = document.querySelectorAll("#lrRows [data-lr]").length; if (n >= mx) return; $("#lrRows").insertAdjacentHTML("beforeend", rowHtml({ day: addDays(today(), n + 1) > last ? last : addDays(today(), n + 1), part: "am" }, n)); wire(); }; wire(); }
 // staff: one line for the booking form (usual times, and a warning when they're away that day)
 const STU_SCHED = {};
 async function bkAvHint(sid, day) { const el = $("#bkAv"); if (!el) return; if (!sid || /^p:/.test(sid)) { el.hidden = true; return; }
   let d = STU_SCHED[sid]; if (!d || Date.now() - d.at > 60000) { try { d = STU_SCHED[sid] = { ...(await stuSchedData(sid)), at: Date.now() }; } catch (e) { el.hidden = true; return; } }
-  if (!el.isConnected || ($("#bkS") || {}).value !== sid) return; const off = d.away.find(w => day >= w.starts && day <= w.ends), tx = availText(d.avail);
+  if (!el.isConnected || ($("#bkS") || {}).value !== sid) return; const hit = d.away.filter(w => w.status !== "declined" && day >= w.starts && day <= w.ends), off = hit.find(w => w.status !== "pending") || hit[0], tx = availText(d.avail);
   el.hidden = !off && !tx && !(d.avail && d.avail.note); el.className = "meta bkav" + (off ? " warn" : "");
-  el.innerHTML = off ? `<b>Away ${esc(awayText(off))}</b>${off.note ? ": " + esc(off.note) : ""}.${tx ? " Usually free: " + esc(tx) + "." : ""}` : `${tx ? "Usually free: " + esc(tx) + "." : ""}${d.avail && d.avail.note ? " " + esc(d.avail.note) : ""}`; }
+  el.innerHTML = off ? `<b>${off.status === "pending" ? "Asked for time off" : "Away"} ${esc(awayText(off))}</b>${off.note ? ": " + esc(off.note) : ""}${off.status === "pending" ? " (not approved yet)" : ""}.${tx ? " Usually free: " + esc(tx) + "." : ""}` : `${tx ? "Usually free: " + esc(tx) + "." : ""}${d.avail && d.avail.note ? " " + esc(d.avail.note) : ""}`; }
 async function fillS3Avail(box, sid) { if (!box) return; let d; try { d = await stuSchedData(sid); } catch (e) { box.textContent = ""; return; } if (!box.isConnected) return; const tx = availText(d.avail);
-  box.innerHTML = `${tx ? `<span>${esc(tx)}</span>` : `<span class="meta">Not set yet. They can add it in the student app (Upcoming).</span>`}${d.avail && d.avail.note ? `<span class="meta">${esc(d.avail.note)}</span>` : ""}${d.away.length ? `<span class="s3away">Away: ${d.away.slice(0, 3).map(w => esc(awayText(w)) + (w.note ? ` (${esc(w.note)})` : "")).join(", ")}</span>` : ""}`; }
+  box.innerHTML = `${tx ? `<span>${esc(tx)}</span>` : `<span class="meta">Not set yet. They can add it in the student app (Upcoming).</span>`}${d.avail && d.avail.note ? `<span class="meta">${esc(d.avail.note)}</span>` : ""}${d.away.filter(w => w.status !== "pending" && w.status !== "declined").length ? `<span class="s3away">Away: ${d.away.filter(w => w.status !== "pending" && w.status !== "declined").slice(0, 3).map(w => esc(awayText(w)) + (w.note ? ` (${esc(w.note)})` : "")).join(", ")}</span>` : ""}
+    ${d.away.filter(w => w.status === "pending").map(w => `<span class="s3pend">Asks for time off ${esc(awayText(w))}${w.note ? ` (${esc(w.note)})` : ""} <button type="button" class="btn xs pri" data-awok="${esc(w.id)}">Approve</button><button type="button" class="btn xs" data-awno="${esc(w.id)}">Decline</button></span>`).join("")}`;
+  box.querySelectorAll("[data-awok],[data-awno]").forEach(b => b.onclick = async () => { const ok = !!b.dataset.awok; const { error } = await SB.rpc("decide_student_away", { p_id: b.dataset.awok || b.dataset.awno, p_ok: ok }); if (error) return alertMsg(schedErr(error)); bkToast(ok ? "Approved. They're told." : "Declined. They're told."); fillS3Avail(box, sid); }); }
 /* the account menu: one round icon at the top right for everyone (staff, students, renters) with their profile,
    app settings and sign out. Replaces the student picker and the day/night and simple buttons in the bar. */
 function userInfo() { const sc = typeof school === "function" ? school() : null;
@@ -10018,6 +10045,7 @@ async function fillStuBooked(body) {
   const reqBtn = `<div class="ofrow"><button type="button" class="btn" data-reqles>Request a lesson</button></div>`;
   box.innerHTML = (up.length ? up.map(b => `<div class="ofrow stbk"><b>${esc(b.lesson_title || BK_KIND[b.kind])}</b><span class="meta">${esc(spell(b.starts))}</span></div>`).join("") : `<div class="ofrow meta">Nothing booked yet. Ask for a lesson and pick times that work for you.</div>`) + reqBtn;
   box.querySelectorAll("[data-reqles]").forEach(x => x.onclick = () => openLessonRequest());
+  stuRules().then(R => { if (!R.request) box.querySelectorAll("[data-reqles]").forEach(x => x.closest(".ofrow").remove()); }).catch(() => {});
   const t = $("#stuNextT"); if (t && up[0]) { t.querySelector(".statn").textContent = fmtD(dayOf(up[0].starts)).slice(0, 5); t.querySelector(".stats").textContent = "at " + hhmm(up[0].starts); }
 }
 function stuHomeHtml(v, preview) {
@@ -10499,7 +10527,7 @@ async function openRequests(tab) {
   el.querySelectorAll("[data-rqbk]").forEach(b => b.onclick = () => { close(); openBookingById(b.dataset.rqbk); });
   el.querySelectorAll("[data-rqdec]").forEach(b => b.onclick = async () => { const row = b.closest("[data-rq]"), note = String(row.querySelector("[data-rqr]").value || "").replace(/[<>]/g, "").trim();
     b.disabled = true; const { error } = await SB.rpc("close_request", { p_id: row.dataset.rq, p_done: true, p_reply: (b.dataset.rqdec + (note ? ": " + note : "")).slice(0, 500) }); if (error) { b.disabled = false; return alertMsg(errText(error)); } bkToast(b.dataset.rqdec + ". It's on record."); openRequests(); });
-  el.querySelectorAll("[data-rqbook]").forEach(b => b.onclick = () => { const r = cur.find(z => z.id === b.closest("[data-rq]").dataset.rq); close(); const s0 = ((r.meta || {}).slots || [])[0]; openBooking(null, { student_id: r.student_id, day: s0 && s0.day >= today() ? s0.day : today(), ...(s0 ? { time: AV_START[s0.part] || "09:00" } : {}) }); });
+  el.querySelectorAll("[data-rqbook]").forEach(b => b.onclick = () => { const r = cur.find(z => z.id === b.closest("[data-rq]").dataset.rq); close(); const s0 = ((r.meta || {}).slots || [])[0]; openBooking(null, { student_id: r.student_id, day: s0 && s0.day >= today() ? s0.day : today(), ...(s0 ? { time: schedOf(settingsOf()).parts[s0.part] || AV_START[s0.part] || "09:00" } : {}) }); });
 }
 function openLogRequest(pre) {
   pre = pre || {}; const stu = STUDENTS.filter(x => !x.archived).sort((a, b) => a.name.localeCompare(b.name));
@@ -12456,6 +12484,7 @@ function moreSetupHtml(admin) { const st = settingsOf(), f = feats(), L = isLite
       ${row("Who approves", "Gets a notice for each request. With no chief instructor named, the owner approves.", sel("setToWho", [["owner", "The owner"], ["chief", "The chief instructor"], ["either", "Either one"]], (st.timeOff || {}).approver || "owner"))}
       ${row("Notice needed", "How far ahead people must ask. Sick days are always allowed.", sel("setToNot", [["", "Any time"], [3, "3 days"], [7, "1 week"], [14, "2 weeks"], [30, "1 month"]], (st.timeOff || {}).notice ?? ""))}
       ${row("Everyone sees who's out", "Off: only the owner, office and approvers see others' time off. The schedule always shows who's out that day.", `<label class="swl"><input type="checkbox" id="setToAll" ${(st.timeOff || {}).showAll ? "checked" : ""}> On</label>`)}</div></section>` : "",
+    admin ? `<section class="setsec" data-sg="schedule"><h3 class="sect"><span class="setn">9</span>Student lesson times</h3><p class="meta setwhat">Students say when they can usually fly, mark time off and ask for lessons in the student app (Upcoming). Instructors${st.kind === "cfi" || st.personal ? "" : " and the office"} see it when they book.</p><div class="panel">${stuSchedSetHtml(st)}</div></section>` : "",
     sec("safety", "School rules and requirements", "Anything your school requires that the app doesn't have built in. Pick who it applies to; it shows on their pages, and can be required before booking.", rulesEditHtml("rule")),
     sec("safety", "School safety rules", "Extra limits everyone flies by, on top of the weather minimums. They show on lesson pages and wherever pilots decide to go or not.", rulesEditHtml("safety")),
     sec("training", "Part 61 or Part 141", "Which hour requirements the app checks students against.", partHtml()),
@@ -12482,6 +12511,7 @@ function bindMoreSetup(root) { const st = () => settingsOf();
   bindPageEditor($("#uiBox")); bindPerm(); bindRules(root); bindPart();
   { const o = $("#setOwnPriv"); if (o) o.onchange = () => setSv({ ownerPrivate: o.checked }, o.checked ? "Owners who don't teach no longer see grades and notes." : "Owners see training details."); }
   { const d = $("#setDutyBuf"); if (d) d.onchange = () => setSv({ dutyBuffer: +d.value }, "Saved."); }
+  bindStuSchedSet(root);
   { const put = (k, v, note) => setSv({ timeOff: { ...(st().timeOff || {}), [k]: v } }, note || "Saved."); const r = $("#setToReq"), w = $("#setToWho"), n = $("#setToNot"), al = $("#setToAll");
     if (r) r.onchange = () => put("require", r.checked, r.checked ? "Time off now waits for approval." : "Time off counts right away."); if (w) w.onchange = () => put("approver", w.value); if (n) n.onchange = () => put("notice", n.value === "" ? null : +n.value); if (al) al.onchange = () => put("showAll", al.checked); }
   root.querySelectorAll("[data-hobbsck]").forEach(b => b.onclick = async () => { if (await setSv({ hobbsCheck: b.dataset.hobbsck }, "Saved.")) { root.querySelectorAll("[data-hobbsck]").forEach(z => z.classList.toggle("on", z === b)); } });
@@ -14424,7 +14454,7 @@ const SET_MAP = [
   [/^Import students/, "school", "Import students"], [/^Exports/, "school", "Exports and backups"], [/^Calendar sync/, "school", "Calendar sync", 1],
   [/^Who sees what/, "access", "What each role can see"], [/^Pages for each role/, "access", "Pages each role sees"], [/^Who may change settings/, "access", "Who can change settings"], [/^Who edits/, "access", "Who edits the syllabus"],
   [/^Owner's view/, "access", "Owner's view of students"], [/^Maintenance team/, "access", "Maintenance team"], [/^Students and contact/, "access", "Student contact details"],
-  [/^Booking/, "schedule", "Booking rules"], [/^Time off/, "schedule", "Time off"], [/^Open flights/, "schedule", "Open flights"], [/^Filling open slots/, "schedule", "Filling empty slots"], [/^Book the same again/, "schedule", "Book the same again"], [/^The 8-hour rule/, "schedule", "Instructor duty limit (8 hours)"],
+  [/^Booking/, "schedule", "Booking rules"], [/^Time off/, "schedule", "Time off"], [/^Student lesson times/, "schedule", "Student lesson times"], [/^Open flights/, "schedule", "Open flights"], [/^Filling open slots/, "schedule", "Filling empty slots"], [/^Book the same again/, "schedule", "Book the same again"], [/^The 8-hour rule/, "schedule", "Instructor duty limit (8 hours)"],
   [/^Part 61 or Part 141/, "training", "Part 61 or Part 141"], [/^Stage checks/, "training", "Stage checks"], [/^Checkride readiness/, "training", "Checkride readiness"], [/^Mock checkrides/, "training", "Mock checkrides"], [/^Instructor tools/, "training", "Instructor tools"],
   [/^What students see/, "training", "What students see"], [/^Students likely to quit/, "training", "Students likely to quit"],
   [/^Safety minimums/, "safety", "Weather minimums"], [/^School rules and requirements/, "safety", "School rules"], [/^School safety rules/, "safety", "Safety rules"], [/^Safety reports/, "safety", "Safety reports and risk check"],

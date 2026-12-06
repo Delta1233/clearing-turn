@@ -6976,3 +6976,115 @@ begin
 end $$;
 revoke all on function public.request_lesson(jsonb, text) from public, anon;
 grant execute on function public.request_lesson(jsonb, text) to authenticated;
+
+-- Part 57 (2.3): the owner's settings for student lesson times (settings.stuSched): which parts students use, who gets
+-- lesson requests, how far ahead, how many times, who hears about time off and whether it needs approval, whether every
+-- instructor sees students' times, and the start time of morning, afternoon and evening.
+alter table public.schools drop constraint if exists schools_stusched_ok;
+alter table public.schools add constraint schools_stusched_ok check (settings->'stuSched' is null or (jsonb_typeof(settings->'stuSched') = 'object' and length((settings->'stuSched')::text) <= 600
+  and coalesce(settings->'stuSched'->>'reqTo', 'both') in ('both', 'instructor', 'office') and coalesce(settings->'stuSched'->>'awayTell', 'instructor') in ('instructor', 'both')));
+create or replace function public.sched_rules(p_school uuid) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('avail', true, 'away', true, 'request', true, 'reqTo', 'both', 'ahead', 120, 'maxTimes', 6, 'awayTell', 'instructor', 'awayApprove', false, 'seeAll', false,
+    'parts', jsonb_build_object('am', '08:00', 'pm', '13:00', 'eve', '17:00'))
+    || coalesce((select case when jsonb_typeof(settings->'stuSched') = 'object' then settings->'stuSched' end from schools where id = p_school), '{}'::jsonb)
+    || case when (select coalesce(settings->>'kind', '') = 'cfi' or coalesce((settings->>'personal')::boolean, false) from schools where id = p_school) then jsonb_build_object('reqTo', 'instructor', 'awayTell', 'instructor', 'seeAll', false) else '{}'::jsonb end;
+$$;
+revoke all on function public.sched_rules(uuid) from public, anon;
+grant execute on function public.sched_rules(uuid) to authenticated;  -- policies call it; it only says how the school runs lesson times
+-- the student app reads its school's rules
+create or replace function public.my_sched_rules() returns jsonb
+language sql stable security definer set search_path = public as $$ select public.sched_rules(public.student_school()); $$;
+revoke all on function public.my_sched_rules() from public, anon;
+grant execute on function public.my_sched_rules() to authenticated;
+alter table public.student_away add column if not exists status text not null default 'approved' check (status in ('approved', 'pending', 'declined'));
+alter table public.student_away add column if not exists decided_by uuid;
+alter table public.student_away add column if not exists decided_at timestamptz;
+drop policy if exists sav_select on public.student_avail;
+create policy sav_select on public.student_avail for select to authenticated using (
+  coalesce(public.my_student() = student_id, false) or public.can_see_student(student_id) or public.is_office(school_id)
+  or (public.is_member(school_id) and coalesce((public.sched_rules(school_id)->>'seeAll')::boolean, false)));
+drop policy if exists saw_select on public.student_away;
+create policy saw_select on public.student_away for select to authenticated using (
+  coalesce(public.my_student() = student_id, false) or public.can_see_student(student_id) or public.is_office(school_id)
+  or (public.is_member(school_id) and coalesce((public.sched_rules(school_id)->>'seeAll')::boolean, false)));
+create or replace function public.set_student_avail(p_student uuid, p_days jsonb, p_note text) returns void
+language plpgsql security definer set search_path = public as $$
+declare sc uuid := public.student_sched_ok(p_student); k text; v jsonb;
+begin
+  if coalesce(public.my_student() = p_student, false) and not coalesce((public.sched_rules(sc)->>'avail')::boolean, true) then raise exception 'Your school doesn''t use this.'; end if;
+  if jsonb_typeof(p_days) <> 'object' then raise exception 'Pick the times'; end if;
+  for k, v in select * from jsonb_each(p_days) loop
+    if k !~ '^[0-6]$' or jsonb_typeof(v) <> 'array' or exists (select 1 from jsonb_array_elements_text(v) x where x not in ('am', 'pm', 'eve')) then raise exception 'Pick the times'; end if;
+  end loop;
+  insert into student_avail (student_id, school_id, days, note) values (p_student, sc, p_days, left(trim(coalesce(p_note, '')), 200))
+    on conflict (student_id) do update set days = excluded.days, note = excluded.note, updated_by = auth.uid(), updated_at = now();
+end $$;
+create or replace function public.add_student_away(p_student uuid, p_from date, p_to date, p_note text) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare sc uuid := public.student_sched_ok(p_student); nid uuid; nm text; ins uuid; r jsonb := public.sched_rules(sc); mine boolean := coalesce(public.my_student() = p_student, false);
+  pend boolean; ttl text; m record;
+begin
+  if mine and not coalesce((r->>'away')::boolean, true) then raise exception 'Your school doesn''t use this.'; end if;
+  if p_from is null or p_to is null or p_to < p_from then raise exception 'The last day can''t be before the first.'; end if;
+  if p_to - p_from > 366 then raise exception 'A year at most.'; end if;
+  if p_to < current_date then raise exception 'Those days have passed.'; end if;
+  if (select count(*) from student_away where student_id = p_student and ends >= current_date) >= 20 then raise exception 'Twenty time-off entries at most.'; end if;
+  pend := mine and coalesce((r->>'awayApprove')::boolean, false);
+  insert into student_away (school_id, student_id, starts, ends, note, status) values (sc, p_student, p_from, p_to, left(trim(coalesce(p_note, '')), 120), case when pend then 'pending' else 'approved' end) returning id into nid;
+  if mine then
+    select name, created_by into nm, ins from students where id = p_student;
+    ttl := coalesce(nm, 'Your student') || case when pend then ' asks for time off ' else ' is away ' end || to_char(p_from, 'Mon DD') || case when p_to > p_from then '–' || to_char(p_to, 'Mon DD') else '' end;
+    perform public.notify(sc, ins, 'timeoff', ttl, left(coalesce(p_note, ''), 300), jsonb_build_object('student', p_student, 'away', nid));
+    if r->>'awayTell' = 'both' then
+      for m in select user_id from members where school_id = sc and active and role in ('admin', 'office') and user_id is distinct from ins loop
+        perform public.notify(sc, m.user_id, 'timeoff', ttl, left(coalesce(p_note, ''), 300), jsonb_build_object('student', p_student, 'away', nid));
+      end loop;
+    end if;
+  end if;
+  return nid;
+end $$;
+-- their instructor or the office says yes or no to time off that needs approval; the student is told
+create or replace function public.decide_student_away(p_id uuid, p_ok boolean) returns void
+language plpgsql security definer set search_path = public as $$
+declare a student_away; u uuid;
+begin
+  select * into a from student_away where id = p_id for update; if a.id is null then raise exception 'No such time off'; end if;
+  if coalesce(public.my_student() = a.student_id, false) or not (public.can_see_student(a.student_id) or public.is_office(a.school_id)) then raise exception 'Not allowed'; end if;
+  if a.status <> 'pending' then raise exception 'That one is already decided.'; end if;
+  update student_away set status = case when p_ok then 'approved' else 'declined' end, decided_by = auth.uid(), decided_at = now() where id = p_id;
+  select user_id into u from student_accounts where student_id = a.student_id limit 1;
+  perform public.notify(a.school_id, u, 'timeoff', case when p_ok then 'Time off approved: ' else 'Time off declined: ' end || to_char(a.starts, 'Mon DD') || case when a.ends > a.starts then '–' || to_char(a.ends, 'Mon DD') else '' end,
+    case when p_ok then 'It''s on the schedule.' else 'Talk to your instructor about it.' end, jsonb_build_object('away', p_id));
+end $$;
+revoke all on function public.decide_student_away(uuid, boolean) from public, anon;
+grant execute on function public.decide_student_away(uuid, boolean) to authenticated;
+create or replace function public.request_lesson(p_slots jsonb, p_note text) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare sid uuid := public.my_student(); st students; rid uuid; s jsonb; txt text := ''; m record; r jsonb; ahead int; mx int; dest text;
+begin
+  if sid is null then raise exception 'Not allowed'; end if;
+  select * into st from students where id = sid; r := public.sched_rules(st.school_id);
+  if not coalesce((r->>'request')::boolean, true) then raise exception 'Your school doesn''t take lesson requests in the app.'; end if;
+  ahead := least(greatest(coalesce((r->>'ahead')::int, 120), 1), 365); mx := least(greatest(coalesce((r->>'maxTimes')::int, 6), 1), 6); dest := coalesce(r->>'reqTo', 'both');
+  if jsonb_typeof(p_slots) <> 'array' or jsonb_array_length(p_slots) < 1 or jsonb_array_length(p_slots) > mx then raise exception 'Pick one to % times that work for you.', mx; end if;
+  for s in select * from jsonb_array_elements(p_slots) loop
+    if jsonb_typeof(s) <> 'object' or (s->>'day') !~ '^\d{4}-\d{2}-\d{2}$' or coalesce(s->>'part', '') not in ('am', 'pm', 'eve', 'any') then raise exception 'Pick the times again.'; end if;
+    if (s->>'day')::date < current_date or (s->>'day')::date > current_date + ahead then raise exception 'Pick days in the next % days.', ahead; end if;
+    txt := txt || case when txt = '' then '' else ', ' end || to_char((s->>'day')::date, 'Dy Mon DD') || ' ' || case s->>'part' when 'am' then 'morning' when 'pm' then 'afternoon' when 'eve' then 'evening' else 'any time' end;
+  end loop;
+  if (select count(*) from requests where from_user = auth.uid() and created_at > now() - interval '1 hour') >= 20 then raise exception 'That''s a lot of requests in an hour. Try again a little later.'; end if;
+  insert into requests (school_id, kind, student_id, to_role, to_user, note, meta)
+    values (st.school_id, 'lesson', sid, case when dest = 'office' then 'office' else 'instructor' end, case when dest = 'office' then null else st.created_by end,
+      left(trim('Can fly: ' || txt || case when coalesce(trim(p_note), '') <> '' then '. ' || trim(p_note) else '' end), 1000), jsonb_build_object('slots', p_slots))
+    returning id into rid;
+  for m in select user_id from members where school_id = st.school_id and active and ((dest <> 'office' and user_id = st.created_by) or (dest <> 'instructor' and role in ('admin', 'office'))) loop
+    perform public.notify(st.school_id, m.user_id, 'request', st.name || ' asked for a lesson', left(txt, 300), jsonb_build_object('request', rid));
+  end loop;
+  if not exists (select 1 from notifications where ref->>'request' = rid::text) then
+    for m in select user_id from members where school_id = st.school_id and active and role = 'admin' loop
+      perform public.notify(st.school_id, m.user_id, 'request', st.name || ' asked for a lesson', left(txt, 300), jsonb_build_object('request', rid));
+    end loop;
+  end if;
+  return rid;
+end $$;
