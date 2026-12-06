@@ -2526,6 +2526,14 @@ ul.stulist.bk2{padding-left:0;list-style:none}.billtab{width:100%;border-collaps
 .vis.a-everyone{background:color-mix(in srgb,#2e9e5b 16%,transparent);color:light-dark(#1d6b3e,#8fd6ab)}.vis.a-students{background:color-mix(in srgb,#3b6fd8 15%,transparent);color:light-dark(#1d3f8a,#b9ccf5)}.vis.a-renters{background:color-mix(in srgb,#d0703a 16%,transparent);color:light-dark(#8a3d12,#f0a77c)}.vis.a-staff{background:color-mix(in srgb,var(--mute) 16%,transparent);color:var(--mute)}
 select.docaud{width:auto;min-width:130px;padding:4px 8px;margin:0;font-size:13px}
 .frevnow{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);margin-top:8px}.frevnow>b{font-size:15px}.frevnow.ok{background:color-mix(in srgb,#2e9e5b 10%,var(--sheet))}.frevnow.soon{background:color-mix(in srgb,#e0a800 12%,var(--sheet))}.frevnow.no{background:color-mix(in srgb,#d14343 10%,var(--sheet))}
+.needbox{margin:10px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--sheet)}.needbox>.sk{display:block}
+.needsum{margin:4px 0 8px;font-size:13.5px}.needsum.ok{color:light-dark(#1d6b3e,#8fd6ab)}.needsum.wait b{color:light-dark(#2b56b0,#b9ccf5)}.needsum.no b{color:light-dark(#9b2c2c,#f5a3a3)}
+.needlist{display:grid;gap:2px}.needrow{display:grid;grid-template-columns:22px 1fr auto auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.needrow:first-child{border-top:0}
+.needic{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:color-mix(in srgb,#d14343 14%,transparent);color:#b42323}
+.n-ok .needic,.n-cur .needic{background:color-mix(in srgb,#2e9e5b 16%,transparent);color:#1f8a4c}.n-wait .needic{background:color-mix(in srgb,#3b6fd8 15%,transparent);color:#2b56b0}.n-soon .needic,.n-due .needic{background:color-mix(in srgb,#e0a800 18%,transparent);color:#8a6400}.n-opt .needic{background:color-mix(in srgb,var(--mute) 14%,transparent);color:var(--mute)}
+.needm{display:flex;flex-direction:column;min-width:0}.needm b{font-size:14px}
+@media (max-width:560px){.needrow{grid-template-columns:22px 1fr;}.needrow .tag,.needrow .btn{grid-column:2;justify-self:start}}
+.rbinsw{margin:0;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,#e0a800 12%,var(--sheet))}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -10064,6 +10072,38 @@ async function fillRentCur() { const box = $("#rentCur"); if (!box || !RENT) ret
   if (ag && rt.again && lastF) { const a = RENT.fleet.find(z => z.aircraft_id === lastF.aircraft_id || z.tail === lastF.aircraft); if (a) { const hh = Math.max(1, Math.round((Date.parse(lastF.ends) - Date.parse(lastF.starts)) / 36e5));
     ag.hidden = false; ag.innerHTML = `<div><b>Rent again</b><span>${esc(a.tail)} for ${hh} h, like ${esc(fmtD(dayOf(lastF.starts)))}</span><button type="button" class="btn xs" id="rAgainGo">Book it</button></div>`;
     $("#rAgainGo").onclick = () => openRentBook({ ac: a.aircraft_id, day: addDays(today(), 1), time: hhmm24(lastF.starts), hours: hh }); } } }
+// a checklist row: what's needed, its state (ok, soon, wait, no, opt) and an action
+const NEED_TAG = { ok: ["t-green", "Approved"], soon: ["t-amber", "Expires soon"], wait: ["t-blue", "Waiting for the office"], no: ["t-rose", "Not sent yet"], opt: ["t-unconf", "Optional"], bad: ["t-rose", "Expired"], cur: ["t-green", "Current"], due: ["t-amber", "Due soon"], late: ["t-rose", "Overdue"], need: ["t-rose", "Needed"] };
+const needRow = (name, st, sub, act) => `<div class="needrow n-${st}"><span class="needic" aria-hidden="true">${["ok", "cur"].includes(st) ? "✓" : ["wait"].includes(st) ? "…" : ["soon", "due"].includes(st) ? "!" : st === "opt" ? "–" : "✕"}</span><span class="needm"><b>${esc(name)}</b>${sub ? `<span class="meta">${sub}</span>` : ""}</span><span class="tag ${NEED_TAG[st][0]}">${NEED_TAG[st][1]}</span>${act || ""}</div>`;
+const needHead = (L, what) => { const left = L.filter(z => ["no", "need", "late", "bad"].includes(z)).length, soon = L.filter(z => ["soon", "due"].includes(z)).length, wait = L.filter(z => z === "wait").length;
+  const tail = [soon ? `${soon} coming due soon.` : "", wait ? `${wait} waiting for the office.` : ""].filter(Boolean).join(" ");
+  return left ? `<p class="needsum no"><b>${left} thing${left === 1 ? "" : "s"} to finish</b> ${what}${tail ? " " + tail : ""}</p>` : wait ? `<p class="needsum wait"><b>Everything's sent.</b> ${tail}</p>` : soon ? `<p class="needsum wait"><b>You're all set for now.</b> ${tail}</p>` : `<p class="needsum ok"><b>You're all set.</b> Everything the school needs is in and approved.</p>`; };
+// students: the school's document checklist, with what the office has approved, what's waiting, and what isn't sent
+const DOC_CAT = n => /medical|basicmed/i.test(n) ? "medical" : /certificate|rating|license/i.test(n) && !/photo|driver/i.test(n) ? "certificate" : /photo id|id\b|passport|citizenship|birth|driver/i.test(n) ? "id" : /insurance/i.test(n) ? "other" : /agreement|waiver/i.test(n) ? "agreement" : "other";
+async function renderStuNeeds(box, p) { if (!box || !STU) return; let d = null; try { const { data } = await SB.rpc("my_doc_checklist"); d = data; } catch (e) {} if (!box.isConnected) return; if (!d) { box.remove(); return; }
+  const own = d.items || [], req = d.req || DEFAULT_DOCS; let items = [...req.map(name => ({ name, have: !!(own.find(z => String(z.name).toLowerCase() === String(name).toLowerCase()) || {}).have })), ...own.filter(z => !req.some(n => n.toLowerCase() === String(z.name).toLowerCase()))];
+  if (d.ins && !items.some(z => z.name === INS_DOC)) items.push({ name: INS_DOC, have: !!(own.find(z => z.name === INS_DOC) || {}).have });
+  let files = []; try { const { data } = await SB.from("person_files").select("category, note, hidden, uploaded_at").eq("person_id", p.id); files = (data || []).filter(f => !f.hidden); } catch (e) {} if (!box.isConnected) return;
+  const sent = z => files.find(f => String(f.note || "").toLowerCase() === ("for: " + z.name).toLowerCase()) || files.find(f => f.category === DOC_CAT(z.name) && f.category !== "other");
+  const st = z => z.have ? "ok" : sent(z) ? "wait" : /\(if any\)/i.test(z.name) ? "opt" : "no";
+  const L = items.map(z => ({ z, s: st(z) }));
+  box.innerHTML = `<span class="sk">Documents the school needs</span>${needHead(L.map(x => x.s), "before the office has everything.")}
+    <div class="needlist">${L.map(({ z, s }) => needRow(z.name, s, s === "wait" ? `Sent ${esc(fmtD(String(sent(z).uploaded_at).slice(0, 10)))}. The office checks it, then marks it approved.` : s === "no" ? "Add a photo or PDF, or bring it to the office." : "", ["no", "opt", "wait"].includes(s) ? `<button type="button" class="btn xs ${s === "no" ? "pri" : "ghost"}" data-needup="${esc(z.name)}">${s === "wait" ? "Send again" : "Send it"}</button>` : "")).join("")}</div>`;
+  box.querySelectorAll("[data-needup]").forEach(b => b.onclick = () => { const n = b.dataset.needup, sel = $("#fuCat"), inp = $("#fuFile"); if (!sel || !inp) return; sel.value = [...sel.options].some(o => o.value === DOC_CAT(n)) ? DOC_CAT(n) : "other"; NEED_NOTE = "For: " + n; inp.click(); }); }
+let NEED_NOTE = "";
+// renters: everything it takes to rent here, in one list: checkouts, the school's requirements, flight review, club currency
+async function renderRentNeeds(box, opts) { if (!box || !RENT) return; opts = opts || {}; const br = RENT.brand || {}, rr = br.renterRules || {}, days = +rr.days || 0, mo = +rr.checkoutMonths || 0, reqs = (br.renterReqs || []).filter(r => r.on !== false), mine = br.reqs || {};
+  let st = null, rv = null; try { [st, rv] = await Promise.all([SB.rpc("renter_status").then(r => r.data).catch(() => null), loadPilotRecords(RENT.person_id).then(x => x.L.filter(r => r.kind === "review").sort((a, b) => String(b.day).localeCompare(String(a.day)))[0] || null).catch(() => null)]); } catch (e) {}
+  if (!box.isConnected) return; const rows = [], states = [], add = (name, s, sub, act) => { rows.push(needRow(name, s, sub, act)); states.push(s); };
+  const n = (RENT.fleet || []).length; add("Checked out in an airplane", n ? "ok" : "need", n ? esc(RENT.fleet.map(a => a.tail).join(", ")) : "Book a checkout flight with an instructor. The office marks it.", n ? "" : `<button type="button" class="btn xs" data-ngo="checks">See checkouts</button>`);
+  reqs.forEach(r => { const z = mine[r.k] || {}, s = z.ok && (!z.exp || z.exp >= today()) ? (z.exp && z.exp <= addDays(today(), 30) ? "soon" : "ok") : z.ok ? "bad" : z.at ? "wait" : "no";
+    add(r.label, s, [z.exp ? `expires ${esc(fmtD(z.exp))}` : "", s === "wait" ? "The office checks it, then approves it." : ""].filter(Boolean).join(" · "), s === "ok" ? "" : `<button type="button" class="btn xs ${["no", "bad"].includes(s) ? "pri" : "ghost"}" data-rreq="${esc(r.k)}">${s === "wait" ? "Change" : "Send it"}</button>`); });
+  if (!reqs.some(r => r.k === "review")) { const due = rv ? prDue(rv) : null, s = !rv ? "need" : due < today() ? "late" : daysTo(due) <= 60 ? "due" : "cur"; add("Flight review (61.56)", s, rv ? `good until ${esc(fmtD(due))}${rv.signed_by ? "" : " · entered by you"}` : "Add your last one, or book one with an instructor.", s === "cur" ? "" : `<button type="button" class="btn xs" data-ngo="review">${rv ? "See it" : "Add it"}</button>`); }
+  if (mo && st) { const due = st.lastCheckout ? addMonthsTo(st.lastCheckout, mo) : null, s = !due ? "need" : due < today() ? "late" : daysTo(due) <= 30 ? "due" : "cur"; add(`Club checkout every ${mo} months`, s, due ? `next due ${esc(fmtD(due))}` : "None on record yet.", ""); }
+  if (days && st) { const due = st.lastFlight ? addDays(st.lastFlight, days) : null, s = !due ? "need" : due < today() ? "late" : daysTo(due) <= 14 ? "due" : "cur"; add(`Fly every ${days} days`, s, due ? (due < today() ? "Book a checkout with an instructor first." : `fly by ${esc(fmtD(due))}`) : "No flight here yet.", ""); }
+  box.innerHTML = `${opts.noHead ? "" : `<span class="sk">What it takes to rent here</span>`}${needHead(states, "before you're all set to rent.")}<div class="needlist">${rows.join("")}</div>`;
+  box.querySelectorAll("[data-rreq]").forEach(b => b.onclick = () => openRenterReq(reqs.find(r => r.k === b.dataset.rreq), mine[b.dataset.rreq] || {}));
+  box.querySelectorAll("[data-ngo]").forEach(b => b.onclick = () => { RENT.tab = "log"; RLB.tab = b.dataset.ngo; renderRenterApp(); scrollTo(0, 0); }); }
 // renters: flight review and endorsements they hold. Typed in by them, or signed by an instructor at the school.
 const PR_KIND = { review: ["Flight review", "61.56"], ipc: ["Instrument proficiency check", "61.57(d)"], complex: ["Complex airplane", "61.31(e)"], hp: ["High-performance airplane", "61.31(f)"], tailwheel: ["Tailwheel airplane", "61.31(i)"], highalt: ["High-altitude (pressurized)", "61.31(g)"], other: ["Other endorsement", ""] };
 const prTitle = r => r.kind === "other" ? (r.title || "Endorsement") : PR_KIND[r.kind][0];
@@ -13681,8 +13721,9 @@ async function fillRentStatus() {
   if (reqs.length) { const stOf = r => { const z = mine[r.k] || {}; return z.ok && (!z.exp || z.exp >= today()) ? (z.exp && z.exp <= addDays(today(), 30) ? "soon" : "ok") : z.ok ? "expired" : z.at ? "wait" : "miss"; }, L = reqs.map(r => ({ r, s: stOf(r) })), miss = L.filter(z => z.s !== "ok" && z.s !== "soon");
     let rv = null; try { rv = (await loadPilotRecords(RENT.person_id)).L.filter(r => r.kind === "review").sort((a, b) => String(b.day).localeCompare(String(a.day)))[0] || null; } catch (e) {}
     const rvDue = rv ? prDue(rv) : null, rvRow = `<div class="ofrow rreq"><span><b>Flight review (61.56)</b> <span class="tag ${!rv || rvDue < today() ? "t-rose" : daysTo(rvDue) <= 60 ? "t-amber" : "t-green"}">${!rv ? "Needed" : rvDue < today() ? "Overdue" : daysTo(rvDue) <= 60 ? "Due soon" : "Current"}</span>${rv ? ` <span class="meta">good until ${esc(fmtD(rvDue))}</span>` : ""}</span><button class="btn xs ghost" data-rgo="review">${rv ? "See it" : "Add it"}</button></div>`;
-    out.push(`<div class="stucard rreqs"><span class="sk">What it takes to rent here</span><p class="meta" style="margin:2px 0 6px">${miss.length ? `Send each item with its details and a photo. The office checks them; you can book once everything is approved.` : "Everything's approved. Thanks!"}</p>
+    if (false) out.push(`<div class="stucard rreqs"><span class="sk">What it takes to rent here</span><p class="meta" style="margin:2px 0 6px">${miss.length ? `Send each item with its details and a photo. The office checks them; you can book once everything is approved.` : "Everything's approved. Thanks!"}</p>
       ${L.map(({ r, s }) => `<div class="ofrow rreq"><span><b>${esc(r.label)}</b> <span class="tag ${s === "ok" ? "t-green" : s === "soon" ? "t-amber" : s === "wait" ? "t-blue" : "t-rose"}">${{ ok: "Approved", soon: "Expires soon", wait: "Waiting for the office", expired: "Expired", miss: "Needed" }[s]}</span>${(mine[r.k] || {}).exp ? ` <span class="meta">expires ${esc(fmtD(mine[r.k].exp))}</span>` : ""}</span>${s === "ok" ? "" : `<button class="btn xs ${s === "miss" || s === "expired" ? "pri" : "ghost"}" data-rreq="${esc(r.k)}">${s === "wait" ? "Change" : "Send it"}</button>`}</div>`).join("")}${rvRow}</div>`); }
+  out.push(`<div class="stucard rneeds" id="rentNeeds"><span class="sk">What it takes to rent here</span><p class="meta">Loading…</p></div>`);
   if (st && (st.toFinish || []).length) out.push(`<div class="stucard rentfin"><span class="sk">Finish your rental</span><p class="meta" style="margin:2px 0 6px">Enter the Hobbs (and tach) and anything that didn't work${br.hobbsCheck === "photo" ? ", with a photo of the paper tin" : ""}. The office checks it before billing.</p>${st.toFinish.map(z => `<div class="ofrow"><span><b>${esc(fmtD(dayOf(z.starts)))} ${hhmm(z.starts)}–${hhmm(z.ends)}</b> · ${esc(z.tail || "")}</span><button class="btn xs pri" data-rfin="${esc(z.booking_id)}">Finish</button></div>`).join("")}</div>`);
   if (st && st.waiting) out.push(`<p class="meta">${st.waiting} finished rental${st.waiting === 1 ? "" : "s"} waiting for the office to check.</p>`);
   // staying current: only the rules the school set
@@ -13709,6 +13750,7 @@ async function fillRentStatus() {
   box.querySelectorAll("[data-rfin]").forEach(b => b.onclick = () => openRentFlight(st.toFinish.find(q => q.booking_id === b.dataset.rfin)));
   { const a = $("#rAskCfi"); if (a) { a.onclick = openRenterAskCfi; paintRenterAsks(); } }
   { const f = $("#rFleet"); if (f) paintRenterFleet(f); }
+  { const nb = document.querySelector(".rneeds"); if (nb) renderRentNeeds(nb.querySelector(".oflist > .ofrow") || nb.querySelector(".oflist") || nb, { noHead: !!nb.querySelector(".oflist") }); }
   { const r = $("#rRcpt"); if (r) paintReceipts(r); }
   { const p = $("#rClubPdf"); if (p) p.onclick = async () => { try { const { data } = await SB.from("documents").select("*").eq("id", br.clubPdf.id).maybeSingle(); if (!data) throw new Error("The club rules PDF isn't available. Ask the office."); openDoc(data); } catch (e) { alertMsg(e.message); } }; }
 }
@@ -16267,7 +16309,7 @@ async function renderFilesBox(box, p, mode) {
   box.querySelectorAll("[data-fnew]").forEach(inp => inp.onchange = e => { const old = all.find(z => z.id === inp.dataset.fnew); upload(e, old); });
   $("#fuFile").onchange = e => upload(e, null);
   async function upload(e, old) { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const m = t => { const z = $("#fuMsg"); if (z) z.textContent = t; };
-    const ext = (/\.([a-z0-9]{2,5})$/i.exec(f.name) || [, ""])[1].toLowerCase(), okT = ["pdf", "jpg", "jpeg", "png", "webp", "heic"];
+    const ext = (/\.([a-z0-9]{2,5})$/i.exec(f.name) || [, ""])[1].toLowerCase(), okT = ["pdf", "jpg", "jpeg", "png", "webp", "heic"], forNote = NEED_NOTE; NEED_NOTE = "";
     if (!okT.includes(ext) && !/^(application\/pdf|image\/(jpeg|png|webp|heic))$/.test(f.type)) return m("PDF or a photo (JPG, PNG, HEIC), please.");
     if (f.size > 25 * 1048576) return m("That file is over 25 MB. Try a smaller scan or photo.");
     if (!f.size) return m("That file is empty.");
@@ -16277,11 +16319,11 @@ async function renderFilesBox(box, p, mode) {
     const up = await SB.storage.from("people").upload(path, f, { contentType: type, upsert: false });
     if (up.error) { lbl.classList.remove("busy"); return m(/bucket|not found|policy/i.test(up.error.message || "") ? "File storage needs the 2.2 database update (schema.sql)." : errText(up.error)); }
     m("Saving the backup copy…"); const bk = await SB.storage.from("people-backup").upload(path, f, { contentType: type, upsert: false });
-    const { error: e3 } = await SB.from("person_files").insert({ school_id: p.school_id, person_id: p.id, name, category: cat, path, backup_path: bk.error ? null : path, size_bytes: f.size, mime: type.slice(0, 80), uploaded_by: ME, ...(old ? { replaces: old.id } : {}) });
+    const { error: e3 } = await SB.from("person_files").insert({ school_id: p.school_id, person_id: p.id, name, category: cat, path, backup_path: bk.error ? null : path, size_bytes: f.size, mime: type.slice(0, 80), uploaded_by: ME, ...(old ? { replaces: old.id } : {}), ...(forNote ? { note: forNote.slice(0, 120) } : {}) });
     lbl.classList.remove("busy"); if (e3) return m(errText(e3));
     if (old) await SB.from("person_files").update({ hidden: true }).eq("id", old.id);
     bkToast(bk.error ? `Saved. <b>The backup copy didn't save</b> (${esc(errText(bk.error))}); add the file again later to back it up.` : `<b>${esc(name)}</b> is saved and backed up.`);
-    renderFilesBox(box, p, mode); if (office) loadPeople(); }
+    renderFilesBox(box, p, mode); if (office) loadPeople(); else if (typeof NEED_AFTER === "function") NEED_AFTER(); }
 }
 async function renderPersonHistory(box, p) {
   const { data, error } = await SB.from("people_history").select("*").eq("person_id", p.id); if (!box.isConnected) return;
@@ -16350,12 +16392,13 @@ async function renderStuMe(body) {
   const p = data, lk = new Set(p.locked || []), nc = p.needs_check || [], a = addrText(p.address), em = p.emergency || {};
   const reqs = rq.error ? [] : rq.data || [], pend = new Set(reqs.filter(r => r.status === "pending" && r.kind === "update").map(r => r.fields[0]));
   const st = k => lk.has(k) ? `<span class="lkchip">${LOCK_SVG}Checked</span>${pend.has(k) ? `<span class="tag t-check">Change asked</span>` : `<button class="linkbtn reqlink" data-ureq="${k}">Ask to change</button>`}` : nc.includes(k) ? `<span class="tag t-check">Waiting for the office</span>` : "";
-  const isStu = !!(typeof STU !== "undefined" && STU) && STU_TAB === "me", solo = isStu && (((STU.brand || {}).solo) || isLite());
+  const isStu = !!(typeof STU !== "undefined" && STU) && STU_TAB === "me", solo = isStu && (((STU.brand || {}).solo) || isLite()), isRent = !isStu && !!(typeof RENT !== "undefined" && RENT);
   const dl = (t, k, v) => `<div class="merow"><span>${t}</span><span>${v ? esc(v) : `<span class="meta">Not added</span>`}${st(k)}</span></div>`;
   body.innerHTML = `<div class="mecols"><div>
     <div class="stucard mecard"><div class="mehead">${avatar(p.name, "lg")}<div><span class="sk">My info</span><h3 style="margin:0">${esc(p.name)}</h3><p class="meta" style="margin:2px 0 0">The office checks new details against your documents, then locks them.</p></div><button class="btn" id="meEdit">Update my details</button></div>
       <div class="melist">${dl("Nickname", "nickname", p.nickname)}${dl("Birthday", "birthday", p.birthday ? fmtD(p.birthday) : "")}${dl("Phone", "phone", p.phone)}${dl("Email", "email", p.email)}${dl("Address", "address", a)}${dl("Emergency contact", "emergency", [em.name, em.phone, em.relation].filter(Boolean).join(" · "))}</div></div>
     <div class="stucard"><span class="sk">ID and documents</span><p class="mesafe">${LOCK_SVG}<span><b>Stored securely and backed up.</b> Every file is saved twice, privately, the moment it's added. Only you and the school's administrators can see your ID numbers and documents.</span></p>
+      ${isStu ? `<div class="needbox" id="meNeeds"><p class="meta">Loading…</p></div>` : isRent ? `<div class="needbox" id="meRentNeeds"><p class="meta">Loading…</p></div>` : ""}
       <p class="sk2" style="margin:10px 0 4px">ID numbers</p><div id="meIds"><p class="meta">Loading…</p></div>
       <p class="sk2" style="margin:14px 0 4px">Photos and documents</p><p class="meta" style="margin:0 0 6px">A photo or PDF of your license, medical, passport or certificates.</p><div id="meFiles"></div></div>
   </div><div>
@@ -16373,7 +16416,10 @@ async function renderStuMe(body) {
   body.querySelectorAll("[data-rqx]").forEach(b => b.onclick = async () => { const { error: e2 } = await SB.rpc("withdraw_office_request", { p_id: b.dataset.rqx }); if (e2) return alertMsg(errText(e2)); again(); });
   $("#meRemove").onclick = () => openRemovalRequest(p, again);
   renderIdsBox($("#meIds"), p, "self"); renderFilesBox($("#meFiles"), p, "self");
+  // the checklist sits above, and refreshes after each file is added
+  NEED_AFTER = () => { if (isStu) renderStuNeeds($("#meNeeds"), p); else if (isRent) renderRentNeeds($("#meRentNeeds")); }; NEED_AFTER();
 }
+let NEED_AFTER = null;
 
 /* ---------- renters: a login that only shows when the airplanes are free, and books a rental ---------- */
 let RENT = null;
@@ -16527,7 +16573,8 @@ function openRentBook(pre) {
     <div class="sgrid"><label class="meta">Day<input id="rbDay" type="date" min="${today()}" value="${esc(pre.day && pre.day >= today() ? pre.day : today())}"></label><label class="meta">Start<input id="rbT" type="time" step="900" value="${t0}"></label></div>
     <span class="meta">How long</span><div class="chips">${[1, 2, 3, 4, 6, 8].map(h => `<button type="button" class="chip ${h === ([1, 2, 3, 4, 6, 8].includes(+pre.hours) ? +pre.hours : 2) ? "on" : ""}" data-rbh="${h}">${h} h</button>`).join("")}</div>
     <p class="meta" id="rbFree" style="margin:0"></p>
-    <label class="meta">Fly with an instructor? (optional)<select id="rbIns" class="f"><option value="">No, just me</option>${(RENT.ins || []).map(i => `<option value="${esc(i.user_id)}">${esc(i.name)}</option>`).join("")}</select></label>
+    <label class="meta">Ask an instructor to fly with you? (optional)<select id="rbIns" class="f"><option value="">No, just me</option>${(RENT.ins || []).map(i => `<option value="${esc(i.user_id)}">${esc(i.name)}</option>`).join("")}</select></label>
+    <p class="meta rbinsw" id="rbInsW" hidden>This only sends a request. The instructor isn't booked until they say yes, so they can check it fits their schedule. You get a notice either way. Your airplane is booked now regardless.</p>
     <label class="meta" id="rbInsNl" hidden>Note for the instructor<input id="rbInsN" maxlength="300" placeholder="e.g. Flight review, or a checkout in the 172"></label>`, async () => {
     const d = $("#rbDay").value, t = $("#rbT").value, h = +(document.querySelector("[data-rbh].on") || {}).dataset.rbh || 2;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !/^\d{2}:\d{2}$/.test(t)) throw new Error("Pick a day and a start time.");
@@ -16535,10 +16582,10 @@ function openRentBook(pre) {
     const { data: bid, error } = await SB.rpc("renter_book", { p_aircraft: $("#rbAc").value, p_starts: s.toISOString(), p_ends: e.toISOString() }); if (error) throw new Error(errText(error));
     if (pre.replace) { const { error: e2 } = await SB.rpc("renter_cancel", { p_booking: pre.replace }); if (e2) alertMsg("The new time is booked, but the old one couldn't be cancelled: " + errText(e2)); }
     const ins = $("#rbIns").value; if (ins && bid) { const r2 = await SB.rpc("renter_request_instructor", { p_booking: bid, p_instructor: ins, p_note: String($("#rbInsN").value || "").replace(/[<>]/g, "").trim().slice(0, 300) }); if (r2.error) bkToast("Booked, but the instructor request didn't go: " + esc(errText(r2.error))); }
-    RENT.day = d < RENT.day || d > addDays(RENT.day, 6) ? d : RENT.day; await renderRenterApp(); bkToast(`Booked: ${esc(fmtD(d))} ${t}, ${h} h.`); }, "Book it");
+    RENT.day = d < RENT.day || d > addDays(RENT.day, 6) ? d : RENT.day; await renderRenterApp(); bkToast(ins ? `Booked: ${esc(fmtD(d))} ${t}, ${h} h. Instructor asked; they're not on it until they say yes.` : `Booked: ${esc(fmtD(d))} ${t}, ${h} h.`); }, "Book it");
   const free = () => { const ac = $("#rbAc").value, d = $("#rbDay").value, day0 = new Date(d + "T00:00"), bz = RENT.busy.filter(z => z.aircraft_id === ac && new Date(z.starts) < new Date(addDays(d, 1) + "T00:00") && new Date(z.ends) > day0);
     $("#rbFree").textContent = !d ? "" : bz.length ? "Already booked that day: " + bz.map(z => z.hold ? "not available" : `${hhmm(z.starts)}–${hhmm(z.ends)}`).join(", ") + "." : "Free all day (as far as this week's view shows)."; };
-  $("#rbIns").onchange = () => { $("#rbInsNl").hidden = !$("#rbIns").value; };
+  $("#rbIns").onchange = () => { $("#rbInsNl").hidden = !$("#rbIns").value; $("#rbInsW").hidden = !$("#rbIns").value; };
   document.querySelectorAll("[data-rbh]").forEach(b => b.onclick = () => { document.querySelectorAll("[data-rbh]").forEach(z => z.classList.toggle("on", z === b)); });
   $("#rbAc").onchange = free; $("#rbDay").onchange = async () => { const d = $("#rbDay").value; if (d && (d < addDays(RENT.day, -1) || d > addDays(RENT.day, 7))) { const { data } = await SB.rpc("renter_busy", { p_from: addDays(d, -1), p_to: addDays(d, 1) }); if (data) RENT.busy = [...RENT.busy, ...data]; } free(); }; free();
 }

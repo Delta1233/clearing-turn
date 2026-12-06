@@ -7429,3 +7429,13 @@ begin
 end $$;
 revoke all on function public.pilot_record_from_booking(uuid, text, text, date, text) from public, anon;
 grant execute on function public.pilot_record_from_booking(uuid, text, text, date, text) to authenticated;
+
+-- Part 64 (2.3): a student sees the school's document checklist for them (what the office has ticked off), live,
+-- in My info. The list itself is the school's (settings.docItems, plus insurance when required).
+create or replace function public.my_doc_checklist() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('items', coalesce(st.notes->'docs'->'items', '[]'::jsonb), 'req', s.settings->'docItems', 'ins', coalesce((s.settings->>'insReq')::boolean, false))
+  from students st join schools s on s.id = st.school_id where st.id = public.my_student();
+$$;
+revoke all on function public.my_doc_checklist() from public, anon;
+grant execute on function public.my_doc_checklist() to authenticated;
