@@ -2484,6 +2484,13 @@ ul.stulist.bk2{padding-left:0;list-style:none}.billtab{width:100%;border-collaps
 .owepay .payinfo .sk2{margin-top:0!important}.owepay .pmways{margin:4px 0 0;padding-left:18px}.owepay .paynow{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:4px 0}
 .oweclaim{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap}.oweclaim .meta{flex:1 1 240px}.owepanel [data-claim]{margin-top:0}
 .morebtn{display:block;margin:8px auto 0;font-weight:600}.lnnote{display:block;margin-top:4px;padding:6px 10px;border-left:3px solid var(--acc,#6366f1);background:var(--bg);border-radius:0 8px 8px 0;font-size:13.5px}
+/* My info: details on the left, help and requests on the right */
+.mecols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px;align-items:start}.mecols>div>.stucard{margin:0 0 12px}
+.mecard .mehead{display:flex;gap:12px;align-items:center}.mecard .mehead>div{flex:1;min-width:0}
+.melist{display:grid;margin-top:10px;border-top:1px solid var(--line)}.merow{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:center}.merow:last-child{border-bottom:0}
+.merow>span:first-child{color:var(--mute);font-size:13px}.merow>span:last-child{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mecols .savednote{display:none}.mesafe{display:flex;gap:8px;align-items:flex-start;margin:6px 0 0;padding:8px 10px;border-radius:10px;background:#ecfdf5;color:#065f46;font-size:13px}.mesafe svg{width:16px;height:16px;flex:none;margin-top:1px}
+@media (max-width:900px){.mecols{grid-template-columns:1fr}.merow{grid-template-columns:1fr;gap:2px}.mecard .mehead{flex-wrap:wrap}}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -9627,7 +9634,7 @@ function openUserMenu() { const b = $("#userBtn"); if (!b) return; if ($("#userM
   const m = document.createElement("div"); m.id = "userMenu"; m.className = "usermenu"; m.setAttribute("role", "menu");
   m.innerHTML = `<div class="umhead"><span class="uav big">${esc(uInit(u.name))}</span><span><b>${esc(u.name || "You")}</b><span class="meta">${esc([u.role, u.where].filter(Boolean).join(" · "))}</span></span></div>
     ${umExtra(u)}<div class="umsec">${item("profile", u.kind === "staff" ? "My profile" : "My info", ICO.person || "")}${u.kind === "staff" ? item("settings", "Settings", "") : ""}${u.kind === "staff" ? item("help", "Help", "") : ""}</div>
-    <div class="umsec"><span class="umk">App settings</span>${sw("dark", "Night mode", dark)}${sw("simple", "Simple view", simple)}${sw("clock24", "24-hour time", use24())}</div>
+    <div class="umsec"><span class="umk">App settings</span>${u.kind !== "staff" ? `<button type="button" role="menuitem" data-um="cal"><span>Calendar sync</span></button>` : ""}${sw("dark", "Night mode", dark)}${sw("simple", "Simple view", simple)}${sw("clock24", "24-hour time", use24())}</div>
     <div class="umsec">${item("out", "Sign out", "")}</div>`;
   document.body.appendChild(m); const r = b.getBoundingClientRect(); m.style.top = Math.round(r.bottom + 8) + "px"; m.style.right = Math.max(8, Math.round(innerWidth - r.right)) + "px";
   b.setAttribute("aria-expanded", "true");
@@ -9637,6 +9644,7 @@ function openUserMenu() { const b = $("#userBtn"); if (!b) return; if ($("#userM
   m.querySelectorAll("[data-um]").forEach(x => x.onclick = async () => { const k = x.dataset.um; closeUserMenu();
     if (k === "out") { try { if (typeof flush === "function") await flush(); } catch (e) {} await SB.auth.signOut(); return; }
     if (k === "help") { location.hash = "help"; return; }
+    if (k === "cal") { dlgShell("Calendar sync", `<div id="calDlg"><p class="meta">Loading…</p></div>`, async () => true, "Done"); const cx = $("#shareBody").querySelector("[data-close]"); if (cx) cx.hidden = true; renderCalSync($("#calDlg")).catch(() => {}); return; }
     if (u.kind === "stu") { STU_TAB = stuSee("myinfo") ? "me" : "home"; renderStudentApp(); scrollTo(0, 0); return; }
     if (u.kind === "rent") { RENT.tab = "me"; renderRenterApp(); scrollTo(0, 0); return; }
     store.set("ckr:sct", k === "profile" ? "you" : "setup"); if (location.hash === "#school") { try { show(); } catch (e) {} } else location.hash = "school"; scrollTo(0, 0); }); }
@@ -10154,9 +10162,7 @@ function renderStudentApp() {
   else if (STU_TAB === "account") renderStuAccount(body);
   else if (STU_TAB === "logbook") renderStuLogbook(body, v);
   else if (STU_TAB === "acs") renderStuAcs(body, v);
-  else if (STU_TAB === "me") { body.innerHTML = `<p class="meta">Loading…</p>`; renderStuMe(body).then(() => { if (!body.isConnected || STU_TAB !== "me") return; const d = document.createElement("div"); d.className = "stucard"; body.appendChild(d); renderCalSync(d).catch(() => {});
-    body.insertAdjacentHTML("beforeend", `<div class="stucard askcard"><span><b>Your training</b><span class="meta">A copy of your records${((STU.brand || {}).solo || isLite()) ? "" : ", a different instructor"}, or a question about your training.</span></span><button type="button" class="btn" data-stuask="training">Ask about your training</button></div>`);
-    stuRequestsHtml("training").then(h => { if (h && body.isConnected && STU_TAB === "me") body.insertAdjacentHTML("beforeend", h); }); }); }
+  else if (STU_TAB === "me") { body.innerHTML = `<p class="meta">Loading…</p>`; renderStuMe(body); }
   if (STU_TAB === "sched") { const solo = ((STU.brand || {}).solo || isLite());
     body.innerHTML = `<div class="schedbar"><div><h3>Schedule</h3><p class="meta">Your booked flights, when you can fly, and time off. Ask for a lesson any time.</p></div><div class="schedacts"><button type="button" class="btn pri" data-reqles hidden>Request a lesson</button><button type="button" class="btn" id="schAsk">Ask about a flight</button></div></div>
       <div class="schedcols"><div id="stuBkHere"><div class="stucard"><span class="sk">Booked</span><p class="meta">Loading…</p></div></div><div class="stusched" id="stuSched"></div></div>`;
@@ -15986,16 +15992,21 @@ async function renderStuMe(body) {
   const p = data, lk = new Set(p.locked || []), nc = p.needs_check || [], a = addrText(p.address), em = p.emergency || {};
   const reqs = rq.error ? [] : rq.data || [], pend = new Set(reqs.filter(r => r.status === "pending" && r.kind === "update").map(r => r.fields[0]));
   const st = k => lk.has(k) ? `<span class="lkchip">${LOCK_SVG}Checked</span>${pend.has(k) ? `<span class="tag t-check">Change asked</span>` : `<button class="linkbtn reqlink" data-ureq="${k}">Ask to change</button>`}` : nc.includes(k) ? `<span class="tag t-check">Waiting for the office</span>` : "";
-  body.innerHTML = `<div class="stucard mecard"><div class="mehead">${avatar(p.name, "lg")}<div><span class="sk">My info</span><h3 style="margin:0">${esc(p.name)}</h3><p class="meta" style="margin:2px 0 0">Keep this up to date. The office checks new details against your documents, then locks them.</p></div></div>
-    <dl class="pdl"><dt>Nickname</dt><dd>${esc(p.nickname || "")}${st("nickname")}</dd><dt>Birthday</dt><dd>${esc(p.birthday ? fmtD(p.birthday) : "")}${st("birthday")}</dd>
-      <dt>Phone</dt><dd>${esc(p.phone || "")}${st("phone")}</dd><dt>Email</dt><dd>${esc(p.email || "")}${st("email")}</dd><dt>Address</dt><dd>${esc(a)}${st("address")}</dd>
-      <dt>Emergency</dt><dd>${esc([em.name, em.phone, em.relation].filter(Boolean).join(" · "))}${st("emergency")}</dd></dl>
-    <button class="btn pri" id="meEdit">Update my details</button></div>
-    <div class="stucard"><span class="sk">ID numbers</span><div id="meIds"><p class="meta">Loading…</p></div></div>
-    <div class="stucard"><span class="sk">My documents</span><p class="meta" style="margin:2px 0 6px">Add a photo or PDF of your license, medical or certificates. Only you and the office can see them.</p><div id="meFiles"></div></div>
+  const isStu = !!(typeof STU !== "undefined" && STU) && STU_TAB === "me", solo = isStu && (((STU.brand || {}).solo) || isLite());
+  const dl = (t, k, v) => `<div class="merow"><span>${t}</span><span>${v ? esc(v) : `<span class="meta">Not added</span>`}${st(k)}</span></div>`;
+  body.innerHTML = `<div class="mecols"><div>
+    <div class="stucard mecard"><div class="mehead">${avatar(p.name, "lg")}<div><span class="sk">My info</span><h3 style="margin:0">${esc(p.name)}</h3><p class="meta" style="margin:2px 0 0">The office checks new details against your documents, then locks them.</p></div><button class="btn" id="meEdit">Update my details</button></div>
+      <div class="melist">${dl("Nickname", "nickname", p.nickname)}${dl("Birthday", "birthday", p.birthday ? fmtD(p.birthday) : "")}${dl("Phone", "phone", p.phone)}${dl("Email", "email", p.email)}${dl("Address", "address", a)}${dl("Emergency contact", "emergency", [em.name, em.phone, em.relation].filter(Boolean).join(" · "))}</div></div>
+    <div class="stucard"><span class="sk">ID and documents</span><p class="mesafe">${LOCK_SVG}<span><b>Stored securely and backed up.</b> Every file is saved twice, privately, the moment it's added. Only you and the school's administrators can see your ID numbers and documents.</span></p>
+      <p class="sk2" style="margin:10px 0 4px">ID numbers</p><div id="meIds"><p class="meta">Loading…</p></div>
+      <p class="sk2" style="margin:14px 0 4px">Photos and documents</p><p class="meta" style="margin:0 0 6px">A photo or PDF of your license, medical, passport or certificates.</p><div id="meFiles"></div></div>
+  </div><div>
+    ${isStu ? `<div class="stucard askcard"><span><b>Your training</b><span class="meta">A copy of your records${solo ? "" : ", a different instructor"}, or a question about your training.</span></span><button type="button" class="btn" data-stuask="training">Ask about your training</button></div><div id="meTrainReq"></div>` : ""}
     ${myRequestsHtml(reqs)}
-    <div class="stucard"><span class="sk">Your information</span><p class="meta" style="margin:2px 0 8px">Done with training, or moving on? You can ask the office to remove your personal details.</p><button class="btn" id="meRemove">Request removal of my information</button>
-      <p class="disclose" style="margin-top:8px">Some information has to be kept as part of training records and can't be removed.</p></div>`;
+    <div class="stucard"><span class="sk">Removing your information</span><p class="meta" style="margin:2px 0 8px">Done with training, or moving on? You can ask the office to remove your personal details.</p><button class="btn" id="meRemove">Request removal of my information</button>
+      <p class="disclose" style="margin-top:8px">Some information has to be kept as part of training records and can't be removed.</p></div>
+  </div></div>`;
+  if (isStu) stuRequestsHtml("training").then(h => { const x = body.querySelector("#meTrainReq"); if (h && x) x.innerHTML = h; });
   $("#meEdit").onclick = () => openPersonEdit(p, "self");
   const again = () => renderStuMe(body);
   body.querySelectorAll("[data-ureq]").forEach(b => b.onclick = () => openUpdateRequest(p, b.dataset.ureq, again));
@@ -16081,7 +16092,7 @@ async function renderRenterApp() {
       <p class="meta" style="margin:4px 0 8px">How busy each airplane is this week. Each bar is a whole day, midnight to midnight: grey is booked, blue is yours, green is open. Tap a day to pick a time.</p>
       ${RENT.fleet.map(a => `<div class="rentac"><b>${esc(a.tail)}</b> <span class="meta">${esc(a.model)}</span><div class="rentdays">${days.map(d => `<button class="rentday" data-rday="${d}" data-rac="${esc(a.aircraft_id)}"><span class="rdl"><small>${esc(new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short" }))}</small><b>${+d.slice(8)}</b></span><span class="rentbar">${segs(a.aircraft_id, d)}</span></button>`).join("")}</div></div>`).join("") || `<p class="meta">You're not checked out in any of our airplanes yet. Call the office to set up a checkout flight.</p>`}</div></div><aside class="rent3side"><div id="rentStatus"></div><div class="stucard" id="rentViz"></div></aside></div></div>`}`;
   el.querySelectorAll("[data-rtab]").forEach(b => b.onclick = () => { RENT.tab = b.dataset.rtab; RENT.cal = null; renderRenterApp(); });
-  if (RENT.tab === "me") { const bx = $("#rentMe"); renderStuMe(bx).then(() => { if (!bx || !bx.isConnected) return; const d = document.createElement("div"); d.className = "stucard"; bx.appendChild(d); renderCalSync(d).catch(() => {}); }); return; }
+  if (RENT.tab === "me") { const bx = $("#rentMe"); renderStuMe(bx); return; }
   if (RENT.tab === "flights") { renderLogbook($("#rentLb"), { key: "rent", readOnly: true }); return; }
   fillRentStatus(); fillRentAcct(); rentViz($("#rentViz")).catch(() => { const v = $("#rentViz"); if (v) v.remove(); });
   $("#rPrev").onclick = () => { RENT.day = addDays(RENT.day, -7) < today() ? today() : addDays(RENT.day, -7); renderRenterApp(); };
