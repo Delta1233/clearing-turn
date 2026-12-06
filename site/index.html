@@ -2513,6 +2513,12 @@ ul.stulist.bk2{padding-left:0;list-style:none}.billtab{width:100%;border-collaps
 .renthome2 .oftoday>.ofsec+.ofsec,#rentStatus>.ofsec+.ofsec,#rentStatus>.ofsec+details,#rentStatus>details+.ofsec{margin-top:16px}#rentStatus details.ofsec>summary{cursor:pointer;list-style:none}#rentStatus details.ofsec>summary::-webkit-details-marker{display:none}
 .rentcal.stucard{margin-top:0}
 #rentStatus details.ofsec>summary h3::after{content:"Show";float:right;font-size:13px;font-weight:500;color:var(--accent,#4f46e5)}#rentStatus details.ofsec[open]>summary h3::after{content:"Hide"}
+.rentsched .rbusy{cursor:default;border:0;font:inherit}.rentsched .sbbar.rbusy.taken,.rentsched .swchip.rbusy.taken{background:color-mix(in srgb,var(--mute) 22%,var(--sheet));color:var(--mute)}
+.rentsched .sbbar.rbusy.hold,.rentsched .swchip.rbusy.hold{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--mute) 22%,var(--sheet)) 0 6px,color-mix(in srgb,var(--mute) 12%,var(--sheet)) 6px 12px);color:var(--mute)}
+.rentsched .sbbar.rbusy.mine,.rentsched .swchip.rbusy.mine{cursor:pointer;background:color-mix(in srgb,#3b6fd8 16%,var(--sheet));color:light-dark(#1d3f8a,#b9ccf5);box-shadow:inset 3px 0 0 #3b6fd8}
+.rentsched .swchip.rbusy{display:flex;gap:4px;align-items:center;padding:3px 6px;border-radius:6px;font-size:12px;margin-bottom:3px}.rentsched .swcell{cursor:pointer}
+.rkey{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}.rkey i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:6px}.rkey .k-mine{background:color-mix(in srgb,#3b6fd8 30%,var(--sheet));box-shadow:inset 3px 0 0 #3b6fd8}.rkey .k-taken{background:color-mix(in srgb,var(--mute) 28%,var(--sheet))}.rkey .k-open{background:var(--sheet);border:1px solid var(--line)}
+.rentsched .daystrip button:disabled{opacity:.4;cursor:default}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -11851,7 +11857,7 @@ async function renderSchedule() {
   /* ---------- the board: rows of airplanes and instructors, time running left to right (how most flight schools read a schedule) ---------- */
   const SBK = { allDay: store.get("ckr:sb24", false) }, H0 = SBK.allDay ? 0 : 6, H1 = SBK.allDay ? 24 : 22, HM = (H1 - H0) * 60;
   const short = n => { const p = String(n || "").trim().split(/\s+/); return p[0] ? p[0] + (p[1] ? " " + p[1][0] + "." : "") : ""; };
-  const ampm = m => { const h = Math.floor(m / 60) % 24, mi = m % 60; return `${h % 12 || 12}${mi ? ":" + pad2(mi) : ""}${h < 12 ? "a" : "p"}`; };
+  const ampm = m => { const h = Math.floor(m / 60) % 24, mi = m % 60; return use24() ? pad2(h) + ":" + pad2(mi) : `${h % 12 || 12}${mi ? ":" + pad2(mi) : ""}${h < 12 ? "a" : "p"}`; };
   const minOf = iso => { const x = new Date(iso); return x.getHours() * 60 + x.getMinutes(); };
   if ((v === "board" || v === "wboard") && !SCH.avail) { try { const { data } = await SB.from("availability").select("*").eq("school_id", school().id); SCH.avail = data || []; } catch (e) { SCH.avail = []; } }
   const offFor = (u, d) => { const hrs0 = avHoursOff(u, d); if (hrs0) return hrs0; const bl = ((((SCH.avail || []).find(a => a.user_id === u) || {}).data || {}).blocks || {})[DAYS[dowOf(d)]] || {}; return [["am", 360, 720], ["pm", 720, 1020], ["eve", 1020, 1320]].filter(([k]) => bl[k] === "no").map(z => [z[1], z[2]]); };
@@ -11876,7 +11882,7 @@ async function renderSchedule() {
     const hours = [...Array(H1 - H0)].map((_, i) => H0 + i);
     const grp = (k, t) => rows.some(r => r.kind === k) ? `<div class="sbgrp"><span>${t}</span></div>${rows.filter(r => r.kind === k).map(row).join("")}` : "";
     body = `<div class="sbbar0"><span class="meta">${canBook() ? "Tap an open spot to book that hour." : ""}</span><label class="ckl sb24"><input type="checkbox" id="sb24" ${SBK.allDay ? "checked" : ""}> <span>Show all 24 hours</span></label></div>
-      <div class="sbscroll"><div class="sb" style="--hours:${H1 - H0}"><div class="sbtop"><div class="sbcorner"></div><div class="sbhours">${hours.map(h => `<span>${h % 12 || 12}${h < 12 ? "a" : "p"}</span>`).join("")}</div></div>
+      <div class="sbscroll"><div class="sb" style="--hours:${H1 - H0}"><div class="sbtop"><div class="sbcorner"></div><div class="sbhours">${hours.map(h => `<span>${use24() ? pad2(h) : (h % 12 || 12) + (h < 12 ? "a" : "p")}</span>`).join("")}</div></div>
       ${grp("ac", "Airplanes")}${grp("gnd", "Ground and sim")}${grp("ins", "Instructors")}${!rows.length ? `<p class="meta" style="padding:14px">Add airplanes on the Aircraft tab to start booking.</p>` : ""}</div></div>`;
   } else if (v === "wboard") {
     const days = [...Array(7)].map((_, i) => addDays(weekStart, i)), rows = rowsFor().filter(r => r.kind !== "gnd");
@@ -16146,28 +16152,53 @@ async function enterRenterMode(acct) {
   RENT = { ...acct, day: today(), fleet: [], busy: [], err: "" }; document.body.classList.add("stumode", "rentmode"); hideGate(); await renderRenterApp(); loadNotices(); setTimeout(showWhatsNew, 600);
 }
 /* the renter's calendar: one airplane at a time, the week across, midnight to midnight down; tap open time to book it */
+const rentAcCol = a => ["#3b6fd8", "#d0703a", "#2e9e72", "#8b5cf6", "#c2417a", "#0e9aa7"][Math.max(0, RENT.fleet.indexOf(a)) % 6];
+// renters book on the same Day / Week schedule everyone else uses, airplanes only. Other people's bookings are plain grey "Booked" blocks: no names, no instructors.
 async function renderRentCal() {
-  const el = $("#v-stu"); if (!el || !RENT || !RENT.cal) return; const C = RENT.cal; if (!C.ac || !RENT.fleet.some(a => a.aircraft_id === C.ac)) C.ac = (RENT.fleet[0] || {}).aircraft_id;
-  const from = C.from < today() ? today() : C.from, days = [...Array(7)].map((_, i) => addDays(from, i)); let busy = [];
-  try { const r = await SB.rpc("renter_busy", { p_from: addDays(from, -1), p_to: addDays(from, 8) }); busy = r.data || []; } catch (e) {}
-  const ac = RENT.fleet.find(a => a.aircraft_id === C.ac) || {}, nowM = (() => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); })();
-  const mOf = (iso, d) => { const x = new Date(iso); return dayOf(iso) < d ? 0 : dayOf(iso) > d ? 1440 : x.getHours() * 60 + x.getMinutes(); }, pct = m => (100 * m / 1440).toFixed(3) + "%", tm = m => m >= 1440 ? "24:00" : pad2(Math.floor(m / 60)) + ":" + pad2(m % 60), tmT = m => m >= 1440 ? (use24() ? "24:00" : "midnight") : hmTxt(tm(m));
-  const lane = d => { const list = busy.filter(z => z.aircraft_id === C.ac && new Date(z.starts) < new Date(addDays(d, 1) + "T00:00") && new Date(z.ends) > new Date(d + "T00:00")), past = d < today() ? 1440 : d === today() ? nowM : 0;
-    const bz = list.map(z => [mOf(z.starts, d), mOf(z.ends, d)]).sort((x, y) => x[0] - y[0]), free = []; let t = Math.ceil(past / 30) * 30; bz.forEach(([a, e]) => { if (a - t >= 30) free.push([t, a]); t = Math.max(t, e); }); if (1440 - t >= 30) free.push([t, 1440]);
-    return `<div class="wtlane">${past ? `<span class="wtpast" style="height:${pct(past)}"></span>` : ""}${free.map(([a, e]) => `<button class="wtfree" data-rfree="${d}|${a}|${e}" style="top:${pct(a)};height:${pct(e - a)}" aria-label="${esc(ac.tail || "")} open ${tmT(a)} to ${tmT(e)} on ${esc(fmtD(d))}">${e - a >= 90 ? `<span>Open<br>${tmT(a)}–${tmT(e)}</span>` : ""}</button>`).join("")}
-      ${list.map(z => { const a = mOf(z.starts, d), e = Math.max(a + 15, mOf(z.ends, d)); return `<span class="wtb bk ${z.mine ? "rental mine" : z.hold ? "maintenance" : "booked"} rentbk" style="top:${pct(a)};height:${pct(e - a)}" title="${esc((z.mine ? "Your rental " : z.hold ? "Not available " : "Booked ") + hhmm(z.starts) + "–" + hhmm(z.ends))}"><b>${hhmm(z.starts)}</b>${e - a >= 50 ? `<span>${z.mine ? "Yours" : z.hold ? "Not avail." : "Booked"}</span>` : ""}</span>`; }).join("")}${d === today() ? `<span class="nowline" style="top:${pct(nowM)}"></span>` : ""}</div>`; };
-  el.innerHTML = `${rentHeadHtml()}<div class="rentcal stucard"><span class="sk">Pick an airplane and a time</span>
-    <div class="wtres" role="tablist" aria-label="Airplane" style="margin:10px 0 6px">${RENT.fleet.map(a => `<button data-rcac="${esc(a.aircraft_id)}" class="${a.aircraft_id === C.ac ? "on" : ""}">${esc(a.tail)}</button>`).join("")}</div>
-    <p class="wtwho"><b>${esc(ac.tail || "")}</b> <span class="meta">${esc(ac.model || "")}</span></p>
-    <div class="rentnav"><button class="btn ghost" id="rcPrev" ${from <= today() ? "disabled" : ""} aria-label="Earlier">‹</button><b>${esc(new Date(from + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }))} – ${esc(new Date(days[6] + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }))}</b><button class="btn ghost" id="rcNext" aria-label="Later">›</button></div>
-    <div class="wtscroll"><div class="wt one"><div class="wthead"><span class="wtcorner"></span>${days.map(d => `<div class="wkhd wtday ${d === today() ? "today" : ""} ${d === C.day ? "sel" : ""}"><span>${esc(new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short" }))}</span><b>${+d.slice(8)}</b></div>`).join("")}</div>
-      <div class="wtbody"><div class="wthours">${[...Array(24)].map((_, h) => `<span>${h % 3 === 0 ? (use24() ? pad2(h) + ":00" : `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`) : ""}</span>`).join("")}</div>${days.map(d => `<div class="wtcol ${d === today() ? "today" : ""}">${lane(d)}</div>`).join("")}</div></div></div>
-    <p class="meta wtkey"><span><i class="k-free"></i>Open: tap to book</span><span><i class="k-bk"></i>Yours</span><span><i class="k-past"></i>Booked or past</span></p></div>`;
+  const el = $("#v-stu"); if (!el || !RENT || !RENT.cal) return; const C = RENT.cal; C.v = C.v === "wboard" ? "wboard" : "board"; C.day = C.day && C.day >= today() ? C.day : (C.from && C.from > today() ? C.from : today());
+  const v = C.v, d0 = C.day, wk0 = addDays(d0, -((new Date(d0 + "T12:00").getDay() + 6) % 7)), days = [...Array(7)].map((_, i) => addDays(wk0, i));
+  let busy = []; try { const r = await SB.rpc("renter_busy", { p_from: addDays(wk0, -1), p_to: addDays(wk0, 8) }); busy = r.data || []; } catch (e) {}
+  if (!el.isConnected || !RENT.cal) return;
+  const allDay = store.get("ckr:sb24", false), H0 = allDay ? 0 : 6, H1 = allDay ? 24 : 22, HM = (H1 - H0) * 60;
+  const minOf = iso => { const x = new Date(iso); return x.getHours() * 60 + x.getMinutes(); }, clk = m => { const h = Math.floor(m / 60) % 24, mi = m % 60; return use24() ? pad2(h) + ":" + pad2(mi) : `${h % 12 || 12}${mi ? ":" + pad2(mi) : ""}${h < 12 ? "a" : "p"}`; };
+  const on = (a, d) => busy.filter(z => z.aircraft_id === a.aircraft_id && dayOf(z.starts) <= d && dayOf(z.ends) >= d).sort((x, y) => String(x.starts).localeCompare(String(y.starts)));
+  const what = z => z.mine ? "Your rental" : z.hold ? "Not available" : "Booked";
+  const title = v === "wboard" ? `${new Date(wk0 + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" })} – ${new Date(days[6] + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}` : new Date(d0 + "T12:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+  const mineN = busy.filter(z => z.mine && (v === "wboard" ? days.includes(dayOf(z.starts)) : dayOf(z.starts) === d0)).length;
+  let body = "";
+  if (v === "board") { const d = d0, nowM = d === today() ? minOf(new Date().toISOString()) : -1, x = m => (100 * (Math.max(H0 * 60, Math.min(H1 * 60, m)) - H0 * 60) / HM).toFixed(3) + "%";
+    const row = a => { const list = on(a, d); return `<div class="sbrow ac"><div class="sbhead"><i class="cdot" style="background:${rentAcCol(a)}"></i><span><b>${esc(a.tail)}</b><span class="meta">${esc(a.model || "")}</span></span></div>
+      <div class="sbtrack can" data-rtrack="${esc(a.aircraft_id)}" style="--n:1">${nowM > H0 * 60 ? `<span class="sbpast" style="width:${x(nowM)}"></span>` : ""}${list.map(z => { const s0 = dayOf(z.starts) < d ? 0 : minOf(z.starts), e0 = dayOf(z.ends) > d ? 1440 : minOf(z.ends); if (e0 <= H0 * 60 || s0 >= H1 * 60) return "";
+        return `<${z.mine ? "button" : "span"} class="sbbar rbusy ${z.mine ? "mine" : z.hold ? "hold" : "taken"}" ${z.mine ? `data-rmine="${esc(z.booking_id)}" data-rmac="${esc(a.aircraft_id)}" data-rmd="${esc(dayOf(z.starts))}"` : ""} style="left:${x(s0)};width:calc(${x(e0)} - ${x(s0)} - 3px);top:3px;height:calc(100% - 6px)" title="${esc(what(z) + " " + hhmm(z.starts) + "–" + hhmm(z.ends))}"><b>${what(z)}</b><span>${esc(clk(s0))}–${esc(clk(e0))}</span></${z.mine ? "button" : "span"}>`; }).join("")}${nowM >= H0 * 60 && nowM <= H1 * 60 ? `<span class="sbnow" style="left:${x(nowM)}"></span>` : ""}</div></div>`; };
+    const hours = [...Array(H1 - H0)].map((_, i) => H0 + i);
+    body = `<div class="sbbar0"><span class="meta">Tap an open spot to book that hour. Grey is taken.</span><label class="ckl sb24"><input type="checkbox" id="rcAll" ${allDay ? "checked" : ""}> <span>Show all 24 hours</span></label></div>
+      <div class="sbscroll"><div class="sb" style="--hours:${H1 - H0}"><div class="sbtop"><div class="sbcorner"></div><div class="sbhours">${hours.map(h => `<span>${use24() ? pad2(h) : (h % 12 || 12) + (h < 12 ? "a" : "p")}</span>`).join("")}</div></div>
+      <div class="sbgrp"><span>Airplanes</span></div>${RENT.fleet.map(row).join("") || `<p class="meta" style="padding:14px">You're not checked out in any of our airplanes yet. Call the office to set up a checkout flight.</p>`}</div></div>`;
+  } else {
+    const cell = (a, d) => { const list = on(a, d).filter(z => dayOf(z.starts) === d || d === days[0]);
+      return `<div class="swcell ${d === today() ? "today" : ""} ${d < today() ? "past" : ""}" data-rwday="${d}">${list.map(z => `<span class="swchip rbusy ${z.mine ? "mine" : z.hold ? "hold" : "taken"}"><b>${esc(clk(dayOf(z.starts) < d ? 0 : minOf(z.starts)))}</b> ${z.mine ? "Yours" : z.hold ? "Not avail." : "Booked"}</span>`).join("")}${!list.length && d >= today() ? `<span class="swopen">Open</span>` : ""}</div>`; };
+    body = `<div class="sbbar0"><span class="meta">Tap a day to see it hour by hour and book.</span></div><div class="sbscroll"><div class="sw"><div class="swtop"><div class="sbcorner"></div>${days.map(d => `<button class="swday ${d === today() ? "today" : ""}" data-rwday="${d}"><span>${esc(new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short" }))}</span><b>${+d.slice(8)}</b></button>`).join("")}</div>
+      <div class="swgrp"><span>Airplanes</span></div>${RENT.fleet.map(a => `<div class="swrow"><div class="sbhead"><i class="cdot" style="background:${rentAcCol(a)}"></i><span><b>${esc(a.tail)}</b><span class="meta">${esc(a.model || "")}</span></span></div>${days.map(d => cell(a, d)).join("")}</div>`).join("")}</div></div>`; }
+  el.innerHTML = `${rentHeadHtml()}<div class="card schedcard sch3 rentsched">
+    <div class="sch3head"><div class="sch3t"><h2>Book an airplane</h2><p class="meta">${esc(title)} · ${mineN ? `${mineN} of yours` : "none of yours"}</p></div>
+      <div class="sch3act schnav"><div class="schnavl sch3step"><button class="btn ghost schar" id="rcPrev" aria-label="Earlier" ${(v === "board" ? d0 : wk0) <= today() ? "disabled" : ""}>‹</button><label class="schdate"><span>${d0 === today() && v === "board" ? "Today" : esc(title)}</span><input type="date" id="rcDay" min="${today()}" value="${d0}" aria-label="Pick a day"></label><button class="btn ghost schar" id="rcNext" aria-label="Later">›</button></div>${d0 !== today() ? `<button class="btn xs" id="rcToday">Today</button>` : ""}
+        <div class="seg schviews">${[["board", "Day"], ["wboard", "Week"]].map(([k, t]) => `<button data-rcv="${k}" class="${v === k ? "on" : ""}">${t}</button>`).join("")}</div>
+        <button class="btn pri" id="rcNew">Book a rental</button></div></div>
+    ${v === "board" ? `<div class="daystrip">${days.map(d => { const n = busy.filter(z => z.mine && dayOf(z.starts) === d).length; return `<button data-rwday="${d}" class="${d === d0 ? "sel" : ""} ${d === today() ? "today" : ""}" ${d < today() ? "disabled" : ""}><span>${new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "narrow" })}</span><b>${+d.slice(8)}</b><i class="${n ? "on" : ""}"></i></button>`; }).join("")}</div>` : ""}
+    ${body}
+    <p class="meta wtkey rkey"><span><i class="k-mine"></i>Yours: tap to change</span><span><i class="k-taken"></i>Taken</span><span><i class="k-open"></i>Open: tap to book</span></p></div>`;
   wireRentTabs(el);
-  $("#rcPrev").onclick = () => { C.from = addDays(from, -7); renderRentCal(); }; $("#rcNext").onclick = () => { C.from = addDays(from, 7); renderRentCal(); };
-  el.querySelectorAll("[data-rcac]").forEach(b => b.onclick = () => { C.ac = b.dataset.rcac; renderRentCal(); });
-  el.querySelectorAll("[data-rfree]").forEach(b => b.onclick = e => { const [d, a0, e0] = b.dataset.rfree.split("|"), A = +a0, E = +e0, r = b.getBoundingClientRect(); let m = A + Math.floor(((e.clientY - r.top) / Math.max(1, r.height)) * (E - A) / 30) * 30; m = Math.max(A, Math.min(E - 30, m)); openRentBook({ day: d, ac: C.ac, time: tm(m) }); });
-  if (C.day) { const i = days.indexOf(C.day); const col = el.querySelectorAll(".wtcol")[i]; if (col) col.classList.add("sel"); }
+  const go = d => { C.day = d < today() ? today() : d; renderRentCal(); };
+  $("#rcPrev").onclick = () => go(addDays(d0, v === "board" ? -1 : -7)); $("#rcNext").onclick = () => go(addDays(d0, v === "board" ? 1 : 7));
+  { const t = $("#rcToday"); if (t) t.onclick = () => go(today()); } $("#rcDay").onchange = e => { if (e.target.value) go(e.target.value); };
+  el.querySelectorAll("[data-rcv]").forEach(b => b.onclick = () => { C.v = b.dataset.rcv; renderRentCal(); });
+  { const a = $("#rcAll"); if (a) a.onchange = () => { store.set("ckr:sb24", a.checked); renderRentCal(); }; }
+  $("#rcNew").onclick = () => openRentBook({ day: d0, ac: C.ac });
+  el.querySelectorAll("[data-rwday]").forEach(b => b.onclick = () => { C.v = "board"; go(b.dataset.rwday); });
+  el.querySelectorAll("[data-rmine]").forEach(b => b.onclick = e => { e.stopPropagation(); openRentBook({ ac: b.dataset.rmac, day: b.dataset.rmd, replace: b.dataset.rmine }); });
+  el.querySelectorAll("[data-rtrack]").forEach(t => t.onclick = e => { if (e.target.closest(".rbusy")) return; const r = t.getBoundingClientRect(); let m = H0 * 60 + Math.floor((e.clientX - r.left) / Math.max(1, r.width) * HM / 30) * 30;
+    if (d0 === today() && m < minOf(new Date().toISOString())) return bkToast("That time has already passed.");
+    C.ac = t.dataset.rtrack; openRentBook({ day: d0, ac: t.dataset.rtrack, time: pad2(Math.floor(m / 60)) + ":" + pad2(m % 60) }); });
 }
 /* renters: finish a rental (Hobbs, tach, squawk; the office checks it), how current they are, and the club rules */
 async function fillRentStatusOld() {
