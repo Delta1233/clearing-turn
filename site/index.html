@@ -2474,6 +2474,15 @@ html body.stumode .ofstats:not(#z){border-bottom:1px solid var(--line)!important
 .ia8710 tbody th{text-align:left;white-space:nowrap;font-weight:600}.ia8710 .iamain td{font-size:15px;font-weight:700}.ia8710 .iasub th,.ia8710 .iasub td{color:var(--mute);font-weight:400}
 .ialist{display:none}
 @media (max-width:700px){.ia8710{display:none}.ialist{display:grid;border:1px solid var(--line);border-radius:12px;overflow:hidden}.ialist>div{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-top:1px solid var(--line)}.ialist>div:first-child{border-top:0}}
+/* student finances: amount due first, then how to pay; bills and payments below */
+.finhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:6px}.finhead>div{display:flex;flex-direction:column;gap:2px}.finamt{font-size:32px;line-height:1.1}.finamt.due{color:var(--ink)}
+.finpay{border-top:1px solid var(--line);padding-top:10px;margin-top:6px}.fintabs{margin:0}
+ul.stulist.bk2{padding-left:0;list-style:none}.billtab{width:100%;border-collapse:collapse;margin-top:8px}.billtab td{padding:7px 0;border-top:1px solid var(--line)}.billtab td:last-child{text-align:right;white-space:nowrap}.billtab tfoot td{font-weight:600}
+/* the "what's due / how to pay" panel: three tidy sections */
+.owepanel>.owelist,.owepanel>.owepend,.owepanel>.owepay,.owepanel>.oweclaim{margin:0;padding:10px 0;border-top:1px solid var(--line)}.owepanel>:first-child{border-top:0}
+.owepanel>.sk2+.owelist{border-top:0;padding-top:2px}.owepanel .owel{padding:6px 0}.owepanel .owelist .owel{border-top:0}
+.owepay .payinfo .sk2{margin-top:0!important}.owepay .pmways{margin:4px 0 0;padding-left:18px}.owepay .paynow{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:4px 0}
+.oweclaim{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap}.oweclaim .meta{flex:1 1 240px}.owepanel [data-claim]{margin-top:0}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -14300,12 +14309,12 @@ function owedFlights(bal, ch) { let left = Math.round(bal * 100) / 100; if (left
     if (!g[k]) { g[k] = { day: c.day, items: [], owed: 0, total: 0, flight: !!c.booking }; out.push(g[k]); } g[k].items.push(c.what); g[k].owed += take; g[k].total += +c.amount; });
   if (left > 0.005) out.push({ day: "", items: ["Earlier charges"], owed: left, total: left });
   return out; }
-async function owePanelHtml(sid, bal, ch, claims) { const pend = (claims || []).filter(c => c.status === "pending"), pendT = pend.reduce((n, c) => n + +c.amount, 0), F = owedFlights(bal, ch);
+async function owePanelHtml(sid, bal, ch, claims, F0) { const pend = (claims || []).filter(c => c.status === "pending"), pendT = pend.reduce((n, c) => n + +c.amount, 0), F = F0 || owedFlights(bal, ch);
   const toPay = Math.max(0, Math.round((bal - pendT) * 100) / 100), pay = toPay > 0.005 ? await payBoxHtml(toPay) : "";
   const lab = f => f.items.length > 1 ? "Flight lesson" : f.items[0], dt = f => f.day ? new Date(String(f.day).slice(0, 10) + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "numeric", day: "numeric" }) : "";
-  return `<div class="owepanel" data-acct="${esc(sid)}">${F.length ? `<div class="owelist">${F.map(f => `<div class="owel"><span><b>${esc(dt(f))}${dt(f) ? " · " : ""}${esc(lab(f))}</b>${f.items.length > 1 ? `<span class="meta">${esc(f.items.join(", "))}</span>` : ""}</span><span class="owea"><b>${money(f.owed)}</b>${f.owed < f.total - 0.005 ? `<span class="meta">of ${money(f.total)}</span>` : ""}</span></div>`).join("")}</div>` : ""}
+  return `<div class="owepanel" data-acct="${esc(sid)}">${F.length ? `<p class="sk2" style="margin:0 0 2px">What's due</p><div class="owelist">${F.map(f => `<div class="owel"><span><b>${esc(dt(f))}${dt(f) ? " · " : ""}${esc(lab(f))}</b>${f.items.length > 1 ? `<span class="meta">${esc(f.items.join(", "))}</span>` : ""}</span><span class="owea"><b>${money(f.owed)}</b></span></div>`).join("")}</div>` : ""}
     ${pend.length ? `<div class="owepend">${pend.map(c => `<div class="owel"><span><b>${money(+c.amount)} by ${esc(PAY_METHOD[c.method] || c.method)}</b><span class="meta">${esc(fmtD(c.day))}: waiting for the office to confirm</span></span><button type="button" class="linkbtn" data-clx="${esc(c.id)}">Cancel</button></div>`).join("")}</div>` : ""}
-    ${pay}${toPay > 0.005 ? `<button type="button" class="btn" data-claim="${toPay.toFixed(2)}">I paid another way</button><p class="meta" style="margin:4px 0 0">Paid by Zelle, Venmo, cash or check? Tell the office here and they confirm it.</p>` : ""}</div>`; }
+    ${pay ? `<div class="owepay">${pay}</div>` : ""}${toPay > 0.005 ? `<div class="oweclaim"><span class="meta">Already paid by Zelle, Venmo, cash or check? Tell the office and they confirm it.</span><button type="button" class="btn" data-claim="${toPay.toFixed(2)}">I paid another way</button></div>` : ""}</div>`; }
 function bindOwePanel(el, sid, refresh) { if (!el) return; bindPayBox(el);
   el.querySelectorAll("[data-clx]").forEach(b => b.onclick = async () => { const { error } = await SB.rpc("payment_claim_cancel", { p_id: b.dataset.clx }); if (error) return alertMsg(errText(error)); refresh(); });
   el.querySelectorAll("[data-claim]").forEach(b => b.onclick = async () => { let o = null; try { const { data } = await SB.rpc("my_pay_options"); o = data; } catch (e) {}
@@ -15442,21 +15451,37 @@ async function renderStuAcs(body, v) {
 /* student: their own account and bookings */
 /* the school's own payment instructions; any link becomes a "Pay" button (Stripe, Square, PayPal links work as-is) */
 function payInfoHtml(t) {
-  t = String(t || "").trim(); if (!t) return `<p class="meta">Pay the front desk by cash, check, Zelle or bank transfer.</p><p class="meta" style="margin:4px 0 0">Paying online: <span class="soontag">Coming soon</span></p>`;
+  t = String(t || "").trim(); if (!t) return `<div class="payinfo"><p class="sk2" style="margin:6px 0 2px">How to pay</p><p style="margin:2px 0">At the front desk: cash, check, Zelle or bank transfer.</p></div>`;
   const lines = t.split(/\n+/).map(l => l.trim()).filter(Boolean);
   return `<div class="payinfo"><p class="sk2" style="margin:6px 0 2px">How to pay</p>${lines.map(l => { const m = /(https:\/\/[^\s<>"]+)/.exec(l); if (!m) return `<p style="margin:2px 0">${esc(l)}</p>`; const label = l.replace(m[1], "").replace(/[:\-–\s]+$/, "").trim() || "Pay online"; return `<p style="margin:4px 0"><a class="btn pri" href="${esc(m[1])}" target="_blank" rel="noopener noreferrer">${esc(label)}</a></p>`; }).join("")}<p class="meta" style="margin:4px 0 0">The office records your payment and your balance updates.</p></div>`;
 }
+let SFIN = { tab: "bills" };
 async function renderStuAccount(el) {
   const sid = STU && STU.student_id; if (!SB || !sid) return;
   const [c, p] = await Promise.all([SB.from("charges").select("*").eq("student_id", sid), SB.from("payments").select("*").eq("student_id", sid)]);
   if (c.error || p.error) { el.innerHTML = `<div class="stucard"><p class="meta">${netFail(c.error || p.error) ? "No signal right now." : "Your account isn't available."}</p></div>`; return; }
-  const items = mergeCharges([...(c.data || []).filter(z => !z.voided).map(z => ({ ...z, t: "c" })), ...(p.data || []).filter(z => !z.voided).map(z => ({ ...z, t: "p" }))].sort((a, b) => String(b.day).localeCompare(String(a.day))), ((STU.view || {}).features || {}).mergeBill !== false);
-  const bal = Math.round(items.reduce((n, z) => n + (z.t === "c" ? +z.amount : -z.amount), 0) * 100) / 100;
+  const C = (c.data || []).filter(z => !z.voided), P = (p.data || []).filter(z => !z.voided).sort((a, b) => String(b.day).localeCompare(String(a.day)));
+  const bal = Math.round((C.reduce((n, z) => n + +z.amount, 0) - P.reduce((n, z) => n + +z.amount, 0)) * 100) / 100;
   let claims = []; try { const { data } = await SB.from("payment_claims").select("*").eq("student_id", sid).eq("status", "pending"); claims = data || []; } catch (e) {}
-  const payBox = bal > 0.005 || claims.length ? await owePanelHtml(sid, bal, (c.data || []).filter(z => !z.voided).map(z => ({ day: z.day, at: z.created_at, what: z.description, amount: +z.amount, booking: z.booking_id })), claims) : ""; if (!el.isConnected) return;
-  el.dataset.stuacct = "1"; el.innerHTML = `<div class="stucard"><span class="sk">Balance</span><h3>${bal > 0.005 ? money(bal) + " due" : bal < -0.005 ? money(-bal) + " credit" : "Paid up"}</h3>${payBox}</div>
-    <div class="stucard"><span class="sk">History</span><ul class="reslist2">${items.map(z => `<li><span>${esc(fmtD(z.day))} · ${z.t === "c" ? esc(z.description) : "Payment, " + esc(PAY_METHOD[z.method] || z.method)}</span><span class="row" style="flex-wrap:nowrap"><b>${z.t === "p" ? "−" : ""}${money(z.amount)}</b>${z.t === "p" ? `<button class="btn ghost xs" data-rcpt="${esc(z.id)}">Receipt</button>` : ""}</span></li>`).join("") || `<li class="meta">Nothing yet.</li>`}</ul></div>`;
-  el.querySelectorAll("[data-rcpt]").forEach(b => b.onclick = () => printDoc(receiptHtml(items.find(z => z.id === b.dataset.rcpt), (STU.view && STU.view.name) || "")));
+  // every bill: one per flight (all its lines), or a single charge; payments cover the oldest bills first
+  const byB = {}, bills = []; C.forEach(z => { const k = z.booking_id || "c:" + z.id; if (!byB[k]) bills.push(byB[k] = { k, day: z.day, at: z.created_at || "", lines: [] }); byB[k].lines.push(z); if (String(z.day) < String(byB[k].day)) byB[k].day = z.day; });
+  bills.forEach(b => { b.total = Math.round(b.lines.reduce((n, z) => n + +z.amount, 0) * 100) / 100; b.title = b.lines.length > 1 ? "Flight lesson" : b.lines[0].description; b.hrs = Math.max(0, ...b.lines.filter(z => z.part !== "other").map(z => +z.qty || 0)); });
+  let paid = P.reduce((n, z) => n + +z.amount, 0); bills.slice().sort((a, b) => String(a.day).localeCompare(String(b.day)) || String(a.at).localeCompare(String(b.at))).forEach(b => { const take = b.total > 0 ? Math.min(paid, b.total) : b.total; paid = Math.round((paid - Math.max(0, take)) * 100) / 100; b.paid = b.total > 0 ? take : b.total; b.left = Math.round((b.total - (b.total > 0 ? take : b.total)) * 100) / 100; });
+  bills.sort((a, b) => String(b.day).localeCompare(String(a.day)) || String(b.at).localeCompare(String(a.at)));
+  const open = bills.filter(b => b.left > 0.005), payBox = bal > 0.005 || claims.length ? await owePanelHtml(sid, bal, [], claims, open.map(b => ({ day: b.day, items: b.lines.map(z => z.description), owed: b.left, total: b.total }))) : ""; if (!el.isConnected) return;
+  const dt = d => new Date(String(d).slice(0, 10) + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  const st = b => b.total < 0 ? `<span class="slsrc ok">Credit</span>` : b.left <= 0.005 ? `<span class="slsrc ok">Paid</span>` : b.left < b.total - 0.005 ? `<span class="slsrc wait">${money(b.left)} left</span>` : `<span class="slsrc no">Due</span>`;
+  el.dataset.stuacct = "1"; el.innerHTML = `<div class="stucard fin2"><div class="finhead"><div><span class="sk">${bal > 0.005 ? "Amount due" : bal < -0.005 ? "Credit on your account" : "Your balance"}</span><b class="finamt ${bal > 0.005 ? "due" : ""}">${bal > 0.005 ? money(bal) : bal < -0.005 ? money(-bal) : "Paid up"}</b>
+      <span class="meta">${bal > 0.005 ? `${open.length} bill${open.length === 1 ? "" : "s"} not paid yet` : bal < -0.005 ? "It comes off your next bill." : "Nothing to pay right now. Thank you!"}</span></div></div>
+      ${payBox ? `<div class="finpay">${payBox}</div>` : ""}</div>
+    <div class="stucard"><div class="hw2top"><span class="sk">History</span><div class="segtabs fintabs" role="tablist"><button type="button" role="tab" data-fint="bills" class="${SFIN.tab !== "pays" ? "on" : ""}">Bills (${bills.length})</button><button type="button" role="tab" data-fint="pays" class="${SFIN.tab === "pays" ? "on" : ""}">Payments (${P.length})</button></div></div>
+      ${SFIN.tab === "pays" ? (P.length ? `<ul class="stulist bk2">${P.map(z => `<li><span class="bk2m"><b>${money(+z.amount)} · ${esc(PAY_METHOD[z.method] || z.method)}</b><span class="meta">${esc(dt(z.day))}${z.ref ? " · " + esc(z.ref) : ""}${z.receipt_no ? " · receipt #" + esc(z.receipt_no) : ""}</span></span><button class="btn ghost xs" data-rcpt="${esc(z.id)}">Receipt</button></li>`).join("")}</ul>` : `<p class="meta">No payments yet.</p>`)
+        : bills.length ? `<ul class="stulist bk2">${bills.map(b => `<li><span class="bk2m"><b>${esc(b.title)}</b><span class="meta">${esc(dt(b.day))}${b.hrs && b.lines.length > 1 ? ` · ${(+b.hrs).toFixed(1)} h` : ""} · ${money(b.total)}</span></span>${st(b)}<button class="btn ghost xs" data-bill="${esc(b.k)}">View</button></li>`).join("")}</ul>` : `<p class="meta">No bills yet.</p>`}</div>`;
+  el.querySelectorAll("[data-fint]").forEach(b => b.onclick = () => { SFIN.tab = b.dataset.fint; renderStuAccount(el); });
+  el.querySelectorAll("[data-rcpt]").forEach(b => b.onclick = () => printDoc(receiptHtml(P.find(z => z.id === b.dataset.rcpt), (STU.view && STU.view.name) || "")));
+  el.querySelectorAll("[data-bill]").forEach(x => x.onclick = () => { const b = bills.find(z => z.k === x.dataset.bill); if (!b) return;
+    const body = `<div class="billview"><p class="meta" style="margin:0">${esc(dt(b.day))} · ${esc((STU.brand || {}).name || "")}</p><table class="billtab"><tbody>${b.lines.map(z => `<tr><td>${esc(z.description)}${+z.qty && +z.qty !== 1 ? `<span class="meta"> · ${(+z.qty).toFixed(1)} × ${money(+z.rate)}</span>` : ""}</td><td>${money(+z.amount)}</td></tr>`).join("")}</tbody><tfoot><tr><td>Total</td><td>${money(b.total)}</td></tr>${b.total > 0 ? `<tr><td>Paid</td><td>${money(b.paid)}</td></tr><tr><td><b>Still owed</b></td><td><b>${money(b.left)}</b></td></tr>` : ""}</tfoot></table></div>`;
+    dlgShell(b.title, body, async () => { printDoc(`<h2>${esc(b.title)}</h2>${body}`); }, "Print"); });
   const ow = el.querySelector(".owepanel"); if (ow) bindOwePanel(ow, sid, () => renderStuAccount(el));
   const solo = ((STU.brand || {}).solo || isLite()); el.insertAdjacentHTML("beforeend", `<div class="stucard askcard"><span><b>Question about a bill?</b><span class="meta">${solo ? "Goes to your instructor." : "Goes to the office."} You'll get a notice when it's answered.</span></span><button type="button" class="btn" data-stuask="money">Ask about billing</button></div>`);
   stuRequestsHtml("money").then(h => { if (h && el.isConnected) el.insertAdjacentHTML("beforeend", h); });
