@@ -6657,3 +6657,58 @@ begin
   end if;
 end $$;
 revoke all on function public.charge_booking(uuid) from public, anon, authenticated;
+
+-- Part 52 (2.3): renters see their account and pay by card in the app, like students. A card payment lands on the
+-- renter's billing account (Part 51) by itself, through the same Stripe webhook.
+create or replace function public.my_renter_account() returns uuid
+language sql stable security definer set search_path = public as $$
+  select p.student_id from renter_accounts r join people p on p.id = r.person_id where r.user_id = auth.uid() limit 1; $$;
+revoke all on function public.my_renter_account() from public, anon;
+grant execute on function public.my_renter_account() to authenticated;
+-- the renter's own account: balance and recent lines (renters can't read the charges table directly)
+create or replace function public.my_renter_statement() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare sid uuid := public.my_renter_account(); sc uuid;
+begin
+  if public.my_person() is null or (select person_id from renter_accounts where user_id = auth.uid()) is null then raise exception 'Not allowed'; end if;
+  if sid is null then return jsonb_build_object('student_id', null, 'balance', 0, 'lines', '[]'::jsonb); end if;
+  select school_id into sc from students where id = sid;
+  return jsonb_build_object('student_id', sid,
+    'balance', coalesce((select sum(amount) from charges where student_id = sid and not voided), 0) - coalesce((select sum(amount) from payments where student_id = sid and not voided), 0),
+    'lines', coalesce((select jsonb_agg(x order by x->>'day' desc, x->>'at' desc) from (
+      select jsonb_build_object('day', day, 'at', created_at, 'what', description, 'amount', amount) x from charges where student_id = sid and not voided
+      union all select jsonb_build_object('day', day, 'at', created_at, 'what', 'Payment', 'amount', -amount) from payments where student_id = sid and not voided
+      order by 1 desc limit 30) z), '[]'::jsonb));
+end $$;
+revoke all on function public.my_renter_statement() from public, anon;
+grant execute on function public.my_renter_statement() to authenticated;
+create or replace function public.my_pay_options() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('methods', coalesce(s.settings->'payMethods', '{}'::jsonb),
+    'stripe', coalesce((s.settings->'payMethods'->>'stripe')::boolean, false) and public.plan_has(s.id, 'payments') and coalesce(a.charges_enabled, false),
+    'ach', coalesce((s.settings->'payMethods'->>'ach')::boolean, false),
+    'fee', coalesce(s.settings->'payMethods'->>'fee', 'school'))
+  from schools s left join stripe_accounts a on a.school_id = s.id where s.id = coalesce(public.student_school(), public.renter_school());
+$$;
+revoke all on function public.my_pay_options() from public, anon;
+grant execute on function public.my_pay_options() to authenticated;
+create or replace function public.pay_start(p_student uuid, p_amount numeric) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare sc uuid; a stripe_accounts; s schools; nm text; bal numeric;
+begin
+  select school_id, name into sc, nm from students where id = p_student; if sc is null then raise exception 'No such student'; end if;
+  if not (coalesce(public.my_student() = p_student, false) or coalesce(public.my_renter_account() = p_student, false) or coalesce(public.is_billing(sc), false)) then raise exception 'Not allowed'; end if;
+  if not public.plan_has(sc, 'payments') then raise exception 'Paying in the app comes with the Small school plan.'; end if;
+  select * into s from schools where id = sc;
+  if not coalesce((s.settings->'payMethods'->>'stripe')::boolean, false) then raise exception 'The school doesn''t take payments in the app.'; end if;
+  select * into a from stripe_accounts where school_id = sc;
+  if a.account_id is null or not a.charges_enabled then raise exception 'The school hasn''t finished connecting Stripe yet.'; end if;
+  if p_amount is null or p_amount < 1 or p_amount > 20000 then raise exception 'Enter an amount from $1 to $20,000.'; end if;
+  select coalesce(sum(case when t = 'c' then amt else -amt end), 0) into bal from (
+    select 'c' t, amount amt from charges where student_id = p_student and not voided union all
+    select 'p', amount from payments where student_id = p_student and not voided) x;
+  return jsonb_build_object('school_id', sc, 'school', s.name, 'student', nm, 'account', a.account_id, 'balance', bal,
+    'ach', coalesce((s.settings->'payMethods'->>'ach')::boolean, false), 'fee', coalesce(s.settings->'payMethods'->>'fee', 'school'));
+end $$;
+revoke all on function public.pay_start(uuid, numeric) from public, anon;
+grant execute on function public.pay_start(uuid, numeric) to authenticated;

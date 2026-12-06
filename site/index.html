@@ -2318,6 +2318,26 @@ html body .wedit .wgrid.wgpack{--wgap:30px;column-gap:28px!important}
   html:not(.openall) body .sch3fil.sch3fil>.sch3chips .sch3chip>summary{white-space:nowrap;font-size:12.5px;padding:4px 8px}
   html:not(.openall) body .sch3fil.sch3fil .sch3sel{font-size:13px;padding-left:8px;padding-right:4px;gap:4px}html:not(.openall) body .sch3fil.sch3fil .sch3sel>span{font-size:11.5px}html:not(.openall) body .sch3fil.sch3fil .sch3sel select{min-width:0;width:100%;font-size:13px;text-overflow:ellipsis}
   html:not(.openall) body .sch3fil.sch3fil .sch3type>summary{min-width:0;overflow:hidden}html:not(.openall) body .sch3fil.sch3fil .sch3type .sch3pop{right:0;left:auto}}
+/* renter account */
+.rentacct .rabal{display:flex;align-items:baseline;gap:8px;margin:4px 0 8px}.rentacct .rabal b{font-size:26px;font-variant-numeric:tabular-nums}
+.ralines{border-top:1px solid var(--line)}.raline{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid var(--line2,var(--line))}.raline>span{display:flex;flex-direction:column}.raline b.pos{color:var(--gS,#1a7f45)}
+/* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
+@media (min-width:701px){
+  body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
+  body.sbon .top>.logo{margin-right:18px!important}
+  body.sbon .top>nav.tabs{gap:2px!important}
+  body.sbon .top>.tabs a{height:36px!important;display:inline-flex!important;align-items:center!important;padding:0 11px!important;border-radius:8px!important;box-sizing:border-box}
+  html body.sbon header.top>.tabmore:not([hidden]){width:auto!important;min-width:0!important;height:36px!important;border-radius:8px!important;padding:0 11px!important;margin-left:2px!important;color:#94a3b8!important;font-size:13.5px!important;font-weight:500!important;background:none!important}
+  html body.sbon header.top>.tabmore:not([hidden]):hover,html body.sbon header.top>.tabmore.on{color:#fff!important;background:rgba(255,255,255,.1)!important}
+  html body.sbon header.top>:is(#reqTop,#searchTop,#bellBtn,#simpleBtn,#themeBtn,#modeBtn):not([hidden]){width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;padding:0!important;margin:0!important;border-radius:10px!important;border:0!important;
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;position:relative;font-size:0!important;color:#cbd5e1!important;background:transparent!important;flex:none!important;box-shadow:none!important}
+  html body.sbon header.top>:is(#reqTop,#searchTop,#bellBtn,#simpleBtn,#themeBtn,#modeBtn):not([hidden]):hover,html body.sbon header.top>#simpleBtn[aria-pressed="true"]{background:rgba(255,255,255,.1)!important;color:#fff!important}
+  html body.sbon header.top>:is(#reqTop,#searchTop,#bellBtn,#simpleBtn,#themeBtn,#modeBtn)::before,html body.sbon header.top>:is(#reqTop,#searchTop,#bellBtn,#simpleBtn,#themeBtn,#modeBtn)::after{display:none!important;content:none!important}
+  html body.sbon header.top>:is(#reqTop,#searchTop,#bellBtn,#simpleBtn,#themeBtn,#modeBtn) svg{width:20px!important;height:20px!important;color:inherit!important;flex:none}
+  body.sbon .top .tlabel,body.sbon .top .trl{display:none!important}
+  html body.sbon header.top .belln,html body.sbon header.top .topn{position:absolute!important;top:2px!important;right:2px!important;left:auto!important;min-width:17px;height:17px;line-height:17px;padding:0 4px;font-size:10.5px!important;border-radius:999px;box-sizing:border-box;text-align:center}
+  body.sbon .top>.who:not([hidden]),body.sbon .top>.wssel:not([hidden]){height:38px!important;min-height:38px!important;border-radius:10px!important;margin:0 0 0 8px!important;padding:0 14px!important;font-size:13.5px!important;box-sizing:border-box}
+}
 @media (max-width:700px){
   html body header.top>:is(#reqTop,#searchTop,#bellBtn,#simpleBtn,#themeBtn,#modeBtn):not([hidden]){width:40px!important;height:40px!important;min-width:40px!important;padding:0!important;border-radius:12px!important;border:1px solid var(--line)!important;background:var(--sheet)!important;
     display:inline-flex!important;align-items:center!important;justify-content:center!important;position:relative;font-size:0!important;box-shadow:none!important;flex:none!important}
@@ -13830,7 +13850,7 @@ async function bindPayMethods(root) { if (!root) return; const g = id => root.qu
 // the student's Account page: how to pay, with a Pay button when the school takes payments in the app
 async function payBoxHtml(bal) { let o = null; try { const { data } = await SB.rpc("my_pay_options"); o = data; } catch (e) {}
   const m = (o && o.methods) || {}, list = PM_LIST.filter(([k]) => m[k] && m[k].on && (m[k].to || ["cash", "bank"].includes(k)));
-  if (!o || (!o.stripe && !list.length)) return payInfoHtml((STU.brand || {}).payInfo);
+  if (!o || (!o.stripe && !list.length)) return payInfoHtml((((typeof STU !== "undefined" && STU) || (typeof RENT !== "undefined" && RENT) || {}).brand || {}).payInfo);
   const line = ([k, n]) => { const to = String((m[k] || {}).to || "");
     if (k === "zelle") return `<li><b>Zelle</b> to <span class="pmto">${esc(to)}</span> <button type="button" class="btn ghost xs" data-copy="${esc(to)}">Copy</button></li>`;
     if (k === "venmo") { const h = to.replace(/^@/, ""); return `<li><b>Venmo</b> <a href="https://venmo.com/${encodeURIComponent(h)}" target="_blank" rel="noopener noreferrer">@${esc(h)}</a></li>`; }
@@ -13848,9 +13868,9 @@ function bindPayBox(el) { if (!el) return;
   el.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied"; } catch (e) { b.textContent = b.dataset.copy; } });
   const go = el.querySelector("#payGo"); if (go) go.onclick = async () => { const amt = Math.round(+(el.querySelector("#payAmt") || {}).value * 100) / 100; if (!(amt >= 1 && amt <= 20000)) return alertMsg("Enter an amount from $1 to $20,000.");
     go.disabled = true; go.textContent = "Opening Stripe…";
-    try { const { data, error } = await SB.functions.invoke("payments", { body: { action: "checkout", student_id: STU.student_id, amount: amt, return_url: location.origin + location.pathname + location.search.replace(/[?&]paid=1/, "") } });
+    try { const { data, error } = await SB.functions.invoke("payments", { body: { action: "checkout", student_id: el.closest("[data-acct]") ? el.closest("[data-acct]").dataset.acct : STU.student_id, amount: amt, return_url: location.origin + location.pathname + location.search.replace(/[?&]paid=1/, "") } });
       if (error || (data && data.error)) throw new Error((data && data.error) || error.message);
-      if (data.url) { location.href = data.url; return; } alertMsg(data.demo ? "Test version: pretend payment recorded." : "Payment started."); const acc = el.closest("[data-stuacct]") || el.parentElement; if (acc) renderStuAccount(acc); }
+      if (data.url) { location.href = data.url; return; } alertMsg(data.demo ? "Test version: pretend payment recorded." : "Payment started."); if (el.closest("#rentAcct")) { fillRentAcct(); return; } const acc = el.closest("[data-stuacct]") || el.parentElement; if (acc) renderStuAccount(acc); }
     catch (e) { go.disabled = false; go.textContent = "Try again"; alertMsg(e.message); } }; }
 if (/[?&]paid=1/.test(location.search)) setTimeout(() => { try { alertMsg("Thanks! Your payment is going through. It shows on your account in a minute."); history.replaceState(null, "", location.pathname + location.search.replace(/[?&]paid=1/, "").replace(/^&/, "?") + location.hash); } catch (e) {} }, 1500);
 
@@ -15497,6 +15517,7 @@ async function renderRenterApp() {
       return `<section class="ofhero"><div class="ofhero-t"><h2>Hi ${esc(nm)}</h2><p class="ofsum">${nx ? `Next flight: <b>${esc(whenTxt(nx))}</b>${tl(nx) ? " in " + esc(tl(nx)) : ""}.` : "No flights booked. Pick an open time below."}</p></div><div class="dhacts"><button class="btn" id="rFuel">Log fuel</button><button class="btn pri" data-rq="book">Book an airplane</button></div></section>`
       + `<div class="ofstats">${homeTile("next", "s1", nx ? esc(whenTxt(nx)) : "–", "Next flight", nx ? [tl(nx), fmtH((Date.parse(nx.ends) - Date.parse(nx.starts)) / 36e5) + " h"].filter(Boolean).map(esc).join(" · ") : "none booked", "")}${homeTile("mine", "s4", mine.length, "Booked", mine.length ? "upcoming flights" : "nothing yet", "")}${homeTile("fleet", "s3", RENT.fleet.length, "Airplanes", "you're checked out in", "")}</div>`; })()}
     <div class="rent3cols"><div class="rent3main">
+    <div class="stucard rentacct" id="rentAcct" hidden></div>
     ${mine.length ? `<div class="stucard rent3flights"><span class="sk">Your flights</span>${mine.map(z => { const rq = (RENT.reqs || []).filter(r => r.booking_id === z.booking_id).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0]; const tl0 = (RENT.fleet.find(a => a.aircraft_id === z.aircraft_id) || {}).tail || z.tail || ""; return `<div class="rentmine"><span><b>${esc(fmtD(dayOf(z.starts)))}</b><br><span class="meta">${hhmm(z.starts)}–${hhmm(z.ends)}${tl0 ? " · " + esc(tl0) : ""}</span>${rq ? `<br><span class="meta">Instructor: ${esc(rq.instructor)} · <b>${esc({ pending: "waiting for an answer", accepted: "flying with you", declined: "can't make it", countered: "suggests: " + rq.reply, withdrawn: "withdrawn" }[rq.status] || rq.status)}</b>${rq.reply && rq.status !== "countered" ? " · " + esc(rq.reply) : ""}</span>` : ""}</span><button class="btn xs ghost" data-rcx="${esc(z.booking_id)}">Cancel</button><button class="btn xs ghost" data-rchg="${esc(z.booking_id)}" data-rchgac="${esc(z.aircraft_id)}" data-rchgd="${esc(dayOf(z.starts))}">Change</button></div>`; }).join("")}</div>` : ""}
     <div class="stucard rent3book"><span class="sk">Book an airplane</span><div class="rentnav"><button class="btn ghost" id="rPrev" ${from <= today() ? "disabled" : ""} aria-label="Earlier">‹</button><b>${esc(new Date(from + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }))} – ${esc(new Date(to + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }))}</b><button class="btn ghost" id="rNext" aria-label="Later">›</button><button class="btn" id="rBook">Full schedule</button></div>
       <p class="meta" style="margin:4px 0 8px">How busy each airplane is this week. Each bar is a whole day, midnight to midnight: grey is booked, blue is yours, green is open. Tap a day to pick a time.</p>
@@ -15505,7 +15526,7 @@ async function renderRenterApp() {
   el.querySelectorAll("[data-rtab]").forEach(b => b.onclick = () => { RENT.tab = b.dataset.rtab; RENT.cal = null; renderRenterApp(); });
   if (RENT.tab === "me") { const bx = $("#rentMe"); renderStuMe(bx).then(() => { if (!bx || !bx.isConnected) return; const d = document.createElement("div"); d.className = "stucard"; bx.appendChild(d); renderCalSync(d).catch(() => {}); }); return; }
   if (RENT.tab === "flights") { renderLogbook($("#rentLb"), { key: "rent", readOnly: true }); return; }
-  fillRentStatus(); rentViz($("#rentViz")).catch(() => { const v = $("#rentViz"); if (v) v.remove(); });
+  fillRentStatus(); fillRentAcct(); rentViz($("#rentViz")).catch(() => { const v = $("#rentViz"); if (v) v.remove(); });
   $("#rPrev").onclick = () => { RENT.day = addDays(RENT.day, -7) < today() ? today() : addDays(RENT.day, -7); renderRenterApp(); };
   $("#rNext").onclick = () => { RENT.day = addDays(RENT.day, 7); renderRenterApp(); };
   const toCal = (ac, day) => { RENT.cal = { from: RENT.day, ac: ac || (mine[0] || {}).aircraft_id || (RENT.fleet[0] || {}).aircraft_id, day: day || "" }; renderRenterApp(); scrollTo(0, 0); };
@@ -15515,6 +15536,16 @@ async function renderRenterApp() {
   el.querySelectorAll("[data-rchg]").forEach(b => b.onclick = () => openRentBook({ ac: b.dataset.rchgac, day: b.dataset.rchgd, replace: b.dataset.rchg }));
   el.querySelectorAll("[data-rcx]").forEach(b => b.onclick = async () => { if (!confirm2(b, "Tap again to cancel")) return; const { error } = await SB.rpc("renter_cancel", { p_booking: b.dataset.rcx }); if (error) return alertMsg(errText(error)); bkToast("Rental cancelled."); renderRenterApp(); });
 }
+// the renter's account: what they owe, recent charges and payments, and Pay (schema Part 52)
+async function fillRentAcct() { const box = $("#rentAcct"); if (!box) return; let d = null; try { const { data, error } = await SB.rpc("my_renter_statement"); if (error) throw error; d = data; } catch (e) { box.hidden = true; return; }
+  if (!box.isConnected) return; const bal = Math.round((+d.balance || 0) * 100) / 100, L = d.lines || [];
+  if (!L.length && Math.abs(bal) < 0.005) { box.hidden = true; return; }
+  const pay = bal > 0.005 && d.student_id ? await payBoxHtml(bal) : ""; if (!box.isConnected) return;
+  box.hidden = false; if (d.student_id) box.dataset.acct = d.student_id;
+  box.innerHTML = `<span class="sk">Your account</span><div class="rabal ${bal > 0.005 ? "owe" : ""}"><b>${bal > 0.005 ? money(bal) : bal < -0.005 ? money(-bal) : "Paid up"}</b><span class="meta">${bal > 0.005 ? "owed" : bal < -0.005 ? "credit on your account" : "Nothing owed right now."}</span></div>
+    ${L.length ? `<div class="ralines">${L.slice(0, 6).map(l => `<div class="raline"><span><b>${esc(l.what)}</b><span class="meta">${esc(fmtD(String(l.day).slice(0, 10)))}</span></span><b class="${+l.amount < 0 ? "pos" : ""}">${+l.amount < 0 ? "−" + money(-l.amount) : money(+l.amount)}</b></div>`).join("")}</div>` : ""}
+    ${pay}`;
+  bindPayBox(box); }
 function openRentBook(pre) {
   { const ak = ackRules("renter"); if (ak !== true) { ak.then(ok => { if (ok) setTimeout(() => openRentBook(pre), 50); }); return; } }
   const t0 = /^\d{2}:\d{2}$/.test(pre.time || "") ? pre.time : pre.day && pre.day > today() ? "09:00" : (() => { const n = new Date(); n.setMinutes(0); n.setHours(Math.max(7, n.getHours() + 1)); return pad2(n.getHours()) + ":00"; })();
