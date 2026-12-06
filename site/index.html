@@ -2501,6 +2501,13 @@ ul.stulist.bk2{padding-left:0;list-style:none}.billtab{width:100%;border-collaps
 .stucur{border:1px solid var(--line);border-radius:16px;background:var(--sheet);padding:14px 16px;margin:0 0 14px}.cuhead{display:flex;justify-content:space-between;align-items:baseline;gap:6px 12px;flex-wrap:wrap;margin-bottom:6px}
 .cugrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 16px}.curow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
 .cudot{width:10px;height:10px;border-radius:50%;background:#cbd5e1;flex:none;margin-top:5px}.curow.ok .cudot{background:#16a34a}.curow.no .cudot{background:#dc2626}.cum{display:flex;flex-direction:column;flex:1;min-width:0}.cuwhy{font-size:11.5px;white-space:nowrap}
+.avdays{display:grid;gap:6px;max-width:640px}.avday{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--sheet)}.avday:not(.on){opacity:.75}
+.avtg{display:flex;align-items:center;gap:8px;cursor:pointer}.avwins{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}.avwin{display:inline-flex;gap:6px;align-items:center}.avwin select.f{width:auto;min-width:104px;padding:6px 8px;margin:0}
+.avtools{margin-top:8px}
+.avweek{display:grid;gap:3px;font-size:12.5px;max-width:520px;width:100%}.avwrow{display:grid;grid-template-columns:32px minmax(90px,1fr) minmax(0,auto);gap:8px;align-items:center}.avwrow>b{color:var(--mute);font-weight:600}.avwrow.hi>b{color:var(--ink)}
+.avbar{position:relative;height:10px;border-radius:5px;background:var(--line)}.avbar i{position:absolute;top:0;bottom:0;border-radius:5px;background:#2e9e5b}.avwt{white-space:nowrap;line-height:1.3}
+.avscale .avbar{background:none;height:14px}.avscale em{position:absolute;transform:translateX(-50%);font-style:normal;font-size:10.5px;color:var(--mute)}
+@media (max-width:560px){.avday{grid-template-columns:1fr}.avwrow{grid-template-columns:30px 1fr}.avwrow .avwt{grid-column:2}}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -9570,20 +9577,41 @@ async function stuSchedData(sid) { const [a, w] = await Promise.all([
     SB.from("student_avail").select("*").eq("student_id", sid).then(r => (r.data || [])[0] || null).catch(() => null),
     SB.from("student_away").select("*").eq("student_id", sid).then(r => (r.data || []).filter(x => x.ends >= today()).sort((x, y) => x.starts.localeCompare(y.starts))).catch(() => [])]);
   return { avail: a, away: w }; }
-function availText(av) { const d = (av && av.days) || {}; const L = AV_ORDER.filter(i => (d[i] || []).length).map(i => `${AV_DAYS[i]} ${AV_PARTS.filter(([k]) => d[i].includes(k)).map(([k]) => AV_WORD[k]).join(", ")}`); return L.join(" · "); }
+// usual times: each day holds exact windows ("08:00-16:00"); older saves hold morning/afternoon/evening, read as hours
+const AV_MIN = 5 * 60, AV_MAX = 23 * 60, avM = t => { const m = /^(\d\d):(\d\d)/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : 0; }, avT = m => pad2(Math.floor(m / 60)) + ":" + pad2(m % 60);
+function avWins(list, parts) { const P = { ...SCHED_DEF.parts, ...(parts || {}) }, E = { am: P.pm, pm: P.eve, eve: "21:00" };
+  const W = (list || []).map(x => /^\d\d:\d\d-\d\d:\d\d$/.test(x) ? [avM(x), avM(x.slice(6))] : P[x] ? [avM(P[x]), avM(E[x])] : null).filter(w => w && w[1] > w[0]).sort((a, b) => a[0] - b[0]);
+  const out = []; W.forEach(w => { const l = out[out.length - 1]; if (l && w[0] <= l[1]) l[1] = Math.max(l[1], w[1]); else out.push([...w]); }); return out; }
+const avOpts = (v, lo, hi) => { let h = ""; for (let m = lo; m <= hi; m += 30) h += `<option value="${m}" ${m === v ? "selected" : ""}>${hmTxt(avT(m))}</option>`; if (v % 30) h = `<option value="${v}" selected>${hmTxt(avT(v))}</option>` + h; return h; };
+const avRange = w => `${hmTxt(avT(w[0]))}–${hmTxt(avT(w[1]))}`;
+function availText(av, parts) { const d = (av && av.days) || {}, txt = i => avWins(d[i], parts).map(avRange).join(", "), L = [];
+  AV_ORDER.forEach(i => { const t = txt(i); if (!t) return; const l = L[L.length - 1]; if (l && l.t === t && AV_ORDER.indexOf(l.last) === AV_ORDER.indexOf(i) - 1) l.last = i; else L.push({ first: i, last: i, t }); });
+  return L.map(z => `${AV_DAYS[z.first]}${z.last !== z.first ? (AV_ORDER.indexOf(z.last) - AV_ORDER.indexOf(z.first) > 1 ? "–" : ", ") + AV_DAYS[z.last] : ""} ${z.t}`).join(" · "); }
+// a week of bars, for anyone who books the student
+function availWeekHtml(av, parts, hi) { const d = (av && av.days) || {}; if (!AV_ORDER.some(i => avWins(d[i], parts).length)) return "";
+  const pc = m => ((Math.min(AV_MAX, Math.max(AV_MIN, m)) - AV_MIN) / (AV_MAX - AV_MIN) * 100).toFixed(2) + "%";
+  return `<div class="avweek" role="img" aria-label="Usually free: ${esc(availText(av, parts))}">${AV_ORDER.map(i => { const W = avWins(d[i], parts); return `<div class="avwrow${hi === i ? " hi" : ""}"><b>${AV_DAYS[i]}</b><span class="avbar">${W.map(w => `<i style="left:${pc(w[0])};width:calc(${pc(w[1])} - ${pc(w[0])})"></i>`).join("")}</span><span class="avwt">${W.length ? W.map(w => esc(avRange(w))).join("<br>") : `<span class="meta">Not free</span>`}</span></div>`; }).join("")}
+    <div class="avwrow avscale"><b></b><span class="avbar">${[6, 9, 12, 15, 18, 21].map(h => `<em style="left:${pc(h * 60)}">${use24() ? pad2(h) : (h % 12 || 12) + (h < 12 ? "a" : "p")}</em>`).join("")}</span><span></span></div></div>`; }
 const awayText = w => { const f = z => new Date(z + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }); return w.starts === w.ends ? f(w.starts) : `${f(w.starts)}–${f(w.ends)}`; };
 async function fillStuSched(el) { const sid = STU.student_id; const [{ avail, away }, R] = await Promise.all([stuSchedData(sid), stuRules()]); if (!el.isConnected) return; const days = JSON.parse(JSON.stringify((avail && avail.days) || {}));
   if (!R.avail && !R.away && !R.request) { el.remove(); return; }
   const stTag = w => w.status === "pending" ? ` <span class="tag t-amber">Waiting for approval</span>` : w.status === "declined" ? ` <span class="tag t-rose">Declined</span>` : "";
-  const paint = () => { el.innerHTML = `${R.avail ? `<div class="stucard"><span class="sk">When I can usually fly</span><p class="meta" style="margin:0 0 6px">Tap the times that usually work. ${((STU.brand || {}).solo || isLite()) ? "Your instructor sees" : "Your instructor and the school see"} this when they book you.</p>
-    <div class="avgrid" role="group" aria-label="When I can usually fly"><span></span>${AV_ORDER.map(i => `<b>${AV_DAYS[i]}</b>`).join("")}
-      ${AV_PARTS.map(([p, n]) => `<span class="avp">${n}<small>from ${esc(hm12(R.parts[p]))}</small></span>${AV_ORDER.map(i => `<button type="button" class="avc ${(days[i] || []).includes(p) ? "on" : ""}" data-av="${i}|${p}" aria-pressed="${(days[i] || []).includes(p)}" aria-label="${AV_DAYS[i]} ${n}"></button>`).join("")}`).join("")}</div>
+  const paint = () => { el.innerHTML = `${R.avail ? `<div class="stucard"><span class="sk">When I can usually fly</span><p class="meta" style="margin:0 0 6px">Turn on the days you can fly and set the hours, e.g. until 4:00 PM. ${((STU.brand || {}).solo || isLite()) ? "Your instructor sees" : "Your instructor and the school see"} this when they book you.</p>
+    <div class="avdays" role="group" aria-label="When I can usually fly">${AV_ORDER.map(i => { const W = avWins(days[i], R.parts); return `<div class="avday ${W.length ? "on" : ""}" data-avd="${i}"><label class="avtg"><span class="tgl"><input type="checkbox" data-avon ${W.length ? "checked" : ""} aria-label="${AV_DAYS[i]}"><i></i></span><b>${AV_DAYS[i]}</b></label>
+        <span class="avwins">${W.length ? W.map((w, n) => `<span class="avwin"><select class="f" data-avf="${n}" aria-label="${AV_DAYS[i]} from">${avOpts(w[0], AV_MIN, AV_MAX - 30)}</select><span class="meta">to</span><select class="f" data-avt="${n}" aria-label="${AV_DAYS[i]} until">${avOpts(w[1], AV_MIN + 30, AV_MAX)}</select>${n ? `<button type="button" class="linkbtn" data-avx="${n}">Remove</button>` : ""}</span>`).join("") + (W.length < 3 ? `<button type="button" class="linkbtn" data-avadd>+ Add ${W.length === 1 ? "a second" : "a third"} time</button>` : "") : `<span class="meta">Not free</span>`}</span></div>`; }).join("")}</div>
+    <div class="avtools"><button type="button" class="btn ghost xs" data-avcopy>Copy Monday to all weekdays</button></div>
     <label class="meta" style="display:block;margin-top:8px">Anything else (optional)<input class="f" id="avNote" maxlength="200" value="${esc((avail && avail.note) || "")}" placeholder="e.g. Not Thursdays in December"></label></div>` : ""}
     ${R.away ? `<div class="stucard"><span class="sk">Time off</span>${R.awayApprove ? `<p class="meta" style="margin:0 0 6px">Your ${((STU.brand || {}).solo || isLite()) ? "instructor" : "instructor or the office"} approves time off. You'll get a notice.</p>` : ""}
     ${away.length ? `<div class="awlist">${away.map(w => `<div class="awrow"><span><b>${esc(awayText(w))}</b>${stTag(w)}${w.note ? ` <span class="meta">${esc(w.note)}</span>` : ""}</span><button type="button" class="linkbtn" data-awx="${esc(w.id)}">Remove</button></div>`).join("")}</div>` : `<p class="meta" style="margin:0 0 6px">Nothing marked.</p>`}
     <div class="awadd"><label class="meta">First day<input class="f" type="date" id="awF" min="${today()}" value="${today()}"></label><label class="meta">Last day<input class="f" type="date" id="awT" min="${today()}" value="${today()}"></label><label class="meta">Why (optional)<input class="f" id="awN" maxlength="120" placeholder="e.g. Family trip"></label><button type="button" class="btn" id="awAdd">${R.awayApprove ? "Ask for time off" : "Add time off"}</button></div></div>` : ""}`;
     const rq = el.querySelector("#slReq"); if (rq) rq.onclick = () => openLessonRequest(days);
-    el.querySelectorAll("[data-av]").forEach(b => b.onclick = () => { const [i, p] = b.dataset.av.split("|"); const L = days[i] = days[i] || []; const on = !L.includes(p); if (on) L.push(p); else L.splice(L.indexOf(p), 1); if (!L.length) delete days[i]; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); save(); });
+    const setW = (i, W) => { W = W.filter(w => w[1] > w[0]); if (W.length) days[i] = W.map(w => avT(w[0]) + "-" + avT(w[1])); else delete days[i]; };
+    el.querySelectorAll("[data-avd]").forEach(row => { const i = row.dataset.avd, W = () => avWins(days[i], R.parts);
+      row.querySelector("[data-avon]").onchange = e => { setW(i, e.target.checked ? [[avM(R.parts.am || "08:00"), 17 * 60]] : []); save(); paint(); };
+      row.querySelectorAll("[data-avf],[data-avt]").forEach(x => x.onchange = () => { const w = W(), n = +(x.dataset.avf ?? x.dataset.avt), v = +x.value; if (x.dataset.avf != null) { w[n][0] = v; if (w[n][1] <= v) w[n][1] = Math.min(AV_MAX, v + 60); } else { w[n][1] = v; if (w[n][0] >= v) w[n][0] = Math.max(AV_MIN, v - 60); } setW(i, w); save(); paint(); });
+      row.querySelectorAll("[data-avx]").forEach(x => x.onclick = () => { const w = W(); w.splice(+x.dataset.avx, 1); setW(i, w); save(); paint(); });
+      const ad = row.querySelector("[data-avadd]"); if (ad) ad.onclick = () => { const w = W(), e = w[w.length - 1][1]; const st = Math.min(AV_MAX - 60, e + 60); w.push([st, Math.min(AV_MAX, st + 120)]); setW(i, w); save(); paint(); }; });
+    const cp = el.querySelector("[data-avcopy]"); if (cp) cp.onclick = () => { const src = days[1]; [2, 3, 4, 5].forEach(i => { if (src && src.length) days[i] = [...src]; else delete days[i]; }); save(); paint(); };
     const an = el.querySelector("#avNote"); if (an) an.onchange = save; if (!el.querySelector("#awF")) return;
     el.querySelector("#awF").onchange = () => { const t = el.querySelector("#awT"); if (t.value < el.querySelector("#awF").value) t.value = el.querySelector("#awF").value; };
     el.querySelector("#awAdd").onclick = async () => { const { error } = await SB.rpc("add_student_away", { p_student: sid, p_from: el.querySelector("#awF").value, p_to: el.querySelector("#awT").value, p_note: el.querySelector("#awN").value.trim() }); if (error) return alertMsg(schedErr(error)); bkToast(R.awayApprove ? "Sent for approval. You'll get a notice." : "Time off added. Your instructor is told."); fillStuSched(el); };
@@ -9593,7 +9621,7 @@ async function fillStuSched(el) { const sid = STU.student_id; const [{ avail, aw
 const schedErr = e => /student_avail|student_away|request_lesson|schema cache|function/i.test((e && e.message) || "") ? "This needs the school's 2.3 database update. Ask the office." : errText(e);
 async function openLessonRequest(days) { const R = await stuRules(); if (!R.request) return alertMsg("Your school doesn't take lesson requests in the app. Ask your instructor."); const mx = Math.max(1, Math.min(6, +R.maxTimes || 6)), last = addDays(today(), +R.ahead || 120); if (!days) { try { days = ((await stuSchedData(STU.student_id)).avail || {}).days || {}; } catch (e) { days = {}; } }
   // start with the next three days that match their usual times
-  const sug = []; for (let i = 1; i <= Math.min(21, +R.ahead || 21) && sug.length < Math.min(3, mx); i++) { const d = addDays(today(), i), wd = new Date(d + "T12:00").getDay(), P = (days[wd] || []); if (P.length) sug.push({ day: d, part: P[0] }); }
+  const sug = []; for (let i = 1; i <= Math.min(21, +R.ahead || 21) && sug.length < Math.min(3, mx); i++) { const d = addDays(today(), i), wd = new Date(d + "T12:00").getDay(), W = avWins(days[wd], R.parts); if (W.length) { const st = W[0][0]; sug.push({ day: d, part: st >= avM(R.parts.eve) ? "eve" : st >= avM(R.parts.pm) ? "pm" : "am" }); } }
   const rows = sug.length ? sug : [{ day: addDays(today(), 1), part: "am" }];
   const rowHtml = (z, i) => `<div class="lrrow" data-lr="${i}"><input class="f" type="date" min="${today()}" max="${last}" value="${z.day}" data-lrd><select class="f" data-lrp>${[...AV_PARTS.map(([k, n]) => [k, `${n} (from ${hm12(R.parts[k])})`]), ["any", "Any time"]].map(([k, n]) => `<option value="${k}" ${z.part === k ? "selected" : ""}>${esc(n)}</option>`).join("")}</select><button type="button" class="linkbtn" data-lrx aria-label="Remove this time">Remove</button></div>`;
   dlgShell("Request a lesson", `<p class="meta" style="margin:0">Pick the times that work for you. ${((STU.brand || {}).solo || isLite()) ? "Your instructor" : "Your instructor and the office"} get it and book one, or suggest another time.</p>
@@ -9609,11 +9637,11 @@ async function openLessonRequest(days) { const R = await stuRules(); if (!R.requ
 const STU_SCHED = {};
 async function bkAvHint(sid, day) { const el = $("#bkAv"); if (!el) return; if (!sid || /^p:/.test(sid)) { el.hidden = true; return; }
   let d = STU_SCHED[sid]; if (!d || Date.now() - d.at > 60000) { try { d = STU_SCHED[sid] = { ...(await stuSchedData(sid)), at: Date.now() }; } catch (e) { el.hidden = true; return; } }
-  if (!el.isConnected || ($("#bkS") || {}).value !== sid) return; const hit = d.away.filter(w => w.status !== "declined" && day >= w.starts && day <= w.ends), off = hit.find(w => w.status !== "pending") || hit[0], tx = availText(d.avail);
+  if (!el.isConnected || ($("#bkS") || {}).value !== sid) return; const hit = d.away.filter(w => w.status !== "declined" && day >= w.starts && day <= w.ends), off = hit.find(w => w.status !== "pending") || hit[0], tx0 = availText(d.avail), wd = new Date(day + "T12:00").getDay(), dw = avWins(((d.avail || {}).days || {})[wd]), tx = !tx0 ? "" : dw.length ? `${AV_DAYS[wd]} ${dw.map(avRange).join(", ")}` : `not on ${AV_DAYS[wd]}s (${tx0})`;
   el.hidden = !off && !tx && !(d.avail && d.avail.note); el.className = "meta bkav" + (off ? " warn" : "");
   el.innerHTML = off ? `<b>${off.status === "pending" ? "Asked for time off" : "Away"} ${esc(awayText(off))}</b>${off.note ? ": " + esc(off.note) : ""}${off.status === "pending" ? " (not approved yet)" : ""}.${tx ? " Usually free: " + esc(tx) + "." : ""}` : `${tx ? "Usually free: " + esc(tx) + "." : ""}${d.avail && d.avail.note ? " " + esc(d.avail.note) : ""}`; }
 async function fillS3Avail(box, sid) { if (!box) return; let d; try { d = await stuSchedData(sid); } catch (e) { box.textContent = ""; return; } if (!box.isConnected) return; const tx = availText(d.avail);
-  box.innerHTML = `${tx ? `<span>${esc(tx)}</span>` : `<span class="meta">Not set yet. They can add it in the student app (Upcoming).</span>`}${d.avail && d.avail.note ? `<span class="meta">${esc(d.avail.note)}</span>` : ""}${d.away.filter(w => w.status !== "pending" && w.status !== "declined").length ? `<span class="s3away">Away: ${d.away.filter(w => w.status !== "pending" && w.status !== "declined").slice(0, 3).map(w => esc(awayText(w)) + (w.note ? ` (${esc(w.note)})` : "")).join(", ")}</span>` : ""}
+  box.innerHTML = `${tx ? availWeekHtml(d.avail) : `<span class="meta">Not set yet. They can add it in the student app (Upcoming).</span>`}${d.avail && d.avail.note ? `<span class="meta">${esc(d.avail.note)}</span>` : ""}${d.away.filter(w => w.status !== "pending" && w.status !== "declined").length ? `<span class="s3away">Away: ${d.away.filter(w => w.status !== "pending" && w.status !== "declined").slice(0, 3).map(w => esc(awayText(w)) + (w.note ? ` (${esc(w.note)})` : "")).join(", ")}</span>` : ""}
     ${d.away.filter(w => w.status === "pending").map(w => `<span class="s3pend">Asks for time off ${esc(awayText(w))}${w.note ? ` (${esc(w.note)})` : ""} <button type="button" class="btn xs pri" data-awok="${esc(w.id)}">Approve</button><button type="button" class="btn xs" data-awno="${esc(w.id)}">Decline</button></span>`).join("")}`;
   box.querySelectorAll("[data-awok],[data-awno]").forEach(b => b.onclick = async () => { const ok = !!b.dataset.awok; const { error } = await SB.rpc("decide_student_away", { p_id: b.dataset.awok || b.dataset.awno, p_ok: ok }); if (error) return alertMsg(schedErr(error)); bkToast(ok ? "Approved. They're told." : "Declined. They're told."); fillS3Avail(box, sid); }); }
 /* the account menu: one round icon at the top right for everyone (staff, students, renters) with their profile,
@@ -10699,8 +10727,8 @@ function openLogRequest(pre) {
 }
 /* the student's side: ask the school, and see what happened to what they asked */
 // what a student can ask about on each page: flights (Schedule), money (Finances), training (My info); the account menu has all
-const STU_ASK = { flights: ["reschedule", "cancel", "question"], money: ["billing", "question"], training: ["instructor", "records", "question"] };
-const STU_ASK_T = { flights: "Ask about a flight", money: "Ask about billing", training: "Ask about your training" };
+const STU_ASK = { flights: ["reschedule", "cancel", "question"], money: ["billing", "question"], training: ["records", "question"], instructor: ["instructor", "question"] };
+const STU_ASK_T = { flights: "Ask about a flight", money: "Ask about billing", training: "Ask about your training", instructor: "Your instructor" };
 function openStuAsk(pre) {
   pre = pre || {}; const up = (STU.up || []), grp = STU_ASK[pre.group] ? pre.group : null;
   const br = STU.brand || {}, solo = !!br.solo || isLite();
@@ -10716,7 +10744,7 @@ function openStuAsk(pre) {
 }
 async function stuRequestsHtml(grp) {
   try { const { data, error } = await SB.from("requests").select("*").order("created_at", { ascending: false }).limit(20); if (error) return "";
-    const K = grp === "flights" ? [...STU_ASK.flights, "lesson"] : STU_ASK[grp] || null;
+    const K = grp === "flights" ? [...STU_ASK.flights, "lesson"] : grp === "training" ? ["records", "question", "instructor"] : STU_ASK[grp] || null;
     const L = (data || []).filter(r => (!K || K.includes(r.kind)) && (r.status === "open" || Date.now() - Date.parse(r.done_at || r.created_at) < 30 * 864e5)); if (!L.length) return "";
     return `<div class="stucard"><span class="sk">${grp === "flights" ? "Your requests about flights" : grp === "money" ? "Your billing questions" : grp === "training" ? "Your requests" : "Your requests"}</span>${L.length ? `<ul class="stulist">${L.map(r => `<li><b>${esc(REQ_KIND[r.kind] || r.kind)}</b> <span class="tag ${r.status === "done" ? "t-green" : "t-amber"}">${r.status === "done" ? "Done" : "Open"}</span>${r.note ? `<span class="meta" style="display:block">${esc(r.note)}</span>` : ""}${r.reply ? `<span style="display:block">${((STU.brand || {}).solo || isLite()) ? "Instructor" : "School"}: ${esc(r.reply)}</span>` : ""}</li>`).join("")}</ul>` : ""}</div>`;
   } catch (e) { return ""; }
@@ -16069,7 +16097,7 @@ async function renderStuMe(body) {
     <div class="stucard"><span class="sk">Removing your information</span><p class="meta" style="margin:2px 0 8px">Done with training, or moving on? You can ask the office to remove your personal details.</p><button class="btn" id="meRemove">Request removal of my information</button>
       <p class="disclose" style="margin-top:8px">Some information has to be kept as part of training records and can't be removed.</p></div>
   </div></div>`;
-  { const nc = body.querySelector("#meNewCfi"); if (nc) nc.onclick = () => openStuAsk({ group: "training", kind: "instructor" }); }
+  { const nc = body.querySelector("#meNewCfi"); if (nc) nc.onclick = () => openStuAsk({ group: "instructor", kind: "instructor" }); }
   if (isStu) stuRequestsHtml("training").then(h => { const x = body.querySelector("#meTrainReq"); if (h && x) x.innerHTML = h; });
   $("#meEdit").onclick = () => openPersonEdit(p, "self");
   const again = () => renderStuMe(body);

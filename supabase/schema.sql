@@ -7093,3 +7093,21 @@ end $$;
 alter table public.documents add column if not exists kind text;
 alter table public.documents drop constraint if exists documents_kind_check;
 alter table public.documents add constraint documents_kind_check check (kind is null or kind in ('poh', 'checklist', 'study', 'regs', 'chart', 'form', 'other'));
+
+
+-- Part 59 (2.3): usual flying times can be exact hours ("08:00-16:00"), not just morning, afternoon or evening
+create or replace function public.set_student_avail(p_student uuid, p_days jsonb, p_note text) returns void
+language plpgsql security definer set search_path = public as $$
+declare sc uuid := public.student_sched_ok(p_student); k text; v jsonb;
+begin
+  if jsonb_typeof(p_days) <> 'object' then raise exception 'Pick the times'; end if;
+  for k, v in select * from jsonb_each(p_days) loop
+    if k !~ '^[0-6]$' or jsonb_typeof(v) <> 'array' or jsonb_array_length(v) > 6 or exists (select 1 from jsonb_array_elements_text(v) x
+        where x not in ('am', 'pm', 'eve') and not (x ~ '^([01][0-9]|2[0-3]):[0-5][0-9]-([01][0-9]|2[0-3]):[0-5][0-9]$' and substr(x, 7) > substr(x, 1, 5))) then
+      raise exception 'Pick the times'; end if;
+  end loop;
+  insert into student_avail (student_id, school_id, days, note) values (p_student, sc, p_days, left(trim(coalesce(p_note, '')), 200))
+    on conflict (student_id) do update set days = excluded.days, note = excluded.note, updated_by = auth.uid(), updated_at = now();
+end $$;
+revoke all on function public.set_student_avail(uuid, jsonb, text) from public, anon;
+grant execute on function public.set_student_avail(uuid, jsonb, text) to authenticated;
