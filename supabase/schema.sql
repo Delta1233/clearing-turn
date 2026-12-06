@@ -5154,7 +5154,7 @@ language sql immutable as $$
     when k in ('durations', 'cancelHours', 'dutyBuffer', 'dutyWarn', 'fillSlots', 'openFlights', 'rebook') then 'schedule'
     when k in ('msgTemplates', 'msgGroups') then 'messages'
     when k in ('mxTimes') then 'mxtimes'
-    when k in ('fuel', 'mxLabor', 'payMethods', 'qb') then 'money'
+    when k in ('fuel', 'mxLabor', 'payMethods', 'qb', 'priceList') then 'money'
     when k in ('mxMode', 'mxChecklists', 'mxQr', 'parts', 'workOrders') then 'maintenance'
     when k in ('clubRules', 'clubPdf', 'renterRules', 'renterReqs', 'renterTools') then 'renters'
     when k in ('pub', 'prospect', 'firstFlight', 'pubDesign', 'discovery', 'gift') then 'prospects'
