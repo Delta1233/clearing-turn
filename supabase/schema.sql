@@ -7439,3 +7439,57 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.my_doc_checklist() from public, anon;
 grant execute on function public.my_doc_checklist() to authenticated;
+
+-- Part 65 (2.3): a renter's pilot certificate carries its level and add-on ratings (private + instrument...), from the
+-- join form and from "Send it". An instrument rating turns on instrument currency on their dashboard. When the office
+-- approves a renter's sign-up, the documents they sent land on their checklist as sent, waiting for the office.
+create or replace function public.cert_extra_ok(x jsonb) returns jsonb
+language plpgsql immutable as $$
+declare lv text; r jsonb;
+begin
+  if x is null or jsonb_typeof(x) <> 'object' then return '{}'::jsonb; end if;
+  lv := x->>'level'; if lv is not null and lv not in ('student', 'sport', 'recreational', 'private', 'commercial', 'atp') then raise exception 'Pick the certificate level.'; end if;
+  r := x->'ratings'; if r is not null and (jsonb_typeof(r) <> 'array' or exists (select 1 from jsonb_array_elements_text(r) z where z not in ('instrument', 'multi', 'sea', 'cfi', 'cfii', 'mei'))) then raise exception 'Pick the ratings from the list.'; end if;
+  return jsonb_strip_nulls(jsonb_build_object('level', lv, 'ratings', r));
+end $$;
+create or replace function public.renter_save_req(p_key text, p_detail text, p_exp date, p_photo uuid, p_extra jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+declare me uuid := public.my_person(); ex jsonb := public.cert_extra_ok(p_extra);
+begin
+  perform public.renter_save_req(p_key, p_detail, p_exp, p_photo);
+  if ex <> '{}'::jsonb then
+    perform set_config('ckr.reqs', 'on', true);
+    update people set reqs = jsonb_set(reqs, array[p_key], (reqs->p_key) - 'level' - 'ratings' || ex) where id = me;
+    perform set_config('ckr.reqs', '', true);
+  end if;
+end $$;
+revoke all on function public.renter_save_req(text, text, date, uuid, jsonb) from public, anon;
+grant execute on function public.renter_save_req(text, text, date, uuid, jsonb) to authenticated;
+
+-- approving a renter's sign-up also puts the documents they sent on their checklist
+create or replace function public.decide_signup(p_id uuid, p_ok boolean, p_note text) returns void
+language plpgsql security definer set search_path = public as $$
+declare s signups; pid uuid; sid uuid;
+begin
+  select * into s from signups where id = p_id for update;
+  if s.id is null or not (public.is_office(s.school_id) or public.is_admin(s.school_id)) then raise exception 'Not allowed'; end if;
+  if s.status <> 'pending' then raise exception 'Already decided'; end if;
+  if p_ok then
+    if s.role = 'student' then
+      insert into students (school_id, name, created_by) values (s.school_id, s.name, auth.uid()) returning id into sid;
+      insert into student_accounts (user_id, student_id, school_id) values (s.user_id, sid, s.school_id) on conflict do nothing;
+      select id into pid from people where student_id = sid;
+    else
+      insert into people (school_id, name, tags, status, user_id) values (s.school_id, s.name, array['Renter'], 'active', s.user_id) returning id into pid;
+      insert into renter_accounts (user_id, person_id, school_id) values (s.user_id, pid, s.school_id) on conflict do nothing;
+    end if;
+    update people set email = left(lower(coalesce(s.answers->>'email', email)), 120), phone = left(coalesce(s.answers->>'phone', phone), 30) where id = pid;
+    if s.role <> 'student' then
+      -- the documents a renter sent with their sign-up: on their checklist as sent (the office approves each one)
+      update people set reqs = coalesce(reqs, '{}'::jsonb) || coalesce((select jsonb_object_agg(e.key, (e.value - 'ok' - 'by' - 'okAt' - 'level' - 'ratings') || public.cert_extra_ok(e.value) || jsonb_build_object('at', now()))
+        from jsonb_each(coalesce(s.answers, '{}'::jsonb)) e where jsonb_typeof(e.value) = 'object' and e.key ~ '^[a-z0-9_]{1,30}$'), '{}'::jsonb) where id = pid;
+    end if;
+  end if;
+  update signups set status = case when p_ok then 'approved' else 'declined' end, note = left(coalesce(p_note, ''), 300), person_id = pid, decided_by = auth.uid(), decided_at = now() where id = p_id;
+  perform public.notify(s.school_id, s.user_id, 'request', case when p_ok then 'You''re in! Open the app to get started.' else 'Your sign-up wasn''t approved' end, coalesce(p_note, ''), '{}'::jsonb);
+end $$;
