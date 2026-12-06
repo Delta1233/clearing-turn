@@ -6867,3 +6867,112 @@ revoke all on function public.charge_booking(uuid) from public, anon, authentica
 -- how a school handles independent students: billed privately by the instructor, through the school, or either
 alter table public.schools drop constraint if exists schools_indepbill_ok;
 alter table public.schools add constraint schools_indepbill_ok check (settings->'indepBill' is null or settings->>'indepBill' in ('off', 'own', 'school', 'both'));
+
+-- Part 56 (2.3): students say when they can fly, mark time they're away, and ask for a lesson. Their instructors and
+-- the office see it when they book. A lesson request is an ordinary request (kind 'lesson') with the times in meta.
+create table if not exists public.student_avail (
+  student_id uuid primary key references public.students(id) on delete cascade,
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  days       jsonb not null default '{}'::jsonb check (jsonb_typeof(days) = 'object' and length(days::text) <= 400),
+  note       text not null default '' check (char_length(note) <= 200),
+  updated_by uuid default auth.uid(),
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.student_away (
+  id         uuid primary key default gen_random_uuid(),
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  student_id uuid not null references public.students(id) on delete cascade,
+  starts     date not null,
+  ends       date not null,
+  note       text not null default '' check (char_length(note) <= 120),
+  created_by uuid default auth.uid(),
+  created_at timestamptz not null default now(),
+  check (ends >= starts and ends - starts <= 366)
+);
+create index if not exists student_away_idx on public.student_away (student_id, ends);
+alter table public.student_avail enable row level security;
+alter table public.student_away enable row level security;
+revoke all on public.student_avail, public.student_away from anon;
+grant select on public.student_avail, public.student_away to authenticated;
+drop policy if exists sav_select on public.student_avail;
+create policy sav_select on public.student_avail for select to authenticated using (
+  coalesce(public.my_student() = student_id, false) or public.can_see_student(student_id) or public.is_office(school_id));
+drop policy if exists saw_select on public.student_away;
+create policy saw_select on public.student_away for select to authenticated using (
+  coalesce(public.my_student() = student_id, false) or public.can_see_student(student_id) or public.is_office(school_id));
+-- the student, their instructors or the office
+create or replace function public.student_sched_ok(p_student uuid) returns uuid
+language plpgsql stable security definer set search_path = public as $$
+declare sc uuid;
+begin
+  select school_id into sc from students where id = p_student; if sc is null then raise exception 'No such student'; end if;
+  if not (coalesce(public.my_student() = p_student, false) or public.can_see_student(p_student) or public.is_office(sc)) then raise exception 'Not allowed'; end if;
+  return sc;
+end $$;
+revoke all on function public.student_sched_ok(uuid) from public, anon, authenticated;
+create or replace function public.set_student_avail(p_student uuid, p_days jsonb, p_note text) returns void
+language plpgsql security definer set search_path = public as $$
+declare sc uuid := public.student_sched_ok(p_student); k text; v jsonb;
+begin
+  if jsonb_typeof(p_days) <> 'object' then raise exception 'Pick the times'; end if;
+  for k, v in select * from jsonb_each(p_days) loop
+    if k !~ '^[0-6]$' or jsonb_typeof(v) <> 'array' or exists (select 1 from jsonb_array_elements_text(v) x where x not in ('am', 'pm', 'eve')) then raise exception 'Pick the times'; end if;
+  end loop;
+  insert into student_avail (student_id, school_id, days, note) values (p_student, sc, p_days, left(trim(coalesce(p_note, '')), 200))
+    on conflict (student_id) do update set days = excluded.days, note = excluded.note, updated_by = auth.uid(), updated_at = now();
+end $$;
+revoke all on function public.set_student_avail(uuid, jsonb, text) from public, anon;
+grant execute on function public.set_student_avail(uuid, jsonb, text) to authenticated;
+create or replace function public.add_student_away(p_student uuid, p_from date, p_to date, p_note text) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare sc uuid := public.student_sched_ok(p_student); nid uuid; nm text; ins uuid;
+begin
+  if p_from is null or p_to is null or p_to < p_from then raise exception 'The last day can''t be before the first.'; end if;
+  if p_to - p_from > 366 then raise exception 'A year at most.'; end if;
+  if p_to < current_date then raise exception 'Those days have passed.'; end if;
+  if (select count(*) from student_away where student_id = p_student and ends >= current_date) >= 20 then raise exception 'Twenty time-off entries at most.'; end if;
+  insert into student_away (school_id, student_id, starts, ends, note) values (sc, p_student, p_from, p_to, left(trim(coalesce(p_note, '')), 120)) returning id into nid;
+  if coalesce(public.my_student() = p_student, false) then
+    select name, created_by into nm, ins from students where id = p_student;
+    perform public.notify(sc, ins, 'timeoff', coalesce(nm, 'Your student') || ' is away ' || to_char(p_from, 'Mon DD') || case when p_to > p_from then '–' || to_char(p_to, 'Mon DD') else '' end,
+      left(coalesce(p_note, ''), 300), jsonb_build_object('student', p_student));
+  end if;
+  return nid;
+end $$;
+revoke all on function public.add_student_away(uuid, date, date, text) from public, anon;
+grant execute on function public.add_student_away(uuid, date, date, text) to authenticated;
+create or replace function public.remove_student_away(p_id uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare a student_away;
+begin
+  select * into a from student_away where id = p_id; if a.id is null then return; end if;
+  perform public.student_sched_ok(a.student_id); delete from student_away where id = p_id;
+end $$;
+revoke all on function public.remove_student_away(uuid) from public, anon;
+grant execute on function public.remove_student_away(uuid) to authenticated;
+-- asking for a lesson: up to six preferred times; goes to their instructor and the office
+alter table public.requests drop constraint if exists requests_kind_check;
+alter table public.requests add constraint requests_kind_check check (kind in ('reschedule', 'cancel', 'instructor', 'records', 'billing', 'question', 'squawk', 'other', 'approval', 'cfi', 'handoff', 'lesson'));
+create or replace function public.request_lesson(p_slots jsonb, p_note text) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare sid uuid := public.my_student(); st students; rid uuid; s jsonb; txt text := ''; m record;
+begin
+  if sid is null then raise exception 'Not allowed'; end if;
+  select * into st from students where id = sid;
+  if jsonb_typeof(p_slots) <> 'array' or jsonb_array_length(p_slots) < 1 or jsonb_array_length(p_slots) > 6 then raise exception 'Pick one to six times that work for you.'; end if;
+  for s in select * from jsonb_array_elements(p_slots) loop
+    if jsonb_typeof(s) <> 'object' or (s->>'day') !~ '^\d{4}-\d{2}-\d{2}$' or coalesce(s->>'part', '') not in ('am', 'pm', 'eve', 'any') then raise exception 'Pick the times again.'; end if;
+    if (s->>'day')::date < current_date or (s->>'day')::date > current_date + 120 then raise exception 'Pick days in the next four months.'; end if;
+    txt := txt || case when txt = '' then '' else ', ' end || to_char((s->>'day')::date, 'Dy Mon DD') || ' ' || case s->>'part' when 'am' then 'morning' when 'pm' then 'afternoon' when 'eve' then 'evening' else 'any time' end;
+  end loop;
+  if (select count(*) from requests where from_user = auth.uid() and created_at > now() - interval '1 hour') >= 20 then raise exception 'That''s a lot of requests in an hour. Try again a little later.'; end if;
+  insert into requests (school_id, kind, student_id, to_role, to_user, note, meta)
+    values (st.school_id, 'lesson', sid, 'instructor', st.created_by, left(trim('Can fly: ' || txt || case when coalesce(trim(p_note), '') <> '' then '. ' || trim(p_note) else '' end), 1000), jsonb_build_object('slots', p_slots))
+    returning id into rid;
+  for m in select user_id from members where school_id = st.school_id and active and (user_id = st.created_by or role in ('admin', 'office')) loop
+    perform public.notify(st.school_id, m.user_id, 'request', st.name || ' asked for a lesson', left(txt, 300), jsonb_build_object('request', rid));
+  end loop;
+  return rid;
+end $$;
+revoke all on function public.request_lesson(jsonb, text) from public, anon;
+grant execute on function public.request_lesson(jsonb, text) to authenticated;

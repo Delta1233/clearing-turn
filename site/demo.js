@@ -235,6 +235,7 @@
       case "instructor_records": return r.user_id === u || isAdmin(u, r.school_id);
       case "bookings": return isStaff(u, r.school_id) || (!!r.student_id && r.student_id === acct(u).student_id && schoolShows(r.school_id, "schedule"));
       case "rates": return isOffice(u, r.school_id);
+      case "student_avail": case "student_away": { const st0 = DB.students.find(x => x.id === r.student_id); return acct(u).student_id === r.student_id || (!!st0 && canSee(u, st0)) || isOffice(u, r.school_id); }
       case "payment_claims": { const p = T("people").find(x => x.id === rentAcct(u).person_id); return isBilling(u, r.school_id) || r.student_id === acct(u).student_id || (!!p && p.student_id === r.student_id); }
       case "charges": case "payments": return isBilling(u, r.school_id) || (r.student_id === acct(u).student_id && schoolShows(r.school_id, "account"));
       case "students": return canSee(u, r);
@@ -834,6 +835,18 @@
       case "aircraft_set_docs": { const ac = T("aircraft").find(x => x.id === a.p_id); if (!ac) return err("No such airplane"); if (!(isMaint(u, ac.school_id) || isAdmin(u, ac.school_id))) return err("Not allowed");
         if (a.p_koel && (!Array.isArray(a.p_koel) || a.p_koel.length > 300)) return err("The equipment list is too long (300 items at most)");
         ac.data = { ...(ac.data || {}), ...(a.p_tcds ? { tcds: a.p_tcds } : {}), ...(a.p_koel ? { koel: a.p_koel } : {}) }; ac.updated_at = now(); ac.updated_by = u; save(); return ok(null); }
+      case "set_student_avail": case "add_student_away": { const st = DB.students.find(x => x.id === a.p_student); if (!st) return err("No such student"); if (!(acct(u).student_id === st.id || canSee(u, st) || isOffice(u, st.school_id))) return err("Not allowed");
+        if (fn === "set_student_avail") { const d = a.p_days || {}; if (typeof d !== "object" || Object.entries(d).some(([k, v]) => !/^[0-6]$/.test(k) || !Array.isArray(v) || v.some(x => !["am", "pm", "eve"].includes(x)))) return err("Pick the times");
+          const ex = T("student_avail").find(x => x.student_id === st.id), row = { student_id: st.id, school_id: st.school_id, days: clone(d), note: String(a.p_note || "").trim().slice(0, 200), updated_by: u, updated_at: now() }; if (ex) Object.assign(ex, row); else T("student_avail").push(row); save(); return ok(null); }
+        const f0 = a.p_from, t0 = a.p_to; if (!f0 || !t0 || t0 < f0) return err("The last day can't be before the first."); if (t0 < now().slice(0, 10)) return err("Those days have passed.");
+        const rid = id(); T("student_away").push({ id: rid, school_id: st.school_id, student_id: st.id, starts: f0, ends: t0, note: String(a.p_note || "").trim().slice(0, 120), created_by: u, created_at: now() });
+        if (acct(u).student_id === st.id) notify(st.school_id, st.created_by, "timeoff", `${st.name} is away ${f0}${t0 > f0 ? "–" + t0 : ""}`, String(a.p_note || ""), { student: st.id }, u); save(); return ok(rid); }
+      case "remove_student_away": { const w = T("student_away").find(x => x.id === a.p_id); if (!w) return ok(null); const st = DB.students.find(x => x.id === w.student_id); if (!(acct(u).student_id === w.student_id || (st && canSee(u, st)) || isOffice(u, w.school_id))) return err("Not allowed"); DB.student_away = T("student_away").filter(x => x.id !== w.id); save(); return ok(null); }
+      case "request_lesson": { const sid = acct(u).student_id, st = DB.students.find(x => x.id === sid); if (!st) return err("Not allowed"); const S = a.p_slots;
+        if (!Array.isArray(S) || S.length < 1 || S.length > 6) return err("Pick one to six times that work for you."); if (S.some(z => !/^\d{4}-\d{2}-\d{2}$/.test(z.day || "") || !["am", "pm", "eve", "any"].includes(z.part) || z.day < now().slice(0, 10))) return err("Pick the times again.");
+        const P = { am: "morning", pm: "afternoon", eve: "evening", any: "any time" }, txt = S.map(z => new Date(z.day + "T12:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "2-digit" }).replace(",", "") + " " + P[z.part]).join(", "), rid = id(), nt = String(a.p_note || "").trim();
+        T("requests").push({ id: rid, school_id: st.school_id, kind: "lesson", student_id: st.id, booking_id: null, from_user: u, from_name: "", via: "app", to_role: "instructor", to_user: st.created_by, note: ("Can fly: " + txt + (nt ? ". " + nt : "")).slice(0, 1000), meta: { slots: clone(S) }, status: "open", reply: "", done_by: null, done_at: null, created_at: now() });
+        DB.members.filter(m => m.school_id === st.school_id && (m.user_id === st.created_by || ["admin", "office"].includes(m.role))).forEach(m => notify(st.school_id, m.user_id, "request", `${st.name} asked for a lesson`, txt, { request: rid }, u)); save(); return ok(rid); }
       case "payment_claim": { const st = DB.students.find(x => x.id === a.p_student); if (!st) return err("No such account"); const rp = T("people").find(x => x.id === rentAcct(u).person_id);
         if (!(acct(u).student_id === st.id || (rp && rp.student_id === st.id))) return err("Not allowed"); const amt = +a.p_amount;
         if (!(amt >= 1 && amt <= 20000)) return err("Enter an amount from $1 to $20,000."); if (!["cash", "check", "zelle", "venmo", "paypal", "bank", "other"].includes(a.p_method)) return err("Pick how you paid.");
