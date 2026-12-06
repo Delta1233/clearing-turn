@@ -2135,7 +2135,7 @@ body .rep3main .ofstats.rep3k>.stat:first-child{padding-left:0!important;border-
 .tplgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;max-height:62vh;overflow:auto;padding:2px}.tplcard{display:grid;gap:6px;border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;background:var(--sheet);align-content:start}.tplcard.on{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 25%,transparent)}
 .tplcard>input{position:absolute;opacity:0;pointer-events:none}.tplh{display:grid;gap:2px}.tplh b{font-size:16px}.tplb ul{margin:4px 0 6px;padding-left:18px;font-size:13.5px}.tplb li{margin:2px 0}.tplio{display:grid;gap:5px;font-size:12.5px;border-top:1px solid var(--line2);padding-top:8px}.tplfs{display:flex;flex-wrap:wrap;gap:4px}.tplf{display:inline-block;border-radius:6px;padding:2px 7px;line-height:1.5;border:1px solid var(--line2)}.tplf.y{background:color-mix(in srgb,#1a7f37 10%,transparent);border-color:color-mix(in srgb,#1a7f37 30%,transparent)}.tplf.n{color:var(--mute);background:transparent}.tplpart{font-size:12.5px;color:var(--mute);margin-top:2px}.tplpart b{color:inherit}
 @media (max-width:600px){.tplban,.tplrow{flex-direction:column;align-items:flex-start}.tplgrid{grid-template-columns:1fr}}
-.lgh{font-size:16px;margin:10px 0 0}.lgul{margin:0;padding-left:20px;display:grid;gap:4px}.ph{background:light-dark(#fff3c4,#4a3b0a);border-radius:4px;padding:0 3px}
+.lgh{font-size:16px;margin:10px 0 0}.lgul{margin:0;padding-left:20px;display:grid;gap:4px}.lgdraft{margin:0 0 6px;padding:6px 10px;border-radius:8px;background:light-dark(#fff3c4,#4a3b0a);font-size:13px}.ph{background:light-dark(#fff3c4,#4a3b0a);border-radius:4px;padding:0 3px}
 .footlegal{flex-basis:100%}
 .exprow{display:flex;justify-content:space-between;align-items:center;gap:10px}.exprow>.btn{flex:none;white-space:nowrap}
 /* 3.2 phone polish: one column cards, tidy button rows, tab strips that scroll instead of wrapping */
@@ -7848,7 +7848,8 @@ function avLessonHtml(a, topics) {
 /* ----- Aircraft tab ----- */
 /* a short, plain privacy note: shown from the sign-in screen, the School tab and Help */
 const PRIVACY = `<h3 style="font-size:22px">Privacy policy</h3>
-  <p style="margin:0">Effective <span class="ph">[EFFECTIVE DATE]</span>. This policy explains what Clearing Turn stores, why, who can see it and what you can do about it. Clearing Turn is made by <span class="ph">[BUSINESS NAME]</span> ("we", "us").</p>
+  <p class="lgdraft">Draft for testing. Details marked in yellow will be filled in before launch.</p>
+  <p style="margin:0">Effective December 5, 2026. This policy explains what Clearing Turn stores, why, who can see it and what you can do about it. Clearing Turn is made by <span class="ph">the Clearing Turn team</span> ("we", "us").</p>
   <h4 class="lgh">Who this covers</h4>
   <p style="margin:0">Clearing Turn is software for flight schools, flying clubs and independent flight instructors (each a "school"). The school decides what to record about its students, renters and staff, and it controls that information. We store and process it for the school. If you are a student, renter or staff member, your school is your first contact for questions about your records.</p>
   <h4 class="lgh">What we store</h4>
@@ -7895,14 +7896,14 @@ const PRIVACY = `<h3 style="font-size:22px">Privacy policy</h3>
   <li><b>See, correct or export</b> your information: ask your school, or use the export tools in the app.</li>
   <li><b>Delete your account:</b> School tab, then You, then Delete my account. Training records your school must keep stay with the school.</li>
   <li><b>Notices:</b> turn email or text notices on or off in your settings.</li>
-  <li>Depending on where you live, you may have further rights, such as knowing what we hold about you or asking us to delete it. Contact us at <span class="ph">[CONTACT EMAIL]</span> and we will respond within the time the law allows. We will not treat you differently for using these rights.</li>
+  <li>Depending on where you live, you may have further rights, such as knowing what we hold about you or asking us to delete it. Contact us at <span class="ph">contact email to be added</span> and we will respond within the time the law allows. We will not treat you differently for using these rights.</li>
   </ul>
   <h4 class="lgh">Where it is stored</h4>
-  <p style="margin:0">Your information is stored in the United States <span class="ph">[CONFIRM: the region of your Supabase project]</span>.</p>
+  <p style="margin:0">Your information is stored on servers run by Supabase <span class="ph">(region to be confirmed)</span>.</p>
   <h4 class="lgh">Changes</h4>
   <p style="margin:0">If this policy changes, we will post the new version here with a new effective date and tell schools in the app before it takes effect.</p>
   <h4 class="lgh">Contact</h4>
-  <p style="margin:0"><span class="ph">[BUSINESS NAME]</span>, <span class="ph">[MAILING ADDRESS]</span>, <span class="ph">[CONTACT EMAIL]</span>.</p>`;
+  <p style="margin:0">Clearing Turn, <span class="ph">mailing address to be added</span>, <span class="ph">contact email to be added</span>.</p>`;
 function openPrivacy() { const el = $("#shareBody"); el.innerHTML = `<div style="display:grid;gap:10px">${PRIVACY}</div><div class="row" style="margin-top:12px"><button class="btn pri" data-close>Close</button></div>`; $("#shareDlg").classList.add("on", "ontop"); el.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $("#shareDlg").classList.remove("on", "ontop")); }
 function openDeleteAccount() {
   const sc = school(), mine = STUDENTS.filter(z => z.created_by === ME).length;
@@ -9851,11 +9852,12 @@ function caps() {
 
 /* ================= 2.2: terms, activity log, two-step sign-in, logo, export, moving students, help per plan ================= */
 const TERMS = `<h3 style="font-size:22px">Terms of service</h3>
-  <p style="margin:0">Effective <span class="ph">[EFFECTIVE DATE]</span>. These terms are an agreement between you and <span class="ph">[BUSINESS NAME]</span> ("we", "us"), the maker of Clearing Turn. By creating an account or using Clearing Turn, you agree to them.</p>
+  <p class="lgdraft">Draft for testing. Details marked in yellow will be filled in before launch.</p>
+  <p style="margin:0">Effective December 5, 2026. These terms are an agreement between you and <span class="ph">the Clearing Turn team</span> ("we", "us"), the maker of Clearing Turn. By creating an account or using Clearing Turn, you agree to them.</p>
   <h4 class="lgh">Who can use Clearing Turn</h4>
   <p style="margin:0">You must be at least 18 to create a school account. Students under 18 may use Clearing Turn only through a school that has a parent's or guardian's consent. If you set up a school, you confirm you have the authority to act for it.</p>
   <h4 class="lgh">Accounts</h4>
-  <p style="margin:0">Keep your password private and use a strong one. You are responsible for what happens under your account. Owners should turn on two-step sign-in. Tell us at <span class="ph">[CONTACT EMAIL]</span> if you think your account has been used without permission.</p>
+  <p style="margin:0">Keep your password private and use a strong one. You are responsible for what happens under your account. Owners should turn on two-step sign-in. Tell us at <span class="ph">contact email to be added</span> if you think your account has been used without permission.</p>
   <h4 class="lgh">The school's responsibilities</h4>
   <p style="margin:0">The school that sets up Clearing Turn agrees to:</p>
   <ul class="lgul">
@@ -9876,7 +9878,7 @@ const TERMS = `<h3 style="font-size:22px">Terms of service</h3>
   <h4 class="lgh">Acceptable use</h4>
   <p style="margin:0">Do not use Clearing Turn to break the law, harass anyone, store content you have no right to store, try to reach another school's data, interfere with the service, or copy or resell the software.</p>
   <h4 class="lgh">Fees</h4>
-  <p style="margin:0">Clearing Turn has four plans: Independent CFI, Small school, Full school and Academy (Part 141). Each plan includes a fixed set of features, listed in the app under Set-up → Your plan, and the app enforces those limits. <span class="ph">[PRICING: what each plan costs and how often it is billed.]</span> While Clearing Turn is in testing, every plan is free. Fees are billed through Stripe. You can cancel at any time; your plan runs to the end of the period already paid. <span class="ph">[REFUND POLICY.]</span> We will give at least 30 days' notice of any price change. Test and demo versions are free and may be reset.</p>
+  <p style="margin:0">Clearing Turn has four plans: Independent CFI, Small school, Full school and Academy (Part 141). Each plan includes a fixed set of features, listed in the app under Set-up → Your plan, and the app enforces those limits. Clearing Turn is free while in testing. While Clearing Turn is in testing, every plan is free. Fees are billed through Stripe. You can cancel at any time; your plan runs to the end of the period already paid. No fees are charged during testing, so there is nothing to refund. We will give at least 30 days' notice of any price change. Test and demo versions are free and may be reset.</p>
   <h4 class="lgh">Money between a school and its customers</h4>
   <p style="margin:0">Billing in Clearing Turn records what a school charges and receives. Each school chooses how it takes money: Zelle, Venmo, PayPal, check, cash, bank transfer, its own payment link, or card and bank payments inside the app through the school's own Stripe account. Clearing Turn never holds a school's money and adds no fee to these payments. Disputes over a school's charges are between the school and its customer.</p>
   <h4 class="lgh">Card and bank payments through Stripe</h4>
@@ -9889,7 +9891,7 @@ const TERMS = `<h3 style="font-size:22px">Terms of service</h3>
   <h4 class="lgh">Your data</h4>
   <p style="margin:0">Your school's records belong to your school. You give us permission to store, process and display them only to provide Clearing Turn to you. You can export your data at any time. After an account is closed, we keep the data for [90] days so it can be recovered or exported, then delete it as described in the privacy policy.</p>
   <h4 class="lgh">Our software</h4>
-  <p style="margin:0">Clearing Turn, its design and its content belong to <span class="ph">[BUSINESS NAME]</span>. You may use it while your account is active. If you send us ideas or feedback, we may use them without owing you anything.</p>
+  <p style="margin:0">Clearing Turn, its design and its content belong to Clearing Turn. You may use it while your account is active. If you send us ideas or feedback, we may use them without owing you anything.</p>
   <h4 class="lgh">Features marked Coming soon</h4>
   <p style="margin:0">Features marked Coming soon or test are not finished. They may change or be removed, and they may not work as described.</p>
   <h4 class="lgh">Other services</h4>
@@ -9905,11 +9907,11 @@ const TERMS = `<h3 style="font-size:22px">Terms of service</h3>
   <h4 class="lgh">Ending the agreement</h4>
   <p style="margin:0">You can close your account at any time. We may suspend or close an account that breaks these terms, after a warning where reasonable. The sections on your data, disclaimers, limits on liability and indemnity continue after the agreement ends.</p>
   <h4 class="lgh">Law and disputes</h4>
-  <p style="margin:0">These terms are governed by the laws of <span class="ph">[STATE]</span>, without regard to its conflict of law rules. Disputes will be resolved in the courts of <span class="ph">[COUNTY, STATE]</span>, unless the law where you live gives you the right to bring a claim there.</p>
+  <p style="margin:0">These terms are governed by the laws of <span class="ph">the state to be named here</span>, without regard to its conflict of law rules. Disputes will be resolved in the courts of <span class="ph">the county to be named here</span>, unless the law where you live gives you the right to bring a claim there.</p>
   <h4 class="lgh">Changes to these terms</h4>
   <p style="margin:0">If these terms change, we will post the new version with a new effective date and tell schools in the app at least 30 days before material changes take effect. Continuing to use Clearing Turn after that means you accept them.</p>
   <h4 class="lgh">Contact</h4>
-  <p style="margin:0"><span class="ph">[BUSINESS NAME]</span>, <span class="ph">[MAILING ADDRESS]</span>, <span class="ph">[CONTACT EMAIL]</span>.</p>`;
+  <p style="margin:0">Clearing Turn, <span class="ph">mailing address to be added</span>, <span class="ph">contact email to be added</span>.</p>`;
 function openTerms() { const el = $("#shareBody"); el.innerHTML = `<div style="display:grid;gap:10px">${TERMS}<hr style="border:0;border-top:1px solid var(--line);margin:6px 0">${PRIVACY}</div><div class="row" style="margin-top:12px"><button class="btn pri" data-close>Close</button></div>`; $("#shareDlg").classList.add("on", "ontop"); el.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $("#shareDlg").classList.remove("on", "ontop")); }
 
 /* ---------- activity log (admins): role changes, removals, reinstates, settings, moves ---------- */
