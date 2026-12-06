@@ -30,7 +30,7 @@
           <label style="${lab}">Email<input name="e" type="email" required maxlength="120" style="${inp}"></label><label style="${lab}">Phone (optional)<input name="ph" type="tel" maxlength="30" style="${inp}"></label>
           <label style="${lab}">Anything we should know (optional)<textarea name="x" rows="2" maxlength="600" style="${inp}"></textarea></label><input name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
           <button style="padding:10px;font-size:15px;border-radius:10px;border:1px solid #b45309;background:#fff;color:#b45309;font-weight:600">Ask for access</button><p id="dgAskMsg" style="margin:0;font-size:14px;min-height:1em"></p></form></details>
-          <a href="${location.pathname}" style="font-size:14px">Back to sign-in</a></div>`;
+          <a href="${location.pathname}" style="font-size:14px">${CFG.holding ? "Back" : "Back to sign-in"}</a></div>`;
         Object.assign(d.style, { position: "fixed", inset: "0", zIndex: "9999", background: "rgba(40,24,6,.6)", overflow: "auto" }); document.body.appendChild(d);
         const f = d.querySelector("#dgIn"); f.u.focus();
         f.onsubmit = async e => { e.preventDefault(); const raw = String(f.u.value).trim().toLowerCase() + ":" + String(f.p.value);

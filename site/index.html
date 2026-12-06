@@ -2734,7 +2734,29 @@ body .rep3main .ofstats.rep3k>.stat:first-child{padding-left:0!important;border-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="demo.js"></script>
 <script>
-{
+/* Temporary "back soon" page (config.js: holding: true). While the app is being tested, everyone except the private
+   demo (?demo=1 with the demo username and password) sees this page, and nobody can sign in or sign up. The app's own
+   code never starts. Remove the holding line from config.js to open the app again. */
+(() => { const C = window.CKR_CONFIG || {}; if (!C.holding || C.demo || window.__CKR_PUBLIC_DEMO) return;
+  window.__CKR_HOLD = true; const gate = document.getElementById("demoGate");
+  [...document.body.children].forEach(n => { if (n !== gate && n.tagName !== "SCRIPT") n.remove(); });
+  document.title = "Clearing Turn";
+  const d = document.createElement("main"); d.className = "holdpg";
+  d.innerHTML = `<div class="holdin"><p class="holdmark"><svg viewBox="0 0 120 28" aria-hidden="true"><path d="M2 22 C 30 4, 80 2, 108 12" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"/><path d="M104 7 l10 5 -10 4 2-4z" fill="currentColor"/></svg><span>Clearing Turn</span></p>
+    <h1>Big things are coming.</h1><p class="holdsub">We'll be back soon.</p></div>
+    <a class="holddemo" href="?demo=1">Have a demo login?</a>`;
+  document.body.insertBefore(d, gate || document.body.firstChild);
+  const st = document.createElement("style");
+  st.textContent = `.holdpg{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:32px 24px;box-sizing:border-box;background:var(--bg,#f6f7f9);color:var(--ink,#1c2430);font-family:inherit;position:relative}
+    .holdin{max-width:560px;text-align:center}.holdmark{display:inline-flex;align-items:center;gap:10px;margin:0 0 28px;color:var(--mute,#5b6573);font-weight:700;letter-spacing:.08em;font-size:14px}
+    .holdmark svg{width:72px;height:18px;color:#e07a3f}.holdpg h1{font-size:clamp(34px,6vw,56px);line-height:1.08;letter-spacing:-.02em;margin:0}
+    .holdsub{font-size:clamp(17px,2.2vw,21px);color:var(--mute,#5b6573);margin:14px 0 0}
+    .holddemo{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-size:13px;color:var(--mute,#5b6573);text-decoration:none;white-space:nowrap}.holddemo:hover,.holddemo:focus-visible{text-decoration:underline}`;
+  document.head.appendChild(st);
+})();
+</script>
+<script>
+if (!window.__CKR_HOLD) {
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store = {
