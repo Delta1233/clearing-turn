@@ -2336,6 +2336,54 @@ html body .wedit .wgrid.wgpack{--wgap:30px;column-gap:28px!important}
 .koel{width:100%;border-collapse:collapse;font-size:14px}.koel th{font-size:12px;color:var(--mute);font-weight:600;text-align:center;padding:4px}.koel th:first-child,.koel td:first-child{text-align:left}.koel td{border-top:1px solid var(--line2,var(--line));padding:5px 4px;text-align:center}.koel .kok{color:var(--gS,#1a7f45);font-weight:700}
 .koeladd>summary{list-style:none;display:inline-flex}.koeladd>summary::-webkit-details-marker{display:none}.koeladd textarea{width:100%;box-sizing:border-box;font:13px/1.4 ui-monospace,Menlo,monospace}
 .acdfiles{list-style:none;margin:0;padding:0;display:grid;gap:6px}.acdfiles li{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.acdup{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}.acdup label.meta{flex:1;min-width:150px}
+/* maintenance page: every section is the same card, rows line up */
+html body .mxpane>section{border:1px solid var(--line);border-radius:14px;background:var(--sheet);padding:14px 16px;margin:0 0 12px;display:block;box-shadow:none}
+html body .mxpane>section>h3{font-size:17px;margin:0 0 10px;font-weight:700;line-height:1.3}
+html body .mxpane>section.mxempty{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+html body .mxpane>section.mxempty>h3{margin:0}html body .mxpane>section.mxempty>.meta{margin:0;flex:1 1 160px}html body .mxpane>section.mxempty>.btn{margin-left:auto}
+html body .mxpane .mxacts{gap:8px;margin:4px 0 12px;align-items:center}
+html body .mxpane table.insp{width:100%;border-collapse:collapse;table-layout:auto}
+html body .mxpane table.insp td{padding:10px 8px;border-top:1px solid var(--line);vertical-align:middle}html body .mxpane table.insp tr:first-child td{border-top:0}
+html body .mxpane table.insp td:first-child{padding-left:0;width:42%}html body .mxpane table.insp td:last-child{padding-right:0;text-align:right;white-space:nowrap}
+html body .mxpane table.insp td:last-child .btn{min-height:32px;padding:0 12px}
+html body .mxpane .sqbox{border:0;padding:0;margin:0;background:none;box-shadow:none}
+html body .mxpane>section>.row:last-child{margin-top:8px}
+html body .mxpane .acdocs{margin-top:2px}html body .mxpane .acdcard{background:var(--bg)}
+@media (max-width:640px){
+  html body .mxjump{flex-wrap:wrap!important;overflow:visible!important}
+  html body .mxpane>section{padding:12px}
+  html body .mxpane table.insp,html body .mxpane table.insp tbody{display:block}
+  html body .mxpane table.insp tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
+  html body .mxpane table.insp tr:first-child{border-top:0}
+  html body .mxpane table.insp td{display:block;padding:0;border:0;width:auto!important;text-align:left}
+  html body .mxpane table.insp td:first-child{grid-column:1/-1}
+  html body .mxpane table.insp td:last-child{text-align:right}}
+html body .mxpane>section.mxx.mxempty,html body .mxpane>section.mxempty{padding:12px 16px;border:1px solid var(--line);border-top:1px solid var(--line)}
+html body .mxpane>section.mxempty>h3{font-size:17px}
+html body .mxpane .sqbox>b:first-child{font-size:17px;font-weight:700}
+html body .mxpane .sqbox .oflist:empty{display:none}html body .mxpane .sqbox .oflist{border:0;margin:8px 0}html body .mxpane .sqbox>.btn{margin-top:8px}
+html body .mxpane table.insp td:nth-child(2){width:24%}
+html body .mxpane section>.row:has(> input){max-width:560px;flex-wrap:nowrap}
+@media (max-width:640px){html body .mxpane>section.mxx.mxempty,html body .mxpane>section.mxempty{padding:12px}html body .mxpane table.insp td:nth-child(2){width:auto}}
+html body .mxpane .acdocs{align-items:stretch}html body .mxpane .acdocs>.acdcard{height:auto}
+html body .mxpane .sqbox{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}html body .mxpane .sqbox>.oflist{flex:1 1 100%;order:3}html body .mxpane .sqbox>.btn{margin:0 0 0 auto}
+/* billing: the three steps, and the bill screen's numbered parts */
+.billsteps{list-style:none;margin:0 0 6px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.billsteps li{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--sheet);padding:10px 12px}
+.billsteps li>span{display:flex;flex-direction:column;min-width:0}.billsteps .meta{font-size:12px}
+.billsteps i,.bsstep i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;background:var(--accent,#4f46e5);color:#fff;font-weight:700;font-size:13px}
+.billhow{margin:0 0 10px}
+.bsstep{display:flex;align-items:center;gap:8px;margin:14px 0 6px;font-size:15px}.bsstep .meta{font-weight:400;font-size:12px}
+.claimrow .tb2go .btn{min-height:36px}
+@media (max-width:640px){.billsteps{grid-template-columns:1fr;gap:6px}.billsteps li{padding:8px 10px}}
+/* what a student or renter owes, flight by flight */
+.stuowe{border:1px solid var(--line);border-radius:16px;background:var(--sheet);padding:14px 16px;margin:0 0 14px}
+.owehead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}.owetot{font-size:24px}
+.owelist,.owepend{display:grid;margin:0 0 10px}.owel{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.owel:first-child{border-top:0}.owel>span:first-child{display:flex;flex-direction:column;min-width:0}.owea{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap}
+.owepend{background:var(--bg);border-radius:10px;padding:2px 10px}.owepanel [data-claim]{margin-top:8px}
+html body .tb2.claimrow,html body .tb2.paidwait{grid-template-columns:minmax(0,1fr) auto}
+html body .tb2.claimrow .tb2go{display:flex;align-items:center;gap:8px;justify-content:flex-end}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -6382,7 +6430,7 @@ function practiceScoresHtml(rows) {
 
 /* a short note about the latest update, shown once per instructor (per device) and closed with one tap */
 const NEW_VER = "2.3";
-const WHATS_NEW = ["<b>People directory</b> (Office → People): one profile per person, students, renters, discovery flyers, with contact, address, billing contact, birthday, tags, files and the history of every change. Search finds anyone by name, phone, email, tag or file. Former students stay findable under <b>Former & inactive</b>; nothing is ever deleted.",
+const WHATS_NEW = ["<b>Billing in three steps</b>: tap Bill on a flight, check the times, add anything extra, charge it. Students and renters see what they owe for each flight on their home and can pay by card in the app.", "<b>Payments to confirm</b>: when someone pays by Zelle, Venmo, cash or check, they tap <b>I paid another way</b>. You get a notice and confirm it in one tap (Billing → To bill), and it's recorded on their account.", "<b>People directory</b> (Office → People): one profile per person, students, renters, discovery flyers, with contact, address, billing contact, birthday, tags, files and the history of every change. Search finds anyone by name, phone, email, tag or file. Former students stay findable under <b>Former & inactive</b>; nothing is ever deleted.",
   "<b>Students keep their own details up to date</b> in the student app (My info). The office sees <b>Needs check</b>, checks it against the documents and locks it. Passport and license numbers are kept apart, shown masked, and every full look is logged.",
   "<b>Files are stored and backed up</b>: every file added to a profile is saved twice the moment it's added, and can't be deleted from the app.",
   "<b>Renter login</b>: tag someone Renter and send them a link. They see only when the airplanes are free, and book a rental.",
@@ -9786,6 +9834,7 @@ function stuHome2Html(v) {
       <div class="sth-b">${nx ? `<button class="btn pri" data-stab="upcoming">Get ready</button>` : ""}${stuSee("logbook") ? `<button class="btn" data-stab="logbook">My logbook</button>` : ""}${(v.features || {}).practice === false || !stuSee("practice") ? "" : `<button class="btn" data-stab="practice">Practice</button>`}</div></div>
     <div class="sth-r"><div class="sth-ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="${R}" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="3"/><circle cx="18" cy="18" r="${R}" fill="none" stroke="#a5b4fc" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(pct / 100 * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 18 18)"/></svg><span><b>${s.n || 1}</b><i>Stage</i></span></div><div><b>${esc(s.name || "Stage " + (s.n || 1))}</b><span>${rq.length ? `${rd} of ${rq.length} requirements done` : esc(s.word || "Getting started")}</span></div></div></section>`;
   return `<div class="ofhome stuhome2">${homeHero(nx ? `Next lesson: <b>${esc((nx.code ? nx.code + ": " : "") + nx.title)}</b>${nx.date ? ", " + esc(fmtD(nx.date)) : ""}.` : "All lessons complete. Great work!")}${hero}
+    ${(v.features || {}).billing && !isLite() && stuSee("account") ? `<section class="stuowe" id="stuOwe" hidden></section>` : ""}
     <div class="ofstats">${homeTile("upcoming", "s1", nx && nx.date ? esc(fmtD(nx.date).slice(0, 5)) : "–", "Next lesson", nx ? `with ${esc(((v.instr || [])[0] || "your instructor").split(" ")[0])}` : "none planned", `<svg viewBox="0 0 24 24">${NAVICO.schedule}</svg>`, "stuNextT")}
       ${homeTile("homework", "s2", hw.length, "Homework", hw.length ? "to do" : "all done", ICO.file)}
       ${homeTile(stuSee("logbook") ? "logbook" : "stage", "s4", fmtH(hrs.total), "Flight hours", v.ratingKey === "instrument" ? `${fmtH(hrs.inst || 0)} instrument` : `${fmtH(hrs.solo)} solo · ${fmtH(hrs.xc)} cross-country`, ICO.train)}
@@ -9840,7 +9889,7 @@ function renderStudentApp() {
   { const sw = $("#stuStaff"); if (sw) sw.onclick = () => { store.set("ckr:viewAs", "staff"); location.hash = ""; location.reload(); }; }
   el.querySelectorAll(".stutabs [data-stab]").forEach(b => b.onclick = () => { STU_TAB = b.dataset.stab; renderStudentApp(); scrollTo(0, 0); });
   const body = $("#stuBody");
-  if (STU_TAB === "home") { body.innerHTML = stuHome2Html(v); fillStuBooked(body); fillStuSlots(body).catch(() => {}); fillStuHours(body).catch(() => {}); fillStuMore(body).catch(() => {}); body.querySelectorAll("[data-home]").forEach(b => b.onclick = () => { const k = b.dataset.home; STU_TAB = k === "stage" ? "home" : k; if (k === "stage") { const z = body.querySelector(".s-check"); if (z) z.scrollIntoView({ behavior: "smooth" }); return; } renderStudentApp(); scrollTo(0, 0); }); body.querySelectorAll("[data-stab]").forEach(b => b.onclick = () => { STU_TAB = b.dataset.stab; renderStudentApp(); scrollTo(0, 0); }); }
+  if (STU_TAB === "home") { body.innerHTML = stuHome2Html(v); fillStuBooked(body); fillStuSlots(body).catch(() => {}); fillStuHours(body).catch(() => {}); fillStuMore(body).catch(() => {}); fillStuOwe(body).catch(() => {}); body.querySelectorAll("[data-home]").forEach(b => b.onclick = () => { const k = b.dataset.home; STU_TAB = k === "stage" ? "home" : k; if (k === "stage") { const z = body.querySelector(".s-check"); if (z) z.scrollIntoView({ behavior: "smooth" }); return; } renderStudentApp(); scrollTo(0, 0); }); body.querySelectorAll("[data-stab]").forEach(b => b.onclick = () => { STU_TAB = b.dataset.stab; renderStudentApp(); scrollTo(0, 0); }); }
   else if (STU_TAB === "homework") renderStuHomework(body, v);
   else if (STU_TAB === "upcoming") renderStuUpcoming(body, v);
   else if (STU_TAB === "docs") renderStuDocs(body, v);
@@ -10825,7 +10874,7 @@ function allowedTabs() {
   if (!isLite() && (((c.office || c.billing) && f.office) || (c.admin && !c.teach) || (c.admin && c.teach && f.office))) t.add("office");
   if (isLite() && c.admin) ["dashboard", "home", "student", "training", "lesson", "weather"].forEach(v => t.add(v));
   if (f.schedule && (c.teach || c.office || c.admin || (c.maint && (f.maintenance || c.admin)))) t.add("schedule");
-  if (c.admin && !soloCfi() && planHas("finances")) t.add("finances");
+  if (c.admin && !soloCfi() && !isLite() && planHas("finances")) t.add("finances");
   try { if (school() && repList().length) t.add("reports"); } catch (e) {}
   return t;
 }
@@ -11158,7 +11207,8 @@ async function acDocsPaint(box, a, can, redraw) { if (!box) return;
       <div class="acdcard"><h4>Type certificate (TCDS)</h4>${can ? `<div class="sgrid"><label class="meta">TCDS number<input class="f" id="tcN" maxlength="20" value="${esc(t.num || "")}" placeholder="e.g. 3A12"></label><label class="meta">Revision<input class="f" id="tcR" maxlength="20" value="${esc(t.rev || "")}" placeholder="e.g. 81"></label></div><div class="row"><button class="btn" id="tcSave">Save</button><a class="linkbtn" href="https://drs.faa.gov/browse/TCDSModel/doctypeDetails" target="_blank" rel="noopener noreferrer">Find it on the FAA site</a></div>`
         : t.num ? `<p style="margin:0"><b>${esc(t.num)}</b>${t.rev ? ` <span class="meta">revision ${esc(t.rev)}</span>` : ""}</p>` : `<p class="meta" style="margin:0">Not entered yet.</p>`}</div>
       <div class="acdcard"><h4>Equipment list (KOEL)</h4>${K.length ? `<table class="koel"><thead><tr><th>Item</th>${KOEL_COLS.map(([, n]) => `<th>${n}</th>`).join("")}${can ? "<th></th>" : ""}</tr></thead><tbody>${K.map((r, i) => `<tr><td>${esc(r.item)}${r.note ? `<span class="meta"> · ${esc(r.note)}</span>` : ""}</td>${KOEL_COLS.map(([k]) => `<td>${can ? `<input type="checkbox" data-kc="${i}|${k}" ${r[k] ? "checked" : ""} aria-label="${esc(r.item)}: ${k}">` : tick(r[k])}</td>`).join("")}${can ? `<td><button type="button" class="linkbtn" data-kdel="${i}">Remove</button></td>` : ""}</tr>`).join("")}</tbody></table>` : `<p class="meta" style="margin:0">No list yet.${can ? " Paste it from the POH or KOEL below." : ""}</p>`}
-        ${can ? `<details class="koeladd" ${K.length ? "" : "open"}><summary class="btn ghost">${K.length ? "+ Add more items" : "Paste the list"}</summary><p class="meta">Copy the table from the PDF and paste it here: one item per line. Marks after a name (1, X, ✓ or -) tick the columns; check them after.</p><textarea id="kPaste" rows="6" placeholder="Fuel quantity indicator   1  1  1  1&#10;Landing light   -  -  1  1&#10;Pitot heat   -  -  1  1"></textarea><div class="row"><button class="btn" id="kPrev">Add these</button><span class="meta" id="kMsg"></span></div></details>` : ""}</div>
+        ${can && (((a.mx || {}).inopList || {}).items || []).length ? `<p class="meta" style="margin:0">${a.mx.inopList.items.length} item${a.mx.inopList.items.length === 1 ? "" : "s"} from the earlier inoperative list. <button type="button" class="linkbtn" id="kMove">Move them into this list</button></p>` : ""}
+        ${can ? `<details class="koeladd"><summary class="btn ghost">${K.length ? "+ Add more items" : "Paste the list"}</summary><p class="meta">Copy the table from the PDF and paste it here: one item per line. Marks after a name (1, X, ✓ or -) tick the columns; check them after.</p><textarea id="kPaste" rows="6" placeholder="Fuel quantity indicator   1  1  1  1&#10;Landing light   -  -  1  1&#10;Pitot heat   -  -  1  1"></textarea><div class="row"><button class="btn" id="kPrev">Add these</button><span class="meta" id="kMsg"></span></div></details>` : ""}</div>
       <div class="acdcard"><h4>Files</h4>${docs.length ? `<ul class="acdfiles">${docs.map(d => `<li><button type="button" class="linkbtn" data-adopen="${esc(d.id)}">${esc(d.name)}</button><span class="meta">${esc(fmtD(String(d.created_at).slice(0, 10)))}</span>${can ? `<button type="button" class="linkbtn" data-addel="${esc(d.id)}">Remove</button>` : ""}</li>`).join("")}</ul>` : `<p class="meta" style="margin:0">No files yet.</p>`}
         ${can ? `<div class="acdup"><label class="meta">What is it<select class="f" id="adKind">${ACDOC_KINDS.map(k => `<option>${k}</option>`).join("")}</select></label><label class="btn">Upload a PDF<input type="file" id="adFile" accept="application/pdf" hidden></label><span class="meta" id="adMsg"></span></div>` : ""}</div>
     </div>`;
@@ -11168,6 +11218,9 @@ async function acDocsPaint(box, a, can, redraw) { if (!box) return;
   box.querySelectorAll("[data-kc]").forEach(c => c.onchange = () => { const [i, k] = c.dataset.kc.split("|"); const L = K.map(r => ({ ...r })); L[+i][k] = c.checked; saveData({ koel: L }); });
   box.querySelectorAll("[data-kdel]").forEach(b => b.onclick = () => { if (!confirm2(b, "Tap again to remove")) return; const L = K.filter((r, i) => i !== +b.dataset.kdel); saveData({ koel: L }, "Removed."); });
   const kp = box.querySelector("#kPrev"); if (kp) kp.onclick = () => { const rows = koelParse($("#kPaste").value); if (!rows.length) { $("#kMsg").textContent = "Paste at least one item."; return; } const L = [...K, ...rows].slice(0, 300); saveData({ koel: L }, `${rows.length} item${rows.length === 1 ? "" : "s"} added. Check the ticks.`); };
+  const km = box.querySelector("#kMove"); if (km) km.onclick = async () => { const old = ((a.mx || {}).inopList || {}).items || [], have = new Set(K.map(r => r.item.toLowerCase()));
+    const add = old.filter(z => !have.has(String(z).toLowerCase())).map(z => ({ item: String(z).slice(0, 120), day: false, night: false, ifr: false, note: "" }));
+    await saveData({ koel: [...K, ...add].slice(0, 300) }); try { await saveMx(a, { ...(a.mx || {}), inopList: { doc: (a.mx.inopList || {}).doc || null, items: [] } }); } catch (e) {} bkToast(`${add.length} moved. Untick nothing: they're marked as not required.`); redraw(); };
   box.querySelectorAll("[data-adopen]").forEach(b => b.onclick = () => openDoc(b.dataset.adopen));
   box.querySelectorAll("[data-addel]").forEach(b => b.onclick = async () => { if (!confirm2(b, "Tap again to remove")) return; const d = docs.find(z => z.id === b.dataset.addel); const { error } = await SB.from("documents").delete().eq("id", d.id); if (error) return alertMsg(errText(error)); try { await SB.storage.from("docs").remove([d.path]); } catch (e) {} redraw(); });
   const fi = box.querySelector("#adFile"); if (fi) fi.onchange = async () => { const f = fi.files[0], m = box.querySelector("#adMsg"); if (!f) return; if (f.type && f.type !== "application/pdf") { m.textContent = "Pick a PDF."; return; } if (f.size > 50 * 1048576) { m.textContent = "That file is over 50 MB."; return; }
@@ -11190,7 +11243,7 @@ async function acMaintPane(p, a) {
     <section><h3>Inspections</h3>${inspHtml(a, editI)}${editI ? "" : `<p class="meta">Maintenance keeps these current.</p>`}</section>
     <section class="mxdocs" id="mxDocs"><h3>Type certificate and equipment list</h3><p class="meta">Loading…</p></section>
     ${isLite() ? "" : mxExtraHtml(a, editI)}
-    ${isLite() ? "" : inopListHtml(a, editI)}</div>`;
+    ${isLite() || !(((a.mx || {}).inopList || {}).doc) ? "" : inopListHtml(a, editI)}</div>`;
   mxJumpNav(p);
   p.querySelectorAll("[data-lift]").forEach(b => b.onclick = () => liftHold(HOLDS.find(z => z.id === b.dataset.lift), redraw));
   const ph = $("#mpHold"); if (ph) ph.onclick = () => openPlaceHold(a, {}, redraw);
@@ -12025,7 +12078,9 @@ function openInbox() {
   el.querySelectorAll("[data-nt]").forEach(b => b.onclick = async () => { const n = list.find(z => z.id === b.dataset.nt); if (!n) return;
     if (n.synthetic) { NT.shown.add(n.id + ":seen"); store.set("ckr:ntShown", [...NT.shown].slice(-300)); } else if (!n.read_at) { n.read_at = new Date().toISOString(); SB.from("notifications").update({ read_at: n.read_at }).eq("id", n.id); }
     paintBell(); $("#shareDlg").classList.remove("on"); const r = n.ref || {};
-    if (STU) { STU_TAB = "upcoming"; renderStudentApp(); } else if (RENT) { RENT.tab = "book"; if (r.starts) RENT.day = dayOf(r.starts) < today() ? today() : dayOf(r.starts); renderRenterApp(); }
+    if (r.claim && STU) { STU_TAB = "account"; renderStudentApp(); } else if (r.claim && RENT) { RENT.tab = "book"; renderRenterApp(); }
+    else if (r.claim) { OF.tab = "billing"; BILL.tab = "tobill"; store.set("ckr:oftab", "billing"); location.hash = "office"; if (typeof renderOffice === "function") renderOffice(true); }
+    else if (STU) { STU_TAB = "upcoming"; renderStudentApp(); } else if (RENT) { RENT.tab = "book"; if (r.starts) RENT.day = dayOf(r.starts) < today() ? today() : dayOf(r.starts); renderRenterApp(); }
     else if (r.request && n.kind === "request") openRequests("open");
     else if (r.gap) openGapOffer(r);
     else if (r.slot && !STU) { location.hash = "dashboard"; }
@@ -13932,6 +13987,36 @@ async function bindPayMethods(root) { if (!root) return; const g = id => root.qu
     const d = g("stDisc"); if (d) d.onclick = async () => { if (!confirm1(d)) { d.textContent = "Tap again to disconnect"; return; } const { error } = await SB.rpc("stripe_disconnect", { p_school: school().id }); if (error) return alertMsg(errText(error)); await put({ stripe: false }, "Stripe disconnected."); paint(true); }; };
   if (/[?&]stripe=|#school/.test(location.href) && STRIPE_ST && !STRIPE_ST.none && !STRIPE_ST.charges_enabled) { try { await call("status"); } catch (e) {} }
   paint(true); }
+// what's still owed, flight by flight: payments cover the oldest charges first, so what's owed sits on the newest
+function owedFlights(bal, ch) { let left = Math.round(bal * 100) / 100; if (left <= 0.005) return []; const g = {}, out = [];
+  ch.filter(c => +c.amount > 0).sort((x, y) => String(y.day).localeCompare(String(x.day)) || String(y.at || "").localeCompare(String(x.at || ""))).forEach((c, i) => {
+    if (left <= 0.005) return; const take = Math.min(left, +c.amount); left = Math.round((left - take) * 100) / 100; const k = c.booking || "x" + i;
+    if (!g[k]) { g[k] = { day: c.day, items: [], owed: 0, total: 0, flight: !!c.booking }; out.push(g[k]); } g[k].items.push(c.what); g[k].owed += take; g[k].total += +c.amount; });
+  if (left > 0.005) out.push({ day: "", items: ["Earlier charges"], owed: left, total: left });
+  return out; }
+async function owePanelHtml(sid, bal, ch, claims) { const pend = (claims || []).filter(c => c.status === "pending"), pendT = pend.reduce((n, c) => n + +c.amount, 0), F = owedFlights(bal, ch);
+  const toPay = Math.max(0, Math.round((bal - pendT) * 100) / 100), pay = toPay > 0.005 ? await payBoxHtml(toPay) : "";
+  const lab = f => f.items.length > 1 ? "Flight lesson" : f.items[0], dt = f => f.day ? new Date(String(f.day).slice(0, 10) + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "numeric", day: "numeric" }) : "";
+  return `<div class="owepanel" data-acct="${esc(sid)}">${F.length ? `<div class="owelist">${F.map(f => `<div class="owel"><span><b>${esc(dt(f))}${dt(f) ? " · " : ""}${esc(lab(f))}</b>${f.items.length > 1 ? `<span class="meta">${esc(f.items.join(", "))}</span>` : ""}</span><span class="owea"><b>${money(f.owed)}</b>${f.owed < f.total - 0.005 ? `<span class="meta">of ${money(f.total)}</span>` : ""}</span></div>`).join("")}</div>` : ""}
+    ${pend.length ? `<div class="owepend">${pend.map(c => `<div class="owel"><span><b>${money(+c.amount)} by ${esc(PAY_METHOD[c.method] || c.method)}</b><span class="meta">${esc(fmtD(c.day))}: waiting for the office to confirm</span></span><button type="button" class="linkbtn" data-clx="${esc(c.id)}">Cancel</button></div>`).join("")}</div>` : ""}
+    ${pay}${toPay > 0.005 ? `<button type="button" class="btn" data-claim="${toPay.toFixed(2)}">I paid another way</button><p class="meta" style="margin:4px 0 0">Paid by Zelle, Venmo, cash or check? Tell the office here and they confirm it.</p>` : ""}</div>`; }
+function bindOwePanel(el, sid, refresh) { if (!el) return; bindPayBox(el);
+  el.querySelectorAll("[data-clx]").forEach(b => b.onclick = async () => { const { error } = await SB.rpc("payment_claim_cancel", { p_id: b.dataset.clx }); if (error) return alertMsg(errText(error)); refresh(); });
+  el.querySelectorAll("[data-claim]").forEach(b => b.onclick = async () => { let o = null; try { const { data } = await SB.rpc("my_pay_options"); o = data; } catch (e) {}
+    const m = (o && o.methods) || {}, ks = ["zelle", "venmo", "paypal", "cash", "check", "bank", "other"], on = ks.filter(k => m[k] && m[k].on), list = [...on, ...ks.filter(k => !on.includes(k))];
+    dlgShell("I paid another way", `<p class="meta" style="margin:0">The office checks it arrived and confirms it. Until then it shows as waiting.</p>
+      <div class="sgrid"><label class="meta">How<select class="f" id="clM">${list.map(k => `<option value="${k}">${esc(PAY_METHOD[k] || k)}</option>`).join("")}</select></label><label class="meta">Amount ($)<input class="f" id="clA" type="number" inputmode="decimal" min="1" max="20000" step="0.01" value="${esc(b.dataset.claim)}"></label></div>
+      <div class="sgrid"><label class="meta">When<input class="f" id="clD" type="date" max="${today()}" min="${addDays(today(), -60)}" value="${today()}"></label><label class="meta">Note (optional)<input class="f" id="clR" maxlength="60" placeholder="e.g. Zelle from my partner's account"></label></div>`, async () => {
+      const a = Math.round(+$("#clA").value * 100) / 100; if (!(a >= 1 && a <= 20000)) throw new Error("Enter an amount from $1 to $20,000.");
+      const { error } = await SB.rpc("payment_claim", { p_student: sid, p_amount: a, p_method: $("#clM").value, p_ref: $("#clR").value.trim().slice(0, 60), p_day: $("#clD").value || today() });
+      if (error) throw new Error(/payment_claim|schema cache|function/i.test(error.message || "") ? "This needs the 2.3 database update. Ask the office." : errText(error)); bkToast("Sent. The office will confirm it."); refresh(); }, "Send to the office"); }); }
+async function oweData(sid) { const [c, p, k] = await Promise.all([SB.from("charges").select("*").eq("student_id", sid), SB.from("payments").select("*").eq("student_id", sid), SB.from("payment_claims").select("*").eq("student_id", sid).eq("status", "pending").then(r => r.data || []).catch(() => [])]);
+  if (c.error || p.error) throw (c.error || p.error); const C = (c.data || []).filter(z => !z.voided), P = (p.data || []).filter(z => !z.voided);
+  return { bal: Math.round((C.reduce((n, z) => n + +z.amount, 0) - P.reduce((n, z) => n + +z.amount, 0)) * 100) / 100, ch: C.map(z => ({ day: z.day, at: z.created_at, what: z.description, amount: +z.amount, booking: z.booking_id })), claims: k }; }
+async function fillStuOwe(body) { const box = body.querySelector("#stuOwe"), sid = STU && STU.student_id; if (!box || !sid) return; let d; try { d = await oweData(sid); } catch (e) { return; }
+  if (!box.isConnected) return; if (d.bal <= 0.005 && !d.claims.length) { box.hidden = true; return; }
+  const inner = await owePanelHtml(sid, d.bal, d.ch, d.claims); if (!box.isConnected) return;
+  box.hidden = false; box.innerHTML = `<div class="owehead"><span class="sk">What you owe</span><b class="owetot">${money(Math.max(0, d.bal))}</b></div>${inner}`; bindOwePanel(box, sid, () => fillStuOwe(body)); }
 // the student's Account page: how to pay, with a Pay button when the school takes payments in the app
 async function payBoxHtml(bal) { let o = null; try { const { data } = await SB.rpc("my_pay_options"); o = data; } catch (e) {}
   const m = (o && o.methods) || {}, list = PM_LIST.filter(([k]) => m[k] && m[k].on && (m[k].to || ["cash", "bank"].includes(k)));
@@ -13955,7 +14040,7 @@ function bindPayBox(el) { if (!el) return;
     go.disabled = true; go.textContent = "Opening Stripe…";
     try { const { data, error } = await SB.functions.invoke("payments", { body: { action: "checkout", student_id: el.closest("[data-acct]") ? el.closest("[data-acct]").dataset.acct : STU.student_id, amount: amt, return_url: location.origin + location.pathname + location.search.replace(/[?&]paid=1/, "") } });
       if (error || (data && data.error)) throw new Error((data && data.error) || error.message);
-      if (data.url) { location.href = data.url; return; } alertMsg(data.demo ? "Test version: pretend payment recorded." : "Payment started."); if (el.closest("#rentAcct")) { fillRentAcct(); return; } const acc = el.closest("[data-stuacct]") || el.parentElement; if (acc) renderStuAccount(acc); }
+      if (data.url) { location.href = data.url; return; } alertMsg(data.demo ? "Test version: pretend payment recorded." : "Payment started."); if (el.closest("#rentAcct")) { fillRentAcct(); return; } if (el.closest("#stuOwe")) { fillStuOwe(document); return; } const acc = el.closest("[data-stuacct]") || el.parentElement; if (acc) renderStuAccount(acc); }
     catch (e) { go.disabled = false; go.textContent = "Try again"; alertMsg(e.message); } }; }
 if (/[?&]paid=1/.test(location.search)) setTimeout(() => { try { alertMsg("Thanks! Your payment is going through. It shows on your account in a minute."); history.replaceState(null, "", location.pathname + location.search.replace(/[?&]paid=1/, "").replace(/^&/, "?") + location.hash); } catch (e) {} }, 1500);
 
@@ -14730,7 +14815,7 @@ const tbLine = b => { const a = acList().find(z => z.dbId === b.aircraft_id); re
 /* To bill: one list, one tap per flight. Check the Hobbs against the photo or the paper (or type it in), tap Bill: the times are saved,
    the charges are made from your rates and the flight is ticked off, all at once. */
 async function billToBill(bb) {
-  let T, R = [], P = [], BAL = []; try { [T, BAL, R, P] = await Promise.all([loadToBill(), SB.rpc("balances", { p_school: school().id }).then(r => r.data || []).catch(() => []), SB.from("rates").select("*").eq("school_id", school().id).then(r => r.data || []).catch(() => []), SB.from("people").select("id, name").eq("school_id", school().id).then(r => r.data || []).catch(() => [])]); } catch (e) { bb.innerHTML = `<div class="warn">${esc(e.message)}</div>`; return; }
+  let T, R = [], P = [], BAL = [], CL = []; try { [T, BAL, R, P, CL] = await Promise.all([loadToBill(), SB.rpc("balances", { p_school: school().id }).then(r => r.data || []).catch(() => []), SB.from("rates").select("*").eq("school_id", school().id).then(r => r.data || []).catch(() => []), SB.from("people").select("id, name").eq("school_id", school().id).then(r => r.data || []).catch(() => []), SB.from("payment_claims").select("*").eq("school_id", school().id).eq("status", "pending").then(r => r.data || []).catch(() => [])]); } catch (e) { bb.innerHTML = `<div class="warn">${esc(e.message)}</div>`; return; }
   const who = b => b.who || (OF.roster.find(r => r.student_id === b.student_id) || {}).name || (b.person_id ? (P.find(p => p.id === b.person_id) || {}).name || "Renter" : ""), mode = settingsOf().hobbsCheck || "tins";
   const ready = [...T.verify, ...T.todo].sort((a, b) => a.starts.localeCompare(b.starts)), needs = T.check, first = ready[0] || needs[0];
   // billed flights stay on the list until they're paid: each account's payments cover its oldest charges first, so what's
@@ -14753,7 +14838,13 @@ async function billToBill(bb) {
         : `<label>Hobbs out<input type="number" step="0.1" min="0" inputmode="decimal" data-tbo value="${f1(b.hobbs_out)}" placeholder="0.0"></label><label>Hobbs in<input type="number" step="0.1" min="0" inputmode="decimal" data-tbn value="${f1(b.hobbs_in)}" placeholder="0.0"></label><label>Hours<span class="tb2h" data-tbh>${h > 0 ? fmtH(h) : "–"}</span></label>`}
         ${!g && b.instructor_id ? `<label class="tb2ih">Instruction<input type="number" step="0.1" min="0" max="12" inputmode="decimal" data-tbi value="${f1(ih != null ? ih : h)}"></label>` : ""}</span>
       <span class="tb2go"><b class="tb2amt" data-tba>${amt ? (T.amt(b.id) ? "" : "about ") + money(amt) : `<span class="meta">${ok ? "no rate set" : "–"}</span>`}</b><button type="button" class="btn pri" data-tbbill>Bill</button></span></div>`; };
-  bb.innerHTML = `<div class="tbbridge"><div><span class="meta">Last billed</span><b>${T.lastBilled ? esc(tbLine(T.lastBilled)) : "nothing yet"}</b>${T.lastBilled ? `<span class="meta">${esc(who(T.lastBilled))}</span>` : ""}</div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><div><span class="meta">First to bill</span><b>${first ? esc(tbLine(first)) : "all caught up"}</b>${first ? `<span class="meta">${esc(who(first))}</span>` : ""}</div></div>
+  const acctName = sid => (BAL.find(a => a.student_id === sid) || {}).name || (OF.roster.find(r => r.student_id === sid) || {}).name || "Someone";
+  bb.innerHTML = `<ol class="billsteps"><li><i>1</i><span><b>Check the times</b><span class="meta">Hobbs and instructor hours</span></span></li><li><i>2</i><span><b>Add extras</b><span class="meta">Fuel, fees or a discount</span></span></li><li><i>3</i><span><b>Charge it</b><span class="meta">On their account, or paid now</span></span></li></ol>
+    <p class="meta billhow">Tap <b>Bill</b> on a flight to do all three on one screen. Students and renters then see what they owe in the app and can pay by card, or tell you they paid another way. You confirm those in one tap.</p>
+    ${CL.length ? `<div class="tb2head"><h3 class="sect">Payments to confirm <span class="meta">${CL.length}</span></h3><span class="meta">They say they paid. Check it arrived, then confirm and it's recorded.</span></div>
+      <div class="tb2list">${CL.sort((a, z) => String(a.created_at).localeCompare(String(z.created_at))).map(c => `<div class="tb2 claimrow" data-clm="${esc(c.id)}"><span class="tb2w"><b>${esc(acctName(c.student_id))}</b><span class="meta">${esc(PAY_METHOD[c.method] || c.method)} · ${esc(fmtD(c.day))}${c.ref ? " · " + esc(c.ref) : ""}</span></span>
+        <span class="tb2go"><b class="tb2amt">${money(+c.amount)}</b><button type="button" class="btn ghost" data-clno="${esc(c.id)}">Not received</button><button type="button" class="btn pri" data-clok="${esc(c.id)}">Confirm</button></span></div>`).join("")}</div>` : ""}
+    <div class="tbbridge"><div><span class="meta">Last billed</span><b>${T.lastBilled ? esc(tbLine(T.lastBilled)) : "nothing yet"}</b>${T.lastBilled ? `<span class="meta">${esc(who(T.lastBilled))}</span>` : ""}</div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><div><span class="meta">First to bill</span><b>${first ? esc(tbLine(first)) : "all caught up"}</b>${first ? `<span class="meta">${esc(who(first))}</span>` : ""}</div></div>
     <p class="meta tb2how">${how} Fix a number right in the row if it's wrong, then tap Bill to see the charge, add anything extra and charge it.</p>
     <div class="tb2head"><h3 class="sect">Ready to bill <span class="meta">${ready.length}</span></h3>${ready.length ? `<span class="tb2bulk"><label class="ckl" style="margin:0"><input type="checkbox" id="tbAll"> <span>Select all</span></label><span class="meta" id="tbSum"></span><button class="btn pri" id="tbGo" disabled>Bill selected</button></span>` : ""}</div>
     <div class="tb2list">${ready.map(b => row(b, false)).join("") || `<div class="ofempty"><b>All caught up.</b><p class="meta">Every finished flight is billed.</p></div>`}</div>
@@ -14796,15 +14887,19 @@ async function billToBill(bb) {
     const lineHtml = l => `<div class="bsl${l.miss ? " miss" : ""}"><span><b>${esc(l.d)}</b>${l.r != null ? `<span class="meta">${fmtH(l.q)} × ${money(l.r)} an hour</span>` : `<span class="meta">${esc(l.miss || "")} <a href="#" data-bsrates>Set rates</a></span>`}</span><b>${money(+l.a || 0)}</b></div>`;
     const pics = (ph[b.id] || []).length ? `<div class="bsph">${thumbs(ph[b.id], "Hobbs")}</div>` : settingsOf().hobbsCheck === "photo" && !g ? `<p class="meta bsnoph">No Hobbs photo with this flight.</p>` : "";
     dlgShell("Bill this flight", `<div class="bshead"><b>${esc(who(b))}</b><span class="meta">${esc(tbLine(b))} · ${esc(BK_KIND[b.kind] || "Flight")}${b.instructor_id ? " · with " + esc(mname(b.instructor_id) || "") : ""}</span></div>
+      <h4 class="bsstep"><i>1</i>${g ? "Hours" : "Times"}</h4>
       <div class="bstimes">${g ? "" : `<label class="meta">Hobbs out<input class="f" id="bsO" type="number" step="0.1" min="0" inputmode="decimal" value="${f1v(r0.o)}"></label><label class="meta">Hobbs in<input class="f" id="bsN" type="number" step="0.1" min="0" inputmode="decimal" value="${f1v(r0.n)}"></label><span class="bsh"><span class="meta">Flight time</span><b id="bsH">–</b></span>`}
         ${b.instructor_id ? `<label class="meta">${g ? "Ground hours" : "Instructor hours"}<input class="f" id="bsI" type="number" step="0.1" min="0" max="12" inputmode="decimal" value="${f1v(r0.i != null ? r0.i : g ? lenH(b) : dual && r0.n != null && r0.o != null ? r0.n - r0.o : 0)}"></label>` : ""}</div>
       ${pics}
-      <div class="bslines" id="bsL"></div>
-      <details class="bsadd"><summary class="btn ghost">+ Add a charge or discount</summary><div class="bsaddin">${items.length ? `<div class="bsitems">${items.map((z, i) => `<button type="button" class="chip" data-bsi="${i}">${esc(z.name)} · ${money(+z.price)}</button>`).join("")}</div>` : ""}
+      <h4 class="bsstep"><i>2</i>Anything extra? <span class="meta">Fuel, landing fee, headset, a discount</span></h4>
+      <details class="bsadd" ${items.length ? "open" : ""}><summary class="btn ghost">+ Add a charge or discount</summary><div class="bsaddin">${items.length ? `<div class="bsitems">${items.map((z, i) => `<button type="button" class="chip" data-bsi="${i}">${esc(z.name)} · ${money(+z.price)}</button>`).join("")}</div>` : ""}
         <div class="sgrid"><label class="meta">What for<input class="f" id="bsD" maxlength="100" placeholder="e.g. Landing fee, headset rental"></label><label class="meta">Amount ($)<input class="f" id="bsA" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label></div>
         <label class="ckl"><input type="checkbox" id="bsCr"> <span>This is a discount (takes it off)</span></label><button type="button" class="btn" id="bsAdd">Add</button></div></details>
+      <h4 class="bsstep"><i>3</i>Charge it</h4>
+      <div class="bslines" id="bsL"></div>
       <div class="bstot"><span>Total for this flight</span><b id="bsT"></b></div>
-      <div class="bspay"><label class="ckl"><input type="checkbox" id="bsP"> <span><b>They paid now</b> <span class="meta">Records the payment with the charge.</span></span></label>
+      <div class="bspay"><label class="ckl"><input type="radio" name="bsHow" id="bsLater" checked> <span><b>Put it on their account</b> <span class="meta">They see it in the app, and it stays on your list until it's paid.</span></span></label>
+        <label class="ckl"><input type="radio" name="bsHow" id="bsP"> <span><b>They paid now</b> <span class="meta">Records the payment with the charge.</span></span></label>
         <div class="sgrid" id="bsPF" hidden><label class="meta">How<select class="f" id="bsM">${methods.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("")}</select></label><label class="meta">Amount ($)<input class="f" id="bsPA" type="number" inputmode="decimal" min="0.01" step="0.01"></label></div></div>`, async () => {
         const c = cur();
         if (!g && !(c.o != null && c.n != null && c.n > c.o && c.n - c.o < 24)) throw new Error("Check the Hobbs: Hobbs in must be more than Hobbs out.");
@@ -14825,13 +14920,17 @@ async function billToBill(bb) {
     $("#bsAdd").onclick = () => add($("#bsD").value, $("#bsA").value, $("#bsCr").checked);
     document.querySelectorAll("[data-bsi]").forEach(z => z.onclick = () => { const it = items[+z.dataset.bsi]; add(it.name, it.price, false); });
     ["#bsO", "#bsN", "#bsI"].forEach(k => { const x = $(k); if (x) x.oninput = paint; });
-    $("#bsP").onchange = () => { $("#bsPF").hidden = !$("#bsP").checked; paint(); }; $("#bsPA").oninput = () => { $("#bsPA").dataset.typed = "1"; };
+    $("#bsP").onchange = $("#bsLater").onchange = () => { $("#bsPF").hidden = !$("#bsP").checked; paint(); }; $("#bsPA").oninput = () => { $("#bsPA").dataset.typed = "1"; };
     paint(); };
   const sel = () => [...bb.querySelectorAll("[data-tb]:checked")], upd = () => { const s2 = sel(), gbtn = $("#tbGo"); if (!gbtn) return; gbtn.disabled = !s2.length; gbtn.textContent = s2.length ? `Bill ${s2.length}` : "Bill selected"; $("#tbSum").textContent = s2.length ? money(s2.reduce((n, c) => n + (+c.dataset.amt || 0), 0)) : ""; };
   const done = n => { bkToast(n === 1 ? "Billed." : `${n} billed.`); OF.tb = null; billToBill(bb); };
   bb.querySelectorAll("[data-tbr]").forEach(el => { el.querySelectorAll("input[type=number]").forEach(i => i.oninput = () => recalc(el));
     el.querySelector("[data-tbbill]").onclick = () => billScreen(el);
     const ck = el.querySelector("[data-tb]"); if (ck) { ck.onchange = upd; if (!recalc(el)) ck.disabled = true; } });
+  const decide = async (id, ok, btn) => { btn.disabled = true; const { error } = await SB.rpc("payment_claim_decide", { p_id: id, p_ok: ok, p_amount: null }); if (error) { btn.disabled = false; return alertMsg(errText(error)); }
+    bkToast(ok ? "Confirmed and recorded." : "Marked not received. They'll get a note."); OF.tb = null; billToBill(bb); };
+  bb.querySelectorAll("[data-clok]").forEach(x => x.onclick = () => decide(x.dataset.clok, true, x));
+  bb.querySelectorAll("[data-clno]").forEach(x => x.onclick = () => { if (!confirm1(x)) { x.textContent = "Tap again"; return; } decide(x.dataset.clno, false, x); });
   bb.querySelectorAll("[data-tbpay]").forEach(x => x.onclick = () => openPayment({ sid: acctOf2[x.dataset.tbpay], amt: owedOn[x.dataset.tbpay], ref: "Flight " + tbLine(T.billed.find(z => z.id === x.dataset.tbpay)), then: () => { OF.tb = null; billToBill(bb); } }));
   const allB = $("#tbAll"); if (allB) allB.onchange = () => { bb.querySelectorAll("[data-tb]").forEach(c => { if (!c.disabled) c.checked = allB.checked; }); upd(); };
   const go = $("#tbGo"); if (go) go.onclick = async () => { const els = sel().map(c => c.closest("[data-tbr]")); go.disabled = true; let n = 0, fail = [];
@@ -15038,12 +15137,13 @@ async function renderStuAccount(el) {
   const [c, p] = await Promise.all([SB.from("charges").select("*").eq("student_id", sid), SB.from("payments").select("*").eq("student_id", sid)]);
   if (c.error || p.error) { el.innerHTML = `<div class="stucard"><p class="meta">${netFail(c.error || p.error) ? "No signal right now." : "Your account isn't available."}</p></div>`; return; }
   const items = mergeCharges([...(c.data || []).filter(z => !z.voided).map(z => ({ ...z, t: "c" })), ...(p.data || []).filter(z => !z.voided).map(z => ({ ...z, t: "p" }))].sort((a, b) => String(b.day).localeCompare(String(a.day))), ((STU.view || {}).features || {}).mergeBill !== false);
-  const bal = items.reduce((n, z) => n + (z.t === "c" ? +z.amount : -z.amount), 0);
-  const payBox = await payBoxHtml(bal); if (!el.isConnected) return;
-  el.dataset.stuacct = "1"; el.innerHTML = `<div class="stucard"><span class="sk">Your account</span><h3>${money(Math.abs(bal))} ${bal > 0 ? "due" : bal < 0 ? "credit" : ""}</h3>${payBox}</div>
+  const bal = Math.round(items.reduce((n, z) => n + (z.t === "c" ? +z.amount : -z.amount), 0) * 100) / 100;
+  let claims = []; try { const { data } = await SB.from("payment_claims").select("*").eq("student_id", sid).eq("status", "pending"); claims = data || []; } catch (e) {}
+  const payBox = bal > 0.005 || claims.length ? await owePanelHtml(sid, bal, (c.data || []).filter(z => !z.voided).map(z => ({ day: z.day, at: z.created_at, what: z.description, amount: +z.amount, booking: z.booking_id })), claims) : ""; if (!el.isConnected) return;
+  el.dataset.stuacct = "1"; el.innerHTML = `<div class="stucard"><span class="sk">Your account</span><h3>${bal > 0.005 ? money(bal) + " due" : bal < -0.005 ? money(-bal) + " credit" : "Paid up"}</h3>${payBox}</div>
     <div class="stucard"><span class="sk">History</span><ul class="reslist2">${items.map(z => `<li><span>${esc(fmtD(z.day))} · ${z.t === "c" ? esc(z.description) : "Payment, " + esc(PAY_METHOD[z.method] || z.method)}</span><span class="row" style="flex-wrap:nowrap"><b>${z.t === "p" ? "−" : ""}${money(z.amount)}</b>${z.t === "p" ? `<button class="btn ghost xs" data-rcpt="${esc(z.id)}">Receipt</button>` : ""}</span></li>`).join("") || `<li class="meta">Nothing yet.</li>`}</ul></div>`;
   el.querySelectorAll("[data-rcpt]").forEach(b => b.onclick = () => printDoc(receiptHtml(items.find(z => z.id === b.dataset.rcpt), (STU.view && STU.view.name) || "")));
-  bindPayBox(el);
+  const ow = el.querySelector(".owepanel"); if (ow) bindOwePanel(ow, sid, () => renderStuAccount(el));
 }
 async function stuBookingsHtml() {
   const sid = STU && STU.student_id; if (!SB || !sid) return "";
@@ -15645,12 +15745,13 @@ async function renderRenterApp() {
 async function fillRentAcct() { const box = $("#rentAcct"); if (!box) return; let d = null; try { const { data, error } = await SB.rpc("my_renter_statement"); if (error) throw error; d = data; } catch (e) { box.hidden = true; return; }
   if (!box.isConnected) return; const bal = Math.round((+d.balance || 0) * 100) / 100, L = d.lines || [];
   if (!L.length && Math.abs(bal) < 0.005) { box.hidden = true; return; }
-  const pay = bal > 0.005 && d.student_id ? await payBoxHtml(bal) : ""; if (!box.isConnected) return;
+  let claims = []; if (d.student_id) try { const { data } = await SB.from("payment_claims").select("*").eq("student_id", d.student_id).eq("status", "pending"); claims = data || []; } catch (e) {}
+  const pay = (bal > 0.005 || claims.length) && d.student_id ? await owePanelHtml(d.student_id, bal, L.filter(l => +l.amount > 0), claims) : ""; if (!box.isConnected) return;
   box.hidden = false; if (d.student_id) box.dataset.acct = d.student_id;
   box.innerHTML = `<span class="sk">Your account</span><div class="rabal ${bal > 0.005 ? "owe" : ""}"><b>${bal > 0.005 ? money(bal) : bal < -0.005 ? money(-bal) : "Paid up"}</b><span class="meta">${bal > 0.005 ? "owed" : bal < -0.005 ? "credit on your account" : "Nothing owed right now."}</span></div>
-    ${L.length ? `<div class="ralines">${L.slice(0, 6).map(l => `<div class="raline"><span><b>${esc(l.what)}</b><span class="meta">${esc(fmtD(String(l.day).slice(0, 10)))}</span></span><b class="${+l.amount < 0 ? "pos" : ""}">${+l.amount < 0 ? "−" + money(-l.amount) : money(+l.amount)}</b></div>`).join("")}</div>` : ""}
+    ${L.length && !pay ? `<div class="ralines">${L.slice(0, 6).map(l => `<div class="raline"><span><b>${esc(l.what)}</b><span class="meta">${esc(fmtD(String(l.day).slice(0, 10)))}</span></span><b class="${+l.amount < 0 ? "pos" : ""}">${+l.amount < 0 ? "−" + money(-l.amount) : money(+l.amount)}</b></div>`).join("")}</div>` : ""}
     ${pay}`;
-  bindPayBox(box); }
+  const ow = box.querySelector(".owepanel"); if (ow) bindOwePanel(ow, d.student_id, fillRentAcct); }
 function openRentBook(pre) {
   { const ak = ackRules("renter"); if (ak !== true) { ak.then(ok => { if (ok) setTimeout(() => openRentBook(pre), 50); }); return; } }
   const t0 = /^\d{2}:\d{2}$/.test(pre.time || "") ? pre.time : pre.day && pre.day > today() ? "09:00" : (() => { const n = new Date(); n.setMinutes(0); n.setHours(Math.max(7, n.getHours() + 1)); return pad2(n.getHours()) + ":00"; })();

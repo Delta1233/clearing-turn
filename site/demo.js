@@ -235,6 +235,7 @@
       case "instructor_records": return r.user_id === u || isAdmin(u, r.school_id);
       case "bookings": return isStaff(u, r.school_id) || (!!r.student_id && r.student_id === acct(u).student_id && schoolShows(r.school_id, "schedule"));
       case "rates": return isOffice(u, r.school_id);
+      case "payment_claims": { const p = T("people").find(x => x.id === rentAcct(u).person_id); return isBilling(u, r.school_id) || r.student_id === acct(u).student_id || (!!p && p.student_id === r.student_id); }
       case "charges": case "payments": return isBilling(u, r.school_id) || (r.student_id === acct(u).student_id && schoolShows(r.school_id, "account"));
       case "students": return canSee(u, r);
       case "progress": case "student_plans": return stuOk(u, r.student_id) && !(DB.students.find(x => x.id === r.student_id) && blind(u, DB.students.find(x => x.id === r.student_id)));
@@ -833,9 +834,22 @@
       case "aircraft_set_docs": { const ac = T("aircraft").find(x => x.id === a.p_id); if (!ac) return err("No such airplane"); if (!(isMaint(u, ac.school_id) || isAdmin(u, ac.school_id))) return err("Not allowed");
         if (a.p_koel && (!Array.isArray(a.p_koel) || a.p_koel.length > 300)) return err("The equipment list is too long (300 items at most)");
         ac.data = { ...(ac.data || {}), ...(a.p_tcds ? { tcds: a.p_tcds } : {}), ...(a.p_koel ? { koel: a.p_koel } : {}) }; ac.updated_at = now(); ac.updated_by = u; save(); return ok(null); }
+      case "payment_claim": { const st = DB.students.find(x => x.id === a.p_student); if (!st) return err("No such account"); const rp = T("people").find(x => x.id === rentAcct(u).person_id);
+        if (!(acct(u).student_id === st.id || (rp && rp.student_id === st.id))) return err("Not allowed"); const amt = +a.p_amount;
+        if (!(amt >= 1 && amt <= 20000)) return err("Enter an amount from $1 to $20,000."); if (!["cash", "check", "zelle", "venmo", "paypal", "bank", "other"].includes(a.p_method)) return err("Pick how you paid.");
+        if (T("payment_claims").filter(c => c.student_id === st.id && c.status === "pending").length >= 10) return err("You have 10 payments waiting for the office already.");
+        const c = { id: id(), school_id: st.school_id, student_id: st.id, amount: Math.round(amt * 100) / 100, method: a.p_method, ref: String(a.p_ref || "").slice(0, 60), day: a.p_day && a.p_day <= now().slice(0, 10) ? a.p_day : now().slice(0, 10), status: "pending", payment_id: null, created_by: u, created_at: now() };
+        T("payment_claims").push(c); DB.members.filter(m => m.school_id === st.school_id && ["admin", "office"].includes(m.role)).forEach(m => notify(st.school_id, m.user_id, "payclaim", `${st.name} says they paid $${c.amount.toFixed(2)} by ${c.method}`, "Confirm it under Finances → Payments to confirm.", { claim: c.id }, u)); save(); return ok(c.id); }
+      case "payment_claim_cancel": { const c = T("payment_claims").find(x => x.id === a.p_id); if (!c || c.status !== "pending") return err("That one is already sorted."); if (!(c.created_by === u || isBilling(u, c.school_id))) return err("Not allowed");
+        DB.payment_claims = T("payment_claims").filter(x => x.id !== c.id); save(); return ok(null); }
+      case "payment_claim_decide": { const c = T("payment_claims").find(x => x.id === a.p_id); if (!c) return err("No such payment"); if (!isBilling(u, c.school_id)) return err("Not allowed"); if (c.status !== "pending") return err("That one is already sorted.");
+        let pid = null; if (a.p_ok) { const amt = Math.round(+(a.p_amount == null ? c.amount : a.p_amount) * 100) / 100; if (!(amt > 0 && amt <= 20000)) return err("Enter an amount from $0.01 to $20,000.");
+          pid = id(); T("payments").push({ id: pid, school_id: c.school_id, student_id: c.student_id, day: c.day, amount: amt, method: c.method, ref: (c.ref || "Confirmed by the office").slice(0, 60), receipt_no: T("payments").length + 1001, voided: false, recorded_by: u, created_at: now() }); Object.assign(c, { status: "confirmed", payment_id: pid, amount: amt }); }
+        else c.status = "rejected"; Object.assign(c, { decided_by: u, decided_at: now() });
+        notify(c.school_id, c.created_by, "payclaim", a.p_ok ? `Your $${c.amount.toFixed(2)} payment is confirmed` : `The office couldn't find your $${c.amount.toFixed(2)} payment`, a.p_ok ? "It's on your account now." : "Check it went through, or talk to the office.", { claim: c.id }, u); save(); return ok(pid); }
       case "my_renter_account": { const p = T("people").find(x => x.id === rentAcct(u).person_id); return ok((p && p.student_id) || null); }
       case "my_renter_statement": { const ra = rentAcct(u); if (!ra.person_id) return err("Not allowed"); const p = T("people").find(x => x.id === ra.person_id) || {}, sid = p.student_id; if (!sid) return ok({ student_id: null, balance: 0, lines: [] });
-        const L = [...T("charges").filter(c => c.student_id === sid && !c.voided).map(c => ({ day: c.day, at: c.created_at || "", what: c.description, amount: +c.amount })), ...T("payments").filter(c => c.student_id === sid && !c.voided).map(c => ({ day: c.day, at: c.created_at || "", what: "Payment", amount: -c.amount }))]
+        const L = [...T("charges").filter(c => c.student_id === sid && !c.voided).map(c => ({ day: c.day, at: c.created_at || "", what: c.description, amount: +c.amount, booking: c.booking_id || null })), ...T("payments").filter(c => c.student_id === sid && !c.voided).map(c => ({ day: c.day, at: c.created_at || "", what: "Payment", amount: -c.amount }))]
           .sort((x, y) => String(y.day).localeCompare(String(x.day)) || String(y.at).localeCompare(String(x.at))).slice(0, 30);
         return ok({ student_id: sid, balance: Math.round(balOf(sid) * 100) / 100, lines: L }); }
       case "person_account": { const p = T("people").find(x => x.id === a.p_person); if (!p) return err("No such person"); if (!isBilling(u, p.school_id)) return err("Not allowed"); return ok(personAcct(p, u)); }

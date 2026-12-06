@@ -6676,7 +6676,7 @@ begin
   return jsonb_build_object('student_id', sid,
     'balance', coalesce((select sum(amount) from charges where student_id = sid and not voided), 0) - coalesce((select sum(amount) from payments where student_id = sid and not voided), 0),
     'lines', coalesce((select jsonb_agg(x order by x->>'day' desc, x->>'at' desc) from (
-      select jsonb_build_object('day', day, 'at', created_at, 'what', description, 'amount', amount) x from charges where student_id = sid and not voided
+      select jsonb_build_object('day', day, 'at', created_at, 'what', description, 'amount', amount, 'booking', booking_id) x from charges where student_id = sid and not voided
       union all select jsonb_build_object('day', day, 'at', created_at, 'what', 'Payment', 'amount', -amount) from payments where student_id = sid and not voided
       order by 1 desc limit 30) z), '[]'::jsonb));
 end $$;
@@ -6753,3 +6753,78 @@ begin
 end $$;
 revoke all on function public.aircraft_set_docs(uuid, jsonb, jsonb) from public, anon;
 grant execute on function public.aircraft_set_docs(uuid, jsonb, jsonb) to authenticated;
+
+-- Part 54 (2.3): "I paid another way". A student or renter says they paid by Zelle, Venmo, cash and so on; the office
+-- confirms it in one tap, which records the payment. Nothing counts as paid until it's confirmed.
+create table if not exists public.payment_claims (
+  id          uuid primary key default gen_random_uuid(),
+  school_id   uuid not null references public.schools(id) on delete cascade,
+  student_id  uuid not null references public.students(id) on delete cascade,
+  amount      numeric not null check (amount > 0 and amount <= 20000),
+  method      text not null check (method in ('cash', 'check', 'zelle', 'venmo', 'paypal', 'bank', 'other')),
+  ref         text not null default '' check (char_length(ref) <= 60),
+  day         date not null default current_date,
+  status      text not null default 'pending' check (status in ('pending', 'confirmed', 'rejected')),
+  payment_id  uuid references public.payments(id) on delete set null,
+  created_by  uuid default auth.uid(),
+  created_at  timestamptz not null default now(),
+  decided_by  uuid,
+  decided_at  timestamptz
+);
+alter table public.payment_claims enable row level security;
+revoke all on public.payment_claims from anon;
+grant select on public.payment_claims to authenticated;
+drop policy if exists pc_select on public.payment_claims;
+create policy pc_select on public.payment_claims for select to authenticated using (
+  public.is_billing(school_id) or coalesce(public.my_student() = student_id, false) or coalesce(public.my_renter_account() = student_id, false));
+create or replace function public.payment_claim(p_student uuid, p_amount numeric, p_method text, p_ref text, p_day date) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare sc uuid; nm text; nid uuid; m record;
+begin
+  select school_id, name into sc, nm from students where id = p_student; if sc is null then raise exception 'No such account'; end if;
+  if not (coalesce(public.my_student() = p_student, false) or coalesce(public.my_renter_account() = p_student, false)) then raise exception 'Not allowed'; end if;
+  if p_amount is null or p_amount < 1 or p_amount > 20000 then raise exception 'Enter an amount from $1 to $20,000.'; end if;
+  if p_method not in ('cash', 'check', 'zelle', 'venmo', 'paypal', 'bank', 'other') then raise exception 'Pick how you paid.'; end if;
+  if (select count(*) from payment_claims where student_id = p_student and status = 'pending') >= 10 then raise exception 'You have 10 payments waiting for the office already.'; end if;
+  insert into payment_claims (school_id, student_id, amount, method, ref, day) values (sc, p_student, round(p_amount, 2), p_method, left(coalesce(p_ref, ''), 60),
+    least(greatest(coalesce(p_day, current_date), current_date - 60), current_date)) returning id into nid;
+  for m in select user_id from members where school_id = sc and role in ('admin', 'office') loop
+    perform public.notify(sc, m.user_id, 'payclaim', left(coalesce(nm, 'Someone') || ' says they paid $' || to_char(round(p_amount, 2), 'FM999990.00') || ' by ' || p_method, 160), 'Confirm it under Finances → Payments to confirm.', jsonb_build_object('claim', nid));
+  end loop;
+  return nid;
+end $$;
+revoke all on function public.payment_claim(uuid, numeric, text, text, date) from public, anon;
+grant execute on function public.payment_claim(uuid, numeric, text, text, date) to authenticated;
+create or replace function public.payment_claim_cancel(p_id uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare c payment_claims;
+begin
+  select * into c from payment_claims where id = p_id; if c.id is null or c.status <> 'pending' then raise exception 'That one is already sorted.'; end if;
+  if not (c.created_by = auth.uid() or coalesce(public.is_billing(c.school_id), false)) then raise exception 'Not allowed'; end if;
+  delete from payment_claims where id = p_id;
+end $$;
+revoke all on function public.payment_claim_cancel(uuid) from public, anon;
+grant execute on function public.payment_claim_cancel(uuid) to authenticated;
+-- the office: confirm (records the payment, amount can be corrected) or "not received"
+create or replace function public.payment_claim_decide(p_id uuid, p_ok boolean, p_amount numeric) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare c payment_claims; pid uuid; amt numeric;
+begin
+  select * into c from payment_claims where id = p_id for update; if c.id is null then raise exception 'No such payment'; end if;
+  if not coalesce(public.is_billing(c.school_id), false) then raise exception 'Not allowed'; end if;
+  if c.status <> 'pending' then raise exception 'That one is already sorted.'; end if;
+  if p_ok then
+    amt := round(coalesce(p_amount, c.amount), 2); if amt <= 0 or amt > 20000 then raise exception 'Enter an amount from $0.01 to $20,000.'; end if;
+    insert into payments (school_id, student_id, day, amount, method, ref) values (c.school_id, c.student_id, c.day, amt,
+      c.method, left(coalesce(nullif(c.ref, ''), 'Confirmed by the office'), 60)) returning id into pid;
+    update payment_claims set status = 'confirmed', payment_id = pid, amount = amt, decided_by = auth.uid(), decided_at = now() where id = p_id;
+  else
+    update payment_claims set status = 'rejected', decided_by = auth.uid(), decided_at = now() where id = p_id;
+  end if;
+  perform public.notify(c.school_id, coalesce(c.created_by, '00000000-0000-0000-0000-000000000000'::uuid), 'payclaim',
+    case when p_ok then 'Your $' || to_char(amt, 'FM999990.00') || ' payment is confirmed' else 'The office couldn''t find your $' || to_char(c.amount, 'FM999990.00') || ' payment' end,
+    case when p_ok then 'It''s on your account now.' else 'Check it went through, or talk to the office.' end, jsonb_build_object('claim', p_id));
+  return pid;
+end $$;
+revoke all on function public.payment_claim_decide(uuid, boolean, numeric) from public, anon;
+grant execute on function public.payment_claim_decide(uuid, boolean, numeric) to authenticated;
