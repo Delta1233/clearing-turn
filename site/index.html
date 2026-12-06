@@ -2245,6 +2245,38 @@ body .rep3main .ofstats.rep3k>.stat:first-child{padding-left:0!important;border-
 .cgitems{display:grid;gap:6px}.cgitem{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}.cgitem>span{display:flex;justify-content:space-between;gap:10px}
 .cgsum{margin:4px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14.5px}
 @media (max-width:600px){.cgkinds{grid-template-columns:repeat(2,minmax(0,1fr))}.cgk:last-child{grid-column:1/-1}}
+/* help, 2.3: a short, calm guide */
+.card.help.h23{max-width:860px;margin-inline:auto;padding:clamp(18px,3vw,32px);font-size:15.5px;line-height:1.55}
+.h23head h2{font-size:clamp(26px,3vw,34px);margin:0;letter-spacing:-.01em}
+.h23sub{margin:6px 0 14px;color:var(--mute);font-size:15px}
+.h23find{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--sheet);max-width:420px}
+.h23find svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round}
+.h23find input{border:0;background:none;outline:none;font:inherit;padding:10px 0;width:100%;color:var(--ink)}
+.h23find:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 18%,transparent)}
+.helpnav.h23nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));grid-auto-rows:1fr;gap:8px;margin:20px 0 6px}
+.helpnav.h23nav a{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--sheet);color:var(--ink);text-decoration:none;font-weight:400}
+.helpnav.h23nav a:hover{border-color:var(--blue)}.helpnav.h23nav a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.helpnav.h23nav a b{font-size:15px;font-weight:600;color:var(--blue)}.helpnav.h23nav a span{font-size:13px;color:var(--mute)}
+.helpnav.h23nav a[hidden]{display:none}
+.h23 .hsec{border-top:1px solid var(--line);padding:18px 0 4px;margin-top:18px;scroll-margin-top:12px}
+.h23 .hsec[hidden],.h23 li[hidden]{display:none}
+.card.help.h23 h3{font-size:19px;margin:0 0 6px}
+.h23 .hsec>p{margin:0 0 8px;color:var(--ink)}
+.h23 ul{margin:0;padding-left:20px}.h23 li{margin:6px 0}.h23 li::marker{color:var(--mute)}
+.h23none{margin:18px 0;color:var(--mute)}
+.h23foot{margin:26px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mute)}
+@media (max-width:480px){.helpnav.h23nav{grid-template-columns:1fr 1fr}.helpnav.h23nav a span{display:none}.card.help.h23{font-size:15px}}
+.oilnum{display:flex;align-items:baseline;gap:8px}.oilnum b{font-size:28px;font-weight:700;letter-spacing:-.01em}.oilnum span{color:var(--mute)}.oilnum.low b,.oilnum.low span{color:var(--c-red,#c0392b)}
+.oilhow{display:grid;gap:8px}.oilhow .ckl{align-items:flex-start}.oileach{font-size:15px}
+.rthead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}.rtscore{display:flex;align-items:baseline;gap:8px;margin-top:2px}.rtscore .retsc{font-size:34px;line-height:1}
+.rtsec{border-top:1px solid var(--line);padding-top:10px}.rtsec h4{margin:0 0 8px;font-size:15px}
+.rtdrv{display:grid;gap:8px}.rtd{display:grid;grid-template-columns:minmax(0,1fr) 120px 40px;gap:10px;align-items:center}.rtdl{display:flex;flex-direction:column;min-width:0}.rtdl .meta{font-size:13px}
+.rtdbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.rtdbar i{display:block;height:100%;border-radius:4px;background:var(--c-amber,#d08a00)}.rtdp{text-align:right;font-variant-numeric:tabular-nums}
+.rtnote{display:flex;gap:8px;flex-direction:column;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 6px}.rtnote p{margin:0}.rtnote .meta{font-size:12.5px}
+.rtnote[class*="rm-"]{flex-direction:row;align-items:flex-start}.rtnote .pip{margin-top:6px;flex:none}.rtnote.hold{border-color:var(--c-amber,#d08a00);background:color-mix(in srgb,var(--c-amber,#d08a00) 8%,transparent)}
+.rtnone{margin:0;padding:10px 12px;border-radius:10px;background:var(--bg)}
+.card.rtwide{max-width:640px}
+@media (max-width:480px){.rtd{grid-template-columns:minmax(0,1fr) 36px}.rtdbar{display:none}}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -2305,191 +2337,219 @@ body .rep3main .ofstats.rep3k>.stat:first-child{padding-left:0!important;border-
   <section id="v-syllabus" class="view"><div id="sylBody"></div></section>
   <section id="v-reports" class="view"><div id="repBody"></div></section>
   <section id="v-finances" class="view"><div id="finBody"></div></section>
-  <section id="v-help" class="view"><div class="card help">
-    <h2 style="font-size:clamp(28px,3.4vw,40px)">How Clearing Turn works</h2>
-    <p class="meta" style="margin:4px 0 6px">Version 2.2 · built on the Private Pilot ACS (FAA-S-ACS-6C)</p>
-    <nav class="helpnav" aria-label="Help topics"><a href="#h-22">New in 2.2</a><a href="#h-around">Getting around</a><a href="#h-students">Students</a><a href="#h-plan">Training plans</a><a href="#h-grading">Grading</a><a href="#h-ckr">Checkride prep</a><a href="#h-dash">Dashboard</a><a href="#h-stuapp">Student app</a><a href="#h-res">Resources and documents</a><a href="#h-office">Office and maintenance</a><a href="#h-sched">Schedule and billing</a><a href="#h-holds">Holds and squawks</a><a href="#h-setup">Set-up and records</a><a href="#h-offline">No signal</a><a href="#h-ac">Aircraft</a><a href="#h-end">Endorsements</a><a href="#h-admin">For admins</a></nav>
-    <h3 id="h-22">New in 2.2</h3>
-    <ul><li><b>Instrument rating:</b> Syllabi → Start a new syllabus → Instrument Rating gives a 4-stage, 39-lesson syllabus written from 61.65 and the Instrument ACS, with Instrument topics, practice questions and five mock checkrides (IR Route 1–5, oral then flight) on the Checkride tab. Question banks have a Rating switch at the top.</li>
-    <li><b>Coming soon:</b> Commercial, CFI, CFII and Multi-engine syllabi and banks. They're shown, greyed out, wherever you pick a rating.</li>
-    <li><b>Report a problem:</b> at the bottom of every page, for everyone. Administrators get a notice and see reports in School → Set-up → Problem reports.</li>
-    <li><b>Someone who is both staff and a student:</b> on their student page (Student app), an administrator ticks <b>Allow staff access</b>; they then open the staff invite link while signed in. One login, a switch at the top between Staff and My training, and their training is untouched.</li>
-    <li><b>Homework checklist</b> (student app): built only from real grades. A ground area goes on when its quiz was under 100% (or you marked it Review); a flight item when its newest grade is 1-4. A later perfect grade takes it off. Skipped, credited and before-the-app lessons add nothing. It also lists what to read for the next 1-2 lessons; once a lesson is done, its reading goes away and only weak areas stay. Students tick items off; a new weak grade on the same area brings it back.</li>
-    <li><b>Simple View</b> (the Simple switch at the top of every page, for every role): card grids become tidy lists and extras step aside; colors stay the same. The directory becomes a plain A–Z list. It's remembered for you on every device.</li>
-    <li><b>Notices</b> (the bell): bookings made, changed or cancelled for you, requests, and reminders. With your OK the phone also pops up a notice while the app is open. Text and email notices can be switched on in School → Setup → Messages once the school has a text/email account.</li>
-    <li><b>People and documents</b> (Office → People): each profile has a <b>Required documents</b> list (including pilot certificates already held and, if the school asks, insurance). Tick what's still needed and the student is told. <b>New version</b> on a file keeps the old one in the history.</li>
-    <li><b>Requests:</b> students and renters use <b>Ask to change</b> on locked details, or <b>Ask to be removed</b>. The office approves or declines on the office home. Training records are never removed.</li>
-    <li><b>Backups</b> (School → Setup → Backups): one tap downloads a ZIP with Excel lists, a folder of documents per person and a read-me, password-protected if you like. Choose how often; the app shows the last backup date and warns when one is due. Store the ZIP somewhere outside the app.</li>
-    <li><b>School details</b> (School → Setup): office phone (students and renters get a <b>Call office</b> button), default lesson lengths per course, billing and payroll periods, insurance requirement, and home airport (the default route in logbooks).</li>
-    <li><b>Booking:</b> choose the type, then the student and the next lesson from lists; the length comes from the school's defaults. In week view, open time is shaded: tap it to book. On another instructor's booking, <b>Ask … to move it</b> sends them a change request; they can give it to you, move it or decline.</li>
-    <li><b>Finishing a flight:</b> <b>Use last</b> fills Hobbs and tach from the airplane's last flight. A solo can carry dual time. The logbook details (route, landings, conditions, everything in 61.51) are folded and all optional.</li>
-    <li><b>Logbooks:</b> one entry fills the instructor's and the student's logbook. School → Logbook shows your flights with totals and Excel export by dates. A student's page shows their logbook, prior hours and an IACRA summary. The office sees every logbook, and Billing → Payroll exports instructor time per pay period. Changes keep the earlier version.</li>
-    <li><b>Renters</b> can ask for an instructor when booking; the instructor accepts or declines.</li>
-    <li><b>Billing</b> (office): <b>To bill</b> lists finished flights not billed yet, shows the last billed flight, and bills several at once. <b>Balances</b> shows Paid up or Balance due per student. <b>Reports</b> and <b>Payroll</b> go by period and export to Excel.</li>
-    <li><b>Questions</b> (School → Questions &amp; documents): one editor for lesson, checkride and student practice questions. Pick a bank, open a topic to see every question with Edit and Remove, or Add one. Removed built-ins can be put back; you can also turn off all built-ins in a bank.</li>
-    <li><b>Practice scores:</b> student practice is multiple choice and scored (students can pick unscored flashcards instead). On the student's Student app panel you see when they practiced, their average, the score per topic and the most-missed questions.</li>
-    <li><b>Schedule:</b> Week is the first view. Each day runs from midnight to midnight, top to bottom; green is open time, colored blocks are bookings, grey is past. Pick one airplane (or instructor) with the buttons above the week, or <b>All</b> to see them side by side. Tap open time to book that airplane at the hour you tapped. Any number of airplanes fits; the chips scroll.</li>
-    <li><b>Home pages</b> for instructors, maintenance, students and renters now follow the office home: greeting, tiles you can tap, quick actions, today's schedule and what needs you.</li>
-    <li><b>School colors</b> (admins: School → School → School colors): choose a scheme, pick your own color, or tap <b>Match our logo</b>. Everyone at the school sees it.</li>
-    <li><b>What students see</b> (admins: School → Setup): students always see their next lesson, homework and progress. Their account (billing), booked lessons, documents, practice, logbook and My info can each be turned on or off; billing starts off. While a school is getting set up, an instructor can use the app on their own and turn the rest on later.</li>
-    <li><b>Independent students:</b> an admin can let instructors also teach on their own (School → Setup → School details). The instructor then sets up a private workspace (School → You → Set up my independent students), optionally with the school's syllabus. Switch between the school and your independent students with the workspace picker at the top. The school never sees those students, airplanes, lessons or payments; its schedule only shows you as busy (grey stripes in the Instructors week view), and nobody can double-book you across the two. Record payments (Zelle, cash) on each independent student's Account.</li>
-    <li><b>Renters</b> see how busy each airplane is on their home; <b>Book a rental</b> or tapping a day opens the week calendar for that airplane to pick an open time.</li>
-    <li><b>Who sees what</b> (administrators: School → Setup): a grid of roles (instructors, office, maintenance) and what they may use (Office page, Billing, Fleet and maintenance). Administrators (owners) always have everything and are the only ones who change settings.</li>
-    <li><b>Who edits the syllabus</b> (School → Set-up): pick <b>Chief instructor only</b> (mark them on People: the role list has Chief instructor) or <b>Every instructor</b>, for a small team of CFIs who share it. Turn off <b>Owners edit</b> if your owners aren't instructors; an owner who teaches can still be marked Chief instructor. The database enforces it.</li>
-    <li><b>Schedule filter:</b> tap <b>Filter</b> to pick airplanes, instructors and which lesson types to show. A small key above the week shows only the colors for what you color by.</li>
-    <li><b>Who sees what</b> lists each ability with what it allows and what it's not needed for. Billing comes in two strengths: <b>see what their students owe</b> (instructors see only their own students' balance and unpaid flights, no payment details) and <b>charge and take payments</b> (everyone's accounts). <b>Maintenance records</b> is for editing inspections, holds and tach; nobody needs it to report a squawk or see an airplane's status.</li>
-    <li><b>Billing hold</b> (School → Setup → School details): after the number of unpaid flights you choose, instructors can't book the student again until they pay. The office can still book, and the hold lifts by itself once they pay. Unpaid flights = finished flights not billed yet, plus billed ones the balance still covers.</li>
-    <li><b>Independent students</b> (School → You): once set up, this section links to every owner tool for your private workspace.</li>
-    <li><b>Colors:</b> administrators set the app color and a color for each airplane and booking type (School → School → School colors). On the schedule each instructor has a color (shown in the Instructors key above the week), and <b>Color by</b> picks what the colors mean: instructor (the default), airplane, type or course. When you color by something else, each booking keeps a band in its instructor's color and <b>My colors</b> sets your own colors, which only you see. Bookings show the student and instructor to staff; students and renters never see who's flying.</li>
-    <li><b>Renter checkouts:</b> on a renter's profile (Office → People), <b>Change checkouts</b>. A renter sees and books only the airplanes ticked there.</li>
-    <li><b>Maintenance</b> has its own Dashboard (the fleet board); Aircraft is the full list.</li>
-    <li><b>Libraries:</b> School → Questions & documents has the <b>School library</b> (kept by administrators and syllabus editors; for every rating or chosen ratings) and <b>My library</b> (yours). Resources per topic: yours go only to your students (and students shared with you); school-approved ones go to everyone unless you tap <b>Don't use for my students</b>. Students never see the same video twice. <b>My material: what's missing</b> lists ground topics and checkride tasks with nothing yet, each with + Add.</li>
-    <li><b>What to cover</b>: open an area's list in a ground lesson and type a point under it to add your own (only you see it). Other instructors see a nudge on their Dashboard and can review your points and take the ones they like. Syllabus editors can tick <b>for everyone</b> to add a point for the whole school.</li>
-    <li><b>Checkride questions</b> belong to a route (each mock checkride has its own scenario). In the question editor pick the route to see only its questions; when you add one, choose its route or Every route.</li>
-    <li><b>Texts and email</b> are coming soon; in-app notices work now.</li>
-    <li><b>What's new</b> shows once per person per update, with only the parts for your role.</li></ul>
-    <h3 id="h-around">Getting around</h3>
-    <ul><li>On a phone the main tabs sit at the bottom of the screen; <b>More</b> holds the rest. Extra actions on a row or page are under <b>More</b> too, so screens stay short.</li><li><b>Dashboard</b> (the start page): every student you can see at a glance (score, last flight, last remark, next lesson, holds), plus the <b>Milestones</b> tab: who is close to a solo, cross-country, stage check or checkride, for the whole school.</li>
-    <li><b>Students</b>: add a student or pick one. The box at the top right of every page shows the <b>current student</b>; tap it to switch.</li>
-    <li><b>Training</b>: the current student's lesson plan. <b>Checkride</b>: mock orals and checkride flights; this tab only appears once the current student is in checkride prep (checkride mode, or the plan has reached the checkride lessons). Until then a <b>Weather</b> tab sits in its place. <b>Aircraft</b>: data cards, weight and balance, takeoff and landing distances. <b>School</b>: instructors, invite link, backups, your certificate number.</li></ul>
-    <h3 id="h-students">Students and sharing</h3>
-    <ul><li>Students are private to the instructor who adds them (the <b>primary instructor</b>) until shared. Admins see every student.</li>
-    <li><b>Share / hand off</b> on the student page shares a student with other instructors, with no end, until a date, or until a lesson is done (for example the first solo). A limited share ends on its own. <b>Hand off</b> makes another instructor the primary instructor; to trade students, each of you hands one off.</li>
-    <li><b>Transfer students</b>: nothing is asked up front. Tap <b>Credit</b> on any lesson they've already done (the app offers to credit the earlier ones too, and <b>Undo credit</b> takes it back). Add their logbook totals in the small <b>Previous time</b> box on the plan whenever you have them. When a student nears the solo cross-countries or checkride prep without previous time, the plan reminds you once; <b>No previous time</b> hides the reminder for good.</li>
-    <li><b>Checkride mode</b> on the student page makes "Resume" go to checkride prep instead of the next lesson.</li>
-    <li><b>Status</b>: put a student on hold with a reason and a back-by date (the app reminds you to reach out), set their availability, and add remarks. Each remark is red (a concern), yellow (something to watch) or green (good); the color comes from what you tap, or pick it yourself. Add your own <b>quick remarks</b> with a color in the remark window; other instructors can see and use them, only you can change them. The <b>remark history</b> scrolls through every remark with its date and the time it was entered, and filters by color.</li></ul>
-    <h3 id="h-plan">Training plans</h3>
-    <ul><li><b>Resume lesson</b> opens the lesson in progress, or the next one. <b>Set next</b> pins a lesson as next, with a note for whoever flies with the student.</li>
-    <li>Drag a lesson by its <b>⠿</b> handle to change this student's order; <b>Return to the syllabus order</b> undoes it. <b>+ Add lesson to plan</b> adds a lesson for this student only; everyone sharing the student sees it.</li>
-    <li>Only the stage you are working in is open; tap any stage name to open or fold it. Completed lessons fold away in each stage; tap the line to show them.</li>
-    <li>Each lesson row has <b>Open</b> and a <b>More</b> menu with <b>Repeat</b>, <b>Set next</b> and <b>Credit</b>. <b>Plan tools</b> at the top holds <b>Add lesson to plan</b>, <b>Combine lessons</b> and <b>Edit syllabus</b>. <b>Hours and requirements</b> opens with one tap.</li>
-    <li>In a lesson, <b>Status</b> (tap <b>Change</b>) sets In progress, Credit or Skip, and <b>Date and hours</b> opens the hour boxes. The timer fills them for you.</li>
-    <li>In a lesson, tap <b>Ground</b> or <b>Flight</b> to time it. When you mark it done the timer's time goes in the big box (Ground on ground lessons; Dual or Solo on flights). Cross-country, night and instrument are small optional boxes underneath. Type over any number any time (0 to 24 per lesson); your number is never overwritten.</li>
-    <li><b>Edit hours</b> (Hours box on the plan) lists every lesson's times on one page, with totals, so you can check and fix them in one place, or add time that isn't tied to a lesson.</li>
-    <li><b>Combine lessons</b>: flying several lessons in one session? Open the lesson (or tap <b>Combine lessons…</b> on the plan for the next one) and choose <b>Combine with later lessons</b>. Ticking a lesson ticks the ones before it, so "lessons 1 to 5" is one tap. Their maneuvers and topics are added and graded in this lesson, the hours are logged once, and they're all marked done with it. <b>Separate</b> puts one back on its own.</li>
-    <li><b>Review lessons</b> pull in earlier maneuvers graded 4 or below, and ground topics marked Review; re-quiz them there to clear them.</li>
-    <li>Ground lessons are planned at 2 hours or less, including the area quizzes and any review.</li></ul>
-    <h3 id="h-grading">Grading</h3>
-    <ul><li><b>Flight lessons</b>: each maneuver 1–5 (1 depends on instructor · 2 grasps basics · 3 meets ACS · 4 exceeds · 5 outstanding). After grading, <b>quick notes</b> let you tap what happened (altitude high, rollout late, floated…) instead of typing. <b>+ My chip</b> and <b>+ My own line</b> add your own; other instructors see and can use them, only you can change them.</li>
-    <li><b>Ground lessons</b>: each area has a <b>What to cover</b> list: the points to teach, in order, each building on the one before (weather starts with what causes all weather and works up). After teaching it, tap <b>Quiz this area</b>: questions about that area only, from the <b>lesson quiz bank</b>. The <b>checkride bank</b> is separate and is only used in the mock orals; the two never mix. Tap <b>Show answer</b>, then <b>Got it</b> / <b>Partly</b> / <b>Missed</b>. A student who is doing well finishes after 4 questions (85% or better); one who isn't gets more, up to 10 (it stops early at 6 if they're clearly lost, so you can reteach). 80% or better marks the area <b>Covered</b>; below that it's <b>Review</b>, goes on the "Needs more practice" list and comes back in the next review lesson. The area quizzes make up the <b>lesson grade</b>. You can still set Covered or Review by hand.</li>
-    <li><b>Quiz this lesson</b>, at the bottom of every lesson with ACS tasks, takes each of the lesson's areas in turn (6 to 14 questions) to check the student has a decent grasp. Quiz scores count toward the student's training score (90%+ counts as a 5, 80% a 4, 65% a 3, 50% a 2).</li>
-    <li><b>Question bank</b> (School tab): add your own question to the checkride question bank. The ACS task, question, answer, source and the syllabus area it belongs to are all required; the app suggests the area from the wording. It's asked in that area's quizzes, and in the checkride orals under its ACS task.</li></ul>
-    <h3 id="h-ckr">Checkride prep</h3>
-    <ul><li>Pick a <b>checkride route</b> at the top of the Checkride page. Each route is an <b>oral</b> followed by its <b>flight</b>. Route 6 is a full mock checkride. <b>Checkrides…</b> lets your school add its own orals and flights.</li>
-    <li><b>Checkride lessons</b> (CKR 1 and on) open as one page with <b>Part 1 · Oral (ground)</b> and <b>Part 2 · Flight</b>. Tap <b>Start</b> on either part to open it straight away; <b>Skip</b> leaves a part out and the lesson still finishes. Finishing one makes the next checkride lesson Next up.</li>
-    <li><b>Your own checkride lessons</b>: in Syllabus, <b>+ Add mock checkride</b> makes a checkride lesson from any route (built-in or your school's) in a couple of taps, and the <b>Mock checkride</b> picker in any lesson swaps a built-in route for your own.</li>
-    <li><b>Brief</b>: pressing <b>Start</b> on a new oral opens the student brief (the scenario, what to have ready, and how the session runs) to read aloud. <b>Brief</b> reopens it anytime.</li>
-    <li><b>Timer</b>: the oral's ground timer starts with <b>Start</b>; the flight page has <b>Start flight timer</b>. Both run (through the question list and page reloads) until you tap <b>Pause</b>, and end with <b>Stop lesson here</b>. The time goes into the matching checkride lesson in the student's plan: the oral as ground, the flight as dual. It shows to the tenth like a Hobbs meter.</li>
-    <li><b>Private Pilot routes</b>: Routes 1–6 are all Private Pilot Airplane Single-Engine Land (PPL ASEL) checkrides, built on the Private Pilot ACS. Each route is an oral, then a flight. When the oral ends (<b>Stop lesson here</b> or <b>Finish oral</b> on the last task), you're asked whether to move on to the flight.</li>
-    <li><b>Restart</b> clears this student's grades and notes on the route so you can run the same scenario again. A one-line summary of the earlier run stays on the route; logged hours and finished plan lessons aren't changed.</li>
-    <li><b>Oral</b>: tap <b>Get WX</b> to match live weather to each task, then <b>Start</b>. Grade each answer S (applies it) · S− (needed a nudge) · M (can only recite it) · U (wrong or unsafe), keys 1–4. A weak answer opens <b>digging deeper</b> probes; a U the student recovers from counts as M. At the end of each ACS task, mark it S or U.</li>
-    <li><b>Flight</b>: laid out in examiner order (departure and cross-country, airwork, emergencies, ground reference, landings). Grade tasks in any order; tap any missed ACS skill element; the <b>Debrief</b> collects everything for the student.</li>
-    <li>Markers: <span class="pill req">REQUIRED</span> satisfies the examiner's minimum for that task (ACS App. 1); <span class="pill se">SPECIAL EMPHASIS</span> is an App. 2 safety-of-flight topic.</li>
-    <li><b>In the training plan</b> (default syllabus, Stage 3): <b>CKR 1–5</b> are the route mock checkrides; fly them in any order (drag them, or use <b>Set next</b>). Each lesson shows its oral and flight results, with buttons to open them. <b>CKR 6</b> is the full mock checkride. It passes when the Route 6 oral and flight both score at least 80% with every task graded and nothing deficient (an oral task marked U or with a U answer; a flight task graded M or U). If it doesn't pass, finishing it adds a flight practice lesson for the deficient flight tasks (and a ground lesson for deficient oral tasks if you tick it), then a new attempt. Each new attempt starts with fresh Route 6 grades; earlier attempts stay listed. <b>CKR 7</b> covers only the endorsements needed before the practical test and stays locked until an attempt passes.</li>
-    <li><b>Checkride readiness</b> (student page, Checkride prep tab): ready when every ACS task has been passed in an oral and on a flight in the last 60 days, with nothing still at U. Knowledge test areas the examiner must test are tagged KT.</li></ul>
-    <h3 id="h-dash">Dashboard and reports</h3>
-    <ul><li>Each card shows the next lesson, the <b>last remark</b> with red / yellow / green dots counting all of the student's remarks, and on the right a colored <b>score</b> above <b>last flight</b>.</li>
-    <li><b>Score</b>: the training score averages the 1–5 flight maneuver grades with the ground quiz scores (quiz % turned into 1–5: 90%+ is 5, 80% 4, 65% 3, 50% 2). Ground areas marked Covered or Review don't count on their own (green 3 and up, yellow 2–3, red below 2). Students in <b>checkride mode</b> get a purple border and a CHECKRIDE PREP tag, and their score becomes the mock checkride score (S 100, S− 85, M 60, U 0; green 80% and up). Switch <b>Overall / Last 30 days</b> to see recent grades and how they compare with the student's first 30 days.</li>
-    <li>Your flight training in the last 24 hours is shown against the 8-hour limit (61.195(a)).</li>
-    <li><b>Weekly / monthly report</b> summarizes every student's strengths, weaknesses and things to note, ready to print.</li>
-    <li><b>Milestones</b> lists every student at, or within 3 lessons of, a first solo, cross-country, stage check, mock checkride, or a scheduled checkride, so the closest get flown first. Milestones are picked up from lesson titles automatically; to set one yourself, use the <b>Milestone</b> choice when you add or edit a lesson (in a student's plan or in the syllabus editor): towered-airport solo, short or long solo cross-country, first solo, stage check and more, or <b>Other</b> with your own name. "Not a milestone" turns off an automatic one. Milestone lessons show a Milestone badge in the plan.</li>
-    <li><b>One lesson with someone else</b>: on a milestone lesson, the student's instructor (or an admin) can assign that one lesson to another instructor or the chief instructor. They get the student for that lesson only, and their access ends by itself when it's marked done. Use Share on the student page to hand over more than one lesson.</li></ul>
-    <h3 id="h-ac">Aircraft and avionics</h3>
-    <ul><li>The Cessna 152 (1979 POH) and 1956 Cessna 172 come built in. Admins use <b>+ Add aircraft</b> or <b>Edit</b> to set up each tail number; everything is checked before it saves.</li>
-    <li>Give each student an aircraft type; if the school has several airplanes of that type, each lesson has a dropdown to pick the tail number. Questions and numbers then use that airplane.</li>
-    <li>Enter the avionics for each tail number: lessons give tips for that panel, and the data card shows supported approach types, 91.205(d) IFR equipment and inspection dates.</li></ul>
-    <h3 id="h-end">Endorsements, tests and limits</h3>
-    <ul><li><b>Endorsements and deadlines</b> on the student page tracks dates that lapse: 90-day solo (61.87(n)) and Class B (61.95(a)) endorsements, the practical test endorsement (2 calendar months, 61.39(a)(6)), the knowledge test (24 calendar months, 61.39(a)(1)), the medical, and the 60-day retest window (61.43(f)).</li>
-    <li>Enter the knowledge test's missed ACS codes and each one is flagged in the training plan. <b>Checkride result</b> counts toward your first-time pass rate; a disapproval turns the failed areas into a pinned retest lesson.</li></ul>
-    <h3 id="h-stuapp">Student app</h3>
-    <ul><li>On a student's page, <b>Invite to the student app</b> makes a link that works once for 7 days. Send it by text or email; they make their own account and see their own training only.</li>
-    <li>Students see their next lesson, homework (topics they were weak on, with where to read and your resources), stage progress, wins, hours, dates and documents to bring. They <b>never</b> see letter grades, scores, percentages, anything marked Private, hazardous-attitude remarks or the instructor question bank.</li>
-    <li>Each lesson has two note boxes: <b>Student sees this</b> (goes to their Homework) and <b>Instructors only</b>. Remarks have the same Shared/Private switch; hazardous attitudes are always private. Locked notes from the last 60 days show at the top of the student's next lesson as a reminder for you.</li>
-    <li><b>Preview as student</b> shows exactly what they see. Tick <b>Show lesson grades as words</b> to show "Getting there / Solid / Strong", and <b>Signed off</b> when they're ready for the stage (the app never says "Ready" without it).</li>
-    <li><b>Logbook</b>: students add flights straight from their logbook (date, airplane, total, dual or solo, and optional cross-country, night, instrument, landings and remarks). Each one waits for you: you'll see "Student logbook" on your dashboard and a "flights to check" card on the student's page. <b>Accept</b> adds the time to their training plan hours; <b>Decline</b> asks for a short reason they'll see. If you already logged a lesson that day, the card warns you so the time isn't counted twice. Students can edit or delete an entry only while it's waiting, and the office never sees these entries.</li>
-    <li><b>My info</b>: students fill in their nickname, birthday, phone, address, emergency contact, billing contact and passport or license number, and can add a photo of their documents. New details show to the office as <b>Needs check</b>; once the office locks a detail, the student can't change it.</li>
-    <li><b>Your own practice questions:</b> on the student's Student app panel, tap <b>Manage my questions</b>. Add questions for a topic (they show when that topic is next or needs review) or for every lesson. Untick <b>Include the built-in questions</b> to use only yours. Your students get your bank.</li>
-    <li><b>Practice</b> gives students self-check questions from a separate student bank. It never counts toward a grade; you see their results on their page.</li>
-    <li><b>ACS</b>: students don't see the ACS during normal training. Lesson questions and homework talk about what a good maneuver looks like, not the checkride standards. When a student reaches <b>checkride prep</b> (Checkride mode, or the checkride stage), the ACS tab and ACS practice turn on by themselves, and the student app shows an honest look at their latest mock checkride: each task outside ACS standards and why, straight from your quick scoring on the scorecard (the taps and the ACS elements you marked missed). In the <b>Student app</b> section you can show the ACS earlier, or keep your grading notes out of the checkride review.</li>
-    <h3 id="h-res">Resources and documents</h3>
-    <ul><li>Tap <b>Resources</b> on any ground area or flight item to add YouTube or web links, or a document. Yours show to your students, <b>school-wide</b> ones (syllabus editors) to everyone, <b>Just this student</b> to one. They appear automatically in Homework for students weak on that topic: your own first, then school-wide. <b>Hide</b> one for a student who doesn't need it.</li>
-    <li>The <b>Documents</b> library (School tab) holds PDFs: POHs, handouts, checklists. Shared ones show in students' Documents for their rating and airplane; private ones (answer keys) stay with instructors. 50 MB per file, 1 GB for the school.</li></ul>
-    <h3 id="h-office">Office and maintenance</h3>
-    <ul><li>Admins set someone's role on the School tab: <b>Office</b> or <b>Maintenance</b>. They join with the normal join code first.</li>
-    <li><b>Office</b> sees the Office tab: a roster with status, % complete, next milestone and a green/yellow/red dot worked out from grades (never the grades themselves), upcoming dates, who teaches whom, the documents checklist, prospects and the open flights board. Office never sees grades, remarks, notes, the syllabus or lesson details.</li>
-    <li><b>Discovery flight / new prospect</b> saves a name and phone or email; the Today page reminds the office when to reach out. <b>Make student</b> adds them under the instructor you pick in one tap. Pick <b>Hand to an instructor</b> and the caller lands in that instructor's Prospects.</li>
-    <li>Instructors have their own <b>Prospects</b> at the bottom of the Students tab: add a name, phone or email and a reach-out day; the Dashboard reminds you that day, and <b>Make student</b> turns them into your student in one tap.</li>
-    <li><b>Post a flight</b> puts it on every instructor's Dashboard with a ranked call list (who prefers that time, has room, wants that kind of flight). The first instructor to tap <b>Accept</b> gets it, with <b>Add to calendar</b>.</li>
-    <li>Instructors fill in <b>My availability</b> on the School tab: most students, preferred / only if needed / not available times, the shortest flight worth coming in for, and what they want.</li>
-    <li><b>Maintenance</b> sees only the Aircraft tab and logs tach, 100-hour and annual. Office staff can log them too.</li>
-    <li>The dashboard shows a <b>Missing documents</b> banner for your students until the office ticks them off.</li>
-    <li><b>People</b> (Office tab) is the school's directory: everyone, with filters for Students, Renters, Discovery, <b>Needs check</b> and <b>Former & inactive</b>. Search looks through names, nicknames, phones, emails, tags, notes and file names. <b>+ Add person</b> adds someone who isn't a student (a renter, a club member). Students get a profile automatically.</li>
-    <li>A profile has Training (for students), Contact, Personal, Billing contact, <b>ID numbers</b>, <b>Files</b>, office notes and <b>History</b> (every change, who made it, and what it was before). Card and bank numbers are refused; keep those in your payment system.</li>
-    <li><b>Checking details:</b> when a student updates something, it shows as Needs check. Compare it with the documents on file and tap <b>Looks right · lock</b>; locked details can't be changed by the student. Edit details has a Locked box per field to lock or unlock.</li>
-    <li><b>ID numbers</b> (passport, driver's license) are stored apart from everything else and shown masked. <b>Show</b> reveals the full number for 20 seconds and writes it to the admin's activity log. An admin can limit full numbers to admins only.</li>
-    <li><b>Files:</b> pick a kind (ID, medical, certificate, billing, agreement, other) and add a PDF or photo, up to 25 MB. Each file is saved twice, a main copy and a backup copy, and neither can be deleted from the app. <b>Remove</b> only hides a file; <b>Show removed files</b> brings it back.</li>
-    <li><b>Nothing is lost:</b> people go Inactive or Former instead of being deleted. A student with bills or files can't be erased, only archived, and an archived student's profile moves to Former & inactive with everything kept.</li>
-    <li><b>Renters:</b> tag a person <b>Renter</b>, then More → <b>Renter login link</b>. They sign up with their own email and see only the rental airplanes, when each is booked (no names), and their own rentals. They can book a free time and cancel their own future rentals. Take the tag off or mark them inactive and their access stops.</li></ul>
-    <h3 id="h-sched">Schedule and billing</h3>
-    <ul><li>The <b>Schedule</b> tab opens on <b>Day</b>: one column per airplane, a red line at the current time. Tap a day in the strip at the top, swipe left or right for the next or previous day, or tap the date to pick any day. <b>Week</b>, <b>Month</b> and <b>List</b> (the next two weeks) are one tap away, and <b>My flights</b> shows only yours.</li>
-    <li><b>Moving a booking:</b> drag it. In Day view drag up or down to change the time (it snaps to 15 minutes), sideways to another airplane, or onto a day in the strip at the top. In Week or Month view drag it onto another day; the time stays the same. On a phone, press and hold the booking for a moment, then drag. A note says where it went, with <b>Undo</b>. You can move your own bookings; the office can move any.</li>
-    <li><b>Week</b> shows the whole week in a grid. <b>By airplane</b>: one row per airplane plus a row for ground lessons. <b>By instructor</b>: one row per instructor with their airplane, times and ground lessons, and grey days when they said they're not available (My availability). Drag a booking onto another day, or onto another airplane's row.</li>
-    <li><b>Booking:</b> tap a free time. The airplane, day and time are already filled in; tap who, what and how long, then <b>Book</b>. <b>More options</b> has the day, time, airplane, instructor and a note.</li>
-    <li>The <b>Schedule</b> tab shows each airplane's day or week. Tap <b>+ Book</b> next to an airplane: pick the student (or type a name for a discovery caller), the time and the length. The app won't let an airplane or an instructor be booked twice at once, or book an airplane that's on hold, and warns when an inspection could come due first.</li>
-    <li>Instructors book their own flights; the office books for anyone; maintenance books maintenance blocks. Students see their own bookings in Upcoming.</li>
-    <li><b>Maintenance records</b> (Aircraft → an airplane → Maintenance): <b>Airworthiness directives</b> (one-time or recurring by months and/or hours, with Complied today), <b>Inoperative equipment</b> (the 14 CFR 91.213(d) questions decide whether it can be deferred and placarded INOPERATIVE or the airplane is held), <b>Coming up</b> (when each inspection and AD falls due at the airplane's recent flying rate, with usual cost and days out of service), and the <b>Maintenance log</b> (dated entries with tach, signer and certificate number, and an attached scan from the document library).</li>
-    <li><b>Renters</b> finish their own rental in their app (Hobbs, tach and anything that didn't work, which becomes a squawk); the office checks it before billing. Set-up → Renters holds the <b>club rules</b> and how current renters must stay (fly every N days, checkout every N months); renters are warned before they lapse.</li>
-    <li><b>Approvals</b>: log a waiver, refund or special access as a request (Approval). Only an owner approves or declines it, and the decision stays on record.</li>
-    <li><b>Public page</b> (Set-up → Public page): your programs and prices and a discovery-flight form at your own link. Requests land in Prospects with a notice. Prospects with a next-contact date show in the bell on that day.</li>
-    <li><b>Import students</b> (Set-up → Import students): download the template, fill one row per student (contact details, earlier hours, opening balance), choose the CSV, check every row, then import.</li>
-    <li><b>Requests</b> (button at the bottom of every page): log anything someone asks for at the desk, on the phone or on the ramp (reschedule, cancel, change of instructor, copy of records, billing, a squawk). Each has an owner (office, chief instructor or the student's instructor) and stays open until someone marks it done. A student is told when theirs is done. Students send their own with <b>Ask the school</b>.</li>
-    <li><b>Students cancel their own flights</b> up to the cutoff in Set-up (24 hours by default). Closer in, the app turns it into a cancel request for the office.</li>
-    <li><b>Set-up</b> also holds the school's <b>safety minimums</b> by stage (shown on lesson pages and to students), <b>how students pay</b> (links become Pay buttons on their Account page), and <b>text and email notices</b>, including a reminder the day before each flight.</li>
-    <li><b>Instrument currency</b> (61.57) shows on an instrument student's logbook and training plan: approaches, holding and tracking in the last 6 calendar months, the 6-month grace period, then IPC. Students can log approaches, holding and tracking in their own logbook entries.</li>
-    <li><b>Instructors</b> tab on the dashboard (owners and chief instructors): every instructor's students, lessons in the last 30 days, average progress, students with no lesson in 14+ days, average grade and first-time pass rate.</li>
-    <li><b>Repeat weekly</b> (in the booking form): tick the days, pick how many weeks, and every date shows as free (green) or a conflict (red, with who has the airplane or instructor). One tap books all the free ones. The red ones are skipped, never double-booked.</li>
-    <li>On the <b>lesson page</b>, <b>Starting Hobbs</b> (near the top) shows where the airplane's last flight ended. Check the meter and tap <b>Yes, it reads…</b>, or type what it reads. The first flight of the day says so. The next instructor in that airplane then only has to confirm your ending number.</li>
-    <li>After the flight, type the Hobbs in under <b>Ending Hobbs</b> (tach too if you like), or open the booking and tap <b>Finish</b>. The Hobbs time becomes the lesson's flight time, logbook included. It's matched to that lesson's booking. If you used the flight timer, its time shows in amber as an estimate only: type the real Hobbs from the airplane.</li>
-    <li>An instructor's numbers go to the office as <b>not checked</b>. The office compares them with the paper or the binder (Office → Billing → To bill → <b>Check the Hobbs</b>). Nothing is charged or billed until it's checked. When the office enters the numbers themselves, that counts as checked. Skipping the lesson-page step is fine: the office can still enter it from the paper.</li>
-    <li><b>Billing</b> (Office tab) is for the office and owners only: instructors can't open rates, charges or payments at all. Set each airplane's hourly rate (by Hobbs or tach) and the instruction rate (one standard rate, or per instructor) under <b>Rates</b>.</li>
-    <li><b>Balances</b> shows what each student owes. Open one to record a payment (cash, check, Zelle, bank transfer: no card fees), add a charge or credit, print a receipt or a statement. Mistakes are voided, never deleted. Students see their own balance and receipts in the Account tab.</li>
-    <li><b>One charge per lesson</b> (Rates, on by default): the airplane and instructor charges of a finished lesson show as one "Flight lesson" line for the student, on statements and in the account. The two parts are still kept separately, and each account shows the airplane and instruction totals. The office or an admin can turn it off.</li>
-    <li>Online card payments can be added later as a switch the owner turns on.</li></ul>
-    <h3 id="h-holds">Holds and squawks</h3>
-    <ul><li>Nothing is ever put on hold by itself. Instructors tap <b>Request a hold</b> (on the dashboard warning or the airplane's <b>Maintenance</b> tab); the office or an owner gets a pop-up right away, approves or declines with a note, and the instructor sees the answer on their Dashboard.</li>
-    <li>Office staff and admins place and lift holds; maintenance places and lifts maintenance holds. A hold with an end date lifts on its own (a checkride hold ends the day after the checkride). Every hold keeps who placed and lifted it, and when.</li>
-    <li>Airplane warnings and holds use only the <b>scheduled checkride</b> date on the student page, never the rough target typed when the student was added.</li>
-    <li><b>Report a problem</b> on any airplane sends a squawk. Maintenance decides what happens; a squawk never grounds the airplane by itself.</li>
-    <li>Maintenance (or the office/an admin) marks inspections done with <b>Done today</b>: annual, 100-hour, ELT, transponder, pitot-static, oil change, or your own. No paperwork.</li>
-    <li>If the last flight of the day in an airplane doesn't log its ending tach, the first instructor flying it next is asked for it, and maintenance sees the gap.</li>
-    <li>A financial hold on a student is placed and lifted only by the office or an admin. Instructors can still pause training for other reasons, and can <b>Ask the office for a financial hold</b>.</li></ul>
-    <h3 id="h-setup">Set-up and records</h3>
-    <ul><li>Admins choose <b>Independent CFI</b>, <b>Flight school</b> or <b>Full school</b> on the School tab and can switch any feature on or off. Each person only sees the tabs their role needs.</li>
-    <li>One person can have more than one role: tick <b>Teaches</b>, <b>Office</b> or <b>Maintenance</b> next to their name. An owner who doesn't teach sees the Office, Aircraft and School tabs only.</li>
-    <li><b>Remove</b> takes away someone's access right away (their students go to whoever you pick); <b>Reinstate</b> brings them back.</li>
-    <li>Built-in mock checkrides, lessons and the student document checklist can all be changed or removed.</li>
-    <li><b>My records</b> (School tab) downloads every endorsement you've given and lesson you've signed (14 CFR 61.189). They stay yours even after you leave or are removed from a school; the school keeps its own copy. Nothing is deleted automatically: once records pass 3 years the app suggests downloading a copy.</li>
-    <li>The office sees only the big picture: the stage and roughly how far along. Use <b>Note to office</b> on a student's page when you want them to know something.</li>
-    <li><b>Two-step sign-in</b> (School → You): turn it on, scan the code with an authenticator app (Google Authenticator, 1Password, Authy) and type the 6 digits. From then on the app asks for a code after your password. For admins it protects the whole school: admin changes only work after the code.</li>
-    <li><b>Activity log</b> (School → Set-up, admins): who joined, role changes, removals, reinstates, renames, setting and logo changes, and students moved in or out. Nobody can edit or delete it.</li>
-    <li><b>Export everything</b> (School → Backups, admins) saves the whole school in one file. On the free database there are no automatic backups, so do it now and then.</li>
-    <li><b>Logo</b> (School, admins): your logo and name show at the top of the student app.</li>
-    <li><b>Moving a student</b> to another workspace you teach at (for example your own CFI workspace into a school): on the student's page, <b>More → Move to another workspace</b>. The training plan, grades, remarks, practice and student app go along; the old school keeps its bookings, bills and notes.</li></ul>
-    <h3 id="h-offline">No signal</h3>
-    <ul><li>Once you've opened the app on your phone, it keeps working with no signal, in the airplane too: lessons, grades, remarks, endorsements and tach save on the phone and upload by themselves when you're back in range. The top of the screen says when you're offline.</li></ul>
-    <h3 id="h-mx">Aircraft maintenance</h3>
-    <ul><li>On the Aircraft tab, <b>Tach & inspections</b> keeps each airplane's current tach, the tach when the next 100-hour is due, and the annual due date. Instructors, admins, office and maintenance staff can update them.</li>
-    <li>At the end of a flight lesson, the app asks once a day per airplane for the ending tach (<b>Last flight of the day?</b>). It's optional and never accepts a number below the last one entered.</li>
-    <li>Set a student's <b>checkride date and airplane</b> on their student page. The dashboard shows a <b>red warning</b> if that airplane's annual falls before the checkride, or its 100-hour could come due first (estimated from its recent daily use), with <b>Hold the airplane</b>. A <b>yellow note</b> shows when an inspection is within 10 hours or 30 days.</li></ul>
-    <h3 id="h-priv">Privacy</h3>
-    <ul><li>Your school's data stays with your school, protected by the database's row-level security. Tap <b>Privacy</b> (sign-in screen or School tab) for the short version. <b>Delete my account</b> is on the School tab under You.</li></ul>
-    <h3 id="h-weather">Weather finder</h3>
-    <ul><li>Ranks airports for a lesson type (crosswind, short-field, soft-field, gusty, airwork, density altitude, MVFR/IFR go/no-go, carb icing, fog, storms) using FAA runway data for 4,854 public-use airports. Always confirm with the Chart Supplement and an official briefing.</li></ul>
-    <h3 id="h-admin">For admins (chief instructors)</h3>
-    <ul><li><b>Email</b> (sign-up confirmations and password resets): Supabase's built-in email is only for testing and sends very few messages. To send from clearing-turn.com for free, connect a free email service's SMTP in Supabase → Authentication → Emails → SMTP settings (step by step in SETUP.md). If the free allowance runs out, the app says so; nothing is charged.</li><li><b>Monthly backup</b>: the free Supabase plan keeps no automatic backups. The dashboard reminds admins each month to tap <b>Download backup</b>; keep the file somewhere safe.</li><li><b>Update default lessons</b> (Syllabus tab): brings a syllabus made from the default up to the latest built-in lessons (2.0 rebuilt the weather lessons). Lessons your school added are kept; grades and hours stay.</li><li><b>Instructors' own versions</b>: any instructor can tap <b>Make my own version</b> on a school syllabus to add, remove, reorder or swap lessons for their own students. Only they edit it.</li><li><b>Rename an instructor</b> (School tab → Instructors → Rename): fix a typo or an odd sign-up name. Everyone sees the new name.</li><li><b>School</b> tab: set the home airport for Get WX, copy the <b>invite link</b> for new instructors, make admins, choose who can edit syllabi.</li>
-    <li>Download a <b>backup</b> now and then; the free database has no automatic backups. <b>Restore from backup</b> brings back anything missing without overwriting newer grades.</li>
-    <li>If the app can't reach the records after a quiet week, sign in at supabase.com and click <b>Restore project</b>.</li></ul>
-    <p class="meta" style="margin-top:16px">Training aid only. It doesn't replace the ACS, the POH, an official weather briefing, or an instructor's judgment.</p>
+  <section id="v-help" class="view"><div class="card help h23">
+    <header class="h23head">
+      <h2>How Clearing Turn works</h2>
+      <p class="h23sub">Version 2.3. A short guide to each part of the app. You only see the topics your school uses.</p>
+      <label class="h23find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="helpQ" type="search" placeholder="Search help" aria-label="Search help" autocomplete="off"></label>
+    </header>
+    <nav class="helpnav h23nav" aria-label="Help topics">
+      <a href="#h-new"><b>New in 2.3</b><span>What changed in this version</span></a>
+      <a href="#h-start"><b>Getting started</b><span>Finding your way around</span></a>
+      <a href="#h-students"><b>Students</b><span>Adding, sharing and handing off</span></a>
+      <a href="#h-plan"><b>Training plans</b><span>Lessons, order and hours</span></a>
+      <a href="#h-grading"><b>Grading</b><span>Grades, quizzes and scores</span></a>
+      <a href="#h-ckr"><b>Checkride prep</b><span>Mock orals, flights and readiness</span></a>
+      <a href="#h-stuapp"><b>Student app</b><span>What students see</span></a>
+      <a href="#h-log"><b>Logbooks and endorsements</b><span>Records, dates and limits</span></a>
+      <a href="#h-sched"><b>Schedule</b><span>Booking and finishing flights</span></a>
+      <a href="#h-bill"><b>Billing and payments</b><span>Charging, billing, getting paid</span></a>
+      <a href="#h-fin"><b>Finances</b><span>The whole business on one page</span></a>
+      <a href="#h-office"><b>Office and people</b><span>Directory, documents, requests</span></a>
+      <a href="#h-ac"><b>Aircraft and maintenance</b><span>Inspections, squawks, holds</span></a>
+      <a href="#h-safety"><b>Safety</b><span>Reports and the risk check</span></a>
+      <a href="#h-weather"><b>Weather finder</b><span>Airports that suit the lesson</span></a>
+      <a href="#h-setup"><b>Set-up and plans</b><span>Settings, roles and permissions</span></a>
+      <a href="#h-data"><b>Your data</b><span>Privacy, backups and no signal</span></a>
+    </nav>
+    <p class="h23none" id="helpNone" hidden>Nothing matches that search. Try a shorter word.</p>
+
+    <section class="hsec" id="h-new">
+      <h3>New in 2.3</h3>
+      <ul>
+        <li data-need="billing"><b>Billing in one tap.</b> Office → Billing → To bill lists finished flights with their Hobbs times and an estimated charge. Check the times, then tap <b>Bill</b>, or tick several and tap <b>Bill selected</b>.</li>
+        <li data-need="billing"><b>Charge a student</b> and <b>Record a payment</b> are short forms on the office home and at the top of Billing. Pick the student and what it's for, and the rate fills in.</li>
+        <li data-need="billing"><b>Payment options.</b> The school chooses how students pay: cash, check, Zelle, Venmo, PayPal, bank transfer, or card through the school's own Stripe account. No method is required.</li>
+        <li data-need="finances"><b>Finances.</b> Money in, costs, profit, who owes and for how long, and figures for each airplane and instructor, all on one page.</li>
+        <li data-need="quickbooks"><b>QuickBooks export.</b> Customers, invoices, payments and expenses as files QuickBooks can import.</li>
+        <li data-need="safety"><b>Safety.</b> Anyone can file a safety report, and pilots can complete a risk check before a flight. The safety officer reviews both.</li>
+        <li data-need="work"><b>Work orders.</b> Turn a squawk into a work order, log the hours and parts, and sign it off with a logbook entry.</li>
+        <li data-need="bases"><b>More than one base.</b> Schools with several airports can give each airplane and person a home base.</li>
+        <li data-need="oil"><b>The school's own oil.</b> The owner or maintenance sets a price per quart, or enters each case or pallet with its total cost. The app works out each quart's cost, counts down the shelf and warns when it runs low. Pilots just log quarts.</li>
+        <li data-need="retention"><b>Why a student may quit.</b> Tap a name under Students who may quit to see what's driving the score, plus their holds and instructor notes, so you can tell whether there's a good reason before you call.</li>
+        <li data-need="admin"><b>Plans.</b> School → Set-up → Your plan shows what each plan includes. Every school is free while Clearing Turn is in testing.</li>
+        <li><b>A tidier app.</b> A cleaner top bar, even spacing across every page, and this simpler Help page.</li>
+      </ul>
+    </section>
+
+    <section class="hsec" id="h-start">
+      <h3>Getting started</h3>
+      <p>Each person sees only the tabs their role needs. On a phone the main tabs sit at the bottom, and <b>More</b> holds the rest.</p>
+      <ul>
+        <li><b>Home</b> shows what needs you today: your schedule, students due a lesson, and anything waiting for a decision.</li>
+        <li><b>The bell</b> holds your notices: bookings made or changed for you, requests and reminders. Tap a notice to open it.</li>
+        <li><b>Simple view</b> (the icon in the top bar) turns card grids into plain lists. The app remembers your choice on every device.</li>
+        <li><b>Report a problem</b> at the bottom of every page sends a note to your school's administrators.</li>
+      </ul>
+    </section>
+
+    <section class="hsec" id="h-students">
+      <h3>Students</h3>
+      <p>A student belongs to the instructor who adds them until they're shared. Administrators see every student.</p>
+      <ul>
+        <li><b>Add a student</b> from the Students tab, or import a list from another system with <b>Import</b>.</li>
+        <li><b>Share</b> gives another instructor access: with no end, until a date, or until a lesson is done. <b>Hand off</b> makes someone else the main instructor.</li>
+        <li><b>Transfer students:</b> tap <b>Credit</b> on lessons they've already done, and add their earlier logbook totals under <b>Previous time</b>.</li>
+        <li><b>Status</b> puts a student on hold with a reason and a back-by date. Remarks are marked red, yellow or green so concerns stand out.</li>
+      </ul>
+    </section>
+
+    <section class="hsec" id="h-plan">
+      <h3>Training plans</h3>
+      <p>Every student has a lesson plan built from the school's syllabus. Changes you make to one student's plan don't affect anyone else.</p>
+      <ul>
+        <li><b>Resume lesson</b> opens the lesson in progress or the next one. <b>Set next</b> pins a lesson, with a note for whoever flies with the student.</li>
+        <li>Drag a lesson to change the order, or use <b>Plan tools</b> to add a lesson or combine several into one session.</li>
+        <li>In a lesson, tap <b>Ground</b> or <b>Flight</b> to time it. The time goes into the hours when you mark it done, and you can change it.</li>
+        <li><b>Review lessons</b> bring back earlier maneuvers and topics that weren't at the standard yet.</li>
+      </ul>
+    </section>
+
+    <section class="hsec" id="h-grading">
+      <h3>Grading</h3>
+      <ul>
+        <li><b>Flight lessons:</b> grade each maneuver 1 to 5 (1 needs the instructor, 3 meets the ACS, 5 is outstanding). Quick notes let you tap what happened instead of typing.</li>
+        <li><b>Ground lessons:</b> each area has a <b>What to cover</b> list in teaching order. Afterwards, <b>Quiz this area</b> checks the student understood it.</li>
+        <li><b>Training score</b> on the dashboard combines flight grades and quiz results into one 1–5 number, colored green, yellow or red.</li>
+        <li>Students never see grades or scores unless you choose to show lesson grades as words.</li>
+      </ul>
+    </section>
+
+    <section class="hsec" id="h-ckr">
+      <h3>Checkride prep</h3>
+      <p>The Checkride tab appears once a student reaches checkride prep.</p>
+      <ul>
+        <li>Pick a <b>route</b>. Each one is a mock oral followed by its flight, laid out in examiner order.</li>
+        <li><b>Oral:</b> tap <b>Get WX</b> to match live weather to each task, then grade each answer S, S−, M or U. A weak answer opens follow-up questions.</li>
+        <li><b>Flight:</b> grade tasks in any order and mark any missed skill element. <b>Debrief</b> collects everything for the student.</li>
+        <li><b>Readiness</b> shows ready once every ACS task has been passed in an oral and a flight within 60 days.</li>
+      </ul>
+    </section>
+
+    <section class="hsec" id="h-stuapp">
+      <h3>Student app</h3>
+      <ul>
+        <li>On a student's page, <b>Invite to the student app</b> makes a one-time link. They create their own account and see only their own training.</li>
+        <li>Students see their next lesson, a homework checklist built from their real lessons, progress, hours and documents. They never see grades or anything marked private.</li>
+        <li>Each lesson has two note boxes: <b>Student sees this</b> and <b>Instructors only</b>. <b>Preview as student</b> shows exactly what they see.</li>
+        <li>Students can add flights from their own logbook. You accept or decline them before they count.</li>
+      </ul>
+    </section>
+
+    <section class="hsec" id="h-log">
+      <h3>Logbooks and endorsements</h3>
+      <ul>
+        <li>One entry fills both the instructor's and the student's logbook. School → Logbook shows your totals and exports to Excel.</li>
+        <li><b>Endorsements and deadlines</b> on the student page track dates that lapse, such as the 90-day solo endorsement and the knowledge test.</li>
+        <li>Your flight instruction in the last 24 hours is shown against the 8-hour limit.</li>
+        <li><b>My records</b> (School tab) downloads every endorsement you've given and lesson you've signed. They stay yours if you leave a school.</li>
+      </ul>
+    </section>
+
+    <section class="hsec" id="h-sched">
+      <h3>Schedule</h3>
+      <ul>
+        <li>Tap a free time to book. The airplane, day and time fill in; pick who, what and how long. The app won't book an airplane or instructor twice.</li>
+        <li>Drag a booking to move it (press and hold on a phone). <b>Undo</b> puts it back.</li>
+        <li><b>Repeat weekly</b> in the booking form books the same slot for several weeks and shows any conflicts first.</li>
+        <li>After the flight, enter the ending Hobbs on the lesson or tap <b>Finish</b> on the booking. <b>Use last</b> fills the starting numbers from the airplane's last flight.</li>
+      </ul>
+    </section>
+
+    <section class="hsec" id="h-bill">
+      <h3>Billing and payments</h3>
+      <p>Billing is for the office and owners. Instructors can't see rates, charges or payments unless an administrator allows it.</p>
+      <ul>
+        <li><b>Rates</b> (Billing → Rates): set each airplane's hourly rate and the instruction rate. Finished flights are priced from these.</li>
+        <li><b>To bill</b> lists finished flights. Check the Hobbs, then tap <b>Bill</b>. Flights still missing a Hobbs time are listed separately.</li>
+        <li><b>Charge a student</b> for flight time, instruction, a ground lesson, a saved item or anything else. Tick <b>Credit</b> to take money off instead.</li>
+        <li><b>Record a payment</b> fills in what the student owes and shows their balance afterwards. Mistakes are voided, never deleted.</li>
+        <li><b>How students pay</b> (Set-up → Money and payments): turn on the methods you accept. Card payments go through the school's own Stripe account, and the card fees are shown before you turn them on.</li>
+      </ul>
+    </section>
+
+    <section class="hsec" id="h-fin">
+      <h3>Finances</h3>
+      <ul>
+        <li>The Finances tab shows money in, costs and profit for the period you pick, with charts by month.</li>
+        <li>See where money comes from, where it goes, who owes and for how long, and figures for each airplane and instructor.</li>
+        <li>Where a cost hasn't been entered, the page estimates it and says so. <b>Getting every cost in</b> at the bottom shows what's missing.</li>
+      </ul>
+    </section>
+
+    <section class="hsec" id="h-office">
+      <h3>Office and people</h3>
+      <ul>
+        <li><b>People</b> is the school's directory: students, renters, discovery flyers and staff, with contact details, files and a history of every change.</li>
+        <li><b>Required documents</b> on each profile shows what's still needed, and the student is told.</li>
+        <li>When a student updates their details, they show as <b>Needs check</b>. Compare them with the documents and lock them.</li>
+        <li><b>Requests</b> and <b>Prospects</b> keep track of what people ask for and who to call back.</li>
+        <li>Nothing is deleted: people become inactive or former, and their records are kept.</li>
+      </ul>
+    </section>
+
+    <section class="hsec" id="h-ac">
+      <h3>Aircraft and maintenance</h3>
+      <ul>
+        <li>Each airplane has its data card, weight and balance, avionics, tach, and inspection due dates.</li>
+        <li>Maintenance marks inspections done with <b>Done today</b>. The dashboard warns when an annual or 100-hour falls before a student's checkride.</li>
+        <li><b>Report a problem</b> on an airplane sends a squawk. Maintenance decides what happens; a squawk never grounds an airplane by itself.</li>
+        <li>Holds are requested, not automatic. The office or an owner approves them, and every hold records who placed it and why.</li>
+        <li data-need="work"><b>Work orders</b> collect the hours, parts and sign-off for each job.</li>
+        <li data-need="oil"><b>Oil</b> (Aircraft tab): use the school's own oil at a set price per quart, or enter each case or pallet and the app keeps count and warns when it runs low.</li>
+      </ul>
+    </section>
+
+    <section class="hsec" id="h-safety">
+      <h3>Safety</h3>
+      <ul>
+        <li>Tap <b>Safety</b> at the bottom of any page to file a report. You can file it without your name.</li>
+        <li>Before a flight, pilots can complete a <b>risk check</b>. A high score goes to the safety officer for approval.</li>
+        <li>The safety officer sees every report and risk check and records what was done.</li>
+      </ul>
+    </section>
+
+    <section class="hsec" id="h-weather">
+      <h3>Weather finder</h3>
+      <ul>
+        <li>Pick a lesson type, such as crosswind, short-field or density altitude, and the finder ranks nearby airports by how well the current weather suits it.</li>
+        <li>It uses FAA runway data and live weather reports. Always get an official briefing before you fly.</li>
+      </ul>
+    </section>
+
+    <section class="hsec" id="h-setup">
+      <h3>Set-up and plans</h3>
+      <ul>
+        <li><b>School → Set-up</b> holds every setting, grouped by topic. Your plan decides which features can be turned on.</li>
+        <li><b>Who sees what</b> sets what each role can use. Administrators always have everything.</li>
+        <li><b>Who edits the syllabus</b>: the chief instructor only, or every instructor.</li>
+        <li>One person can have several roles, such as instructor and office. <b>Remove</b> takes away access right away; <b>Reinstate</b> brings it back.</li>
+        <li><b>Activity log</b>: role changes, removals and setting changes, which nobody can edit.</li>
+      </ul>
+    </section>
+
+    <section class="hsec" id="h-data">
+      <h3>Your data</h3>
+      <ul>
+        <li>Your school's records are visible only to your school, and each person sees only what their role allows. <b>Terms and privacy</b> is on the sign-in screen and the School tab.</li>
+        <li><b>Backups</b> (School → Set-up → Backups): one tap downloads everything. The app reminds you when one is due.</li>
+        <li><b>Two-step sign-in</b> (School → You) adds a code from an authenticator app after your password.</li>
+        <li><b>No signal:</b> once opened, the app keeps working in the airplane and uploads your changes when you're back online.</li>
+        <li><b>Delete my account</b> is on the School tab under You.</li>
+      </ul>
+    </section>
+
+    <p class="h23foot">Clearing Turn is a training aid. It doesn't replace the ACS, the POH, an official weather briefing or an instructor's judgment.</p>
   </div></section>
   <section id="v-home" class="view">
     <div class="stu3head"><div><h2>Students</h2><p class="meta" id="sync" style="margin:3px 0 0">Connecting to your club's records…</p></div><div class="stu3act"><button class="btn" type="button" id="stuImport">Import</button><button class="btn pri" type="button" id="addStuBtn">Add student</button></div></div>
@@ -6230,7 +6290,7 @@ function practiceScoresHtml(rows) {
 }
 
 /* a short note about the latest update, shown once per instructor (per device) and closed with one tap */
-const NEW_VER = "2.2";
+const NEW_VER = "2.3";
 const WHATS_NEW = ["<b>People directory</b> (Office → People): one profile per person, students, renters, discovery flyers, with contact, address, billing contact, birthday, tags, files and the history of every change. Search finds anyone by name, phone, email, tag or file. Former students stay findable under <b>Former & inactive</b>; nothing is ever deleted.",
   "<b>Students keep their own details up to date</b> in the student app (My info). The office sees <b>Needs check</b>, checks it against the documents and locks it. Passport and license numbers are kept apart, shown masked, and every full look is logged.",
   "<b>Files are stored and backed up</b>: every file added to a profile is saved twice the moment it's added, and can't be deleted from the app.",
@@ -6255,6 +6315,19 @@ const WHATS_NEW = ["<b>People directory</b> (Office → People): one profile per
   "<b>Holds by request:</b> the office or owner decides, with a pop-up. Also squawks, one-tap inspections, and a tach reminder after a missed end-of-day entry.",
   "<b>Set up for your operation</b> (independent CFI, flight school, full school), combined roles, remove and reinstate staff, and <b>My records</b> you always keep. Works with no signal in the airplane.",
   "Every ground lesson now teaches its topics in a clear start-to-finish order (weather theory goes from what drives the weather through fronts, moisture and the hazards); each area quiz asks only what that area covered, and the lesson quiz mixes them all. Lesson and checkride question banks kept separate; your own syllabus versions; checkride Part 1/Part 2; aircraft tach, 100-hour and annual warnings."];
+/* 2.3: what's new, by role and by what the school uses (n: a HELP_NEED key) */
+const WN23 = [
+  { r: "office", n: "billing", t: "<b>Billing in one tap:</b> Billing → To bill shows each finished flight's Hobbs and an estimated charge. Check it, tap <b>Bill</b>." },
+  { r: "office", n: "billing", t: "<b>Charge a student</b> and <b>Record a payment</b> are short forms on your home page and at the top of Billing. The rate fills in for you." },
+  { r: "admin", n: "billing", t: "<b>Choose how students pay</b> (Set-up → Money and payments): cash, check, Zelle, Venmo, PayPal, bank transfer or card through your own Stripe account." },
+  { r: "admin", n: "finances", t: "<b>Finances:</b> money in, costs, profit, who owes, and each airplane and instructor, on one page." },
+  { r: "admin", n: "quickbooks", t: "<b>QuickBooks export</b> (Set-up → Money and payments): customers, invoices, payments and expenses as import files." },
+  { r: "all", n: "safety", t: "<b>Safety:</b> tap Safety at the bottom of any page to file a report, with or without your name." },
+  { r: "maint", n: "work", t: "<b>Work orders:</b> turn a squawk into a work order, log hours and parts, and sign it off." },
+  { r: "office", n: "oil", t: "<b>The school's own oil</b> (Aircraft tab): a price per quart, or enter each case or pallet and the app keeps count. Pilots just log quarts." },
+  { r: "office", n: "retention", t: "<b>Why a student may quit:</b> tap a name under Students who may quit to see what's behind the score, with holds and instructor notes." },
+  { r: "admin", n: "admin", t: "<b>Your plan</b> (School → Set-up) shows what each plan includes. Every school is free while Clearing Turn is in testing." },
+  { r: "all", t: "<b>A tidier app:</b> a cleaner top bar, even spacing on every page, and a shorter Help page with search." }];
 /* 2.2: one pop-up per person per update, only the parts that matter to their role (r: all, teach, office, student, renter) */
 const WN22 = [
   { r: "all", t: "<b>Simple View</b> (the Simple switch at the top): tidy lists and fewer extras on every page, same colors. The app remembers it for you." },
@@ -6311,7 +6384,7 @@ function wnMark() { if (ME) store.set("ct:seen:" + ME, NEW_VER); store.set("ct:s
 function showWhatsNew() {
   if (!ME || wnSeen()) return; if ((window.__CKR_TEST || navigator.webdriver) && !store.get("ct:wnTest", "")) return; // automated browsers skip it unless a test asks for it
   if (!MYMETA.seenVer && store.get("ct:seenVer", "") === NEW_VER && !store.get("ct:wnTest", "")) { wnMark(); return; } // already read it on this device before 2.2's pop-up
-  const rs = wnRoles(), items = WN22.filter(z => rs.includes(z.r)); if (!items.length) return wnMark();
+  const rs = wnRoles(), items = WN23.filter(z => rs.includes(z.r) && helpOk(z.n)); if (!items.length) return wnMark();
   let d = $("#wnDlg"); if (!d) { d = document.createElement("div"); d.className = "dlg"; d.id = "wnDlg"; document.body.appendChild(d); }
   d.innerHTML = `<div class="card wncard" role="dialog" aria-labelledby="wnT"><h3 id="wnT" style="margin:0 0 6px">What's new in ${NEW_VER}</h3><ul class="wnlist">${items.map(z => `<li>${z.t}</li>`).join("")}</ul><div class="row" style="margin-top:12px"><button class="btn pri" id="wnOk">Got it</button>${rs.includes("teach") || rs.includes("office") ? `<button class="btn" id="wnHelp">Open Help</button>` : ""}</div></div>`;
   d.classList.add("on", "ontop"); const close = () => { wnMark(); d.classList.remove("on", "ontop"); };
@@ -6514,13 +6587,16 @@ async function renderReports() { const el = $("#repBody"); if (!el) return; cons
 const FUEL_ROUTES = [["plane_card", "Company card kept in each airplane"], ["pilot_card", "Company card handed to the pilot"], ["fbo_account", "FBO account, billed to the school monthly"], ["school_tank", "The school's own fuel tank (pilots log gallons only)"], ["own_money", "Pilot pays and gets reimbursed"]];
 const fuelSet = () => ({ routes: ["plane_card", "pilot_card", "fbo_account", "own_money"], receipt: "photo", ask: "every", tankPrice: 0, oilPrice: 0, reimburse: "admin", statements: true, ...(settingsOf().fuel || (STU && STU.brand && STU.brand.fuel) || (RENT && RENT.brand && RENT.brand.fuel) || {}) });
 const mxLaborSet = () => ({ mode: "outside", rate: 0, ...(settingsOf().mxLabor || {}) });
-const PAID_WORD = { company_card: "Company card", fuel_card: "Fuel card", fbo_account: "FBO account", school_tank: "School's tank", own_money: "Own money", cash: "Cash", check: "Check", bank: "Bank transfer", other: "Other" };
+const PAID_WORD = { school_oil: "School's oil", company_card: "Company card", fuel_card: "Fuel card", fbo_account: "FBO account", school_tank: "School's tank", own_money: "Own money", cash: "Cash", check: "Check", bank: "Bank transfer", other: "Other" };
 async function openFuelLog(o) { o = o || {}; const fs = fuelSet(), R = fs.routes || [], sc = o.school || (RENT ? RENT.school_id : null);
   const acs = o.aircraft_id ? [] : (RENT ? (RENT.fleet || []).map(a => ({ dbId: a.aircraft_id, tail: a.tail })) : acList().filter(a => a.dbId && a.tail));
   let ac = o.aircraft_id || (acs[0] || {}).dbId || "", cards = []; const scx = sc || (RENT && RENT.brand && RENT.brand.school_id) || (STU && STU.brand && STU.brand.school_id) || null;
   const loadCards = async () => { cards = []; if (!ac) return; try { const { data } = await SB.rpc("my_pay_cards", { p_aircraft: ac }); cards = data || []; } catch (e) {} };
   await loadCards();
-  const ways = () => [...cards.filter(c => c.kind !== "fbo_account").map(c => ["card:" + c.id, `${c.name}${c.last4 ? " ··" + c.last4 : ""}`]), ...(R.includes("fbo_account") ? (cards.some(c => c.kind === "fbo_account") ? cards.filter(c => c.kind === "fbo_account").map(c => ["card:" + c.id, `${c.name} (FBO account)`]) : [["fbo_account", "The school's FBO account"]]) : []), ...(R.includes("school_tank") ? [["school_tank", "The school's own tank"]] : []), ...((R.includes("plane_card") || R.includes("pilot_card")) && !cards.some(c => c.kind !== "fbo_account") ? [["company_card", "A company card"]] : []), ...(R.includes("own_money") ? [["own_money", "My own money (reimburse me)"]] : []), ["other", "Something else"]];
+  let oilOwn = false; try { const { data } = await SB.rpc("my_oil", { p_school: scx || (school() || {}).id || null }); oilOwn = !!(data && data.own); } catch (e) {}
+  const kindNow = () => (($("#flK .on") || {}).dataset || {}).flk || "fuel";
+  const ways0 = () => [...cards.filter(c => c.kind !== "fbo_account").map(c => ["card:" + c.id, `${c.name}${c.last4 ? " ··" + c.last4 : ""}`]), ...(R.includes("fbo_account") ? (cards.some(c => c.kind === "fbo_account") ? cards.filter(c => c.kind === "fbo_account").map(c => ["card:" + c.id, `${c.name} (FBO account)`]) : [["fbo_account", "The school's FBO account"]]) : []), ...(R.includes("school_tank") ? [["school_tank", "The school's own tank"]] : []), ...((R.includes("plane_card") || R.includes("pilot_card")) && !cards.some(c => c.kind !== "fbo_account") ? [["company_card", "A company card"]] : []), ...(R.includes("own_money") ? [["own_money", "My own money (reimburse me)"]] : []), ["other", "Something else"]];
+  const ways = () => { const w = ways0(); return kindNow() === "oil" && oilOwn ? [["school_oil", "The school's own oil"], ...w.filter(z => z[0] !== "school_tank")] : w; };
   const rq = fs.receipt;
   dlgShell("Log fuel or oil", `<div class="seg sm" id="flK" role="tablist"><button type="button" data-flk="fuel" class="on">Fuel</button><button type="button" data-flk="oil">Oil</button></div>
     ${acs.length ? `<label class="meta">Airplane<select id="flA" class="f">${acs.map(a => `<option value="${esc(a.dbId)}" ${a.dbId === ac ? "selected" : ""}>${esc(a.tail)}</option>`).join("")}</select></label>` : ""}
@@ -6530,7 +6606,7 @@ async function openFuelLog(o) { o = o || {}; const fs = fuelSet(), R = fs.routes
     <label class="meta" id="flVL">Where (FBO or airport)<input id="flV" class="f" maxlength="80" placeholder="e.g. Signature KAPA"></label>
     <div id="flRc">${rq === "none" ? "" : rq === "paper" ? `<p class="meta flpaper">Put the paper receipt in the office tin. The office ticks it off when it arrives.</p>` : `<div><span class="meta" style="display:block;margin-bottom:4px">Receipt${rq === "photo" ? " (required)" : " (optional)"}</span>${photoPickHtml("flPh", "Photo of the receipt", rq === "photo")}</div><label class="meta">Or a link to an emailed receipt<input id="flL" class="f" type="url" maxlength="500" placeholder="https://"></label>`}</div>`, async () => {
       const kind = $("#flK .on").dataset.flk, way = $("#flP").value, q = +$("#flQ").value, m = $("#flM").value.trim(), link = $("#flL") ? clean($("#flL").value, 500) : "", ph = getPh ? getPh() : null;
-      if (!(q > 0)) throw new Error(`Enter how many ${kind === "fuel" ? "gallons" : "quarts"}.`); const tank = way === "school_tank"; if (!tank && (m === "" || !(+m >= 0))) throw new Error("Enter the total you paid.");
+      if (!(q > 0)) throw new Error(`Enter how many ${kind === "fuel" ? "gallons" : "quarts"}.`); const tank = way === "school_tank" || way === "school_oil"; if (!tank && (m === "" || !(+m >= 0))) throw new Error("Enter the total you paid.");
       const needsRc = rq === "photo" && !tank && way !== "fbo_account"; if (needsRc && !ph && !link) throw new Error("Add a photo of the receipt (or a link to an emailed one)."); if (link && !/^https?:\/\//i.test(link)) throw new Error("The receipt link should start with https://");
       const card = way.startsWith("card:") ? way.slice(5) : null, paid = card ? ((cards.find(c => c.id === card) || {}).kind || "company_card") : way;
       const rs = ph ? "photo" : link ? "link" : rq === "paper" && !tank ? "paper_awaiting" : "none";
@@ -6539,17 +6615,70 @@ async function openFuelLog(o) { o = o || {}; const fs = fuelSet(), R = fs.routes
       if (ph) { try { await savePhoto("receipt", data, ph, scx || undefined); } catch (e) { alertMsg("Saved, but the receipt photo didn't upload: " + e.message); } }
       bkToast(`Logged ${q} ${kind === "fuel" ? "gal of fuel" : "qt of oil"}.`); if (o.done) o.done(); }, "Log it");
   const getPh = $("#flPh") ? bindPhotoPick("flPh") : null;
-  const paintWays = () => { const w = ways(), cur = $("#flP").value; $("#flP").innerHTML = w.map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join(""); if (w.some(z => z[0] === cur)) $("#flP").value = cur; sync(); };
-  const sync = () => { const kind = $("#flK .on").dataset.flk, tank = $("#flP").value === "school_tank", pr = +(kind === "fuel" ? fs.tankPrice : fs.oilPrice) || 0;
-    $("#flQL").firstChild.textContent = kind === "fuel" ? "Gallons" : "Quarts"; $("#flAL").hidden = tank; $("#flVL").hidden = tank; const rc = $("#flRc"); if (rc) rc.hidden = tank;
-    const q = +$("#flQ").value, mm = +$("#flM").value; $("#flEach").textContent = tank ? (pr ? `From the school's tank at ${money(pr)} a ${kind === "fuel" ? "gallon" : "quart"}${q ? ": " + money(q * pr) : ""}.` : "From the school's tank. The office sets the price per gallon.") : q > 0 && mm > 0 ? `${money(mm / q)} a ${kind === "fuel" ? "gallon" : "quart"}` : ""; };
-  $("#flK").querySelectorAll("[data-flk]").forEach(b => b.onclick = () => { $("#flK").querySelectorAll("[data-flk]").forEach(z => z.classList.toggle("on", z === b)); sync(); });
+  const paintWays = () => { const w = ways(), k = kindNow(), cur = $("#flP").value; $("#flP").innerHTML = w.map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join(""); if (w.some(z => z[0] === cur) && paintWays.k === k) $("#flP").value = cur; paintWays.k = k; sync(); };
+  const sync = () => { const kind = $("#flK .on").dataset.flk, own = $("#flP").value === "school_oil", tank = $("#flP").value === "school_tank" || own, pr = +(kind === "fuel" ? fs.tankPrice : fs.oilPrice) || 0;
+    $("#flQL").firstChild.textContent = kind === "fuel" ? "Gallons" : "Quarts"; $("#flP").parentNode.firstChild.textContent = kind === "oil" && oilOwn ? "Where it came from" : "Paid with"; $("#flAL").hidden = tank; $("#flVL").hidden = tank; const rc = $("#flRc"); if (rc) rc.hidden = tank;
+    const q = +$("#flQ").value, mm = +$("#flM").value; $("#flEach").textContent = own ? "From the school's oil. Just enter the quarts: the owner or maintenance sets what each quart costs." : tank ? (pr ? `From the school's tank at ${money(pr)} a ${kind === "fuel" ? "gallon" : "quart"}${q ? ": " + money(q * pr) : ""}.` : "From the school's tank. The office sets the price per gallon.") : q > 0 && mm > 0 ? `${money(mm / q)} a ${kind === "fuel" ? "gallon" : "quart"}` : ""; };
+  $("#flK").querySelectorAll("[data-flk]").forEach(b => b.onclick = () => { $("#flK").querySelectorAll("[data-flk]").forEach(z => z.classList.toggle("on", z === b)); paintWays(); });
   ["#flQ", "#flM"].forEach(k => $(k).oninput = sync); $("#flP").onchange = sync;
   const sa = $("#flA"); if (sa) sa.onchange = async () => { ac = sa.value; await loadCards(); paintWays(); };
   paintWays(); }
+/* 2.3 the school's own oil (schema Part 49). The owner, office or maintenance either sets a price per quart, or enters each
+   case or pallet bought (quarts and total cost): the app works out each quart's cost and keeps count of the shelf, and warns
+   when it runs low. Pilots log quarts only, with no cost to type. */
+let OIL = null;
+const OIL_ALERT = [["maint_owner", "Maintenance and the owner"], ["maint", "Maintenance"], ["owner", "The owner"], ["off", "Nobody"]];
+const oilCan = () => !!school() && (caps().admin || caps().office || caps().maint);
+async function oilLoad() { const sc = school(); if (!sc) return null; try { const { data } = await SB.from("oil_stock").select("*").eq("school_id", sc.id); OIL = (data || [])[0] || null; } catch (e) { OIL = null; }
+  return OIL || (OIL = { own: false, how: "price", price: 0, on_hand: 0, low: 6, alert: "maint_owner", _new: true }); }
+const qt = n => `${Math.round(+n * 10) / 10} qt`;
+function oilCardHtml(o) {
+  const low = o.own && o.how === "bulk" && +o.on_hand <= +o.low;
+  const body = !o.own ? `<p class="meta" style="margin:0">Pilots buy oil themselves and log what they paid. If the school keeps its own oil, set it up here so pilots only log quarts.</p><div class="row" style="margin-top:10px"><button class="btn pri" type="button" data-oil="setup">Use our own oil</button></div>`
+    : o.how === "price" ? `<p style="margin:0"><b>${money(o.price)} a quart</b>, set by hand. Pilots log quarts only.</p><div class="row" style="margin-top:10px"><button class="btn" type="button" data-oil="setup">Change</button><button class="btn ghost" type="button" data-oil="buy">Bought a case or pallet?</button></div>`
+    : `<div class="oilnum${low ? " low" : ""}"><b>${qt(o.on_hand)}</b><span>on the shelf${low ? " · running low" : ""}</span></div><p class="meta" style="margin:6px 0 0">${money(o.price)} a quart, worked out from what you paid. Warns at ${qt(o.low)}.</p>
+      <div class="row" style="margin-top:10px"><button class="btn pri" type="button" data-oil="buy">Add a case or pallet</button><button class="btn" type="button" data-oil="count">Count the shelf</button><button class="btn ghost" type="button" data-oil="setup">Settings</button></div>`;
+  return `<section class="ofcard oilcard"><h3 style="margin:0 0 6px;font-size:17px">Oil</h3>${body}</section>`; }
+async function oilPaintAll() { const hs = [...document.querySelectorAll(".oilHost")]; if (!hs.length || !oilCan()) { hs.forEach(h => h.hidden = true); return; }
+  const o = await oilLoad(); hs.forEach(h => { if (!h.isConnected) return; h.hidden = false; h.innerHTML = oilCardHtml(o);
+    h.querySelectorAll("[data-oil]").forEach(b => b.onclick = () => ({ setup: oilSetup, buy: oilBuy, count: oilCount })[b.dataset.oil]()); }); }
+function oilSetup() { const o = OIL || {}, sc = school(); let how = o.own ? o.how : "bulk";
+  dlgShell("The school's oil", `<label class="ckl"><input type="checkbox" id="oiOwn" ${o.own || o._new ? "checked" : ""}> <span>Pilots use the school's own oil</span></label>
+    <div id="oiMore"><span class="meta" style="display:block;margin:10px 0 4px">How is it priced?</span>
+      <div class="oilhow"><label class="ckl"><input type="radio" name="oiHow" value="bulk" ${how === "bulk" ? "checked" : ""}> <span><b>By the case or pallet</b><br><span class="meta">Enter how many quarts and what it cost. The app works out each quart and keeps count of the shelf.</span></span></label>
+      <label class="ckl"><input type="radio" name="oiHow" value="price" ${how === "price" ? "checked" : ""}> <span><b>A set price per quart</b><br><span class="meta">No count is kept.</span></span></label></div>
+      <label class="meta" id="oiPL">Price per quart ($)<input id="oiP" class="f" type="number" min="0" step="0.01" inputmode="decimal" value="${o.how === "price" && +o.price ? o.price : ""}" placeholder="0.00"></label>
+      <div class="sgrid" id="oiBL"><label class="meta">Warn when this many quarts are left<input id="oiLow" class="f" type="number" min="0" step="1" inputmode="numeric" value="${o.low ?? 6}"></label>
+      <label class="meta">Who is told<select id="oiAl" class="f">${OIL_ALERT.map(([v, n]) => `<option value="${v}" ${v === (o.alert || "maint_owner") ? "selected" : ""}>${n}</option>`).join("")}</select></label></div></div>`, async () => {
+      const own = $("#oiOwn").checked, h = (document.querySelector("[name=oiHow]:checked") || {}).value || "bulk";
+      const { error } = await SB.rpc("oil_save", { p_school: sc.id, p_own: own, p_how: h, p_price: h === "price" ? +$("#oiP").value || 0 : null, p_low: $("#oiLow").value === "" ? 6 : +$("#oiLow").value, p_alert: $("#oiAl").value });
+      if (error) throw new Error(/oil_save|does not exist|schema cache/i.test(error.message || "") ? "This needs the 2.3 database update (run schema.sql again in Supabase)." : errText(error));
+      bkToast(own ? "Saved. Pilots now log oil in quarts only." : "Saved. Pilots log what they paid for oil.");
+      await oilPaintAll(); if (own && h === "bulk" && !(+(OIL || {}).on_hand > 0)) setTimeout(oilBuy, 50); }, "Save");
+  const sync = () => { const own = $("#oiOwn").checked, h = (document.querySelector("[name=oiHow]:checked") || {}).value; $("#oiMore").hidden = !own; $("#oiPL").hidden = h !== "price"; };
+  $("#oiOwn").onchange = sync; document.querySelectorAll("[name=oiHow]").forEach(r => r.onchange = sync); sync(); }
+function oilBuy() { const o = OIL || {}, sc = school(), left = o.how === "bulk" ? +o.on_hand || 0 : 0;
+  dlgShell("Add a case or pallet", `<div class="sgrid"><label class="meta">Quarts in it<input id="obQ" class="f" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 72"></label>
+    <label class="meta">Total cost ($)<input id="obT" class="f" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></label></div>
+    <p class="meta" style="margin:0">A case is usually 12 quarts. Enter what you paid in total, including shipping and tax.</p>
+    <p id="obEach" class="oileach" style="margin:6px 0 0"></p>
+    <label class="meta">Note (optional)<input id="obN" class="f" maxlength="120" placeholder="e.g. Aeroshell W100, pallet"></label>`, async () => {
+      const q = +$("#obQ").value, t = $("#obT").value.trim(); if (!(q > 0)) throw new Error("Enter how many quarts were in it."); if (t === "" || !(+t >= 0)) throw new Error("Enter the total cost.");
+      const { data, error } = await SB.rpc("oil_buy", { p_school: sc.id, p_quarts: q, p_total: +t, p_note: clean($("#obN").value, 120) });
+      if (error) throw new Error(/oil_buy|does not exist|schema cache/i.test(error.message || "") ? "This needs the 2.3 database update (run schema.sql again in Supabase)." : errText(error));
+      bkToast(`Added ${qt(q)}. ${qt((data || {}).on_hand || q)} on the shelf at ${money((data || {}).price || 0)} a quart.`); await oilPaintAll(); }, "Add it");
+  const sync = () => { const q = +$("#obQ").value, t = +$("#obT").value; if (!(q > 0) || $("#obT").value === "") { $("#obEach").textContent = ""; return; }
+    const each = t / q, avg = left > 0 ? (left * (+o.price || 0) + t) / (left + q) : each;
+    $("#obEach").innerHTML = `That's <b>${money(each)} a quart</b>.${left > 0 && Math.abs(avg - each) > 0.004 ? ` With the ${qt(left)} already on the shelf, pilots' oil is priced at ${money(avg)} a quart until it's used up.` : ""}`; };
+  ["#obQ", "#obT"].forEach(k => $(k).oninput = sync); }
+function oilCount() { const o = OIL || {}, sc = school();
+  dlgShell("Count the shelf", `<p class="meta" style="margin:0">The app thinks there are ${qt(o.on_hand)}. Count what's really there and enter it.</p><label class="meta">Quarts on the shelf now<input id="ocQ" class="f" type="number" min="0" step="1" inputmode="numeric" value="${Math.round(+o.on_hand || 0)}"></label>`, async () => {
+    const v = $("#ocQ").value; if (v === "" || !(+v >= 0)) throw new Error("Enter how many quarts are on the shelf.");
+    const { error } = await SB.rpc("oil_count", { p_school: sc.id, p_on_hand: +v }); if (error) throw new Error(errText(error));
+    bkToast(`Shelf count saved: ${qt(v)}.`); await oilPaintAll(); }, "Save count"); }
 // after a flight is finished: one question, when the school asks every time
 function fuelAsk(b, done) { if (!b || !b.aircraft_id || fuelSet().ask !== "every" || b.kind === "ground" || b.kind === "maintenance") return done && done();
-  const el = $("#shareBody"); el.innerHTML = `<h3 style="font-size:20px;margin:0 0 6px">Did you buy fuel or oil?</h3><p class="meta" style="margin:0 0 12px">The school tracks what each airplane costs to fly.</p><div class="row"><button class="btn pri" id="faY">Yes, log it</button><button class="btn" id="faN">No</button></div>`;
+  const el = $("#shareBody"); el.innerHTML = `<h3 style="font-size:20px;margin:0 0 6px">Did you add fuel or oil?</h3><p class="meta" style="margin:0 0 12px">The school tracks what each airplane costs to fly.</p><div class="row"><button class="btn pri" id="faY">Yes, log it</button><button class="btn" id="faN">No</button></div>`;
   $("#shareDlg").classList.add("on"); $("#faN").onclick = () => { $("#shareDlg").classList.remove("on"); if (done) done(); }; $("#faY").onclick = () => openFuelLog({ booking_id: b.id, aircraft_id: b.aircraft_id, done }); }
 function openShopBill(pre) { pre = pre || {}; const acs = acList().filter(a => a.dbId && a.tail);
   dlgShell("Log a shop bill", `<p class="meta" style="margin:0">Labor, an inspection or an outside shop's invoice for one airplane. Parts bought through Parts to buy are counted already.</p>
@@ -6809,9 +6938,43 @@ async function retFill(box, lim) { if (!box) return; if (!retOn()) { const sec0 
   box.innerHTML = (sh.length ? sh.map(r => retRow(r, rs)).join("") : `<div class="ofrow meta">No one looks likely to quit right now. ${D.rows.length} active student${D.rows.length === 1 ? "" : "s"} checked.</div>`)
     + `<div class="ofrow retfoot"><span class="meta">${at.length > sh.length ? `${at.length - sh.length} more to watch · ` : ""}From flying gaps, bookings, cancellations, grades${feat("billing") ? " and balances" : ""}.</span><button type="button" class="btn ghost xs" data-retall="1">Every student</button></div>`;
   retBind(box); }
-function retBind(root) { root.querySelectorAll("[data-retopen]").forEach(b => b.onclick = () => { if (caps().office && typeof openOfficeStudent === "function") openOfficeStudent(b.dataset.retopen); else openStudent(b.dataset.retopen, "student"); });
+function retBind(root) { root.querySelectorAll("[data-retopen]").forEach(b => b.onclick = () => retOpen(b.dataset.retopen));
   root.querySelectorAll("[data-retreach]").forEach(b => b.onclick = () => retReach(b.dataset.retreach));
   root.querySelectorAll("[data-retall]").forEach(b => b.onclick = () => retAll()); }
+/* 2.3 one student behind the score: what's driving it, and what the instructors have said (holds, remarks, lesson notes,
+   notes to the office), so the owner can see whether there's a good reason before calling. Office staff see holds and
+   notes to the office only (schema Part 50). */
+const RET_OK = { gap: "time since the last flight", nonext: "bookings", pace: "flying pace", cancels: "cancellations", stuck: "lesson progress", grades: "grades", owed: "balance" };
+async function retOpen(sid) { let D; try { D = await retData(); } catch (e) { return alertMsg("Couldn't work this out right now."); }
+  const r = D.rows.find(z => z.id === sid), rs = D.rs; if (!r) return alertMsg("That student isn't on the list any more.");
+  let X = null, xErr = ""; try { const { data, error } = await SB.rpc("retention_detail", { p_student: sid }); if (error) throw error; X = data || {}; } catch (e) { xErr = /retention_detail|schema cache|does not exist/i.test((e && e.message) || "") ? "Instructor notes need the 2.3 database update (run schema.sql again in Supabase)." : "Couldn't load the notes right now."; }
+  const tw = RET_SIG.reduce((n, [k]) => n + Math.max(0, +rs.w[k] || 0), 0) || 1, pts = k => Math.round(100 * Math.max(0, +rs.w[k] || 0) * (+r.sig[k] || 0) / tw);
+  const sigs = RET_SIG.map(([k, n, , help]) => ({ k, n, help, p: pts(k), why: r.why[k] })).sort((a, b) => b.p - a.p), on = sigs.filter(z => z.p > 0), off = sigs.filter(z => !(z.p > 0));
+  const dt = d => d ? esc(fmtD(String(d).slice(0, 10))) : "", when = iso => iso ? esc(new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })) : "";
+  const h = X && X.hold && X.hold.on ? X.hold : r.hold;
+  const holdNow = h && h.on !== false ? `<div class="rtnote hold"><b>On hold now${h.reason ? ": " + esc(h.reason) : ""}</b>${h.note ? `<p>${esc(h.note)}</p>` : ""}<span class="meta">${h.from ? "Since " + dt(h.from) : ""}${h.back ? ` · back by ${dt(h.back)}` : ""}</span></div>` : "";
+  const holdsPast = ((X && X.holds) || []).map(z => `<div class="rtnote"><b>Hold${z.reason ? ": " + esc(z.reason) : ""}</b>${z.note ? `<p>${esc(z.note)}</p>` : ""}<span class="meta">${dt(z.from)}${z.to ? " to " + dt(z.to) : ""}${z.auto ? " · ended by itself" : ""}</span></div>`).join("");
+  const rmk = ((X && X.remarks) || []).map(z => `<div class="rtnote rm-${esc(z.c || "")}"><span class="rmdot ${esc(z.c || "")} pip" aria-hidden="true"></span><div><p>${esc(z.text || (z.tags || []).join(", ") || "")}</p><span class="meta">${dt(z.d)}${z.c === "red" ? " · a concern" : z.c === "yellow" ? " · to watch" : z.c === "green" ? " · good" : ""}</span></div></div>`).join("");
+  const les = ((X && X.lesson_notes) || []).map(z => `<div class="rtnote"><p>${esc(z.note)}</p><span class="meta">Lesson on ${dt(z.date)} · instructors only</span></div>`).join("");
+  const ofn = ((X && X.office_notes) || []).map(z => `<div class="rtnote"><p>${esc(z.text)}</p><span class="meta">${z.by ? esc(z.by) + " · " : ""}${when(z.at)}</span></div>`).join("");
+  const reach = (D.ev || []).filter(e => e.student_id === sid && e.kind === "reached").slice(0, 5).map(e => `<div class="rtnote"><p>${esc(e.note || "Reached out")}</p><span class="meta">${when(e.at)}</span></div>`).join("");
+  const any = holdNow || holdsPast || rmk || les || ofn;
+  const sec = (t, body, empty) => `<section class="rtsec"><h4>${t}</h4>${body || `<p class="meta" style="margin:0">${empty}</p>`}</section>`;
+  dlgShell(esc(r.name), `<div class="rthead"><div><span class="meta">Risk of quitting</span><div class="rtscore"><b class="retsc ${r.level}">${r.score}</b><span class="meta">out of 100</span> ${retTag(r.level)}</div></div>${X && X.instructor ? `<span class="meta">Instructor: ${esc(X.instructor)}</span>` : ""}</div>
+    ${sec("What's driving the score", on.length ? `<div class="rtdrv">${on.map(z => `<div class="rtd"><div class="rtdl"><b>${esc(z.n)}</b><span class="meta">${esc(z.why || z.help)}</span></div><div class="rtdbar" aria-hidden="true"><i style="width:${Math.min(100, Math.round(z.p / Math.max(1, r.score) * 100))}%"></i></div><b class="rtdp">+${z.p}</b></div>`).join("")}</div>
+      ${off.length ? `<p class="meta" style="margin:8px 0 0">Also checked and fine: ${off.map(z => RET_OK[z.k]).join(", ")}.</p>` : ""}` : "", "No warning signs right now.")}
+    ${xErr ? `<div class="warn">${esc(xErr)}</div>` : `
+    ${!any ? `<p class="rtnone">No holds or instructor notes. Nothing on record explains the score, so it may be worth a call.</p>` : ""}
+    ${holdNow || holdsPast ? sec("Holds", holdNow + holdsPast) : ""}
+    ${any && X && X.full ? sec("Instructor remarks", rmk, "No remarks.") + (les ? sec("Recent lesson notes", les) : "") : ""}
+    ${any ? sec("Notes to the office", ofn, "None.") : ""}
+    ${X && !X.full ? `<p class="meta" style="margin:0">Office staff see holds and notes to the office. Remarks and lesson notes are visible to the owner.</p>` : ""}`}
+    ${reach ? sec("Reached out", reach) : ""}
+    <div class="row" style="margin-top:4px"><button type="button" class="btn" id="rtReach">Reached out</button><button type="button" class="btn ghost" id="rtProf">Open their profile</button></div>`, async () => {}, "Close");
+  { const c = document.querySelector("#shareBody [data-close]"); if (c) c.hidden = true; }
+  { const cd = $("#shareBody").closest(".card"); if (cd) cd.classList.add("rtwide"); }
+  $("#rtReach").onclick = () => retReach(sid);
+  $("#rtProf").onclick = () => { $("#shareDlg").classList.remove("on"); if (caps().office && typeof openOfficeStudent === "function") openOfficeStudent(sid); else openStudent(sid, "student"); }; }
 function retReach(sid) { const r = ((RET || {}).rows || []).find(z => z.id === sid); if (!r) return;
   dlgShell(`Reached out to ${esc(r.name)}`, `<p class="meta" style="margin:0">Keeps a note of who talked to them and what came of it. They stay on the list while the signs are there, marked as reached out.</p><label class="meta">What happened (optional)<input id="rtN" class="f" maxlength="300" placeholder="e.g. Called; busy with work, booking again next week"></label>`, async () => {
     const { error } = await SB.rpc("log_retention", { p_student: sid, p_kind: "reached", p_outcome: null, p_score: r.score, p_signals: r.sig, p_note: clean($("#rtN").value, 300) });
@@ -6820,7 +6983,7 @@ function retReach(sid) { const r = ((RET || {}).rows || []).find(z => z.id === s
 async function retAll() { let D; try { D = await retData(); } catch (e) { return alertMsg("Couldn't work this out right now."); } const rs = D.rs;
   const cell = (r, k) => { const v = r.sig[k] || 0; return `<td class="n"><span class="retbar" title="${esc(r.why[k] || "")}"><i style="width:${Math.round(v * 100)}%"></i></span></td>`; };
   dlgShell("Every student, by risk of quitting", `<p class="meta" style="margin:0">Score 0 to 100. ${rs.watch}+ is Watch, ${rs.high}+ is Likely to quit. The owner can change the weights in Set-up.</p>
-    <div class="retlist">${D.rows.map(r => `<details class="retd"><summary>${retTag(r.level)} <b>${esc(r.name)}</b><b class="retsc ${r.level}">${r.score}</b></summary><div class="retsig">${RET_SIG.map(([k, n]) => `<div class="${r.why[k] && r.sig[k] >= 0.3 ? "hit" : ""}"><span>${esc(n)}<span class="meta"> · counts ${rs.w[k]}</span></span><span>${esc(r.why[k] || "fine")}</span></div>`).join("")}</div>${r.reached ? `<p class="meta" style="margin:6px 0 0">Reached out ${esc(new Date(r.reached.at).toLocaleDateString())}${r.reached.note ? ": " + esc(r.reached.note) : ""}</p>` : ""}</details>`).join("") || `<p class="meta">No active students.</p>`}</div>`, async () => {}, "Close"); { const c = document.querySelector("#shareBody [data-close]"); if (c) c.hidden = true; } }
+    <div class="retlist">${D.rows.map(r => `<details class="retd"><summary>${retTag(r.level)} <b>${esc(r.name)}</b><b class="retsc ${r.level}">${r.score}</b></summary><p style="margin:6px 0 0"><button type="button" class="linkbtn" data-retopen="${esc(r.id)}">See what's behind this score</button></p><div class="retsig">${RET_SIG.map(([k, n]) => `<div class="${r.why[k] && r.sig[k] >= 0.3 ? "hit" : ""}"><span>${esc(n)}<span class="meta"> · counts ${rs.w[k]}</span></span><span>${esc(r.why[k] || "fine")}</span></div>`).join("")}</div>${r.reached ? `<p class="meta" style="margin:6px 0 0">Reached out ${esc(new Date(r.reached.at).toLocaleDateString())}${r.reached.note ? ": " + esc(r.reached.note) : ""}</p>` : ""}</details>`).join("") || `<p class="meta">No active students.</p>`}</div>`, async () => {}, "Close"); { const c = document.querySelector("#shareBody [data-close]"); if (c) c.hidden = true; } retBind($("#shareBody")); }
 // learn from real outcomes: which signals were higher for students who quit than for those who finished
 function retLearn(ev) { const out = (ev || []).filter(e => e.kind === "outcome" && e.signals && typeof e.signals === "object"), Q = out.filter(e => e.outcome === "quit"), F = out.filter(e => e.outcome === "finished");
   const need = Math.max(0, 3 - Q.length) + Math.max(0, 3 - F.length); if (Q.length < 3 || F.length < 3) return { ok: false, q: Q.length, f: F.length, need };
@@ -7559,7 +7722,7 @@ function prepWindow(y, plan, ckrD) {
   return { hrs, label, from };
 }
 function dlgShell(title, body, onSave, saveLabel) {
-  const el = $("#shareBody");
+  const el = $("#shareBody"); { const cd0 = el.closest(".card"); if (cd0) cd0.classList.remove("rtwide"); }
   el.innerHTML = `<h3 style="font-size:24px">${title}</h3><div style="display:grid;gap:8px;margin-top:8px">${body}</div><div class="row" style="margin-top:12px"><button class="btn pri" id="dsSave">${saveLabel || "Save"}</button><button class="btn ghost" data-close>Cancel</button></div><p class="msg err" id="dsMsg"></p>`;
   $("#shareDlg").classList.add("on");
   el.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $("#shareDlg").classList.remove("on"));
@@ -8066,6 +8229,7 @@ async function renderFleet(el, list) {
   if (mxOk) { el.querySelectorAll("[data-mxt]").forEach(b => b.onclick = () => { store.set("ckr:mxtab", b.dataset.mxt); paintMxTab($("#mxDash")); });
     mxDash($("#mxDash"), rows.map(r => r.x), { rows, alerts, schedHtml, fleetHtml, bind: bindRows, redraw }).catch(e => console.warn(e)); }
   else { const fa = el.querySelector("#fleetAlerts"); if (fa) bindHoldAlerts(fa); bindRows(el); }
+  if (oilCan()) { (el.querySelector(".ofhome") || el).insertAdjacentHTML("beforeend", `<div class="oilHost" hidden style="margin-top:14px"></div>`); oilPaintAll(); }
   if (el.querySelector("#fleetAll")) el.querySelector("#fleetAll").onclick = () => { AC_ALL = true; AC_FLEET = false; if (el.id === "overview") location.hash = "aircraft"; else renderAircraft(); };
 }
 /* ---------- 3.1 aircraft for instructors: squawks, what's coming due, the day each airplane will likely hit its hours, and when inspections were last done ---------- */
@@ -8132,6 +8296,7 @@ async function renderAircraft() {
       <div class="acgrid">${list.map(x => `<article class="accard" data-s="${x.dbId ? acSev(x) : ""}" data-acopen="${esc(x.id)}" tabindex="0" title="${x.tpl ? "Built in · from the POH" : "Set up by your school"}"><div><h3>${x.tail ? esc(x.tail) : esc(x.model)}</h3><p class="meta" style="margin:2px 0 0">${x.tail ? esc(x.model) + " · " : ""}${x.tpl ? "Built in · from the POH" : "Set up by your school"}</p>${(() => { const v = avOf(x); if (!v) return ""; const due = avDueOf(v).filter(z => z.st !== "ok"); return due.length ? `<p style="margin:6px 0 0">${due.map(z => `<span class="duest ${z.st}">${esc(avDueText(z))}</span>`).join(" ")}</p>` : ""; })()}</div>
         ${x.dbId ? acMeters(x) : ""}<div class="row acbtns">${mxFirst && x.dbId && x.tail ? `<button class="btn pri" data-acgo="${esc(x.id)}|mx">Maintenance</button>` : `<button class="btn" data-acgo="${esc(x.id)}|card">Data card</button>`}${x.dbId && x.tail ? `<button class="btn" data-acmx="${esc(x.id)}">Tach</button>` : ""}<details class="lmore" ${OPEN_ALL() ? "open" : ""}><summary class="btn ghost">More</summary><div class="lmenu">${mxFirst ? `<button class="btn ghost" data-acgo="${esc(x.id)}|card">Data card</button>` : x.dbId && x.tail ? `<button class="btn ghost" data-acgo="${esc(x.id)}|mx">Maintenance</button>` : ""}<button class="btn ghost" data-acgo="${esc(x.id)}|wb">Weight & balance</button><button class="btn ghost" data-acgo="${esc(x.id)}|perf">Takeoff & landing</button></div></details></div></article>`).join("")}</div></div>`;
     if (poOn()) { el.insertAdjacentHTML("beforeend", `<div class="poHost" hidden style="margin-top:16px"></div>`); poPaintAll(); }
+    if (oilCan()) { el.insertAdjacentHTML("beforeend", `<div class="oilHost" hidden style="margin-top:16px"></div>`); oilPaintAll(); }
     el.querySelectorAll("[data-acgo]").forEach(b => b.onclick = e => { e.stopPropagation(); const [id, tab] = b.dataset.acgo.split("|"); ACV = { id, tab }; renderAircraft(); scrollTo(0, 0); });
     { const fb = el.querySelector("#acFleet"); if (fb) fb.onclick = () => { AC_ALL = false; AC_FLEET = true; renderAircraft(); }; }
     el.querySelectorAll(".accard .lmore").forEach(d => d.onclick = e => { if (e.target.closest("button, summary, label, input")) e.stopPropagation(); });
@@ -10440,12 +10605,26 @@ function openMoveStudent(x) {
 }
 
 /* ---------- help shows only what this workspace uses ---------- */
-const HELP_FEAT = { "h-stuapp": () => feat("studentApp"), "h-res": () => feat("documents"), "h-office": () => feat("office") || feat("maintenance"), "h-sched": () => feat("schedule") || feat("billing"), "h-holds": () => feat("aircraft"), "h-mx": () => feat("aircraft") || feat("maintenance"), "h-ac": () => feat("aircraft"), "h-admin": () => !school() || myRole() === "admin" };
+const HELP_NEED = { studentApp: () => feat("studentApp"), documents: () => feat("documents"), schedule: () => feat("schedule"), aircraft: () => feat("aircraft") || feat("maintenance"),
+  office: () => feat("office"), billing: () => feat("billing"), finances: () => !isLite() && planHas("finances"), quickbooks: () => feat("billing") && planHas("quickbooks"),
+  safety: () => safetyOn(), oil: () => oilCan(), retention: () => retOn(), work: () => !isLite() && planHas("shop"), bases: () => !isLite() && planHas("bases"), admin: () => myRole() === "admin" };
+const HELP_FEAT = { "h-stuapp": "studentApp", "h-sched": "schedule", "h-bill": "billing", "h-fin": "finances", "h-office": "office", "h-ac": "aircraft", "h-safety": "safety", "h-setup": "admin" };
+const helpOk = k => { if (!k || !school()) return true; try { return !!(HELP_NEED[k] || (() => true))(); } catch (e) { return true; } };
 function fitHelp() {
   const box = document.querySelector("#v-help .help"); if (!box) return;
-  box.querySelectorAll("h3[id]").forEach(h => { const want = HELP_FEAT[h.id], on = !want || !school() || !!want();
-    let n = h; do { n.hidden = !on; n = n.nextElementSibling; } while (n && !(n.tagName === "H3" && n.id));
-    const a = box.querySelector(`.helpnav a[href="#${h.id}"]`); if (a) a.hidden = !on; });
+  const q = (($("#helpQ") || {}).value || "").trim().toLowerCase(); let shown = 0;
+  box.querySelectorAll("[data-need]").forEach(li => li.hidden = !helpOk(li.dataset.need));
+  box.querySelectorAll("section.hsec").forEach(sec => {
+    const on = helpOk(HELP_FEAT[sec.id]) && [...sec.querySelectorAll("li")].some(li => !li.hidden);
+    let hit = on;
+    if (on && q) { const head = sec.querySelector("h3").textContent.toLowerCase().includes(q) || ((sec.querySelector(":scope > p") || {}).textContent || "").toLowerCase().includes(q);
+      sec.querySelectorAll("li").forEach(li => { if (!helpOk(li.dataset.need)) return; li.hidden = !head && !li.textContent.toLowerCase().includes(q); });
+      hit = head || [...sec.querySelectorAll("li")].some(li => !li.hidden); }
+    sec.hidden = !hit; if (hit) shown++;
+    const a = box.querySelector(`.helpnav a[href="#${sec.id}"]`); if (a) a.hidden = !on; });
+  const nav = box.querySelector(".helpnav"); if (nav) nav.hidden = !!q;
+  const none = $("#helpNone"); if (none) none.hidden = shown > 0;
+  const inp = $("#helpQ"); if (inp && !inp.dataset.b) { inp.dataset.b = 1; inp.oninput = fitHelp; }
 }
 
 /* phone: bottom tab bar built from the visible top tabs (first four, the rest under More) */
@@ -13411,7 +13590,8 @@ function easeSetupSecs(sec, row, sel) { const L = isLite(), f = feats(), sw = (i
       `<div class="featlist">${FUEL_ROUTES.map(([k, n]) => `<label class="ckl"><input type="checkbox" data-fuelr="${k}" ${fuelSet().routes.includes(k) ? "checked" : ""}> <span>${esc(n)}</span></label>`).join("")}</div>`
       + row("Receipts", "What the pilot hands in for fuel bought on a card or with their own money.", sel("fuRc", [["photo", "Photo required"], ["photo_opt", "Photo optional"], ["paper", "Paper receipt in the office tin (the office ticks it off)"], ["none", "No receipt"]], fuelSet().receipt))
       + row("Ask about fuel", "", sel("fuAsk", [["every", "After every flight is finished"], ["tap", "Only when the pilot taps Log fuel"]], fuelSet().ask))
-      + row("School tank price", "Per gallon and per quart, when pilots fuel from the school's own tank.", `<span class="row" style="gap:6px"><input class="f" id="fuTank" type="number" min="0" step="0.01" style="width:90px" value="${+fuelSet().tankPrice || ""}" placeholder="$/gal"><input class="f" id="fuOil" type="number" min="0" step="0.01" style="width:90px" value="${+fuelSet().oilPrice || ""}" placeholder="$/qt"></span>`)
+      + row("School tank price", "Per gallon, when pilots fuel from the school's own tank.", `<input class="f" id="fuTank" type="number" min="0" step="0.01" style="width:90px" value="${+fuelSet().tankPrice || ""}" placeholder="$/gal">`)
+      + `<div class="oilHost" hidden style="margin:10px 0"></div>`
       + row("Reimbursements go to", "Who is told when a pilot paid with their own money, and marks it paid back.", sel("fuRe", [["admin", "The owner"], ["office", "The owner and the office"]], fuelSet().reimburse))
       + row("Monthly card statements", "Upload each card's statement under Finances; lines match to what pilots logged and to the airplane the card belongs to.", sw("fuSt", fuelSet().statements !== false))
       + row("Card platform exports", "Ramp, Brex, Amex and most bank sites export charges as a spreadsheet (CSV). Upload it the same way as a statement.", `<span class="pill">Works now</span>`)
@@ -13469,6 +13649,7 @@ function bindEaseSetup(root) { if (!root) return; const g = id => root.querySele
   chk("rmOn", "reminders", rmSet, "on"); pick("rmHrs", "reminders", rmSet, "hours", 1); chk("rmStu", "reminders", rmSet, "students"); chk("rmRen", "reminders", rmSet, "renters"); chk("rmIns", "reminders", rmSet, "instructors");
   chk("lsOn", "licenseScan", lsSet, "on"); chk("qrOn", "mxQr", qrSet, "on"); chk("ptOn", "parts", ptSet, "on"); pick("ptAlert", "parts", ptSet, "alert"); pick("ptBuyer", "parts", ptSet, "buyer"); pick("ptRcpt", "parts", ptSet, "receipt"); { const fput = patch => setSv({ fuel: { ...fuelSet(), ...patch } }, "Saved."); document.querySelectorAll("[data-fuelr]").forEach(c => c.onchange = () => fput({ routes: [...document.querySelectorAll("[data-fuelr]:checked")].map(z => z.dataset.fuelr) })); const g2 = id => document.getElementById(id);
     if (g2("fuRc")) g2("fuRc").onchange = e => fput({ receipt: e.target.value }); if (g2("fuAsk")) g2("fuAsk").onchange = e => fput({ ask: e.target.value }); if (g2("fuRe")) g2("fuRe").onchange = e => fput({ reimburse: e.target.value }); if (g2("fuSt")) g2("fuSt").onchange = e => fput({ statements: e.target.checked });
+    oilPaintAll();
     if (g2("fuTank")) g2("fuTank").onchange = e => fput({ tankPrice: Math.max(0, +e.target.value || 0) }); if (g2("fuOil")) g2("fuOil").onchange = e => fput({ oilPrice: Math.max(0, +e.target.value || 0) });
     const mput = patch => setSv({ mxLabor: { ...mxLaborSet(), ...patch } }, "Saved."); if (g2("mlMode")) g2("mlMode").onchange = e => mput({ mode: e.target.value }); if (g2("mlRate")) g2("mlRate").onchange = e => mput({ rate: Math.max(0, +e.target.value || 0) }); }
   { const mput = patch => setSv({ mxTimes: { ...(settingsOf().mxTimes || {}), ...patch } }, "Saved.");

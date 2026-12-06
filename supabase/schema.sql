@@ -6399,3 +6399,197 @@ begin
 end $$;
 revoke all on function public.set_member_base(uuid, uuid, uuid) from public, anon;
 grant execute on function public.set_member_base(uuid, uuid, uuid) to authenticated;
+
+-- Part 49 (2.3): the school's own oil. The owner, office or maintenance sets a price per quart, or enters each case or
+-- pallet bought (how many quarts, total cost) and the app works out the cost of each quart and keeps count of what's
+-- on the shelf. Pilots log quarts only, with no cost to type. When the shelf runs low, maintenance and/or the owner hear.
+-- A purchase is not an expense by itself: each quart becomes an oil expense on the airplane it went into, so
+-- Finances counts it once, against the right airplane.
+create table if not exists public.oil_stock (
+  school_id uuid primary key references public.schools(id) on delete cascade,
+  own boolean not null default false,
+  how text not null default 'price' check (how in ('price', 'bulk')),
+  price numeric not null default 0 check (price >= 0 and price <= 1000),
+  on_hand numeric not null default 0 check (on_hand >= 0 and on_hand <= 100000),
+  low numeric not null default 6 check (low >= 0 and low <= 10000),
+  alert text not null default 'maint_owner' check (alert in ('maint', 'owner', 'maint_owner', 'off')),
+  warned boolean not null default false,
+  updated_by uuid, updated_at timestamptz not null default now());
+alter table public.oil_stock enable row level security;
+create table if not exists public.oil_buys (
+  id bigserial primary key,
+  school_id uuid not null references public.schools(id) on delete cascade,
+  day date not null default current_date,
+  quarts numeric not null check (quarts > 0 and quarts <= 100000),
+  total numeric not null check (total >= 0 and total <= 1000000),
+  note text not null default '',
+  created_by uuid, created_at timestamptz not null default now());
+alter table public.oil_buys enable row level security;
+create index if not exists oil_buys_school on public.oil_buys (school_id, day desc);
+create or replace function public.oil_can(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce(public.is_admin(p_school), false) or coalesce(public.is_office(p_school), false) or coalesce(public.is_maint(p_school), false); $$;
+revoke all on function public.oil_can(uuid) from public, anon;
+grant execute on function public.oil_can(uuid) to authenticated;
+drop policy if exists oil_stock_read on public.oil_stock;
+create policy oil_stock_read on public.oil_stock for select to authenticated using (public.oil_can(school_id));
+drop policy if exists oil_buys_read on public.oil_buys;
+create policy oil_buys_read on public.oil_buys for select to authenticated using (public.oil_can(school_id));
+-- no direct writes: only through the functions below
+revoke insert, update, delete on public.oil_stock, public.oil_buys from anon, authenticated;
+grant select on public.oil_stock, public.oil_buys to authenticated;
+
+create or replace function public.oil_save(p_school uuid, p_own boolean, p_how text, p_price numeric, p_low numeric, p_alert text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.oil_can(p_school) then raise exception 'Not allowed'; end if;
+  if coalesce(p_how, '') not in ('price', 'bulk') then raise exception 'Pick how the oil is priced'; end if;
+  if coalesce(p_alert, '') not in ('maint', 'owner', 'maint_owner', 'off') then raise exception 'Pick who hears when oil runs low'; end if;
+  if p_low is null or p_low < 0 or p_low > 10000 then raise exception 'Enter when to warn (quarts left)'; end if;
+  if p_how = 'price' and coalesce(p_own, false) and (p_price is null or p_price <= 0 or p_price > 1000) then raise exception 'Enter the price per quart'; end if;
+  insert into oil_stock (school_id, own, how, price, low, alert, updated_by, updated_at)
+  values (p_school, coalesce(p_own, false), p_how, case when p_how = 'price' then coalesce(round(p_price, 4), 0) else 0 end, round(p_low, 1), p_alert, auth.uid(), now())
+  on conflict (school_id) do update set own = excluded.own, how = excluded.how,
+    price = case when excluded.how = 'price' then excluded.price else oil_stock.price end,
+    low = excluded.low, alert = excluded.alert, warned = oil_stock.on_hand <= excluded.low and oil_stock.warned, updated_by = excluded.updated_by, updated_at = now();
+end $$;
+revoke all on function public.oil_save(uuid, boolean, text, numeric, numeric, text) from public, anon;
+grant execute on function public.oil_save(uuid, boolean, text, numeric, numeric, text) to authenticated;
+
+-- a case or pallet bought: adds to the shelf; the cost per quart becomes the average of what's on the shelf
+create or replace function public.oil_buy(p_school uuid, p_quarts numeric, p_total numeric, p_note text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare os oil_stock;
+begin
+  if not public.oil_can(p_school) then raise exception 'Not allowed'; end if;
+  if p_quarts is null or p_quarts <= 0 or p_quarts > 100000 then raise exception 'Enter how many quarts were in it'; end if;
+  if p_total is null or p_total < 0 or p_total > 1000000 then raise exception 'Enter the total cost'; end if;
+  insert into oil_stock (school_id) values (p_school) on conflict (school_id) do nothing;
+  select * into os from oil_stock where school_id = p_school for update;
+  insert into oil_buys (school_id, quarts, total, note, created_by) values (p_school, round(p_quarts, 1), round(p_total, 2), left(coalesce(p_note, ''), 120), auth.uid());
+  update oil_stock set own = true, how = 'bulk',
+    price = round(case when os.how = 'bulk' and os.on_hand > 0 then (os.on_hand * os.price + p_total) / (os.on_hand + p_quarts) else p_total / p_quarts end, 4),
+    on_hand = least(os.on_hand * (case when os.how = 'bulk' then 1 else 0 end) + round(p_quarts, 1), 100000),
+    warned = false, updated_by = auth.uid(), updated_at = now()
+  where school_id = p_school returning * into os;
+  return jsonb_build_object('price', os.price, 'on_hand', os.on_hand);
+end $$;
+revoke all on function public.oil_buy(uuid, numeric, numeric, text) from public, anon;
+grant execute on function public.oil_buy(uuid, numeric, numeric, text) to authenticated;
+
+-- a shelf count: corrects the number on hand
+create or replace function public.oil_count(p_school uuid, p_on_hand numeric) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.oil_can(p_school) then raise exception 'Not allowed'; end if;
+  if p_on_hand is null or p_on_hand < 0 or p_on_hand > 100000 then raise exception 'Enter how many quarts are on the shelf'; end if;
+  update oil_stock set on_hand = round(p_on_hand, 1), warned = round(p_on_hand, 1) <= low and warned, updated_by = auth.uid(), updated_at = now() where school_id = p_school and how = 'bulk';
+  if not found then raise exception 'Enter a case or pallet first'; end if;
+end $$;
+revoke all on function public.oil_count(uuid, numeric) from public, anon;
+grant execute on function public.oil_count(uuid, numeric) to authenticated;
+
+-- what a pilot needs to know: whether the school uses its own oil (never the price or the count)
+create or replace function public.my_oil(p_school uuid) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select case when public.belongs_to(p_school) then coalesce((select jsonb_build_object('own', o.own) from oil_stock o where o.school_id = p_school), '{"own": false}'::jsonb) else '{"own": false}'::jsonb end; $$;
+revoke all on function public.my_oil(uuid) from public, anon;
+grant execute on function public.my_oil(uuid) to authenticated;
+
+alter table public.expenses drop constraint if exists expenses_paid_with_check;
+alter table public.expenses add constraint expenses_paid_with_check check (paid_with in ('company_card', 'fuel_card', 'fbo_account', 'school_tank', 'school_oil', 'own_money', 'cash', 'check', 'bank', 'other'));
+
+create or replace function public.log_fuel(p_booking uuid, p_aircraft uuid, p_kind text, p_qty numeric, p_amount numeric, p_paid text, p_card uuid, p_vendor text, p_receipt text, p_receipt_status text default 'none')
+returns uuid language plpgsql security definer set search_path = public as $$
+declare os oil_stock; b bookings; ac uuid; sc uuid; ok boolean := false; nid uuid; nm text; u uuid; st jsonb; routes jsonb; amt numeric; who text;
+begin
+  if p_kind not in ('fuel', 'oil') then raise exception 'Pick fuel or oil'; end if;
+  if p_qty is null or p_qty <= 0 or p_qty > 500 then raise exception 'Enter how many % you bought', case when p_kind = 'fuel' then 'gallons' else 'quarts' end; end if;
+  if p_paid not in ('company_card', 'fuel_card', 'fbo_account', 'school_tank', 'school_oil', 'own_money', 'cash', 'other') then raise exception 'Pick how it was paid'; end if;
+  if coalesce(p_receipt, '') <> '' and p_receipt !~* '^https?://' then raise exception 'The receipt link should start with https://'; end if;
+  if coalesce(p_receipt_status, 'none') not in ('none', 'photo', 'link', 'paper_awaiting') then raise exception 'Bad receipt'; end if;
+  if p_booking is not null then
+    select * into b from bookings where id = p_booking; if b.id is null or b.aircraft_id is null then raise exception 'That flight has no airplane'; end if;
+    ac := b.aircraft_id; sc := b.school_id;
+    ok := public.is_staff(sc) or b.instructor_id = auth.uid() or (b.person_id is not null and b.person_id = public.my_person())
+      or (b.student_id is not null and exists (select 1 from student_accounts sa where sa.user_id = auth.uid() and sa.student_id = b.student_id));
+  else
+    ac := p_aircraft; select school_id into sc from aircraft where id = ac; if sc is null then raise exception 'Pick the airplane'; end if;
+    ok := public.is_staff(sc) or exists (select 1 from public.renter_fleet() f where f.aircraft_id = ac);
+  end if;
+  if not ok then raise exception 'Not allowed'; end if;
+  select coalesce(settings->'fuel', '{}'::jsonb) into st from schools where id = sc;
+  routes := coalesce(st->'routes', '["plane_card","pilot_card","fbo_account","own_money"]'::jsonb);
+  -- the way of paying must be one the school uses
+  if p_paid = 'school_oil' and p_kind <> 'oil' then raise exception 'The school''s own oil is for oil only'; end if;
+  if not (p_paid = 'school_oil' or (p_paid in ('company_card', 'fuel_card') and (routes ? 'plane_card' or routes ? 'pilot_card')) or (p_paid = 'fbo_account' and routes ? 'fbo_account')
+      or (p_paid = 'school_tank' and routes ? 'school_tank') or (p_paid = 'own_money' and routes ? 'own_money') or p_paid in ('cash', 'other')) then
+    raise exception 'The school doesn''t take that way of paying for fuel'; end if;
+  if p_paid = 'school_oil' then
+    -- the school's own oil: the price per quart is set by the owner or maintenance; nobody types a cost
+    select * into os from oil_stock where school_id = sc for update;
+    if os.school_id is null or not os.own then raise exception 'The school isn''t set up to use its own oil'; end if;
+    amt := round(p_qty * os.price, 2);
+    if os.how = 'bulk' then
+      update oil_stock set on_hand = greatest(on_hand - p_qty, 0) where school_id = sc returning * into os;
+      if os.on_hand <= os.low and not os.warned and os.alert <> 'off' then
+        for u in select m.user_id from members m where m.school_id = sc and m.active and (
+            (os.alert in ('maint', 'maint_owner') and (m.role = 'maintenance' or 'maintenance' = any(coalesce(m.also, '{}'))))
+            or (os.alert in ('owner', 'maint_owner') and m.role = 'admin')) loop
+          perform public.notify(sc, u, 'aircraft', 'Oil is running low', os.on_hand || ' qt left on the shelf. Time to order more.', jsonb_build_object('oil', true));
+        end loop;
+        update oil_stock set warned = true where school_id = sc;
+      end if;
+    end if;
+  elsif p_paid = 'school_tank' then amt := round(p_qty * coalesce(nullif(st->>(case when p_kind = 'fuel' then 'tankPrice' else 'oilPrice' end), '')::numeric, 0), 2);
+  else if p_amount is null or p_amount < 0 or p_amount > 20000 then raise exception 'Enter what you paid'; end if; amt := round(p_amount, 2); end if;
+  if p_card is not null and not exists (select 1 from pay_cards c where c.id = p_card and c.school_id = sc and c.active) then raise exception 'That card isn''t one of the school''s'; end if;
+  insert into expenses (school_id, day, category, aircraft_id, amount, vendor, note, receipt_link, paid_with, card_id, paid_by, booking_id, qty, source, receipt_status, created_by)
+  values (sc, current_date, p_kind, ac, amt, left(coalesce(p_vendor, ''), 80),
+          p_qty || case when p_kind = 'fuel' then ' gal fuel' else ' qt oil' end, coalesce(p_receipt, ''),
+          case when p_card is not null then coalesce((select kind from pay_cards where id = p_card), 'company_card') else p_paid end, p_card,
+          case when p_paid = 'own_money' then auth.uid() end, p_booking, p_qty, 'pilot', coalesce(p_receipt_status, 'none'), auth.uid())
+  returning id into nid;
+  if p_paid = 'own_money' then
+    select coalesce(m.display_name, p.name, 'A pilot') into nm from (select 1) x left join members m on m.school_id = sc and m.user_id = auth.uid() left join people p on p.id = public.my_person();
+    who := coalesce(st->>'reimburse', 'admin');
+    for u in select m.user_id from members m where m.school_id = sc and m.active and (m.role = 'admin' or (who = 'office' and (m.role = 'office' or 'office' = any(m.also)))) loop
+      perform public.notify(sc, u, 'money', 'Reimburse ' || nm, '$' || amt || ' for ' || p_qty || case when p_kind = 'fuel' then ' gal of fuel' else ' qt of oil' end || '.', jsonb_build_object('expense', nid));
+    end loop;
+  end if;
+  return nid;
+end $$;
+revoke all on function public.log_fuel(uuid, uuid, text, numeric, numeric, text, uuid, text, text, text) from public, anon;
+grant execute on function public.log_fuel(uuid, uuid, text, numeric, numeric, text, uuid, text, text, text) to authenticated;
+
+-- Part 50 (2.3): what's behind a "likely to quit" score. The owner sees the student's holds, remarks, lesson notes
+-- (instructors only box) and notes to the office; office staff see holds and notes to the office only, because the
+-- office never sees grades or lesson notes.
+create or replace function public.retention_detail(p_student uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare st students; adm boolean; d jsonb; out jsonb;
+begin
+  select * into st from students where id = p_student; if st.id is null then raise exception 'No such student'; end if;
+  adm := coalesce(public.is_admin(st.school_id), false);
+  if not (adm or coalesce(public.is_office(st.school_id), false)) then raise exception 'Not allowed'; end if;
+  out := jsonb_build_object('name', st.name, 'full', adm,
+    'instructor', (select coalesce(m.display_name, '') from members m where m.school_id = st.school_id and m.user_id = st.created_by limit 1),
+    'hold', case when jsonb_typeof(st.notes->'hold') = 'object' then st.notes->'hold' end,
+    'holds', coalesce((select jsonb_agg(h) from (select h from jsonb_array_elements(case when jsonb_typeof(st.notes->'holds') = 'array' then st.notes->'holds' else '[]'::jsonb end) h
+      order by h->>'from' desc nulls last limit 5) x), '[]'::jsonb),
+    'office_notes', coalesce((select jsonb_agg(jsonb_build_object('text', o.text, 'at', o.at, 'by', coalesce(m.display_name, '')) order by o.at desc)
+      from (select * from office_notes where student_id = st.id order by at desc limit 8) o left join members m on m.school_id = st.school_id and m.user_id = o.by_user), '[]'::jsonb));
+  if adm then
+    out := out || jsonb_build_object('remarks', coalesce((select jsonb_agg(jsonb_build_object('d', r->>'d', 'c', r->>'c', 'text', left(coalesce(r->>'text', ''), 500), 'tags', r->'tags'))
+      from (select r from jsonb_array_elements(case when jsonb_typeof(st.notes->'remarks') = 'array' then st.notes->'remarks' else '[]'::jsonb end) r
+        where not coalesce((r->>'del')::boolean, false) order by r->>'d' desc nulls last limit 12) x), '[]'::jsonb));
+    select sp.data into d from student_plans sp where sp.student_id = st.id order by sp.updated_at desc limit 1;
+    out := out || jsonb_build_object('lesson_notes', coalesce((select jsonb_agg(jsonb_build_object('date', e.v->>'date', 'note', left(e.v->>'n', 600)) order by e.v->>'date' desc)
+      from (select v from jsonb_each(case when jsonb_typeof(d->'L') = 'object' then d->'L' else '{}'::jsonb end) e0(k, v)
+        where jsonb_typeof(v) = 'object' and coalesce(trim(v->>'n'), '') <> '' and (v->>'date') ~ '^\d{4}-\d{2}-\d{2}$' and (v->>'date')::date >= current_date - 120
+        order by v->>'date' desc limit 8) e), '[]'::jsonb));
+  end if;
+  return out;
+end $$;
+revoke all on function public.retention_detail(uuid) from public, anon;
+grant execute on function public.retention_detail(uuid) to authenticated;
