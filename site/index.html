@@ -9650,7 +9650,9 @@ function openUserMenu() { const b = $("#userBtn"); if (!b) return; if ($("#userM
   b.setAttribute("aria-expanded", "true");
   m.querySelectorAll("[data-umact]").forEach(x => x.onclick = () => { closeUserMenu(); if (x.dataset.umact === "ask") openStuAsk(); else { const sb = $("#safetyBtn"); if (sb) sb.click(); } });
   m.querySelectorAll("[data-umgo]").forEach(x => x.onclick = () => { const g = x.dataset.umgo; if (g === "staff") store.set("ckr:viewAs", "staff"); else store.set("ckr:as2", g); location.hash = ""; location.reload(); });
-  m.querySelectorAll("[data-umsw]").forEach(x => x.onchange = () => { if (x.dataset.umsw === "dark") setTheme(x.checked ? "dark" : "light"); else if (x.dataset.umsw === "clock24") { store.set("ckr:clock24", x.checked); try { if (SB && ME) SB.auth.updateUser({ data: { clock24: x.checked } }); } catch (e) {} closeUserMenu(); bkToast(x.checked ? "Times now show as 15:00." : "Times now show as 3:00 PM."); try { if (STU) renderStudentApp(); else if (RENT) renderRenterApp(); else show(); } catch (e) {} } else setSimple(x.checked); });
+  m.querySelectorAll("[data-umsw]").forEach(x => x.onchange = () => { if (x.dataset.umsw === "dark") setTheme(x.checked ? "dark" : "light"); else if (x.dataset.umsw === "clock24") { store.set("ckr:clock24", x.checked); try { if (SB && ME) SB.auth.updateUser({ data: { clock24: x.checked } }); } catch (e) {} bkToast(x.checked ? "Times now show as 15:00." : "Times now show as 3:00 PM."); try { if (STU) renderStudentApp(); else if (RENT) renderRenterApp(); else show(); } catch (e) {} } else setSimple(x.checked);
+    // keep the menu open after a switch, even if the page redrew under it
+    setTimeout(() => { if (!$("#userMenu")) openUserMenu(); }, 0); });
   m.querySelectorAll("[data-um]").forEach(x => x.onclick = async () => { const k = x.dataset.um; closeUserMenu();
     if (k === "out") { try { if (typeof flush === "function") await flush(); } catch (e) {} await SB.auth.signOut(); return; }
     if (k === "help") { location.hash = "help"; return; }
