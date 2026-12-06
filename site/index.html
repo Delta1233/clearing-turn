@@ -2384,6 +2384,23 @@ html body .mxpane .sqbox{display:flex;flex-wrap:wrap;align-items:center;gap:6px 
 .owepend{background:var(--bg);border-radius:10px;padding:2px 10px}.owepanel [data-claim]{margin-top:8px}
 html body .tb2.claimrow,html body .tb2.paidwait{grid-template-columns:minmax(0,1fr) auto}
 html body .tb2.claimrow .tb2go{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+/* top bar, everyone: notices on the left of one account icon; day/night, simple view and the student picker live in its menu */
+html body header.top>#who:not(#z),html body header.top>#themeBtn:not(#z),html body header.top>#simpleBtn:not(#z),html body.sbon header.top>#themeBtn:not(#z),html body.sbon header.top>#simpleBtn:not(#z){display:none!important}
+html body header.top>#userBtn:not([hidden]):not(#z){order:99}
+html body header.top>#userBtn:not([hidden]){display:inline-flex!important;align-items:center;justify-content:center;width:38px;height:38px;min-width:38px;padding:0;margin:0 0 0 6px;border:0;border-radius:50%;background:transparent;cursor:pointer;flex:none}
+#userBtn .uav,.usermenu .uav{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#6366f1;color:#fff;font:700 13px/1 inherit;letter-spacing:.02em}
+html body header.top>#userBtn:hover .uav,html body header.top>#userBtn[aria-expanded="true"] .uav{box-shadow:0 0 0 3px rgba(165,180,252,.45)}
+html body header.top>#userBtn:focus-visible{outline:2px solid #a5b4fc;outline-offset:2px}
+.usermenu{position:fixed;z-index:1000;width:260px;max-width:calc(100vw - 16px);background:var(--sheet);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(15,23,42,.18);padding:6px;font-size:14px}
+.usermenu .umhead{display:flex;gap:10px;align-items:center;padding:10px 10px 12px;border-bottom:1px solid var(--line)}.usermenu .umhead>span:last-child{display:flex;flex-direction:column;min-width:0}
+.usermenu .umhead b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.usermenu .uav.big{width:40px;height:40px;font-size:15px;flex:none}
+.usermenu .umsec{padding:6px 0;border-bottom:1px solid var(--line)}.usermenu .umsec:last-child{border-bottom:0}
+.usermenu .umk{display:block;padding:4px 10px;font-size:12px;color:var(--mute)}
+.usermenu [data-um]{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 10px;border:0;background:none;color:inherit;font:inherit;text-align:left;border-radius:8px;cursor:pointer}
+.usermenu [data-um]:hover,.usermenu [data-um]:focus-visible{background:var(--bg)}.usermenu [data-um="out"]{color:#dc2626}
+.usermenu .umi{display:inline-grid;place-items:center;width:20px}.usermenu .umi svg{width:18px;height:18px}
+.usermenu .umsw{display:flex;align-items:center;justify-content:space-between;min-height:40px;padding:0 10px;cursor:pointer;border-radius:8px}.usermenu .umsw:hover{background:var(--bg)}
+@media (max-width:700px){html body header.top>#userBtn:not([hidden]){width:40px;height:40px;min-width:40px}}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -2424,6 +2441,7 @@ html body .tb2.claimrow .tb2go{display:flex;align-items:center;gap:8px;justify-c
   <button type="button" class="modebtn" id="modeBtn" hidden></button>
   <select id="wsSel" class="wssel" hidden aria-label="Workspace: your school or your independent students"></select>
   <a href="#home" class="who" id="who">Choose student</a>
+  <button type="button" class="userbtn" id="userBtn" hidden aria-haspopup="menu" aria-expanded="false" aria-label="Your account"></button>
   <nav class="tabs"><a href="#dashboard" data-v="dashboard">Dashboard</a><a href="#office" data-v="office" hidden>Office</a><a href="#schedule" data-v="schedule" hidden>Schedule</a><a href="#home" data-v="home">Students</a><a href="#training" data-v="training">Training</a><a href="#lesson" data-v="lesson" hidden>Checkride</a><a href="#weather" data-v="weather">Weather</a><a href="#aircraft" data-v="aircraft">Aircraft</a><a href="#reports" data-v="reports" hidden>Reports</a><a href="#finances" data-v="finances" hidden>Finances</a><a href="#school" data-v="school">School</a><a href="#help" data-v="help" aria-label="Help">?</a></nav>
 </header>
 <div id="wsBar" class="wsbar" hidden><span class="meta">Workspace</span><select id="wsSel2" class="wssel" aria-label="Workspace"></select></div>
@@ -9420,6 +9438,41 @@ function paintSimple() { const on = document.documentElement.classList.contains(
 function setSimple(on, keep) { document.documentElement.classList.toggle("simple", !!on); if (keep !== false) { store.set(simpleKey(), !!on); store.set("ckr:simple:last", !!on); try { if (SB && ME) SB.auth.updateUser({ data: { simple: !!on } }); } catch (e) {} } paintSimple(); }
 function loadSimple(meta) { const v = store.get(simpleKey(), null); setSimple(v != null ? v : meta && meta.simple != null ? meta.simple : store.get("ckr:simple:last", false), false); }
 $("#simpleBtn").onclick = () => setSimple(!document.documentElement.classList.contains("simple"));
+/* the account menu: one round icon at the top right for everyone (staff, students, renters) with their profile,
+   app settings and sign out. Replaces the student picker and the day/night and simple buttons in the bar. */
+function userInfo() { const sc = typeof school === "function" ? school() : null;
+  if (typeof STU !== "undefined" && STU) return { name: (STU.view && STU.view.name) || MYNAME, role: "Student", where: (STU.brand || {}).name || "", kind: "stu" };
+  if (typeof RENT !== "undefined" && RENT) return { name: MYNAME, role: "Renter", where: (RENT.brand || {}).name || "", kind: "rent" };
+  const rk = sc && typeof roleKey === "function" ? (() => { try { return roleKey(sc); } catch (e) { return sc.role; } })() : sc && sc.role;
+  return { name: MYNAME, role: sc ? (isPersonal(sc) ? "Independent instructor" : ROLE_NAMES[rk] || ROLE_NAMES[sc.role] || "") : "", where: sc && !isPersonal(sc) ? sc.name : "", kind: "staff" }; }
+const uInit = n => String(n || "?").trim().split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join("").toUpperCase() || "?";
+function paintUser() { const b = $("#userBtn"); if (!b) return; const on = !!(typeof ME !== "undefined" && ME) && $("#gate").hidden !== false; const u = on ? userInfo() : null;
+  b.hidden = !on; if (!on) { closeUserMenu(); return; } const k = u.name + "|" + u.role; if (b.dataset.k === k) return; b.dataset.k = k;
+  b.innerHTML = `<span class="uav">${esc(uInit(u.name))}</span>`; b.title = u.name + (u.role ? " · " + u.role : ""); }
+function closeUserMenu() { const m = $("#userMenu"); if (m) m.remove(); const b = $("#userBtn"); if (b) b.setAttribute("aria-expanded", "false"); }
+function openUserMenu() { const b = $("#userBtn"); if (!b) return; if ($("#userMenu")) return closeUserMenu(); const u = userInfo(), dark = themeNow() === "dark", simple = document.documentElement.classList.contains("simple");
+  const item = (k, t, ico) => `<button type="button" role="menuitem" data-um="${k}">${ico ? `<span class="umi">${ico}</span>` : ""}<span>${t}</span></button>`;
+  const sw = (k, t, on) => `<label class="umsw" role="menuitemcheckbox" aria-checked="${on}"><span>${t}</span><span class="tgl"><input type="checkbox" data-umsw="${k}" ${on ? "checked" : ""}><i></i></span></label>`;
+  const m = document.createElement("div"); m.id = "userMenu"; m.className = "usermenu"; m.setAttribute("role", "menu");
+  m.innerHTML = `<div class="umhead"><span class="uav big">${esc(uInit(u.name))}</span><span><b>${esc(u.name || "You")}</b><span class="meta">${esc([u.role, u.where].filter(Boolean).join(" · "))}</span></span></div>
+    <div class="umsec">${item("profile", u.kind === "staff" ? "My profile" : "My info", ICO.person || "")}${u.kind === "staff" ? item("settings", "Settings", "") : ""}${u.kind === "staff" ? item("help", "Help", "") : ""}</div>
+    <div class="umsec"><span class="umk">App settings</span>${sw("dark", "Night mode", dark)}${sw("simple", "Simple view", simple)}</div>
+    <div class="umsec">${item("out", "Sign out", "")}</div>`;
+  document.body.appendChild(m); const r = b.getBoundingClientRect(); m.style.top = Math.round(r.bottom + 8) + "px"; m.style.right = Math.max(8, Math.round(innerWidth - r.right)) + "px";
+  b.setAttribute("aria-expanded", "true");
+  m.querySelectorAll("[data-umsw]").forEach(x => x.onchange = () => { if (x.dataset.umsw === "dark") setTheme(x.checked ? "dark" : "light"); else setSimple(x.checked); });
+  m.querySelectorAll("[data-um]").forEach(x => x.onclick = async () => { const k = x.dataset.um; closeUserMenu();
+    if (k === "out") { try { if (typeof flush === "function") await flush(); } catch (e) {} await SB.auth.signOut(); return; }
+    if (k === "help") { location.hash = "help"; return; }
+    if (u.kind === "stu") { STU_TAB = stuSee("myinfo") ? "me" : "home"; renderStudentApp(); scrollTo(0, 0); return; }
+    if (u.kind === "rent") { RENT.tab = "me"; renderRenterApp(); scrollTo(0, 0); return; }
+    store.set("ckr:sct", k === "profile" ? "you" : "setup"); if (location.hash === "#school") { try { show(); } catch (e) {} } else location.hash = "school"; scrollTo(0, 0); }); }
+$("#userBtn").onclick = e => { e.stopPropagation(); openUserMenu(); };
+document.addEventListener("click", e => { if ($("#userMenu") && !e.target.closest("#userMenu,#userBtn")) closeUserMenu(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeUserMenu(); });
+addEventListener("resize", closeUserMenu); addEventListener("hashchange", closeUserMenu);
+setInterval(paintUser, 800); setTimeout(paintUser, 50);
+
 $("#bellBtn").onclick = () => openInbox();
 loadSimple();
 // follow the phone's setting live, but only until a mode has been picked here
