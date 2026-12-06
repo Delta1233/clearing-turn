@@ -976,12 +976,13 @@ grant select, insert, update, delete on public.office_views to authenticated;
 revoke all on public.office_views from anon;
 
 -- the office's roster: only the safe columns of every active student, plus the published summary
+drop function if exists public.office_roster(uuid);
 create or replace function public.office_roster(p_school uuid) returns table (student_id uuid, name text, instructor uuid, shared_with uuid[], created_at timestamptz,
-  last_at timestamptz, docs jsonb, hold jsonb, ckr_date jsonb, summary jsonb, summary_at timestamptz)
+  last_at timestamptz, docs jsonb, hold jsonb, ckr_date jsonb, summary jsonb, summary_at timestamptz, independent boolean)
 language sql stable security definer set search_path = public as $$
   select s.id, s.name, s.created_by, s.shared_with, s.created_at, s.last_at, coalesce(s.notes->'docs', '{}'::jsonb),
          case when s.notes->'hold'->>'on' = 'true' then jsonb_build_object('on', true, 'back', s.notes->'hold'->'back') else null end,
-         s.notes->'ckrDate', v.data, v.updated_at
+         s.notes->'ckrDate', v.data, v.updated_at, coalesce((s.notes->>'indep')::boolean, false)
   from students s left join office_views v on v.student_id = s.id
   where s.school_id = p_school and not s.archived and public.is_office(p_school);
 $$;
@@ -6828,3 +6829,41 @@ begin
 end $$;
 revoke all on function public.payment_claim_decide(uuid, boolean, numeric) from public, anon;
 grant execute on function public.payment_claim_decide(uuid, boolean, numeric) to authenticated;
+
+-- Part 55 (2.3): an airplane can be billed as "no airplane charge" (the student's or the owner's own airplane, so only
+-- the instructor's time is charged). Everything else about rates is unchanged.
+alter table public.rates drop constraint if exists rates_basis_check;
+alter table public.rates add constraint rates_basis_check check (basis in ('hobbs', 'tach', 'flat', 'none'));
+create or replace function public.charge_booking(p_id uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare b bookings; r rates; hrs numeric; billing boolean; sid uuid;
+begin
+  select * into b from bookings where id = p_id;
+  if exists (select 1 from charges where booking_id = p_id and not coalesce(voided, false)) then return; end if;
+  billing := coalesce((select (settings->'features'->>'billing')::boolean from schools where id = b.school_id), coalesce((select settings->>'kind' from schools where id = b.school_id), 'full') in ('school', 'full'));
+  if not billing then return; end if;
+  sid := coalesce(b.student_id, case when b.person_id is not null then public.person_account_int(b.person_id) end);
+  if sid is null then return; end if;
+  hrs := coalesce(b.hobbs_in - b.hobbs_out, b.tach_in - b.tach_out);
+  if b.aircraft_id is not null and hrs is not null then
+    select * into r from rates where school_id = b.school_id and kind = 'aircraft' and ref_id = b.aircraft_id;
+    if found and r.basis <> 'none' then
+      insert into charges (school_id, student_id, booking_id, day, description, qty, rate, amount, created_by)
+      values (b.school_id, sid, b.id, (b.starts at time zone 'UTC')::date, left(r.name || ' (' || case r.basis when 'tach' then 'tach' when 'flat' then 'flat' else 'Hobbs' end || ')', 120),
+        case when r.basis = 'flat' then 1 when r.basis = 'tach' and b.tach_in is not null then b.tach_in - b.tach_out else hrs end, r.per_hour,
+        round(r.per_hour * case when r.basis = 'flat' then 1 when r.basis = 'tach' and b.tach_in is not null then b.tach_in - b.tach_out else hrs end, 2), auth.uid());
+    end if;
+  end if;
+  if b.instructor_id is not null and coalesce(b.instr_hours, 0) > 0 then
+    select * into r from rates where school_id = b.school_id and kind = 'instructor' and ref_id = b.instructor_id;
+    if not found then select * into r from rates where school_id = b.school_id and kind = 'instructor' and ref_id is null; end if;
+    if found then
+      insert into charges (school_id, student_id, booking_id, day, description, qty, rate, amount, created_by)
+      values (b.school_id, sid, b.id, (b.starts at time zone 'UTC')::date, left('Instruction: ' || r.name, 120), b.instr_hours, r.per_hour, round(r.per_hour * b.instr_hours, 2), auth.uid());
+    end if;
+  end if;
+end $$;
+revoke all on function public.charge_booking(uuid) from public, anon, authenticated;
+-- how a school handles independent students: billed privately by the instructor, through the school, or either
+alter table public.schools drop constraint if exists schools_indepbill_ok;
+alter table public.schools add constraint schools_indepbill_ok check (settings->'indepBill' is null or settings->>'indepBill' in ('off', 'own', 'school', 'both'));
