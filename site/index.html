@@ -2436,7 +2436,7 @@ html body .wedit .wgrid.wgpack{--wgap:30px;column-gap:28px!important}
         <li data-need="bases"><b>More than one base.</b> Schools with several airports can give each airplane and person a home base.</li>
         <li data-need="oil"><b>The school's own oil.</b> The owner or maintenance sets a price per quart, or enters each case or pallet with its total cost. The app works out each quart's cost, counts down the shelf and warns when it runs low. Pilots just log quarts.</li>
         <li data-need="retention"><b>Why a student may quit.</b> Tap a name under Students who may quit to see what's driving the score, plus their holds and instructor notes, so you can tell whether there's a good reason before you call.</li>
-        <li data-need="admin"><b>Plans.</b> School → Set-up → Your plan shows what each plan includes. Every school is free while Clearing Turn is in testing.</li>
+        <li data-need="admin"><b>Plans.</b> School → Set-up → Plan shows what each plan includes. Every school is free while Clearing Turn is in testing.</li>
         <li><b>A tidier app.</b> A cleaner top bar, even spacing across every page, and this simpler Help page.</li>
       </ul>
     </section>
@@ -2533,7 +2533,7 @@ html body .wedit .wgrid.wgpack{--wgap:30px;column-gap:28px!important}
         <li><b>To bill</b> lists finished flights. Check the Hobbs, then tap <b>Bill</b>. Flights still missing a Hobbs time are listed separately.</li>
         <li><b>Charge someone</b> for flight time, instruction, a ground lesson, a saved item or anything else. Tick <b>Credit</b> to take money off instead.</li>
         <li><b>Record a payment</b> fills in what the student owes and shows their balance afterwards. Mistakes are voided, never deleted.</li>
-        <li><b>How students pay</b> (Set-up → Money and payments): turn on the methods you accept. Card payments go through the school's own Stripe account, and the card fees are shown before you turn them on.</li>
+        <li><b>How students pay</b> (Set-up → Billing and payments): turn on the methods you accept. Card payments go through the school's own Stripe account, and the card fees are shown before you turn them on.</li>
       </ul>
     </section>
 
@@ -2590,7 +2590,7 @@ html body .wedit .wgrid.wgpack{--wgap:30px;column-gap:28px!important}
       <h3>Set-up and plans</h3>
       <ul>
         <li><b>School → Set-up</b> holds every setting, grouped by topic. Your plan decides which features can be turned on.</li>
-        <li><b>Who sees what</b> sets what each role can use. Administrators always have everything.</li>
+        <li><b>What each role can see</b> (Set-up → People and permissions) sets what each role can use. Administrators always have everything.</li>
         <li><b>Who edits the syllabus</b>: the chief instructor only, or every instructor.</li>
         <li>One person can have several roles, such as instructor and office. <b>Remove</b> takes away access right away; <b>Reinstate</b> brings it back.</li>
         <li><b>Activity log</b>: role changes, removals and setting changes, which nobody can edit.</li>
@@ -2601,7 +2601,7 @@ html body .wedit .wgrid.wgpack{--wgap:30px;column-gap:28px!important}
       <h3>Your data</h3>
       <ul>
         <li>Your school's records are visible only to your school, and each person sees only what their role allows. <b>Terms and privacy</b> is on the sign-in screen and the School tab.</li>
-        <li><b>Backups</b> (School → Set-up → Backups): one tap downloads everything. The app reminds you when one is due.</li>
+        <li><b>Backups</b> (School → Set-up → Exports and backups): one tap downloads everything. The app reminds you when one is due.</li>
         <li><b>Two-step sign-in</b> (School → You) adds a code from an authenticator app after your password.</li>
         <li><b>No signal:</b> once opened, the app keeps working in the airplane and uploads your changes when you're back online.</li>
         <li><b>Delete my account</b> is on the School tab under You.</li>
@@ -3739,7 +3739,7 @@ const STU3 = { q: "", ins: "", st: "cur", sel: null, view: null, data: null, bks
 function stu3Bind() { const v = $("#v-home"); if (!v || v.dataset.b3) return; v.dataset.b3 = "1"; STU3.view = STU3.view || store.get("ckr:stuView", "table");
   $("#addStuBtn").onclick = () => { v.classList.add("adding"); setTimeout(() => { const n = $("#newName"); if (n) n.focus(); }, 50); };
   $("#addStuClose").onclick = () => v.classList.remove("adding");
-  $("#stuImport").onclick = () => { store.set("ckr:setcat", "students"); location.hash = "school"; };
+  $("#stuImport").onclick = () => { store.set("ckr:setcat", "school"); location.hash = "school"; };
   $("#stuQ").oninput = e => { STU3.q = e.target.value.trim().toLowerCase(); stu3Paint(); };
   $("#stuIns").onchange = e => { STU3.ins = e.target.value; stu3Paint(); };
   $("#stuSt").onchange = e => { STU3.st = e.target.value; stu3Paint(); };
@@ -3782,7 +3782,7 @@ async function setSelfBook(x, v, el) { const { error } = await SB.from("students
   const nm = x.createdBy === ME ? "you haven't" : `${(mname(x.createdBy) || "their instructor").split(" ")[0]} hasn't`;
   bkToast(hrs === false ? `${x.name.split(" ")[0]} can book open hours, but ${nm} set weekly hours yet, so nothing shows. Set them under School → You → My hours.` : `${x.name.split(" ")[0]} can book open hours now.`, null, hrs === false ? 9 : undefined); }
 async function setWantsMore(x, v, el) { const { error } = await SB.from("students").update({ wants_more: v }).eq("id", x.id); if (error) { if (el) el.checked = !v; return alertMsg(/wants_more|schema cache|column/i.test(error.message || "") ? "Open-flight notices need the latest database update (schema.sql)." : errText(error)); }
-  x.wantsMore = v; const off = v && fsOf().mode === "off"; bkToast(!v ? `No more open-flight notices for ${x.name.split(" ")[0]}.` : off ? `Saved, but the school has Filling open slots set to Do nothing, so no offers go out. The owner can change it in Set-up → Filling open slots.` : `${x.name.split(" ")[0]} will hear about open flights${fsOf().mode === "ask" ? " (after the instructor says yes to offering the time)" : ""}.`, null, off ? 9 : undefined); }
+  x.wantsMore = v; const off = v && fsOf().mode === "off"; bkToast(!v ? `No more open-flight notices for ${x.name.split(" ")[0]}.` : off ? `Saved, but the school has Filling open slots set to Do nothing, so no offers go out. The owner can change it in Set-up → Scheduling → Filling empty slots.` : `${x.name.split(" ")[0]} will hear about open flights${fsOf().mode === "ask" ? " (after the instructor says yes to offering the time)" : ""}.`, null, off ? 9 : undefined); }
 const ckrMode = x => ((notesOf(x).mode || {}).v === "checkride");
 const ckrChip = x => ckrMode(x) ? `<span class="hchip ckrm" title="Checkride mode: Resume goes to checkride prep">Checkride mode</span>` : "";
 async function setCkrMode(x, on) { await changeNotes(x, n => { n.mode = { v: on ? "checkride" : "training", at: Date.now(), by: ME }; }); }
@@ -6410,14 +6410,14 @@ const WHATS_NEW = ["<b>People directory</b> (Office → People): one profile per
 const WN23 = [
   { r: "office", n: "billing", t: "<b>Billing in one tap:</b> Billing → To bill shows each finished flight's Hobbs and an estimated charge. Check it, tap <b>Bill</b>." },
   { r: "office", n: "billing", t: "<b>Charge someone</b> and <b>Record a payment</b> are short forms on your home page and at the top of Billing. The rate fills in for you." },
-  { r: "admin", n: "billing", t: "<b>Choose how students pay</b> (Set-up → Money and payments): cash, check, Zelle, Venmo, PayPal, bank transfer or card through your own Stripe account." },
+  { r: "admin", n: "billing", t: "<b>Choose how students pay</b> (Set-up → Billing and payments): cash, check, Zelle, Venmo, PayPal, bank transfer or card through your own Stripe account." },
   { r: "admin", n: "finances", t: "<b>Finances:</b> money in, costs, profit, who owes, and each airplane and instructor, on one page." },
-  { r: "admin", n: "quickbooks", t: "<b>QuickBooks export</b> (Set-up → Money and payments): customers, invoices, payments and expenses as import files." },
+  { r: "admin", n: "quickbooks", t: "<b>QuickBooks export</b> (Set-up → Billing and payments): customers, invoices, payments and expenses as import files." },
   { r: "all", n: "safety", t: "<b>Safety:</b> tap Safety at the bottom of any page to file a report, with or without your name." },
   { r: "maint", n: "work", t: "<b>Work orders:</b> turn a squawk into a work order, log hours and parts, and sign it off." },
   { r: "office", n: "oil", t: "<b>The school's own oil</b> (Aircraft tab): a price per quart, or enter each case or pallet and the app keeps count. Pilots just log quarts." },
   { r: "office", n: "retention", t: "<b>Why a student may quit:</b> tap a name under Students who may quit to see what's behind the score, with holds and instructor notes." },
-  { r: "admin", n: "admin", t: "<b>Your plan</b> (School → Set-up) shows what each plan includes. Every school is free while Clearing Turn is in testing." },
+  { r: "admin", n: "admin", t: "<b>Plan</b> (School → Set-up → Your school) shows what each plan includes. Every school is free while Clearing Turn is in testing." },
   { r: "all", t: "<b>A tidier app:</b> a cleaner top bar, even spacing on every page, and a shorter Help page with search." }];
 /* 2.2: one pop-up per person per update, only the parts that matter to their role (r: all, teach, office, student, renter) */
 const WN22 = [
@@ -7163,7 +7163,7 @@ async function finReadiness(box) { if (!box) return; const sc = school(), now = 
       add(!un.length, ml.mode === "both" ? "Hours or a shop bill for each maintenance job" : "Mechanic hours on each maintenance job", un.length ? `${un.length} job${un.length === 1 ? "" : "s"} in the last 90 days with no hours logged${ml.mode === "both" ? " or bill" : ""}: ${tl(un.map(b => b.aircraft_id))}` : lab.length ? `${fmtH(hrs)} hours logged on ${labAc.size} airplane${labAc.size === 1 ? "" : "s"} in the last 90 days` : "No maintenance jobs in the last 90 days", un.length ? ["", "Mechanics log them from their home page (Hours to log)"] : null);
       add(+ml.rate > 0, "Mechanic's cost per hour", +ml.rate > 0 ? `${money(ml.rate)} an hour` : "Not set, so mechanic hours count as $0", ["set", "Set it in Set-up"]);
       const zero = lab.filter(e => +e.qty > 0 && !(+e.amount > 0)); if (+ml.rate > 0 && zero.length) add(false, "Hours logged before the rate was set", `${zero.length} entr${zero.length === 1 ? "y" : "ies"}, ${fmtH(zero.reduce((n, e) => n + +e.qty, 0))} hours, priced at $0`, ["reprice", `Price them at ${money(ml.rate)} an hour`]); } }
-  add(!!feat("billing"), "Money coming in", feat("billing") ? "Charges and payments are recorded under Billing" : "Billing is off, so lesson and rental income isn't recorded. Turn on Billing (Set-up → Your operation) for profit and loss", null);
+  add(!!feat("billing"), "Money coming in", feat("billing") ? "Charges and payments are recorded under Billing" : "Billing is off, so lesson and rental income isn't recorded. Turn on Billing (Set-up → Features you use) for profit and loss", null);
   add((bud || []).some(b => +b.monthly > 0), "Budgets", (bud || []).filter(b => +b.monthly > 0).length + " categories have a monthly budget", ["bud", "Set budgets"]);
   const n = items.filter(i => !i.ok).length;
   box.innerHTML = `<div class="fin3gh"><div><h3>Is Finances getting everything it needs?</h3><p class="meta">${n ? `${n} thing${n === 1 ? "" : "s"} missing for accurate numbers.` : "Everything's coming in."} Checked from the last 30 to 90 days.</p></div></div>
@@ -10168,7 +10168,7 @@ const TERMS = `<h3 style="font-size:22px">Terms of service</h3>
   <h4 class="lgh">Acceptable use</h4>
   <p style="margin:0">Do not use Clearing Turn to break the law, harass anyone, store content you have no right to store, try to reach another school's data, interfere with the service, or copy or resell the software.</p>
   <h4 class="lgh">Fees</h4>
-  <p style="margin:0">Clearing Turn has four plans: Independent CFI, Small school, Full school and Academy (Part 141). Each plan includes a fixed set of features, listed in the app under Set-up → Your plan, and the app enforces those limits. Clearing Turn is free while in testing. While Clearing Turn is in testing, every plan is free. Fees are billed through Stripe. You can cancel at any time; your plan runs to the end of the period already paid. No fees are charged during testing, so there is nothing to refund. We will give at least 30 days' notice of any price change. Test and demo versions are free and may be reset.</p>
+  <p style="margin:0">Clearing Turn has four plans: Independent CFI, Small school, Full school and Academy (Part 141). Each plan includes a fixed set of features, listed in the app under Set-up → Plan, and the app enforces those limits. Clearing Turn is free while in testing. While Clearing Turn is in testing, every plan is free. Fees are billed through Stripe. You can cancel at any time; your plan runs to the end of the period already paid. No fees are charged during testing, so there is nothing to refund. We will give at least 30 days' notice of any price change. Test and demo versions are free and may be reset.</p>
   <h4 class="lgh">Money between a school and its customers</h4>
   <p style="margin:0">Billing in Clearing Turn records what a school charges and receives. Each school chooses how it takes money: Zelle, Venmo, PayPal, check, cash, bank transfer, its own payment link, or card and bank payments inside the app through the school's own Stripe account. Clearing Turn never holds a school's money and adds no fee to these payments. Disputes over a school's charges are between the school and its customer.</p>
   <h4 class="lgh">Card and bank payments through Stripe</h4>
@@ -14161,12 +14161,32 @@ function bindV30Setup(root) { if (!root) return; bindPayMethods(root); bindQb(ro
   root.querySelectorAll(".setsec > h3.sect").forEach(h => { if (h.querySelector(".plantag")) return; const t = [...h.childNodes].filter(n => !(n.classList && n.classList.contains("setn"))).map(n => n.textContent).join("").trim(); const m = TAGS.find(([re]) => re.test(t)); if (m && planMin(m[1]) !== "cfi") h.insertAdjacentHTML("beforeend", " " + planTag(m[1])); }); }
 
 /* ---------- set-up: a category index above the settings, so the long page is quick to get around ---------- */
-const SET_CATS = [["school", "School basics"], ["access", "People and access"], ["students", "Students"], ["schedule", "Scheduling"], ["safety", "Safety"], ["training", "Training"], ["office", "Office"], ["money", "Money and payments"], ["messages", "Messages and notices"], ["maintenance", "Maintenance"], ["renters", "Renters"], ["prospects", "Prospects"], ["owner", "Owner only"]];
-const SET_TITLE_CAT = [[/^Your plan/, "school"], [/^Bases$/, "school"], [/^How long work takes/, "maintenance"], [/^Your operation/, "school"], [/^Who (sees what|edits|may)|^Pages for each role|permission/i, "access"], [/^Move from another system/, "school"], [/^What students see|^Students and contact|^Import students/, "students"], [/^Booking/, "schedule"], [/^Safety/, "safety"], [/^Mock checkrides/, "training"], [/^Renters$/, "renters"], [/^Public page/, "prospects"], [/^Text and email notices/, "messages"], [/^Owner's view/, "access"], [/^Time off/, "schedule"], [/^Exports/, "school"]];
+const SET_CATS = [["school", "Your school"], ["access", "People and permissions"], ["schedule", "Scheduling"], ["training", "Training"], ["safety", "Safety"], ["money", "Billing and payments"], ["maintenance", "Maintenance"], ["renters", "Renters"], ["prospects", "Prospects and your public page"], ["messages", "Messages and reminders"]];
+// each section by its title: [title, group, plain name shown, owner-only tag]. Groups are named for the job; nothing here changes what a setting does.
+const SET_MAP = [
+  [/^Your plan/, "school", "Plan"], [/^Your operation/, "school", "Features you use"], [/^Bases$/, "school", "Locations (bases)"], [/^Move from another system/, "school", "Bring data from another system"],
+  [/^Import students/, "school", "Import students"], [/^Exports/, "school", "Exports and backups"], [/^Calendar sync/, "school", "Calendar sync", 1],
+  [/^Who sees what/, "access", "What each role can see"], [/^Pages for each role/, "access", "Pages each role sees"], [/^Who may change settings/, "access", "Who can change settings"], [/^Who edits/, "access", "Who edits the syllabus"],
+  [/^Owner's view/, "access", "Owner's view of students"], [/^Maintenance team/, "access", "Maintenance team"], [/^Students and contact/, "access", "Student contact details"],
+  [/^Booking/, "schedule", "Booking rules"], [/^Time off/, "schedule", "Time off"], [/^Open flights/, "schedule", "Open flights"], [/^Filling open slots/, "schedule", "Filling empty slots"], [/^Book the same again/, "schedule", "Book the same again"], [/^The 8-hour rule/, "schedule", "Instructor duty limit (8 hours)"],
+  [/^Part 61 or Part 141/, "training", "Part 61 or Part 141"], [/^Stage checks/, "training", "Stage checks"], [/^Checkride readiness/, "training", "Checkride readiness"], [/^Mock checkrides/, "training", "Mock checkrides"], [/^Instructor tools/, "training", "Instructor tools"],
+  [/^What students see/, "training", "What students see"], [/^Students likely to quit/, "training", "Students likely to quit"],
+  [/^Safety minimums/, "safety", "Weather minimums"], [/^School rules and requirements/, "safety", "School rules"], [/^School safety rules/, "safety", "Safety rules"], [/^Safety reports/, "safety", "Safety reports and risk check"],
+  [/^How Hobbs times are checked/, "money", "Checking Hobbs times"], [/^How students pay/, "money", "How students pay"], [/^Fuel, oil and receipts/, "money", "Fuel, oil and receipts"], [/^QuickBooks/, "money", "QuickBooks export"], [/^Goals on the charts/, "money", "Goals on the charts", 1],
+  [/^Work orders/, "maintenance", "Work orders"], [/^Parts on hand/, "maintenance", "Parts on hand"], [/^How long work takes/, "maintenance", "How long work takes"], [/^Shop labor/, "maintenance", "Shop labor rate"], [/^QR stickers/, "maintenance", "QR stickers"],
+  [/^Renters$/, "renters", "Renting on or off"], [/^Requirements to rent/, "renters", "Requirements to rent"], [/^Club rules as a PDF/, "renters", "Club rules (PDF)"], [/^Renter conveniences/, "renters", "Renter conveniences"],
+  [/^Public page/, "prospects", "Public page"], [/^Prospect page design/, "prospects", "Page design"], [/^Prospect page and first flight/, "prospects", "First flight"], [/^Pick a discovery-flight time/, "prospects", "Discovery-flight times"], [/^Gift certificates/, "prospects", "Gift certificates"], [/^Sign-up form/, "prospects", "Sign-up form"],
+  [/^Text and email notices/, "messages", "Text and email notices"], [/^Standard messages/, "messages", "Standard messages"], [/^Reminders/, "messages", "Reminders"], [/^Weekly summary/, "messages", "Weekly summary", 1],
+  [/^Scan a driver's license/, "access", "Scan a driver's license"]];
+const SET_TITLE_CAT = SET_MAP.map(([re, k]) => [re, k]);
 // Set-up as two panes: categories on the left (a scrolling row of chips on phones), one category's settings at a time on the right
 function bindSetCats(root) { if (!root || root.querySelector(".setlayout")) return; const ss = root.querySelector(".setsearch"); if (!ss) return;
   const secs = [...root.querySelectorAll(".setsec")].filter(x => !x.closest(".mysets") && !x.classList.contains("mysets")); if (secs.length < 3) return;
-  secs.forEach(x => { const h = x.querySelector("h3"), t = h ? [...h.childNodes].filter(n => !(n.classList && (n.classList.contains("setn") || n.classList.contains("plantag")))).map(n => n.textContent).join("").trim() : ""; const m = SET_TITLE_CAT.find(([re]) => re.test(t)); if (!x.dataset.sg || m) x.dataset.sg = m ? m[1] : x.dataset.sg || "school"; x.dataset.st = t; });
+  secs.forEach(x => { const h = x.querySelector("h3"), t = h ? [...h.childNodes].filter(n => !(n.classList && (n.classList.contains("setn") || n.classList.contains("plantag")))).map(n => n.textContent).join("").trim() : ""; const m = SET_MAP.find(([re]) => re.test(t));
+    if (!x.dataset.sg || m) x.dataset.sg = m ? m[1] : SET_CATS.some(([k]) => k === x.dataset.sg) ? x.dataset.sg : "school";
+    let shown = t; if (m && h) { const tn = [...h.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); if (tn && m[2] && tn.textContent.trim() !== m[2]) { tn.textContent = m[2] + (/\s$/.test(tn.textContent) ? " " : ""); shown = m[2]; } if (m[3] && !h.querySelector(".ownertag")) h.insertAdjacentHTML("beforeend", ` <span class="plantag ownertag">Owner</span>`); }
+    x.dataset.st = shown; x.dataset.so = m ? SET_MAP.indexOf(m) : 999; });
+  secs.sort((p1, p2) => (+p1.dataset.so) - (+p2.dataset.so));
   const have = SET_CATS.filter(([k]) => secs.some(x => x.dataset.sg === k)); let cur = store.get("ckr:setcat", "school"); if (!have.some(([k]) => k === cur)) cur = have[0][0];
   const lay = document.createElement("div"), aside = document.createElement("aside"), main = document.createElement("div"); lay.className = "setlayout";
   aside.className = "setside"; main.className = "setmain"; ss.parentNode.insertBefore(lay, ss); aside.appendChild(ss); const saved = root.querySelector(".setsaved"); if (saved) aside.appendChild(saved);
