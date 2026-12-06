@@ -2411,6 +2411,19 @@ html body.stumode main.wrap{max-width:1440px;padding-left:32px;padding-right:32p
 .usermenu .umlink:hover{background:var(--bg)}.usermenu .umlink .umi svg{width:18px;height:18px}
 /* the page footer: only Report a problem and Privacy · Terms; Ask the school and Safety live in the account menu */
 html body .appfoot>#stuAskBtn:not(#z),html body .appfoot>#safetyBtn:not(#z),html body .appfoot>#reqBtn:not(#z){display:none!important}
+/* homework: groups by lesson, one checkbox per item, Refresh and Practice at the top */
+.hw2top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px 16px;flex-wrap:wrap;margin-bottom:10px}.hw2acts{display:flex;gap:8px;flex-wrap:wrap}
+.hw2tabs{margin:0 0 10px}.hw2h{margin:12px 0 6px}
+.hw2g{border:1px solid var(--line);border-radius:12px;margin:0 0 8px;background:var(--sheet)}.hw2g>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;list-style:none}
+.hw2g>summary::-webkit-details-marker{display:none}.hw2g>summary>span:first-child::before{content:"▸";display:inline-block;width:16px;color:var(--mute);transition:transform .15s}.hw2g[open]>summary>span:first-child::before{transform:rotate(90deg)}
+.hw2n{font-size:12.5px;font-weight:600;color:var(--acc,#6366f1);white-space:nowrap}.hw2n.zero{color:var(--mute);font-weight:500}
+.hw2g>.hw2{margin:0 14px}.hw2g>.hw2:last-child{padding-bottom:12px}
+.hw2{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.hw2list>.hw2:first-child{border-top:0}
+.hw2 .hwck{width:20px;height:20px;margin:1px 0 0;flex:none;cursor:pointer;accent-color:var(--acc,#6366f1)}
+.hw2m{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.hw2t{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.hw2m p{margin:4px 0 0}
+.hw2.ticked .hw2t b,.hw2.ticked.note b{text-decoration:line-through;color:var(--mute)}.hw2.ticked{opacity:.75}
+.hw2more>summary{cursor:pointer;color:var(--acc,#6366f1);font-size:13px;width:max-content;margin-top:2px}.hw2more .reslist{margin-top:4px}
+.hw2notes{border:1px solid var(--line);border-radius:12px;padding:2px 14px;margin:0 0 10px;background:color-mix(in srgb,#2e9e5b 7%,var(--sheet))}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -9978,22 +9991,34 @@ function renderStudentApp() {
   else if (STU_TAB === "me") { body.innerHTML = `<p class="meta">Loading…</p>`; renderStuMe(body).then(() => { if (!body.isConnected || STU_TAB !== "me") return; const d = document.createElement("div"); d.className = "stucard"; body.appendChild(d); renderCalSync(d).catch(() => {}); }); }
   if (STU_TAB === "upcoming" && (v && v.features || {}).schedule && stuSee("schedule")) stuBookingsHtml().then(h => { if (h && body.isConnected && STU_TAB === "upcoming") body.insertAdjacentHTML("afterbegin", h); });
 }
+// Homework: what to look at first, in small groups by lesson. Only the box ticks an item. Ticked items stay where
+// they are (so a mis-tap is easy to undo) until Refresh moves them to Done. A Practice button for when studying is done.
+const HW = { tab: "todo", keep: new Map(), open: null };
 function renderStuHomework(body, v) {
   if (!v) { body.innerHTML = stuHomeHtml(null); return; }
-  const all = v.homework || [], open = all.filter(z => !hwTicked(z)), done = all.filter(hwTicked);
-  const fix = open.filter(z => z.kind !== "prep" && !z.note), notes = open.filter(z => z.note), prep = open.filter(z => z.kind === "prep");
-  const byLesson = [...new Set(prep.map(z => z.lesson || ""))];
-  const box = z => `<input type="checkbox" class="hwck" data-hwck="${esc(hwId(z))}" ${hwTicked(z) ? "checked" : ""} aria-label="Mark ${esc(z.title || "notes")} reviewed">`;
-  const row = z => z.note ? `<label class="hwitem note">${box(z)}<div><b>Notes from ${esc(z.from)}</b><p style="margin:4px 0 0">${esc(z.note)}</p></div></label>`
-    : `<div class="hwitem"><label class="hwhead">${box(z)}<span><b>${esc(z.title)}</b>${z.why ? `<span class="hwwhy">${esc(z.why)}</span>` : ""}${z.from ? `<span class="meta"> · ${esc(z.from)}</span>` : ""}</span></label>
-      <div class="hwbody"><p style="margin:4px 0 0">Read: ${esc(stuRefs(v, z.src).join("; ") || "Your instructor will point you to a source")}</p><p class="meta" style="margin:2px 0 0">${esc(z.practice || "")}</p><div class="hwres" data-hwres="${esc(z.k)}"></div></div></div>`;
-  const nothing = !open.length;
-  body.innerHTML = `<div class="stucard"><span class="sk">Homework</span><p class="meta" style="margin:2px 0 8px">Review each one, then tick it off. If a later lesson shows an area still needs work, it comes back here by itself.</p>
-    ${nothing ? `<p>${all.length ? "All done. Nice work!" : "Nothing to review right now. Nice work!"}</p>` : ""}
-    ${fix.length || notes.length ? `<p class="sk2">Work on${fix.length ? ` (${fix.length})` : ""}</p>${notes.map(row).join("")}${fix.map(row).join("")}` : ""}
-    ${byLesson.map(ln => `<p class="sk2">Get ready: ${esc(ln)}</p>${prep.filter(z => (z.lesson || "") === ln).map(row).join("")}`).join("")}
-    ${done.length ? `<details class="hwdone"><summary>Done (${done.length})</summary>${done.map(z => `<label class="hwitem small">${box(z)}<span>${esc(z.title || "Notes from " + (z.from || "your instructor"))}</span></label>`).join("")}</details>` : ""}</div>`;
-  body.querySelectorAll("[data-hwck]").forEach(c => c.onchange = async () => { await hwTick(c.dataset.hwck, c.checked); const o = body.querySelector(".hwdone"), keep = o && o.open; renderStuHomework(body, v); const n = body.querySelector(".hwdone"); if (n && keep) n.open = true; });
+  const all = v.homework || [], inTodo = z => HW.keep.has(hwId(z)) ? HW.keep.get(hwId(z)) === "todo" : !hwTicked(z);
+  const todo = all.filter(inTodo), done = all.filter(z => !inTodo(z)), left = todo.filter(z => !hwTicked(z)).length, moved = all.filter(z => HW.keep.has(hwId(z)) && (HW.keep.get(hwId(z)) === "todo") === hwTicked(z)).length;
+  const notes = todo.filter(z => z.note), prep = todo.filter(z => !z.note && z.kind === "prep"), fix = todo.filter(z => !z.note && z.kind !== "prep");
+  const groups = []; [[prep, "Get ready"], [fix, ""]].forEach(([L, pre]) => L.forEach(z => { const k = (pre ? pre + ": " : "") + (z.lesson || z.from || "Other"); let g = groups.find(x => x.k === k); if (!g) groups.push(g = { k, prep: !!pre, items: [] }); g.items.push(z); }));
+  if (!HW.open) HW.open = new Set(groups.slice(0, 1).map(g => g.k));
+  const practice = (v.features || {}).practice !== false && stuSee("practice");
+  const box = z => `<input type="checkbox" class="hwck" data-hwck="${esc(hwId(z))}" ${hwTicked(z) ? "checked" : ""} aria-label="Done: ${esc(z.title || "notes from " + (z.from || "your instructor"))}">`;
+  const item = z => z.note ? `<div class="hw2 note ${hwTicked(z) ? "ticked" : ""}">${box(z)}<div class="hw2m"><b>Notes from ${esc(z.from || "your instructor")}</b><p>${esc(z.note)}</p></div></div>`
+    : `<div class="hw2 ${hwTicked(z) ? "ticked" : ""}">${box(z)}<div class="hw2m"><div class="hw2t"><b>${esc(z.title)}</b>${z.why ? `<span class="hwwhy">${esc(z.why)}</span>` : ""}</div>
+      <span class="meta">Read: ${esc(stuRefs(v, z.src).join("; ") || "your instructor will point you to a source")}</span>
+      ${z.practice || z.k ? `<details class="hw2more"><summary>More</summary>${z.practice ? `<p class="meta">${esc(z.practice)}</p>` : ""}<div class="hwres" data-hwres="${esc(z.k || "")}"></div></details>` : ""}</div></div>`;
+  const grp = g => { const n = g.items.filter(z => !hwTicked(z)).length; return `<details class="hw2g" data-hwg="${esc(g.k)}" ${HW.open.has(g.k) ? "open" : ""}><summary><span><b>${esc(g.k)}</b></span><span class="hw2n ${n ? "" : "zero"}">${n ? n + " to do" : "all ticked"}</span></summary>${g.items.map(item).join("")}</details>`; };
+  body.innerHTML = `<div class="stucard hw2card"><div class="hw2top"><div><span class="sk">Homework</span><p class="meta" style="margin:2px 0 0">${left ? `<b>${left}</b> to review.` : "Nothing left to review."} Tick the box when you've studied one, then tap Refresh to move it to Done.</p></div>
+      <div class="hw2acts"><button type="button" class="btn" id="hwRef" ${moved ? "" : "disabled"}>↻ Refresh${moved ? ` (${moved})` : ""}</button>${practice ? `<button type="button" class="btn pri" id="hwPrac">Practice what you studied</button>` : ""}</div></div>
+    <div class="segtabs hw2tabs" role="tablist"><button type="button" role="tab" data-hwt="todo" class="${HW.tab === "todo" ? "on" : ""}">To do (${todo.length})</button><button type="button" role="tab" data-hwt="done" class="${HW.tab === "done" ? "on" : ""}">Done (${done.length})</button></div>
+    ${HW.tab === "done" ? (done.length ? `<div class="hw2list">${done.map(item).join("")}</div>` : `<p class="meta">Nothing done yet. Ticked items land here when you tap Refresh.</p>`)
+      : todo.length ? `${notes.length ? `<div class="hw2list hw2notes">${notes.map(item).join("")}</div>` : ""}${groups.map((g, i) => (i === 0 || groups[i - 1].prep !== g.prep ? `<p class="sk2 hw2h">${g.prep ? "Get ready for your next lessons" : "Work on, from earlier lessons"}</p>` : "") + grp(g)).join("")}` : `<p>${all.length ? "All done. Nice work!" : "Nothing to review right now. Nice work!"}</p>`}
+    <p class="meta" style="margin:10px 0 0">If a later lesson shows an area still needs work, it comes back here by itself.</p></div>`;
+  body.querySelectorAll("[data-hwck]").forEach(c => c.onchange = async () => { const id = c.dataset.hwck; if (!HW.keep.has(id)) HW.keep.set(id, HW.tab === "done" ? "done" : "todo"); await hwTick(id, c.checked); renderStuHomework(body, v); });
+  body.querySelectorAll("[data-hwg]").forEach(d => d.ontoggle = () => { d.open ? HW.open.add(d.dataset.hwg) : HW.open.delete(d.dataset.hwg); });
+  body.querySelectorAll("[data-hwt]").forEach(b => b.onclick = () => { HW.tab = b.dataset.hwt; renderStuHomework(body, v); });
+  $("#hwRef").onclick = () => { HW.keep.clear(); renderStuHomework(body, v); bkToast("Done items moved."); };
+  const pr = $("#hwPrac"); if (pr) pr.onclick = () => { STU_TAB = "practice"; renderStudentApp(); scrollTo(0, 0); };
   fillResources(body, v);
 }
 function renderStuUpcoming(body, v) {
