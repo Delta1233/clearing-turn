@@ -2510,15 +2510,17 @@ ul.stulist.bk2{padding-left:0;list-style:none}.billtab{width:100%;border-collaps
 @media (max-width:560px){.avday{grid-template-columns:1fr}.avwrow{grid-template-columns:30px 1fr}.avwrow .avwt{grid-column:2}}
 .renthome2 .rentmine{display:flex;gap:10px;align-items:center;justify-content:space-between;border:0;padding-left:0;padding-right:0}.renthome2 .rentmine>span:first-child{display:flex;flex-direction:column;gap:2px}.renthome2 .rmact{display:flex;gap:14px;flex:none}
 .renthome2 #rentAgain>div{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.renthome2 #rentAgain span{font-size:13px;opacity:.8}
-.renthome2 .oftoday>.ofsec+.ofsec,#rentStatus>.ofsec+.ofsec,#rentStatus>.ofsec+details,#rentStatus>details+.ofsec{margin-top:16px}#rentStatus details.ofsec>summary{cursor:pointer;list-style:none}#rentStatus details.ofsec>summary::-webkit-details-marker{display:none}
+.renthome2 .oftoday>.ofsec+.ofsec,.renthome2 [data-rs]+.ofsec+.ofsec,.renthome2 [data-rs]+.ofsec+details,.renthome2 [data-rs]+details+.ofsec{margin-top:16px}.renthome2 details.ofsec[data-rs]>summary{cursor:pointer;list-style:none}.renthome2 details.ofsec[data-rs]>summary::-webkit-details-marker{display:none}
 .rentcal.stucard{margin-top:0}
-#rentStatus details.ofsec>summary h3::after{content:"Show";float:right;font-size:13px;font-weight:500;color:var(--accent,#4f46e5)}#rentStatus details.ofsec[open]>summary h3::after{content:"Hide"}
+.renthome2 details.ofsec[data-rs]>summary h3{display:flex;justify-content:space-between;width:100%}.renthome2 details.ofsec[data-rs]>summary h3::after{content:"Show";font-size:13px;font-weight:500;color:var(--accent,#4f46e5)}.renthome2 details.ofsec[data-rs][open]>summary h3::after{content:"Hide"}
 .rentsched .rbusy{cursor:default;border:0;font:inherit}.rentsched .sbbar.rbusy.taken,.rentsched .swchip.rbusy.taken{background:color-mix(in srgb,var(--mute) 22%,var(--sheet));color:var(--mute)}
 .rentsched .sbbar.rbusy.hold,.rentsched .swchip.rbusy.hold{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--mute) 22%,var(--sheet)) 0 6px,color-mix(in srgb,var(--mute) 12%,var(--sheet)) 6px 12px);color:var(--mute)}
 .rentsched .sbbar.rbusy.mine,.rentsched .swchip.rbusy.mine{cursor:pointer;background:color-mix(in srgb,#3b6fd8 16%,var(--sheet));color:light-dark(#1d3f8a,#b9ccf5);box-shadow:inset 3px 0 0 #3b6fd8}
 .rentsched .swchip.rbusy{display:flex;gap:4px;align-items:center;padding:3px 6px;border-radius:6px;font-size:12px;margin-bottom:3px}.rentsched .swcell{cursor:pointer}
 .rkey{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}.rkey i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:6px}.rkey .k-mine{background:color-mix(in srgb,#3b6fd8 30%,var(--sheet));box-shadow:inset 3px 0 0 #3b6fd8}.rkey .k-taken{background:color-mix(in srgb,var(--mute) 28%,var(--sheet))}.rkey .k-open{background:var(--sheet);border:1px solid var(--line)}
 .rentsched .daystrip button:disabled{opacity:.4;cursor:default}
+#v-stu .pgtitle.dchost{position:relative;justify-content:space-between}#v-stu .pgtitle .dcust{position:static!important;margin:0 0 0 auto!important;width:auto!important;height:auto!important;padding:6px 10px!important}
+.seeins{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.seeins .ckl>span{display:flex;flex-direction:column;gap:2px}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -13491,7 +13493,7 @@ function mxWeeklyReminder() { const c = caps(); if (!c.maint || !uiOn("mx.weekly
    and squawks, finishing a rental like instructors do, receipts, rules only when the school sets them, club rules PDF.
    ===================================================================================== */
 async function fillRentStatus() {
-  const box = $("#rentStatus"); if (!box || !RENT) return; let st = null; try { const { data, error } = await SB.rpc("renter_status"); if (!error) st = data; } catch (e) {}
+  const box = $("[data-rentstatus]"); if (!box || !RENT) return; let st = null; try { const { data, error } = await SB.rpc("renter_status"); if (!error) st = data; } catch (e) {}
   const br = RENT.brand || {}, rr = br.renterRules || {}, days = +rr.days || 0, mo = +rr.checkoutMonths || 0, out = [], reqs = (br.renterReqs || []).filter(r => r.on !== false), mine = br.reqs || {};
   // what it takes to rent here
   if (reqs.length) { const stOf = r => { const z = mine[r.k] || {}; return z.ok && (!z.exp || z.exp >= today()) ? (z.exp && z.exp <= addDays(today(), 30) ? "soon" : "ok") : z.ok ? "expired" : z.at ? "wait" : "miss"; }, L = reqs.map(r => ({ r, s: stOf(r) })), miss = L.filter(z => z.s !== "ok" && z.s !== "soon");
@@ -13510,10 +13512,10 @@ async function fillRentStatus() {
   if (uiOn("ren.account")) out.push(`<details class="stucard"><summary><span class="sk">Recent flights and receipts</span></summary><div id="rRcpt"><p class="meta">Loading…</p></div></details>`);
   if (uiOn("ren.rules")) { const rc = rulesCardHtml("renter"); if (rc) out.push(rc);
     if (String(br.clubRules || "").trim() || br.clubPdf) out.push(`<details class="stucard"><summary><span class="sk">Club rules</span></summary>${String(br.clubRules || "").trim() ? `<ul class="stulist">${String(br.clubRules).split(/\n+/).map(l => l.trim()).filter(Boolean).map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}${br.clubPdf ? `<button class="btn xs ghost" id="rClubPdf">📄 ${esc(br.clubPdf.title || "Club rules (PDF)")}</button>` : ""}</details>`); }
-  if (!box.isConnected) return; box.innerHTML = out.join("");
+  if (!box.isConnected) return; document.querySelectorAll(".renthome2 [data-rs]").forEach(n => n.remove()); box.innerHTML = out.join("");
   // each card becomes a dashboard section (title bar, then rows), like the student dashboard
   box.querySelectorAll(":scope > .stucard").forEach(c => { const sk = c.querySelector(":scope > .sk, :scope > summary > .sk"); if (!sk) return;
-    const sec = document.createElement(c.tagName === "DETAILS" ? "details" : "section"); sec.className = "ofsec " + [...c.classList].filter(k => k !== "stucard").join(" "); if (c.id) sec.id = c.id;
+    const sec = document.createElement(c.tagName === "DETAILS" ? "details" : "section"); sec.className = "ofsec " + [...c.classList].filter(k => k !== "stucard").join(" "); sec.dataset.rs = "1";
     const head = document.createElement(c.tagName === "DETAILS" ? "summary" : "div"); head.className = "ofsech"; head.innerHTML = `<h3>${sk.innerHTML}</h3>`;
     if (c.tagName === "DETAILS") c.querySelector(":scope > summary").remove(); else sk.remove();
     const list = document.createElement("div"); list.className = "oflist"; [...c.childNodes].forEach(n => list.appendChild(n)); if (!list.querySelector(":scope > .ofrow")) { const w = document.createElement("div"); w.className = "ofrow"; [...list.childNodes].forEach(n => w.appendChild(n)); list.appendChild(w); }
@@ -15039,7 +15041,7 @@ async function pubExtras(el, pg, slug, preview) { if (!el || !pg) return; const 
    Saved per person (their own preferences, on every device). The school's role settings still decide what can show.
    ===================================================================================== */
 const DASH_ROOTS = [["#dashHome", "dash", "Dashboard"], ["#ofBody > .ofhome", "office", "Office home"], ["#overview > .ofhome, #acBody > .ofhome", "mx", "Maintenance home"], ["#stBox", "stats", "Statistics"],
-  ["#stuBody", "stu", "Home"], ["#v-stu", "rent", "Home"]];
+  ["#stuBody", "stu", "Home"], ["#v-stu .renthome2", "rent", "Home"]];
 const DASH_ITEM = ".ofstats, .ofquick, .ofsec, .stucard, .stcard, .cvkpis, .cvcard, .mxwork";
 const DASH_BOX = ".ofsec, .stucard, .stcard, .cvcard, .cvkpis, .ofstats, .ofquick, .ofhero, .mxwork, .wgsyn";
 // charts that answer the same kind of question are one widget: [key, name, what it's for, [[card key, view name], ...]]
@@ -15070,7 +15072,7 @@ function dashLabel(el) { const t = s => String(s || "").replace(/\d+/g, "").repl
   return h ? t(h.textContent.split(" · ")[0]).slice(0, 60) : ""; }
 const dashKey = l => l.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
 function dashScopeOf(root) { const r = DASH_ROOTS.find(([sel]) => root.matches(sel)); if (!r) return null;
-  if (r[1] === "stu" && (typeof STU_TAB === "undefined" || STU_TAB !== "home" || RENT)) return null; if (r[1] === "rent") return null; // the renter dashboard is laid out like the student one, not a widget board
+  if (r[1] === "stu" && (typeof STU_TAB === "undefined" || STU_TAB !== "home" || RENT)) return null; if (r[1] === "rent" && !(RENT && rentTab() === "home" && !RENT.cal)) return null;
   if (r[1] === "mx" && !root.querySelector(".mxwork, .fleet, .flgrid")) return null; if (r[1] === "stats" && !root.querySelector(".stwrap")) return null; return { scope: r[1], title: r[2] }; }
 function dashItems(root) { const seen = new Set();
   // a block the page refills on its own (it has an id, like the student's open-slot offers) moves as one widget, so its refills land in the right place
@@ -15151,8 +15153,9 @@ function wgOrderNow(root, scope) { const grid = root.querySelector(".wgrid"), se
 async function wgSave(root, scope, patch) { await loadMyPrefs(); MYPREF.set = { ...(MYPREF.set || {}) }; const all = { ...(MYPREF.set.board || {}) }; all[scope] = { ...dashBoard(scope), ...patch }; MYPREF.set.board = all;
   if (MYPREF.set.dash) { const d = { ...MYPREF.set.dash }; delete d[scope]; MYPREF.set.dash = d; } await saveMyPrefs(); applyDash(root); }
 // the Customize button turns on editing: drag handles, sizes, remove, and Add a widget
-function wgBar(root, sc) { let btn = root.querySelector(":scope .dcust");
-  if (!btn) { const host = root.querySelector(".ofhero, .stutop, .stwrap .sttop"); btn = document.createElement("button"); btn.type = "button"; btn.className = "btn ghost xs dcust";
+function wgBar(root, sc) { const ph = (sc.scope === "stu" || sc.scope === "rent") ? $("#v-stu .pgtitle") : null; // students and renters: Customize sits in the page header
+  let btn = ph ? ph.querySelector(".dcust") : root.querySelector(":scope .dcust");
+  if (!btn) { const host = ph || root.querySelector(".ofhero, .stutop, .stwrap .sttop"); btn = document.createElement("button"); btn.type = "button"; btn.className = "btn ghost xs dcust";
     btn.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg> <span>Customize</span>`;
     btn.title = "Move, resize, add or remove widgets"; if (host) { host.classList.add("dchost"); host.appendChild(btn); } else { btn.classList.add("dcfloat"); root.insertBefore(btn, root.firstChild); } }
   btn.onclick = () => { root.classList.toggle("wedit"); wgBar(root, sc); wgPack(root.querySelector(".wgrid")); if (root.classList.contains("wedit")) { const g = root.querySelector(".wgrid"); if (g) g.scrollIntoView({ behavior: "smooth", block: "start" }); } };
@@ -15848,7 +15851,8 @@ async function renderPerson(body, pid) {
         <div class="row" style="margin-top:8px"><button class="btn xs" data-ofstu="${esc(p.student_id)}">Training details</button></div></section>
       <section class="pcard c-docs"><h3><span class="pci">${ICO.file}</span>Required documents</h3><p class="meta" style="margin:-4px 0 8px">Tick what ${esc(first)} still needs to bring. They see a reminder in the student app until you untick it.</p>
         <div class="reqdocs">${docsOf({ docs: r.docs }).map((z, i) => `<label class="reqdoc ${z.have ? "" : "miss"}"><input type="checkbox" data-rqd="${i}" ${z.have ? "" : "checked"}> <span>${esc(z.name)}</span><span class="tag ${z.have ? "t-green" : "t-check"}">${z.have ? "On file" : "Still needed"}</span></label>`).join("")}</div></section>` : ""}
-      ${isRenterP(p) ? `<section class="pcard c-rent"><h3><span class="pci">${ICO.train}</span>Rental checkouts</h3><p class="meta" style="margin:-4px 0 8px">${esc(first)} sees and can book only these airplanes.</p><div class="ckouts">${(p.checkouts || []).map(id => acList().find(a => a.dbId === id)).filter(Boolean).map(a => `<span class="tag"><i class="cdot" style="background:${acColor(a.dbId)}"></i>${esc(a.tail)}</span>`).join(" ") || `<span class="meta">Not checked out in any airplane yet.</span>`}</div><button class="btn" id="pCheck" style="margin-top:8px">Change checkouts</button></section>` : ""}
+      ${isRenterP(p) ? `<section class="pcard c-rent"><h3><span class="pci">${ICO.train}</span>Rental checkouts</h3><p class="meta" style="margin:-4px 0 8px">${esc(first)} sees and can book only these airplanes.</p><div class="ckouts">${(p.checkouts || []).map(id => acList().find(a => a.dbId === id)).filter(Boolean).map(a => `<span class="tag"><i class="cdot" style="background:${acColor(a.dbId)}"></i>${esc(a.tail)}</span>`).join(" ") || `<span class="meta">Not checked out in any airplane yet.</span>`}</div><button class="btn" id="pCheck" style="margin-top:8px">Change checkouts</button>
+        <div class="seeins"><label class="ckl"><input type="checkbox" id="pSeeIns" ${p.see_ins ? "checked" : ""} ${caps().admin ? "" : "disabled"}> <span><b>Can see which instructor is in each airplane</b><span class="meta">${caps().admin ? "Off: they see booked times as grey blocks only. On: the instructor's name shows on those blocks. Students' names never show." : "Only the owner can change this."}</span></span></label></div></section>` : ""}
       <section class="pcard c-contact"><h3><span class="pci">${ICO.phone}</span>Contact</h3><dl class="pdl">
         <dt>Phone</dt><dd>${fv("phone", p.phone ? `<a href="${telHref(p.phone)}">${esc(p.phone)}</a>` : `<span class="meta">Not given</span>`)}</dd>
         ${p.phone2 || nc.includes("phone2") ? `<dt>Second phone</dt><dd>${fv("phone2", esc(p.phone2))}</dd>` : ""}
@@ -15879,6 +15883,9 @@ async function renderPerson(body, pid) {
   body.querySelectorAll("[data-pacct], #pAcct").forEach(b => b.onclick = () => openAccount(p.student_id));
   const ri = $("#pRentInv"); if (ri) ri.onclick = () => openRenterInvite(p);
   const pc = $("#pCheck"); if (pc) pc.onclick = () => openCheckouts(p);
+  { const si = $("#pSeeIns"); if (si) si.onchange = async () => { const on = si.checked; const { error } = await SB.from("people").update({ see_ins: on }).eq("id", p.id);
+    if (error) { si.checked = !on; return alertMsg(/see_ins|column/i.test(error.message || "") ? "This needs the latest database update (Part 60)." : errText(error)); }
+    p.see_ins = on; bkToast(on ? `${esc(p.name.split(" ")[0])} now sees which instructor is in each airplane.` : `${esc(p.name.split(" ")[0])} sees booked times only.`); }; }
   body.querySelectorAll("[data-gochk]").forEach(b => b.onclick = () => $("#pIds").scrollIntoView({ behavior: "smooth", block: "center" }));
   const verify = async ks => { const { error } = await SB.from("people").update({ needs_check: nc.filter(k => !ks.includes(k)), locked: [...new Set([...(p.locked || []), ...ks])] }).eq("id", p.id); if (error) return alertMsg(errText(error)); await loadPeople(); bkToast(`${ks.length === 1 ? esc(fieldWord(ks[0])) + " is" : ks.length + " fields are"} checked and locked.`); renderOffice(true); };
   body.querySelectorAll("[data-verify]").forEach(b => b.onclick = () => verify([b.dataset.verify]));
@@ -16162,21 +16169,21 @@ async function renderRentCal() {
   const allDay = store.get("ckr:sb24", false), H0 = allDay ? 0 : 6, H1 = allDay ? 24 : 22, HM = (H1 - H0) * 60;
   const minOf = iso => { const x = new Date(iso); return x.getHours() * 60 + x.getMinutes(); }, clk = m => { const h = Math.floor(m / 60) % 24, mi = m % 60; return use24() ? pad2(h) + ":" + pad2(mi) : `${h % 12 || 12}${mi ? ":" + pad2(mi) : ""}${h < 12 ? "a" : "p"}`; };
   const on = (a, d) => busy.filter(z => z.aircraft_id === a.aircraft_id && dayOf(z.starts) <= d && dayOf(z.ends) >= d).sort((x, y) => String(x.starts).localeCompare(String(y.starts)));
-  const what = z => z.mine ? "Your rental" : z.hold ? "Not available" : "Booked";
+  const what = z => z.mine ? "Your rental" : z.hold ? "Not available" : z.ins ? z.ins : "Booked";
   const title = v === "wboard" ? `${new Date(wk0 + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" })} – ${new Date(days[6] + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}` : new Date(d0 + "T12:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
   const mineN = busy.filter(z => z.mine && (v === "wboard" ? days.includes(dayOf(z.starts)) : dayOf(z.starts) === d0)).length;
   let body = "";
   if (v === "board") { const d = d0, nowM = d === today() ? minOf(new Date().toISOString()) : -1, x = m => (100 * (Math.max(H0 * 60, Math.min(H1 * 60, m)) - H0 * 60) / HM).toFixed(3) + "%";
     const row = a => { const list = on(a, d); return `<div class="sbrow ac"><div class="sbhead"><i class="cdot" style="background:${rentAcCol(a)}"></i><span><b>${esc(a.tail)}</b><span class="meta">${esc(a.model || "")}</span></span></div>
       <div class="sbtrack can" data-rtrack="${esc(a.aircraft_id)}" style="--n:1">${nowM > H0 * 60 ? `<span class="sbpast" style="width:${x(nowM)}"></span>` : ""}${list.map(z => { const s0 = dayOf(z.starts) < d ? 0 : minOf(z.starts), e0 = dayOf(z.ends) > d ? 1440 : minOf(z.ends); if (e0 <= H0 * 60 || s0 >= H1 * 60) return "";
-        return `<${z.mine ? "button" : "span"} class="sbbar rbusy ${z.mine ? "mine" : z.hold ? "hold" : "taken"}" ${z.mine ? `data-rmine="${esc(z.booking_id)}" data-rmac="${esc(a.aircraft_id)}" data-rmd="${esc(dayOf(z.starts))}"` : ""} style="left:${x(s0)};width:calc(${x(e0)} - ${x(s0)} - 3px);top:3px;height:calc(100% - 6px)" title="${esc(what(z) + " " + hhmm(z.starts) + "–" + hhmm(z.ends))}"><b>${what(z)}</b><span>${esc(clk(s0))}–${esc(clk(e0))}</span></${z.mine ? "button" : "span"}>`; }).join("")}${nowM >= H0 * 60 && nowM <= H1 * 60 ? `<span class="sbnow" style="left:${x(nowM)}"></span>` : ""}</div></div>`; };
+        return `<${z.mine ? "button" : "span"} class="sbbar rbusy ${z.mine ? "mine" : z.hold ? "hold" : "taken"}" ${z.mine ? `data-rmine="${esc(z.booking_id)}" data-rmac="${esc(a.aircraft_id)}" data-rmd="${esc(dayOf(z.starts))}"` : ""} style="left:${x(s0)};width:calc(${x(e0)} - ${x(s0)} - 3px);top:3px;height:calc(100% - 6px)" title="${esc(what(z) + " " + hhmm(z.starts) + "–" + hhmm(z.ends))}"><b>${esc(what(z))}</b><span>${esc(clk(s0))}–${esc(clk(e0))}</span></${z.mine ? "button" : "span"}>`; }).join("")}${nowM >= H0 * 60 && nowM <= H1 * 60 ? `<span class="sbnow" style="left:${x(nowM)}"></span>` : ""}</div></div>`; };
     const hours = [...Array(H1 - H0)].map((_, i) => H0 + i);
     body = `<div class="sbbar0"><span class="meta">Tap an open spot to book that hour. Grey is taken.</span><label class="ckl sb24"><input type="checkbox" id="rcAll" ${allDay ? "checked" : ""}> <span>Show all 24 hours</span></label></div>
       <div class="sbscroll"><div class="sb" style="--hours:${H1 - H0}"><div class="sbtop"><div class="sbcorner"></div><div class="sbhours">${hours.map(h => `<span>${use24() ? pad2(h) : (h % 12 || 12) + (h < 12 ? "a" : "p")}</span>`).join("")}</div></div>
       <div class="sbgrp"><span>Airplanes</span></div>${RENT.fleet.map(row).join("") || `<p class="meta" style="padding:14px">You're not checked out in any of our airplanes yet. Call the office to set up a checkout flight.</p>`}</div></div>`;
   } else {
     const cell = (a, d) => { const list = on(a, d).filter(z => dayOf(z.starts) === d || d === days[0]);
-      return `<div class="swcell ${d === today() ? "today" : ""} ${d < today() ? "past" : ""}" data-rwday="${d}">${list.map(z => `<span class="swchip rbusy ${z.mine ? "mine" : z.hold ? "hold" : "taken"}"><b>${esc(clk(dayOf(z.starts) < d ? 0 : minOf(z.starts)))}</b> ${z.mine ? "Yours" : z.hold ? "Not avail." : "Booked"}</span>`).join("")}${!list.length && d >= today() ? `<span class="swopen">Open</span>` : ""}</div>`; };
+      return `<div class="swcell ${d === today() ? "today" : ""} ${d < today() ? "past" : ""}" data-rwday="${d}">${list.map(z => `<span class="swchip rbusy ${z.mine ? "mine" : z.hold ? "hold" : "taken"}"><b>${esc(clk(dayOf(z.starts) < d ? 0 : minOf(z.starts)))}</b> ${z.mine ? "Yours" : z.hold ? "Not avail." : z.ins ? esc(String(z.ins).split(" ")[0]) : "Booked"}</span>`).join("")}${!list.length && d >= today() ? `<span class="swopen">Open</span>` : ""}</div>`; };
     body = `<div class="sbbar0"><span class="meta">Tap a day to see it hour by hour and book.</span></div><div class="sbscroll"><div class="sw"><div class="swtop"><div class="sbcorner"></div>${days.map(d => `<button class="swday ${d === today() ? "today" : ""}" data-rwday="${d}"><span>${esc(new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short" }))}</span><b>${+d.slice(8)}</b></button>`).join("")}</div>
       <div class="swgrp"><span>Airplanes</span></div>${RENT.fleet.map(a => `<div class="swrow"><div class="sbhead"><i class="cdot" style="background:${rentAcCol(a)}"></i><span><b>${esc(a.tail)}</b><span class="meta">${esc(a.model || "")}</span></span></div>${days.map(d => cell(a, d)).join("")}</div>`).join("")}</div></div>`; }
   el.innerHTML = `${rentHeadHtml()}<div class="card schedcard sch3 rentsched">
@@ -16186,7 +16193,7 @@ async function renderRentCal() {
         <button class="btn pri" id="rcNew">Book a rental</button></div></div>
     ${v === "board" ? `<div class="daystrip">${days.map(d => { const n = busy.filter(z => z.mine && dayOf(z.starts) === d).length; return `<button data-rwday="${d}" class="${d === d0 ? "sel" : ""} ${d === today() ? "today" : ""}" ${d < today() ? "disabled" : ""}><span>${new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "narrow" })}</span><b>${+d.slice(8)}</b><i class="${n ? "on" : ""}"></i></button>`; }).join("")}</div>` : ""}
     ${body}
-    <p class="meta wtkey rkey"><span><i class="k-mine"></i>Yours: tap to change</span><span><i class="k-taken"></i>Taken</span><span><i class="k-open"></i>Open: tap to book</span></p></div>`;
+    <p class="meta wtkey rkey"><span><i class="k-mine"></i>Yours: tap to change</span><span><i class="k-taken"></i>${busy.some(z => z.ins) ? "Taken (instructor's name when one is flying)" : "Taken"}</span><span><i class="k-open"></i>Open: tap to book</span></p></div>`;
   wireRentTabs(el);
   const go = d => { C.day = d < today() ? today() : d; renderRentCal(); };
   $("#rcPrev").onclick = () => go(addDays(d0, v === "board" ? -1 : -7)); $("#rcNext").onclick = () => go(addDays(d0, v === "board" ? 1 : 7));
@@ -16240,7 +16247,7 @@ async function renderRenterApp() {
   const nm = ((me.data || {}).nickname || (me.data || {}).name || "there").split(" ")[0], days = [...Array(7)].map((_, i) => addDays(from, i)), H0 = 0, H1 = 24;
   const busyOn = (ac, d) => RENT.busy.filter(z => z.aircraft_id === ac && new Date(z.starts) < new Date(addDays(d, 1) + "T00:00") && new Date(z.ends) > new Date(d + "T00:00"));
   const mine = RENT.busy.filter(z => z.mine && new Date(z.ends) > new Date()).sort((x, y) => String(x.starts).localeCompare(String(y.starts)));
-  const segs = (ac, d) => { const day0 = new Date(d + "T00:00"); return busyOn(ac, d).map(z => { const s = Math.max(H0, (new Date(z.starts) - day0) / 36e5), e = Math.min(H1, (new Date(z.ends) - day0) / 36e5); return e > s ? `<i class="${z.mine ? "mine" : z.hold ? "hold" : ""}" style="left:${(s - H0) / (H1 - H0) * 100}%;width:${(e - s) / (H1 - H0) * 100}%" title="${z.mine ? "Your booking" : z.hold ? "Not available" : "Booked"} ${hhmm(z.starts)}–${hhmm(z.ends)}"></i>` : ""; }).join(""); };
+  const segs = (ac, d) => { const day0 = new Date(d + "T00:00"); return busyOn(ac, d).map(z => { const s = Math.max(H0, (new Date(z.starts) - day0) / 36e5), e = Math.min(H1, (new Date(z.ends) - day0) / 36e5); return e > s ? `<i class="${z.mine ? "mine" : z.hold ? "hold" : ""}" style="left:${(s - H0) / (H1 - H0) * 100}%;width:${(e - s) / (H1 - H0) * 100}%" title="${z.mine ? "Your booking" : z.hold ? "Not available" : z.ins ? esc(z.ins) : "Booked"} ${hhmm(z.starts)}–${hhmm(z.ends)}"></i>` : ""; }).join(""); };
   const tl = z => (RENT.fleet.find(q => q.aircraft_id === z.aircraft_id) || {}).tail || z.tail || "", nx = mine[0], tab = rentTab();
   const spell = iso => new Date(iso).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) + " at " + hhmm(iso);
   const inDays = iso => { const n = Math.round((new Date(dayOf(iso) + "T12:00") - new Date(today() + "T12:00")) / 864e5); return n <= 0 ? "today" : n === 1 ? "tomorrow" : "in " + n + " days"; };
@@ -16265,7 +16272,7 @@ async function renderRenterApp() {
       ${homeSec("Airplanes this week", `<div class="ofrow"><div class="rentnav"><button class="btn ghost" id="rPrev" ${from <= today() ? "disabled" : ""} aria-label="Earlier">‹</button><b>${esc(new Date(from + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }))} – ${esc(new Date(to + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }))}</b><button class="btn ghost" id="rNext" aria-label="Later">›</button></div>
         <p class="meta" style="margin:4px 0 8px">Each bar is a whole day, midnight to midnight: grey is booked, blue is yours, green is open. Tap a day to pick a time.</p>
         ${RENT.fleet.map(a => `<div class="rentac"><b>${esc(a.tail)}</b> <span class="meta">${esc(a.model)}</span><div class="rentdays">${days.map(d => `<button class="rentday" data-rday="${d}" data-rac="${esc(a.aircraft_id)}"><span class="rdl"><small>${esc(new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short" }))}</small><b>${+d.slice(8)}</b></span><span class="rentbar">${segs(a.aircraft_id, d)}</span></button>`).join("")}</div></div>`).join("") || `<p class="meta">You're not checked out in any of our airplanes yet. Call the office to set up a checkout flight.</p>`}</div>`, `<button type="button" class="linkbtn" id="rBook">Full schedule</button>`, "s-open", "rentWeek")}
-    </div><div class="oftoday" id="rentStatus"></div></div></div>`}`;
+    </div><div class="oftoday rentstat" data-rentstatus></div></div></div>`}`;
   wireRentTabs(el);
   if (tab === "me") { const bx = $("#rentMe"); renderStuMe(bx); return; }
   if (tab === "flights") { renderLogbook($("#rentLb"), { key: "rent", readOnly: true }); return; }
