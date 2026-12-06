@@ -69,7 +69,11 @@
     const raw = x.responseText, base = JSON.parse(raw).base, b = new Date(base + "T12:00:00"), t = new Date(); t.setHours(12, 0, 0, 0);
     const delta = Math.round((t - b) / 864e5);
     const shift = s => { const d = new Date(s + "T12:00:00"); d.setDate(d.getDate() + delta); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
-    return JSON.parse(delta ? raw.replace(/(?<![\d-])(\d{4}-\d{2}-\d{2})(?![\d])/g, (m, d) => shift(d)) : raw);
+    if (!delta) return JSON.parse(raw);
+    // move every date by the same number of days, except birthdays (a person's birthday doesn't move with the calendar)
+    const RX = /(?<![\d-])(\d{4}-\d{2}-\d{2})(?![\d])/g, KEEP = /^(birthday|dob|birth_?date)$/i;
+    const walk = (v, k) => typeof v === "string" ? (KEEP.test(k || "") ? v : v.replace(RX, (m, d) => shift(d))) : Array.isArray(v) ? v.map(z => walk(z, k)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([kk, z]) => [walk(kk, ""), walk(z, kk)])) : v;
+    return walk(JSON.parse(raw), "");
   }
   const SEED = loadSeed(), PEOPLE = SEED.people;
   let DB = ls.get(K, null);
@@ -290,7 +294,7 @@
   const audit = (sid, action, actor, target, detail) => T("audit_log").push({ id: T("audit_log").length + 1, school_id: sid, at: new Date().toISOString(), actor, action, target: target || null, detail: detail || {} });
   function run(op) {
     const u = ls.get(UK, null), t = op.table; if (!u) return err("Not signed in");
-    const rows = T(t), match = r => op.filters.every(([c, v, o]) => !o ? r[c] === v : o === "in" ? (v || []).includes(r[c]) : o === "gte" ? String(r[c] ?? "") >= String(v) : String(r[c] ?? "") < String(v));
+    const rows = T(t), match = r => op.filters.every(([c, v, o]) => !o ? r[c] === v : o === "in" ? (v || []).includes(r[c]) : o === "gte" ? String(r[c] ?? "") >= String(v) : o === "lte" ? String(r[c] ?? "") <= String(v) : o === "gt" ? String(r[c] ?? "") > String(v) : String(r[c] ?? "") < String(v));
     if (op.op === "select") {
       const out = rows.filter(r => visible(t, u, r) && match(r)).map(clone);
       if (t === "members" && /schools\(/.test(op.cols)) out.forEach(r => r.schools = clone(DB.schools.find(s => s.id === r.school_id) || null));
@@ -930,7 +934,7 @@
   }
   function builder(table) {
     const st = { table, op: "select", filters: [], cols: "*", single: false, maybe: false };
-    const b = { select(c) { if (st.op === "select") st.cols = c || "*"; return b; }, eq(c, v) { st.filters.push([c, v]); return b; }, gte(c, v) { st.filters.push([c, v, "gte"]); return b; }, lt(c, v) { st.filters.push([c, v, "lt"]); return b; }, in(c, v) { st.filters.push([c, v, "in"]); return b; }, insert(r) { st.op = "insert"; st.row = r; return b; }, update(p) { st.op = "update"; st.row = p; return b; }, upsert(r) { st.op = "upsert"; st.row = r; return b; }, delete() { st.op = "delete"; return b; },
+    const b = { select(c) { if (st.op === "select") st.cols = c || "*"; return b; }, eq(c, v) { st.filters.push([c, v]); return b; }, gte(c, v) { st.filters.push([c, v, "gte"]); return b; }, lt(c, v) { st.filters.push([c, v, "lt"]); return b; }, lte(c, v) { st.filters.push([c, v, "lte"]); return b; }, gt(c, v) { st.filters.push([c, v, "gt"]); return b; }, in(c, v) { st.filters.push([c, v, "in"]); return b; }, insert(r) { st.op = "insert"; st.row = r; return b; }, update(p) { st.op = "update"; st.row = p; return b; }, upsert(r) { st.op = "upsert"; st.row = r; return b; }, delete() { st.op = "delete"; return b; },
       order() { return b; }, limit() { return b; }, single() { st.single = true; return b; }, maybeSingle() { st.maybe = true; return b; }, then(res, rej) { let out; try { out = run(st); } catch (e) { out = err(String(e.message || e)); } return Promise.resolve(out).then(res, rej); } };
     return b;
   }
