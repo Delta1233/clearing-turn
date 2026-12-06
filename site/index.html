@@ -2462,6 +2462,18 @@ html body.stumode .ofstats:not(#z){border-bottom:1px solid var(--line)!important
 .docrow:hover{background:var(--bg)}.docm{display:flex;flex-direction:column;min-width:0;flex:1}.docm b{overflow:hidden;text-overflow:ellipsis}.docopen{color:var(--acc,#6366f1);font-size:13px;font-weight:600}
 .doctag{flex:none;min-width:64px;text-align:center;font-size:11.5px;font-weight:700;padding:3px 6px;border-radius:6px;background:#eef2ff;color:#4338ca}
 .doctag.dk-poh{background:#e0f2fe;color:#075985}.doctag.dk-checklist{background:#dcfce7;color:#166534}.doctag.dk-study{background:#fef3c7;color:#92400e}.doctag.dk-regs{background:#f3e8ff;color:#6b21a8}.doctag.dk-chart{background:#ccfbf1;color:#115e59}.doctag.dk-form{background:#fee2e2;color:#991b1b}.doctag.dk-other{background:var(--bg);color:var(--mute)}
+/* the student's logbook: one list, totals, sources; IACRA like the 8710 */
+.slbtabs{margin:0 0 10px}.ktsteps{margin:4px 0 8px;padding-left:20px}.ktsteps li{margin:2px 0}.slsum{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);border-radius:12px;margin:4px 0 10px;overflow:hidden}
+.slsum>span{flex:1 1 110px;display:flex;flex-direction:column;padding:8px 14px;border-left:1px solid var(--line)}.slsum>span:first-child{border-left:0}.slsum i{font-style:normal;font-size:12px;color:var(--mute)}.slsum b{font-size:18px}
+.slf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.slf .chip b{margin-left:4px;color:var(--mute);font-weight:600}
+.sllist2 .bk2d i:last-child{font-size:10px}.slsrc{flex:none;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:6px;background:#eef2ff;color:#4338ca;white-space:nowrap}
+.slsrc.ok{background:#dcfce7;color:#166534}.slsrc.wait{background:#fef3c7;color:#92400e}.slsrc.no{background:#fee2e2;color:#991b1b}.sllist2 .slwhy{color:#991b1b;font-size:13px}
+.priorcard{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap}.priorcard>div:first-child{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 280px}
+.ia8710{overflow-x:auto;border:1px solid var(--ink);border-radius:4px}.ia8710 table{border-collapse:collapse;width:100%;min-width:1080px;font-size:12px;table-layout:fixed}.ia8710 col.c0{width:96px}.ia8710 th,.ia8710 td{word-break:normal;overflow-wrap:normal;hyphens:none}.slrem{font-style:italic}
+.ia8710 th,.ia8710 td{border:1px solid var(--line);padding:6px;text-align:center;vertical-align:middle}.ia8710 thead th{font-weight:600;font-size:11px;line-height:1.2;background:var(--bg);text-transform:none}
+.ia8710 tbody th{text-align:left;white-space:nowrap;font-weight:600}.ia8710 .iamain td{font-size:15px;font-weight:700}.ia8710 .iasub th,.ia8710 .iasub td{color:var(--mute);font-weight:400}
+.ialist{display:none}
+@media (max-width:700px){.ia8710{display:none}.ialist{display:grid;border:1px solid var(--line);border-radius:12px;overflow:hidden}.ialist>div{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-top:1px solid var(--line)}.ialist>div:first-child{border-top:0}}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -6989,8 +7001,8 @@ async function renderMyPrior(box) { if (!box) return; try { await loadMyPrefs();
 /* 3.0 a student enters their own knowledge test report; the missed areas go on their homework and their instructor's plan */
 async function renderStuKt(box) { if (!box) return; let k = null; try { const r = await SB.rpc("student_kt"); if (!r.error) k = r.data; } catch (e) {} if (!box.isConnected) return; const miss = (k && k.missed) || [];
   box.innerHTML = `<div class="stucard"><span class="sk">Knowledge test</span>${k && k.date ? `<p style="margin:2px 0 6px">Passed ${esc(fmtD(k.date))}${k.score ? ` with ${esc(String(k.score))}%` : ""}.${miss.length ? ` ${miss.length} area${miss.length === 1 ? "" : "s"} to review:` : " Nothing missed."}</p>${miss.length ? `<div class="chips">${miss.map(m => `<span class="tag ${m.done ? "t-green" : "t-amber"}">${esc(m.code)}${m.done ? " · reviewed" : ""}</span>`).join("")}</div>` : ""}`
-    : `<p class="meta" style="margin:2px 0 8px">Passed your written test? Enter the date, score and the ACS codes listed on your test report. Each missed area goes on your homework, and your instructor reviews them with you before the checkride.</p>`}
-    <button class="btn" id="ktS" style="margin-top:8px">${k && k.date ? "Change" : "Enter my test report"}</button></div>`;
+    : `<p style="margin:2px 0 6px">Passed your written test? Add your <b>Airman Knowledge Test Report</b> here.</p><ol class="ktsteps"><li>The date you passed and your score.</li><li>The <b>ACS codes</b> printed on the report (they look like <b>PA.I.C.K2</b>). Those are the areas you missed.</li></ol><p class="meta" style="margin:0">Each missed area goes on your homework, and your instructor reviews them with you before the checkride (they sign the report for that).</p>`}
+    <button class="btn ${k && k.date ? "" : "pri"}" id="ktS" style="margin-top:10px">${k && k.date ? "Change" : "Enter my test report"}</button></div>`;
   $("#ktS").onclick = () => dlgShell("Knowledge test report", `<div class="sgrid"><label class="meta">Date passed<input type="date" id="ktsD" max="${today()}" value="${esc((k && k.date) || today())}"></label><label class="meta">Score %<input type="number" id="ktsS" min="70" max="100" value="${esc((k && k.score) || "")}"></label></div>
     <label class="meta">Missed ACS codes, as printed on the report<textarea id="ktsC" rows="3" placeholder="PA.I.C.K2, PA.III.B.K1">${esc(miss.map(m => m.code).join(", "))}</textarea></label><p class="meta" style="margin:0">Codes look like PA.I.C.K2. Leave it empty if nothing was missed.</p>`, async () => {
     const d = $("#ktsD").value, sc = $("#ktsS").value.trim(); if (!d) throw new Error("Enter the date you passed."); if (sc && !(+sc >= 70 && +sc <= 100)) throw new Error("The score is a whole number from 70 to 100.");
@@ -9934,24 +9946,39 @@ async function irEventsFor(sid) {
 }
 /* ---------- student side ---------- */
 let SL_EDIT = null;
+let SLB = { tab: "log", f: "all" };
 async function renderStuLogbook(body, v) {
-  body.innerHTML = `<div class="stucard"><p class="meta">Loading your logbook…</p></div>`;
-  const { data, error } = await SB.from("student_log").select("*").order("day", { ascending: false }).limit(300);
+  const head = `<div class="segtabs slbtabs" role="tablist">${[["log", "Logbook"], ["kt", "Knowledge test"], ["iacra", "IACRA summary"]].map(([k, t]) => `<button type="button" role="tab" data-slbt="${k}" class="${SLB.tab === k ? "on" : ""}">${t}</button>`).join("")}</div>`;
+  const wire = () => body.querySelectorAll("[data-slbt]").forEach(b => b.onclick = () => { SLB.tab = b.dataset.slbt; renderStuLogbook(body, v); });
+  if (SLB.tab === "kt") { body.innerHTML = head + `<div id="stuKt"></div>`; wire(); renderStuKt($("#stuKt")); return; }
+  if (SLB.tab === "iacra") { body.innerHTML = head + `<div id="stuIacra"><div class="stucard"><p class="meta">Loading…</p></div></div>`; wire(); renderStuIacra($("#stuIacra")); return; }
+  body.innerHTML = head + `<div class="stucard"><p class="meta">Loading your logbook…</p></div>`; wire();
+  const [{ data, error }, FL] = await Promise.all([SB.from("student_log").select("*").order("day", { ascending: false }).limit(300), loadMyFlights2(null, null).catch(() => [])]);
   if (STU_TAB !== "logbook" || !body.isConnected) return;
-  if (error) { body.innerHTML = `<div class="stucard"><p>${esc(slErr(error))}</p></div>`; return; }
+  if (error) { body.innerHTML = head + `<div class="stucard"><p>${esc(slErr(error))}</p></div>`; wire(); return; }
   const rows = (data || []).sort((a, b) => String(b.day).localeCompare(String(a.day)) || String(b.created_at).localeCompare(String(a.created_at)));
   const pend = rows.filter(r => r.status === "pending").length, acc = rows.filter(r => r.status === "accepted");
   if ((v || {}).ratingKey === "instrument") irEventsFor(STU.student_id).then(ev => { const box = body.querySelector("#stuIrCur"); if (box) box.innerHTML = irCurrencyHtml(irCurrency(ev)); }).catch(() => {});
-  const tag = r => r.status === "accepted" ? `<span class="slst ok">Added to your hours</span>` : r.status === "declined" ? `<span class="slst no">Not added</span>` : `<span class="slst wait">Waiting for your instructor</span>`;
-  body.innerHTML = `<div id="stuIrCur"></div><div class="stucard"><span class="sk">Your logbook</span>
-      <p style="margin:4px 0 8px">Add flights from your logbook: solo flights, time from before you started here, or anything your instructor didn't log. Your instructor checks each one before it counts toward your hours.</p>
-      <button class="btn pri" id="slAdd">+ Add a flight</button>${pend ? `<p class="meta" style="margin:8px 0 0">${pend} waiting for your instructor.</p>` : ""}</div>
-    <div id="slForm"></div>
-    ${rows.length ? `<div class="stucard"><span class="sk">Flights you've added</span><ul class="sllist">${rows.map(r => `<li><div class="slh"><b>${esc(fmtD(r.day))}</b>${r.aircraft ? ` <span class="meta">${esc(r.aircraft)}</span>` : ""}${tag(r)}</div>
-        <p style="margin:2px 0 0">${esc(slHrsText(r.hrs))}</p>${r.remarks ? `<p class="meta" style="margin:2px 0 0">${esc(r.remarks)}</p>` : ""}
-        ${r.status === "declined" && r.review_note ? `<p class="slwhy">${esc(r.review_note)}</p>` : ""}
-        ${r.status === "pending" ? `<div class="row" style="margin-top:4px"><button class="linkbtn" data-sledit="${esc(r.id)}">Edit</button><button class="linkbtn" data-sldel="${esc(r.id)}">Delete</button></div>` : ""}</li>`).join("")}</ul>
-      ${acc.length ? `<p class="meta" style="margin:8px 0 0">Accepted entries add ${esc(fmtH(acc.reduce((a, r) => a + (+(r.hrs || {}).dual || 0) + (+(r.hrs || {}).solo || 0), 0)))} to the hours on your Home page.</p>` : ""}</div>` : ""}`;
+  const tag = r => r.status === "accepted" ? `<span class="slsrc ok">You · counted</span>` : r.status === "declined" ? `<span class="slsrc no">Not added</span>` : `<span class="slsrc wait">Waiting</span>`;
+  // one list: flights your instructor logged and flights you added, newest first
+  const IR = FL.map(f => ({ f, r: logRow(f) })), insRows = IR.map(z => z.r), T = logTotals(insRows), accH = k => acc.reduce((n, e) => n + (+((e.hrs || {})[k]) || 0), 0);
+  const tot = { total: (+T[11] || 0) + accH("total"), dual: (+T[15] || 0) + accH("dual"), solo: (+T[16] || 0) + accH("solo"), xc: (+T[17] || 0) + accH("xc") + accH("soloxc"), night: (+T[18] || 0) + accH("night") };
+  const items = [...IR.map(z => ({ src: "ins", day: z.r[0], z })), ...rows.map(r => ({ src: "me", day: r.day, r }))].sort((a, b) => String(b.day).localeCompare(String(a.day)));
+  const F = { all: items, ins: items.filter(i => i.src === "ins"), me: items.filter(i => i.src === "me"), wait: items.filter(i => i.src === "me" && i.r.status === "pending") }; if (!F[SLB.f]) SLB.f = "all";
+  const dblk = d => { const x = new Date(String(d).slice(0, 10) + "T12:00"); return `<span class="bk2d"><i>${esc(x.toLocaleDateString(undefined, { month: "short" }))}</i><b>${x.getDate()}</b><i>${x.getFullYear()}</i></span>`; };
+  const insRow = ({ f, r }) => { const lg = f.log || {}; return `<li>${dblk(r[0])}<span class="bk2m"><b>${esc(f.kind === "ground" ? "Ground lesson" : [f.aircraft, lg.from ? lg.from + (lg.to && lg.to !== lg.from ? "–" + lg.to : "") : ""].filter(Boolean).join(" · ") || "Flight")}</b><span class="meta">${esc([f.kind === "ground" ? fmtH(+(r[27] || r[28] || 0)) + " ground" : fmtH(+r[11] || 0) + " total", +r[15] ? fmtH(+r[15]) + " dual" : "", +r[16] ? fmtH(+r[16]) + " solo" : "", +r[17] ? fmtH(+r[17]) + " cross-country" : "", +r[18] ? fmtH(+r[18]) + " night" : ""].filter(Boolean).join(" · "))}</span></span><span class="slsrc ins">Instructor</span></li>`; };
+  const meRow = r => `<li>${dblk(r.day)}<span class="bk2m"><b>${esc(r.aircraft || "Flight")}</b><span class="meta">${esc(slHrsText(r.hrs))}</span>${r.remarks ? `<span class="meta slrem">${esc(r.remarks)}</span>` : ""}${r.status === "declined" && r.review_note ? `<span class="slwhy">${esc(r.review_note)}</span>` : ""}${r.status === "pending" ? `<span class="row" style="margin-top:2px"><button class="linkbtn" data-sledit="${esc(r.id)}">Edit</button><button class="linkbtn" data-sldel="${esc(r.id)}">Delete</button></span>` : ""}</span>${tag(r)}</li>`;
+  body.innerHTML = head + `<div id="stuIrCur"></div><div class="stucard slb"><div class="hw2top"><div><span class="sk">Your logbook</span><p class="meta" style="margin:2px 0 0">Every flight here: the ones your instructor logged and the ones you add, like a solo. Your instructor checks what you add before it counts.</p></div>
+      <div class="hw2acts">${IR.length ? `<button type="button" class="btn ghost" id="slX">Download Excel</button>` : ""}<button type="button" class="btn pri" id="slAdd">+ Add a flight</button></div></div>
+      <div class="slsum">${[["Total", tot.total], ["Dual received", tot.dual], ["Solo", tot.solo], ["Cross-country", tot.xc], ["Night", tot.night]].map(([t, n]) => `<span><i>${t}</i><b>${fmtH(n)}</b></span>`).join("")}</div>
+      <div id="slForm"></div>
+      ${items.length ? `<div class="chips slf">${[["all", "All"], ["ins", "Logged by your instructor"], ["me", "Added by you"], ["wait", "Waiting for your instructor"]].filter(([k]) => k === "all" || F[k].length).map(([k, t]) => `<button type="button" class="chip ${SLB.f === k ? "on" : ""}" data-slf="${k}">${t} <b>${F[k].length}</b></button>`).join("")}</div>
+      <ul class="stulist bk2 sllist2">${F[SLB.f].map(i => i.src === "ins" ? insRow(i.z) : meRow(i.r)).join("")}</ul>` : `<p class="meta">No flights yet. They show up here after each lesson.</p>`}</div>
+    <div id="stuPrior"></div>`;
+  wire();
+  body.querySelectorAll("[data-slf]").forEach(b => b.onclick = () => { SLB.f = b.dataset.slf; renderStuLogbook(body, v); });
+  const xb = $("#slX"); if (xb) xb.onclick = () => downloadBlob(`Logbook ${today()}.xlsx`, logXlsx("Logbook", insRows));
+  renderStuPrior($("#stuPrior"));
   const form = r => { SL_EDIT = r || null; const h = (r && r.hrs) || {}, kind = r ? (h.solo && !h.dual ? "solo" : h.dual && !h.solo ? "dual" : "both") : "dual";
     $("#slForm").innerHTML = `<div class="stucard slform"><span class="sk">${r ? "Edit flight" : "Add a flight"}</span>
       <div class="sgrid"><label class="meta">Date<input type="date" id="slDay" value="${esc(r ? r.day : today())}" max="${addDays(today(), 1)}"></label>
@@ -9978,8 +10005,6 @@ async function renderStuLogbook(body, v) {
   $("#slAdd").onclick = () => form(null);
   body.querySelectorAll("[data-sledit]").forEach(b => b.onclick = () => { form(rows.find(r => r.id === b.dataset.sledit)); $("#slForm").scrollIntoView({ block: "start", behavior: "smooth" }); });
   body.querySelectorAll("[data-sldel]").forEach(b => b.onclick = async () => { if (!confirm2(b, "Tap again to delete")) return; const { error } = await SB.from("student_log").delete().eq("id", b.dataset.sldel); if (error) return alert(slErr(error)); renderStuLogbook(body, v); });
-  body.insertAdjacentHTML("beforeend", `<div class="stucard"><span class="sk">Flights logged by your instructor</span><div id="stuLbApp"></div></div><div id="stuIacra"></div>`);
-  LOGV.stu = LOGV.stu || { from: "2000-01-01", to: today() }; renderLogbook($("#stuLbApp"), { key: "stu", student: true, readOnly: true }); renderStuIacra($("#stuIacra"));
 }
 
 /* ---------- instructor side: review on the student's page; accepted entries go into the training plan's hours ---------- */
@@ -12260,25 +12285,35 @@ function iacraOf(flights, prior, slog) {
   (slog || []).filter(e => e.status === "accepted").forEach(e => { const h = e.hrs || {}; add("total", h.total); add("dual", h.dual); add("solo", h.solo); add("pic", h.solo); add("flights", 1); add("xcDual", h.xc); add("xcSolo", h.soloxc); add("xcPic", h.soloxc); add("inst", h.inst); add("night", 0); if (h.nldg) add("nightLdg", h.nldg); });
   return out;
 }
-async function renderStuIacra(box) {
-  const sid = STU && STU.student_id; if (!box || !sid) return;
-  const [fl, pr, sl] = await Promise.all([loadMyFlights2(null, null).catch(() => []), SB.from("student_prior").select("*").eq("student_id", sid).maybeSingle(), SB.from("student_log").select("*").eq("student_id", sid)]);
-  if (!box.isConnected) return; const prior = (pr.data || {}).data || {}, sum = iacraOf(fl, prior, sl.data || []), known = Object.keys(prior).length;
-  box.innerHTML = `<div class="stucard"><span class="sk">Flight time from before</span><p class="meta" style="margin:2px 0 8px">Totals from your logbook before you started here. Leave anything you don't know blank.</p>
-      ${known ? `<p style="margin:0 0 6px">${PRIOR_F.filter(([k]) => prior[k] != null).map(([k, t]) => `${esc(t)}: <b>${k === "flights" || /Ldg/i.test(k) ? prior[k] : fmtH(+prior[k])}</b>`).join(" · ")}</p>` : ""}<div class="row"><button class="btn" id="prEdit">${known ? "Change" : "Type in my earlier time"}</button><button class="btn" id="prFileS">From my logbook file</button></div>${prior.note ? `<p class="meta" style="margin:6px 0 0">${esc(prior.note)}</p>` : ""}</div><div id="stuKt"></div>
-    <div class="stucard"><span class="sk">IACRA summary</span><p class="meta" style="margin:2px 0 8px">The Record of Pilot Time section of FAA Form 8710-1 (Airplanes), from your earlier time plus every flight here. <b>Check every number against your own logbook before you submit to the FAA.</b> Blank means not entered.</p>
-      <table class="iacra"><thead><tr><th>Record of pilot time</th><th>Airplanes</th></tr></thead><tbody>${PRIOR_F.map(([k, t]) => `<tr><td>${esc(t)}</td><td>${sum[k] != null ? (k === "flights" || /Ldg/i.test(k) ? Math.round(sum[k]) : lr1(sum[k])) : `<span class="meta">not entered</span>`}</td></tr>`).join("")}</tbody></table>
-      <button class="btn" id="iaX" style="margin-top:8px">Download (Excel)</button></div>`;
-  $("#iaX").onclick = () => downloadBlob("IACRA pilot time summary.xlsx", makeXlsx([{ name: "Record of Pilot Time", rows: [["Record of pilot time", "Airplanes"], ...PRIOR_F.map(([k, t]) => [t, sum[k] != null ? lr1(sum[k]) : "not entered"]), ["", ""], ["Check every number against your own logbook before you submit to the FAA.", ""]] }]));
-  $("#prFileS").onclick = () => openLogImport("student", async S => { const d = priorFromSum(S); const r = pr.data ? await SB.from("student_prior").update({ data: d }).eq("student_id", sid) : await SB.from("student_prior").insert({ student_id: sid, school_id: STU.school_id, data: d });
-    if (r.error) throw new Error(/student_prior|schema cache|does not exist/i.test(r.error.message || "") ? "This needs the database update." : errText(r.error)); bkToast("Saved."); renderStuIacra(box); });
-  renderStuKt($("#stuKt"));
+// earlier flight time (before training here): a small card at the bottom of the logbook
+async function renderStuPrior(box) { const sid = STU && STU.student_id; if (!box || !sid) return;
+  const pr = await SB.from("student_prior").select("*").eq("student_id", sid).maybeSingle(); if (!box.isConnected) return; const prior = (pr.data || {}).data || {}, known = Object.keys(prior).filter(k => k !== "note").length;
+  box.innerHTML = `<div class="stucard priorcard"><div><b>Flight time from before you started here</b><span class="meta">${known ? PRIOR_F.filter(([k]) => prior[k] != null).slice(0, 4).map(([k, t]) => `${esc(t)} ${k === "flights" || /Ldg/i.test(k) ? prior[k] : fmtH(+prior[k])}`).join(" · ") + (known > 4 ? " …" : "") : "Totals from your old logbook, so your IACRA summary is complete. Optional."}</span></div>
+    <div class="row"><button class="btn ghost" id="prEdit">${known ? "Change" : "Add earlier time"}</button><button class="btn ghost" id="prFileS">From a logbook file</button></div></div>`;
+  const save = async d => { const r = pr.data ? await SB.from("student_prior").update({ data: d }).eq("student_id", sid) : await SB.from("student_prior").insert({ student_id: sid, school_id: STU.school_id, data: d });
+    if (r.error) throw new Error(/student_prior|schema cache|does not exist/i.test(r.error.message || "") ? "This needs the database update." : errText(r.error)); bkToast("Saved."); renderStuPrior(box); };
+  $("#prFileS").onclick = () => openLogImport("student", async S => save(priorFromSum(S)));
   $("#prEdit").onclick = () => dlgShell("Flight time from before", `<p class="meta" style="margin:0">From your logbook totals. Every box is optional.</p><div class="sgrid">${PRIOR_F.map(([k, t]) => `<label class="meta">${esc(t)}<input type="number" inputmode="decimal" min="0" max="30000" step="${k === "flights" || /Ldg/i.test(k) ? 1 : 0.1}" data-pr="${k}" value="${prior[k] ?? ""}"></label>`).join("")}</div>`, async () => {
     const d = {}; document.querySelectorAll("[data-pr]").forEach(i => { const v = String(i.value || "").trim(); if (v === "") return; const x = +v; if (!isFinite(x) || x < 0 || x > 30000) throw new Error("Hours are 0 to 30,000."); d[i.dataset.pr] = Math.round(x * 10) / 10; });
     if (d.dual != null && d.total != null && d.dual > d.total + 0.05) throw new Error("Instruction received can't be more than total time."); if (d.solo != null && d.total != null && d.solo > d.total + 0.05) throw new Error("Solo can't be more than total time.");
-    const r = pr.data ? await SB.from("student_prior").update({ data: d }).eq("student_id", sid) : await SB.from("student_prior").insert({ student_id: sid, school_id: STU.school_id, data: d });
-    if (r.error) throw new Error(/student_prior|schema cache|does not exist/i.test(r.error.message || "") ? "This needs the database update." : errText(r.error)); renderStuIacra(box); }, "Save");
+    await save(d); }, "Save"); }
+// IACRA: laid out like the Record of Pilot Time on FAA Form 8710-1, with where each number comes from
+async function renderStuIacra(box) {
+  const sid = STU && STU.student_id; if (!box || !sid) return;
+  const [fl, pr, sl] = await Promise.all([loadMyFlights2(null, null).catch(() => []), SB.from("student_prior").select("*").eq("student_id", sid).maybeSingle(), SB.from("student_log").select("*").eq("student_id", sid)]);
+  if (!box.isConnected) return; const prior = (pr.data || {}).data || {}, sum = iacraOf(fl, prior, sl.data || []), here = iacraOf(fl, {}, sl.data || []), whole = k => k === "flights" || /Ldg/i.test(k);
+  const val = (o, k) => o[k] != null && o[k] !== "" ? (whole(k) ? Math.round(o[k]) : lr1(o[k])) : "";
+  const SHORT = { total: "Total", dual: "Instruction received", solo: "Solo", pic: "Pilot in command", sic: "Second in command", xcDual: "Cross country instruction received", xcSolo: "Cross country solo", xcPic: "Cross country PIC", inst: "Instrument", nightDual: "Night instruction received", nightLdg: "Night take-off / landing", nightPic: "Night PIC", nightLdgPic: "Night take-off / landing PIC", flights: "Number of flights" };
+  box.innerHTML = `<div class="stucard iacra2"><div class="hw2top"><div><span class="sk">IACRA summary</span><p class="meta" style="margin:2px 0 0">Section III, Record of Pilot Time, FAA Form 8710-1. Type the <b>Airplanes</b> row into IACRA. Check every number against your own logbook first.</p></div><div class="hw2acts"><button class="btn ghost" id="iaX">Download Excel</button></div></div>
+    <div class="ia8710"><table><colgroup><col class="c0">${PRIOR_F.map(() => "<col>").join("")}</colgroup><thead><tr><th></th>${PRIOR_F.map(([k]) => `<th>${esc(SHORT[k] || k)}</th>`).join("")}</tr></thead><tbody>
+      <tr class="iamain"><th>Airplanes</th>${PRIOR_F.map(([k]) => `<td>${val(sum, k) !== "" ? val(sum, k) : `<span class="meta">–</span>`}</td>`).join("")}</tr>
+      <tr class="iasub"><th>From before</th>${PRIOR_F.map(([k]) => `<td>${val(prior, k)}</td>`).join("")}</tr>
+      <tr class="iasub"><th>Here</th>${PRIOR_F.map(([k]) => `<td>${val(here, k)}</td>`).join("")}</tr></tbody></table></div>
+    <div class="ialist">${PRIOR_F.map(([k, t]) => `<div><span>${esc(SHORT[k] || t)}</span><b>${val(sum, k) !== "" ? val(sum, k) : "–"}</b></div>`).join("")}</div>
+    <p class="meta" style="margin:8px 0 0">“From before” is the earlier time you entered at the bottom of your logbook. “Here” is every flight in this app plus the flights you added that your instructor accepted.</p></div>`;
+  $("#iaX").onclick = () => downloadBlob("IACRA pilot time summary.xlsx", makeXlsx([{ name: "Record of Pilot Time", rows: [["Record of pilot time", "Airplanes"], ...PRIOR_F.map(([k, t]) => [t, sum[k] != null ? lr1(sum[k]) : "not entered"]), ["", ""], ["Check every number against your own logbook before you submit to the FAA.", ""]] }]));
 }
+
 /* ---------- office: payroll for the period the school set ---------- */
 async function billPayroll(bb) {
   const P = BILL.per || periodFor(today()); BILL.per = P; const [from, to] = P;
