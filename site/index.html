@@ -2299,23 +2299,25 @@ input[type=date],input[type=time],input[type=datetime-local]{max-width:100%;min-
 .acpick{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.acpick .acpickhint{flex-basis:100%;font-size:13px}
 /* editing a home: room between widgets so each one's dashed outline and controls stay clear of the next */
 html body .wedit .wgrid.wgpack{--wgap:30px;column-gap:28px!important}
-/* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
-@media (min-width:701px){
-  body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
-  body.sbon .top>.logo{margin-right:18px!important}
-  body.sbon .top>nav.tabs{gap:2px!important}
-  body.sbon .top>.tabs a{height:36px!important;display:inline-flex!important;align-items:center!important;padding:0 11px!important;border-radius:8px!important;box-sizing:border-box}
-  html body.sbon header.top>.tabmore:not([hidden]){width:auto!important;min-width:0!important;height:36px!important;border-radius:8px!important;padding:0 11px!important;margin-left:2px!important;color:#94a3b8!important;font-size:13.5px!important;font-weight:500!important;background:none!important}
-  html body.sbon header.top>.tabmore:not([hidden]):hover,html body.sbon header.top>.tabmore.on{color:#fff!important;background:rgba(255,255,255,.1)!important}
-  html body.sbon header.top>:is(#reqTop,#searchTop,#bellBtn,#simpleBtn,#themeBtn,#modeBtn):not([hidden]){width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;padding:0!important;margin:0!important;border-radius:10px!important;border:0!important;
-    display:inline-flex!important;align-items:center!important;justify-content:center!important;position:relative;font-size:0!important;color:#cbd5e1!important;background:transparent!important;flex:none!important;box-shadow:none!important}
-  html body.sbon header.top>:is(#reqTop,#searchTop,#bellBtn,#simpleBtn,#themeBtn,#modeBtn):not([hidden]):hover,html body.sbon header.top>#simpleBtn[aria-pressed="true"]{background:rgba(255,255,255,.1)!important;color:#fff!important}
-  html body.sbon header.top>:is(#reqTop,#searchTop,#bellBtn,#simpleBtn,#themeBtn,#modeBtn)::before,html body.sbon header.top>:is(#reqTop,#searchTop,#bellBtn,#simpleBtn,#themeBtn,#modeBtn)::after{display:none!important;content:none!important}
-  html body.sbon header.top>:is(#reqTop,#searchTop,#bellBtn,#simpleBtn,#themeBtn,#modeBtn) svg{width:20px!important;height:20px!important;color:inherit!important;flex:none}
-  body.sbon .top .tlabel,body.sbon .top .trl{display:none!important}
-  html body.sbon header.top .belln,html body.sbon header.top .topn{position:absolute!important;top:2px!important;right:2px!important;left:auto!important;min-width:17px;height:17px;line-height:17px;padding:0 4px;font-size:10.5px!important;border-radius:999px;box-sizing:border-box;text-align:center}
-  body.sbon .top>.who:not([hidden]),body.sbon .top>.wssel:not([hidden]){height:38px!important;min-height:38px!important;border-radius:10px!important;margin:0 0 0 8px!important;padding:0 14px!important;font-size:13.5px!important;box-sizing:border-box}
-}
+/* Bill this flight */
+.bshead{display:flex;flex-direction:column;gap:2px;margin-bottom:4px}.bshead b{font-size:17px}
+.bslines{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.bsl{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid var(--line2,var(--line))}.bsl:last-child{border-bottom:0}
+.bsl>span{display:flex;flex-direction:column;gap:2px;min-width:0}.bsl>b{font-variant-numeric:tabular-nums;white-space:nowrap}.bsl.miss>span .meta{color:var(--c-warn,#b26b00)}
+.bsl .linkbtn{align-self:flex-start;font-size:13px}
+.bsadd>summary{list-style:none;display:inline-flex;margin-top:6px}.bsadd>summary::-webkit-details-marker{display:none}.bsaddin{display:grid;gap:8px;margin-top:8px}
+.bsitems{display:flex;flex-wrap:wrap;gap:6px}.bsaddin>#bsAdd{justify-self:start;padding:0 18px}
+.bstimes{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;align-items:end;margin:6px 0}.bsh{display:flex;flex-direction:column;gap:2px;padding-bottom:8px}.bsh b{font-size:18px}.bsh b.bad{color:var(--c-red,#c0392b)}
+.bsph{margin:4px 0 8px}.bsnoph{margin:0 0 8px;color:var(--c-warn,#b26b00)}.bspay{border-top:1px solid var(--line);padding-top:8px;display:grid;gap:8px}
+.bstot{display:flex;justify-content:space-between;align-items:baseline;padding-top:6px;font-size:17px}.bstot b{font-size:22px;font-variant-numeric:tabular-nums}
+/* phone schedule filters: two rows. Everyone/My flights with the close-out chip, then airplane, instructor and type */
+@media (max-width:480px){html:not(.openall) body .sch3fil.sch3fil{display:flex!important;flex-wrap:wrap;gap:6px!important;align-items:center;width:100%}
+  html:not(.openall) body .sch3fil.sch3fil>.seg{order:1;flex:0 0 auto}html:not(.openall) body .sch3fil.sch3fil>.sch3chips{order:2;margin-left:auto;min-width:0}html:not(.openall) body .sch3fil.sch3fil>.sch3chips:empty{display:none}
+  html:not(.openall) body .sch3fil.sch3fil::after{content:"";order:3;flex-basis:100%;height:0}
+  html:not(.openall) body .sch3fil.sch3fil>.sch3sel,html:not(.openall) body .sch3fil.sch3fil>.sch3type{order:4;flex:1 1 0;min-width:0;width:auto!important;max-width:none!important}
+  html:not(.openall) body .sch3fil.sch3fil>.sch3chips .sch3chip>summary{white-space:nowrap;font-size:12.5px;padding:4px 8px}
+  html:not(.openall) body .sch3fil.sch3fil .sch3sel{font-size:13px;padding-left:8px;padding-right:4px;gap:4px}html:not(.openall) body .sch3fil.sch3fil .sch3sel>span{font-size:11.5px}html:not(.openall) body .sch3fil.sch3fil .sch3sel select{min-width:0;width:100%;font-size:13px;text-overflow:ellipsis}
+  html:not(.openall) body .sch3fil.sch3fil .sch3type>summary{min-width:0;overflow:hidden}html:not(.openall) body .sch3fil.sch3fil .sch3type .sch3pop{right:0;left:auto}}
 @media (max-width:700px){
   html body header.top>:is(#reqTop,#searchTop,#bellBtn,#simpleBtn,#themeBtn,#modeBtn):not([hidden]){width:40px!important;height:40px!important;min-width:40px!important;padding:0!important;border-radius:12px!important;border:1px solid var(--line)!important;background:var(--sheet)!important;
     display:inline-flex!important;align-items:center!important;justify-content:center!important;position:relative;font-size:0!important;box-shadow:none!important;flex:none!important}
@@ -2390,7 +2392,7 @@ html body .wedit .wgrid.wgpack{--wgap:30px;column-gap:28px!important}
       <h3>New in 2.3</h3>
       <ul>
         <li data-need="billing"><b>Billing in one tap.</b> Office → Billing → To bill lists finished flights with their Hobbs times and an estimated charge. Check the times, then tap <b>Bill</b>, or tick several and tap <b>Bill selected</b>.</li>
-        <li data-need="billing"><b>Charge a student</b> and <b>Record a payment</b> are short forms on the office home and at the top of Billing. Pick the student and what it's for, and the rate fills in.</li>
+        <li data-need="billing"><b>Charge someone</b> and <b>Record a payment</b> are short forms on the office home and at the top of Billing. Pick the student or renter and what it's for, and the rate fills in.</li>
         <li data-need="billing"><b>Payment options.</b> The school chooses how students pay: cash, check, Zelle, Venmo, PayPal, bank transfer, or card through the school's own Stripe account. No method is required.</li>
         <li data-need="finances"><b>Finances.</b> Money in, costs, profit, who owes and for how long, and figures for each airplane and instructor, all on one page.</li>
         <li data-need="quickbooks"><b>QuickBooks export.</b> Customers, invoices, payments and expenses as files QuickBooks can import.</li>
@@ -2494,7 +2496,7 @@ html body .wedit .wgrid.wgpack{--wgap:30px;column-gap:28px!important}
       <ul>
         <li><b>Rates</b> (Billing → Rates): set each airplane's hourly rate and the instruction rate. Finished flights are priced from these.</li>
         <li><b>To bill</b> lists finished flights. Check the Hobbs, then tap <b>Bill</b>. Flights still missing a Hobbs time are listed separately.</li>
-        <li><b>Charge a student</b> for flight time, instruction, a ground lesson, a saved item or anything else. Tick <b>Credit</b> to take money off instead.</li>
+        <li><b>Charge someone</b> for flight time, instruction, a ground lesson, a saved item or anything else. Tick <b>Credit</b> to take money off instead.</li>
         <li><b>Record a payment</b> fills in what the student owes and shows their balance afterwards. Mistakes are voided, never deleted.</li>
         <li><b>How students pay</b> (Set-up → Money and payments): turn on the methods you accept. Card payments go through the school's own Stripe account, and the card fees are shown before you turn them on.</li>
       </ul>
@@ -2893,7 +2895,7 @@ async function loadStudents() {
   ]);
   if (st1.error) { online = false; STUDENTS = store.get("ckr:students:" + sc.id, []); setSync(reachText(st1.error) + " Showing what this device saved."); }
   else {
-    online = true; setTimeout(() => { flushNotes(); flushMx(); }, 50); STUDENTS = (st1.data || []).map(mapStu); { const nq = store.get("ckr:nq", {}) || {}; STUDENTS.forEach(x => { if (nq[x.id]) x.notes = mergeNotes(x.notes || {}, nq[x.id].notes); }); }
+    online = true; setTimeout(() => { flushNotes(); flushMx(); }, 50); STUDENTS = (st1.data || []).filter(x => !x.account_only).map(mapStu); { const nq = store.get("ckr:nq", {}) || {}; STUDENTS.forEach(x => { if (nq[x.id]) x.notes = mergeNotes(x.notes || {}, nq[x.id].notes); }); }
     // keep this device's newer "last lesson" info if an upload is still waiting
     const q = store.get("ckr:queue", {});
     Object.values(q).forEach(p => { const x = STUDENTS.find(s => s.id === p.sid); if (x && (p.data.at || 0) > (x.lastAt || 0)) { x.lastRoute = p.r; x.lastAt = p.data.at; x.routes = { ...x.routes, [p.r]: p.summary }; } });
@@ -6372,7 +6374,7 @@ const WHATS_NEW = ["<b>People directory</b> (Office → People): one profile per
 /* 2.3: what's new, by role and by what the school uses (n: a HELP_NEED key) */
 const WN23 = [
   { r: "office", n: "billing", t: "<b>Billing in one tap:</b> Billing → To bill shows each finished flight's Hobbs and an estimated charge. Check it, tap <b>Bill</b>." },
-  { r: "office", n: "billing", t: "<b>Charge a student</b> and <b>Record a payment</b> are short forms on your home page and at the top of Billing. The rate fills in for you." },
+  { r: "office", n: "billing", t: "<b>Charge someone</b> and <b>Record a payment</b> are short forms on your home page and at the top of Billing. The rate fills in for you." },
   { r: "admin", n: "billing", t: "<b>Choose how students pay</b> (Set-up → Money and payments): cash, check, Zelle, Venmo, PayPal, bank transfer or card through your own Stripe account." },
   { r: "admin", n: "finances", t: "<b>Finances:</b> money in, costs, profit, who owes, and each airplane and instructor, on one page." },
   { r: "admin", n: "quickbooks", t: "<b>QuickBooks export</b> (Set-up → Money and payments): customers, invoices, payments and expenses as import files." },
@@ -14587,7 +14589,7 @@ async function loadToBill() {
   // an instructor's Hobbs waits for the office's check; nothing is billed before it (null = waiting; a missing column = an older database, treated as checked)
   const todo = done.filter(b => !b.billed_at && hobbsOk(b)).sort((a, b) => a.starts.localeCompare(b.starts)), check = list.filter(b => b.status === "booked" && b.ends < now).sort((a, b) => a.starts.localeCompare(b.starts));
   const verify = done.filter(b => !b.billed_at && !hobbsOk(b)).sort((a, b) => a.starts.localeCompare(b.starts));
-  return { todo, check, verify, billed, lastBilled: billed[billed.length - 1] || null, amt, err: ch.error && /billed_at/.test(ch.error.message || "") ? "To Bill needs the database update." : "" };
+  return { todo, check, verify, billed, chg, lastBilled: billed[billed.length - 1] || null, amt, err: ch.error && /billed_at/.test(ch.error.message || "") ? "To Bill needs the database update." : "" };
 }
 const hobbsOk = b => b.status === "done" && b.hobbs_checked_at !== null;
 const hobbsH = b => b.hobbs_in != null && b.hobbs_out != null ? Math.round((b.hobbs_in - b.hobbs_out) * 10) / 10 : null;
@@ -14603,9 +14605,15 @@ const tbLine = b => { const a = acList().find(z => z.dbId === b.aircraft_id); re
 /* To bill: one list, one tap per flight. Check the Hobbs against the photo or the paper (or type it in), tap Bill: the times are saved,
    the charges are made from your rates and the flight is ticked off, all at once. */
 async function billToBill(bb) {
-  let T, R = []; try { [T, R] = await Promise.all([loadToBill(), SB.from("rates").select("*").eq("school_id", school().id).then(r => r.data || []).catch(() => [])]); } catch (e) { bb.innerHTML = `<div class="warn">${esc(e.message)}</div>`; return; }
-  const who = b => b.who || (OF.roster.find(r => r.student_id === b.student_id) || {}).name || (b.person_id ? "Renter" : ""), mode = settingsOf().hobbsCheck || "tins";
+  let T, R = [], P = [], BAL = []; try { [T, BAL, R, P] = await Promise.all([loadToBill(), SB.rpc("balances", { p_school: school().id }).then(r => r.data || []).catch(() => []), SB.from("rates").select("*").eq("school_id", school().id).then(r => r.data || []).catch(() => []), SB.from("people").select("id, name").eq("school_id", school().id).then(r => r.data || []).catch(() => [])]); } catch (e) { bb.innerHTML = `<div class="warn">${esc(e.message)}</div>`; return; }
+  const who = b => b.who || (OF.roster.find(r => r.student_id === b.student_id) || {}).name || (b.person_id ? (P.find(p => p.id === b.person_id) || {}).name || "Renter" : ""), mode = settingsOf().hobbsCheck || "tins";
   const ready = [...T.verify, ...T.todo].sort((a, b) => a.starts.localeCompare(b.starts)), needs = T.check, first = ready[0] || needs[0];
+  // billed flights stay on the list until they're paid: each account's payments cover its oldest charges first, so what's
+  // still owed sits on its newest charges
+  const owedOn = {}, acctOf2 = {}; { const byAcct = {}; (T.chg || []).forEach(c => (byAcct[c.student_id] = byAcct[c.student_id] || []).push(c));
+    BAL.forEach(a => { let left = +a.balance || 0; if (left <= 0.005) return; (byAcct[a.student_id] || []).slice().sort((x, y) => String(y.day).localeCompare(String(x.day)) || String(y.created_at || "").localeCompare(String(x.created_at || ""))).forEach(c => {
+      if (left <= 0.005 || !(+c.amount > 0)) return; const take = Math.min(left, +c.amount); left -= take; if (c.booking_id) { owedOn[c.booking_id] = (owedOn[c.booking_id] || 0) + take; acctOf2[c.booking_id] = c.student_id; } }); }); }
+  const unpaid = T.billed.filter(b => (owedOn[b.id] || 0) > 0.005).sort((a, b) => b.starts.localeCompare(a.starts));
   const lenH = b => Math.round((new Date(b.ends) - new Date(b.starts)) / 36e5 * 10) / 10, f1 = v => v == null || v === "" ? "" : (+v).toFixed(1);
   const rateOf = (k, ref) => R.find(r => r.kind === k && r.ref_id === ref) || R.find(r => r.kind === k && !r.ref_id);
   const about = (b, h, ih) => { if (T.amt(b.id)) return T.amt(b.id); let a = 0; const ac = b.aircraft_id && rateOf("aircraft", b.aircraft_id), ins = b.instructor_id && rateOf("instructor", b.instructor_id);
@@ -14619,30 +14627,87 @@ async function billToBill(bb) {
       <span class="tb2n">${g ? `<label>Ground h<input type="number" step="0.1" min="0" max="12" inputmode="decimal" data-tbi value="${f1(ih != null ? ih : lenH(b))}"></label>`
         : `<label>Hobbs out<input type="number" step="0.1" min="0" inputmode="decimal" data-tbo value="${f1(b.hobbs_out)}" placeholder="0.0"></label><label>Hobbs in<input type="number" step="0.1" min="0" inputmode="decimal" data-tbn value="${f1(b.hobbs_in)}" placeholder="0.0"></label><label>Hours<span class="tb2h" data-tbh>${h > 0 ? fmtH(h) : "–"}</span></label>`}
         ${!g && b.instructor_id ? `<label class="tb2ih">Instruction<input type="number" step="0.1" min="0" max="12" inputmode="decimal" data-tbi value="${f1(ih != null ? ih : h)}"></label>` : ""}</span>
-      <span class="tb2go"><b class="tb2amt" data-tba>${amt ? (T.amt(b.id) ? "" : "about ") + money(amt) : `<span class="meta">${b.person_id ? "renter" : ok ? "no rate set" : "–"}</span>`}</b><button type="button" class="btn pri" data-tbbill ${ok ? "" : "disabled"}>Bill</button></span></div>`; };
+      <span class="tb2go"><b class="tb2amt" data-tba>${amt ? (T.amt(b.id) ? "" : "about ") + money(amt) : `<span class="meta">${ok ? "no rate set" : "–"}</span>`}</b><button type="button" class="btn pri" data-tbbill>Bill</button></span></div>`; };
   bb.innerHTML = `<div class="tbbridge"><div><span class="meta">Last billed</span><b>${T.lastBilled ? esc(tbLine(T.lastBilled)) : "nothing yet"}</b>${T.lastBilled ? `<span class="meta">${esc(who(T.lastBilled))}</span>` : ""}</div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><div><span class="meta">First to bill</span><b>${first ? esc(tbLine(first)) : "all caught up"}</b>${first ? `<span class="meta">${esc(who(first))}</span>` : ""}</div></div>
-    <p class="meta tb2how">${how} Fix a number right in the row if it's wrong. Bill saves the times, makes the charges from your rates and ticks the flight off, in one tap.</p>
+    <p class="meta tb2how">${how} Fix a number right in the row if it's wrong, then tap Bill to see the charge, add anything extra and charge it.</p>
     <div class="tb2head"><h3 class="sect">Ready to bill <span class="meta">${ready.length}</span></h3>${ready.length ? `<span class="tb2bulk"><label class="ckl" style="margin:0"><input type="checkbox" id="tbAll"> <span>Select all</span></label><span class="meta" id="tbSum"></span><button class="btn pri" id="tbGo" disabled>Bill selected</button></span>` : ""}</div>
     <div class="tb2list">${ready.map(b => row(b, false)).join("") || `<div class="ofempty"><b>All caught up.</b><p class="meta">Every finished flight is billed.</p></div>`}</div>
-    ${needs.length ? `<div class="tb2head"><h3 class="sect">Needs the Hobbs <span class="meta">${needs.length}</span></h3><span class="meta">These flights ended but nobody finished them. Type the Hobbs and tap Bill.</span></div><div class="tb2list">${needs.map(b => row(b, true)).join("")}</div>` : ""}
+    ${needs.length ? `<div class="tb2head"><h3 class="sect">Needs the Hobbs <span class="meta">${needs.length}</span></h3><span class="meta">These flights ended but nobody finished them. Tap Bill and enter the Hobbs.</span></div><div class="tb2list">${needs.map(b => row(b, true)).join("")}</div>` : ""}
+    ${unpaid.length ? `<div class="tb2head"><h3 class="sect">Billed, waiting for payment <span class="meta">${unpaid.length}</span></h3><span class="meta">They stay here until they're paid. A payment counts toward the oldest charges first.</span></div>
+      <div class="tb2list">${unpaid.map(b => `<div class="tb2 paidwait" data-tbw="${esc(b.id)}"><span class="tb2w"><b>${esc(who(b))}</b><span class="meta">${esc(tbLine(b))} · ${esc(BK_KIND[b.kind] || "Flight")} · charged ${money(T.amt(b.id))}</span></span>
+        <span class="tb2go"><b class="tb2amt">${money(owedOn[b.id])} <span class="meta">owed</span></b><button type="button" class="btn pri" data-tbpay="${esc(b.id)}">Record payment</button></span></div>`).join("")}</div>` : ""}
     <p class="meta pfine">Charges come from your rates (Billing → Rates). Billed flights stay in the history and on each account.</p>`;
   const rowEl = id => bb.querySelector(`[data-tbr="${CSS.escape(id)}"]`), all = [...ready, ...needs], byId = id => all.find(z => z.id === id);
   const read = el => { const v = s0 => { const i = el.querySelector(s0); return i && i.value !== "" ? Math.round(+i.value * 10) / 10 : null; }; return { o: v("[data-tbo]"), n: v("[data-tbn]"), i: v("[data-tbi]") }; };
   const recalc = el => { const b = byId(el.dataset.tbr), r = read(el), g = b.kind === "ground", h = r.o != null && r.n != null ? Math.round((r.n - r.o) * 10) / 10 : null, ok = g ? r.i > 0 : h > 0 && h < 24;
     const hh = el.querySelector("[data-tbh]"); if (hh) { hh.textContent = h != null ? (h > 0 ? fmtH(h) : "check") : "–"; hh.classList.toggle("bad", h != null && !(h > 0 && h < 24)); }
     const a = T.amt(b.id) && r.o === (b.hobbs_out != null ? Math.round(b.hobbs_out * 10) / 10 : null) && r.n === (b.hobbs_in != null ? Math.round(b.hobbs_in * 10) / 10 : null) ? T.amt(b.id) : about({ ...b, id: "x" }, h, r.i);
-    el.querySelector("[data-tba]").innerHTML = a ? "about " + money(a) : `<span class="meta">${b.person_id ? "renter" : ok ? "no rate set" : "–"}</span>`; const ck = el.querySelector("[data-tb]"); if (ck) { ck.dataset.amt = a; ck.disabled = !ok; }
-    el.querySelector("[data-tbbill]").disabled = !ok; upd(); return ok; };
+    el.querySelector("[data-tba]").innerHTML = a ? "about " + money(a) : `<span class="meta">${ok ? "no rate set" : "–"}</span>`; const ck = el.querySelector("[data-tb]"); if (ck) { ck.dataset.amt = a; ck.disabled = !ok; }
+    upd(); return ok; };
   const billOne = async el => { const b = byId(el.dataset.tbr), r = read(el), g = b.kind === "ground";
     if (!(g ? r.i > 0 : r.o != null && r.n != null && r.n > r.o)) throw new Error(`${who(b)}: the Hobbs in must be more than the Hobbs out.`);
     const same = !g && r.o === (b.hobbs_out != null ? Math.round(b.hobbs_out * 10) / 10 : null) && r.n === (b.hobbs_in != null ? Math.round(b.hobbs_in * 10) / 10 : null) && (r.i == null || r.i === (b.instr_hours != null ? Math.round(+b.instr_hours * 10) / 10 : r.i));
     if (!(same && hobbsOk(b) && b.status === "done" && T.amt(b.id))) { const { error } = await SB.rpc("complete_booking", { p_id: b.id, p_hobbs_out: g ? null : r.o, p_hobbs_in: g ? null : r.n, p_tach_out: b.tach_out ?? null, p_tach_in: b.tach_in ?? null, p_instr: r.i != null ? r.i : null }); if (error) throw new Error(errText(error)); }
     const { error } = await SB.rpc("mark_billed", { p_ids: [b.id], p_on: true }); if (error) throw new Error(/mark_billed|function|billed_at/i.test(error.message || "") ? "To Bill needs the database update (schema.sql)." : errText(error)); };
+  // Bill: one screen per flight. The Hobbs (with its photo), each charge from the rates worked out the way the server charges
+  // it, room for extra lines or a discount, and, if they paid on the spot, the payment, all saved with one button.
+  const acT = id => ((acList().find(a => a.dbId === id) || {}).tail || "");
+  const billScreen = async el => { const b = byId(el.dataset.tbr), g = b.kind === "ground", r2 = v => Math.round(v * 100) / 100, f1v = v => v == null ? "" : (+v).toFixed(1);
+    const r0 = read(el), dual = !g && b.instructor_id && !["solo", "rental"].includes(b.kind);
+    let charged = []; if (T.amt(b.id)) { try { const { data } = await SB.from("charges").select("*").eq("booking_id", b.id); charged = (data || []).filter(c => !c.voided); } catch (e) {} }
+    let ph = {}; try { ph = await photosFor("hobbs", [b.id]); } catch (e) {}
+    const extra = [], items = prSet(), pm = pmSet(), takes = PM_LIST.filter(([k]) => pm[k] && pm[k].on).map(([k]) => k);
+    const methods = Object.entries(PAY_METHOD).filter(([k]) => !/^stripe/.test(k)).sort((a, z) => (takes.includes(z[0]) ? 1 : 0) - (takes.includes(a[0]) ? 1 : 0));
+    const ac = b.aircraft_id && R.find(x => x.kind === "aircraft" && x.ref_id === b.aircraft_id), ins = b.instructor_id && rateOf("instructor", b.instructor_id), tail = acT(b.aircraft_id) || "Airplane";
+    const cur = () => { const v = k => { const x = $(k); return x && x.value !== "" ? Math.round(+x.value * 10) / 10 : null; }; return { o: v("#bsO"), n: v("#bsN"), i: v("#bsI") }; };
+    const lines = () => { const c = cur(), h = !g && c.o != null && c.n != null ? Math.round((c.n - c.o) * 10) / 10 : null, ih = c.i != null ? c.i : 0, L = [];
+      const same = !g && c.o === (b.hobbs_out != null ? Math.round(b.hobbs_out * 10) / 10 : null) && c.n === (b.hobbs_in != null ? Math.round(b.hobbs_in * 10) / 10 : null) && (c.i == null || c.i === (b.instr_hours != null ? Math.round(+b.instr_hours * 10) / 10 : c.i));
+      if (charged.length && (same || g)) return charged.map(x => ({ d: x.description, q: +x.qty, r: +x.rate, a: +x.amount }));
+      if (b.aircraft_id && !g && h > 0) { const q = ac && ac.basis === "tach" && b.tach_in != null && b.tach_out != null ? Math.round((b.tach_in - b.tach_out) * 10) / 10 : h;
+        L.push(ac ? { d: `Flight time: ${ac.name || tail}${ac.basis === "tach" ? " (tach)" : ""}`, q, r: +ac.per_hour, a: r2(+ac.per_hour * q) } : { d: `Flight time: ${tail}`, q, miss: `${tail} has no rate yet, so this is $0.` }); }
+      if (b.instructor_id && ih > 0) L.push(ins ? { d: (g ? "Ground instruction: " : "Instructor time: ") + (mname(b.instructor_id) || ins.name || ""), q: ih, r: +ins.per_hour, a: r2(+ins.per_hour * ih) } : { d: g ? "Ground instruction" : "Instructor time", q: ih, miss: "No instruction rate yet, so this is $0." });
+      return L; };
+    const total = () => r2(lines().reduce((n, l) => n + (+l.a || 0), 0) + extra.reduce((n, x) => n + x.a, 0));
+    const lineHtml = l => `<div class="bsl${l.miss ? " miss" : ""}"><span><b>${esc(l.d)}</b>${l.r != null ? `<span class="meta">${fmtH(l.q)} × ${money(l.r)} an hour</span>` : `<span class="meta">${esc(l.miss || "")} <a href="#" data-bsrates>Set rates</a></span>`}</span><b>${money(+l.a || 0)}</b></div>`;
+    const pics = (ph[b.id] || []).length ? `<div class="bsph">${thumbs(ph[b.id], "Hobbs")}</div>` : settingsOf().hobbsCheck === "photo" && !g ? `<p class="meta bsnoph">No Hobbs photo with this flight.</p>` : "";
+    dlgShell("Bill this flight", `<div class="bshead"><b>${esc(who(b))}</b><span class="meta">${esc(tbLine(b))} · ${esc(BK_KIND[b.kind] || "Flight")}${b.instructor_id ? " · with " + esc(mname(b.instructor_id) || "") : ""}</span></div>
+      <div class="bstimes">${g ? "" : `<label class="meta">Hobbs out<input class="f" id="bsO" type="number" step="0.1" min="0" inputmode="decimal" value="${f1v(r0.o)}"></label><label class="meta">Hobbs in<input class="f" id="bsN" type="number" step="0.1" min="0" inputmode="decimal" value="${f1v(r0.n)}"></label><span class="bsh"><span class="meta">Flight time</span><b id="bsH">–</b></span>`}
+        ${b.instructor_id ? `<label class="meta">${g ? "Ground hours" : "Instructor hours"}<input class="f" id="bsI" type="number" step="0.1" min="0" max="12" inputmode="decimal" value="${f1v(r0.i != null ? r0.i : g ? lenH(b) : dual && r0.n != null && r0.o != null ? r0.n - r0.o : 0)}"></label>` : ""}</div>
+      ${pics}
+      <div class="bslines" id="bsL"></div>
+      <details class="bsadd"><summary class="btn ghost">+ Add a charge or discount</summary><div class="bsaddin">${items.length ? `<div class="bsitems">${items.map((z, i) => `<button type="button" class="chip" data-bsi="${i}">${esc(z.name)} · ${money(+z.price)}</button>`).join("")}</div>` : ""}
+        <div class="sgrid"><label class="meta">What for<input class="f" id="bsD" maxlength="100" placeholder="e.g. Landing fee, headset rental"></label><label class="meta">Amount ($)<input class="f" id="bsA" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label></div>
+        <label class="ckl"><input type="checkbox" id="bsCr"> <span>This is a discount (takes it off)</span></label><button type="button" class="btn" id="bsAdd">Add</button></div></details>
+      <div class="bstot"><span>Total for this flight</span><b id="bsT"></b></div>
+      <div class="bspay"><label class="ckl"><input type="checkbox" id="bsP"> <span><b>They paid now</b> <span class="meta">Records the payment with the charge.</span></span></label>
+        <div class="sgrid" id="bsPF" hidden><label class="meta">How<select class="f" id="bsM">${methods.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("")}</select></label><label class="meta">Amount ($)<input class="f" id="bsPA" type="number" inputmode="decimal" min="0.01" step="0.01"></label></div></div>`, async () => {
+        const c = cur();
+        if (!g && !(c.o != null && c.n != null && c.n > c.o && c.n - c.o < 24)) throw new Error("Check the Hobbs: Hobbs in must be more than Hobbs out.");
+        const set = (k, v) => { const x = el.querySelector(k); if (x) x.value = v == null ? "" : v; }; if (!g) { set("[data-tbo]", c.o); set("[data-tbn]", c.n); } if (c.i != null) set("[data-tbi]", c.i);
+        await billOne(el);
+        const sid = b.student_id || await acctOf("p:" + b.person_id);
+        for (const x of extra) { const { error } = await SB.from("charges").insert({ school_id: school().id, student_id: sid, booking_id: b.id, day: dayOf(b.starts), description: x.d, qty: 1, rate: x.a, amount: x.a, part: "other" }); if (error) throw new Error(errText(error)); }
+        if ($("#bsP").checked) { const a = r2(+$("#bsPA").value); if (!(a > 0 && a <= 100000)) throw new Error("Enter the amount they paid.");
+          const { error } = await SB.from("payments").insert({ school_id: school().id, student_id: sid, amount: a, method: $("#bsM").value, day: today(), ref: ("Flight " + tbLine(b)).slice(0, 60) }); if (error) throw new Error("Billed, but the payment didn't save: " + errText(error)); }
+        el.classList.add("gone"); setTimeout(() => done(1), 250); }, "Charge");
+    const paint = () => { const c = cur(), hh = $("#bsH"); if (hh) { const h = c.o != null && c.n != null ? Math.round((c.n - c.o) * 10) / 10 : null; hh.textContent = h != null ? (h > 0 && h < 24 ? fmtH(h) : "check") : "–"; hh.classList.toggle("bad", h != null && !(h > 0 && h < 24)); }
+      $("#bsL").innerHTML = lines().map(lineHtml).join("") + extra.map((x, i) => `<div class="bsl"><span><b>${esc(x.d)}</b><button type="button" class="linkbtn" data-bsrm="${i}">Remove</button></span><b>${money(x.a)}</b></div>`).join("") || `<p class="meta" style="margin:8px 0">Nothing to charge yet. Check the times, or add a charge.</p>`;
+      $("#bsL").querySelectorAll("[data-bsrm]").forEach(z => z.onclick = () => { extra.splice(+z.dataset.bsrm, 1); paint(); });
+      $("#bsL").querySelectorAll("[data-bsrates]").forEach(z => z.onclick = e => { e.preventDefault(); $("#shareDlg").classList.remove("on"); BILL.tab = "rates"; const host = bb.closest("#ofBody") || bb.parentElement; ofBilling(host); });
+      const t = total(), paid = $("#bsP").checked; $("#bsT").textContent = money(t); if (paid && !$("#bsPA").dataset.typed) $("#bsPA").value = t > 0 ? t.toFixed(2) : "";
+      $("#dsSave").textContent = t > 0.005 ? (paid ? `Charge ${money(t)} and record payment` : `Charge ${money(t)}`) : (paid ? "Bill and record payment" : "Bill with no charge"); };
+    const add = (d, a, cr) => { d = cleanTitle(d || "").slice(0, 100); a = r2(Math.abs(+a || 0)); if (!d || !(a > 0)) return alertMsg("Say what it's for and the amount."); extra.push({ d: cr ? "Discount: " + d : d, a: cr ? -a : a }); $("#bsD").value = ""; $("#bsA").value = ""; $("#bsCr").checked = false; paint(); };
+    $("#bsAdd").onclick = () => add($("#bsD").value, $("#bsA").value, $("#bsCr").checked);
+    document.querySelectorAll("[data-bsi]").forEach(z => z.onclick = () => { const it = items[+z.dataset.bsi]; add(it.name, it.price, false); });
+    ["#bsO", "#bsN", "#bsI"].forEach(k => { const x = $(k); if (x) x.oninput = paint; });
+    $("#bsP").onchange = () => { $("#bsPF").hidden = !$("#bsP").checked; paint(); }; $("#bsPA").oninput = () => { $("#bsPA").dataset.typed = "1"; };
+    paint(); };
   const sel = () => [...bb.querySelectorAll("[data-tb]:checked")], upd = () => { const s2 = sel(), gbtn = $("#tbGo"); if (!gbtn) return; gbtn.disabled = !s2.length; gbtn.textContent = s2.length ? `Bill ${s2.length}` : "Bill selected"; $("#tbSum").textContent = s2.length ? money(s2.reduce((n, c) => n + (+c.dataset.amt || 0), 0)) : ""; };
   const done = n => { bkToast(n === 1 ? "Billed." : `${n} billed.`); OF.tb = null; billToBill(bb); };
   bb.querySelectorAll("[data-tbr]").forEach(el => { el.querySelectorAll("input[type=number]").forEach(i => i.oninput = () => recalc(el));
-    el.querySelector("[data-tbbill]").onclick = async e => { const btn = e.currentTarget; btn.disabled = true; btn.textContent = "Billing…"; try { await billOne(el); el.classList.add("gone"); setTimeout(() => done(1), 250); } catch (err) { btn.disabled = false; btn.textContent = "Bill"; alertMsg(err.message); } };
+    el.querySelector("[data-tbbill]").onclick = () => billScreen(el);
     const ck = el.querySelector("[data-tb]"); if (ck) { ck.onchange = upd; if (!recalc(el)) ck.disabled = true; } });
+  bb.querySelectorAll("[data-tbpay]").forEach(x => x.onclick = () => openPayment({ sid: acctOf2[x.dataset.tbpay], amt: owedOn[x.dataset.tbpay], ref: "Flight " + tbLine(T.billed.find(z => z.id === x.dataset.tbpay)), then: () => { OF.tb = null; billToBill(bb); } }));
   const allB = $("#tbAll"); if (allB) allB.onchange = () => { bb.querySelectorAll("[data-tb]").forEach(c => { if (!c.disabled) c.checked = allB.checked; }); upd(); };
   const go = $("#tbGo"); if (go) go.onclick = async () => { const els = sel().map(c => c.closest("[data-tbr]")); go.disabled = true; let n = 0, fail = [];
     for (const el of els) { try { await billOne(el); n++; } catch (err) { fail.push(err.message); } } if (fail.length) alertMsg(fail[0] + (fail.length > 1 ? ` (and ${fail.length - 1} more)` : "")); done(n); };
@@ -14686,7 +14751,7 @@ function mergeCharges(list, on) {
 async function ofBilling(body) {
   if (!feat("billing")) { body.innerHTML = `<p class="meta">Billing is off. An admin can turn it on in Set up for your operation (School tab).</p>`; return; }
   const tabs = [["tobill", "To bill"], ["balances", "Balances"], ["reports", "Reports"], ["payroll", "Payroll"], ["rates", "Rates"]];
-  body.innerHTML = `<div class="billtop"><div class="seg billseg">${tabs.map(([k, t]) => `<button data-bt="${k}" class="${BILL.tab === k ? "on" : ""}">${t}</button>`).join("")}</div>${caps().billing ? `<span class="billacts"><button type="button" class="btn" id="bgChg">Charge a student</button><button type="button" class="btn pri" id="bgPay">Record a payment</button></span>` : ""}</div><div id="billBody"><p class="meta">Loading…</p></div>`;
+  body.innerHTML = `<div class="billtop"><div class="seg billseg">${tabs.map(([k, t]) => `<button data-bt="${k}" class="${BILL.tab === k ? "on" : ""}">${t}</button>`).join("")}</div>${caps().billing ? `<span class="billacts"><button type="button" class="btn" id="bgChg">Charge someone</button><button type="button" class="btn pri" id="bgPay">Record a payment</button></span>` : ""}</div><div id="billBody"><p class="meta">Loading…</p></div>`;
   { const again = () => { OF.tb = null; ofBilling(body); }, c = $("#bgChg"), p2 = $("#bgPay"); if (c) c.onclick = () => openCharge({ then: again }); if (p2) p2.onclick = () => openPayment({ then: again }); }
   body.querySelectorAll("[data-bt]").forEach(b => b.onclick = () => { BILL.tab = b.dataset.bt; ofBilling(body); });
   const bb = $("#billBody"); if (BILL.tab === "rates") return billRates(bb); if (BILL.tab === "payroll") return billPayroll(bb); if (BILL.tab === "tobill") return billToBill(bb); if (BILL.tab === "reports") return billReports(bb);
@@ -14745,20 +14810,28 @@ async function openAccount(sid, name, then) {
 }
 /* ---- charging a student and taking a payment: one short form each, the amount worked out from your rates ---- */
 const prSet = () => { const p = settingsOf().priceList; return Array.isArray(p) ? p : []; };
-async function chargePeople() { let L = []; try { const { data } = await SB.rpc("balances", { p_school: school().id }); L = data || []; } catch (e) {}
+async function chargePeople() { let L = [], P = []; try { const { data } = await SB.rpc("balances", { p_school: school().id }); L = data || []; } catch (e) {}
   if (!L.length) L = (STUDENTS || []).filter(x => !x.archived).map(x => ({ student_id: x.id, name: x.name, balance: 0 }));
+  try { const { data } = await SB.from("people").select("id, name, tags, student_id, status").eq("school_id", school().id); P = (data || []).filter(p => isRenterP(p) && p.status !== "former"); } catch (e) {}
+  const rent = new Set(P.filter(p => p.student_id).map(p => p.student_id)), stuOk = new Set((STUDENTS || []).filter(x => !x.archived).map(x => x.id));
+  // archived students drop out unless they still owe, or the record is a renter's account
+  L = L.filter(r => stuOk.has(r.student_id) || rent.has(r.student_id) || Math.abs(+r.balance || 0) > 0.005).map(r => rent.has(r.student_id) ? { ...r, renter: true } : r);
+  P.filter(p => !p.student_id).forEach(p => L.push({ student_id: "p:" + p.id, name: p.name, balance: 0, renter: true }));
   return L.sort((a, b) => String(a.name).localeCompare(String(b.name))); }
+// "p:<person id>" means a renter who doesn't have a billing account yet: make it now
+async function acctOf(v) { if (!/^p:/.test(v || "")) return v; const { data, error } = await SB.rpc("person_account", { p_person: v.slice(2) }); if (error) throw new Error(/person_account|schema cache|does not exist/i.test(error.message || "") ? "Billing renters needs the 2.3 database update (run schema.sql again in Supabase)." : errText(error)); return data; }
+const whoOpt = (p, cur) => `<option value="${esc(p.student_id)}" ${cur === p.student_id ? "selected" : ""}>${esc(p.name)}${p.renter ? " (renter)" : ""}${+p.balance > 0.005 ? ` · owes ${money(+p.balance)}` : ""}</option>`;
 async function openCharge(pre) { pre = pre || {}; const [people, rates] = await Promise.all([chargePeople(), SB.from("rates").select("*").eq("school_id", school().id).then(r => r.data || []).catch(() => [])]);
   const acs = acList().filter(a => a.dbId && a.tail), tch = (MEMBERS || []).filter(TEACHER), rateOf = (k, ref) => rates.find(r => r.kind === k && r.ref_id === ref) || rates.find(r => r.kind === k && !r.ref_id);
   const KINDS2 = [["flight", "Flight time"], ["instr", "Instruction"], ["ground", "Ground lesson"], ["item", "Saved item"], ["other", "Something else"]];
-  dlgShell("Charge a student", `<label class="meta">Who<select class="f" id="cgS">${pre.sid ? "" : `<option value="">Pick a student</option>`}${people.map(p => `<option value="${esc(p.student_id)}" ${pre.sid === p.student_id ? "selected" : ""}>${esc(p.name)}${+p.balance > 0.005 ? ` · owes ${money(+p.balance)}` : ""}</option>`).join("")}</select></label>
+  dlgShell("Charge someone", `<label class="meta">Who<select class="f" id="cgS">${pre.sid ? "" : `<option value="">Pick a student or renter</option>`}${people.map(p => whoOpt(p, pre.sid)).join("")}</select></label>
     <div class="cgkinds" role="radiogroup" aria-label="What for">${KINDS2.map(([k, n], i) => `<label class="cgk"><input type="radio" name="cgK" value="${k}" ${i === 0 ? "checked" : ""}><span>${n}</span></label>`).join("")}</div>
     <div id="cgF"></div>
     <label class="ckl cgcr"><input type="checkbox" id="cgCr"> <span><b>This is a credit or discount</b> <span class="meta">Takes the amount off their balance instead of adding it.</span></span></label>
     <label class="meta cgdate">Date<input type="date" id="cgT" value="${today()}" max="${addDays(today(), 1)}"></label>
-    <p class="cgsum" id="cgSum">Pick a student.</p>`, async () => { const c = calc(); if (!$("#cgS").value) throw new Error("Pick the student."); if (c.err) throw new Error(c.err);
+    <p class="cgsum" id="cgSum">Pick who to charge.</p>`, async () => { const c = calc(); if (!$("#cgS").value) throw new Error("Pick who to charge."); if (c.err) throw new Error(c.err); const sid = await acctOf($("#cgS").value);
       const amt = Math.round(c.qty * c.rate * 100) / 100 * (c.cr ? -1 : 1);
-      const { error } = await SB.from("charges").insert({ school_id: school().id, student_id: $("#cgS").value, description: (c.cr ? "Credit: " : "") + c.desc, qty: c.qty, rate: c.rate * (c.cr ? -1 : 1), amount: amt, part: c.part, day: $("#cgT").value || today() }); if (error) throw new Error(errText(error));
+      const { error } = await SB.from("charges").insert({ school_id: school().id, student_id: sid, description: (c.cr ? "Credit: " : "") + c.desc, qty: c.qty, rate: c.rate * (c.cr ? -1 : 1), amount: amt, part: c.part, day: $("#cgT").value || today() }); if (error) throw new Error(errText(error));
       if (c.save) { const L = prSet().filter(z => z.name !== c.desc).concat([{ name: c.desc, price: c.rate }]).slice(-30); try { await setSv({ priceList: L }, ""); } catch (e) {} }
       bkToast(c.cr ? `${money(-amt)} credit given.` : `${money(amt)} charged.`); if (pre.then) setTimeout(pre.then, 50); }, "Charge");
   const el = $("#shareBody"), sel = (id, opts, cur) => `<select class="f" id="${id}">${opts.map(([v, t]) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
@@ -14788,7 +14861,7 @@ async function openCharge(pre) { pre = pre || {}; const [people, rates] = await 
     if (!(qty > 0 && qty <= 1000)) return { err: k === "item" ? "How many?" : "Enter the hours." }; if (!(rate > 0 && rate <= 100000)) return { err: "Enter the rate or amount." };
     return { desc, part, qty, rate, cr, save }; };
   const upd = () => { const c = calc(), sEl = el.querySelector("#cgS"), nm = sEl.value ? sEl.options[sEl.selectedIndex].text.replace(/ · owes .*/, "") : "", s = el.querySelector("#cgSum"), b = el.querySelector("#dsSave");
-    if (!nm) { s.textContent = "Pick a student."; b.textContent = "Charge"; b.disabled = true; return; }
+    if (!nm) { s.textContent = "Pick who to charge."; b.textContent = "Charge"; b.disabled = true; return; }
     if (c.err) { s.textContent = c.err; b.textContent = "Charge"; b.disabled = true; return; }
     const amt = Math.round(c.qty * c.rate * 100) / 100; b.disabled = false; b.textContent = c.cr ? `Give ${money(amt)} credit` : `Charge ${money(amt)}`;
     s.innerHTML = c.cr ? `<b>${esc(nm)}</b> gets <b>${money(amt)}</b> off their balance for ${esc(c.desc)}.` : `<b>${esc(nm)}</b> will be charged <b>${money(amt)}</b> for ${esc(c.desc)}${c.qty !== 1 && c.part !== "other" ? ` (${c.qty} × ${money(c.rate)})` : ""}.`; };
@@ -14797,16 +14870,16 @@ async function openCharge(pre) { pre = pre || {}; const [people, rates] = await 
 async function openPayment(pre) { pre = pre || {}; const people = await chargePeople(), pm = pmSet(), takes = PM_LIST.filter(([k]) => pm[k] && pm[k].on).map(([k]) => k);
   const methods = Object.entries(PAY_METHOD).filter(([k]) => !/^stripe/.test(k)).sort((a, b) => (takes.includes(b[0]) ? 1 : 0) - (takes.includes(a[0]) ? 1 : 0));
   const owe = id => +((people.find(p => p.student_id === id) || {}).balance || 0);
-  dlgShell("Record a payment", `<label class="meta">From<select class="f" id="pyS">${pre.sid ? "" : `<option value="">Pick a student</option>`}${people.map(p => `<option value="${esc(p.student_id)}" ${pre.sid === p.student_id ? "selected" : ""}>${esc(p.name)}${+p.balance > 0.005 ? ` · owes ${money(+p.balance)}` : ""}</option>`).join("")}</select></label>
-    <div class="sgrid"><label class="meta">Amount ($)<input id="pyA" type="number" inputmode="decimal" min="0.01" max="100000" step="0.01" value="${pre.sid && owe(pre.sid) > 0 ? owe(pre.sid).toFixed(2) : ""}"></label>
+  dlgShell("Record a payment", `<label class="meta">From<select class="f" id="pyS">${pre.sid ? "" : `<option value="">Pick a student or renter</option>`}${people.map(p => whoOpt(p, pre.sid)).join("")}</select></label>
+    <div class="sgrid"><label class="meta">Amount ($)<input id="pyA" type="number" inputmode="decimal" min="0.01" max="100000" step="0.01" value="${pre.amt > 0 ? (+pre.amt).toFixed(2) : pre.sid && owe(pre.sid) > 0 ? owe(pre.sid).toFixed(2) : ""}"></label>
     <label class="meta">How they paid<select id="pyM" class="f">${methods.map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select></label>
-    <label class="meta">Date<input id="pyD" type="date" value="${today()}" max="${today()}"></label><label class="meta">Reference (optional)<input id="pyR" maxlength="60" placeholder="check number, Zelle confirmation"></label></div>
-    <p class="cgsum" id="pySum">Pick a student.</p>`, async () => { const sid = $("#pyS").value, a = Math.round(+$("#pyA").value * 100) / 100, d = $("#pyD").value;
-      if (!sid) throw new Error("Pick the student."); if (!(a > 0 && a <= 100000)) throw new Error("Enter an amount from $0.01 to $100,000."); if (!d || d > today()) throw new Error("Pick today or an earlier date.");
+    <label class="meta">Date<input id="pyD" type="date" value="${today()}" max="${today()}"></label><label class="meta">Reference (optional)<input id="pyR" maxlength="60" value="${esc(pre.ref || "")}" placeholder="check number, Zelle confirmation"></label></div>
+    <p class="cgsum" id="pySum">Pick who paid.</p>`, async () => { const sid = await acctOf($("#pyS").value), a = Math.round(+$("#pyA").value * 100) / 100, d = $("#pyD").value;
+      if (!sid) throw new Error("Pick who paid."); if (!(a > 0 && a <= 100000)) throw new Error("Enter an amount from $0.01 to $100,000."); if (!d || d > today()) throw new Error("Pick today or an earlier date.");
       const { error } = await SB.from("payments").insert({ school_id: school().id, student_id: sid, amount: a, method: $("#pyM").value, day: d, ref: cleanTitle($("#pyR").value).slice(0, 60) }); if (error) throw new Error(errText(error));
       bkToast(`${money(a)} payment recorded.`); if (pre.then) setTimeout(pre.then, 50); }, "Record payment");
   const el = $("#shareBody"), upd = () => { const s = $("#pyS"), sid = s.value, a = Math.round(+$("#pyA").value * 100) / 100, b = $("#dsSave"), o = owe(sid), nm = sid ? s.options[s.selectedIndex].text.replace(/ · owes .*/, "") : "";
-    if (!sid) { $("#pySum").textContent = "Pick a student."; b.disabled = true; b.textContent = "Record payment"; return; } if (!(a > 0)) { $("#pySum").textContent = "Enter the amount."; b.disabled = true; b.textContent = "Record payment"; return; }
+    if (!sid) { $("#pySum").textContent = "Pick who paid."; b.disabled = true; b.textContent = "Record payment"; return; } if (!(a > 0)) { $("#pySum").textContent = "Enter the amount."; b.disabled = true; b.textContent = "Record payment"; return; }
     b.disabled = false; b.textContent = `Record ${money(a)}`; const left = Math.round((o - a) * 100) / 100;
     $("#pySum").innerHTML = `<b>${esc(nm)}</b> ${o > 0.005 ? `owes ${money(o)}. After this: ${left > 0.005 ? `<b>${money(left)}</b> still owed` : left < -0.005 ? `<b>${money(-left)}</b> credit` : "<b>paid up</b>"}.` : "owes nothing right now, so this becomes a credit."}`; };
   $("#pyS").onchange = () => { const o = owe($("#pyS").value); if (o > 0) $("#pyA").value = o.toFixed(2); upd(); }; $("#pyA").oninput = upd; upd(); }
@@ -15534,7 +15607,7 @@ function ofToday(body) {
       ${feat("flights") ? tile("flights", "s3", open.length, "Open flights", open.length ? "need an instructor" : "all taken", ICO.train) : tile("people", "s3", DIR.list.filter(p => p.status === "active").length, "People", "in the directory", ICO.person)}
       ${(feat("billing") && caps().billing) && OF.tb ? tile("tobill", "s5", OF.tb.todo.length + OF.tb.check.length + (OF.tb.verify || []).length, "To bill", OF.tb.todo.length + OF.tb.check.length + (OF.tb.verify || []).length ? `${(OF.tb.verify || []).length ? OF.tb.verify.length + " Hobbs to check" : OF.tb.check.length ? OF.tb.check.length + " need Hobbs first" : "finished flights"}` : "all billed", ICO.bill) : ""}
       ${(feat("billing") && caps().billing) ? tile("billing", "s4", owed.length ? "$" + Math.round(owedSum).toLocaleString() : "$0", "Owed to the school", owed.length ? `${owed.length} account${owed.length === 1 ? "" : "s"}` : "all paid up", ICO.bill) : ""}</div>
-    <div class="ofquick"><button class="qa" data-ofq="person"><span>${ICO.person}</span>Add a person</button>${uiOn("off.contacts") ? `<button class="qa" data-ofq="call"><span>${ICO.phone}</span>Log a call or walk-in</button>` : ""}${uiOn("off.messages") ? `<button class="qa" data-ofq="msg"><span>${ICO.note}</span>Send a message</button>` : ""}<button class="qa" data-ofq="join"><span>${ICO.file}</span>Send a join link</button>${feat("schedule") ? `<button class="qa" data-ofq="book"><span>${ICO.clock}</span>Book a flight</button>` : ""}${feat("flights") ? `<button class="qa" data-ofq="post"><span>${ICO.train}</span>Post an open flight</button>` : ""}${(feat("billing") && caps().billing) ? `<button class="qa" data-ofq="charge"><span>${ICO.bill}</span>Charge a student</button>` : ""}${(feat("billing") && caps().billing) ? `<button class="qa" data-ofq="pay"><span>${ICO.bill}</span>Record a payment</button>` : ""}</div>
+    <div class="ofquick"><button class="qa" data-ofq="person"><span>${ICO.person}</span>Add a person</button>${uiOn("off.contacts") ? `<button class="qa" data-ofq="call"><span>${ICO.phone}</span>Log a call or walk-in</button>` : ""}${uiOn("off.messages") ? `<button class="qa" data-ofq="msg"><span>${ICO.note}</span>Send a message</button>` : ""}<button class="qa" data-ofq="join"><span>${ICO.file}</span>Send a join link</button>${feat("schedule") ? `<button class="qa" data-ofq="book"><span>${ICO.clock}</span>Book a flight</button>` : ""}${feat("flights") ? `<button class="qa" data-ofq="post"><span>${ICO.train}</span>Post an open flight</button>` : ""}${(feat("billing") && caps().billing) ? `<button class="qa" data-ofq="charge"><span>${ICO.bill}</span>Charge someone</button>` : ""}${(feat("billing") && caps().billing) ? `<button class="qa" data-ofq="pay"><span>${ICO.bill}</span>Record a payment</button>` : ""}</div>
     ${uiOn("off.week") ? `<section class="ofsec s-sched"><div class="ofsech"><h3>This week across the school</h3></div><div id="ofWeek"><p class="meta">Loading…</p></div></section>` : ""}
     ${myPref("offViz") !== false ? `<section class="ofsec s-sched"><div class="ofsech"><h3>The month at a glance</h3></div><div id="ofViz"><p class="meta">Loading…</p></div></section>` : ""}
     <div class="ofcols">${feat("schedule") ? sched : ""}<div class="oftoday">${uiOn("off.signups") ? `<section class="ofsec s-signups" hidden><div class="ofsech"><h3>Sign-ups to approve</h3></div><div class="oflist" id="ofSignups"></div></section>` : ""}<section class="ofsec s-note" hidden><div class="ofsech"><h3>After discovery flights</h3></div><div class="oflist" id="ofDisc"></div></section>${parts.join("") || `<div class="ofempty"><b>All caught up.</b><p class="meta">No open flights, calls, notes or dates in the next two weeks.</p></div>`}</div></div></div>`;

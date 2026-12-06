@@ -2226,13 +2226,17 @@ drop trigger if exists person_files_guard on public.person_files;
 create trigger person_files_guard before update on public.person_files for each row execute function public.person_files_guard();
 
 -- every student has a profile; it stays when the student is archived, moved or even deleted
+alter table public.students add column if not exists account_only boolean not null default false;
 create or replace function public.students_people() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   perform set_config('ckr.people', 'on', true);
   if tg_op = 'INSERT' then
-    insert into people (school_id, student_id, name, tags, created_by, updated_by) values (new.school_id, new.id, new.name, array['Student'], new.created_by, new.created_by)
-      on conflict (student_id) do nothing;
+    -- a renter's billing account (Part 51) belongs to the renter's own profile, so it gets no profile of its own
+    if not coalesce(new.account_only, false) then
+      insert into people (school_id, student_id, name, tags, created_by, updated_by) values (new.school_id, new.id, new.name, array['Student'], new.created_by, new.created_by)
+        on conflict (student_id) do nothing;
+    end if;
   elsif new.school_id <> old.school_id then
     -- moved to another workspace: the old school keeps its profile (marked former); the new school starts a fresh one
     update people set student_id = null, status = 'former', updated_at = now() where student_id = new.id;
@@ -6593,3 +6597,63 @@ begin
 end $$;
 revoke all on function public.retention_detail(uuid) from public, anon;
 grant execute on function public.retention_detail(uuid) to authenticated;
+
+-- Part 51 (2.3): renters have billing accounts. Charges and payments belong to an account; for a renter that account is a
+-- student record marked account_only (and archived), linked from the person. It never shows in training lists, an
+-- instructor's students or the likely-to-quit score. It's made the first time the renter is charged.
+alter table public.students add column if not exists account_only boolean not null default false;
+create or replace function public.person_account_int(p_person uuid) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare p people; sid uuid;
+begin
+  select * into p from people where id = p_person for update; if p.id is null then return null; end if;
+  if p.student_id is not null then return p.student_id; end if;
+  insert into students (school_id, name, created_by, archived, account_only) values (p.school_id, left(p.name, 80), auth.uid(), true, true) returning id into sid;
+  perform set_config('ckr.people', 'on', true);
+  update people set student_id = sid where id = p.id;
+  perform set_config('ckr.people', '', true);
+  return sid;
+end $$;
+revoke all on function public.person_account_int(uuid) from public, anon, authenticated;
+create or replace function public.person_account(p_person uuid) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare sc uuid;
+begin
+  select school_id into sc from people where id = p_person; if sc is null then raise exception 'No such person'; end if;
+  if not public.is_billing(sc) then raise exception 'Not allowed'; end if;
+  return public.person_account_int(p_person);
+end $$;
+revoke all on function public.person_account(uuid) from public, anon;
+grant execute on function public.person_account(uuid) to authenticated;
+
+create or replace function public.charge_booking(p_id uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare b bookings; r rates; hrs numeric; billing boolean; sid uuid;
+begin
+  select * into b from bookings where id = p_id;
+  if exists (select 1 from charges where booking_id = p_id and not coalesce(voided, false)) then return; end if;
+  billing := coalesce((select (settings->'features'->>'billing')::boolean from schools where id = b.school_id), coalesce((select settings->>'kind' from schools where id = b.school_id), 'full') in ('school', 'full'));
+  if not billing then return; end if;
+  -- a renter's flight goes on the renter's billing account (made the first time it's needed)
+  sid := coalesce(b.student_id, case when b.person_id is not null then public.person_account_int(b.person_id) end);
+  if sid is null then return; end if;
+  hrs := coalesce(b.hobbs_in - b.hobbs_out, b.tach_in - b.tach_out);
+  if b.aircraft_id is not null and hrs is not null then
+    select * into r from rates where school_id = b.school_id and kind = 'aircraft' and ref_id = b.aircraft_id;
+    if found then
+      insert into charges (school_id, student_id, booking_id, day, description, qty, rate, amount, created_by)
+      values (b.school_id, sid, b.id, (b.starts at time zone 'UTC')::date, left(r.name || ' (' || case r.basis when 'tach' then 'tach' else 'Hobbs' end || ')', 120),
+        case when r.basis = 'tach' and b.tach_in is not null then b.tach_in - b.tach_out else hrs end, r.per_hour,
+        round(r.per_hour * case when r.basis = 'tach' and b.tach_in is not null then b.tach_in - b.tach_out else hrs end, 2), auth.uid());
+    end if;
+  end if;
+  if b.instructor_id is not null and coalesce(b.instr_hours, 0) > 0 then
+    select * into r from rates where school_id = b.school_id and kind = 'instructor' and ref_id = b.instructor_id;
+    if not found then select * into r from rates where school_id = b.school_id and kind = 'instructor' and ref_id is null; end if;
+    if found then
+      insert into charges (school_id, student_id, booking_id, day, description, qty, rate, amount, created_by)
+      values (b.school_id, sid, b.id, (b.starts at time zone 'UTC')::date, left('Instruction: ' || r.name, 120), b.instr_hours, r.per_hour, round(r.per_hour * b.instr_hours, 2), auth.uid());
+    end if;
+  end if;
+end $$;
+revoke all on function public.charge_booking(uuid) from public, anon, authenticated;
