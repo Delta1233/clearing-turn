@@ -2497,6 +2497,10 @@ ul.stulist.bk2{padding-left:0;list-style:none}.billtab{width:100%;border-collaps
 .pmk{font-weight:600}.pmv{min-width:0;overflow-wrap:anywhere}.pma{display:flex;gap:6px}.pmnote{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--bg);font-size:13.5px}
 @media (max-width:520px){.pmw{grid-template-columns:1fr auto}.pmw .pmk{grid-column:1/-1}}
 .enlim{display:block;margin-top:4px;padding:5px 9px;border-radius:8px;background:#fff7ed;color:#9a3412;font-size:13px}.enrow{align-items:flex-start!important}
+/* the student's currency card */
+.stucur{border:1px solid var(--line);border-radius:16px;background:var(--sheet);padding:14px 16px;margin:0 0 14px}.cuhead{display:flex;justify-content:space-between;align-items:baseline;gap:6px 12px;flex-wrap:wrap;margin-bottom:6px}
+.cugrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 16px}.curow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.cudot{width:10px;height:10px;border-radius:50%;background:#cbd5e1;flex:none;margin-top:5px}.curow.ok .cudot{background:#16a34a}.curow.no .cudot{background:#dc2626}.cum{display:flex;flex-direction:column;flex:1;min-width:0}.cuwhy{font-size:11.5px;white-space:nowrap}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -9771,7 +9775,7 @@ async function buildStudentView(x, y, plan) {
   const lessons = ls.filter(l => !l.endorse).map(l => { const r = L[l.id] || {}, lg = sh.grades && ["done"].includes(r.st) ? lessonWordOf(l, r) : ""; return { code: l.code || "", title: studentTitle(l.title), date: r.date || "", note: ["done", "credit", "prog"].includes(r.st) && r.sn ? String(r.sn).trim().slice(0, 600) : "", st: ["done", "credit"].includes(r.st) ? "Done" : r.st === "prog" ? "In progress" : nx && l.id === nx.id ? "Next" : r.st === "skip" ? "" : "Coming up", word: lg }; }).filter(l => l.st);
   const instr = [x.createdBy, ...(x.sharedWith || [])].filter(Boolean).slice(0, 3);
   const out = { v: 2, at: Date.now(), name: x.name, school: (school() || {}).name || "", instr: instr.map(u => (MEMBERS.find(m => m.user_id === u) || {}).display_name || (u === ME ? MYNAME : "")).filter(Boolean), instrIds: instr, rating: y.course || "Private Pilot ASEL", ratingKey: /instrument/i.test(y.course || "") ? "instrument" : "private",
-    ac: stuType(x), acTail: CUR_AC && CUR_AC.tail ? CUR_AC.tail : "", next: nextLesson, next2, endorse: liveList((certOf(x) || {}).end).slice().sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))).slice(0, 60).map(e => { const t = ET(e.type); return { title: t[1].replace(/ \(.*$/, ""), cfr: (/\(([^)]*)\)/.exec(t[1]) || [])[1] || "", date: e.date || "", exp: endorseExp(e), once: t[2] === "once", note: String(e.note || "").slice(0, 200), by: (MEMBERS.find(m => m.user_id === e.by) || {}).display_name || (e.by === ME ? MYNAME : "") }; }), stage, homework: [...hw.filter(z => z.kind !== "prep").slice(0, 30), ...hw.filter(z => z.kind === "prep").slice(0, 24)], wins, heads,
+    ac: stuType(x), acTail: CUR_AC && CUR_AC.tail ? CUR_AC.tail : "", next: nextLesson, next2, med: ((certOf(x) || {}).med || {}).exp || "", endorse: liveList((certOf(x) || {}).end).slice().sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))).slice(0, 60).map(e => { const t = ET(e.type); return { title: t[1].replace(/ \(.*$/, ""), cfr: (/\(([^)]*)\)/.exec(t[1]) || [])[1] || "", date: e.date || "", exp: endorseExp(e), once: t[2] === "once", note: String(e.note || "").slice(0, 200), by: (MEMBERS.find(m => m.user_id === e.by) || {}).display_name || (e.by === ME ? MYNAME : "") }; }), stage, homework: [...hw.filter(z => z.kind !== "prep").slice(0, 30), ...hw.filter(z => z.kind === "prep").slice(0, 24)], wins, heads,
     hours: { total: h.total || 0, dual: h.dual || 0, inst: h.inst || 0, solo: h.solo || 0, xc: (h.xc || 0) + (h.soloxc || 0), soloxc: h.soloxc || 0, night: h.night || 0 },
     lessons, grades: !!sh.grades, hideRes: [...new Set([...(plan.HR || []), ...(((MYPREF || {}).resOff) || [])])].slice(0, 400), weakTopics: hw.filter(z => z.k && z.kind !== "prep").map(z => z.k), nextTopics: nextLesson ? nextLesson.covers.map(c => c.k).filter(Boolean) : [],
     briefs: inPrep ? ls.filter(l => l.ckr && !["done", "credit"].includes((L[l.id] || {}).st)).slice(0, 1).map(l => l.ckr.oral) : [],
@@ -9968,6 +9972,25 @@ async function irEventsFor(sid) {
   (l.data || []).filter(z => z.status !== "declined").forEach(z => { const h = z.hrs || {}; ev.push({ day: z.day, appr: +h.appr || 0, hold: !!h.hold, track: !!h.track }); });
   return ev;
 }
+
+/* the student's currency at a glance: landings (61.57(a)/(b)), the solo endorsement and medical, and for instrument
+   students the 61.57(c) approaches, holding and tracking. Counted from logged flights and accepted logbook entries. */
+async function fillStuCur(body, v) { const box = body.querySelector("#stuCur"), sid = STU && STU.student_id; if (!box || !sid || !v) return;
+  const [b, l] = await Promise.all([SB.from("bookings").select("starts, status, log, kind").eq("student_id", sid).eq("status", "done"), SB.from("student_log").select("day, hrs, status").eq("student_id", sid)]);
+  if (!box.isConnected) return; const ev = [];
+  (b.data || []).forEach(z => { const g = z.log || {}; if (z.kind === "ground") return; ev.push({ day: dayOf(z.starts), ldg: +g.ldg || 0, nldg: +g.nldg || 0 }); });
+  (l.data || []).filter(z => z.status === "accepted").forEach(z => { const h = z.hrs || {}; ev.push({ day: z.day, ldg: +h.ldg || 0, nldg: +h.nldg || 0 }); });
+  const t = today(), from = addDays(t, -90), dd = d => new Date(String(d).slice(0, 10) + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  const land = k => { const inW = ev.filter(e => e.day > from && e.day <= t).reduce((n, e) => n + e[k], 0); let n = 0, thru = null; for (const e of ev.filter(e => e[k] > 0 && e.day <= t).sort((a, z) => z.day.localeCompare(a.day))) { n += e[k]; if (n >= 3) { thru = addDays(e.day, 90); break; } } return { n: inW, thru: thru && thru >= t ? thru : null }; };
+  const day = land("ldg"), night = land("nldg"), solo = ((v.endorse || []).filter(e => /Solo flight, 90-day/.test(e.title)).sort((a, z) => String(z.date).localeCompare(String(a.date)))[0]) || null, ir = v.ratingKey === "instrument";
+  const row = (name, ok, what, why) => `<div class="curow ${ok === true ? "ok" : ok === false ? "no" : ""}"><span class="cudot" aria-hidden="true"></span><span class="cum"><b>${name}</b><span class="meta">${what}</span></span>${why ? `<span class="meta cuwhy">${why}</span>` : ""}</div>`;
+  let h = row("Takeoffs and landings", !!day.thru, day.thru ? `${day.n} in the last 90 days · current until ${esc(dd(day.thru))}` : `${day.n} of 3 in the last 90 days`, "61.57(a)")
+    + row("Night landings (full stop)", night.thru ? true : night.n ? false : null, night.thru ? `${night.n} in the last 90 days · current until ${esc(dd(night.thru))}` : `${night.n} of 3 in the last 90 days`, "61.57(b)");
+  if (solo) { const ok = solo.exp && solo.exp >= t; h += row("Solo endorsement", ok, ok ? `good until ${esc(dd(solo.exp))}` : `expired ${esc(dd(solo.exp))}. Ask your instructor before your next solo.`, "61.87(n)"); }
+  if (v.med) { const ok = v.med >= t; h += row("Medical", ok && daysTo(v.med) > 30 ? true : ok ? null : false, ok ? `good until ${esc(dd(v.med))}` : `expired ${esc(dd(v.med))}`, "61.23"); }
+  if (ir) { try { const c = irCurrency(await irEventsFor(sid)); h += row("Instrument (6 approaches, holding, tracking)", c.st === "current" ? true : c.st === "none" ? null : false, c.st === "current" ? `current through ${esc(dd(c.thru))}` : `last 6 months: ${c.ap} approaches · holding ${c.ho ? "✓" : "○"} · tracking ${c.tr ? "✓" : "○"}`, "61.57(c)"); } catch (e) {} }
+  if (!box.isConnected) return; box.hidden = false;
+  box.innerHTML = `<div class="cuhead"><span class="sk">Currency</span><span class="meta">From the flights in your logbook. Your own logbook is the official record.</span></div><div class="cugrid">${h}</div>`; }
 /* ---------- student side ---------- */
 let SL_EDIT = null;
 let SLB = { tab: "log", f: "all" };
@@ -10112,6 +10135,7 @@ function stuHome2Html(v) {
     <div class="sth-r"><div class="sth-ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="${R}" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="3"/><circle cx="18" cy="18" r="${R}" fill="none" stroke="#a5b4fc" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(pct / 100 * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 18 18)"/></svg><span><b>${s.n || 1}</b><i>Stage</i></span></div><div><b>${esc(s.name || "Stage " + (s.n || 1))}</b><span>${rq.length ? `${rd} of ${rq.length} requirements done` : esc(s.word || "Getting started")}</span></div></div></section>`;
   return `<div class="ofhome stuhome2">${homeHero(nx ? `Next lesson: <b>${esc((nx.code ? nx.code + ": " : "") + nx.title)}</b>${nx.date ? ", " + esc(fmtD(nx.date)) : ""}.` : "All lessons complete. Great work!")}${hero}
     ${(v.features || {}).billing && !isLite() && stuSee("account") ? `<section class="stuowe" id="stuOwe" hidden></section>` : ""}
+    <section class="stucur" id="stuCur" hidden></section>
     <div class="ofstats">${homeTile("upcoming", "s1", nx && nx.date ? esc(fmtD(nx.date).slice(0, 5)) : "–", "Next lesson", nx ? `with ${esc(((v.instr || [])[0] || "your instructor").split(" ")[0])}` : "none planned", `<svg viewBox="0 0 24 24">${NAVICO.schedule}</svg>`, "stuNextT")}
       ${homeTile("homework", "s2", hw.length, "Homework", hw.length ? "to do" : "all done", ICO.file)}
       ${homeTile(stuSee("logbook") ? "logbook" : "stage", "s4", fmtH(hrs.total), "Flight hours", v.ratingKey === "instrument" ? `${fmtH(hrs.inst || 0)} instrument` : `${fmtH(hrs.solo)} solo · ${fmtH(hrs.xc)} cross-country`, ICO.train)}
@@ -10166,7 +10190,7 @@ function renderStudentApp() {
     ${STU.err ? `<p class="msg">${esc(STU.err)}</p>` : ""}<div id="stuBody"></div>`;
   el.querySelectorAll(".stutabs [data-stab]").forEach(b => b.onclick = () => { STU_TAB = b.dataset.stab; renderStudentApp(); scrollTo(0, 0); });
   const body = $("#stuBody");
-  if (STU_TAB === "home") { body.innerHTML = stuHome2Html(v); body.querySelectorAll(".sth-b [data-reqles]").forEach(x => x.onclick = () => openLessonRequest());
+  if (STU_TAB === "home") { body.innerHTML = stuHome2Html(v); fillStuCur(body, v).catch(() => {}); body.querySelectorAll(".sth-b [data-reqles]").forEach(x => x.onclick = () => openLessonRequest());
     if (STU && !STU.sched) stuRules().then(R => { if (STU_TAB === "home" && (!R.request || (!R.avail && !R.away && !R.request))) renderStudentApp(); }).catch(() => {}); fillStuBooked(body); fillStuSlots(body).catch(() => {}); fillStuHours(body).catch(() => {}); fillStuMore(body).catch(() => {}); fillStuOwe(body).catch(() => {}); body.querySelectorAll("[data-home]").forEach(b => b.onclick = () => { const k = b.dataset.home; STU_TAB = k === "stage" ? "home" : k; if (k === "stage") { const z = body.querySelector(".s-check"); if (z) z.scrollIntoView({ behavior: "smooth" }); return; } renderStudentApp(); scrollTo(0, 0); }); body.querySelectorAll("[data-stab]").forEach(b => b.onclick = () => { STU_TAB = b.dataset.stab; renderStudentApp(); scrollTo(0, 0); }); }
   else if (STU_TAB === "homework") renderStuHomework(body, v);
   else if (STU_TAB === "upcoming") renderStuUpcoming(body, v);
