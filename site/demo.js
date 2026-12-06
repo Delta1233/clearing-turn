@@ -79,6 +79,8 @@
   let DB = ls.get(K, null);
   // sample data saved by an older test version (someone in the role list it doesn't know): start over from the new sample
   if (DB && (!DB.users || PEOPLE.some(p => !DB.users[p.id]))) { DB = null; try { localStorage.removeItem(UK); } catch (e) {} }
+  // the sample was updated (new features to show): start over from it once
+  if (DB && (DB.seedV || 1) < (SEED.db.seedV || 1)) DB = null;
   if (!DB) { DB = SEED.db; try { ls.set(K, DB); } catch (e) {} }
   // sample prospect page design (once, also for test versions saved before it existed)
   try { const sc0 = (DB.schools || [])[0]; if (sc0 && (!window.__CKR_TEST || window.__CKR_SAMPLE) && sc0.settings && !sc0.settings.pubDesign && !sc0.settings.pubDesignSample) { const st0 = sc0.settings;
