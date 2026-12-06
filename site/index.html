@@ -12376,13 +12376,28 @@ async function loadNotices() {
   if (!SB || !ME) return; try { const { data, error } = await SB.from("notifications").select("*"); if (!error) NT.list = (data || []).filter(ntWanted).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, 80); } catch (e) {}
   NT.rem = await remindersFor().catch(() => []); NT.at = Date.now(); paintBell();
 }
+// a school that requires the pre-flight risk check: a notice 30 minutes before each flight that still needs one
+async function riskReminders(list) { try { if (!(STU || RENT)) {} else await loadExtras(); } catch (e) {}
+  let on = false; try { const f = ssSet().frat; on = safetyOn() && f.on !== false; } catch (e) { return []; } if (!on) return [];
+  const f = ssSet().frat, now = Date.now(), need = b => f.require === "all" || (f.require === "solo" && ["solo", "rental"].includes(b.kind)) || (RENT && f.require !== "none");
+  const due = list.filter(b => need(b) && now >= Date.parse(b.starts) - 30 * 60000 && now < Date.parse(b.starts) + 30 * 60000); if (!due.length) return [];
+  let done = []; try { const { data } = await SB.from("risk_checks").select("booking_id").in("booking_id", due.map(b => b.id)); done = (data || []).map(z => z.booking_id); } catch (e) {}
+  return due.filter(b => !done.includes(b.id)).map(b => ({ id: "risk:" + b.id, kind: "risk", title: `Pre-flight risk check: ${b.label || "your flight"} at ${hhmm(b.starts)}`, body: "Your school asks for it before every " + (f.require === "all" ? "flight" : "solo and rental flight") + ". Tap to do it now.", ref: { riskbk: b.id, aircraft: b.aircraft_id || null, label: (b.label || "") + " " + hhmm(b.starts) }, created_at: new Date().toISOString(), synthetic: true })); }
+// set a wake-up for 30 minutes before each of today's flights, so the risk-check notice comes on time even in a background tab
+const RISK_T = {}; function riskTimers(list) { list.forEach(b => { const t = Date.parse(b.starts) - 30 * 60000 - Date.now(); if (t > 0 && t < 12 * 36e5 && !RISK_T[b.id]) RISK_T[b.id] = setTimeout(() => { NT.at = 0; loadNotices(); }, t + 2000); }); }
 // my own bookings in the next 24 hours
 async function remindersFor() {
   const now = Date.now(), end = now + 24 * 36e5, mk = (id, starts, title) => ({ id: "rem:" + id + ":" + String(starts).slice(0, 10), kind: "reminder", title, ref: { booking: id, starts }, created_at: new Date().toISOString(), synthetic: true });
-  if (RENT) { const mine = (RENT.busy || []).filter(z => z.mine && Date.parse(z.starts) > now && Date.parse(z.starts) < end); return mine.map(z => mk(z.booking_id, z.starts, "Coming up: your rental " + ((RENT.fleet || []).find(a => a.aircraft_id === z.aircraft_id) || {}).tail)); }
-  const sc = school(); if (STU) { const { data } = await SB.from("bookings").select("*").eq("student_id", STU.student_id); return (data || []).filter(b => b.status === "booked" && Date.parse(b.starts) > now && Date.parse(b.starts) < end).map(b => mk(b.id, b.starts, "Coming up: " + (b.lesson_title || BK_KIND[b.kind]))); }
+  if (RENT) { const mine = (RENT.busy || []).filter(z => z.mine && Date.parse(z.starts) > now - 30 * 60000 && Date.parse(z.starts) < end), tl = z => ((RENT.fleet || []).find(a => a.aircraft_id === z.aircraft_id) || {}).tail || "";
+    const bl = mine.map(z => ({ id: z.booking_id, starts: z.starts, kind: "rental", aircraft_id: z.aircraft_id, label: "your rental " + tl(z) })); riskTimers(bl);
+    return [...(await riskReminders(bl)), ...mine.filter(z => Date.parse(z.starts) > now).map(z => mk(z.booking_id, z.starts, "Coming up: your rental " + tl(z)))]; }
+  const sc = school(); if (STU) { const { data } = await SB.from("bookings").select("*").eq("student_id", STU.student_id); const up = (data || []).filter(b => b.status === "booked" && Date.parse(b.starts) > now - 30 * 60000 && Date.parse(b.starts) < end);
+    const bl = up.map(b => ({ ...b, label: b.lesson_title ? b.lesson_title.split(":")[0] : BK_KIND[b.kind] })); riskTimers(bl);
+    return [...(await riskReminders(bl)), ...up.filter(b => Date.parse(b.starts) > now).map(b => mk(b.id, b.starts, "Coming up: " + (b.lesson_title || BK_KIND[b.kind])))]; }
   if (!sc) return []; const { data } = await SB.from("bookings").select("*").eq("school_id", sc.id).gte("starts", new Date(now).toISOString()).lt("starts", new Date(end).toISOString());
-  const out = (data || []).filter(b => b.status === "booked" && b.instructor_id === ME).map(b => mk(b.id, b.starts, "Coming up: " + (b.lesson_title || BK_KIND[b.kind]) + (bkWho(b) ? " with " + bkWho(b) : "")));
+  try { const { data: d0 } = await SB.from("bookings").select("*").eq("school_id", sc.id).gte("starts", new Date(now - 30 * 60000).toISOString()).lt("starts", new Date(now + 12 * 36e5).toISOString());
+    const bl = (d0 || []).filter(b => b.status === "booked" && b.instructor_id === ME && b.aircraft_id).map(b => ({ ...b, label: (b.lesson_title ? b.lesson_title.split(":")[0] : BK_KIND[b.kind]) + (bkWho(b) ? " with " + bkWho(b) : "") })); riskTimers(bl); var riskOut = await riskReminders(bl); } catch (e) { var riskOut = []; }
+  const out = [...riskOut, ...(data || []).filter(b => b.status === "booked" && b.instructor_id === ME).map(b => mk(b.id, b.starts, "Coming up: " + (b.lesson_title || BK_KIND[b.kind]) + (bkWho(b) ? " with " + bkWho(b) : "")))];
   // prospects to follow up with today (the office's "next contact" date)
   if (feat("prospects") && (caps().office || caps().admin)) { try { const { data: pr } = await SB.from("prospects").select("id, name, next_at, status").eq("school_id", sc.id); (pr || []).filter(p => p.next_at && p.next_at <= today() && ["new", "contacted"].includes(p.status)).forEach(p => out.push({ id: "rem:pro:" + p.id + ":" + p.next_at, kind: "reminder", title: "Follow up: " + p.name, ref: { prospect: p.id }, created_at: new Date().toISOString(), synthetic: true })); } catch (e) {} }
   try { const w = mxWeeklyReminder(); if (w) out.push({ id: w.id, kind: "reminder", title: w.title, ref: {}, created_at: new Date().toISOString(), synthetic: true }); } catch (e) {}
@@ -12394,7 +12409,7 @@ function paintBell() {
   b.setAttribute("aria-label", unread ? `${unread} new notices` : "Notices"); b.hidden = !ME;
   // pop up what's new, once each
   // flight reminders stay in the bell; only real notices (requests, changes, answers) pop up at the bottom
-  const fresh = NT.list.filter(n => !n.read_at && n.kind !== "reminder").filter(n => !NT.shown.has(n.id));
+  const fresh = [...NT.rem.filter(n => n.kind === "risk"), ...NT.list.filter(n => !n.read_at && n.kind !== "reminder")].filter(n => !NT.shown.has(n.id));
   if (fresh.length && document.visibilityState === "visible") { const n = fresh[0]; fresh.forEach(z => NT.shown.add(z.id)); store.set("ckr:ntShown", [...NT.shown].slice(-300));
     bkToast(`<b>${esc(n.title)}</b>${ntTime(n) ? " · " + esc(ntTime(n)) : ""}${fresh.length > 1 ? ` <span class="meta">+${fresh.length - 1} more</span>` : ""} <button class="linkbtn" id="ntOpen">Open</button>`); const o = $("#ntOpen"); if (o) o.onclick = () => openInbox();
     phoneNotice(n); }
@@ -12413,7 +12428,8 @@ function openInbox() {
   el.querySelectorAll("[data-nt]").forEach(b => b.onclick = async () => { const n = list.find(z => z.id === b.dataset.nt); if (!n) return;
     if (n.synthetic) { NT.shown.add(n.id + ":seen"); store.set("ckr:ntShown", [...NT.shown].slice(-300)); } else if (!n.read_at) { n.read_at = new Date().toISOString(); SB.from("notifications").update({ read_at: n.read_at }).eq("id", n.id); }
     paintBell(); $("#shareDlg").classList.remove("on"); const r = n.ref || {};
-    if (r.claim && STU) { STU_TAB = "account"; renderStudentApp(); } else if (r.claim && RENT) { RENT.tab = "book"; renderRenterApp(); }
+    if (r.riskbk) openRiskCheck({ booking: r.riskbk, aircraft: r.aircraft || null, label: r.label || "" });
+    else if (r.claim && STU) { STU_TAB = "account"; renderStudentApp(); } else if (r.claim && RENT) { RENT.tab = "book"; renderRenterApp(); }
     else if (r.claim) { OF.tab = "billing"; BILL.tab = "tobill"; store.set("ckr:oftab", "billing"); location.hash = "office"; if (typeof renderOffice === "function") renderOffice(true); }
     else if (STU) { STU_TAB = "upcoming"; renderStudentApp(); } else if (RENT) { RENT.tab = "book"; if (r.starts) RENT.day = dayOf(r.starts) < today() ? today() : dayOf(r.starts); renderRenterApp(); }
     else if (r.request && n.kind === "request") openRequests("open");
