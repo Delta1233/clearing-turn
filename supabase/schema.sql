@@ -5154,11 +5154,11 @@ language sql immutable as $$
     when k in ('durations', 'cancelHours', 'dutyBuffer', 'dutyWarn', 'fillSlots', 'openFlights', 'rebook') then 'schedule'
     when k in ('msgTemplates', 'msgGroups') then 'messages'
     when k in ('mxTimes') then 'mxtimes'
-    when k in ('fuel', 'mxLabor') then 'money'
-    when k in ('mxMode', 'mxChecklists', 'mxQr', 'parts') then 'maintenance'
+    when k in ('fuel', 'mxLabor', 'payMethods', 'qb') then 'money'
+    when k in ('mxMode', 'mxChecklists', 'mxQr', 'parts', 'workOrders') then 'maintenance'
     when k in ('clubRules', 'clubPdf', 'renterRules', 'renterReqs', 'renterTools') then 'renters'
     when k in ('pub', 'prospect', 'firstFlight', 'pubDesign', 'discovery', 'gift') then 'prospects'
-    when k in ('mins', 'rules') then 'safety'
+    when k in ('mins', 'rules', 'safetySys') then 'safety'
     when k in ('signupForm', 'hobbsCheck', 'docItems', 'reminders', 'licenseScan') then 'office'
     when k in ('part', 'reqs141', 'instrTools', 'readiness', 'stageChecks') then 'training'
     else null end;
@@ -5871,3 +5871,531 @@ begin
 end $$;
 revoke all on function public.request_stage_check(uuid, text, text) from public, anon;
 grant execute on function public.request_stage_check(uuid, text, text) to authenticated;
+
+-- =====================================================================================
+-- Part 44 (3.0): plans. Each school is on one plan: Independent CFI, Small school, Full school or Academy (Part 141).
+-- What each plan includes is fixed here and checked by the database, so a school can't pay for a smaller plan and
+-- use the bigger one's tools. While Clearing Turn is in testing every school is on 'trial', which includes everything.
+-- Only Clearing Turn changes a school's plan (from the Supabase dashboard or its own billing); the app cannot.
+-- =====================================================================================
+alter table public.schools add column if not exists plan text not null default 'trial';
+alter table public.schools drop constraint if exists schools_plan_ok;
+alter table public.schools add constraint schools_plan_ok check (plan in ('trial', 'cfi', 'small', 'full', 'academy'));
+
+create or replace function public.plan_feats(p text) returns text[]
+language sql immutable as $$
+  select case p
+    when 'cfi' then array[]::text[]
+    when 'small' then array['instructors', 'stagechecks', 'renters', 'billing', 'payments', 'flights', 'availability', 'office']
+    when 'full' then array['instructors', 'stagechecks', 'renters', 'billing', 'payments', 'flights', 'availability', 'office',
+      'officestaff', 'maintenance', 'shop', 'finances', 'retention', 'safety', 'quickbooks']
+    when 'academy' then array['instructors', 'stagechecks', 'renters', 'billing', 'payments', 'flights', 'availability', 'office',
+      'officestaff', 'maintenance', 'shop', 'finances', 'retention', 'safety', 'quickbooks', 'p141', 'bases']
+    else array['*'] end;
+$$;
+-- how many people who teach (owner included) each plan allows; null means no limit
+create or replace function public.plan_max_instructors(p text) returns int
+language sql immutable as $$ select case p when 'cfi' then 1 when 'small' then 5 else null end; $$;
+create or replace function public.plan_label(p text) returns text
+language sql immutable as $$ select case p when 'cfi' then 'Independent CFI' when 'small' then 'Small school' when 'full' then 'Full school' when 'academy' then 'Academy (Part 141)' else 'Free while testing' end; $$;
+-- the smallest plan that includes a feature
+create or replace function public.plan_min(f text) returns text
+language sql immutable as $$ select case when f = any(public.plan_feats('small')) then 'small' when f = any(public.plan_feats('full')) then 'full' else 'academy' end; $$;
+create or replace function public.plan_has(p_school uuid, p_feat text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((select s.plan = 'trial' or p_feat = any(public.plan_feats(s.plan)) from schools s where s.id = p_school), false);
+$$;
+revoke all on function public.plan_has(uuid, text) from public, anon;
+grant execute on function public.plan_has(uuid, text) to authenticated, service_role;
+
+-- only Clearing Turn sets the plan: a school admin updating its own school row can't change it
+create or replace function public.schools_plan_guard() returns trigger
+language plpgsql as $$
+begin
+  if current_user in ('authenticated', 'anon') then
+    if tg_op = 'INSERT' then new.plan := 'trial';
+    elsif new.plan is distinct from old.plan then raise exception 'Plans are changed by Clearing Turn, not in the app.'; end if;
+  end if;
+  -- Part 141 hours and records come with the Academy plan
+  if coalesce(new.settings->>'part', '') = '141' and (tg_op = 'INSERT' or coalesce(old.settings->>'part', '') <> '141')
+     and not (new.plan = 'trial' or 'p141' = any(public.plan_feats(new.plan))) then
+    raise exception 'Part 141 comes with the Academy (Part 141) plan.';
+  end if;
+  return new;
+end $$;
+drop trigger if exists schools_plan_guard on public.schools;
+create trigger schools_plan_guard before insert or update on public.schools for each row execute function public.schools_plan_guard();
+
+-- staff limits: how many people teach, and whether office or maintenance staff are part of the plan
+create or replace function public.members_plan_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare p text; mx int; n int; teaches boolean;
+begin
+  if not coalesce(new.active, true) then return new; end if;
+  if tg_op = 'UPDATE' and new.role is not distinct from old.role and new.also is not distinct from old.also and new.active is not distinct from old.active then return new; end if;
+  select plan into p from schools where id = new.school_id;
+  if p is null or p = 'trial' then return new; end if;
+  if (new.role = 'office' or 'office' = any(coalesce(new.also, '{}'))) and not ('officestaff' = any(public.plan_feats(p))) then
+    raise exception 'Office staff come with the Full school plan. On the % plan the owner runs the desk.', public.plan_label(p);
+  end if;
+  if (new.role = 'maintenance' or 'maintenance' = any(coalesce(new.also, '{}'))) and not ('maintenance' = any(public.plan_feats(p))) then
+    raise exception 'Maintenance staff come with the Full school plan.';
+  end if;
+  mx := public.plan_max_instructors(p);
+  teaches := new.role in ('admin', 'instructor') or 'instructor' = any(coalesce(new.also, '{}'));
+  if mx is not null and teaches then
+    select count(*) into n from members m where m.school_id = new.school_id and m.active and m.user_id <> new.user_id
+      and (m.role in ('admin', 'instructor') or 'instructor' = any(coalesce(m.also, '{}')));
+    if n + 1 > mx then
+      raise exception 'The % plan allows % instructor%, owner included. A bigger plan allows more.', public.plan_label(p), mx, case when mx = 1 then '' else 's' end;
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists members_plan_guard on public.members;
+create trigger members_plan_guard before insert or update on public.members for each row execute function public.members_plan_guard();
+
+-- one gate for every table that belongs to a plan feature: tg_argv[0] is the feature, tg_argv[1] what to call it
+create or replace function public.plan_gate() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.plan_has(new.school_id, tg_argv[0]) then
+    raise exception '% comes with the % plan.', tg_argv[1], public.plan_label(public.plan_min(tg_argv[0]));
+  end if;
+  return new;
+end $$;
+do $$ declare r record; begin
+  for r in select * from (values
+    ('charges', 'billing', 'Billing'), ('payments', 'billing', 'Billing'), ('rates', 'billing', 'Billing'),
+    ('renter_accounts', 'renters', 'Renters'), ('renter_invites', 'renters', 'Renters'),
+    ('flight_requests', 'flights', 'The open flights board'), ('availability', 'availability', 'Instructor availability'),
+    ('parts', 'shop', 'Parts and the shop'), ('part_orders', 'shop', 'Parts and the shop'),
+    ('expenses', 'finances', 'Finances'), ('aircraft_costs', 'finances', 'Finances'), ('instructor_pay', 'finances', 'Finances'),
+    ('budgets', 'finances', 'Finances'), ('pay_cards', 'finances', 'Finances'),
+    ('retention_events', 'retention', 'Students likely to quit')) as t(tbl, feat, label)
+  loop
+    if to_regclass('public.' || r.tbl) is not null then
+      execute format('drop trigger if exists %I on public.%I', r.tbl || '_plan', r.tbl);
+      execute format('create trigger %I before insert on public.%I for each row execute function public.plan_gate(%L, %L)', r.tbl || '_plan', r.tbl, r.feat, r.label);
+    end if;
+  end loop;
+end $$;
+
+-- the school a person belongs to, whether staff, student or renter (the one they're asking about)
+create or replace function public.belongs_to(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce(public.is_member(p_school), false) or coalesce(public.student_school() = p_school, false) or coalesce(public.renter_school() = p_school, false);
+$$;
+revoke all on function public.belongs_to(uuid) from public, anon;
+grant execute on function public.belongs_to(uuid) to authenticated;
+-- what the app shows on Set-up -> Your plan
+create or replace function public.school_plan(p_school uuid) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('plan', s.plan, 'label', public.plan_label(s.plan), 'feats', to_jsonb(public.plan_feats(s.plan)),
+    'maxInstructors', public.plan_max_instructors(s.plan),
+    'instructors', (select count(*) from members m where m.school_id = s.id and m.active and (m.role in ('admin', 'instructor') or 'instructor' = any(coalesce(m.also, '{}')))))
+  from schools s where s.id = p_school and public.belongs_to(p_school);
+$$;
+revoke all on function public.school_plan(uuid) from public, anon;
+grant execute on function public.school_plan(uuid) to authenticated;
+
+-- =====================================================================================
+-- Part 45 (3.0): how students pay. The school picks every way it takes money (Zelle, Venmo, check, cash, bank transfer,
+-- its own payment link, and card or bank payment through its own Stripe account). Stripe money goes straight to the
+-- school's Stripe account; Clearing Turn adds no fee and never holds it. The Stripe parts run in the "payments"
+-- server function (supabase/functions/payments), which records each finished payment here.
+-- =====================================================================================
+alter table public.payments drop constraint if exists payments_method_check;
+alter table public.payments add constraint payments_method_check check (method in ('cash', 'check', 'zelle', 'venmo', 'paypal', 'bank', 'card', 'stripe', 'stripe_bank', 'other'));
+create unique index if not exists payments_stripe_ref on public.payments (school_id, ref) where method in ('stripe', 'stripe_bank');
+
+create table if not exists public.stripe_accounts (
+  school_id         uuid primary key references public.schools(id) on delete cascade,
+  account_id        text not null unique check (account_id ~ '^acct_[A-Za-z0-9]{6,40}$'),
+  charges_enabled   boolean not null default false,
+  details_submitted boolean not null default false,
+  connected_by      uuid,
+  updated_at        timestamptz not null default now()
+);
+alter table public.stripe_accounts enable row level security;
+revoke all on public.stripe_accounts from anon, authenticated;
+grant select on public.stripe_accounts to authenticated;
+drop policy if exists sa_select on public.stripe_accounts;
+create policy sa_select on public.stripe_accounts for select to authenticated using (public.is_admin(school_id) or public.is_billing(school_id));
+
+alter table public.schools drop constraint if exists schools_paymethods_ok;
+alter table public.schools add constraint schools_paymethods_ok check (settings->'payMethods' is null or (jsonb_typeof(settings->'payMethods') = 'object' and length((settings->'payMethods')::text) <= 4000));
+
+-- what a student sees on their Account page: the school's ways to pay, and whether paying in the app works
+create or replace function public.my_pay_options() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('methods', coalesce(s.settings->'payMethods', '{}'::jsonb),
+    'stripe', coalesce((s.settings->'payMethods'->>'stripe')::boolean, false) and public.plan_has(s.id, 'payments') and coalesce(a.charges_enabled, false),
+    'ach', coalesce((s.settings->'payMethods'->>'ach')::boolean, false),
+    'fee', coalesce(s.settings->'payMethods'->>'fee', 'school'))
+  from schools s left join stripe_accounts a on a.school_id = s.id where s.id = public.student_school();
+$$;
+revoke all on function public.my_pay_options() from public, anon;
+grant execute on function public.my_pay_options() to authenticated;
+
+-- the server function asks this (as the signed-in person) before starting a Stripe payment: may this person pay this
+-- student's account, and where does the money go
+create or replace function public.pay_start(p_student uuid, p_amount numeric) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare sc uuid; a stripe_accounts; s schools; nm text; bal numeric;
+begin
+  select school_id, name into sc, nm from students where id = p_student; if sc is null then raise exception 'No such student'; end if;
+  if not (coalesce(public.my_student() = p_student, false) or coalesce(public.is_billing(sc), false)) then raise exception 'Not allowed'; end if;
+  if not public.plan_has(sc, 'payments') then raise exception 'Paying in the app comes with the Small school plan.'; end if;
+  select * into s from schools where id = sc;
+  if not coalesce((s.settings->'payMethods'->>'stripe')::boolean, false) then raise exception 'The school doesn''t take payments in the app.'; end if;
+  select * into a from stripe_accounts where school_id = sc;
+  if a.account_id is null or not a.charges_enabled then raise exception 'The school hasn''t finished connecting Stripe yet.'; end if;
+  if p_amount is null or p_amount < 1 or p_amount > 20000 then raise exception 'Enter an amount from $1 to $20,000.'; end if;
+  select coalesce(sum(case when t = 'c' then amt else -amt end), 0) into bal from (
+    select 'c' t, amount amt from charges where student_id = p_student and not voided union all
+    select 'p', amount from payments where student_id = p_student and not voided) x;
+  return jsonb_build_object('school_id', sc, 'school', s.name, 'student', nm, 'account', a.account_id, 'balance', bal,
+    'ach', coalesce((s.settings->'payMethods'->>'ach')::boolean, false), 'fee', coalesce(s.settings->'payMethods'->>'fee', 'school'));
+end $$;
+revoke all on function public.pay_start(uuid, numeric) from public, anon;
+grant execute on function public.pay_start(uuid, numeric) to authenticated;
+
+-- may this person connect Stripe for the school (the owner, on a plan with payments)
+create or replace function public.stripe_can_connect(p_school uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_admin(p_school) then raise exception 'Only the owner can connect Stripe.'; end if;
+  if not public.plan_has(p_school, 'payments') then raise exception 'Paying in the app comes with the Small school plan.'; end if;
+  return jsonb_build_object('account', (select account_id from stripe_accounts where school_id = p_school), 'school', (select name from schools where id = p_school));
+end $$;
+revoke all on function public.stripe_can_connect(uuid) from public, anon;
+grant execute on function public.stripe_can_connect(uuid) to authenticated;
+
+-- used only by the payments server function (service role): save the connection, and record a finished payment once
+create or replace function public.stripe_save_account(p_school uuid, p_account text, p_enabled boolean, p_submitted boolean, p_by uuid) returns void
+language sql security definer set search_path = public as $$
+  insert into stripe_accounts (school_id, account_id, charges_enabled, details_submitted, connected_by) values (p_school, p_account, p_enabled, p_submitted, p_by)
+  on conflict (school_id) do update set account_id = excluded.account_id, charges_enabled = excluded.charges_enabled, details_submitted = excluded.details_submitted,
+    connected_by = coalesce(excluded.connected_by, stripe_accounts.connected_by), updated_at = now();
+$$;
+create or replace function public.stripe_record_payment(p_school uuid, p_student uuid, p_amount numeric, p_ref text, p_method text, p_fee numeric) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare nid uuid; m record;
+begin
+  if p_method not in ('stripe', 'stripe_bank') then raise exception 'Bad method'; end if;
+  if not exists (select 1 from students where id = p_student and school_id = p_school) then raise exception 'No such student'; end if;
+  select id into nid from payments where school_id = p_school and ref = left(p_ref, 60) and method in ('stripe', 'stripe_bank');
+  if nid is not null then return nid; end if;
+  insert into payments (school_id, student_id, amount, method, ref, recorded_by) values (p_school, p_student, round(p_amount, 2), p_method, left(p_ref, 60), null) returning id into nid;
+  -- a card fee the student paid is income for the school too: it's recorded inside the payment, and noted for the office
+  for m in select user_id from members where school_id = p_school and active and (role = 'admin' or role = 'office' or 'office' = any(coalesce(also, '{}'))) loop
+    perform public.notify(p_school, m.user_id, 'payment', 'Payment received: $' || to_char(p_amount, 'FM999,990.00'),
+      (select name from students where id = p_student) || case when p_method = 'stripe_bank' then ' paid by bank through Stripe' else ' paid by card through Stripe' end
+      || case when coalesce(p_fee, 0) > 0 then ' (includes a $' || to_char(p_fee, 'FM990.00') || ' card fee)' else '' end, jsonb_build_object('student', p_student));
+  end loop;
+  return nid;
+end $$;
+revoke all on function public.stripe_save_account(uuid, text, boolean, boolean, uuid), public.stripe_record_payment(uuid, uuid, numeric, text, text, numeric) from public, anon, authenticated;
+grant execute on function public.stripe_save_account(uuid, text, boolean, boolean, uuid), public.stripe_record_payment(uuid, uuid, numeric, text, text, numeric) to service_role;
+-- the owner can unlink Stripe here (it stays a Stripe account the school owns; nothing is deleted at Stripe)
+create or replace function public.stripe_disconnect(p_school uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin(p_school) then raise exception 'Only the owner can do that.'; end if;
+  delete from stripe_accounts where school_id = p_school;
+  insert into audit_log (school_id, action, detail) values (p_school, 'stripe_disconnected', '{}'::jsonb);
+end $$;
+revoke all on function public.stripe_disconnect(uuid) from public, anon;
+grant execute on function public.stripe_disconnect(uuid) to authenticated;
+
+-- =====================================================================================
+-- Part 46 (3.0): safety. Anyone at the school (staff, students, renters) files a hazard or incident report, by name or
+-- anonymously; the safety officer (owner, chief instructor, or both) reviews it and records what was done. Before a
+-- flight the pilot can fill in a short risk check; a high score goes to the safety officer to approve.
+-- Settings: settings.safetySys = { officer: owner|chief|both, frat: { on, require: none|solo|all, warn, high, items } }
+-- =====================================================================================
+create table if not exists public.safety_reports (
+  id          uuid primary key default gen_random_uuid(),
+  ref_no      bigint generated always as identity,
+  school_id   uuid not null references public.schools(id) on delete cascade,
+  kind        text not null check (kind in ('hazard', 'incident', 'nearmiss', 'other')),
+  happened_on date,
+  place       text not null default '' check (char_length(place) <= 120),
+  aircraft_id uuid references public.aircraft(id) on delete set null,
+  what        text not null check (char_length(what) between 3 and 2000),
+  anon        boolean not null default false,
+  reported_by uuid,
+  status      text not null default 'new' check (status in ('new', 'reviewing', 'action', 'closed')),
+  severity    text check (severity is null or severity in ('low', 'medium', 'high')),
+  action      text not null default '' check (char_length(action) <= 2000),
+  updated_by  uuid,
+  updated_at  timestamptz,
+  created_at  timestamptz not null default now()
+);
+create index if not exists safety_reports_school_idx on public.safety_reports (school_id, created_at desc);
+alter table public.safety_reports enable row level security;
+revoke all on public.safety_reports from anon, authenticated;
+grant select on public.safety_reports to authenticated;
+drop trigger if exists safety_reports_plan on public.safety_reports;
+create trigger safety_reports_plan before insert on public.safety_reports for each row execute function public.plan_gate('safety', 'Safety reports');
+
+alter table public.safety_reports add column if not exists reporter_name text not null default '';
+-- the name to show for a person at a school, whether staff, student or renter (used inside the database only)
+create or replace function public.person_name(p_school uuid, p_user uuid) returns text
+language sql stable security definer set search_path = public as $$
+  select left(coalesce((select nullif(display_name, '') from members where school_id = p_school and user_id = p_user),
+    (select st.name from student_accounts sa join students st on st.id = sa.student_id where sa.user_id = p_user and sa.school_id = p_school),
+    (select pe.name from renter_accounts ra join people pe on pe.id = ra.person_id where ra.user_id = p_user and ra.school_id = p_school), ''), 80);
+$$;
+revoke all on function public.person_name(uuid, uuid) from public, anon, authenticated;
+create or replace function public.safety_officer(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select public.is_admin(p_school) and coalesce((select settings->'safetySys'->>'officer' from schools where id = p_school), 'both') in ('owner', 'both')
+    or public.is_chief(p_school) and coalesce((select settings->'safetySys'->>'officer' from schools where id = p_school), 'both') in ('chief', 'both')
+    or public.is_admin(p_school) and not exists (select 1 from members where school_id = p_school and active and can_edit_syllabus);
+$$;
+revoke all on function public.safety_officer(uuid) from public, anon;
+grant execute on function public.safety_officer(uuid) to authenticated;
+drop policy if exists sr_select on public.safety_reports;
+create policy sr_select on public.safety_reports for select to authenticated using (public.safety_officer(school_id) or (reported_by = auth.uid() and not anon));
+
+
+create or replace function public.file_safety_report(p_school uuid, p_kind text, p_day date, p_place text, p_aircraft uuid, p_what text, p_anon boolean) returns bigint
+language plpgsql security definer set search_path = public as $$
+declare r safety_reports; m record;
+begin
+  if not public.belongs_to(p_school) then raise exception 'Not allowed'; end if;
+  if p_aircraft is not null and not exists (select 1 from aircraft where id = p_aircraft and school_id = p_school) then raise exception 'Pick an airplane from this school'; end if;
+  if p_day is not null and p_day > current_date + 1 then raise exception 'That date is in the future'; end if;
+  insert into safety_reports (school_id, kind, happened_on, place, aircraft_id, what, anon, reported_by, reporter_name)
+  values (p_school, p_kind, p_day, left(coalesce(p_place, ''), 120), p_aircraft, trim(p_what), coalesce(p_anon, false), case when coalesce(p_anon, false) then null else auth.uid() end,
+    case when coalesce(p_anon, false) then '' else public.person_name(p_school, auth.uid()) end)
+  returning * into r;
+  for m in select user_id from members where school_id = p_school and active and (role = 'admin' or can_edit_syllabus) loop
+    if exists (select 1 where (select coalesce(settings->'safetySys'->>'officer', 'both') from schools where id = p_school) = 'both'
+      or ((select settings->'safetySys'->>'officer' from schools where id = p_school) = 'owner' and (select role from members where school_id = p_school and user_id = m.user_id) = 'admin')
+      or ((select settings->'safetySys'->>'officer' from schools where id = p_school) = 'chief' and (select can_edit_syllabus from members where school_id = p_school and user_id = m.user_id))) then
+      perform public.notify(p_school, m.user_id, 'safety', 'Safety report #' || r.ref_no || ': ' || case r.kind when 'hazard' then 'hazard' when 'incident' then 'incident' when 'nearmiss' then 'near miss' else 'other' end,
+        left(r.what, 200), jsonb_build_object('safety', r.id));
+    end if;
+  end loop;
+  return r.ref_no;
+end $$;
+revoke all on function public.file_safety_report(uuid, text, date, text, uuid, text, boolean) from public, anon;
+grant execute on function public.file_safety_report(uuid, text, date, text, uuid, text, boolean) to authenticated;
+
+create or replace function public.update_safety_report(p_id uuid, p_status text, p_severity text, p_action text) returns void
+language plpgsql security definer set search_path = public as $$
+declare r safety_reports;
+begin
+  select * into r from safety_reports where id = p_id; if r.id is null then raise exception 'No such report'; end if;
+  if not public.safety_officer(r.school_id) then raise exception 'Only the safety officer can update reports.'; end if;
+  if p_status not in ('new', 'reviewing', 'action', 'closed') then raise exception 'Bad status'; end if;
+  if p_severity is not null and p_severity not in ('low', 'medium', 'high') then raise exception 'Bad severity'; end if;
+  update safety_reports set status = p_status, severity = p_severity, action = left(coalesce(p_action, ''), 2000), updated_by = auth.uid(), updated_at = now() where id = p_id;
+  if r.reported_by is not null and not r.anon and r.status is distinct from p_status then
+    perform public.notify(r.school_id, r.reported_by, 'safety', 'Your safety report #' || r.ref_no || ' is ' || case p_status when 'reviewing' then 'being reviewed' when 'action' then 'being acted on' when 'closed' then 'closed' else 'open' end,
+      left(coalesce(p_action, ''), 200), jsonb_build_object('safety', r.id));
+  end if;
+end $$;
+revoke all on function public.update_safety_report(uuid, text, text, text) from public, anon;
+grant execute on function public.update_safety_report(uuid, text, text, text) to authenticated;
+
+-- pre-flight risk check
+create or replace function public.frat_items(p_school uuid) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(case when jsonb_typeof(s.settings->'safetySys'->'frat'->'items') = 'array' and jsonb_array_length(s.settings->'safetySys'->'frat'->'items') > 0 then s.settings->'safetySys'->'frat'->'items' end,
+    '[{"k":"sleep","t":"Less than 7 hours of sleep last night","p":4},{"k":"ill","t":"Feeling ill, stressed, or taking medication","p":5},
+      {"k":"recent","t":"Fewer than 3 flights in the last 90 days","p":3},{"k":"type","t":"Less than 10 hours in this make and model","p":3},
+      {"k":"night","t":"Any part of the flight at night","p":3},{"k":"wx","t":"Ceiling under 3,000 ft or visibility under 5 miles","p":5},
+      {"k":"wind","t":"Crosswind over 10 knots or gusts over 15 knots","p":4},{"k":"new","t":"Airport or airspace you haven''t flown to before","p":2},
+      {"k":"sq","t":"Open squawks or deferred items on the airplane","p":3},{"k":"rush","t":"Short on time, or a deadline to be back","p":3}]'::jsonb)
+  from schools s where s.id = p_school;
+$$;
+revoke all on function public.frat_items(uuid) from public, anon;
+grant execute on function public.frat_items(uuid) to authenticated;
+
+create table if not exists public.risk_checks (
+  id          uuid primary key default gen_random_uuid(),
+  school_id   uuid not null references public.schools(id) on delete cascade,
+  booking_id  uuid references public.bookings(id) on delete set null,
+  aircraft_id uuid references public.aircraft(id) on delete set null,
+  pilot       uuid not null default auth.uid(),
+  answers     jsonb not null default '{}'::jsonb check (jsonb_typeof(answers) = 'object' and length(answers::text) <= 2000),
+  score       int not null check (score between 0 and 500),
+  level       text not null check (level in ('low', 'watch', 'high')),
+  note        text not null default '' check (char_length(note) <= 500),
+  approved_by uuid,
+  approved_at timestamptz,
+  created_at  timestamptz not null default now()
+);
+alter table public.risk_checks add column if not exists pilot_name text not null default '';
+create index if not exists risk_checks_school_idx on public.risk_checks (school_id, created_at desc);
+alter table public.risk_checks enable row level security;
+revoke all on public.risk_checks from anon, authenticated;
+grant select on public.risk_checks to authenticated;
+drop policy if exists rc_select on public.risk_checks;
+create policy rc_select on public.risk_checks for select to authenticated using (pilot = auth.uid() or public.is_staff(school_id));
+drop trigger if exists risk_checks_plan on public.risk_checks;
+create trigger risk_checks_plan before insert on public.risk_checks for each row execute function public.plan_gate('safety', 'The pre-flight risk check');
+
+create or replace function public.save_risk_check(p_school uuid, p_booking uuid, p_aircraft uuid, p_answers jsonb, p_note text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare it jsonb; sc int := 0; warn int; high int; lv text; r risk_checks; m record; fr jsonb;
+begin
+  if not public.belongs_to(p_school) then raise exception 'Not allowed'; end if;
+  if jsonb_typeof(coalesce(p_answers, '{}'::jsonb)) <> 'object' then raise exception 'Bad answers'; end if;
+  if p_booking is not null and not exists (select 1 from bookings where id = p_booking and school_id = p_school) then raise exception 'That booking is at another school'; end if;
+  for it in select * from jsonb_array_elements(public.frat_items(p_school)) loop
+    if coalesce((p_answers->>(it->>'k'))::boolean, false) then sc := sc + least(greatest(coalesce((it->>'p')::int, 0), 0), 50); end if;
+  end loop;
+  select settings->'safetySys'->'frat' into fr from schools where id = p_school;
+  warn := coalesce(nullif(fr->>'warn', '')::int, 10); high := coalesce(nullif(fr->>'high', '')::int, 18);
+  lv := case when sc >= high then 'high' when sc >= warn then 'watch' else 'low' end;
+  insert into risk_checks (school_id, booking_id, aircraft_id, pilot, pilot_name, answers, score, level, note) values (p_school, p_booking, p_aircraft, auth.uid(), public.person_name(p_school, auth.uid()), p_answers, sc, lv, left(coalesce(p_note, ''), 500)) returning * into r;
+  if lv = 'high' then
+    for m in select user_id from members where school_id = p_school and active and (role = 'admin' or can_edit_syllabus) loop
+      perform public.notify(p_school, m.user_id, 'safety', 'High risk check: score ' || sc, coalesce(nullif(r.pilot_name, ''), 'A pilot') || ' needs approval before flying.' || case when p_note <> '' then ' ' || left(p_note, 150) else '' end, jsonb_build_object('risk', r.id));
+    end loop;
+  end if;
+  return jsonb_build_object('id', r.id, 'score', sc, 'level', lv);
+end $$;
+revoke all on function public.save_risk_check(uuid, uuid, uuid, jsonb, text) from public, anon;
+grant execute on function public.save_risk_check(uuid, uuid, uuid, jsonb, text) to authenticated;
+create or replace function public.approve_risk_check(p_id uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare r risk_checks;
+begin
+  select * into r from risk_checks where id = p_id; if r.id is null then raise exception 'No such check'; end if;
+  if not public.safety_officer(r.school_id) then raise exception 'Only the safety officer can approve this.'; end if;
+  if r.pilot = auth.uid() then raise exception 'Someone else has to approve your own risk check.'; end if;
+  update risk_checks set approved_by = auth.uid(), approved_at = now() where id = p_id;
+  perform public.notify(r.school_id, r.pilot, 'safety', 'Risk check approved', 'Your flight is cleared to go.', jsonb_build_object('risk', r.id));
+end $$;
+revoke all on function public.approve_risk_check(uuid) from public, anon;
+grant execute on function public.approve_risk_check(uuid) to authenticated;
+
+-- what the student and renter apps need to know about the school's plan and safety settings
+create or replace function public.my_school_extras() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('plan', s.plan, 'safetySys', case when jsonb_typeof(s.settings->'safetySys') = 'object' then s.settings->'safetySys' else '{}'::jsonb end)
+  from schools s where s.id = coalesce(public.student_school(), public.renter_school());
+$$;
+revoke all on function public.my_school_extras() from public, anon;
+grant execute on function public.my_school_extras() to authenticated;
+
+-- =====================================================================================
+-- Part 47 (3.0): work orders, for schools with their own shop. A work order is one job on one airplane: the squawk it
+-- came from, the tasks, the parts used and the mechanic hours, and the sign-off with the logbook entry.
+-- =====================================================================================
+create table if not exists public.work_orders (
+  id          uuid primary key default gen_random_uuid(),
+  wo_no       bigint generated always as identity,
+  school_id   uuid not null references public.schools(id) on delete cascade,
+  aircraft_id uuid not null references public.aircraft(id) on delete cascade,
+  squawk_id   uuid references public.squawks(id) on delete set null,
+  title       text not null check (char_length(title) between 2 and 120),
+  status      text not null default 'open' check (status in ('open', 'working', 'parts', 'done', 'signed')),
+  tasks       jsonb not null default '[]'::jsonb check (jsonb_typeof(tasks) = 'array' and length(tasks::text) <= 8000),
+  parts_used  jsonb not null default '[]'::jsonb check (jsonb_typeof(parts_used) = 'array' and length(parts_used::text) <= 4000),
+  notes       text not null default '' check (char_length(notes) <= 2000),
+  signoff     text not null default '' check (char_length(signoff) <= 2000),
+  cert_no     text not null default '' check (char_length(cert_no) <= 40),
+  signed_by   uuid,
+  signed_at   timestamptz,
+  opened_by   uuid not null default auth.uid(),
+  opened_at   timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+create index if not exists work_orders_school_idx on public.work_orders (school_id, opened_at desc);
+alter table public.work_orders enable row level security;
+revoke all on public.work_orders from anon;
+grant select, insert, update on public.work_orders to authenticated;
+drop policy if exists wo_select on public.work_orders;
+drop policy if exists wo_insert on public.work_orders;
+drop policy if exists wo_update on public.work_orders;
+create policy wo_select on public.work_orders for select to authenticated using (public.is_maint(school_id) or public.is_admin(school_id) or public.is_office(school_id));
+create policy wo_insert on public.work_orders for insert to authenticated with check ((public.is_maint(school_id) or public.is_admin(school_id)) and opened_by = auth.uid()
+  and status = 'open' and signed_by is null and aircraft_id in (select id from aircraft where school_id = work_orders.school_id));
+create policy wo_update on public.work_orders for update to authenticated using (public.is_maint(school_id) or public.is_admin(school_id)) with check (public.is_maint(school_id) or public.is_admin(school_id));
+drop trigger if exists work_orders_plan on public.work_orders;
+create trigger work_orders_plan before insert on public.work_orders for each row execute function public.plan_gate('shop', 'Work orders');
+create or replace function public.work_orders_guard() returns trigger
+language plpgsql as $$
+begin
+  if tg_op = 'UPDATE' then
+    if new.school_id <> old.school_id or new.aircraft_id <> old.aircraft_id or new.wo_no <> old.wo_no or new.opened_by <> old.opened_by or new.opened_at <> old.opened_at then raise exception 'That can''t change'; end if;
+    if old.status = 'signed' and (new.status <> 'signed' or new.signoff <> old.signoff or new.tasks <> old.tasks or new.parts_used <> old.parts_used) then raise exception 'A signed-off work order can''t be changed. Open a new one.'; end if;
+    if new.status = 'signed' and old.status <> 'signed' then
+      if char_length(trim(new.signoff)) < 10 then raise exception 'Write the logbook entry before signing off.'; end if;
+      if char_length(trim(new.cert_no)) < 3 then raise exception 'Add the mechanic''s certificate number.'; end if;
+      new.signed_by := auth.uid(); new.signed_at := now();
+    elsif new.status <> 'signed' then new.signed_by := null; new.signed_at := null;
+    end if;
+    new.updated_at := now();
+  end if;
+  return new;
+end $$;
+drop trigger if exists work_orders_guard on public.work_orders;
+create trigger work_orders_guard before update on public.work_orders for each row execute function public.work_orders_guard();
+
+alter table public.expenses add column if not exists work_order_id uuid references public.work_orders(id) on delete set null;
+alter table public.part_orders add column if not exists work_order_id uuid references public.work_orders(id) on delete set null;
+-- mechanic hours logged against a work order (the same maintenance expense as Part 40, linked to the job)
+create or replace function public.wo_log_hours(p_wo uuid, p_hours numeric, p_note text) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare w work_orders; nid uuid;
+begin
+  select * into w from work_orders where id = p_wo; if w.id is null then raise exception 'No such work order'; end if;
+  if w.status = 'signed' then raise exception 'That work order is signed off.'; end if;
+  nid := public.log_mx_hours(w.aircraft_id, p_hours, coalesce(nullif(p_note, ''), 'WO ' || w.wo_no || ': ' || w.title), current_date, null);
+  update expenses set work_order_id = p_wo where id = nid;
+  if w.status = 'open' then update work_orders set status = 'working' where id = p_wo; end if;
+  return nid;
+end $$;
+revoke all on function public.wo_log_hours(uuid, numeric, text) from public, anon;
+grant execute on function public.wo_log_hours(uuid, numeric, text) to authenticated;
+create or replace function public.wo_hours(p_school uuid) returns table (work_order_id uuid, hours numeric, cost numeric)
+language sql stable security definer set search_path = public as $$
+  select e.work_order_id, sum(coalesce(e.qty, 0)), sum(e.amount) from expenses e
+  where e.school_id = p_school and e.work_order_id is not null and (public.is_maint(p_school) or public.is_admin(p_school) or public.is_office(p_school))
+  group by e.work_order_id;
+$$;
+revoke all on function public.wo_hours(uuid) from public, anon;
+grant execute on function public.wo_hours(uuid) to authenticated;
+
+-- =====================================================================================
+-- Part 48 (3.0): more than one base. Airplanes and instructors can belong to a base (an airport); the schedule,
+-- airplane list and weather follow the base picked at the top. Comes with the Academy plan.
+-- =====================================================================================
+create table if not exists public.bases (
+  id         uuid primary key default gen_random_uuid(),
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  name       text not null check (char_length(name) between 1 and 60),
+  airport    text not null default '' check (airport ~ '^[A-Z0-9]{0,4}$'),
+  archived   boolean not null default false,
+  created_at timestamptz not null default now()
+);
+alter table public.bases enable row level security;
+revoke all on public.bases from anon;
+grant select, insert, update on public.bases to authenticated;
+drop policy if exists bs_select on public.bases;
+drop policy if exists bs_insert on public.bases;
+drop policy if exists bs_update on public.bases;
+create policy bs_select on public.bases for select to authenticated using (public.belongs_to(school_id));
+create policy bs_insert on public.bases for insert to authenticated with check (public.is_admin(school_id));
+create policy bs_update on public.bases for update to authenticated using (public.is_admin(school_id)) with check (public.is_admin(school_id));
+drop trigger if exists bases_plan on public.bases;
+create trigger bases_plan before insert on public.bases for each row execute function public.plan_gate('bases', 'More than one base');
+alter table public.aircraft add column if not exists base_id uuid references public.bases(id) on delete set null;
+alter table public.members add column if not exists base_id uuid references public.bases(id) on delete set null;
+create or replace function public.set_member_base(p_school uuid, p_user uuid, p_base uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin(p_school) then raise exception 'Only the owner can do that.'; end if;
+  if p_base is not null and not exists (select 1 from bases where id = p_base and school_id = p_school) then raise exception 'Pick a base from this school'; end if;
+  update members set base_id = p_base where school_id = p_school and user_id = p_user;
+end $$;
+revoke all on function public.set_member_base(uuid, uuid, uuid) from public, anon;
+grant execute on function public.set_member_base(uuid, uuid, uuid) to authenticated;
