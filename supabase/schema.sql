@@ -7209,3 +7209,106 @@ drop policy if exists ch_select_renter on public.charges;
 drop policy if exists pm_select_renter on public.payments;
 create policy ch_select_renter on public.charges for select to authenticated using (student_id = public.my_renter_account());
 create policy pm_select_renter on public.payments for select to authenticated using (student_id = public.my_renter_account());
+
+-- Part 62 (2.3): renters ask the office (billing or a question), like students. And renters close out a rental like
+-- an instructor: before takeoff they save the Hobbs and tach out (confirm the airplane's last numbers or type new
+-- ones), after landing the numbers in. Finishing opens once the rental has started, not only near its end.
+create or replace function public.make_request(p_school uuid, p_kind text, p_note text, p_student uuid, p_booking uuid, p_via text, p_name text, p_to text) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare rid uuid; staff boolean; sid uuid := p_student; who text; dest text := coalesce(nullif(p_to, ''), 'office'); m record; st students;
+begin
+  if auth.uid() is null then raise exception 'Not allowed'; end if;
+  staff := public.is_staff(p_school);
+  if not staff and p_school is not null and p_school = public.renter_school() and public.student_school() is distinct from p_school then
+    -- a renter: their billing account (if any) on the request, their own name, to the office
+    sid := public.my_renter_account();
+    if p_kind not in ('billing', 'question', 'other') then raise exception 'Renters can ask about billing or ask a question.'; end if;
+    p_via := 'app'; p_name := coalesce((select name from people where id = public.my_person()), ''); dest := 'office';
+    if p_booking is not null then raise exception 'Not allowed'; end if;
+  elsif not staff then
+    if p_school is distinct from public.student_school() then raise exception 'Not allowed'; end if;
+    sid := public.my_student();
+    if p_kind = 'squawk' then raise exception 'Tell your instructor or the office about a squawk.'; end if;
+    p_via := 'app'; p_name := '';
+    if p_kind = 'instructor' then dest := 'chief'; elsif dest = 'chief' then dest := 'office'; end if;
+  end if;
+  if sid is not null and not exists (select 1 from students where id = sid and school_id = p_school) then raise exception 'Not allowed'; end if;
+  if p_booking is not null and not exists (select 1 from bookings where id = p_booking and school_id = p_school and (staff or student_id = sid)) then raise exception 'Not allowed'; end if;
+  if char_length(trim(coalesce(p_note, ''))) < 2 and p_kind in ('question', 'other', 'billing', 'squawk') then raise exception 'Say what it''s about in a few words.'; end if;
+  if (select count(*) from requests where from_user = auth.uid() and created_at > now() - interval '1 hour') >= 20 then raise exception 'That''s a lot of requests in an hour. Try again a little later.'; end if;
+  insert into requests (school_id, kind, student_id, booking_id, from_name, via, to_role, note)
+    values (p_school, p_kind, sid, p_booking, left(trim(coalesce(p_name, '')), 80), coalesce(nullif(p_via, ''), 'app'), dest, left(trim(coalesce(p_note, '')), 1000))
+    returning id into rid;
+  select * into st from students where id = sid;
+  who := coalesce(nullif(trim(p_name), ''), st.name, (select display_name from members where user_id = auth.uid() and school_id = p_school limit 1), 'Someone');
+  for m in select user_id from members where school_id = p_school and active and (
+      (dest = 'office' and role in ('admin', 'office')) or (dest = 'chief' and (can_edit_syllabus or role = 'admin')) or (dest = 'instructor' and user_id = st.created_by)) loop
+    perform public.notify(p_school, m.user_id, 'request', who || ': ' || case p_kind when 'reschedule' then 'reschedule' when 'cancel' then 'cancel a flight' when 'instructor' then 'change of instructor'
+      when 'records' then 'copy of records' when 'billing' then 'billing question' when 'squawk' then 'squawk' when 'question' then 'question' else 'request' end, left(coalesce(p_note, ''), 300), jsonb_build_object('request', rid));
+  end loop;
+  -- nobody matched (no instructor on file, nobody in the office): the owners get it
+  if not exists (select 1 from notifications where ref->>'request' = rid::text) then
+    for m in select user_id from members where school_id = p_school and active and role = 'admin' loop
+      perform public.notify(p_school, m.user_id, 'request', who || ': request', left(coalesce(p_note, ''), 300), jsonb_build_object('request', rid));
+    end loop;
+  end if;
+  return rid;
+end $$;
+-- the meters for one of my rentals: what I saved, and where the airplane's last flight ended
+create or replace function public.renter_meters(p_id uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare b bookings; me uuid := public.my_person(); l record;
+begin
+  select * into b from bookings where id = p_id;
+  if not found or me is null or b.person_id is distinct from me or b.kind <> 'rental' or b.school_id is distinct from public.renter_school() then raise exception 'Not allowed'; end if;
+  select x.hobbs_in, x.tach_in into l from bookings x where x.aircraft_id = b.aircraft_id and x.id <> b.id and x.status = 'done' and x.starts < b.starts and (x.hobbs_in is not null or x.tach_in is not null) order by x.starts desc limit 1;
+  return jsonb_build_object('hobbs_out', b.hobbs_out, 'tach_out', b.tach_out, 'status', b.status, 'last_hobbs', l.hobbs_in, 'last_tach', l.tach_in);
+end $$;
+revoke all on function public.renter_meters(uuid) from public, anon;
+grant execute on function public.renter_meters(uuid) to authenticated;
+-- before takeoff: save the out numbers (from 2 hours before the rental)
+create or replace function public.renter_start_booking(p_id uuid, p_hobbs_out numeric, p_tach_out numeric) returns void
+language plpgsql security definer set search_path = public as $$
+declare b bookings; me uuid := public.my_person();
+begin
+  select * into b from bookings where id = p_id for update;
+  if not found or me is null or b.person_id is distinct from me or b.kind <> 'rental' or b.school_id is distinct from public.renter_school() then raise exception 'Not allowed'; end if;
+  if b.status <> 'booked' then raise exception 'That rental is already finished.'; end if;
+  if b.starts > now() + interval '2 hours' then raise exception 'You can enter the out numbers from 2 hours before your rental.'; end if;
+  if p_hobbs_out is null then raise exception 'Enter the Hobbs out.'; end if;
+  if p_hobbs_out < 0 or p_hobbs_out > 99999 or (p_tach_out is not null and (p_tach_out < 0 or p_tach_out > 99999)) then raise exception 'Check the numbers.'; end if;
+  perform set_config('ckr.hobbs', 'on', true);
+  update bookings set hobbs_out = p_hobbs_out, tach_out = p_tach_out where id = p_id;
+  perform set_config('ckr.hobbs', '', true);
+end $$;
+revoke all on function public.renter_start_booking(uuid, numeric, numeric) from public, anon;
+grant execute on function public.renter_start_booking(uuid, numeric, numeric) to authenticated;
+
+-- finishing: once the rental has started, with the out numbers saved before takeoff if none are sent
+create or replace function public.renter_finish_booking(p_id uuid, p_hobbs_out numeric, p_hobbs_in numeric, p_tach_out numeric, p_tach_in numeric, p_squawk text) returns void
+language plpgsql security definer set search_path = public as $$
+declare b bookings; me uuid := public.my_person(); m record; nm text;
+begin
+  select * into b from bookings where id = p_id for update;
+  if not found or b.person_id is distinct from me or me is null or b.school_id is distinct from public.renter_school() then raise exception 'Not allowed'; end if;
+  if b.status <> 'booked' then raise exception 'That rental is already finished.'; end if;
+  if b.starts > now() then raise exception 'Finish it after you land.'; end if;
+  p_hobbs_out := coalesce(p_hobbs_out, b.hobbs_out); p_tach_out := coalesce(p_tach_out, case when p_tach_in is not null then b.tach_out end);
+  if p_hobbs_out is null or p_hobbs_in is null then raise exception 'Enter the Hobbs out and in.'; end if;
+  if (p_tach_out is null) <> (p_tach_in is null) then raise exception 'Enter both tach numbers, or neither.'; end if;
+  if p_hobbs_in < p_hobbs_out or p_tach_in < p_tach_out then raise exception 'The "in" number can''t be lower than the "out" number.'; end if;
+  if p_hobbs_in - p_hobbs_out > 24 or p_tach_in - p_tach_out > 24 then raise exception 'That''s more than 24 hours. Check the numbers.'; end if;
+  perform set_config('ckr.hobbs', 'on', true);
+  update bookings set status = 'done', hobbs_out = p_hobbs_out, hobbs_in = p_hobbs_in, tach_out = p_tach_out, tach_in = p_tach_in, instr_hours = 0,
+    completed_by = auth.uid(), completed_at = now(), hobbs_checked_at = null, hobbs_checked_by = null where id = p_id;
+  perform set_config('ckr.hobbs', '', true);
+  select name into nm from people where id = me;
+  if char_length(trim(coalesce(p_squawk, ''))) >= 3 and b.aircraft_id is not null then
+    insert into squawks (school_id, aircraft_id, text, reported_by) values (b.school_id, b.aircraft_id, left(trim(p_squawk), 500), auth.uid());
+  end if;
+  for m in select user_id from members where school_id = b.school_id and active and role in ('admin', 'office', 'maintenance') loop
+    if char_length(trim(coalesce(p_squawk, ''))) >= 3 or m.user_id is not null then
+      perform public.notify(b.school_id, m.user_id, 'hobbs', coalesce(nm, 'A renter') || ' finished a rental', case when char_length(trim(coalesce(p_squawk, ''))) >= 3 then 'Squawk: ' || left(trim(p_squawk), 200) else 'Hobbs ' || p_hobbs_out || '–' || p_hobbs_in || ' to check' end, jsonb_build_object('booking', b.id));
+    end if;
+  end loop;
+end $$;

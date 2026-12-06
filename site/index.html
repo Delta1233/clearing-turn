@@ -2521,6 +2521,7 @@ ul.stulist.bk2{padding-left:0;list-style:none}.billtab{width:100%;border-collaps
 .rentsched .daystrip button:disabled{opacity:.4;cursor:default}
 #v-stu .pgtitle.dchost{position:relative;justify-content:space-between}#v-stu .pgtitle .dcust{position:static!important;margin:0 0 0 auto!important;width:auto!important;height:auto!important;padding:6px 10px!important}
 .seeins{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.seeins .ckl>span{display:flex;flex-direction:column;gap:2px}
+.rfly .rflysec{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--line)}.rfly .rflysec>b{font-size:14px}.rfly [data-uselast].on{color:var(--c-green,#1f8a4c);border-color:currentColor}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -10059,8 +10060,8 @@ async function fillRentCur() { const box = $("#rentCur"); if (!box || !RENT) ret
     $("#rAgainGo").onclick = () => openRentBook({ ac: a.aircraft_id, day: addDays(today(), 1), time: hhmm24(lastF.starts), hours: hh }); } } }
 // renters: Finances is the student page, on their billing account
 async function renderRentFinances(el) { if (!el || !RENT) return; let sid = null; try { const { data } = await SB.rpc("my_renter_statement"); sid = (data || {}).student_id || null; } catch (e) {}
-  if (!el.isConnected) return; if (!sid) { el.innerHTML = `<div class="stucard fin2"><div class="finhead"><div><span class="sk">Your balance</span><b class="finamt">Paid up</b><span class="meta">No bills yet. They show up here after the office bills your first rental.</span></div></div></div>`; return; }
-  await renderStuAccount(el, { sid, name: "", brand: RENT.brand || {}, again: () => renderRentFinances(el), ask: false, renter: true }); }
+  if (!el.isConnected) return; if (!sid) { el.innerHTML = `<div class="stucard fin2"><div class="finhead"><div><span class="sk">Your balance</span><b class="finamt">Paid up</b><span class="meta">No bills yet. They show up here after the office bills your first rental.</span></div></div></div><div class="stucard askcard"><span><b>Question about billing?</b><span class="meta">Goes to the office. You'll get a notice when it's answered.</span></span><button type="button" class="btn" data-stuask="money">Ask about billing</button></div>`; return; }
+  await renderStuAccount(el, { sid, name: "", brand: RENT.brand || {}, again: () => renderRentFinances(el), ask: true, renter: true }); }
 // renters: the logbook, like the student one. Rentals come from the schedule; flights they log themselves count at once.
 let RLB = { f: "all" }, RL_EDIT = null;
 const RL_HRS = [["pic", "Pilot in command"], ["dual", "Dual received"], ["xc", "Cross-country"], ["night", "Night"], ["act", "Actual instrument"], ["inst", "Simulated instrument"]], RL_CNT = [["ldg", "Day landings"], ["nldg", "Night landings"], ["appr", "Approaches"]];
@@ -10085,9 +10086,9 @@ async function renderRentLogbook(box) { if (!box || !RENT) return;
   const meRow = i => `<li>${dblk(i.day)}<span class="bk2m"><b>${esc(i.r.aircraft || "Flight")}</b><span class="meta">${esc(rlText(i.h))}</span>${i.r.remarks ? `<span class="meta slrem">${esc(i.r.remarks)}</span>` : ""}<span class="row" style="margin-top:2px"><button class="linkbtn" data-rledit="${esc(i.r.id)}">Edit</button><button class="linkbtn" data-rldel="${esc(i.r.id)}">Delete</button></span></span><span class="slsrc ok">You · counts</span></li>`;
   // rentals to close out: ones that ended (times to enter) and ones coming up (problems to report before you go)
   const fin = (st && st.toFinish) || [], soon = up.filter(z => !fin.some(q => q.booking_id === z.booking_id)).sort((a, b) => String(a.starts).localeCompare(String(b.starts))).slice(0, 4);
-  const opn = fin.length || soon.length ? `<div class="stucard rlopen"><span class="sk">Your rentals</span><p class="meta" style="margin:2px 0 8px">After you land, enter the Hobbs and tach and anything that didn't work. Spot a problem before you go? Report it here.</p><ul class="stulist bk2">
+  const opn = fin.length || soon.length ? `<div class="stucard rlopen"><span class="sk">Your rentals</span><p class="meta" style="margin:2px 0 8px">Open a rental to enter the Hobbs and tach: out before you go (confirm the airplane's last numbers or type new ones), in after you land. Spot a problem? Report it here.</p><ul class="stulist bk2">
       ${fin.map(z => `<li>${dblk(dayOf(z.starts))}<span class="bk2m"><b>${esc(z.tail || "Rental")} · ${hhmm(z.starts)}–${hhmm(z.ends)}</b><span class="meta">Times not entered yet</span></span><span class="row"><button class="btn xs ghost" data-rlsq="${esc(z.aircraft_id || "")}" data-rlsqt="${esc(z.tail || "")}">Report a problem</button><button class="btn xs pri" data-rlfin="${esc(z.booking_id)}">Enter times</button></span></li>`).join("")}
-      ${soon.map(z => { const t0 = tail(z.aircraft_id), open = Date.parse(z.ends) - Date.now() < 30 * 6e4; return `<li>${dblk(dayOf(z.starts))}<span class="bk2m"><b>${esc(t0 || "Rental")} · ${hhmm(z.starts)}–${hhmm(z.ends)}</b><span class="meta">${Date.parse(z.starts) <= Date.now() ? "Flying now" : "Coming up"}. ${open ? "You can enter the times now." : "Times open 30 minutes before the end."}</span></span><span class="row"><button class="btn xs ghost" data-rlsq="${esc(z.aircraft_id || "")}" data-rlsqt="${esc(t0)}">Report a problem</button></span></li>`; }).join("")}</ul></div>` : "";
+      ${soon.map(z => { const t0 = tail(z.aircraft_id); return `<li>${dblk(dayOf(z.starts))}<span class="bk2m"><b>${esc(t0 || "Rental")} · ${hhmm(z.starts)}–${hhmm(z.ends)}</b><span class="meta">${Date.parse(z.starts) <= Date.now() ? "Flying now: enter the Hobbs in after you land." : Date.parse(z.starts) - Date.now() <= 2 * 36e5 ? "Coming up: enter the Hobbs out before you go." : "Coming up. Out numbers open 2 hours before."}</span></span><span class="row"><button class="btn xs ghost" data-rlsq="${esc(z.aircraft_id || "")}" data-rlsqt="${esc(t0)}">Report a problem</button><button class="btn xs ${Date.parse(z.starts) - Date.now() <= 2 * 36e5 ? "pri" : ""}" data-rlfin="${esc(z.booking_id)}">Open</button></span></li>`; }).join("")}</ul></div>` : "";
   box.innerHTML = `${opn}<div class="stucard slb"><div class="hw2top"><div><span class="sk">Your logbook</span><p class="meta" style="margin:2px 0 0">Your rentals here, plus any flight you log yourself, like one in another airplane. What you log counts right away for your currency. Nobody needs to sign it off.</p></div>
       <div class="hw2acts">${items.length ? `<button type="button" class="btn ghost" id="rlX">Download Excel</button>` : ""}<button type="button" class="btn pri" id="rlAdd">+ Log a flight</button></div></div>
       <div class="slsum">${[["Total", sum("total")], ["Pilot in command", sum("pic")], ["Cross-country", sum("xc")], ["Night", sum("night")], ["Instrument", sum("act") + sum("inst")]].map(([t, n]) => `<span><i>${t}</i><b>${fmtH(n)}</b></span>`).join("")}</div>
@@ -10097,7 +10098,7 @@ async function renderRentLogbook(box) { if (!box || !RENT) return;
     <div id="rentPrior"></div>`;
   const again = () => renderRentLogbook(box);
   box.querySelectorAll("[data-rlf]").forEach(b => b.onclick = () => { RLB.f = b.dataset.rlf; again(); }); bindMore(box, again);
-  box.querySelectorAll("[data-rlfin]").forEach(b => b.onclick = () => openRentFinish(fin.find(q => q.booking_id === b.dataset.rlfin), br));
+  box.querySelectorAll("[data-rlfin]").forEach(b => b.onclick = () => { const z = fin.find(q => q.booking_id === b.dataset.rlfin) || soon.find(q => q.booking_id === b.dataset.rlfin); if (z) openRentFlight({ ...z, tail: z.tail || tail(z.aircraft_id) }); });
   box.querySelectorAll("[data-rlsq]").forEach(b => b.onclick = () => { if (!b.dataset.rlsq) return alertMsg("This rental has no airplane on it. Call the office."); openSquawkReport({ dbId: b.dataset.rlsq, tail: b.dataset.rlsqt }, () => {}, true); });
   { const xb = $("#rlX"); if (xb) xb.onclick = () => { const row = i => { const r = LOG_COLS.map(() => ""); r[0] = i.day; r[2] = i.src === "rent" ? i.f.aircraft || "" : i.r.aircraft || ""; if (i.src === "rent") { const o = i.r.slice(); o[12] = i.h.pic || o[12]; o[17] = i.h.xc || ""; o[18] = i.h.night || ""; o[19] = i.h.act || ""; o[20] = i.h.inst || ""; o[21] = i.h.appr || ""; o[25] = i.h.ldg || ""; o[26] = i.h.nldg || ""; o[32] = [o[32], (i.x || {}).remarks].filter(Boolean).join(" · "); return o; }
       r[11] = i.h.total || ""; r[12] = i.h.pic || ""; r[15] = i.h.dual || ""; r[17] = i.h.xc || ""; r[18] = i.h.night || ""; r[19] = i.h.act || ""; r[20] = i.h.inst || ""; r[21] = i.h.appr || ""; r[23] = i.h.hold ? "Yes" : ""; r[24] = i.h.track ? "Yes" : ""; r[25] = i.h.ldg || ""; r[26] = i.h.nldg || ""; r[32] = i.r.remarks || ""; return r; };
@@ -10850,7 +10851,16 @@ function openLogRequest(pre) {
 // what a student can ask about on each page: flights (Schedule), money (Finances), training (My info); the account menu has all
 const STU_ASK = { flights: ["reschedule", "cancel", "question"], money: ["billing", "question"], training: ["records", "question"], instructor: ["instructor", "question"] };
 const STU_ASK_T = { flights: "Ask about a flight", money: "Ask about billing", training: "Ask about your training", instructor: "Your instructor" };
+function openRentAsk(pre) { pre = pre || {}; const K = [["billing", "A billing question"], ["question", "A question"], ["other", "Something else"]];
+  dlgShell(pre.group === "money" ? "Ask about billing" : "Ask the school", `<p class="meta" style="margin:0">Goes to the office. You'll get a notice in the app when it's done.</p>
+    <div class="bkform"><label class="meta">What do you need?<select id="saK" class="f">${K.map(([k, t]) => `<option value="${k}" ${(pre.kind || (pre.group === "money" ? "billing" : "question")) === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+    <label class="meta">Details<textarea id="saN" class="f" rows="3" maxlength="1000" placeholder="e.g. Was the headset charged twice on my last rental?">${esc(pre.note || "")}</textarea></label></div>`, async () => {
+    const k = $("#saK").value, note = String($("#saN").value || "").replace(/[<>]/g, "").trim();
+    const { error } = await SB.rpc("make_request", { p_school: RENT.school_id, p_kind: k, p_note: note, p_student: null, p_booking: null, p_via: "app", p_name: "", p_to: "office" });
+    if (error) throw new Error(/make_request|function|schema cache/i.test(error.message || "") ? "Asking needs the school's latest update. Call the office for now." : errText(error));
+    bkToast("Sent. You'll get a notice when it's done."); if (rentTab() === "fin") renderRentFinances($("#rentFin")); }, "Send"); }
 function openStuAsk(pre) {
+  if (RENT && !STU) return openRentAsk(pre);
   pre = pre || {}; const up = (STU.up || []), grp = STU_ASK[pre.group] ? pre.group : null;
   const br = STU.brand || {}, solo = !!br.solo || isLite();
   dlgShell(grp ? STU_ASK_T[grp] : solo ? "Ask your instructor" : "Ask the school", `<p class="meta" style="margin:0">${solo ? "Goes to your instructor." : `Goes to the office${br.chief ? "; a change of instructor goes to the chief instructor" : ""}.`} You'll get a notice in the app when it's done${br.notify ? "" : " (email and text notices: coming soon)"}.</p>
@@ -13608,7 +13618,7 @@ async function fillRentStatus() {
     const list = document.createElement("div"); list.className = "oflist"; [...c.childNodes].forEach(n => list.appendChild(n)); if (!list.querySelector(":scope > .ofrow")) { const w = document.createElement("div"); w.className = "ofrow"; [...list.childNodes].forEach(n => w.appendChild(n)); list.appendChild(w); }
     sec.append(head, list); c.replaceWith(sec); });
   box.querySelectorAll("[data-rreq]").forEach(b => b.onclick = () => openRenterReq(reqs.find(r => r.k === b.dataset.rreq), mine[b.dataset.rreq] || {}));
-  box.querySelectorAll("[data-rfin]").forEach(b => b.onclick = () => openRentFinish(st.toFinish.find(q => q.booking_id === b.dataset.rfin), br));
+  box.querySelectorAll("[data-rfin]").forEach(b => b.onclick = () => openRentFlight(st.toFinish.find(q => q.booking_id === b.dataset.rfin)));
   { const a = $("#rAskCfi"); if (a) { a.onclick = openRenterAskCfi; paintRenterAsks(); } }
   { const f = $("#rFleet"); if (f) paintRenterFleet(f); }
   { const r = $("#rRcpt"); if (r) paintReceipts(r); }
@@ -13619,6 +13629,40 @@ function openRenterReq(r, cur) { if (!r) return; const get = {};
     const ph = get.ph(); if (!ph) throw new Error("Add a photo so the office can check it."); const pid = await savePhoto("renter", "req:" + r.k, ph, RENT.school_id);
     const { error } = await SB.rpc("renter_save_req", { p_key: r.k, p_detail: ($("#rqD") || {}).value || "", p_exp: ($("#rqE") || {}).value || null, p_photo: pid }); if (error) throw new Error(errText(error));
     try { const { data } = await SB.rpc("my_school_brand"); RENT.brand = data || RENT.brand; } catch (e) {} bkToast("Sent to the office."); fillRentStatus(); }, "Send"); get.ph = bindPhotoPick("rqP"); }
+// one rental: before takeoff the out numbers (confirm where the airplane's last flight ended, or type new ones),
+// after landing the in numbers and anything that didn't work. Report a problem any time.
+async function openRentFlight(z) { if (!z || !RENT) return; const br = RENT.brand || {}, get = {};
+  let m = {}; try { const { data, error } = await SB.rpc("renter_meters", { p_id: z.booking_id }); if (error) throw error; m = data || {}; } catch (e) { return openRentFinish(z, br); }
+  const tail = z.tail || (RENT.fleet.find(a => a.aircraft_id === z.aircraft_id) || {}).tail || "", now = Date.now(), started = Date.parse(z.starts) <= now, canOut = Date.parse(z.starts) - now <= 2 * 36e5;
+  const f1 = v => v == null ? "" : (+v).toFixed(1), saved = m.hobbs_out != null;
+  const outRow = (id, lab, last, cur) => `<label class="meta">${lab}<span class="uselast"><input id="${id}" inputmode="decimal" value="${esc(f1(cur))}" ${canOut ? "" : "disabled"}>${last != null && canOut ? `<button type="button" class="btn xs ghost" data-uselast="${id}" data-v="${esc(f1(last))}" title="Where this airplane's last flight ended">Use ${esc(f1(last))}</button>` : ""}</span></label>`;
+  const html = `<div class="bkform rfly"><p class="meta" style="margin:0">${esc(fmtD(dayOf(z.starts)))} ${hhmm(z.starts)}–${hhmm(z.ends)}${tail ? " · " + esc(tail) : ""}</p>
+    <div class="rflysec"><b>Before you fly</b><span class="meta">${!canOut ? "You can enter the out numbers from 2 hours before your rental." : (m.last_hobbs != null ? `This airplane's last flight ended at Hobbs ${esc(f1(m.last_hobbs))}${m.last_tach != null ? `, tach ${esc(f1(m.last_tach))}` : ""}. Check the airplane: tap Use if it matches, or type what it shows.` : "Type what the airplane shows.")}${saved ? " Saved." : ""}</span>
+      <div class="sgrid">${outRow("rfHo", "Hobbs out", m.last_hobbs, m.hobbs_out)}${outRow("rfTo", "Tach out (optional)", m.last_tach, m.tach_out)}</div></div>
+    ${started ? `<div class="rflysec"><b>After you land</b><div class="sgrid"><label class="meta">Hobbs in<input id="rfHi" inputmode="decimal"></label><label class="meta">Tach in${m.tach_out != null ? "" : " (optional)"}<input id="rfTi" inputmode="decimal"></label></div><p class="meta" id="rfTot" style="margin:0"></p>
+      ${br.hobbsCheck === "photo" ? `<div class="row">${photoPickHtml("rfPh", "Photo of the flight sheet after the flight (required)", true)}</div>` : ""}
+      <label class="meta">Anything not working? (optional)<textarea id="rfSq" class="f" rows="2" maxlength="500" placeholder="e.g. Left fuel gauge reads low"></textarea></label></div>` : ""}
+    <div class="row"><button type="button" class="btn ghost xs" id="rfRep">Report a problem with ${esc(tail || "the airplane")}</button></div></div>`;
+  const n = id => { const i = $(id); if (!i) return null; const v = String(i.value || "").trim(); if (!v) return null; const x = mxNum(v); if (x == null) throw new Error("Numbers only, like 2201.4."); return x; };
+  dlgShell(started ? `Your rental: ${esc(tail)}` : `Before you fly: ${esc(tail)}`, html, async () => {
+    if (!canOut && !started) return true;
+    const ho = n("#rfHo"), to = n("#rfTo");
+    if (!started) { if (ho == null) throw new Error("Enter the Hobbs out, or tap Use if it matches the airplane.");
+      const { error } = await SB.rpc("renter_start_booking", { p_id: z.booking_id, p_hobbs_out: ho, p_tach_out: to }); if (error) throw new Error(/renter_start|function|schema cache/i.test(error.message || "") ? "This needs the school's latest update. Call the office." : errText(error));
+      bkToast("Out numbers saved. Have a good flight!"); return; }
+    const hi = n("#rfHi"), ti = n("#rfTi"); if (ho == null) throw new Error("Enter the Hobbs out."); if (hi == null) throw new Error("Enter the Hobbs in from the airplane."); if (hi < ho || (ti != null && to != null && ti < to)) throw new Error(`The "in" number can't be lower than the "out" number.`); if (hi - ho > 24) throw new Error("That's more than 24 hours. Check the numbers.");
+    if ((to == null) !== (ti == null)) throw new Error("Enter both tach numbers, or neither.");
+    const ph = get.ph ? get.ph() : null; if ($("#rfPh") && !ph) throw new Error("Take a picture of the paper tin first.");
+    const { error } = await SB.rpc("renter_finish_booking", { p_id: z.booking_id, p_hobbs_out: ho, p_hobbs_in: hi, p_tach_out: to, p_tach_in: ti, p_squawk: String(($("#rfSq") || {}).value || "").replace(/[<>]/g, "").trim().slice(0, 500) });
+    if (error) throw new Error(/renter_finish|function|schema cache/i.test(error.message || "") ? "Finishing rentals needs the school's latest update. Call the office." : errText(error));
+    if (ph) { try { await savePhoto("hobbs", z.booking_id, ph, RENT.school_id); } catch (e) {} }
+    bkToast("Thanks. The office checks it, then bills it."); fillRentStatus(); if (rentTab() === "log") renderRentLogbook($("#rentLog")); setTimeout(() => fuelAsk({ id: z.booking_id, aircraft_id: z.aircraft_id, kind: "rental" }), 300);
+  }, started ? "Finish rental" : canOut ? "Save out numbers" : "Close");
+  if ($("#rfPh")) get.ph = bindPhotoPick("rfPh");
+  document.querySelectorAll("[data-uselast]").forEach(b => b.onclick = () => { const i = $("#" + b.dataset.uselast); i.value = b.dataset.v; i.dispatchEvent(new Event("input")); b.classList.add("on"); b.textContent = "✓ Matches"; });
+  const tot = () => { const t = $("#rfTot"); if (!t) return; try { const ho = n("#rfHo"), hi = n("#rfHi"); t.textContent = ho != null && hi != null && hi >= ho ? `Hobbs time ${fmtH(hi - ho)} h` : ""; } catch (e) { t.textContent = ""; } };
+  document.querySelectorAll(".rfly input").forEach(i => i.addEventListener("input", tot));
+  $("#rfRep").onclick = () => { if (!z.aircraft_id) return alertMsg("This rental has no airplane on it. Call the office."); openSquawkReport({ dbId: z.aircraft_id, tail }, () => {}, true); }; }
 function openRentFinish(z, br) { if (!z) return; const get = {};
   dlgShell(`Finish your rental: ${esc(z.tail || "")}`, `<div class="bkform"><p class="meta" style="margin:0">${esc(fmtD(dayOf(z.starts)))} ${hhmm(z.starts)}–${hhmm(z.ends)}</p>
     <div class="sgrid"><label class="meta">Hobbs out<input id="rfHo" inputmode="decimal"></label><label class="meta">Hobbs in<input id="rfHi" inputmode="decimal"></label></div>
@@ -15722,7 +15766,7 @@ async function renderStuAccount(el, cx) {
     dlgShell(b.title, body, async () => { printDoc(`<h2>${esc(b.title)}</h2>${body}`); }, "Print"); });
   const ow = el.querySelector(".owepanel"); if (ow) bindOwePanel(ow, sid, cx.again);
   if (!cx.ask) return;
-  const solo = ((STU.brand || {}).solo || isLite()); el.insertAdjacentHTML("beforeend", `<div class="stucard askcard"><span><b>Question about a bill?</b><span class="meta">${solo ? "Goes to your instructor." : "Goes to the office."} You'll get a notice when it's answered.</span></span><button type="button" class="btn" data-stuask="money">Ask about billing</button></div>`);
+  const solo = !cx.renter && (((cx.brand || {}).solo) || isLite()); el.insertAdjacentHTML("beforeend", `<div class="stucard askcard"><span><b>Question about a bill?</b><span class="meta">${solo ? "Goes to your instructor." : "Goes to the office."} You'll get a notice when it's answered.</span></span><button type="button" class="btn" data-stuask="money">Ask about billing</button></div>`);
   stuRequestsHtml("money").then(h => { if (h && el.isConnected) el.insertAdjacentHTML("beforeend", h); });
 }
 async function stuBookingsHtml() {
@@ -16342,7 +16386,7 @@ async function renderRenterApp() {
   const spell = iso => new Date(iso).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) + " at " + hhmm(iso);
   const inDays = iso => { const n = Math.round((new Date(dayOf(iso) + "T12:00") - new Date(today() + "T12:00")) / 864e5); return n <= 0 ? "today" : n === 1 ? "tomorrow" : "in " + n + " days"; };
   const flightRow = z => { const rq = (RENT.reqs || []).filter(r => r.booking_id === z.booking_id).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0];
-    return `<div class="ofrow rentmine"><span><b>${esc(spell(z.starts))}</b><span class="meta">${hhmm(z.starts)}–${hhmm(z.ends)}${tl(z) ? " · " + esc(tl(z)) : ""}</span>${rq ? `<span class="meta">Instructor: ${esc(rq.instructor)} · <b>${esc({ pending: "waiting for an answer", accepted: "flying with you", declined: "can't make it", countered: "suggests: " + rq.reply, withdrawn: "withdrawn" }[rq.status] || rq.status)}</b>${rq.reply && rq.status !== "countered" ? " · " + esc(rq.reply) : ""}</span>` : ""}</span><span class="rmact"><button type="button" class="linkbtn" data-rchg="${esc(z.booking_id)}" data-rchgac="${esc(z.aircraft_id)}" data-rchgd="${esc(dayOf(z.starts))}">Change</button><button type="button" class="linkbtn" data-rcx="${esc(z.booking_id)}">Cancel</button></span></div>`; };
+    return `<div class="ofrow rentmine"><span><b>${esc(spell(z.starts))}</b><span class="meta">${hhmm(z.starts)}–${hhmm(z.ends)}${tl(z) ? " · " + esc(tl(z)) : ""}</span>${rq ? `<span class="meta">Instructor: ${esc(rq.instructor)} · <b>${esc({ pending: "waiting for an answer", accepted: "flying with you", declined: "can't make it", countered: "suggests: " + rq.reply, withdrawn: "withdrawn" }[rq.status] || rq.status)}</b>${rq.reply && rq.status !== "countered" ? " · " + esc(rq.reply) : ""}</span>` : ""}</span><span class="rmact">${Date.parse(z.starts) - Date.now() <= 2 * 36e5 ? `<button type="button" class="linkbtn" data-rfly="${esc(z.booking_id)}">${Date.parse(z.starts) <= Date.now() ? "Finish" : "Hobbs out"}</button>` : ""}<button type="button" class="linkbtn" data-rchg="${esc(z.booking_id)}" data-rchgac="${esc(z.aircraft_id)}" data-rchgd="${esc(dayOf(z.starts))}">Change</button><button type="button" class="linkbtn" data-rcx="${esc(z.booking_id)}">Cancel</button></span></div>`; };
   const ac0 = nx && RENT.fleet.find(q => q.aircraft_id === nx.aircraft_id);
   const hero = `<section class="sthero" id="rentHero"><div class="sth-l"><span class="sth-tag">${nx ? "Your next flight · " + inDays(nx.starts) : "Rentals"}</span><h2>${nx ? esc(spell(nx.starts)) : "No flights booked"}</h2><p>${nx ? esc([tl(nx) + (ac0 && ac0.model ? " · " + ac0.model : ""), fmtH((Date.parse(nx.ends) - Date.parse(nx.starts)) / 36e5) + " hours"].filter(Boolean).join(" · ")) : "Pick an open time on an airplane below."}</p>
       <div class="sth-b"><button type="button" class="btn pri" data-rtab="book">Book an airplane</button><button type="button" class="btn" id="rFuel">Log fuel</button><button type="button" class="btn" data-rtab="log">My logbook</button></div></div>
@@ -16374,6 +16418,7 @@ async function renderRenterApp() {
   $("#rBook").onclick = () => toCal(); { const rf = $("#rFuel"); if (rf) rf.onclick = () => openFuelLog({}); }
   el.querySelectorAll("[data-home]").forEach(b => b.onclick = () => { const k = b.dataset.home; if (k === "hours") { RENT.tab = "log"; renderRenterApp(); return; } const t = k === "mine" || k === "next" ? el.querySelector("#rentMineSec") : el.querySelector("#rentWeek"); if (t) t.scrollIntoView({ behavior: "smooth", block: "center" }); });
   el.querySelectorAll("[data-rday]").forEach(b => b.onclick = () => toCal(b.dataset.rac, b.dataset.rday));
+  el.querySelectorAll("[data-rfly]").forEach(b => b.onclick = () => { const z = mine.find(q => q.booking_id === b.dataset.rfly); if (z) openRentFlight({ ...z, tail: tl(z) }); });
   el.querySelectorAll("[data-rchg]").forEach(b => b.onclick = () => openRentBook({ ac: b.dataset.rchgac, day: b.dataset.rchgd, replace: b.dataset.rchg }));
   el.querySelectorAll("[data-rcx]").forEach(b => b.onclick = async () => { if (!confirm2(b, "Tap again to cancel")) return; const { error } = await SB.rpc("renter_cancel", { p_booking: b.dataset.rcx }); if (error) return alertMsg(errText(error)); bkToast("Rental cancelled."); renderRenterApp(); });
 }
