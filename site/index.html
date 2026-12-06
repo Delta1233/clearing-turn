@@ -586,9 +586,9 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){cursor:pointer}
 /* 2.0 student app, resources, documents */
 body.stumode .tabs, body.stumode #who, body.stumode .topbar nav{display:none!important}
 .stutop{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:6px 0 10px}
-.stutabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
-.stutabs button{flex:1 1 auto;min-height:44px;padding:0 12px;border-radius:22px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
-.stutabs button.on{background:var(--blue);border-color:transparent;color:#fff}
+.stutabs-was{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.stutabs-was button{flex:1 1 auto;min-height:44px;padding:0 12px;border-radius:22px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.stutabs-was button.on{background:var(--blue);border-color:transparent;color:#fff}
 .stuhome{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 .stucard{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;overflow-wrap:anywhere}
 .stuhome .stucard{margin:0}
@@ -1222,7 +1222,7 @@ select.wgv{font:inherit;font-size:13px;font-weight:600;padding:5px 28px 5px 10px
 .bk.discovery{border-left-color:var(--c-green)}.bk.checkride{border-left-color:var(--c-rose)}.bk.solo{border-left-color:var(--c-amber)}
 /* student and renter apps */
 .stutop{padding:16px 18px;border-radius:20px;background:var(--hero);border:1px solid var(--line);align-items:center}
-.stutabs button.on{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.stutabs-was button.on{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
 .mecard .mehead{display:flex;gap:12px;align-items:center;margin-bottom:10px}
 .rentnav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.rentnav b{flex:1;text-align:center}
 .rentac{padding:10px 0;border-top:1px solid var(--line)}.rentac:first-of-type{border-top:0}
@@ -1632,10 +1632,10 @@ table.stack td,table.sttbl td{border-color:var(--line2)}
    pastel status colors, one gentle indigo for the main action, open number strips instead of boxed tiles.
    Staff screens only; the student and renter apps keep their own look until they are redone.
    ===================================================================================== */
-body:not(.stumode):not(.pubmode){--bg:light-dark(#f6f7fb,#0d1218);--line:light-dark(#eceef2,#232d3a);--line2:light-dark(#f3f4f6,#1b242f);--blue:light-dark(#5b61d6,#8b93f0);--blue2:light-dark(#f1f2fe,#1d2140);--soft:light-dark(#f8f9fc,#18212b);--r:10px;--r2:7px;--ink:light-dark(#1f2937,#e6ebf1);--mute:light-dark(#6b7280,#94a1b2);
+body:not(.pubmode){--bg:light-dark(#f6f7fb,#0d1218);--line:light-dark(#eceef2,#232d3a);--line2:light-dark(#f3f4f6,#1b242f);--blue:light-dark(#5b61d6,#8b93f0);--blue2:light-dark(#f1f2fe,#1d2140);--soft:light-dark(#f8f9fc,#18212b);--r:10px;--r2:7px;--ink:light-dark(#1f2937,#e6ebf1);--mute:light-dark(#6b7280,#94a1b2);
   --acc:#6366f1;--c-ok:light-dark(#2f7d58,#86d5ae);--c-warn:light-dark(#b7791f,#f2c46d);--c-bad:light-dark(#c0504d,#f08a8a);--p-ind:#a5b4fc;--p-sky:#7cc4ea;--p-gold:#f2c46d;--p-mint:#8ee3d6;--p-green:#86d5ae;--p-lilac:#c4b5fd;font-size:14px}
-body:not(.stumode):not(.pubmode) .btn.pri,body:not(.stumode):not(.pubmode) button.pri{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important;box-shadow:none!important}
-body:not(.stumode):not(.pubmode) a{color:var(--blue)}
+body:not(.pubmode) .btn.pri,body:not(.pubmode) button.pri{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important;box-shadow:none!important}
+body:not(.pubmode) a{color:var(--blue)}
 /* top bar: one slim dark slate band across the top on wide screens (replaces the sidebar) */
 @media (min-width:701px){
   body.sbon .top{position:sticky!important;inset:auto!important;top:0;width:auto!important;height:52px;display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:18px!important;padding:0 24px!important;background:#1a2131!important;color:#cbd5e1!important;border:0!important;border-right:0!important;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible}
@@ -1659,32 +1659,32 @@ body:not(.stumode):not(.pubmode) a{color:var(--blue)}
   body.sbon .wrap{max-width:1440px!important;padding:22px 32px 72px!important}
 }
 /* page greeting: plain text on the page, no band */
-body:not(.stumode) .ofhero h2{font-size:22px!important;font-weight:600!important;letter-spacing:-.015em}
-body:not(.stumode) .ofhero .ofdate{font-weight:500;font-size:12.5px}
+body .ofhero h2{font-size:22px!important;font-weight:600!important;letter-spacing:-.015em}
+body .ofhero .ofdate{font-weight:500;font-size:12.5px}
 /* number strip: open numbers on the page with a small colored square, thin dividers, one line under */
-body:not(.stumode) .ofstats{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;padding:0 0 14px!important;margin-bottom:4px!important}
-body:not(.stumode) .ofstats>.stat{grid-template-columns:1fr!important;padding:2px 22px!important;border-left:1px solid var(--line)!important;background:none!important}
-body:not(.stumode) .ofstats>.stat:first-child{padding-left:0!important;border-left:0!important}
-body:not(.stumode) .ofstats>.stat:hover{background:none!important}
-body:not(.stumode) .ofstats>.stat:hover .statn{color:var(--blue)!important}
-body:not(.stumode) .ofstats>.stat .static{display:none!important}
-body:not(.stumode) .ofstats>.stat .statl{order:-1;grid-row:1;display:flex;align-items:center;gap:7px;font-size:12px!important;font-weight:400!important;color:var(--mute)!important}
-body:not(.stumode) .ofstats>.stat .statl::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--sq,var(--p-ind));flex:none}
-body:not(.stumode) .ofstats>.stat .statn{grid-row:2;font-size:22px!important;font-weight:600!important;margin-top:2px}
-body:not(.stumode) .ofstats>.stat .stats{grid-row:3}
-body:not(.stumode) .ofstats>.stat:nth-child(2){--sq:var(--p-sky)}body:not(.stumode) .ofstats>.stat:nth-child(3){--sq:var(--p-gold)}body:not(.stumode) .ofstats>.stat:nth-child(4){--sq:var(--p-mint)}body:not(.stumode) .ofstats>.stat:nth-child(5){--sq:var(--p-green)}body:not(.stumode) .ofstats>.stat:nth-child(6){--sq:var(--p-lilac)}
-@media (max-width:760px){body:not(.stumode) .ofstats>.stat{padding:10px 12px!important;border-left:0!important}}
+body .ofstats{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;padding:0 0 14px!important;margin-bottom:4px!important}
+body .ofstats>.stat{grid-template-columns:1fr!important;padding:2px 22px!important;border-left:1px solid var(--line)!important;background:none!important}
+body .ofstats>.stat:first-child{padding-left:0!important;border-left:0!important}
+body .ofstats>.stat:hover{background:none!important}
+body .ofstats>.stat:hover .statn{color:var(--blue)!important}
+body .ofstats>.stat .static{display:none!important}
+body .ofstats>.stat .statl{order:-1;grid-row:1;display:flex;align-items:center;gap:7px;font-size:12px!important;font-weight:400!important;color:var(--mute)!important}
+body .ofstats>.stat .statl::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--sq,var(--p-ind));flex:none}
+body .ofstats>.stat .statn{grid-row:2;font-size:22px!important;font-weight:600!important;margin-top:2px}
+body .ofstats>.stat .stats{grid-row:3}
+body .ofstats>.stat:nth-child(2){--sq:var(--p-sky)}body .ofstats>.stat:nth-child(3){--sq:var(--p-gold)}body .ofstats>.stat:nth-child(4){--sq:var(--p-mint)}body .ofstats>.stat:nth-child(5){--sq:var(--p-green)}body .ofstats>.stat:nth-child(6){--sq:var(--p-lilac)}
+@media (max-width:760px){body .ofstats>.stat{padding:10px 12px!important;border-left:0!important}}
 /* quick actions: plain small buttons, no icon chips */
-body:not(.stumode) .ofquick .qa{height:32px!important;padding:0 12px!important;border-radius:7px!important;font-size:13px!important;font-weight:500!important}
-body:not(.stumode) .ofquick .qa>span{display:none!important}
-body:not(.stumode) .ofquick .qa:first-child{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important}
+body .ofquick .qa{height:32px!important;padding:0 12px!important;border-radius:7px!important;font-size:13px!important;font-weight:500!important}
+body .ofquick .qa>span{display:none!important}
+body .ofquick .qa:first-child{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important}
 /* cards: soft border, 10px corners, no shadow */
-body:not(.stumode) .panel,body:not(.stumode) .ofsec,body:not(.stumode) .stcard,body:not(.stumode) .cvcard,body:not(.stumode) .accard,body:not(.stumode) .flc,body:not(.stumode) .wg-grp,body:not(.stumode) .wg-syn{box-shadow:none!important;border-radius:10px!important;border-color:var(--line)!important}
-body:not(.stumode) .ofsec>.ofsech{min-height:46px;padding:12px 18px!important}
-body:not(.stumode) .ofsec>.ofsech h3{font-size:14px!important;font-weight:600!important}
-body:not(.stumode) .ofsec .ofrow{padding:10px 18px}
+body .panel,body .ofsec,body .stcard,body .cvcard,body .accard,body .flc,body .wg-grp,body .wg-syn{box-shadow:none!important;border-radius:10px!important;border-color:var(--line)!important}
+body .ofsec>.ofsech{min-height:46px;padding:12px 18px!important}
+body .ofsec>.ofsech h3{font-size:14px!important;font-weight:600!important}
+body .ofsec .ofrow{padding:10px 18px}
 /* status tags: soft pastel pills */
-body:not(.stumode) .tag,body:not(.stumode) .chip{border-radius:5px;font-weight:500}
+body .tag,body .chip{border-radius:5px;font-weight:500}
 
 /* 3.1 instructor dashboard pieces */
 .dhome.f3 .ofhero{grid-template-columns:1fr auto!important;align-items:end}
@@ -1851,13 +1851,13 @@ nav.dnav button{flex:none!important;width:auto!important}
 @media (max-width:760px){.mt3h{display:none}.mt3r{grid-template-columns:1fr 1fr}}
 
 /* 3.1 page titles and section tabs everywhere: plain 22px titles, underline tabs */
-body:not(.stumode) .view>.card>h2:first-child,body:not(.stumode) .card>h2:first-child,body:not(.stumode) .card>.row:first-child h2{font-size:22px!important;font-weight:600!important;letter-spacing:-.015em}
-body:not(.stumode) .segtabs.scnav,body:not(.stumode) .segtabs.ovtabs{display:flex!important;gap:22px!important;background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:0!important;margin:12px 0 18px!important;width:auto!important}
-body:not(.stumode) .segtabs.scnav button,body:not(.stumode) .segtabs.ovtabs button{flex:none!important;background:none!important;border:0!important;border-radius:0!important;padding:8px 0!important;min-height:0!important;color:var(--mute)!important;font-weight:500!important;box-shadow:none!important}
-body:not(.stumode) .segtabs.scnav button.on,body:not(.stumode) .segtabs.scnav button[aria-selected=true],body:not(.stumode) .segtabs.ovtabs button.on{color:var(--ink)!important;box-shadow:inset 0 -2px 0 var(--acc)!important}
-body:not(.stumode) h3.sect{font-size:14px!important;font-weight:600!important;color:var(--ink)!important;text-transform:none!important;letter-spacing:0!important}
-body:not(.stumode) .setrow{border-color:var(--line2)!important}body:not(.stumode) .setrow .setl b{font-weight:500}
-body:not(.stumode) .panel>h3:first-child,body:not(.stumode) .panel h3[style*="font-size:22px"],body:not(.stumode) .panel h3[style*="font-size:19px"]{font-size:15px!important;font-weight:600!important}
+body .view>.card>h2:first-child,body .card>h2:first-child,body .card>.row:first-child h2{font-size:22px!important;font-weight:600!important;letter-spacing:-.015em}
+body .segtabs.scnav,body .segtabs.ovtabs{display:flex!important;gap:22px!important;background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:0!important;margin:12px 0 18px!important;width:auto!important}
+body .segtabs.scnav button,body .segtabs.ovtabs button{flex:none!important;background:none!important;border:0!important;border-radius:0!important;padding:8px 0!important;min-height:0!important;color:var(--mute)!important;font-weight:500!important;box-shadow:none!important}
+body .segtabs.scnav button.on,body .segtabs.scnav button[aria-selected=true],body .segtabs.ovtabs button.on{color:var(--ink)!important;box-shadow:inset 0 -2px 0 var(--acc)!important}
+body h3.sect{font-size:14px!important;font-weight:600!important;color:var(--ink)!important;text-transform:none!important;letter-spacing:0!important}
+body .setrow{border-color:var(--line2)!important}body .setrow .setl b{font-weight:500}
+body .panel>h3:first-child,body .panel h3[style*="font-size:22px"],body .panel h3[style*="font-size:19px"]{font-size:15px!important;font-weight:600!important}
 
 /* 3.1 office inbox */
 .s-inbox .inbchips{display:flex;flex-wrap:wrap;gap:6px;padding:0 18px 10px;border-bottom:1px solid var(--line2)}
@@ -1875,9 +1875,9 @@ body:not(.stumode) .panel>h3:first-child,body:not(.stumode) .panel h3[style*="fo
 .mdb.soon{background:light-dark(#fbecc9,#2b2414);border:1px solid var(--p-gold);color:light-dark(#7a5410,#f2c46d)}.mdb.shop{background:repeating-linear-gradient(135deg,light-dark(#fdf3df,#2b2414) 0 6px,light-dark(#fbecc9,#33290f) 6px 12px);border:1px solid var(--p-gold);color:light-dark(#7a5410,#f2c46d)}
 .mdnone{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:12px}
 .mxleg{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mute)}.mxleg i{width:14px;height:9px;border-radius:3px;margin-left:8px}.mxleg i.fx{background:#e8ebfd;border:1px solid #c3c9fb}.mxleg i.lk{border:1.5px dashed #a5b4fc}.mxleg i.sn{background:#fbecc9;border:1px solid #f2c46d}
-body:not(.stumode) .segtabs.mxtabs{display:flex!important;gap:22px!important;background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:0!important;margin:4px 0 14px!important;width:auto!important}
-body:not(.stumode) .segtabs.mxtabs button{flex:none!important;background:none!important;border:0!important;border-radius:0!important;padding:8px 0!important;min-height:0!important;color:var(--mute)!important;font-weight:500!important;box-shadow:none!important}
-body:not(.stumode) .segtabs.mxtabs button.on{color:var(--ink)!important;box-shadow:inset 0 -2px 0 var(--acc)!important}
+body .segtabs.mxtabs{display:flex!important;gap:22px!important;background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:0!important;margin:4px 0 14px!important;width:auto!important}
+body .segtabs.mxtabs button{flex:none!important;background:none!important;border:0!important;border-radius:0!important;padding:8px 0!important;min-height:0!important;color:var(--mute)!important;font-weight:500!important;box-shadow:none!important}
+body .segtabs.mxtabs button.on{color:var(--ink)!important;box-shadow:inset 0 -2px 0 var(--acc)!important}
 
 /* 3.1 student home */
 body.stumode{--line:light-dark(#eceef2,#232d3a);--soft:light-dark(#f8f9fc,#18212b)}
@@ -1895,9 +1895,9 @@ body.stumode{--line:light-dark(#eceef2,#232d3a);--soft:light-dark(#f8f9fc,#18212
 #stuHours .stucard,#stuSlots .stucard{border-radius:10px;border:1px solid var(--line);box-shadow:none}
 @media (max-width:760px){.sthero{grid-template-columns:1fr;padding:18px}.sth-r{padding-left:0;border-left:0;border-top:1px solid var(--line);padding-top:14px}.sthero h2{font-size:21px!important}}
 
-body.stumode .stutabs{display:flex!important;gap:22px!important;background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:0!important;margin:12px 0 18px!important;overflow-x:auto}
-body.stumode .stutabs button{flex:none!important;background:none!important;border:0!important;border-radius:0!important;padding:8px 0!important;min-height:0!important;color:var(--mute)!important;font-weight:500!important;box-shadow:none!important;font-size:14px!important}
-body.stumode .stutabs button.on{color:var(--ink)!important;box-shadow:inset 0 -2px 0 #6366f1!important}
+body.stumode .stutabs-was{display:flex!important;gap:22px!important;background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:0!important;margin:12px 0 18px!important;overflow-x:auto}
+body.stumode .stutabs-was button{flex:none!important;background:none!important;border:0!important;border-radius:0!important;padding:8px 0!important;min-height:0!important;color:var(--mute)!important;font-weight:500!important;box-shadow:none!important;font-size:14px!important}
+body.stumode .stutabs-was button.on{color:var(--ink)!important;box-shadow:inset 0 -2px 0 #6366f1!important}
 body.stumode .stutop{background:none!important;border:0!important;box-shadow:none!important;padding:4px 0!important}
 
 /* 3.2 dashboard Students and Milestones: one card each, clean rows */
@@ -2156,9 +2156,9 @@ body .rep3main .ofstats.rep3k>.stat:first-child{padding-left:0!important;border-
   .dhacts{display:flex!important;flex-wrap:wrap;gap:8px;align-items:center;width:100%}
   .dhacts .seg{flex:none}.dhacts .seg button,.dhacts>.btn{white-space:nowrap}
   .ofhero.dchost>.dcust{margin:6px 0 0!important}
-  .segtabs,.seg.schviews,body.stumode .stutabs,.stutabs{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;max-width:100%}
-  .segtabs::-webkit-scrollbar,.seg.schviews::-webkit-scrollbar,.stutabs::-webkit-scrollbar{display:none}
-  .segtabs>button,.seg.schviews>button,.stutabs>button,.stutabs>a{flex:none!important;white-space:nowrap}
+  .segtabs,.seg.schviews,body.stumode .stutabs-was,.stutabs-was{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;max-width:100%}
+  .segtabs::-webkit-scrollbar,.seg.schviews::-webkit-scrollbar,.stutabs-was::-webkit-scrollbar{display:none}
+  .segtabs>button,.seg.schviews>button,.stutabs-was>button,.stutabs-was>a{flex:none!important;white-space:nowrap}
   .sch3head .sch3act{flex-wrap:wrap;min-width:0;max-width:100%}
   .fin3ck{grid-template-columns:28px minmax(0,1fr)!important;align-items:start}
   .fin3ck>.btn{grid-column:2;justify-self:start;margin-top:2px}
@@ -2170,7 +2170,7 @@ body .rep3main .ofstats.rep3k>.stat:first-child{padding-left:0!important;border-
   .rent3 .rentmine{align-items:center}.rent3 .rentmine .btn{flex:none}
   .wgrid.wgpack{margin-top:4px!important}
   .ofhero.dchost{padding-bottom:0!important;margin-bottom:0!important}
-  body:not(.stumode) .ofstats>.stat:nth-child(odd){padding-left:0!important}body:not(.stumode) .ofstats>.stat:nth-child(even){padding-left:12px!important}
+  body .ofstats>.stat:nth-child(odd){padding-left:0!important}body .ofstats>.stat:nth-child(even){padding-left:12px!important}
   .dtr{grid-template-columns:84px minmax(0,1fr) auto!important}.dtt{white-space:nowrap!important;font-size:12.5px!important}
   .wx #links .btn{font-size:16px!important;padding:12px 14px!important;min-height:0!important;line-height:1.25}
   .ofstats>.stat:last-child:nth-child(odd){grid-column:1/-1}
@@ -2179,7 +2179,7 @@ body .rep3main .ofstats.rep3k>.stat:first-child{padding-left:0!important;border-
   html:not(.openall) .sch3fil{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
   html:not(.openall) .sch3fil>.seg{order:1;justify-self:start;max-width:100%}html:not(.openall) .sch3fil>.seg button{white-space:nowrap;padding-left:10px;padding-right:10px}html:not(.openall) .sch3fil>details.sch3type{order:2}html:not(.openall) .sch3fil>.sch3sel{order:3}html:not(.openall) .sch3fil>.sch3chips{order:4;grid-column:1/-1}html:not(.openall) .sch3fil .sch3sel,html:not(.openall) .sch3fil details.sch3type{width:100%;min-width:0}html:not(.openall) .sch3fil .sch3sel select{min-width:0;flex:1}
   html:not(.openall) .sch3fil>.sch3chips{margin-left:0;justify-content:flex-start;flex-wrap:wrap;min-width:0}.sch3fil>.sch3chips:empty{display:none}
-  .seg.schviews,body.stumode .stutabs{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  .seg.schviews,body.stumode .stutabs-was{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
   details.stucard>summary{display:flex;align-items:center;gap:6px;list-style:none}details.stucard>summary::-webkit-details-marker{display:none}
   details.stucard>summary::before{content:"\25B8";font-size:12px;transition:transform .15s}details.stucard[open]>summary::before{transform:rotate(90deg)}
 }
@@ -2401,6 +2401,16 @@ html body header.top>#userBtn:focus-visible{outline:2px solid #a5b4fc;outline-of
 .usermenu .umi{display:inline-grid;place-items:center;width:20px}.usermenu .umi svg{width:18px;height:18px}
 .usermenu .umsw{display:flex;align-items:center;justify-content:space-between;min-height:40px;padding:0 10px;cursor:pointer;border-radius:8px}.usermenu .umsw:hover{background:var(--bg)}
 @media (max-width:700px){html body header.top>#userBtn:not([hidden]){width:40px;height:40px;min-width:40px}}
+/* students and renters: the page title and tabs look like every other page */
+.pgtitle{display:flex;align-items:center;gap:12px;margin:0 0 10px}html body .pgtitle h2{font-size:22px;font-weight:600;margin:0 0 4px;line-height:1.1;letter-spacing:normal}html body .pgtitle .meta{margin:0}
+html body.stumode header.top>nav.tabs:not(#z),html body.stumode header.top>.tabmore:not(#z),html body.stumode #tabMoreMenu{display:none!important}
+html body.stumode header.top>.logo:not(#z){margin-right:auto!important}
+html body.stumode main.wrap{max-width:1440px;padding-left:32px;padding-right:32px;padding-top:22px;margin-left:auto;margin-right:auto;box-sizing:border-box}
+@media (max-width:700px){html body.stumode main.wrap{padding-left:14px;padding-right:14px}}.pgtitle .schlogo{width:48px;height:48px;object-fit:contain;border-radius:10px}
+.usermenu .umlink{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 10px;border:0;background:none;color:inherit;font:inherit;text-align:left;border-radius:8px;cursor:pointer;text-decoration:none;box-sizing:border-box}
+.usermenu .umlink:hover{background:var(--bg)}.usermenu .umlink .umi svg{width:18px;height:18px}
+/* the page footer: only Report a problem and Privacy · Terms; Ask the school and Safety live in the account menu */
+html body .appfoot>#stuAskBtn:not(#z),html body .appfoot>#safetyBtn:not(#z),html body .appfoot>#reqBtn:not(#z){display:none!important}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -2816,7 +2826,7 @@ html body header.top>#userBtn:focus-visible{outline:2px solid #a5b4fc;outline-of
   </section>
 
 </main>
-<footer class="appfoot"><button type="button" class="btn" id="reqBtn" hidden style="display:none">Requests</button><button type="button" class="btn" id="stuAskBtn" hidden>Ask the school</button><button type="button" class="linkbtn" id="reportBtn">Report a problem</button><span class="meta">Something not working or confusing? Tell us in a sentence.</span><span class="meta footlegal"><button type="button" class="linkbtn" id="footPriv">Privacy</button> · <button type="button" class="linkbtn" id="footTerms">Terms</button></span></footer>
+<footer class="appfoot"><button type="button" class="btn" id="reqBtn" hidden style="display:none">Requests</button><button type="button" class="btn" id="stuAskBtn" hidden>Ask the school</button><button type="button" class="linkbtn" id="reportBtn">Report a problem</button><span class="meta footlegal"><button type="button" class="linkbtn" id="footPriv">Privacy</button> · <button type="button" class="linkbtn" id="footTerms">Terms</button></span></footer>
 
 <div class="dlg" id="pre"><div class="card" style="max-width:520px">
   <p class="meta" style="margin:0">Before you start</p>
@@ -9449,17 +9459,29 @@ const uInit = n => String(n || "?").trim().split(/\s+/).filter(Boolean).map(w =>
 function paintUser() { const b = $("#userBtn"); if (!b) return; const on = !!(typeof ME !== "undefined" && ME) && $("#gate").hidden !== false; const u = on ? userInfo() : null;
   b.hidden = !on; if (!on) { closeUserMenu(); return; } const k = u.name + "|" + u.role; if (b.dataset.k === k) return; b.dataset.k = k;
   b.innerHTML = `<span class="uav">${esc(uInit(u.name))}</span>`; b.title = u.name + (u.role ? " · " + u.role : ""); }
+// students and renters: their call buttons and page switches live in the account menu too
+function umExtra(u) { const L = [], link = (href, t) => `<a role="menuitem" class="umlink callbtn" href="${href}"><span class="umi">${ICO.phone || ""}</span><span>${esc(t)}</span></a>`, btn = (attr, t) => `<button type="button" role="menuitem" class="umlink" ${attr}><span class="umi"></span><span>${esc(t)}</span></button>`;
+  if (u.kind === "stu" && STU) { const br = STU.brand || {}, solo = isLite() || br.solo, cfi = uiOn("stu.callCfi") && (br.cfiPhone || (solo && br.phone)), off = !solo && uiOn("stu.callOffice") && br.phone;
+    if (cfi) L.push(link(telHref(br.cfiPhone || br.phone), `Call my ${solo ? "CFI" : "instructor"}`)); if (off) L.push(link(telHref(br.phone), "Call office"));
+    if (DUAL_STU && SCHOOLS.length) L.push(btn('data-umgo="staff"', "Switch to staff")); if (DUAL_R.sa && DUAL_R.ra) L.push(btn('data-umgo="renter"', "Renter page")); }
+  if (u.kind === "rent" && RENT) { if (RENT.brand.phone && uiOn("ren.callOffice")) L.push(link(telHref(RENT.brand.phone), "Call office"));
+    if (DUAL_R.sa && DUAL_R.ra) L.push(btn('data-umgo="student"', "Student page")); if (DUAL_RENT && SCHOOLS.length) L.push(btn('data-umgo="staff"', "Switch to staff")); }
+  if (u.kind === "stu" && STU) L.push(btn('data-umact="ask"', ((STU.brand || {}).solo || isLite()) ? "Ask your instructor" : "Ask the school"));
+  if ($("#safetyBtn")) L.push(btn('data-umact="safety"', "Safety"));
+  return L.length ? `<div class="umsec">${L.join("")}</div>` : ""; }
 function closeUserMenu() { const m = $("#userMenu"); if (m) m.remove(); const b = $("#userBtn"); if (b) b.setAttribute("aria-expanded", "false"); }
 function openUserMenu() { const b = $("#userBtn"); if (!b) return; if ($("#userMenu")) return closeUserMenu(); const u = userInfo(), dark = themeNow() === "dark", simple = document.documentElement.classList.contains("simple");
   const item = (k, t, ico) => `<button type="button" role="menuitem" data-um="${k}">${ico ? `<span class="umi">${ico}</span>` : ""}<span>${t}</span></button>`;
   const sw = (k, t, on) => `<label class="umsw" role="menuitemcheckbox" aria-checked="${on}"><span>${t}</span><span class="tgl"><input type="checkbox" data-umsw="${k}" ${on ? "checked" : ""}><i></i></span></label>`;
   const m = document.createElement("div"); m.id = "userMenu"; m.className = "usermenu"; m.setAttribute("role", "menu");
   m.innerHTML = `<div class="umhead"><span class="uav big">${esc(uInit(u.name))}</span><span><b>${esc(u.name || "You")}</b><span class="meta">${esc([u.role, u.where].filter(Boolean).join(" · "))}</span></span></div>
-    <div class="umsec">${item("profile", u.kind === "staff" ? "My profile" : "My info", ICO.person || "")}${u.kind === "staff" ? item("settings", "Settings", "") : ""}${u.kind === "staff" ? item("help", "Help", "") : ""}</div>
+    ${umExtra(u)}<div class="umsec">${item("profile", u.kind === "staff" ? "My profile" : "My info", ICO.person || "")}${u.kind === "staff" ? item("settings", "Settings", "") : ""}${u.kind === "staff" ? item("help", "Help", "") : ""}</div>
     <div class="umsec"><span class="umk">App settings</span>${sw("dark", "Night mode", dark)}${sw("simple", "Simple view", simple)}</div>
     <div class="umsec">${item("out", "Sign out", "")}</div>`;
   document.body.appendChild(m); const r = b.getBoundingClientRect(); m.style.top = Math.round(r.bottom + 8) + "px"; m.style.right = Math.max(8, Math.round(innerWidth - r.right)) + "px";
   b.setAttribute("aria-expanded", "true");
+  m.querySelectorAll("[data-umact]").forEach(x => x.onclick = () => { closeUserMenu(); if (x.dataset.umact === "ask") openStuAsk(); else { const sb = $("#safetyBtn"); if (sb) sb.click(); } });
+  m.querySelectorAll("[data-umgo]").forEach(x => x.onclick = () => { const g = x.dataset.umgo; if (g === "staff") store.set("ckr:viewAs", "staff"); else store.set("ckr:as2", g); location.hash = ""; location.reload(); });
   m.querySelectorAll("[data-umsw]").forEach(x => x.onchange = () => { if (x.dataset.umsw === "dark") setTheme(x.checked ? "dark" : "light"); else setSimple(x.checked); });
   m.querySelectorAll("[data-um]").forEach(x => x.onclick = async () => { const k = x.dataset.um; closeUserMenu();
     if (k === "out") { try { if (typeof flush === "function") await flush(); } catch (e) {} await SB.auth.signOut(); return; }
@@ -9940,12 +9962,9 @@ function renderStudentApp() {
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-stu"));
   const fz = (v && v.features) || {}, tabs = [["home", "Home"], ...(uiOn("stu.homework") ? [["homework", "Homework"]] : []), ...(uiOn("stu.upcoming") ? [["upcoming", "Upcoming"]] : []), ...(fz.docs === false || !stuSee("docs") ? [] : [["docs", "Docs"]]), ...(fz.practice === false || !stuSee("practice") ? [] : [["practice", "Practice"]]), ...(v && v.acs ? [["acs", "ACS"]] : []), ...(stuSee("logbook") ? [["logbook", "Logbook"]] : []), ...(fz.billing && !isLite() && stuSee("account") ? [["account", "Account"]] : []), ...(stuSee("myinfo") ? [["me", "My info"]] : [])]; if (!tabs.some(t => t[0] === STU_TAB)) STU_TAB = "home";
   const br = STU.brand || {}, lg = safeLogo(br.logo);
-  el.innerHTML = `<div class="stutop"><div class="stubrand">${lg ? `<img class="schlogo" alt="" src="${lg}">` : ""}<div><p class="meta" style="margin:0">Student</p><h2 style="font-size:20px;margin:0">${esc(br.name || (v && v.school) || "Your flight school")}</h2></div></div><span class="row" style="flex-wrap:nowrap">${(() => { const solo = isLite() || br.solo, cfi = uiOn("stu.callCfi") && (br.cfiPhone || (solo && br.phone)), off = !solo && uiOn("stu.callOffice") && br.phone;
-      return (cfi ? `<a class="btn callbtn" href="${telHref(br.cfiPhone || br.phone)}">${ICO.phone}Call my ${solo ? "CFI" : "instructor"}</a>` : "") + (off ? `<a class="btn ${cfi ? "ghost " : ""}callbtn" href="${telHref(br.phone)}">${ICO.phone}Call office</a>` : ""); })()}${DUAL_STU && SCHOOLS.length ? `<button class="modebtn" id="stuStaff">Switch to staff</button>` : ""}${dualBtn("renter")}<button class="btn ghost" id="stuOut">Sign out</button></span></div>
-    <nav class="stutabs">${tabs.map(([k, t]) => `<button data-stab="${k}" class="${STU_TAB === k ? "on" : ""}">${t}</button>`).join("")}</nav>
+  el.innerHTML = `<div class="pgtitle">${lg ? `<img class="schlogo" alt="" src="${lg}">` : ""}<div><h2>My training</h2><p class="meta">${esc(br.name || (v && v.school) || "Your flight school")}</p></div></div>
+    <nav class="segtabs stutabs" role="tablist">${tabs.map(([k, t]) => `<button data-stab="${k}" role="tab" class="${STU_TAB === k ? "on" : ""}">${t}</button>`).join("")}</nav>
     ${STU.err ? `<p class="msg">${esc(STU.err)}</p>` : ""}<div id="stuBody"></div>`;
-  $("#stuOut").onclick = () => SB.auth.signOut();
-  { const sw = $("#stuStaff"); if (sw) sw.onclick = () => { store.set("ckr:viewAs", "staff"); location.hash = ""; location.reload(); }; }
   el.querySelectorAll(".stutabs [data-stab]").forEach(b => b.onclick = () => { STU_TAB = b.dataset.stab; renderStudentApp(); scrollTo(0, 0); });
   const body = $("#stuBody");
   if (STU_TAB === "home") { body.innerHTML = stuHome2Html(v); fillStuBooked(body); fillStuSlots(body).catch(() => {}); fillStuHours(body).catch(() => {}); fillStuMore(body).catch(() => {}); fillStuOwe(body).catch(() => {}); body.querySelectorAll("[data-home]").forEach(b => b.onclick = () => { const k = b.dataset.home; STU_TAB = k === "stage" ? "home" : k; if (k === "stage") { const z = body.querySelector(".s-check"); if (z) z.scrollIntoView({ behavior: "smooth" }); return; } renderStudentApp(); scrollTo(0, 0); }); body.querySelectorAll("[data-stab]").forEach(b => b.onclick = () => { STU_TAB = b.dataset.stab; renderStudentApp(); scrollTo(0, 0); }); }
@@ -10879,7 +10898,7 @@ const NAVICO = {
 const navIco = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${NAVICO[k] || NAVICO.more}</svg>`;
 // wide screens: the main tabs become a sidebar with icons; the sticky bits then measure from the very top
 function syncSide() { const t = document.querySelector(".top"); if (!t) return; const g = document.getElementById("gate"), b = document.body;
-  const on = innerWidth >= 701 && !b.classList.contains("stumode") && !b.classList.contains("pubmode") && !!t.querySelector(".tabs a[data-v]:not([hidden])") && !(g && !g.hidden);
+  const on = innerWidth >= 701 && !b.classList.contains("pubmode") && (b.classList.contains("stumode") || !!t.querySelector(".tabs a[data-v]:not([hidden])")) && !(g && !g.hidden);
   b.classList.toggle("sbon", on);
   t.querySelectorAll(".tabs a[data-v]").forEach(a => { if (!a.querySelector(":scope > svg")) { const txt = a.dataset.v === "help" ? "Help" : a.textContent.trim(); a.innerHTML = navIco(a.dataset.v) + `<span class="nvl">${esc(txt)}</span>`; } }); }
 addEventListener("resize", () => { clearTimeout(syncSide.t); syncSide.t = setTimeout(() => { try { buildBnav(); } catch (e) {} }, 120); });
@@ -15781,8 +15800,8 @@ async function renderRenterApp() {
   const busyOn = (ac, d) => RENT.busy.filter(z => z.aircraft_id === ac && new Date(z.starts) < new Date(addDays(d, 1) + "T00:00") && new Date(z.ends) > new Date(d + "T00:00"));
   const mine = RENT.busy.filter(z => z.mine && new Date(z.ends) > new Date()).sort((x, y) => String(x.starts).localeCompare(String(y.starts)));
   const segs = (ac, d) => { const day0 = new Date(d + "T00:00"); return busyOn(ac, d).map(z => { const s = Math.max(H0, (new Date(z.starts) - day0) / 36e5), e = Math.min(H1, (new Date(z.ends) - day0) / 36e5); return e > s ? `<i class="${z.mine ? "mine" : z.hold ? "hold" : ""}" style="left:${(s - H0) / (H1 - H0) * 100}%;width:${(e - s) / (H1 - H0) * 100}%" title="${z.mine ? "Your booking" : z.hold ? "Not available" : "Booked"} ${hhmm(z.starts)}–${hhmm(z.ends)}"></i>` : ""; }).join(""); };
-  el.innerHTML = `<div class="stutop"><div class="stubrand"><div><p class="meta" style="margin:0">Aircraft rental</p><h2 style="font-size:20px;margin:0">${esc(RENT.brand.name || "Your flight school")}</h2></div></div><span class="row" style="flex-wrap:nowrap">${RENT.brand.phone && uiOn("ren.callOffice") ? `<a class="btn callbtn" href="${telHref(RENT.brand.phone)}">${ICO.phone}Call office</a>` : ""}${dualBtn("student")}${DUAL_RENT && SCHOOLS.length ? `<button class="modebtn" id="stuStaff">Switch to staff</button>` : ""}<button class="btn ghost" id="stuOut">Sign out</button></span></div>
-    <nav class="stutabs"><button data-rtab="book" class="${RENT.tab !== "me" ? "on" : ""}">Book an airplane</button><button data-rtab="flights" class="${RENT.tab === "flights" ? "on" : ""}">My flights</button><button data-rtab="me" class="${RENT.tab === "me" ? "on" : ""}">My info</button></nav>
+  el.innerHTML = `<div class="pgtitle"><div><h2>Rentals</h2><p class="meta">${esc(RENT.brand.name || "Your flight school")}</p></div></div>
+    <nav class="segtabs stutabs" role="tablist"><button data-rtab="book" role="tab" class="${RENT.tab !== "me" && RENT.tab !== "flights" ? "on" : ""}">Book an airplane</button><button data-rtab="flights" role="tab" class="${RENT.tab === "flights" ? "on" : ""}">My flights</button><button data-rtab="me" class="${RENT.tab === "me" ? "on" : ""}">My info</button></nav>
     ${RENT.tab === "me" ? `<div id="rentMe"><p class="meta">Loading…</p></div>` : RENT.tab === "flights" ? `<div class="stucard"><span class="sk">My flights</span><div id="rentLb"></div></div>` : `
     ${RENT.err ? `<div class="warn">${esc(RENT.err)}</div>` : ""}
     <div class="ofhome renthome rent3">${(() => { const nx = mine[0], tl = z => (RENT.fleet.find(q => q.aircraft_id === z.aircraft_id) || {}).tail || "", whenTxt = z => { const d = dayOf(z.starts), w = d === today() ? "Today" : d === addDays(today(), 1) ? "Tomorrow" : new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }); return w + " " + hhmm(z.starts); };
@@ -15794,7 +15813,6 @@ async function renderRenterApp() {
     <div class="stucard rent3book"><span class="sk">Book an airplane</span><div class="rentnav"><button class="btn ghost" id="rPrev" ${from <= today() ? "disabled" : ""} aria-label="Earlier">‹</button><b>${esc(new Date(from + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }))} – ${esc(new Date(to + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }))}</b><button class="btn ghost" id="rNext" aria-label="Later">›</button><button class="btn" id="rBook">Full schedule</button></div>
       <p class="meta" style="margin:4px 0 8px">How busy each airplane is this week. Each bar is a whole day, midnight to midnight: grey is booked, blue is yours, green is open. Tap a day to pick a time.</p>
       ${RENT.fleet.map(a => `<div class="rentac"><b>${esc(a.tail)}</b> <span class="meta">${esc(a.model)}</span><div class="rentdays">${days.map(d => `<button class="rentday" data-rday="${d}" data-rac="${esc(a.aircraft_id)}"><span class="rdl"><small>${esc(new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short" }))}</small><b>${+d.slice(8)}</b></span><span class="rentbar">${segs(a.aircraft_id, d)}</span></button>`).join("")}</div></div>`).join("") || `<p class="meta">You're not checked out in any of our airplanes yet. Call the office to set up a checkout flight.</p>`}</div></div><aside class="rent3side"><div id="rentStatus"></div><div class="stucard" id="rentViz"></div></aside></div></div>`}`;
-  $("#stuOut").onclick = () => SB.auth.signOut();
   el.querySelectorAll("[data-rtab]").forEach(b => b.onclick = () => { RENT.tab = b.dataset.rtab; RENT.cal = null; renderRenterApp(); });
   if (RENT.tab === "me") { const bx = $("#rentMe"); renderStuMe(bx).then(() => { if (!bx || !bx.isConnected) return; const d = document.createElement("div"); d.className = "stucard"; bx.appendChild(d); renderCalSync(d).catch(() => {}); }); return; }
   if (RENT.tab === "flights") { renderLogbook($("#rentLb"), { key: "rent", readOnly: true }); return; }
