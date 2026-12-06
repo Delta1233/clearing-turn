@@ -6712,3 +6712,44 @@ begin
 end $$;
 revoke all on function public.pay_start(uuid, numeric) from public, anon;
 grant execute on function public.pay_start(uuid, numeric) to authenticated;
+
+-- Part 53 (2.3): aircraft documents (TCDS, KOEL or equipment list, POH pages) for maintenance. Files go in the same
+-- private 'docs' storage, under <school id>/ac/, filed as folder 'Aircraft' with the airplane's id. Maintenance and the
+-- owner add and remove them; staff can open them. These rules sit alongside the document library's own rules.
+drop policy if exists doc_ac_select on public.documents;
+create policy doc_ac_select on public.documents for select to authenticated using (
+  folder = 'Aircraft' and (public.is_maint(school_id) or public.is_office(school_id) or public.is_member(school_id)));
+drop policy if exists doc_ac_insert on public.documents;
+create policy doc_ac_insert on public.documents for insert to authenticated with check (
+  folder = 'Aircraft' and aircraft <> '' and owner = auth.uid() and split_part(path, '/', 2) = 'ac' and split_part(path, '/', 1) = school_id::text
+  and (public.is_maint(school_id) or public.is_admin(school_id)));
+drop policy if exists doc_ac_delete on public.documents;
+create policy doc_ac_delete on public.documents for delete to authenticated using (
+  folder = 'Aircraft' and (public.is_maint(school_id) or public.is_admin(school_id)));
+do $$ begin
+  if exists (select 1 from information_schema.tables where table_schema = 'storage' and table_name = 'objects') then
+    execute 'drop policy if exists docs_ac_read on storage.objects';
+    execute $p$create policy docs_ac_read on storage.objects for select to authenticated using (bucket_id = 'docs' and exists (
+      select 1 from public.documents d where d.path = objects.name and d.folder = 'Aircraft'
+        and (public.is_maint(d.school_id) or public.is_office(d.school_id) or public.is_member(d.school_id))))$p$;
+    execute 'drop policy if exists docs_ac_write on storage.objects';
+    execute $p$create policy docs_ac_write on storage.objects for insert to authenticated with check (bucket_id = 'docs' and split_part(objects.name, '/', 2) = 'ac'
+      and (public.is_maint((split_part(objects.name, '/', 1))::uuid) or public.is_admin((split_part(objects.name, '/', 1))::uuid)))$p$;
+    execute 'drop policy if exists docs_ac_delete on storage.objects';
+    execute $p$create policy docs_ac_delete on storage.objects for delete to authenticated using (bucket_id = 'docs' and split_part(objects.name, '/', 2) = 'ac' and exists (
+      select 1 from public.documents d where d.path = objects.name and d.folder = 'Aircraft' and (public.is_maint(d.school_id) or public.is_admin(d.school_id))))$p$;
+  end if;
+end $$;
+-- maintenance keeps the TCDS number and the equipment list on the airplane (everything else on it stays the owner's)
+create or replace function public.aircraft_set_docs(p_id uuid, p_tcds jsonb, p_koel jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+declare sc uuid;
+begin
+  select school_id into sc from aircraft where id = p_id; if sc is null then raise exception 'No such airplane'; end if;
+  if not (coalesce(public.is_maint(sc), false) or coalesce(public.is_admin(sc), false)) then raise exception 'Not allowed'; end if;
+  if p_tcds is not null and (jsonb_typeof(p_tcds) <> 'object' or length(p_tcds::text) > 300) then raise exception 'The TCDS entry is too long'; end if;
+  if p_koel is not null and (jsonb_typeof(p_koel) <> 'array' or jsonb_array_length(p_koel) > 300 or length(p_koel::text) > 60000) then raise exception 'The equipment list is too long (300 items at most)'; end if;
+  update aircraft set data = data || jsonb_strip_nulls(jsonb_build_object('tcds', p_tcds, 'koel', p_koel)), updated_by = auth.uid(), updated_at = now() where id = p_id;
+end $$;
+revoke all on function public.aircraft_set_docs(uuid, jsonb, jsonb) from public, anon;
+grant execute on function public.aircraft_set_docs(uuid, jsonb, jsonb) to authenticated;

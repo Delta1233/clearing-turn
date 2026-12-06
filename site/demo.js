@@ -246,7 +246,7 @@
       case "student_invites": return stuOk(u, r.student_id);
       case "cover_points": return isMember(u, r.school_id);
       case "resources": return isMember(u, r.school_id) || (r.school_id === acct(u).school_id && (r.scope === "school" || (r.scope === "mine" && myInstr(u).includes(r.owner)) || (r.scope === "student" && r.student_id === acct(u).student_id)));
-      case "documents": return (isMember(u, r.school_id) && ((r.scope || "school") === "school" || r.owner === u || isAdmin(u, r.school_id))) || (r.shared && r.school_id === acct(u).school_id && ((r.scope || "school") === "school" || myInstr(u).includes(r.owner)));
+      case "documents": if (r.folder === "Aircraft" && (isMaint(u, r.school_id) || isOffice(u, r.school_id) || isMember(u, r.school_id))) return true; return (isMember(u, r.school_id) && ((r.scope || "school") === "school" || r.owner === u || isAdmin(u, r.school_id))) || (r.shared && r.school_id === acct(u).school_id && ((r.scope || "school") === "school" || myInstr(u).includes(r.owner)));
       case "practice_results": return r.student_id === acct(u).student_id || stuOk(u, r.student_id);
       case "student_log": return r.student_id === acct(u).student_id || stuOk(u, r.student_id);
       case "homework_done": return r.student_id === acct(u).student_id || stuOk(u, r.student_id);
@@ -347,6 +347,7 @@
       else if (t === "aircraft") { if (!isAdmin(u, r.school_id)) return RLS(t); r = { id: id(), archived: false, mx: {}, created_at: now(), updated_at: now(), ...r }; }
       else if (t === "cover_points") { if (!(isMember(u, r.school_id) && r.created_by === u && (r.scope !== "school" || canSyl(u, r.school_id)))) return RLS(t); if (!Array.isArray(r.points) || !r.points.length || r.points.length > 20) return err("violates check constraint"); if (T("cover_points").some(x => x.school_id === r.school_id && x.topic === r.topic && x.scope === r.scope && x.created_by === u)) return err("duplicate key value violates unique constraint"); r = { id: id(), created_at: now(), updated_at: now(), scope: "mine", ...r }; }
       else if (t === "resources") { if (!(isMember(u, r.school_id) && r.owner === u && (r.scope !== "school" || canSyl(u, r.school_id)) && (!r.student_id || stuOk(u, r.student_id)))) return RLS(t); if (r.url && !/^https?:\/\//i.test(r.url)) return err("Links must start with https://"); if (!r.url && !r.doc_id) return err("violates check constraint"); r = { id: id(), created_at: now(), ...r }; }
+      else if (t === "documents" && r.folder === "Aircraft") { if (!(r.aircraft && r.owner === u && String(r.path || "").split("/")[1] === "ac" && String(r.path || "").split("/")[0] === r.school_id && (isMaint(u, r.school_id) || isAdmin(u, r.school_id)))) return RLS(t); }
       else if (t === "documents") { if (!(isMember(u, r.school_id) && r.owner === u && ((r.scope || "school") === "mine" || canSyl(u, r.school_id)))) return RLS(t); if ((r.ratings || []).some(x => !["private", "instrument", "commercial", "cfi", "cfii", "multi"].includes(x))) return err("documents_ratings_ok"); r = { id: id(), created_at: now(), folder: "", rating: "private", aircraft: "", shared: false, scope: "school", ratings: [], ...r }; }
       else if (t === "homework_done") { if (r.student_id !== acct(u).student_id) return RLS(t); if (!r.item || String(r.item).length > 200) return err("violates check constraint"); if (T("homework_done").some(x => x.student_id === r.student_id && x.item === r.item)) return err("duplicate key value violates unique constraint"); r = { done_at: now(), ...r }; }
       else if (t === "practice_results") { if (r.student_id !== acct(u).student_id) return RLS(t); if (r.mode && !["quiz", "cards"].includes(r.mode)) return err("violates check constraint"); r = { id: id(), at: now(), mode: "quiz", detail: {}, ...r }; }
@@ -488,6 +489,7 @@
       const gone = rows.filter(r => visible(t, u, r) && match(r) && (() => {
         if (t === "students" || t === "topic_questions" || t === "checkrides") return r.created_by === u || isAdmin(u, r.school_id);
         if (t === "syllabi") return !T("student_plans").some(p => p.syllabus_id === r.id) && (r.owner === u || (!!r.archived && (isAdmin(u, r.school_id) || (!r.owner && canSyl(u, r.school_id)))));
+        if (t === "documents" && r.folder === "Aircraft") return isMaint(u, r.school_id) || isAdmin(u, r.school_id);
         if (t === "resources" || t === "documents") return r.owner === u || isAdmin(u, r.school_id);
         if (t === "cover_points") return r.created_by === u || isAdmin(u, r.school_id);
         if (t === "student_log") return r.student_id === acct(u).student_id && r.status === "pending";
@@ -828,6 +830,9 @@
         save(); return ok(); }
       case "my_student_balances": { const sc = a.p_school, full = isBilling(u, sc), view = canDo(u, sc, "billview"); if (!full && !view) return ok([]); const lim = +(((DB.schools.find(x => x.id === sc) || {}).settings || {}).holdAfter || 0);
         return ok(DB.students.filter(x => x.school_id === sc && (full || x.created_by === u || (x.shared_with || []).includes(u))).map(x => { const bal = balOf(x.id), n = unpaidOf(x.id); return { student_id: x.id, name: x.name, balance: bal, unpaid: n, last_payment: (T("payments").filter(p => p.student_id === x.id && !p.voided).map(p => p.day).sort().pop()) || null, on_hold: lim > 0 && n >= lim }; })); }
+      case "aircraft_set_docs": { const ac = T("aircraft").find(x => x.id === a.p_id); if (!ac) return err("No such airplane"); if (!(isMaint(u, ac.school_id) || isAdmin(u, ac.school_id))) return err("Not allowed");
+        if (a.p_koel && (!Array.isArray(a.p_koel) || a.p_koel.length > 300)) return err("The equipment list is too long (300 items at most)");
+        ac.data = { ...(ac.data || {}), ...(a.p_tcds ? { tcds: a.p_tcds } : {}), ...(a.p_koel ? { koel: a.p_koel } : {}) }; ac.updated_at = now(); ac.updated_by = u; save(); return ok(null); }
       case "my_renter_account": { const p = T("people").find(x => x.id === rentAcct(u).person_id); return ok((p && p.student_id) || null); }
       case "my_renter_statement": { const ra = rentAcct(u); if (!ra.person_id) return err("Not allowed"); const p = T("people").find(x => x.id === ra.person_id) || {}, sid = p.student_id; if (!sid) return ok({ student_id: null, balance: 0, lines: [] });
         const L = [...T("charges").filter(c => c.student_id === sid && !c.voided).map(c => ({ day: c.day, at: c.created_at || "", what: c.description, amount: +c.amount })), ...T("payments").filter(c => c.student_id === sid && !c.voided).map(c => ({ day: c.day, at: c.created_at || "", what: "Payment", amount: -c.amount }))]
@@ -965,7 +970,7 @@
     rpc: (fn, a) => Promise.resolve(rpc(fn, a)),
     storage: { from: bucket => ({
       async upload(path, f) { const u = ls.get(UK, null), parts = path.split("/"), ppl = bucket === "people" || bucket === "people-backup";
-        if (ppl ? !(isOffice(u, parts[0]) || parts[1] === myPerson(u)) : !isMember(u, parts[0])) return RLS("objects");
+        if (ppl ? !(isOffice(u, parts[0]) || parts[1] === myPerson(u)) : !(isMember(u, parts[0]) || (parts[1] === "ac" && (isMaint(u, parts[0]) || isAdmin(u, parts[0]))))) return RLS("objects");
         if (DB.storage && DB.storage[bucket + ":" + path]) return err("The resource already exists");
         if (bucket === "people-backup") { DB.backups = DB.backups || {}; DB.backups[path] = { at: now(), by: u, size: (f && f.size) || 0 }; DB.storage = DB.storage || {}; DB.storage[bucket + ":" + path] = "copy"; save(); return ok({ path }); }
         if ((f && f.size || 0) > 3e6) return err(ppl ? "The test version keeps files in this browser, so it only takes files up to 3 MB. The real app takes up to 25 MB." : "The test version keeps files in this browser, so it only takes PDFs up to 3 MB. The real app takes up to 50 MB.");
@@ -973,7 +978,7 @@
       async createSignedUrl(path) { const u = ls.get(UK, null);
         if (bucket === "people") { const d = T("person_files").find(x => x.path === path), data = (DB.storage || {})["people:" + path]; if (!d || !visible("person_files", u, d)) return err("That file isn't available."); if (!data) return err("This sample file has no real document behind it in the test version."); return ok({ signedUrl: data }); }
         const d = T("documents").find(x => x.path === path); if (!d || !visible("documents", u, d) || !(DB.storage || {})[path]) return err("That document isn't available."); return ok({ signedUrl: DB.storage[path] }); },
-      async remove(paths) { const u = ls.get(UK, null); if (bucket !== "docs") return ok([]); paths.forEach(p => { const d = T("documents").find(x => x.path === p); if (d && (d.owner === u || isAdmin(u, d.school_id))) delete (DB.storage || {})[p]; }); save(); return ok([]); } }) },
+      async remove(paths) { const u = ls.get(UK, null); if (bucket !== "docs") return ok([]); paths.forEach(p => { const d = T("documents").find(x => x.path === p); if (!d || d.owner === u || isAdmin(u, d.school_id) || (d.folder === "Aircraft" && isMaint(u, d.school_id))) delete (DB.storage || {})[p]; }); save(); return ok([]); } }) },
     auth: {
       onAuthStateChange(cb) { listeners.push(cb); return { data: { subscription: { unsubscribe() {} } } }; },
       async getSession() { const u = ls.get(UK, null); return { data: { session: u && DB.users[u] ? { user: userObj(u) } : null } }; },
