@@ -7142,3 +7142,70 @@ begin
 end $$;
 revoke all on function public.renter_busy(date, date) from public, anon;
 grant execute on function public.renter_busy(date, date) to authenticated;
+
+-- Part 61 (2.3): renters keep a logbook like students. Flights they log themselves count at once (they're licensed:
+-- nobody signs them off). A line can also add landings, night and remarks to one of their rentals (booking_id).
+-- Their earlier flight time is kept as totals. And renters read their own bills and payments, like students.
+create or replace function public.renter_log_hrs_ok(h jsonb) returns boolean
+language plpgsql immutable as $$
+declare k text; v numeric; tot numeric;
+begin
+  if jsonb_typeof(h) <> 'object' then return false; end if;
+  for k in select jsonb_object_keys(h) loop
+    if k not in ('total', 'pic', 'dual', 'xc', 'night', 'inst', 'act', 'ldg', 'nldg', 'appr', 'hold', 'track') then return false; end if;
+    if jsonb_typeof(h->k) <> 'number' then return false; end if;
+    v := (h->>k)::numeric;
+    if v < 0 or (k in ('ldg', 'nldg', 'appr') and (v > 99 or v <> trunc(v))) or (k in ('hold', 'track') and v not in (0, 1)) or (k not in ('ldg', 'nldg', 'appr', 'hold', 'track') and v > 24) then return false; end if;
+  end loop;
+  tot := coalesce((h->>'total')::numeric, 0);
+  foreach k in array array['pic', 'dual', 'xc', 'night', 'inst', 'act'] loop
+    if tot > 0 and coalesce((h->>k)::numeric, 0) > tot + 0.05 then return false; end if;
+  end loop;
+  return true;
+end $$;
+create table if not exists public.renter_log (
+  id          uuid primary key default gen_random_uuid(),
+  person_id   uuid not null references public.people(id) on delete cascade,
+  school_id   uuid not null references public.schools(id) on delete cascade,
+  booking_id  uuid references public.bookings(id) on delete cascade,
+  day         date not null check (day >= date '1950-01-01'),
+  aircraft    text not null default '' check (char_length(aircraft) <= 40),
+  hrs         jsonb not null default '{}'::jsonb check (length(hrs::text) <= 600 and public.renter_log_hrs_ok(hrs)),
+  remarks     text not null default '' check (char_length(remarks) <= 300),
+  created_at  timestamptz not null default now(),
+  check (booking_id is not null or coalesce((hrs->>'total')::numeric, 0) > 0)
+);
+create unique index if not exists renter_log_booking_uq on public.renter_log (person_id, booking_id) where booking_id is not null;
+create index if not exists renter_log_person_idx on public.renter_log (person_id, day desc);
+alter table public.renter_log enable row level security;
+revoke all on public.renter_log from anon;
+grant select, insert, update, delete on public.renter_log to authenticated;
+drop policy if exists rl_select on public.renter_log;
+drop policy if exists rl_insert on public.renter_log;
+drop policy if exists rl_update on public.renter_log;
+drop policy if exists rl_delete on public.renter_log;
+create policy rl_select on public.renter_log for select to authenticated using (person_id = public.my_person() or public.is_office(school_id));
+create policy rl_insert on public.renter_log for insert to authenticated with check (person_id = public.my_person() and school_id = public.renter_school() and day <= current_date + 1
+  and (booking_id is null or exists (select 1 from bookings b where b.id = booking_id and b.person_id = public.my_person() and b.kind = 'rental')));
+create policy rl_update on public.renter_log for update to authenticated using (person_id = public.my_person()) with check (person_id = public.my_person() and school_id = public.renter_school() and day <= current_date + 1
+  and (booking_id is null or exists (select 1 from bookings b where b.id = booking_id and b.person_id = public.my_person() and b.kind = 'rental')));
+create policy rl_delete on public.renter_log for delete to authenticated using (person_id = public.my_person());
+create table if not exists public.renter_prior (
+  person_id  uuid primary key references public.people(id) on delete cascade,
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  data       jsonb not null default '{}'::jsonb check (public.prior_ok(data)),
+  updated_at timestamptz not null default now()
+);
+alter table public.renter_prior enable row level security;
+revoke all on public.renter_prior from anon;
+grant select, insert, update on public.renter_prior to authenticated;
+drop policy if exists rp_select on public.renter_prior;
+drop policy if exists rp_insert on public.renter_prior;
+drop policy if exists rp_update on public.renter_prior;
+create policy rp_select on public.renter_prior for select to authenticated using (person_id = public.my_person() or public.is_office(school_id));
+create policy rp_insert on public.renter_prior for insert to authenticated with check (person_id = public.my_person() and school_id = public.renter_school());
+create policy rp_update on public.renter_prior for update to authenticated using (person_id = public.my_person()) with check (person_id = public.my_person() and school_id = public.renter_school());
+drop policy if exists ch_select_renter on public.charges;
+drop policy if exists pm_select_renter on public.payments;
+create policy ch_select_renter on public.charges for select to authenticated using (student_id = public.my_renter_account());
+create policy pm_select_renter on public.payments for select to authenticated using (student_id = public.my_renter_account());

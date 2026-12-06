@@ -166,6 +166,9 @@
   const acct = u => T("student_accounts").find(a => a.user_id === u) || {};
   // people directory (2.2): profiles, ID numbers, files, renters
   const renterTagged = pid => { const p = T("people").find(x => x.id === pid); return !!p && p.status === "active" && (p.tags || []).some(t => String(t).trim().toLowerCase() === "renter"); };
+  const rlogOk = h => { if (!h || typeof h !== "object") return false; const K = ["total", "pic", "dual", "xc", "night", "inst", "act", "ldg", "nldg", "appr", "hold", "track"]; for (const [k, v] of Object.entries(h)) { if (!K.includes(k) || typeof v !== "number" || v < 0) return false; if (["ldg", "nldg", "appr"].includes(k) ? (v > 99 || v !== Math.trunc(v)) : ["hold", "track"].includes(k) ? ![0, 1].includes(v) : v > 24) return false; }
+    const tot = +h.total || 0; return !["pic", "dual", "xc", "night", "inst", "act"].some(k => tot > 0 && (+h[k] || 0) > tot + 0.05); };
+  const rlogRowOk = (u, r) => r.person_id === myPerson(u) && r.school_id === renterSchool(u) && rlogOk(r.hrs || {}) && String(r.day) <= new Date(Date.now() + 864e5).toISOString().slice(0, 10) && (r.booking_id ? T("bookings").some(b => b.id === r.booking_id && b.person_id === r.person_id && b.kind === "rental") : (+((r.hrs || {}).total) || 0) > 0);
   const rentAcct = u => T("renter_accounts").find(a => a.user_id === u) || {};
   const myPerson = u => { const sid = acct(u).student_id; const p = sid && T("people").find(x => x.student_id === sid); return p ? p.id : (rentAcct(u).person_id || null); };
   const renterSchool = u => { const a = rentAcct(u); return a.person_id && renterTagged(a.person_id) ? a.school_id : null; };
@@ -241,7 +244,7 @@
       case "rates": return isOffice(u, r.school_id);
       case "student_avail": case "student_away": { const st0 = DB.students.find(x => x.id === r.student_id); return acct(u).student_id === r.student_id || (!!st0 && canSee(u, st0)) || isOffice(u, r.school_id) || (isMember(u, r.school_id) && !!schedRules(r.school_id).seeAll); }
       case "payment_claims": { const p = T("people").find(x => x.id === rentAcct(u).person_id); return isBilling(u, r.school_id) || r.student_id === acct(u).student_id || (!!p && p.student_id === r.student_id); }
-      case "charges": case "payments": return isBilling(u, r.school_id) || (r.student_id === acct(u).student_id && schoolShows(r.school_id, "account"));
+      case "charges": case "payments": return isBilling(u, r.school_id) || (r.student_id === acct(u).student_id && schoolShows(r.school_id, "account")) || (!!r.student_id && r.student_id === ((T("people").find(x => x.id === rentAcct(u).person_id) || {}).student_id));
       case "students": return canSee(u, r);
       case "progress": case "student_plans": return stuOk(u, r.student_id) && !(DB.students.find(x => x.id === r.student_id) && blind(u, DB.students.find(x => x.id === r.student_id)));
       case "instructor_prefs": return r.user_id === u || DB.members.some(a => a.user_id === u && ["admin", "instructor"].includes(a.role) && DB.members.some(b => b.user_id === r.user_id && b.school_id === a.school_id));
@@ -285,6 +288,7 @@
       case "notifications": return r.user_id === u;
       case "flight_log_history": return isOffice(u, r.school_id) || (T("bookings").find(b => b.id === r.booking_id) || {}).instructor_id === u;
       case "student_prior": return r.student_id === acct(u).student_id || stuOk(u, r.student_id);
+      case "renter_log": case "renter_prior": return r.person_id === myPerson(u) || isOffice(u, r.school_id);
       case "booking_requests": return r.from_user === u || r.to_user === u || isOffice(u, r.school_id) || (r.kind === "swap" && isMember(u, r.school_id));
       case "stripe_accounts": return isAdmin(u, r.school_id) || isBilling(u, r.school_id);
       case "safety_reports": return safetyOfficer(u, r.school_id) || (r.reported_by === u && !r.anon);
@@ -339,6 +343,8 @@
           if (ins.length && dec.length >= ins.length) DB.members.filter(m => m.school_id === f.school_id && m.active !== false && (["admin", "office"].includes(m.role) || (m.also || []).includes("office"))).forEach(m => notify(f.school_id, m.user_id, "request", "No instructor can take a flight", f.who + " · " + f.day + (f.start_time ? " " + f.start_time : "") + ". Every instructor declined.", { flight: f.id }, null)); save(); } catch (e) {} }, 0); }
       else if (t === "hour_fixes") { const st0 = T("students").find(x => x.id === r.student_id), m0 = mem(u, r.school_id); if (r.by_user !== u || !st0 || !stuOk(u, r.student_id) || !m0 || !(m0.can_edit_syllabus || (m0.role === "admin" && (m0.also || []).includes("instructor")))) return RLS(t);
         if (!(String(r.reason || "").length >= 3) || !(Math.abs(+r.delta) <= 3000)) return err("violates check constraint"); r = { id: T(t).length + 1, at: now(), ...r }; }
+      else if (t === "renter_log") { r = { id: id(), aircraft: "", hrs: {}, remarks: "", booking_id: null, created_at: now(), ...r }; if (!rlogRowOk(u, r)) return RLS(t); if (r.booking_id && T(t).some(x => x.person_id === r.person_id && x.booking_id === r.booking_id)) return err("duplicate key"); }
+      else if (t === "renter_prior") { if (r.person_id !== myPerson(u) || r.school_id !== renterSchool(u)) return RLS(t); if (!priorOk(r.data)) return err('violates check constraint "renter_prior_data_check"'); if (T(t).some(x => x.person_id === r.person_id)) return err("duplicate key"); r = { updated_at: now(), ...r }; }
       else if (t === "student_prior") { const ac = acct(u); if (r.student_id !== ac.student_id || r.school_id !== ac.school_id) return RLS(t); if (!priorOk(r.data)) return err('violates check constraint "student_prior_ok"'); if (T(t).some(x => x.student_id === r.student_id)) return err("duplicate key"); r = { updated_at: now(), ...r }; }
       else if (t === "office_requests") { const pp = T("people").find(x => x.id === r.person_id), OK = ["name", "nickname", "birthday", "email", "phone", "phone2", "address", "emergency", "billing", "id_passport", "id_license"];
         if (!pp || r.person_id !== myPerson(u) || pp.school_id !== r.school_id || (r.status && r.status !== "pending") || !(r.fields || []).length || r.fields.some(f => !OK.includes(f)) || (r.kind === "update" && r.fields.length !== 1) || !["update", "removal"].includes(r.kind)) return RLS(t);
@@ -444,6 +450,8 @@
         if (t === "hold_requests" || t === "instructor_records") continue;
         if (t === "bookings" && !(isOffice(u, r.school_id) || (r.instructor_id === u && isMember(u, r.school_id)) || (isMaint(u, r.school_id) && r.kind === "maintenance"))) continue;
         if (["rates", "charges", "payments"].includes(t) && !isBilling(u, r.school_id)) continue;
+        if (t === "renter_log") { if (r.person_id !== myPerson(u)) continue; const nx = { ...r, ...clone(op.row) }; if (!rlogRowOk(u, nx)) return err('new row violates row-level security policy for table "renter_log"'); Object.assign(r, clone(op.row)); continue; }
+        if (t === "renter_prior") { if (r.person_id !== myPerson(u)) continue; if ("data" in op.row && !priorOk(op.row.data)) return err('violates check constraint "renter_prior_data_check"'); Object.assign(r, clone(op.row), { updated_at: now() }); continue; }
         if (t === "student_prior") { if (r.student_id !== acct(u).student_id) continue; if ("data" in op.row && !priorOk(op.row.data)) return err('violates check constraint "student_prior_ok"'); Object.assign(r, clone(op.row), { updated_at: now() }); continue; }
         if (t === "notifications") { if (Object.keys(op.row).some(k => k !== "read_at")) return err("Only read or unread can change"); Object.assign(r, clone(op.row)); continue; }
         if (t === "bookings" && ("billed_at" in op.row || "billed_by" in op.row)) return err("Only the office marks flights billed");
@@ -500,6 +508,7 @@
         if (t === "resources" || t === "documents") return r.owner === u || isAdmin(u, r.school_id);
         if (t === "cover_points") return r.created_by === u || isAdmin(u, r.school_id);
         if (t === "student_log") return r.student_id === acct(u).student_id && r.status === "pending";
+        if (t === "renter_log") return r.person_id === myPerson(u);
         if (t === "homework_done") return r.student_id === acct(u).student_id;
         if (t === "practice_results" || t === "aircraft") return t === "aircraft" && isAdmin(u, r.school_id);
         if (["student_accounts", "student_invites", "student_views", "office_views"].includes(t)) return stuOk(u, r.student_id);
