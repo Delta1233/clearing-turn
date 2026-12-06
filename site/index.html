@@ -2453,6 +2453,8 @@ html body.stumode .ofstats:not(#z){border-bottom:1px solid var(--line)!important
 .bk2m{display:flex;flex-direction:column;min-width:0;flex:1}.bk2m b{overflow:hidden;text-overflow:ellipsis}.bk2>li>.row{flex:none;margin:0}
 .askcard{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap}.askcard>span{display:flex;flex-direction:column;gap:2px}
 .upcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;align-items:start}.upcols>.stucard{margin:0}
+.pqgo{display:flex;align-items:center;gap:10px;flex:none}.pqgo .btn{white-space:nowrap}
+@media (max-width:640px){.pq2 .hw2g>summary{flex-wrap:wrap;row-gap:6px}.pq2 .pqgo{flex:1 1 100%;justify-content:space-between;padding-left:16px}}.pqrow{align-items:center}.pq2 #pqBox:not(:empty){margin:0 0 12px;padding:12px;border:1px solid var(--line);border-radius:12px}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -10224,6 +10226,7 @@ let PRACTICE = null;
 async function loadPractice() { if (PRACTICE) return PRACTICE; PRACTICE = {};
   for (const f of ["practice-ppl.json", "practice-ir.json"]) { try { Object.assign(PRACTICE, (await (await fetch(f)).json()).topics || {}); } catch (e) {} }
   return PRACTICE; }
+let PQ_OPEN = null;
 async function renderStuPractice(body, v) {
   const P0 = await loadPractice(), pq = (v && v.pq) || null, hid = new Set((pq && pq.hide) || []), P = {};
   if (!(pq && pq.off)) Object.entries(P0).forEach(([k, qs]) => { const keep = qs.filter((q, i) => !hid.has(k + "#" + i)); if (keep.length) P[k] = keep; });
@@ -10231,11 +10234,24 @@ async function renderStuPractice(body, v) {
   const weak = (v && v.weakTopics || []).filter(k => P[k]), next = (v && v.nextTopics || []).filter(k => P[k] && !weak.includes(k));
   const title = k => k === "*" ? "From your instructor" : acFill(((QB || {})[k] || {}).title || k, CUR_AC);
   try { await loadQB(); } catch (e) {}
-  body.innerHTML = `<div class="stucard"><span class="sk">Practice at home</span><p class="meta" style="margin:2px 0 8px">Quick multiple-choice questions. Your instructor sees how you did, so they know what to go over; it never counts toward a grade.</p>
-    ${weak.length || next.length ? `<div class="row" style="margin-bottom:8px">${weak.length ? `<button class="btn pri" data-pq="weak">Practice my review topics (${weak.length})</button>` : ""}${next.length ? `<button class="btn" data-pq="next">Get ready for my next lesson</button>` : ""}</div>` : `<p>Nothing to practice yet. After your next lesson, your topics show up here.</p>`}
-    <div id="pqBox"></div></div>`;
-  { const sw = document.createElement("label"); sw.className = "ckl"; sw.innerHTML = `<input type="checkbox" id="pqCards"> <span>Flashcards instead <span class="meta">(you mark yourself; not scored)</span></span>`; const row = body.querySelector(".stucard .row"); if (row) row.after(sw); }
-  body.querySelectorAll("[data-pq]").forEach(b => b.onclick = () => runPractice($("#pqBox"), b.dataset.pq === "weak" ? weak : next, P, title, ($("#pqCards") || {}).checked ? "cards" : "quiz"));
+  // group the topics the way Homework does: by the lesson they come from
+  const all = [...new Set([...weak, ...next])], groups = [], seen = new Set(), add = (k, gk, prep) => { if (!P[k] || seen.has(gk + "|" + k)) return; seen.add(gk + "|" + k); let g = groups.find(z => z.k === gk); if (!g) groups.push(g = { k: gk, prep, keys: [] }); if (!g.keys.includes(k)) g.keys.push(k); };
+  (v && v.homework || []).filter(z => z.k && !z.note).forEach(z => add(z.k, z.kind === "prep" ? "Get ready: " + (z.lesson || z.from || "next lesson") : (z.lesson || z.from || "Review"), z.kind === "prep"));
+  groups.sort((a, b) => (b.prep ? 1 : 0) - (a.prep ? 1 : 0));
+  const grouped = new Set(groups.flatMap(g => g.keys)), rest = all.filter(k => !grouped.has(k)); if (rest.length) groups.push({ k: rest.includes("*") && rest.length === 1 ? "From your instructor" : "Other topics", keys: rest });
+  const allKeys = [...new Set(groups.flatMap(g => g.keys))], qn = keys => keys.reduce((n, k) => n + (P[k] || []).length, 0);
+  if (!PQ_OPEN) PQ_OPEN = new Set(groups.slice(0, 1).map(g => g.k));
+  body.innerHTML = `<div class="stucard pq2"><div class="hw2top"><div><span class="sk">Practice</span><p class="meta" style="margin:2px 0 0">Quick questions on the topics from your lessons. Your instructor sees how you did; it never counts toward a grade.</p></div>
+      ${allKeys.length ? `<div class="hw2acts"><label class="ckl" style="margin:0"><input type="checkbox" id="pqCards"> <span>Flashcards</span></label><button type="button" class="btn pri" data-pqall>Practice all (${allKeys.length} topic${allKeys.length === 1 ? "" : "s"})</button></div>` : ""}</div>
+    <div id="pqBox"></div>
+    ${allKeys.length ? groups.map(g => `<details class="hw2g" data-pqg="${esc(g.k)}" ${PQ_OPEN.has(g.k) ? "open" : ""}><summary><span><b>${esc(g.k)}</b></span><span class="pqgo"><span class="hw2n">${g.keys.length} topic${g.keys.length === 1 ? "" : "s"} · ${qn(g.keys)} questions</span><button type="button" class="btn xs" data-pqgrp="${esc(g.k)}">Practice these</button></span></summary>
+      ${g.keys.map(k => `<div class="hw2 pqrow"><div class="hw2m"><b>${esc(title(k))}</b><span class="meta">${(P[k] || []).length} question${(P[k] || []).length === 1 ? "" : "s"}${weak.includes(k) ? " · needs review" : ""}</span></div><button type="button" class="btn xs ghost" data-pqk="${esc(k)}">Practice</button></div>`).join("")}</details>`).join("")
+      : `<p>Nothing to practice yet. After your next lesson, your topics show up here.</p>`}</div>`;
+  const go = keys => { const box = $("#pqBox"); runPractice(box, keys, P, title, ($("#pqCards") || {}).checked ? "cards" : "quiz"); box.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  const ga = body.querySelector("[data-pqall]"); if (ga) ga.onclick = () => go(allKeys);
+  body.querySelectorAll("[data-pqgrp]").forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); go((groups.find(g => g.k === b.dataset.pqgrp) || {}).keys || []); });
+  body.querySelectorAll("[data-pqk]").forEach(b => b.onclick = () => go([b.dataset.pqk]));
+  body.querySelectorAll("[data-pqg]").forEach(d => d.ontoggle = () => { d.open ? PQ_OPEN.add(d.dataset.pqg) : PQ_OPEN.delete(d.dataset.pqg); });
 }
 function runPractice(box, keys, P, title, mode) {
   mode = mode || "quiz"; const everyQ = Object.entries(P).flatMap(([k, qs]) => qs.map(q => ({ ...q, k })));
