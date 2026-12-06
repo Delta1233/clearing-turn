@@ -2455,6 +2455,13 @@ html body.stumode .ofstats:not(#z){border-bottom:1px solid var(--line)!important
 .upcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;align-items:start}.upcols>.stucard{margin:0}
 .pqgo{display:flex;align-items:center;gap:10px;flex:none}.pqgo .btn{white-space:nowrap}
 @media (max-width:640px){.pq2 .hw2g>summary{flex-wrap:wrap;row-gap:6px}.pq2 .pqgo{flex:1 1 100%;justify-content:space-between;padding-left:16px}}.pqrow{align-items:center}.pq2 #pqBox:not(:empty){margin:0 0 12px;padding:12px;border:1px solid var(--line);border-radius:12px}
+/* student documents: type chips, a tag on each, grouped by type */
+.docs2 .docq{max-width:260px}.dockinds{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.dockinds .chip b{margin-left:4px;font-weight:600;color:var(--mute)}
+.dokh{margin:12px 0 4px}.doclist{display:grid;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.docrow{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border:0;border-top:1px solid var(--line);background:var(--sheet);color:inherit;font:inherit;text-align:left;cursor:pointer}.doclist>.docrow:first-child{border-top:0}
+.docrow:hover{background:var(--bg)}.docm{display:flex;flex-direction:column;min-width:0;flex:1}.docm b{overflow:hidden;text-overflow:ellipsis}.docopen{color:var(--acc,#6366f1);font-size:13px;font-weight:600}
+.doctag{flex:none;min-width:64px;text-align:center;font-size:11.5px;font-weight:700;padding:3px 6px;border-radius:6px;background:#eef2ff;color:#4338ca}
+.doctag.dk-poh{background:#e0f2fe;color:#075985}.doctag.dk-checklist{background:#dcfce7;color:#166534}.doctag.dk-study{background:#fef3c7;color:#92400e}.doctag.dk-regs{background:#f3e8ff;color:#6b21a8}.doctag.dk-chart{background:#ccfbf1;color:#115e59}.doctag.dk-form{background:#fee2e2;color:#991b1b}.doctag.dk-other{background:var(--bg);color:var(--mute)}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -10186,15 +10193,26 @@ async function openDoc(id) {
     const { data, error } = await SB.storage.from("docs").createSignedUrl(d.path, 600); if (error) throw error; if (w) w.location = data.signedUrl; else location.href = data.signedUrl; }
   catch (e) { if (w) w.close(); alertMsg(errText(e)); }
 }
+// document types: set when uploading; older documents get one from their name and folder
+const DOC_KINDS = [["poh", "POH and manuals"], ["checklist", "Checklists"], ["study", "Study material"], ["regs", "Regulations and ACS"], ["chart", "Charts and maps"], ["form", "Forms"], ["other", "Other"]];
+const docKindGuess = t => { t = String(t || ""); return /\b(poh|afm|pilot'?s operating|information manual|owner'?s manual|supplement)\b/i.test(t) ? "poh" : /checklist/i.test(t) ? "checklist" : /\b(far|aim|cfr|acs|ac \d|advisory circular|regulation|part \d{2,3})\b/i.test(t) ? "regs" : /\b(chart|sectional|map|diagram|airport|tac|terminal)\b/i.test(t) ? "chart" : /\b(form|application|8710|endorsement|waiver|agreement)\b/i.test(t) ? "form" : /\b(handout|study|notes|ground|lesson|guide|answer|quiz|stage|brief|review|worksheet)\b/i.test(t) ? "study" : "other"; };
+const docKind = d => d.kind || docKindGuess(d.name + " " + (d.folder || ""));
+let SD = { k: "", q: "" };
 async function renderStuDocs(body, v) {
   body.innerHTML = `<div class="stucard"><span class="sk">Documents</span><p class="meta">Loading…</p></div>`;
-  let { data, error } = await SB.from("documents").select("id, name, folder, rating, aircraft, scope, ratings").eq("school_id", STU.school_id);
-  if (error && /scope|ratings/.test(error.message || "")) ({ data, error } = await SB.from("documents").select("id, name, folder, rating, aircraft").eq("school_id", STU.school_id));
-  const rk = (v && v.ratingKey) || "private", ok = d => ((d.ratings || []).length ? d.ratings.includes(rk) : d.rating === "any" || d.rating === rk) && (!d.aircraft || (v && (d.aircraft === v.ac || d.aircraft === v.acTail)));
-  const list = (data || []).filter(ok).map(d => ({ ...d, folder: (d.scope === "mine" ? "From your instructor" : "From the school") + (d.folder ? " · " + d.folder : "") })), folders = [...new Set(list.map(d => d.folder || "General"))].sort();
-  body.innerHTML = `<div class="stucard"><span class="sk">Documents</span><p class="meta" style="margin:2px 0 8px">From your instructors: manuals and handouts for your rating${v && v.ac ? " and your " + esc(v.ac) : ""}.</p>
-    ${error ? `<p class="msg">${esc(errText(error))}</p>` : list.length ? folders.map(f => `<p class="sk2">${esc(f)}</p><div class="reslist">${list.filter(d => (d.folder || "General") === f).map(d => `<button class="linkbtn" data-opendoc="${esc(d.id)}">${esc(d.name)}</button>`).join("")}</div>`).join("") : `<p>No documents shared yet.</p>`}</div>`;
-  body.querySelectorAll("[data-opendoc]").forEach(b => b.onclick = () => openDoc(b.dataset.opendoc));
+  let { data, error } = await SB.from("documents").select("id, name, folder, rating, aircraft, scope, ratings, kind").eq("school_id", STU.school_id);
+  if (error && /scope|ratings|kind/.test(error.message || "")) ({ data, error } = await SB.from("documents").select("id, name, folder, rating, aircraft").eq("school_id", STU.school_id));
+  const rk = (v && v.ratingKey) || "private", ok = d => d.folder !== "Aircraft" && ((d.ratings || []).length ? d.ratings.includes(rk) : d.rating === "any" || d.rating === rk) && (!d.aircraft || (v && (d.aircraft === v.ac || d.aircraft === v.acTail)));
+  const list = (data || []).filter(ok).map(d => ({ ...d, k: docKind(d), sub: String(d.folder || "").split("·").pop().trim() })).sort((a, b) => a.name.localeCompare(b.name));
+  const paint = () => { const q = SD.q.toLowerCase(), shown = list.filter(d => (!SD.k || d.k === SD.k) && (!q || (d.name + " " + (d.folder || "")).toLowerCase().includes(q))), kinds = DOC_KINDS.filter(([k]) => list.some(d => d.k === k));
+    body.innerHTML = `<div class="stucard docs2"><div class="hw2top"><div><span class="sk">Documents</span><p class="meta" style="margin:2px 0 0">Manuals, checklists and handouts for your rating${v && v.ac ? " and your " + esc(v.ac) : ""}.</p></div>${list.length > 6 ? `<input type="search" class="f docq" id="sdQ" placeholder="Find a document" value="${esc(SD.q)}" aria-label="Find a document">` : ""}</div>
+      ${error ? `<p class="msg">${esc(errText(error))}</p>` : !list.length ? `<p>No documents shared yet.</p>` : `
+      ${kinds.length > 1 ? `<div class="chips dockinds"><button type="button" class="chip ${!SD.k ? "on" : ""}" data-sdk="">All <b>${list.length}</b></button>${kinds.map(([k, n]) => `<button type="button" class="chip ${SD.k === k ? "on" : ""}" data-sdk="${k}">${n} <b>${list.filter(d => d.k === k).length}</b></button>`).join("")}</div>` : ""}
+      ${kinds.filter(([k]) => shown.some(d => d.k === k)).map(([k, n]) => `<p class="sk2 dokh">${n}</p><div class="doclist">${shown.filter(d => d.k === k).map(d => `<button type="button" class="docrow" data-opendoc="${esc(d.id)}"><span class="doctag dk-${k}">${esc({ poh: "POH", checklist: "Checklist", study: "Study", regs: "Regs", chart: "Chart", form: "Form", other: "Doc" }[k])}</span><span class="docm"><b>${esc(d.name)}</b><span class="meta">${esc([d.scope === "mine" ? "From your instructor" : "From the school", d.sub, d.aircraft].filter(Boolean).join(" · "))}</span></span><span class="docopen" aria-hidden="true">Open</span></button>`).join("")}</div>`).join("") || `<p class="meta">Nothing matches.</p>`}`}</div>`;
+    body.querySelectorAll("[data-sdk]").forEach(b => b.onclick = () => { SD.k = b.dataset.sdk; paint(); });
+    const qi = body.querySelector("#sdQ"); if (qi) qi.oninput = () => { SD.q = qi.value.slice(0, 60); clearTimeout(qi._t); qi._t = setTimeout(() => { paint(); const z = body.querySelector("#sdQ"); if (z) { z.focus(); z.setSelectionRange(z.value.length, z.value.length); } }, 250); };
+    body.querySelectorAll("[data-opendoc]").forEach(b => b.onclick = () => openDoc(b.dataset.opendoc)); };
+  paint();
 }
 /* the instructor's own practice bank: add questions per topic (or for every lesson), and turn the built-in ones off if they like */
 async function openPqManager() {
@@ -10366,7 +10384,7 @@ async function renderDocsBox() {
     if (used + f.size > 1024 * 1048576) return m("That would go over the free 1 GB. Delete an old document first.");
     const acs = acList().filter(a => a.dbId && a.tail), types = [...new Set(acList().map(a => a.model))];
     const sugName = niceName(f.name), sugAc = (acs.find(a => new RegExp(a.model.replace(/[^a-z0-9]+/gi, ".?"), "i").test(f.name)) || {}).model || "", sugFolder = (sugAc || (/(poh|afm|checklist)/i.test(f.name) ? "Aircraft" : "Private")) + (/poh|afm/i.test(f.name) ? " · Manuals" : /checklist/i.test(f.name) ? " · Checklists" : " · Handouts");
-    $("#docForm").innerHTML = `<div class="panel" style="margin-top:8px"><div class="sgrid"><label class="meta">Name<input id="dfName" type="text" maxlength="120" value="${esc(sugName)}"></label><label class="meta">Folder<input id="dfFolder" type="text" maxlength="80" value="${esc(sugFolder)}"></label>
+    $("#docForm").innerHTML = `<div class="panel" style="margin-top:8px"><div class="sgrid"><label class="meta">Name<input id="dfName" type="text" maxlength="120" value="${esc(sugName)}"></label><label class="meta">Folder<input id="dfFolder" type="text" maxlength="80" value="${esc(sugFolder)}"></label><label class="meta">Type<select id="dfKind" class="f">${DOC_KINDS.map(([k, n]) => `<option value="${k}" ${docKindGuess(f.name + " " + sugFolder) === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>
       <label class="meta">Put it in<select id="dfScope" class="f">${canSyl() ? `<option value="school">School library (everyone)</option>` : ""}<option value="mine" ${canSyl() ? "" : "selected"}>My library (my students)</option></select></label><label class="meta">Airplane (optional)<select id="dfAc" class="f"><option value="">Any airplane</option>${types.map(t => `<option ${t === sugAc ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label></div>
       <div class="dfrat"><span class="meta">For which ratings?</span><label class="ckl"><input type="checkbox" id="dfAll" checked> <span>Every rating</span></label>${RATINGS.filter(r => r[0] !== "any").map(([k2, n]) => `<label class="ckl"><input type="checkbox" data-dfr="${k2}"> <span>${n}</span></label>`).join("")}</div>
       <label class="ckl"><input type="checkbox" id="dfShare" checked> <span>Students can open it (untick for answer keys and rubrics)</span></label>
@@ -10377,7 +10395,7 @@ async function renderDocsBox() {
       b.disabled = true; m("Uploading…"); const path = `${school().id}/${uid8()}${uid8()}-${name.replace(/[^a-z0-9]+/gi, "-").slice(0, 60)}.pdf`;
       const up = await SB.storage.from("docs").upload(path, f, { contentType: "application/pdf", upsert: false });
       if (up.error) { b.disabled = false; return m(/bucket|not found|policy/i.test(up.error.message || "") ? "Uploads need the 2.0 database update (schema.sql) so the docs storage exists." : errText(up.error)); }
-      const { error } = await SB.from("documents").insert({ school_id: school().id, owner: ME, name, folder: cleanTitle($("#dfFolder").value).slice(0, 80), rating: "any", ratings: [...document.querySelectorAll("[data-dfr]:checked")].map(z => z.dataset.dfr), scope: $("#dfScope").value, aircraft: $("#dfAc").value, shared: $("#dfShare").checked, path, size_bytes: f.size });
+      const { error } = await SB.from("documents").insert({ school_id: school().id, owner: ME, name, folder: cleanTitle($("#dfFolder").value).slice(0, 80), ...($("#dfKind") ? { kind: $("#dfKind").value } : {}), rating: "any", ratings: [...document.querySelectorAll("[data-dfr]:checked")].map(z => z.dataset.dfr), scope: $("#dfScope").value, aircraft: $("#dfAc").value, shared: $("#dfShare").checked, path, size_bytes: f.size });
       if (error) { await SB.storage.from("docs").remove([path]); b.disabled = false; return m(errText(error)); }
       m("Uploaded."); renderDocsBox(); };
   };

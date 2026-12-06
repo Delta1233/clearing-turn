@@ -7088,3 +7088,8 @@ begin
   end if;
   return rid;
 end $$;
+
+-- Part 58 (2.3): each document has a type, so students can find the POH, checklists, study material and so on
+alter table public.documents add column if not exists kind text;
+alter table public.documents drop constraint if exists documents_kind_check;
+alter table public.documents add constraint documents_kind_check check (kind is null or kind in ('poh', 'checklist', 'study', 'regs', 'chart', 'form', 'other'));
