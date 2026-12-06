@@ -2441,6 +2441,11 @@ html body .appfoot>#stuAskBtn:not(#z),html body .appfoot>#safetyBtn:not(#z),html
 .schedcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px;align-items:start}.schedcols .stucard{margin:0 0 12px}
 .stusched label.meta{display:flex!important;flex-direction:column;gap:4px}
 @media (max-width:900px){.schedcols{grid-template-columns:1fr}}
+/* student home: the number tiles look like the staff ones (no boxes, a thin divider), so nothing sits on an edge */
+html body.stumode .ofstats>.stat:not(#z){border:0!important;border-left:1px solid var(--line)!important;border-radius:0!important;background:none!important;box-shadow:none!important;padding:2px 22px!important;min-height:0!important}
+html body.stumode .ofstats>.stat:first-child:not(#z){border-left:0!important;padding-left:0!important}
+html body.stumode .ofstats:not(#z){border-bottom:1px solid var(--line)!important;padding:0 0 14px!important;margin-bottom:16px!important;gap:0!important}
+@media (max-width:760px){html body.stumode .ofstats>.stat:not(#z){padding:10px 12px!important;border-left:0!important}html body.stumode .ofstats>.stat:nth-child(odd):not(#z){padding-left:0!important}html body.stumode .ofstats>.stat:nth-child(even):not(#z){border-left:1px solid var(--line)!important}}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
