@@ -2926,6 +2926,7 @@ html body #dashHome>.oh3[hidden],html body #dashHome>#ohStatsTab[hidden]{display
 .tcset{margin:0 0 12px}.tcroles{gap:14px;margin-top:8px;flex-wrap:wrap;align-items:center}
 .tcgrid{display:grid;gap:6px}.tcday{display:grid;grid-template-columns:70px 90px minmax(0,1fr);gap:8px;align-items:center;padding:4px 6px;border-radius:8px}.tcday.today{background:#f3f2ff}.tcd{display:grid;line-height:1.2}.tcday .f{min-height:38px}
 @media (max-width:480px){.tcday{grid-template-columns:56px 76px minmax(0,1fr)}}
+.stpay{display:flex;align-items:baseline;gap:8px;margin:0 0 10px}.stpay b{font-size:22px;font-weight:700}.stpay span{font-size:13px;color:#6b7280}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -15178,8 +15179,12 @@ async function statsOverviewHtml(D, range, chief) { const sc = school(), now = t
   act.forEach(x => { const r = byS.get(x.id) || {}, n = notesOf(x); if ((n.hold || {}).on) stage.hold++; else if (r.finished) stage.done++; else if (typeof ckrTabOn === "function" && ckrTabOn(x)) stage.ckr++; else if ((r.done || 0) > 0) stage.train++; else stage.start++; });
   const stParts = [["start", "Just started", 7], ["train", "Training", 1], ["ckr", "Checkride prep", 3], ["done", "Finished", 6], ["hold", "On hold", 4]].map(([k, l, s]) => ({ l, v: stage[k], slot: s }));
   // instructors: hours given this period against the 8-hour-day ceiling
+  let PAY0 = []; if (caps().admin || (settingsOf().payroll || {}).officePay) { try { const r0 = await SB.from("instructor_pay").select("*").eq("school_id", school().id); PAY0 = r0.data || []; } catch (e) {} }
+  const insPay = uid => { const r = PAY0.find(p => p.user_id === uid); if (!r || r.pay_type === "none") return 0; if (r.pay_type === "salary") return +r.salary_month * range / 30;
+    return cur.filter(b => b.status === "done" && b.instructor_id === uid && b.kind !== "maintenance").reduce((n, b) => n + (b.kind === "ground" ? (+b.instr_hours || hrs(b)) * +r.ground_rate : (+b.instr_hours || hrs(b)) * +r.flight_rate), 0); };
   const T0 = MEMBERS.filter(TEACHER), iRows = T0.map(m => { const h = cur.filter(b => b.status === "done" && b.instructor_id === m.user_id && b.kind !== "maintenance").reduce((n, b) => n + (+b.instr_hours || hrs(b)), 0), booked = bk.filter(b => b.status === "booked" && b.instructor_id === m.user_id && dayOf(b.starts) >= now && dayOf(b.starts) < addDays(now, 7)).reduce((n, b) => n + bkHrs(b), 0);
-    return { l: m.display_name || "Instructor", v: h, slot: 7, tip: `${fmtH(h)} given in ${range} days · ${fmtH(booked)} booked next 7 days` }; }).sort((a, b) => b.v - a.v);
+    const pay = insPay(m.user_id); return { l: m.display_name || "Instructor", v: h, slot: 7, pay, t: PAY0.length ? `${fmtH(h)} h · ${money(pay).replace(/\.00$/, "")}` : undefined, tip: `${fmtH(h)} given in ${range} days${PAY0.length ? " · " + money(pay) + " pay" : ""} · ${fmtH(booked)} booked next 7 days` }; }).sort((a, b) => b.v - a.v);
+  const iPay = iRows.reduce((n, r) => n + (r.pay || 0), 0);
   // why flights were cancelled
   const why = {}; bk.filter(b => b.status === "cancelled" && dayOf(b.starts) >= cur0).forEach(b => { const k = /weather|wx|wind|ceiling|ifr|storm|fog/i.test(b.notes || "") ? "Weather" : /maint|squawk|mx/i.test(b.notes || "") ? "Maintenance" : /sick|ill/i.test(b.notes || "") ? "Illness" : /instructor|cfi/i.test(b.notes || "") ? "Instructor" : /student|personal|work/i.test(b.notes || "") ? "Student" : "Other"; why[k] = (why[k] || 0) + 1; });
   const whySlot = { Weather: 1, Maintenance: 2, Illness: 8, Instructor: 7, Student: 3, Other: 4 };
@@ -15191,7 +15196,7 @@ async function statsOverviewHtml(D, range, chief) { const sc = school(), now = t
       const ppl = MEMBERS.filter(m => m.active !== false && (SHs.some(h => h.user_id === m.user_id) || (!TEACHER(m) && m.role !== "admin"))), rate = u => { const p = P0.find(z => z.user_id === u); return p && p.pay_type !== "none" ? +p.hourly_rate || 0 : 0; };
       const R = ppl.map(m => { const h = SHs.filter(z => z.user_id === m.user_id).reduce((n, z) => n + +z.hours, 0); return { l: (m.display_name || "Staff").split(" ")[0], v: h, t: `${fmtH(h)} h${rate(m.user_id) ? " · " + money(h * rate(m.user_id)).replace(/\.00$/, "") : ""}`, tip: `${fmtH(h)} hours${rate(m.user_id) ? ` at ${money(rate(m.user_id))}/h` : ", no rate set"}` }; }).sort((a, b) => b.v - a.v);
       const pay = ppl.reduce((n, m) => n + SHs.filter(z => z.user_id === m.user_id).reduce((k, z) => k + +z.hours, 0) * rate(m.user_id), 0);
-      staffCard = card("Office and maintenance hours", `${range} days${pay ? " · " + money(pay).replace(/\.00$/, "") + " pay" : ""}`, R.length ? cvHBars(R, { fmt: v => fmtH(v) }) + (caps().admin ? `<p class="meta" style="margin:8px 0 0">Rates and hours: Finances → Pay.</p>` : "") : `<p class="meta" style="margin:0">No hours logged yet.</p>`); } } catch (e) { console.warn(e); }
+      staffCard = card("Office and maintenance hours", `hours worked · ${range} days`, R.length ? `<div class="stpay"><b>${money(pay).replace(/\.00$/, "")}</b><span>pay, ${range} days</span></div>` + cvHBars(R, { fmt: v => fmtH(v) }) + (caps().admin ? `<p class="meta" style="margin:8px 0 0">Rates and hours: Finances → Staff pay.</p>` : "") : `<p class="meta" style="margin:0">No hours logged yet.</p>`); } } catch (e) { console.warn(e); }
   return `<div class="cvz stov2"><div class="cvkpis">${kpis.join("")}</div>
     <h3 class="stsec">Flying<span>hours, airplanes and when people fly</span></h3><div class="cvgrid">
     ${card("Hours flown", byDay ? "by day" : "by week", hSeries.length ? cvStack({ labels: buckets.map(z => z[2]), series: hSeries, fmt: v => fmtH(v), every: buckets.length > 10 ? 2 : 1 }) : `<p class="meta">No flights logged yet.</p>`, true)}
@@ -15204,7 +15209,7 @@ async function statsOverviewHtml(D, range, chief) { const sc = school(), now = t
     ${caps().office || caps().admin ? card("Prospects", `${range} days`, cvHBars(funnel, { fmt: v => String(v), max: Math.max(1, funnel[0].v) })) : ""}
   </div><div class="stgoals"></div>
     <h3 class="stsec">Staff and money<span>hours worked, charges and payments</span></h3><div class="cvgrid">
-    ${card("Instructors", `hours given · ${range} days`, cvHBars(iRows, { fmt: v => fmtH(v) }))}
+    ${card("Instructors", `hours given · ${range} days`, (PAY0.length ? `<div class="stpay"><b>${money(iPay).replace(/\.00$/, "")}</b><span>instructor pay, ${range} days</span></div>` : "") + cvHBars(iRows, { fmt: v => fmtH(v) }))}
     ${money0 ? card("Money", byDay ? "by day" : "by week", cvLines({ labels: buckets.map(z => z[2]), series: [{ name: "Charged", slot: 1, vals: money0.ch }, { name: "Paid", slot: 3, vals: money0.py }], fmt: v => money(v).replace(/\.00$/, ""), every: buckets.length > 10 ? 2 : 1 }), true) : ""}
     ${staffCard}
   </div></div>`; }
