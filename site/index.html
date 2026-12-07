@@ -2831,6 +2831,7 @@ select.docaud{width:auto;min-width:130px;padding:4px 8px;margin:0;font-size:13px
 .tp3h{align-items:center!important;gap:14px;flex-wrap:wrap}.tptools{display:flex;align-items:center!important;gap:8px;flex-wrap:wrap;margin:0}
 html body .tptools>label{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;margin:0!important;white-space:nowrap;font-size:13px}.tptools select,.tptools>.btn,.tptools .tpmore>summary{height:38px!important;min-height:38px!important;box-sizing:border-box;display:inline-flex;align-items:center;margin:0!important}
 .tptools select{width:auto;min-width:150px;padding:0 10px}.tptools .tpmore>summary{border:1px solid var(--line)!important;background:var(--sheet)!important;padding:0 14px!important;border-radius:10px;color:var(--ink)!important;font-weight:500}.tptools .tpmore{position:relative;margin:0}
+.s3xeh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 4px}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -4289,12 +4290,15 @@ function stu3Paint() { const v = $("#v-home"), box = $("#stuTable"), side = $("#
     <p class="s3k">Notes from instructors</p>${rms.length ? rms.map(r => `<div class="s3xl"><div class="s3xlh"><b><i class="srdot ${esc(rmColor(r))}"></i>${esc(who(r.by) || mname(r.by) || "")}</b><span class="meta">${esc(fmtD(r.d || ""))}</span></div><p>${esc([...(r.tags || []), r.text].filter(Boolean).join(" · "))}</p></div>`).join("") : `<p class="meta">No notes yet.</p>`}
     ${miss.length ? `<p class="s3k">Missing documents</p><div class="dqm">${miss.map(m => `<span class="tag t-amber">${esc(m)}</span>`).join("")}</div>` : ""}
     </div><div class="s3xc">
+    ${(() => { const E = liveList(certOf(sel.x).end).sort((p, q) => (q.date || "").localeCompare(p.date || "")), lab = t => ((ENDORSE_TYPES.find(z => z[0] === t) || [t, t])[1]);
+      return `<div class="s3xeh"><p class="s3k" style="margin:0">Endorsements</p><button type="button" class="btn xs pri" data-s3end="${esc(sel.x.id)}">+ Give an endorsement</button></div>${E.length ? E.slice(0, 6).map(e => { const ex = endorseExp(e), past = ex && ex < today(); return `<div class="s3xl"><div class="s3xlh"><b>${esc(lab(e.type))}</b><span class="meta">${esc(fmtD(e.date || ""))}</span></div><p class="meta" style="margin-top:2px">${ex ? (past ? `<span class="badc">Expired ${esc(fmtD(ex))}</span>` : `Good through ${esc(fmtD(ex))}`) : "No expiry"}${e.by ? " · " + esc(e.by === ME ? "you" : (who(e.by) || mname(e.by) || "")) : ""}</p></div>`; }).join("") + (E.length > 6 ? `<p class="meta">and ${E.length - 6} more on the student page</p>` : "") : `<p class="meta">None given yet.</p>`}`; })()}
     ${(() => { const st = caps().office || caps().admin, sb = st || uiOn("ins.selfBook"), wm = st || uiOn("ins.openFlights"); return sb || wm ? `<p class="s3k">Booking</p>` + (sb ? `<label class="s3tg"><span>Can book open hours<span class="meta">Sees the times their instructor has set as available and books them.</span></span><span class="tgl"><input type="checkbox" data-s3sb="${esc(sel.x.id)}" ${sel.x.selfBook ? "checked" : ""}><i></i></span></label>` : "") + (wm ? `<label class="s3tg"><span>Tell them when a flight opens up<span class="meta">They get a notice when a lesson is cancelled and can take the time.</span></span><span class="tgl"><input type="checkbox" data-s3wm="${esc(sel.x.id)}" ${sel.x.wantsMore ? "checked" : ""}><i></i></span></label>` : "") : ""; })()}
     <p class="s3k">When they can fly</p><div class="s3av" data-s3av="${esc(sel.x.id)}"><span class="meta">Loading…</span></div>
     ${indepViaSchool(school()) && (sel.x.createdBy === ME || caps().admin || caps().office) ? `<p class="s3k">Billing</p><label class="s3tg"><span>Independent student<span class="meta">Billed through the school. For their own airplane, pick No airplane charge under Billing → Rates.</span></span><span class="tgl"><input type="checkbox" data-s3ind="${esc(sel.x.id)}" ${isIndepStu(sel.x) ? "checked" : ""}><i></i></span></label>` : ""}
     </div></div>`;
   ex.querySelector("[data-s3go]").onclick = () => openStudent(sel.x.id, "student");
   ex.querySelector("[data-s3tr]").onclick = () => openStudent(sel.x.id, "training");
+  { const eb = ex.querySelector("[data-s3end]"); if (eb) eb.onclick = () => openEndorseAdd(sel.x, () => setTimeout(stu3Paint, 300)); }
   ex.querySelector("[data-s3bk]").onclick = () => openBooking(null, { student_id: sel.x.id, day: today() });
   ex.querySelector("[data-s3les]").onclick = () => resumeLesson(sel.x.id);
   ex.querySelector(".s3xclose").onclick = () => { STU3.sel = ""; stu3Paint(); };
@@ -8404,7 +8408,7 @@ function dlgShell(title, body, onSave, saveLabel) {
   el.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $("#shareDlg").classList.remove("on"));
   $("#dsSave").onclick = async () => { try { const ok2 = await onSave(); if (ok2 === false) return; $("#shareDlg").classList.remove("on"); renderNotesBox(); if (location.hash === "#dashboard") renderOverview(); } catch (e) { $("#dsMsg").textContent = e.message; } };
 }
-function openEndorseAdd(x) {
+function openEndorseAdd(x, after) {
   dlgShell(`Endorsement for ${esc(x.name)}`, `
     <label class="meta">Endorsement<select id="enType" class="f" style="width:100%;margin-top:4px">${ENDORSE_TYPES.map(t => `<option value="${t[0]}">${esc(t[1])}</option>`).join("")}</select></label>
     <label class="meta">Date given<input type="date" id="enDate" value="${today()}" style="min-height:40px"></label>
@@ -8413,7 +8417,7 @@ function openEndorseAdd(x) {
     <label class="meta">Note (optional)<input type="text" id="enNote" maxlength="160" placeholder="e.g. limits: 10 kt wind, 3,000 ft ceiling, KFRG only" style="width:100%;margin-top:4px"></label>`,
     async () => { if (($("#enDate").value || today()) > today()) throw new Error("An endorsement can't be dated in the future. Give it on the day you sign it.");
       if ($("#enExp").value && $("#enExp").value < ($("#enDate").value || today())) throw new Error("The expiry date is before the date given.");
-      const e = { id: uid8() + uid8(), type: $("#enType").value, date: $("#enDate").value || today(), exp: $("#enExp").value, note: $("#enNote").value.trim(), by: ME, at: Date.now() }; await changeNotes(x, n => { (n.end = n.end || []).push(e); }); recordAdd("endorsement", x, e.id, e.date, { ...e }); });
+      const e = { id: uid8() + uid8(), type: $("#enType").value, date: $("#enDate").value || today(), exp: $("#enExp").value, note: $("#enNote").value.trim(), by: ME, at: Date.now() }; await changeNotes(x, n => { (n.end = n.end || []).push(e); }); recordAdd("endorsement", x, e.id, e.date, { ...e }); if (after) try { after(); } catch (er) {} });
   const rule = () => { const t = ET($("#enType").value), e = { type: t[0], date: $("#enDate").value || today(), exp: $("#enExp").value }; $("#enExpL").hidden = t[2] !== "custom"; const ex = endorseExp(e); $("#enRule").textContent = t[2] === "d90" ? `Good through ${fmtD(ex)} (dated within 90 days before each solo flight).` : t[2] === "cal2" ? `Good for a checkride through ${fmtD(ex)} (within the 2 calendar months before the test month).` : t[2] === "once" ? "Covers one flight; not tracked." : t[2] === "custom" ? "" : "Doesn't expire."; };
   $("#enType").onchange = rule; $("#enDate").oninput = rule; rule();
 }
