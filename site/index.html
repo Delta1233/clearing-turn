@@ -2834,6 +2834,13 @@ html body .tptools>label{display:flex!important;flex-direction:row!important;ali
 .s3xeh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 4px}
 #dhNeeds .endq{display:block;padding:0 18px!important}#dhNeeds .endq::before{content:"Endorsements";display:block!important;margin:0 -18px;padding:12px 18px 6px;font-size:13px;font-weight:600;background:light-dark(#f8fafc,#121a23);border-bottom:1px solid var(--line2);position:static!important;width:auto!important;height:auto!important;border-radius:0!important}
 .eqrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line2);font-size:13px}.eqrow:last-child{border-bottom:0}.eqrow .row{gap:6px;flex:none}
+.wxhead{margin-bottom:18px}.wxhead h2{font-size:clamp(28px,3.4vw,40px);margin:0}.wxhead #wxBack{display:inline-block;margin-bottom:8px}.wxhead #wxBack[hidden]{display:none}
+.wxsub{margin:6px 0 12px;color:var(--mut,#5b6270);max-width:70ch;font-size:15px;line-height:1.5}
+.wxnote{border-left:3px solid #d99a00;background:#fff8e6;padding:9px 12px;border-radius:6px;font-size:14px;max-width:70ch}
+.wxh{font-size:17px;margin:0 0 4px}.wxg{font-size:12.5px;font-weight:600;color:#6b7280;margin:12px 0 6px}
+#v-weather .presets{display:grid!important;grid-template-columns:1fr;gap:6px}
+#v-weather .step{border-top:1px solid #eceef2;padding-top:14px;margin-top:16px}#v-weather .step h3{font-size:17px}
+.wxabout{margin-top:16px;border-top:1px solid #eceef2;padding-top:12px}.wxabout summary{cursor:pointer;font-size:13.5px;color:#4f46e5}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -3207,13 +3214,17 @@ html body .tptools>label{display:flex!important;flex-direction:row!important;ali
   </section>
 
   <section id="v-weather" class="view">
+    <div class="card wxhead">
+      <a href="#lesson" class="linkbtn" id="wxBack" hidden>← Back to checkride prep</a>
+      <h2>Weather</h2>
+      <p class="wxsub">Find airports with real weather to teach from: METARs to talk through during ground lessons, or conditions worth practicing in the air.</p>
+      <div class="wxnote"><b>Teaching aid only.</b> This is not a weather briefing. Get an official briefing before every flight.</div>
+    </div>
     <div class="wx">
       <div class="card">
-        <a href="#lesson" class="btn" style="text-decoration:none;display:inline-flex;align-items:center;margin-bottom:10px">← Back to checkride prep</a>
         <div id="wxBanner"></div>
-        <h2 style="font-size:26px">Find weather for a lesson</h2>
-        <p class="meta" style="margin:6px 0 10px">Ranks airports by how well the current METAR fits the task. Leave the home airport blank to use your school's. Uses FAA runway data for all 4,854 public-use airports (true headings, lengths, surfaces; NASR cycle effective Nov 26, 2026), the Cessna 152's 12-kt demonstrated crosswind, and runways of 1,800 ft or more.</p>
-        <div class="presets" id="presets"></div>
+        <h3 class="wxh">What do you want to teach?</h3>
+        <div id="presets"></div>
         <p class="meta" id="presetTasks" style="margin-top:8px"></p>
         <div class="step">
           <h3>1. Pick airports</h3>
@@ -3221,7 +3232,7 @@ html body .tptools>label{display:flex!important;flex-direction:row!important;ali
             <select id="area" class="f" style="flex:1"></select>
           </div>
           <div class="row" style="margin-top:8px">
-            <input id="home" type="text" placeholder="Home airport, e.g. FRG or 12N" style="width:150px;letter-spacing:0">
+            <input id="home" type="text" placeholder="Home airport" style="width:150px;letter-spacing:0">
             <input id="radius" type="number" min="25" max="600" step="25" value="150" style="width:90px" aria-label="Radius NM"><span class="meta">NM</span>
           </div>
           <p class="meta" id="pickCount"></p>
@@ -3238,6 +3249,7 @@ html body .tptools>label{display:flex!important;flex-direction:row!important;ali
           <div class="row" style="margin-top:6px"><button class="btn ghost" id="clearWx">Clear</button><button class="btn ghost" id="demoWx">Try made-up sample</button></div>
           <p class="meta" id="wxStatus"></p>
         </div>
+        <details class="wxabout"><summary>About the data</summary><p class="meta">Airports are ranked by how well their current METAR fits what you picked. Leave the home airport blank to use your school's. Uses FAA runway data for all 4,854 public-use airports (true headings, lengths, surfaces; NASR cycle effective Nov 26, 2026), the Cessna 152's 12-kt demonstrated crosswind, and runways of 1,800 ft or more.</p></details>
       </div>
       <div>
         <div class="card" style="padding:12px">
@@ -3269,6 +3281,7 @@ html body .tptools>label{display:flex!important;flex-direction:row!important;ali
   <p class="meta" id="wxdKicker" style="margin:0">Lesson weather</p>
   <h3 id="wxdTitle" style="font-size:26px;margin:2px 0 6px">Get WX for this lesson</h3>
   <p id="wxdWhy" style="margin:0 0 10px"></p>
+  <div class="wxnote" style="margin:0 0 10px"><b>Teaching aid only.</b> Not a weather briefing. Get an official briefing before every flight.</div>
   <div class="row"><input id="wxdHome" type="text" placeholder="Home airport, e.g. FRG" style="width:170px;letter-spacing:0"><input id="wxdRad" type="number" min="25" max="600" step="25" style="width:90px" aria-label="Radius NM"><span class="meta">NM around it</span></div>
   <button class="btn pri big" id="wxdAuto" style="width:100%;margin-top:10px">Get live weather</button>
   <details style="margin-top:10px"><summary class="meta">No connection to aviationweather.gov? Copy and paste instead</summary>
@@ -3953,6 +3966,7 @@ setInterval(() => { const n = new Date(), m = n.getHours() * 60 + n.getMinutes()
   document.querySelectorAll("[data-nowr]").forEach(c => { const [a, b] = c.dataset.nowr.split(",").map(Number), pct = (100 * (Math.max(a, Math.min(b, m)) - a) / (b - a)).toFixed(3) + "%", on = m >= a && m <= b, scope = c.classList.contains("wkday") ? c.closest(".wkgrid") : c;
     if (!scope) return; scope.querySelectorAll(".nowx").forEach(e => { e.style.left = pct; e.style.display = on ? "" : "none"; });
     scope.querySelectorAll(".nowpw").forEach(e => e.style.width = pct); scope.querySelectorAll(".nowtag").forEach(e => e.textContent = t); }); }, 30000);
+addEventListener("hashchange", e => { try { window.__wxFrom = new URL(e.oldURL).hash; } catch (er) {} });
 const cktMs = t => t ? (t.acc || 0) + (t.since ? Date.now() - t.since : 0) : 0;
 const cktIsFlt = rid => isFltId(rid) || !!(String(rid).startsWith("c:") && (((CKRS.find(c => "c:" + c.id === rid) || {}).data || {}).kind === "flight"));
 let CKT_MSG = "";
@@ -9920,9 +9934,11 @@ function renderBanner() {
 }
 function wxAge() { const a = Object.values(METARS).map(m => ageMin(m.time)).filter(x => x !== null); return a.length ? Math.min(...a) : null; }
 function renderWxControls() {
-  $("#presets").innerHTML = Object.entries(PRESETS).map(([k, p]) => `<button class="preset ${prefs.preset === k ? "on" : ""}" data-p="${k}">${esc(p.n)}</button>`).join("");
+  const wxGrp = (t, ks) => `<p class="wxg">${t}</p><div class="presets">${ks.filter(k => PRESETS[k]).map(k => `<button class="preset ${prefs.preset === k ? "on" : ""}" data-p="${k}">${esc(PRESETS[k].n)}</button>`).join("")}</div>`;
+  $("#presets").innerHTML = wxGrp("To practice in the air", ["xwind", "headwind", "calm", "gusty", "airwork"]) + wxGrp("To discuss on the ground", ["highda", "mvfr", "ifr", "carbice", "fog", "storms"]);
   const p = PRESETS[prefs.preset];
   $("#presetTasks").innerHTML = `<b>${esc(p.n)}</b> (ACS ${esc(p.tasks)}): ${esc(p.d)}`;
+  try { const bk = $("#wxBack"); if (bk) bk.hidden = !/^#lesson/.test(window.__wxFrom || ""); } catch (e) {}
   $("#presets").querySelectorAll(".preset").forEach(b => b.onclick = () => { prefs.preset = b.dataset.p; savePrefs(); renderWxControls(); renderWx(); renderBanner(); });
   const list = picked();
   $("#home").style.display = $("#radius").style.display = prefs.area === "near" ? "" : "none";
