@@ -10317,6 +10317,7 @@ async function renderStuLogbook(body, v) {
       <ul class="stulist bk2 sllist2">${fiveOf("log" + SLB.f, F[SLB.f]).map(i => i.src === "ins" ? insRow(i.z) : meRow(i.r)).join("")}</ul>${moreBtn("log" + SLB.f, F[SLB.f])}` : `<p class="meta">No flights yet. They show up here after each lesson.</p>`}</div>
     <div id="stuPrior"></div>`;
   wire();
+  stuSoloDue().then(due => { if ((SLB.tab || "log") !== "log" || !body.isConnected || !due.length || body.querySelector(".stusolo")) return; const h = body.querySelector(".slbtabs"); if (h) { h.insertAdjacentHTML("afterend", stuSoloDueHtml(due)); wireSoloDue(body, due); } });
   body.querySelectorAll("[data-slf]").forEach(b => b.onclick = () => { SLB.f = b.dataset.slf; renderStuLogbook(body, v); }); bindMore(body, () => renderStuLogbook(body, v));
   const xb = $("#slX"); if (xb) xb.onclick = () => downloadBlob(`Logbook ${today()}.xlsx`, logXlsx("Logbook", insRows));
   renderStuPrior($("#stuPrior"));
@@ -10427,12 +10428,19 @@ function stuHome2Html(v) {
       ${(v.heads || []).length ? sec("Heads up", v.heads.map(hd => `<div class="ofrow">${esc(hd.t)}</div>`).join(""), "s-unpaid") : ""}
       ${uiOn("stu.rules") ? rulesCardHtml("student", "ofsec rulesec") : ""}</div></div></div>`;
 }
+// a student endorsed for solo (61.87(n), current) enters the times for their own solo flights
+const soloEndorsed = () => ((STU && STU.view && STU.view.endorse) || []).some(e => /61\.87\(n\)/.test(e.cfr || "") && (!e.exp || e.exp >= today()));
+function stuSoloDueHtml(due) { return due.length ? `<section class="rentdue stusolo"><div class="rdhead"><b>Enter your solo times</b><span class="meta">${due.length === 1 ? "A solo flight is" : due.length + " solo flights are"} waiting for the Hobbs and tach. The time goes into your logbook as solo, for your instructor to accept.</span></div>
+  ${due.map(z => `<div class="rdrow"><span><b>${esc(new Date(z.starts).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }))}</b> ${hhmm(z.starts)}–${hhmm(z.ends)} · Solo</span><button class="btn pri" data-solofin="${esc(z.id)}">Enter times</button></div>`).join("")}</section>` : ""; }
+function wireSoloDue(root, due) { root.querySelectorAll("[data-solofin]").forEach(b => b.onclick = () => { const z = due.find(q => q.id === b.dataset.solofin); if (z) openRentFlight({ booking_id: z.id, aircraft_id: z.aircraft_id, starts: z.starts, ends: z.ends, tail: z.tail || "" }, true); }); }
+async function stuSoloDue() { if (!STU || !soloEndorsed()) return []; try { const { data } = await SB.from("bookings").select("*").eq("student_id", STU.student_id).eq("kind", "solo"); const lo = new Date(Date.now() - 30 * 864e5).toISOString(), now0 = new Date().toISOString();
+  return (data || []).filter(b => b.status === "booked" && b.aircraft_id && b.starts <= now0 && b.ends >= lo).sort((a, b) => a.starts.localeCompare(b.starts)); } catch (e) { return []; } }
 async function fillStuBooked(body) {
   const el = body.querySelector("#stuBkList"); if (!el) return; const sid = STU && STU.student_id; let up = [];
   let solo = []; try { const { data } = await SB.from("bookings").select("*").eq("student_id", sid); up = (data || []).filter(b => b.status === "booked" && b.ends > new Date().toISOString()).sort((a, b) => a.starts.localeCompare(b.starts)).slice(0, 5);
     const since = new Date(Date.now() - 3 * 864e5).toISOString(); solo = (data || []).filter(b => b.kind === "solo" && b.aircraft_id && b.status !== "cancelled" && b.starts >= since && b.starts <= new Date().toISOString()).sort((a, b) => b.starts.localeCompare(a.starts)); } catch (e) {}
   if (!el.isConnected) return; const box = el.parentElement;
-  if (solo.length && !body.querySelector("#stuFuel")) { el.insertAdjacentHTML("afterend", `<button type="button" class="btn ghost" id="stuFuel" style="margin-top:8px">Bought fuel on your solo? Log it</button>`); body.querySelector("#stuFuel").onclick = () => openFuelLog({ booking_id: solo[0].id, aircraft_id: solo[0].aircraft_id }); }
+  stuSoloDue().then(due => { const hero = body.querySelector("#stuHero"), old = body.querySelector(".stusolo"); if (old) old.remove(); if (!hero || !due.length) return; hero.insertAdjacentHTML("afterend", stuSoloDueHtml(due)); wireSoloDue(body, due); });
   const spell = iso => new Date(iso).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) + " at " + new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", hour12: !use24() });
   if (up[0]) { const hw = $("#stuHeroWhen"), ht = $("#stuHeroTag"), hx = $("#stuHeroWhat"), dd = Math.round((new Date(dayOf(up[0].starts) + "T12:00") - new Date(today() + "T12:00")) / 864e5); if (hw) hw.textContent = spell(up[0].starts); if (ht) ht.textContent = "Your next lesson · " + (dd === 0 ? "today" : dd === 1 ? "tomorrow" : "in " + dd + " days"); if (hx && up[0].lesson_title) hx.textContent = [up[0].lesson_title, Math.round((Date.parse(up[0].ends) - Date.parse(up[0].starts)) / 36e5 * 10) / 10 + " hours", hx.textContent.split(" · ").find(z => z.startsWith("with")) || ""].filter(Boolean).join(" · "); }
   const reqBtn = `<div class="ofrow"><button type="button" class="btn" data-reqles>Request a lesson</button></div>`;
@@ -13802,35 +13810,39 @@ function openRenterReq(r, cur) { if (!r) return; const get = {};
     try { const { data } = await SB.rpc("my_school_brand"); RENT.brand = data || RENT.brand; } catch (e) {} bkToast("Sent to the office."); fillRentStatus(); fillRentCur().catch(() => {}); if (typeof NEED_AFTER === "function") NEED_AFTER(); }, "Send"); get.ph = bindPhotoPick("rqP"); certPickWire(document, "rqc"); }
 // one rental: before takeoff the out numbers (confirm where the airplane's last flight ended, or type new ones),
 // after landing the in numbers and anything that didn't work. Report a problem any time.
-async function openRentFlight(z) { if (!z || !RENT) return; const br = RENT.brand || {}, get = {};
-  const tail = z.tail || (RENT.fleet.find(a => a.aircraft_id === z.aircraft_id) || {}).tail || "", started = Date.parse(z.starts) <= Date.now();
+async function openRentFlight(z, solo) { if (!z || !(RENT || (solo && STU))) return; const br = (solo ? STU.brand : RENT.brand) || {}, get = {}, scId = solo ? STU.school_id : RENT.school_id;
+  const tail = z.tail || ((solo ? [] : RENT.fleet).find(a => a.aircraft_id === z.aircraft_id) || {}).tail || "", started = Date.parse(z.starts) <= Date.now();
   const rep = () => { if (!z.aircraft_id) return alertMsg("This rental has no airplane on it. Call the office."); openSquawkReport({ dbId: z.aircraft_id, tail }, () => {}, true); };
   if (!started) { dlgShell(`Your rental: ${esc(tail)}`, `<p style="margin:0">${esc(fmtD(dayOf(z.starts)))} ${hhmm(z.starts)}–${hhmm(z.ends)}</p><p class="meta" style="margin:0">You enter the Hobbs and tach after you fly: open this rental again, or use "Enter times" on your dashboard.</p><div class="row"><button type="button" class="btn ghost xs" id="rfRep">Report a problem with ${esc(tail || "the airplane")}</button></div>`, async () => true, "Close"); $("#rfRep").onclick = rep; return; }
-  let m = {}; try { const { data } = await SB.rpc("renter_meters", { p_id: z.booking_id }); m = data || {}; } catch (e) {}
+  let m = {}; try { const { data } = await SB.rpc(solo ? "student_solo_meters" : "renter_meters", { p_id: z.booking_id }); m = data || {}; } catch (e) {}
+  if (solo && m.ok === false) return alertMsg("Entering solo times needs a current solo endorsement. Ask your instructor.");
   const f1 = v => v == null ? "" : (+v).toFixed(1), photo = br.hobbsCheck === "photo";
   const useBtn = (id, v) => v != null ? `<button type="button" class="btn xs ghost" data-uselast="${id}" data-v="${esc(f1(v))}" title="Where the airplane's last flight ended">Same as last: ${esc(f1(v))}</button>` : "";
-  const html = `<div class="bkform rfly"><p class="meta" style="margin:0">${esc(fmtD(dayOf(z.starts)))} ${hhmm(z.starts)}–${hhmm(z.ends)}${tail ? " · " + esc(tail) : ""}. The office checks these, then bills the rental.</p>
-    ${photo ? `<div class="rfphoto"><b>Take a picture of the tin</b><span class="meta">The school asks for a photo of the paper tin (or the Hobbs and tach) after every rental.</span>${photoPickHtml("rfPh", "Photo of the tin", true)}</div>` : ""}
+  const html = `<div class="bkform rfly"><p class="meta" style="margin:0">${esc(fmtD(dayOf(z.starts)))} ${hhmm(z.starts)}–${hhmm(z.ends)}${tail ? " · " + esc(tail) : ""}. ${solo ? "The office checks the times. The flight goes into your logbook as solo, for your instructor to accept." : "The office checks these, then bills the rental."}</p>
+    ${photo ? `<div class="rfphoto"><b>Take a picture of the tin</b><span class="meta">The school asks for a photo of the paper tin (or the Hobbs and tach) after every ${solo ? "solo flight" : "rental"}.</span>${photoPickHtml("rfPh", "Photo of the tin", true)}</div>` : ""}
     <div class="rftimes"><span></span><b>Out</b><b>In</b>
       <span class="meta">Hobbs</span><span class="uselast"><input id="rfHo" inputmode="decimal" value="${esc(f1(m.hobbs_out))}" aria-label="Hobbs out">${m.hobbs_out == null ? useBtn("rfHo", m.last_hobbs) : ""}</span><input id="rfHi" inputmode="decimal" aria-label="Hobbs in">
       <span class="meta">Tach${m.last_tach == null ? " (optional)" : ""}</span><span class="uselast"><input id="rfTo" inputmode="decimal" value="${esc(f1(m.tach_out))}" aria-label="Tach out">${m.tach_out == null ? useBtn("rfTo", m.last_tach) : ""}</span><input id="rfTi" inputmode="decimal" aria-label="Tach in"></div>
     <p class="meta" id="rfTot" style="margin:0">${m.last_hobbs != null && m.hobbs_out == null ? `"Same as last" fills in where the airplane's last flight ended. Check it matches the airplane.` : ""}</p>
+    ${solo ? `<div class="sgrid"><label class="meta">Day landings<input id="rfL" inputmode="numeric" maxlength="2"></label><label class="meta">Night landings<input id="rfNL" inputmode="numeric" maxlength="2"></label></div><label class="ckl" style="margin:0"><input type="checkbox" id="rfXC"> <span>This was a solo cross-country</span></label>` : ""}
     <div class="rffuel"><span class="meta"><b>Did you add fuel or oil on this flight?</b></span><div class="seg sm" role="radiogroup"><button type="button" class="on" data-rff="">No</button><button type="button" data-rff="fuel">Fuel</button><button type="button" data-rff="oil">Oil</button><button type="button" data-rff="both">Both</button></div></div>
     <label class="meta">Anything not working? (optional)<textarea id="rfSq" class="f" rows="2" maxlength="500" placeholder="e.g. Left fuel gauge reads low"></textarea></label>
     <div class="row"><button type="button" class="btn ghost xs" id="rfRep">Report a problem with ${esc(tail || "the airplane")}</button></div></div>`;
   const n = id => { const i = $(id); if (!i) return null; const v = String(i.value || "").trim(); if (!v) return null; const x = mxNum(v); if (x == null) throw new Error("Numbers only, like 2201.4."); return x; };
-  dlgShell(`Enter times: ${esc(tail)}`, html, async () => {
-    const ph = get.ph ? get.ph() : null; if (photo && !ph && !get.noPh) { get.noPh = true; throw new Error("No picture of the tin yet. Add it above. If you don't have it with you, tap Save times again and add it later from your Logbook."); }
+  dlgShell(`${solo ? "Enter solo times" : "Enter times"}${tail ? ": " + esc(tail) : ""}`, html, async () => {
+    const ph = get.ph ? get.ph() : null; if (photo && !ph && !get.noPh) { get.noPh = true; throw new Error(solo ? "No picture of the tin yet. Add it above. If you don't have it with you, tap Save times again and the office checks the tin." : "No picture of the tin yet. Add it above. If you don't have it with you, tap Save times again and add it later from your Logbook."); }
     const ho = n("#rfHo"), hi = n("#rfHi"), to = n("#rfTo"), ti = n("#rfTi");
     if (ho == null) throw new Error("Enter the Hobbs out, or tap Same as last if it matches the airplane."); if (hi == null) throw new Error("Enter the Hobbs in from the airplane.");
     if (hi < ho || (ti != null && to != null && ti < to)) throw new Error(`The "in" number can't be lower than the "out" number.`); if (hi - ho > 24) throw new Error("That's more than 24 hours. Check the numbers.");
     if ((to == null) !== (ti == null)) throw new Error("Enter both tach numbers, or neither.");
-    const { error } = await SB.rpc("renter_finish_booking", { p_id: z.booking_id, p_hobbs_out: ho, p_hobbs_in: hi, p_tach_out: to, p_tach_in: ti, p_squawk: String(($("#rfSq") || {}).value || "").replace(/[<>]/g, "").trim().slice(0, 500) });
+    const sq = String(($("#rfSq") || {}).value || "").replace(/[<>]/g, "").trim().slice(0, 500), cnt = id => { const v = String(($(id) || {}).value || "").trim(); if (!v) return 0; const x = +v; if (!Number.isInteger(x) || x < 0 || x > 99) throw new Error("Landings: a whole number."); return x; };
+    const { error } = solo ? await SB.rpc("student_finish_solo", { p_id: z.booking_id, p_hobbs_out: ho, p_hobbs_in: hi, p_tach_out: to, p_tach_in: ti, p_ldg: cnt("#rfL"), p_nldg: cnt("#rfNL"), p_xc: !!($("#rfXC") || {}).checked, p_squawk: sq })
+      : await SB.rpc("renter_finish_booking", { p_id: z.booking_id, p_hobbs_out: ho, p_hobbs_in: hi, p_tach_out: to, p_tach_in: ti, p_squawk: sq });
     if (error) throw new Error(/renter_finish|function|schema cache/i.test(error.message || "") ? "Entering times needs the school's latest update. Call the office." : errText(error));
-    if (ph) { try { await savePhoto("hobbs", z.booking_id, ph, RENT.school_id); } catch (e) {} }
-    bkToast(photo && !ph ? "Saved. Add the tin photo later from your Logbook." : "Thanks. The office checks it, then bills it."); await renderRenterApp();
+    if (ph) { try { await savePhoto("hobbs", z.booking_id, ph, scId); } catch (e) {} }
+    bkToast(solo ? "Saved. Your solo time is in your logbook for your instructor to accept." : photo && !ph ? "Saved. Add the tin photo later from your Logbook." : "Thanks. The office checks it, then bills it."); if (solo) renderStudentApp(); else await renderRenterApp();
     // fuel or oil goes with this flight: the log opens right away, tied to it
-    const ff = get.ff || ""; if (ff) setTimeout(() => openFuelLog({ booking_id: z.booking_id, aircraft_id: z.aircraft_id, kind: ff === "oil" ? "oil" : "fuel", done: ff === "both" ? () => setTimeout(() => openFuelLog({ booking_id: z.booking_id, aircraft_id: z.aircraft_id, kind: "oil" }), 300) : null }), 300);
+    const ff = get.ff || ""; if (ff) setTimeout(() => openFuelLog({ booking_id: z.booking_id, aircraft_id: z.aircraft_id, school: scId, kind: ff === "oil" ? "oil" : "fuel", done: ff === "both" ? () => setTimeout(() => openFuelLog({ booking_id: z.booking_id, aircraft_id: z.aircraft_id, school: scId, kind: "oil" }), 300) : null }), 300);
   }, "Save times");
   document.querySelectorAll("[data-rff]").forEach(b => b.onclick = () => { get.ff = b.dataset.rff; document.querySelectorAll("[data-rff]").forEach(x => x.classList.toggle("on", x === b)); });
   if ($("#rfPh")) get.ph = bindPhotoPick("rfPh");

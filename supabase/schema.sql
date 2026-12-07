@@ -7598,3 +7598,57 @@ begin
 end $$;
 revoke all on function public.renter_busy(date, date) from public, anon;
 grant execute on function public.renter_busy(date, date) to authenticated;
+
+-- Part 68 (2.3): a student endorsed for solo (a 90-day solo endorsement, 61.87(n), in the last 90 days) enters the
+-- times for their own solo flights, like a renter: Hobbs and tach out and in, landings, cross-country, anything that
+-- didn't work. The flight is closed out for the office to check, and the time lands in their logbook as solo,
+-- waiting for their instructor to accept. Students without a current solo endorsement can't.
+create or replace function public.student_solo_ok(p_student uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from students s, jsonb_array_elements(case when jsonb_typeof(s.notes->'end') = 'array' then s.notes->'end' else '[]'::jsonb end) e
+    where s.id = p_student and e->>'type' = 'solo90' and (e->>'date') ~ '^\d{4}-\d{2}-\d{2}$' and (e->>'date')::date between current_date - 90 and current_date);
+$$;
+revoke all on function public.student_solo_ok(uuid) from public, anon;
+grant execute on function public.student_solo_ok(uuid) to authenticated;
+create or replace function public.student_solo_meters(p_id uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare b bookings; l record; sid uuid := public.my_student();
+begin
+  select * into b from bookings where id = p_id;
+  if not found or sid is null or b.student_id is distinct from sid or b.kind <> 'solo' then raise exception 'Not allowed'; end if;
+  select x.hobbs_in, x.tach_in into l from bookings x where x.aircraft_id = b.aircraft_id and x.id <> b.id and x.status = 'done' and x.starts < b.starts and (x.hobbs_in is not null or x.tach_in is not null) order by x.starts desc limit 1;
+  return jsonb_build_object('hobbs_out', b.hobbs_out, 'tach_out', b.tach_out, 'status', b.status, 'last_hobbs', l.hobbs_in, 'last_tach', l.tach_in, 'ok', public.student_solo_ok(sid));
+end $$;
+revoke all on function public.student_solo_meters(uuid) from public, anon;
+grant execute on function public.student_solo_meters(uuid) to authenticated;
+create or replace function public.student_finish_solo(p_id uuid, p_hobbs_out numeric, p_hobbs_in numeric, p_tach_out numeric, p_tach_in numeric, p_ldg int, p_nldg int, p_xc boolean, p_squawk text) returns void
+language plpgsql security definer set search_path = public as $$
+declare b bookings; sid uuid := public.my_student(); st students; m record; tl text; h numeric; hrs jsonb;
+begin
+  select * into b from bookings where id = p_id for update;
+  if not found or sid is null or b.student_id is distinct from sid or b.kind <> 'solo' then raise exception 'Not allowed'; end if;
+  if not public.student_solo_ok(sid) then raise exception 'You need a current solo endorsement to enter solo times. Ask your instructor.'; end if;
+  if b.status <> 'booked' then raise exception 'That flight is already finished.'; end if;
+  if b.starts > now() then raise exception 'Enter the times after you land.'; end if;
+  if p_hobbs_out is null or p_hobbs_in is null then raise exception 'Enter the Hobbs out and in.'; end if;
+  if (p_tach_out is null) <> (p_tach_in is null) then raise exception 'Enter both tach numbers, or neither.'; end if;
+  if p_hobbs_in < p_hobbs_out or p_tach_in < p_tach_out then raise exception 'The "in" number can''t be lower than the "out" number.'; end if;
+  if p_hobbs_in - p_hobbs_out > 12 then raise exception 'That''s more than 12 hours. Check the numbers.'; end if;
+  if coalesce(p_ldg, 0) < 0 or coalesce(p_ldg, 0) > 99 or coalesce(p_nldg, 0) < 0 or coalesce(p_nldg, 0) > 99 then raise exception 'Check the landings.'; end if;
+  perform set_config('ckr.hobbs', 'on', true);
+  update bookings set status = 'done', hobbs_out = p_hobbs_out, hobbs_in = p_hobbs_in, tach_out = p_tach_out, tach_in = p_tach_in, instr_hours = 0,
+    completed_by = auth.uid(), completed_at = now(), hobbs_checked_at = null, hobbs_checked_by = null where id = p_id;
+  perform set_config('ckr.hobbs', '', true);
+  select * into st from students where id = sid; select data->>'tail' into tl from aircraft where id = b.aircraft_id;
+  h := round(p_hobbs_in - p_hobbs_out, 1);
+  hrs := jsonb_strip_nulls(jsonb_build_object('total', h, 'solo', h, 'soloxc', case when p_xc then h end, 'ldg', nullif(coalesce(p_ldg, 0), 0), 'nldg', nullif(coalesce(p_nldg, 0), 0)));
+  if h > 0 then insert into student_log (student_id, school_id, day, aircraft, hrs, remarks, status) values (sid, b.school_id, b.starts::date, coalesce(tl, ''), hrs, 'Solo flight (times entered from the schedule)', 'pending'); end if;
+  if char_length(trim(coalesce(p_squawk, ''))) >= 3 and b.aircraft_id is not null then
+    insert into squawks (school_id, aircraft_id, text, reported_by) values (b.school_id, b.aircraft_id, left(trim(p_squawk), 500), auth.uid());
+  end if;
+  for m in select distinct x.user_id from members x where x.school_id = b.school_id and x.active and (x.role in ('admin', 'office') or 'office' = any(x.also) or x.user_id = st.created_by or x.user_id = b.instructor_id) loop
+    perform public.notify(b.school_id, m.user_id, 'hobbs', coalesce(st.name, 'A student') || ' finished a solo flight', case when char_length(trim(coalesce(p_squawk, ''))) >= 3 then 'Squawk: ' || left(trim(p_squawk), 200) else 'Hobbs ' || p_hobbs_out || '–' || p_hobbs_in || '. The solo time is in their logbook for you to accept.' end, jsonb_build_object('booking', b.id));
+  end loop;
+end $$;
+revoke all on function public.student_finish_solo(uuid, numeric, numeric, numeric, numeric, int, int, boolean, text) from public, anon;
+grant execute on function public.student_finish_solo(uuid, numeric, numeric, numeric, numeric, int, int, boolean, text) to authenticated;
