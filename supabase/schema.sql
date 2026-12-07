@@ -7893,6 +7893,11 @@ begin
      and coalesce((select s.settings->'fuel'->>'pilotPay' from schools s where s.id = new.school_id), 'credit') = 'off' then
     raise exception 'This school doesn''t pay pilots back for fuel or oil. Ask the office if you''re not sure.';
   end if;
+  -- students don't ask to be paid back (they don't rent on their own); renters and staff do
+  if new.source = 'pilot' and new.paid_with = 'own_money' and not public.is_staff(new.school_id) and public.my_student() is not null
+     and not exists (select 1 from people p where p.school_id = new.school_id and p.id = public.my_person() and exists (select 1 from unnest(coalesce(p.tags, '{}')) t where lower(trim(t)) = 'renter')) then
+    raise exception 'Students don''t pay for fuel themselves. Ask your instructor or the office.';
+  end if;
   -- a pay-back request always comes with a copy of the receipt: a photo, or a link to the emailed one
   if new.source = 'pilot' and new.paid_with = 'own_money' and not public.is_staff(new.school_id) and coalesce(new.receipt_status, 'none') not in ('photo', 'link') then
     raise exception 'Add a photo of the receipt, or a link to the emailed receipt.';
