@@ -2867,6 +2867,15 @@ html body header.top>#passTop::before,html body header.top>#passTop::after{displ
 .trfound{background:#f6f7f9;border-radius:10px;padding:9px 12px;font-size:14px}.trfound .meta{display:block;margin-top:2px}
 .trhrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}.trf.got{border-color:#12b76a!important;background:#f3fbf6}
 .trmore summary{cursor:pointer;font-size:13.5px;color:#4f46e5}.trmore ul{margin:6px 0 0;padding-left:18px;font-size:13px;max-height:160px;overflow:auto}
+.lmenu:has(#dManage){min-width:220px;padding:6px!important;display:grid!important;gap:2px!important}
+.lmenu:has(#dManage)>button,.lmenu:has(#dManage)>.modesw{display:flex!important;align-items:center;gap:8px;width:100%;text-align:left!important;justify-content:flex-start!important;padding:9px 10px!important;border:0!important;border-radius:8px!important;background:none!important;color:inherit!important;font:500 14px/1.3 inherit!important;min-height:0!important;box-shadow:none!important;white-space:normal}
+.lmenu:has(#dManage)>button:hover,.lmenu:has(#dManage)>.modesw:hover{background:#f3f4f6!important}
+.lmenu:has(#dManage)>.modesw input{width:16px;height:16px;margin:0}
+.lmenu:has(#dManage)>#dManage{border-top:1px solid #eceef2!important;border-radius:0 0 8px 8px!important;margin-top:2px}
+.trsec{border:1px solid #e6e8ee;border-radius:12px;padding:12px 14px;display:grid;gap:8px}.trsec h4{margin:0;font-size:15px;display:flex;align-items:center;gap:8px}.trsec h4 span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#4f46e5;color:#fff;font-size:12px}.trsec>.meta{margin:0}
+.trend{display:grid;gap:4px;max-height:240px;overflow:auto}.trendr{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px;align-items:center;padding:4px 6px;border-radius:8px}.trendr.got{background:#f3fbf6}.trendr label{display:flex;gap:8px;align-items:center;font-size:13.5px}.trendr input[type=date]{min-height:34px;padding:2px 6px}
+@media (max-width:560px){.trendr{grid-template-columns:1fr}}
+select.got{border-color:#12b76a!important;background-color:#f3fbf6}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -3503,11 +3512,21 @@ function parseTrainingReport(t) {
   const nm = t.match(/(?:[Ss]tudent(?:[ \t]+[Nn]ame)?|STUDENT(?:[ \t]+NAME)?|[Nn]ame|NAME|[Tt]rainee|[Pp]ilot)[ \t]*[:\-][ \t]*([A-Z][A-Za-z.'\-]+(?:[ \t]+[A-Z][A-Za-z.'\-]+){1,3})/); if (nm) o.name = nm[1].trim();
   const em = t.match(/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/); if (em) o.email = em[0];
   const ph = t.match(/(?:\+?1[\s.\-]?)?\(?\d{3}\)?[\s.\-]\d{3}[\s.\-]\d{4}/); if (ph) o.phone = ph[0].trim();
-  const g = t.match(/\b(private pilot|instrument(?: rating)?|commercial(?: pilot)?|sport pilot|recreational pilot|flight instructor|CFII?|multi[\s-]?engine|ATP)\b/i);
+  const GRE = /\b(private pilot|PPL|instrument rating|IR|commercial(?: pilot)?|CPL|sport pilot|recreational pilot|flight instructor|CFII?|multi[\s-]?engine|ATP|instrument)\b/, gm = lines.slice(0, 12).join("\n").match(GRE) || t.match(new RegExp(GRE.source, "i")), g = gm ? [gm[0], gm[1].replace(/^PPL$/, "private pilot").replace(/^IR$/, "instrument rating").replace(/^CPL$/, "commercial")] : null;
   if (g) { const v = g[1].toLowerCase(); o.goal = /private/.test(v) ? "Private pilot" : /instrument|cfii/.test(v) && !/flight instructor/.test(v) && v !== "cfi" ? "Instrument rating" : /commercial/.test(v) ? "Commercial pilot" : /sport/.test(v) ? "Sport pilot" : /recreational/.test(v) ? "Recreational pilot" : /instructor|cfi/.test(v) ? "Flight instructor" : /multi/.test(v) ? "Multi-engine" : "ATP"; }
   // hours: a label followed (on the same line) by a number like 12.3
   lines.forEach(l => TR_HRS.forEach(([k, re]) => { if (o[k] != null) return; const m = l.match(re); if (!m) return; const after = l.slice(m.index + m[0].length).match(/[:\s]*(\d{1,5}(?:\.\d{1,2})?)\b/); if (after && +after[1] < 30000) o[k] = after[1]; }));
   if (o.nightLdg && o.nightDual === o.nightLdg) delete o.nightDual;
+  // our own training record: a header row of hour names with the numbers on the next line
+  const tr = t.match(/Training record:\s*([A-Z][^\n]{1,60})/); if (tr) { o._ours = true; o.name = tr[1].trim(); }
+  lines.forEach((l, i) => { if (!/\bDual\b/.test(l) || !/\bSolo\b/.test(l) || !/Total flight/i.test(l)) return; const v = (lines[i + 1] || "").match(/\d+(?:\.\d+)?/g) || [];
+    const ks = ["dual", "solo", "xcDual", "xcSolo", "nightDual", "inst", "_sim", "_ground", "total"]; if (v.length >= 9) ks.forEach((k, j) => { if (!k.startsWith("_")) o[k] = v[j]; }); });
+  // lesson codes marked done (GND 3, FLT 12 …): ours puts "Done" a line or two below the code
+  o._codes = []; lines.forEach((l, i) => { const m = l.match(/^([A-Z]{2,5}\s?\d{1,3}[A-Za-z]?)\s*[·:\-]/); if (!m) return; const near = [l, lines[i + 1] || "", lines[i + 2] || ""].join(" "); if (/\b(Done|Credited|Done before|Complete|Satisfactory)\b/.test(near) && !/Not started|In progress|Incomplete/.test(near)) o._codes.push(m[1].replace(/\s+/g, " ").toUpperCase()); });
+  // endorsements by their regulation (61.87(b) …), with the date on the same line
+  o._end = []; const eh = lines.findIndex(l => /^endorsements?\b/i.test(l)), eLines = eh >= 0 ? lines.slice(eh + 1) : lines; ENDORSE_TYPES.forEach(([id, label]) => { if (id === "other") return; const refs = (label.match(/6\d\.\d+\([a-z]\)(?:\(\d\))?/g) || []); if (!refs.length) return;
+    const l = eLines.find(z => refs.some(r => z.replace(/\s+/g, "").includes(r))); if (!l) return; const d = l.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})|(\d{4})-(\d{2})-(\d{2})/);
+    let iso = ""; if (d) iso = d[4] ? `${d[4]}-${d[5]}-${d[6]}` : `${d[3].length === 2 ? "20" + d[3] : d[3]}-${d[1].padStart(2, "0")}-${d[2].padStart(2, "0")}`; if (!o._end.some(e => e.type === id)) o._end.push({ type: id, date: iso && iso <= today() ? iso : "" }); });
   const lessons = lines.filter(l => /\b(lesson|flight|ground|stage)\s*#?\s*\d+/i.test(l) && /(complete|satisfactory|\bsat\b|passed|\bS\b|done|✓)/i.test(l) && !/incomplete|unsat/i.test(l));
   const ends = lines.filter(l => /endorse|61\.8[79]|61\.93|61\.31|solo cross|\bA\.\d{1,2}\b/i.test(l) && !/^endorsements?:?$/i.test(l)).slice(0, 8);
   const dates = (t.match(/\b(\d{1,2}\/\d{1,2}\/\d{2,4}|\d{4}-\d{2}-\d{2})\b/g) || []);
@@ -3517,39 +3536,68 @@ function parseTrainingReport(t) {
   return o;
 }
 function openReportImport() {
-  const admin = caps().admin, tea = MEMBERS.filter(TEACHER), meT = tea.find(m => m.user_id === ME);
-  const F = [["name", "Name", "text"], ["email", "Email", "email"], ["phone", "Phone", "tel"], ["goal", "Working toward", "text"]], H = [["total", "Total"], ["dual", "Dual received"], ["solo", "Solo"], ["pic", "PIC"], ["xcDual", "Cross-country dual"], ["xcSolo", "Cross-country solo"], ["nightDual", "Night"], ["nightLdg", "Night landings"], ["inst", "Instrument"]];
+  const admin = caps().admin, tea = MEMBERS.filter(TEACHER), syls = SYLLABI.filter(z => !z.archived && (!z.owner || z.owner === ME)).sort((a, b) => (b.owner === ME) - (a.owner === ME));
+  const F = [["name", "Name", "text"], ["email", "Email", "email"], ["phone", "Phone", "tel"], ["goal", "Working toward", "text"]];
+  const H = [["dual", "Dual received"], ["solo", "Solo"], ["xcDual", "Dual cross-country"], ["xcSolo", "Solo cross-country"], ["nightDual", "Night"], ["nightLdg", "Night landings"], ["inst", "Instrument"], ["pic", "PIC"], ["total", "Total"]];
   let R = null, src = "";
-  const form = () => `<div class="trfound"><b>${esc(src)}</b> <span class="meta">${Object.keys(R).filter(k => !k.startsWith("_") && k !== "note" && R[k]).length} things found. Check them and fill any gaps; nothing is added until you press Add student.</span></div>
-    <div class="sgrid">${F.map(([k, n, ty]) => `<label class="meta">${n}<input class="f trf ${R[k] ? "got" : ""}" data-tr="${k}" type="${ty}" value="${esc(R[k] || "")}"></label>`).join("")}
-      <label class="meta">Instructor<select id="trIns" class="f">${tea.map(m => `<option value="${esc(m.display_name)}" ${m.user_id === ME ? "selected" : ""}>${esc(m.display_name)}</option>`).join("")}</select></label></div>
-    <p class="meta" style="margin:6px 0 0"><b>Hours already flown</b></p>
-    <div class="trhrs">${H.map(([k, n]) => `<label class="meta">${n}<input class="f trf ${R[k] ? "got" : ""}" data-tr="${k}" inputmode="decimal" value="${esc(R[k] || "")}"></label>`).join("")}</div>
-    <label class="meta">Note on their record<textarea class="f" data-tr="note" rows="3" maxlength="300">${esc(R.note || "")}</textarea></label>
-    ${R._lessons.length ? `<details class="trmore"><summary>${R._lessons.length} completed lessons found</summary><ul>${R._lessons.slice(0, 40).map(l => `<li>${esc(l.slice(0, 120))}</li>`).join("")}</ul></details>` : ""}
-    <p class="meta" style="margin:0"><button type="button" class="linkbtn" id="trAgain">Use a different report</button></p>`;
-  const pick = () => `<p class="meta" style="margin:0">Bring a student over from another school or app. Choose their training report (PDF) and we'll fill in their name, contact details, hours and completed lessons for you to check.</p>
-    <label class="trdrop"><input type="file" id="trFile" accept=".pdf,application/pdf,.txt,.csv,text/plain" hidden><b>Choose the training report</b><span class="meta">PDF or text file</span></label>
-    <details class="trmore"><summary>No file? Paste the report text instead</summary><textarea id="trPaste" class="f" rows="5" placeholder="Paste the report here"></textarea><button type="button" class="btn xs" id="trPasteGo" style="margin-top:6px">Read it</button></details>
+  const sylFor = () => { if (!syls.length) return null; if (R && R._codes && R._codes.length) { let best = null, n = 0; syls.forEach(y => { const c = planLessons(y, { L: {} }).filter(l => l.code && R._codes.includes(String(l.code).toUpperCase())).length; if (c > n) { n = c; best = y; } }); if (best) return best; }
+    const g = String((R && R.goal) || "").toLowerCase(); return syls.find(y => g && (/instrument/.test(g) ? /\bir\b|instrument/i.test(y.name) : /private/.test(g) ? /ppl|private/i.test(y.name) : false)) || syls[0]; };
+  const lastFor = y => { if (!y || !R || !R._codes || !R._codes.length) return ""; const ls = planLessons(y, { L: {} }); let k = -1; ls.forEach((l, i) => { if (l.code && R._codes.includes(String(l.code).toUpperCase())) k = i; }); return k >= 0 ? ls[k].id : ""; };
+  const lesOpts = (y, sel) => `<option value="">Not started yet</option>${y ? planLessons(y, { L: {} }).filter(l => !l.gate).map(l => `<option value="${esc(l.id)}" ${sel === l.id ? "selected" : ""}>${esc((l.code ? l.code + ": " : "") + l.title)}</option>`).join("") : ""}`;
+  const got = k => R && R[k] ? "got" : "";
+  const form = () => { const y = sylFor(), last = lastFor(y), endGot = (R && R._end) || [];
+    return `${src ? `<div class="trfound"><b>${esc(src)}</b><span class="meta">${R._ours ? "A Clearing Turn training record. " : ""}What we found is outlined in green. Check it and fill any gaps; nothing is added until you press Add student.</span></div>` : `<p class="meta" style="margin:0">Fill in what you know. Anything left blank can be added later from the student's page.</p>`}
+    <section class="trsec"><h4><span>1</span>Who they are</h4><div class="sgrid">${F.map(([k, n, ty]) => `<label class="meta">${n}<input class="f trf ${got(k)}" data-tr="${k}" type="${ty}" value="${esc((R && R[k]) || "")}"></label>`).join("")}
+      <label class="meta">Their instructor here<select id="trIns" class="f">${tea.map(m => `<option value="${esc(m.display_name)}" ${m.user_id === ME ? "selected" : ""}>${esc(m.display_name)}</option>`).join("")}</select></label></div></section>
+    <section class="trsec"><h4><span>2</span>Hours they've already flown</h4><p class="meta">From their logbook or the old school's records. Leave a box blank if you don't know it.</p><div class="trhrs">${H.map(([k, n]) => `<label class="meta">${n}<input class="f trf ${got(k)}" data-tr="${k}" inputmode="decimal" value="${esc((R && R[k]) || "")}"></label>`).join("")}</div></section>
+    <section class="trsec"><h4><span>3</span>Where they are in training</h4>${syls.length ? `<div class="sgrid"><label class="meta">Syllabus<select id="trSyl" class="f">${syls.map(z => `<option value="${esc(z.id)}" ${y && y.id === z.id ? "selected" : ""}>${esc(z.name)}</option>`).join("")}</select></label>
+      <label class="meta">Last lesson they've finished<select id="trLast" class="f ${last ? "got" : ""}">${lesOpts(y, last)}</select></label></div>
+      <p class="meta" id="trLastNote">${last ? "Found in the report. " : ""}Every lesson up to and including this one is marked <b>Done before</b> (credited), so their next lesson is the one after it. You can change any of them later.</p>
+      ${R && R._lessons && R._lessons.length && !R._ours ? `<details class="trmore"><summary>Their report lists ${R._lessons.length} completed lessons</summary><ul>${R._lessons.slice(0, 40).map(l => `<li>${esc(l.slice(0, 120))}</li>`).join("")}</ul></details>` : ""}` : `<p class="meta">Set up a syllabus first (Training), then credit their lessons from the training plan.</p>`}</section>
+    <section class="trsec"><h4><span>4</span>Endorsements they already hold</h4><p class="meta">Tick the ones in their logbook and add the date each was signed.</p>
+      <div class="trend">${ENDORSE_TYPES.filter(t => !["other", "xc-flight", "retest"].includes(t[0])).map(([id, label]) => { const e = endGot.find(z => z.type === id); return `<div class="trendr ${e ? "got" : ""}"><label><input type="checkbox" data-tre="${id}" ${e ? "checked" : ""}> ${esc(label)}</label><input type="date" class="f" data-tred="${id}" max="${today()}" value="${esc((e && e.date) || "")}" aria-label="Date signed"></div>`; }).join("")}</div></section>
+    <label class="meta">Note on their record<textarea class="f" data-tr="note" rows="2" maxlength="300">${esc((R && R.note) || "")}</textarea></label>
+    <p class="meta" style="margin:0"><button type="button" class="linkbtn" id="trAgain">${src ? "Use a different report" : "Back"}</button></p>`; };
+  const pick = () => `<p class="meta" style="margin:0">Bring a transfer student over and get them caught up: who they are, the hours they've flown, where they are in the syllabus, and the endorsements they hold.</p>
+    <label class="trdrop"><input type="file" id="trFile" accept=".pdf,application/pdf,.txt,.csv,text/plain" hidden><b>Choose their training report</b><span class="meta">A PDF from their old school or app, or a Clearing Turn training record. We fill in what we can and you check it.</span></label>
+    <button type="button" class="btn" id="trHand" style="justify-self:start">No report? Enter it by hand</button>
+    <details class="trmore"><summary>Paste the report text instead</summary><textarea id="trPaste" class="f" rows="5" placeholder="Paste the report here"></textarea><button type="button" class="btn xs" id="trPasteGo" style="margin-top:6px">Read it</button></details>
     ${admin ? `<p class="meta" style="margin:0">Moving a whole list from a spreadsheet? <button type="button" class="linkbtn" id="trCsv">Import a spreadsheet instead</button></p>` : ""}
     <p class="msg err" id="trErr"></p>`;
-  dlgShell("Import a student", `<div id="trBox">${pick()}</div>`, async () => {
-    if (!R) throw new Error("Choose a training report first.");
+  dlgShell("Import a student", `<div id="trBox" style="display:grid;gap:10px">${pick()}</div>`, async () => {
+    if (!R) throw new Error("Choose a training report or enter it by hand.");
     const row = {}; document.querySelectorAll("[data-tr]").forEach(i => { const v = String(i.value || "").replace(/[<>]/g, "").trim(); if (v) row[i.dataset.tr] = v; });
-    if (!row.name || row.name.length < 2) throw new Error("Add the student's name."); for (const [k, n] of H) if (row[k] && !/^\d+(\.\d+)?$/.test(row[k])) throw new Error(`${n} must be a number of hours, like 12.5.`);
-    row.instructor = $("#trIns").value || (meT || {}).display_name || "";
+    if (!row.name || row.name.length < 2) throw new Error("Add the student's name."); for (const [k, n] of H) if (row[k] && !/^\d+(\.\d+)?$/.test(row[k])) throw new Error(`${n} must be a number, like 12.5.`);
+    const ends = [...document.querySelectorAll("[data-tre]:checked")].map(c => ({ type: c.dataset.tre, date: (document.querySelector(`[data-tred="${c.dataset.tre}"]`) || {}).value || "" }));
+    if (ends.some(e => e.date > today())) throw new Error("An endorsement date can't be in the future.");
+    row.instructor = $("#trIns").value || ""; const before = new Set(STUDENTS.map(z => z.id));
     const { error } = await SB.rpc("import_students", { p_school: school().id, p_rows: [row] });
     if (error) throw new Error(/only an owner|import_students|function|schema cache/i.test(error.message || "") ? "Importing as an instructor needs the latest database update (Part 74 of schema.sql)." : errText(error));
-    try { await loadStudents(); } catch (e) {} try { renderHome(); } catch (e) {} bkToast(`${esc(row.name)} added, with their earlier hours on their record.`);
+    try { await loadStudents(); } catch (e) {}
+    const x = STUDENTS.filter(z => !before.has(z.id) && z.name === row.name.slice(0, 80)).pop() || STUDENTS.filter(z => !before.has(z.id)).pop(); const warn = [];
+    if (x) { const yid = ($("#trSyl") || {}).value, lid = ($("#trLast") || {}).value, y = syls.find(z => z.id === yid);
+      if (y) { const plan = { L: {}, R: {}, U: [], order: null, at: Date.now() }; if (lid) creditThrough(y, plan, lid);
+        const P = { dual: row.dual, solo: row.solo, xc: row.xcDual, soloxc: row.xcSolo, night: row.nightDual, inst: row.inst }, hrs = {}; Object.keys(P).forEach(k => { if (+P[k] > 0) hrs[k] = +P[k]; });
+        if (Object.keys(hrs).length) plan.P = { hrs, asof: today(), src: src ? "school" : "logbook", note: src ? "From " + src : "", by: ME, at: Date.now() };
+        const r = await SB.from("student_plans").upsert({ student_id: x.id, syllabus_id: y.id, data: plan, updated_at: new Date().toISOString(), updated_by: ME });
+        if (r.error) warn.push("the training plan"); else { const ap = store.get("ckr:activePlan", {}); ap[x.id] = y.id; store.set("ckr:activePlan", ap); } }
+      if (ends.length) { try { await changeNotes(x, n => { ends.forEach(e => (n.end = n.end || []).push({ id: uid8() + uid8(), type: e.type, date: e.date || today(), exp: "", note: "Held before joining (imported)" + (e.date ? "" : "; date not known"), by: ME, at: Date.now() })); }); } catch (e) { warn.push("the endorsements"); } } }
+    try { renderHome(); } catch (e) {}
+    bkToast(`${esc(row.name)} added${warn.length ? `, but ${warn.join(" and ")} didn't save. Add ${warn.length > 1 ? "them" : "it"} from their page.` : " and caught up."} <button class="linkbtn" id="trOpen">Open</button>`);
+    const op = $("#trOpen"); if (op && x) op.onclick = () => openStudent(x.id, "student");
   }, "Add student");
   const save = $("#dsSave"); save.hidden = true;
-  const read = async (text, name) => { const box = $("#trBox"); R = parseTrainingReport(text); src = name; if (!R.name && !Object.keys(R).some(k => !k.startsWith("_") && k !== "note" && R[k])) { $("#trErr").textContent = "Couldn't read anything useful from that report. Try pasting its text, or add the student by hand."; R = null; return; }
-    box.innerHTML = form(); save.hidden = false; $("#trAgain").onclick = () => { R = null; box.innerHTML = pick(); save.hidden = true; bind(); }; };
+  const showForm = () => { const box = $("#trBox"); box.innerHTML = form(); save.hidden = false;
+    $("#trAgain").onclick = () => { R = null; src = ""; box.innerHTML = pick(); save.hidden = true; bind(); };
+    const sy = $("#trSyl"); if (sy) sy.onchange = () => { const y = syls.find(z => z.id === sy.value); $("#trLast").innerHTML = lesOpts(y, lastFor(y)); };
+    document.querySelectorAll("[data-tred]").forEach(d => d.oninput = () => { const c = document.querySelector(`[data-tre="${d.dataset.tred}"]`); if (c && d.value) c.checked = true; }); };
+  const read = async (text, name) => { R = parseTrainingReport(text); src = name; if (!R.name && !Object.keys(R).some(k => !k.startsWith("_") && k !== "note" && R[k])) { $("#trErr").textContent = "Couldn't read anything useful from that report. Try pasting its text, or enter it by hand."; R = null; return; } showForm(); };
   const bind = () => { const fi = $("#trFile"); if (fi) fi.onchange = async () => { const f = fi.files[0]; if (!f) return; if (f.size > 15e6) { $("#trErr").textContent = "That file is too big (15 MB at most)."; return; }
-      $("#trErr").textContent = "Reading…"; try { const t = /pdf$/i.test(f.name) || f.type === "application/pdf" ? await pdfText(f) : await f.text(); $("#trErr").textContent = ""; await read(t, f.name); } catch (e) { $("#trErr").textContent = "Couldn't open that file. If it's a scanned picture rather than text, paste what it says or add the student by hand."; } };
+      $("#trErr").textContent = "Reading…"; try { const t = /pdf$/i.test(f.name) || f.type === "application/pdf" ? await pdfText(f) : await f.text(); $("#trErr").textContent = ""; await read(t, f.name); } catch (e) { $("#trErr").textContent = "Couldn't open that file. If it's a scanned picture rather than text, paste what it says or enter it by hand."; } };
+    $("#trHand").onclick = () => { R = { _codes: [], _end: [], _lessons: [] }; src = ""; showForm(); };
     const pg = $("#trPasteGo"); if (pg) pg.onclick = () => read($("#trPaste").value, "Pasted report");
     const cs = $("#trCsv"); if (cs) cs.onclick = () => { $("#shareDlg").classList.remove("on"); store.set("ckr:setcat", "school"); store.set("ckr:sct", "setup"); location.hash = "school"; }; };
-  bind();
+  bind(); if (!SYL_LOADED) loadSyllabi().then(() => { syls.splice(0, syls.length, ...SYLLABI.filter(z => !z.archived && (!z.owner || z.owner === ME))); }).catch(() => {});
 }
 async function addStudent(name, goal) {
   const sc = school();
@@ -4638,14 +4686,16 @@ async function renderDash() {
     t += `\nNEEDS ANOTHER LOOK\n`; weak.forEach(w => t += `  [${(ROUTE_NAMES[w.r] || "").split(":")[0]} ${w.code || w.z.t.code}] ${GL[w.rec.g]}: ${w.z.q.q}${w.rec.n ? "\n     Note: " + w.rec.n : ""}\n`); if (!weak.length) t += "  None\n";
     return t;
   };
-  $("#dCopy").onclick = async () => { try { await navigator.clipboard.writeText(text()); $("#dMsg").textContent = "Copied. Paste it into your lesson notes or a message to the student."; } catch (e) { $("#dMsg").textContent = "Your browser blocked copying here."; } };
+  $("#dCopy").onclick = async () => { const d = $("#dCopy").closest("details"); if (d) d.open = false; const t = text();
+    try { await navigator.clipboard.writeText(t); bkToast("Summary copied. Paste it into your notes or a message."); }
+    catch (e) { dlgShell("Copy the summary", `<p class="meta" style="margin:0">Your browser didn't allow copying here. Select the text and copy it.</p><textarea class="f" id="dCopyT" rows="10" readonly>${esc(t)}</textarea>`, () => { try { const ta = $("#dCopyT"); ta.select(); document.execCommand("copy"); bkToast("Copied."); } catch (er) {} }, "Copy"); setTimeout(() => { try { $("#dCopyT").select(); } catch (er) {} }, 50); } };
   $("#dResume").onclick = () => resumeLesson(x.id);
   fillReadiness(x, rts, prog);
   $("#dCkr").onclick = () => openStudent(x.id, "lesson", true);
   { const bb = $("#dBook"); if (bb) bb.onclick = () => openBooking(null, { student_id: x.id, day: today() }); const sb = $("#dStart"); if (sb) sb.onclick = () => resumeLesson(x.id); const wm = $("#dWm"); if (wm) wm.onchange = e => setWantsMore(x, e.target.checked, e.target); const sbx = $("#dSb"); if (sbx) sbx.onchange = e => setSelfBook(x, e.target.checked, e.target); }
   $("#dMode").onchange = async e => { try { await setCkrMode(x, e.target.checked); renderDash(); } catch (er) { e.target.checked = !e.target.checked; $("#dMsg").textContent = er.message; } };
   resumePoint(x).then(rp => { const b = $("#dResume"); if (b && rp) { b.textContent = rpLabel(rp); b.title = (rp.l.code ? rp.l.code + ": " : "") + rp.l.title; } });
-  $("#dShare").onclick = () => openShare(x.id); SB.rpc("person_contact", { p_student: x.id }).then(({ data: ct }) => { const el2 = $("#dContact"); if (!el2 || !ct || cur() !== x) return; el2.innerHTML = [ct.phone ? `<a href="${telHref(ct.phone)}">${esc(ct.phone)}</a>` : "", ct.email ? `<a href="mailto:${esc(ct.email)}">${esc(ct.email)}</a>` : "", (ct.emergency || {}).phone ? `emergency: ${esc(ct.emergency.name || "")} <a href="${telHref(ct.emergency.phone)}">${esc(ct.emergency.phone)}</a>` : ""].filter(Boolean).join(" · "); }, () => {}); { const mv = $("#dMove"); if (mv) mv.onclick = () => openMoveStudent(x); }
+  $("#dShare").onclick = () => openShare(x.id); SB.rpc("person_contact", { p_student: x.id }).then(({ data: ct }) => { const el2 = $("#dContact"); if (!el2 || !ct || cur() !== x) return; el2.innerHTML = [ct.phone ? `<a href="${telHref(ct.phone)}">${esc(ct.phone)}</a>` : "", ct.email ? `<a href="mailto:${esc(ct.email)}">${esc(ct.email)}</a>` : "", (ct.emergency || {}).phone ? `emergency: ${esc(ct.emergency.name || "")} <a href="${telHref(ct.emergency.phone)}">${esc(ct.emergency.phone)}</a>` : ""].filter(Boolean).join(" · "); }, () => {}); document.querySelectorAll(".lmenu:has(#dManage) > button").forEach(b => b.addEventListener("click", () => { const d = b.closest("details"); if (d) d.open = false; })); { const mv = $("#dMove"); if (mv) mv.onclick = () => openMoveStudent(x); }
   (async () => { if (NEED_UPDATE) { const g0 = $("#gLes"); if (g0) g0.innerHTML = `<p class="empty">Lesson grades need the one-time database update.</p>`; return; } if (!SYL_LOADED) await loadSyllabi(); const myPlans = await loadPlans(x.id); const ap = activePlan(x.id, myPlans), y = ap && SYLLABI.find(z => z.id === ap.yid), box = $("#dTrain"); renderCertBox(x, ap && ap.data, y); renderLessonGrades(x, ap, y); if (box && !y) { box.innerHTML = `<div class="hub"><div class="hubnext"><span class="meta">Training plan</span><h3>No training plan yet</h3><p class="meta" style="margin:0">Pick a syllabus and ${esc(x.name.split(" ")[0])}\u2019s lessons appear here.</p><div class="row"><a class="btn pri" href="#training" style="text-decoration:none;display:inline-flex;align-items:center">Set up the training plan</a></div></div></div>`; return; } if (!box || !y) return; const ls = planLessons(y, ap.data), L = ap.data.L || {}, n = ls.filter(l => ["done", "credit", "skip"].includes((L[l.id] || {}).st)).length, nxo = nextOf(y, ap.data), nx = nxo.l, h = planHours(y, ap.data); const done = l => ["done", "credit", "skip"].includes((L[l.id] || {}).st), stLabel = l => ({ done: "Done", credit: "Credit", skip: "Skipped", prog: "In progress" })[(L[l.id] || {}).st] || "";
     const coming = (nx ? [nx] : []).concat(ls.filter(l => !done(l) && (!nx || l.id !== nx.id))).slice(0, 4);
     const recent = ls.filter(l => (L[l.id] || {}).st && (L[l.id] || {}).st !== "skip").sort((p, q) => String((L[q.id] || {}).date || "").localeCompare(String((L[p.id] || {}).date || ""))).slice(0, 3);
@@ -11964,18 +12014,20 @@ function bindBackupBox() {
 /* ---------- move a student to another workspace I teach at ---------- */
 function moveTargets() { const sc = school(); return SCHOOLS.filter(s => s.id !== (sc && sc.id) && (s.role === "admin" || s.role === "instructor" || (s.also || []).includes("instructor"))); }
 function openMoveStudent(x) {
-  const t = moveTargets(), el = $("#shareBody");
-  el.innerHTML = t.length ? `<h3 style="font-size:22px">Move ${esc(x.name)} to another workspace</h3>
-    <p style="margin:0">For when an independent CFI's student joins a school, or the other way round. ${esc(x.name.split(" ")[0])}'s training record goes along: the training plan, grades, remarks, practice and their student app. You become the primary instructor there.</p>
-    <p class="meta" style="margin:0">${esc(school().name)} keeps its own history (bookings, bills and payments, holds, office notes). Upcoming bookings need to be cancelled first.</p>
-    <label class="meta">Move to <select id="mvTo" class="f" style="width:100%;margin-top:4px">${t.map(s => `<option value="${esc(s.id)}">${esc(isPersonal(s) ? "My independent students (private)" : s.name + " (school student)")}</option>`).join("")}</select></label>
-    <div class="row" style="margin-top:6px"><button class="btn pri" id="mvGo">Move ${esc(x.name.split(" ")[0])}</button><button class="btn ghost" data-close>Cancel</button></div><p class="msg" id="mvMsg"></p>`
-    : `<h3 style="font-size:22px">Move to another workspace</h3><p style="margin:0">You only teach in one workspace right now. To move ${esc(x.name.split(" ")[0])}, first join the other school (School tab → Join or start another school), then come back here.</p><div class="row"><button class="btn pri" data-close>OK</button></div>`;
-  $("#shareDlg").classList.add("on"); el.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $("#shareDlg").classList.remove("on"));
-  const go = $("#mvGo"); if (go) go.onclick = async () => { if (!confirm2(go, "Tap again to move")) return; go.disabled = true;
-    const to = $("#mvTo").value, { error } = await SB.rpc("move_student", { p_student: x.id, p_to: to }); go.disabled = false;
-    if (error) { $("#mvMsg").textContent = /move_student|does not exist|schema cache/i.test(error.message || "") ? "Moving needs the 2.2 database update (run schema.sql again in Supabase)." : errText(error); return; }
-    $("#shareDlg").classList.remove("on"); prefs.school = to; savePrefs(); await loadSchools(); await loadStudents(); prefs.sid = x.id; savePrefs(); location.hash = "#student"; show(); };
+  const t = moveTargets(), fn = esc(x.name.split(" ")[0]);
+  if (!t.length) { dlgShell("Move to another workspace", `<p style="margin:0">You only teach in one workspace right now, so there's nowhere to move ${fn} to yet.</p>
+      <p class="meta" style="margin:0">To move ${fn} into a school (or out to your own independent students), first join that workspace: School → Join or start another school. Then come back here.</p>`, () => {}, "OK");
+    $("#shareBody").querySelectorAll("[data-close]").forEach(b => b.hidden = true); return; }
+  dlgShell(`Move ${esc(x.name)} to another workspace`, `<p style="margin:0">For when an independent CFI's student joins a school, or the other way round. ${fn}'s training record goes along: the training plan, grades, remarks, practice and their student app. You become their primary instructor there.</p>
+    <p class="meta" style="margin:0">${esc(school().name)} keeps its own history (bookings, bills and payments, holds, office notes). Cancel any upcoming bookings first.</p>
+    <label class="meta">Move to<select id="mvTo" class="f">${t.map(s => `<option value="${esc(s.id)}">${esc(isPersonal(s) ? "My independent students (private)" : s.name + " (school student)")}</option>`).join("")}</select></label>`, async () => {
+    const go = $("#dsSave"); if (!confirm2(go, `Tap again to move ${x.name.split(" ")[0]}`)) return false;
+    const to = $("#mvTo").value, { error } = await SB.rpc("move_student", { p_student: x.id, p_to: to });
+    if (error) throw new Error(/move_student|does not exist|schema cache/i.test(error.message || "") ? "Moving needs the 2.2 database update (run schema.sql again in Supabase)." : /booking/i.test(error.message || "") ? `Cancel ${x.name.split(" ")[0]}'s upcoming bookings first, then move them.` : errText(error));
+    const dest = t.find(z => z.id === to); prefs.school = to; savePrefs(); await loadSchools(); await loadStudents(); prefs.sid = x.id; savePrefs();
+    bkToast(`${esc(x.name)} moved to ${esc(dest ? (isPersonal(dest) ? "your independent students" : dest.name) : "the other workspace")}.`);
+    try { paintTabs(); } catch (e) {} if (STUDENTS.some(z => z.id === x.id)) { location.hash = "#student"; show(); } else { location.hash = "#home"; show(); }
+  }, `Move ${fn}`);
 }
 
 /* ---------- help shows only what this workspace uses ---------- */
@@ -17987,7 +18039,7 @@ function show() {
     if (tr) { tr.hidden = !inStu || ckrOn; tr.innerHTML = fn ? `Training <span class="tabwho">· ${fn}</span>` : "Training"; }
     if (lz) { if (!inStu) lz.hidden = true; else { lz.hidden = !ckrOn; lz.innerHTML = fn ? `Checkride <span class="tabwho">· ${fn}</span>` : "Checkride"; } }
     if (wh) wh.hidden = !cur() && !whoPickOn(); }
-  document.querySelectorAll(".tabs a").forEach(a => a.setAttribute("aria-current", !isMe && a.dataset.v === (name === "student" ? "dashboard" : (name === "weather" || name === "training") && ckrOn ? "lesson" : name) ? "page" : "false"));
+  document.querySelectorAll(".tabs a").forEach(a => a.setAttribute("aria-current", !isMe && a.dataset.v === (name === "student" ? (document.querySelector('.tabs a[data-v="home"]:not([hidden])') ? "home" : "dashboard") : (name === "weather" || name === "training") && ckrOn ? "lesson" : name) ? "page" : "false"));
   if (name !== "lesson" && running) setRunning(false);
   if (name === "help") fitHelp();
   if (LAST_VIEW && LAST_VIEW !== name) document.querySelectorAll(".dlg.on").forEach(d => { if (d.id !== "dlg") d.classList.remove("on", "ontop"); }); LAST_VIEW = name;
