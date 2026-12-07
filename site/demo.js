@@ -58,12 +58,19 @@
     try { if (localStorage.getItem("ckr:fullApp") === null) localStorage.setItem("ckr:fullApp", "true"); } catch (e) {}
     if ("serviceWorker" in navigator) { const r0 = navigator.serviceWorker.register; navigator.serviceWorker.register = () => Promise.resolve(null); }
   }
+  try { if (!window.__CKR_TEST && localStorage.getItem("ckr:fullApp") === null) localStorage.setItem("ckr:fullApp", "true"); } catch (e) {}
   const K = "ckr:demoDB25", UK = "ckr:demoUser";
   const now = () => new Date().toISOString();
   const id = () => (crypto.randomUUID ? crypto.randomUUID() : "d" + Math.random().toString(36).slice(2) + Date.now().toString(36));
   const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { localStorage.setItem(k, JSON.stringify(v)); } };
   const clone = v => JSON.parse(JSON.stringify(v));
   // sample data, moved so its dates line up with today
+  // move every YYYY-MM-DD (and the date part of timestamps) by delta days, except birthdays
+  const shiftAll = (obj, delta) => { if (!delta) return obj; const RX = /(?<![\d-])(\d{4}-\d{2}-\d{2})(?![\d])/g, KEEP = /^(birthday|dob|birth_?date)$/i;
+    const sh = s => { const d = new Date(s + "T12:00:00"); if (isNaN(d)) return s; d.setDate(d.getDate() + delta); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+    const walk = (v, k) => typeof v === "string" ? (KEEP.test(k || "") ? v : v.replace(RX, (m, d) => sh(d))) : Array.isArray(v) ? v.map(z => walk(z, k)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([kk, z]) => [walk(kk, ""), walk(z, kk)])) : v;
+    return walk(obj, ""); };
+  const todayLocal = () => { const t = new Date(); return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); };
   function loadSeed() {
     const x = new XMLHttpRequest(); x.open("GET", "demo-seed.json", false); x.send();
     const raw = x.responseText, base = JSON.parse(raw).base, b = new Date(base + "T12:00:00"), t = new Date(); t.setHours(12, 0, 0, 0);
@@ -81,7 +88,13 @@
   if (DB && (!DB.users || PEOPLE.some(p => !DB.users[p.id]))) { DB = null; try { localStorage.removeItem(UK); } catch (e) {} }
   // the sample was updated (new features to show): start over from it once
   if (DB && (DB.seedV || 1) < (SEED.db.seedV || 1)) DB = null;
-  if (!DB) { DB = SEED.db; try { ls.set(K, DB); } catch (e) {} }
+  if (!DB) { DB = SEED.db; DB._day = todayLocal(); try { ls.set(K, DB); } catch (e) {} }
+  // the test data keeps its place relative to today: on a new day every flight, lesson and date moves forward by the
+  // days that passed (yesterday's 2 pm flight stays "yesterday, 2 pm"), in the saved sample and this browser's own copies
+  try { const td = todayLocal(); if (!DB._day) { DB._day = td; ls.set(K, DB); }
+    else if (DB._day !== td && !window.__CKR_NOSHIFT) { const delta = Math.round((new Date(td + "T12:00:00") - new Date(DB._day + "T12:00:00")) / 864e5);
+      DB = shiftAll(DB, delta); DB._day = td; ls.set(K, DB);
+      Object.keys(localStorage).filter(k => k.startsWith("ckr:") && ![K, UK, "ckr:demobar", "ckr:fullApp", "ckr:simPlan"].includes(k)).forEach(k => { try { const v = JSON.parse(localStorage.getItem(k)); if (v && typeof v === "object") localStorage.setItem(k, JSON.stringify(shiftAll(v, delta))); else if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v)) localStorage.setItem(k, JSON.stringify(shiftAll(v, delta))); } catch (e) {} }); } } catch (e) {}
   // sample prospect page design (once, also for test versions saved before it existed)
   try { const sc0 = (DB.schools || [])[0]; if (sc0 && (!window.__CKR_TEST || window.__CKR_SAMPLE) && sc0.settings && !sc0.settings.pubDesign && !sc0.settings.pubDesignSample) { const st0 = sc0.settings;
     st0.pubDesign = { preset: "sky", layout: "split", stats: [{ n: "1998", label: "teaching since" }, { n: "250+", label: "pilots trained" }], faq: [{ q: "Do I need a medical before I start?", a: "Not for a discovery flight. You'll need one before your first solo, and we'll help you book it." }, { q: "How old do I have to be?", a: "You can start lessons at any age. Solo at 16, private pilot certificate at 17." }, { q: "What if the weather is bad?", a: "We reschedule for free. Safety first, always." }], contact: { address: "Republic Airport, 7100 Republic Airport, Farmingdale NY", hours: "Every day 8 AM – 6 PM", email: "fly@skyhawkclub.example" } };
@@ -1173,34 +1186,86 @@
   };
 
 
+  // Report a problem in the test version also goes to the test version's owner (the app's developer): it's saved in the
+  // artifact's shared database (problems/<tester id>), which only the owner and editors can read. Outside the Claude
+  // artifact viewer (a plain local copy) there's nowhere shared to send it, so this does nothing there.
+  const artUse = n => { try { return window.claude && typeof window.claude.use === "function" ? window.claude.use(n) : Promise.resolve(null); } catch (e) { return Promise.resolve(null); } };
+  window.__ctTestReport = async rec => { const [db, user] = await Promise.all([artUse("db"), artUse("user")]); if (!db || !user) return false;
+    const uid = await user.id(); if (!uid) return false; const ref = db.doc("problems/" + uid); let cur = null; try { cur = await ref.get(); } catch (e) {}
+    const items = ((cur && (cur.data ? (typeof cur.data === "function" ? cur.data() : cur.data) : cur)) || {}).items || [];
+    await ref.set({ items: [...items, rec].slice(-200), last: rec.at }); return true; };
+  const esc0 = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  async function testProblems() { const [db, user] = await Promise.all([artUse("db"), artUse("user")]); if (!db || !user || !(await user.isOwner())) return null;
+    const snap = await db.collection("problems").get(), docs = (snap && (snap.docs || snap)) || [], out = [];
+    for (const d of docs) { const data = typeof d.data === "function" ? d.data() : (d.data || d); (data.items || []).forEach((it, i) => out.push({ ...it, uid: d.id, i })); }
+    let names = {}; try { names = await user.profiles([...new Set(out.map(r => r.uid))]); } catch (e) {}
+    return out.map(r => ({ ...r, who: ((names || {})[r.uid] || {}).name || "A tester" })).sort((a, b) => String(b.at).localeCompare(String(a.at))); }
+  async function setProblemFixed(uid, i, fixed) { const db = await artUse("db"); if (!db) return; const ref = db.doc("problems/" + uid), cur = await ref.get(), data = (cur && (typeof cur.data === "function" ? cur.data() : cur.data)) || {}; const items = data.items || []; if (!items[i]) return; items[i] = { ...items[i], fixed: fixed ? new Date().toISOString() : null }; await ref.set({ ...data, items }); }
+  function openProblemsList() { let ov = document.getElementById("dbProb"); if (ov) ov.remove(); ov = document.createElement("div"); ov.id = "dbProb"; ov.innerHTML = `<div class="dbpcard" role="dialog" aria-label="Reported problems"><div class="dbhead"><div><b>Reported problems</b><span>From everyone testing this version, newest first. Only you see this.</span></div><button type="button" class="dbx" aria-label="Close">×</button></div><div class="dbplist"><p class="dbpm">Loading…</p></div></div>`; document.body.appendChild(ov);
+    ov.onclick = e => { if (e.target === ov || e.target.closest(".dbx")) ov.remove(); };
+    const draw = async () => { const host = ov.querySelector(".dbplist"); let L = null; try { L = await testProblems(); } catch (e) { host.innerHTML = `<p class="dbpm">Couldn't load them: ${esc0(e.message)}</p>`; return; }
+      if (!L) { host.innerHTML = `<p class="dbpm">Only the owner of the test version can see reports.</p>`; return; }
+      const open = L.filter(r => !r.fixed).length; ov.querySelector(".dbhead span").textContent = `${L.length} report${L.length === 1 ? "" : "s"} · ${open} open. Only you see this.`;
+      host.innerHTML = L.length ? L.map(r => `<article class="dbpr ${r.fixed ? "fixed" : ""}"><header><b>${esc0(r.who)}</b><span>${esc0(new Date(r.at).toLocaleString())}</span></header><p>${esc0(r.note)}</p><div class="dbpmeta">${esc0(["testing as " + (r.as || "?"), "page " + (r.page || ""), r.w ? r.w + "×" + r.h : "", r.ver ? "v" + r.ver : ""].filter(Boolean).join(" · "))}</div><label><input type="checkbox" data-pfix="${esc0(r.uid)}|${r.i}" ${r.fixed ? "checked" : ""}> Fixed</label></article>`).join("") : `<p class="dbpm">No problems reported yet.</p>`;
+      host.querySelectorAll("[data-pfix]").forEach(c => c.onchange = async () => { const [u, i] = c.dataset.pfix.split("|"); c.disabled = true; try { await setProblemFixed(u, +i, c.checked); } catch (e) { alert("Couldn't save: " + e.message); } draw(); }); };
+    draw(); }
   // TEST tab: switch roles, reset the sample data
   addEventListener("DOMContentLoaded", () => {
     const bar = document.createElement("div"); bar.id = "demoBar";
-    const me = ls.get(UK, null), open = ls.get("ckr:demobar", "closed") === "open";
+    const me = ls.get(UK, null), open = ls.get("ckr:demobar", "closed") === "open", pub = !!window.__CKR_PUBLIC_DEMO, lite = !!(window.CKR_CONFIG || {}).lite;
     const extra = Object.values(DB.users).filter(u => !PEOPLE.some(p => p.id === u.id));
+    // student, renter and office first; then the rest
+    const ORDER = ["Student (", "Renter", "Office", "Admin", "Instructor (", "Instructor,", "Maintenance", "checkride", "Instrument", "Another"], rank = p => { const i = ORDER.findIndex(o => p.label.includes(o)); return i < 0 ? 99 : i; };
+    const ppl = PEOPLE.slice().sort((x, y) => rank(x) - rank(y)), split = l => { const m = /^(.*?)\s*\((.*)\)\s*$/.exec(l); return m ? [m[1], m[2]] : [l, ""]; };
+    const ROLEC = { student: "#2563eb", renter: "#0d9488", office: "#7c3aed", admin: "#b45309", instructor: "#16a34a", maintenance: "#dc2626" };
+    const btn = (id, l, role) => { const [r, n] = split(l); return `<button type="button" class="dbp ${id === me ? "on" : ""}" data-dbwho="${id}"><i style="background:${ROLEC[role] || "#64748b"}">${(n || r).split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase()}</i><span><b>${n || r}</b><em>${n ? r : ""}</em></span>${id === me ? "<small>Now</small>" : ""}</button>`; };
     bar.className = open ? "" : "min";
-    bar.innerHTML = `<button id="demoTab" aria-expanded="${open}" title="Test version tools">TEST ${open ? "▾" : "▴"}</button><b>${window.__CKR_PUBLIC_DEMO ? "DEMO" : "TEST VERSION"}</b><span>${window.__CKR_PUBLIC_DEMO ? "A sample flight school to try every feature. Nothing here is real, and nothing you do reaches a real school or account. Pick who to be: " : ""}Sample data, saved only in this browser. Weather is made up. Downloads don't work inside Claude.</span>
-      <label>See the app as <select id="demoWho">${PEOPLE.map(p => `<option value="${p.id}" ${p.id === me ? "selected" : ""}>${p.label}</option>`).join("")}${extra.map(u => `<option value="${u.id}" ${u.id === me ? "selected" : ""}>${(u.user_metadata || {}).name || u.email} (you made this account)</option>`).join("")}</select></label>
-      ${(window.CKR_CONFIG || {}).lite ? `<label title="Office, owner, maintenance and renter tools that are built but not switched on for schools yet"><input type="checkbox" id="demoFull" ${ls.get("ckr:fullApp", false) ? "checked" : ""}> Show every feature (some aren't switched on for schools yet)</label>` : ""}
-      ${window.__CKR_PUBLIC_DEMO ? "" : `<label title="See what each plan includes. The real app uses the school's own plan.">Preview a plan <select id="demoPlan">${[["", "Free while testing (everything)"], ["cfi", "Independent CFI"], ["small", "Small school"], ["full", "Full school"], ["academy", "Academy (Part 141)"]].map(([v, n]) => `<option value="${v}" ${(ls.get("ckr:simPlan", "") || "") === v ? "selected" : ""}>${n}</option>`).join("")}</select></label>`}
-      <button id="demoReset">Reset sample data</button><button id="demoHide">Hide</button>${window.__CKR_PUBLIC_DEMO ? `<button id="demoLeave">Leave the demo</button>` : ""}`;
+    bar.innerHTML = `<button id="demoTab" aria-expanded="${open}" title="Test version tools">${pub ? "DEMO" : "TEST"} ${open ? "▾" : "▴"}</button>
+      <div class="dbcard" role="dialog" aria-label="Test version">
+        <div class="dbhead"><div><b>${pub ? "Demo" : "Test version"}</b><span>${pub ? "A sample flight school. Nothing here is real." : "Sample data, saved only in this browser. It moves forward each day so flights stay in the same place."}</span></div><button type="button" id="demoHide" aria-label="Close">×</button></div>
+        <div class="dbsec"><div class="tvk">See the app as</div><div class="dbppl">${ppl.slice(0, 3).map(p => btn(p.id, p.label, p.role)).join("")}</div>
+          <details class="dbmore" ${ppl.slice(3).some(p => p.id === me) ? "open" : ""}><summary>More people</summary><div class="dbppl">${ppl.slice(3).map(p => btn(p.id, p.label, p.role)).join("")}${extra.map(u => btn(u.id, ((u.user_metadata || {}).name || u.email) + " (you made this account)", "")).join("")}</div></details>
+          <select id="demoWho" aria-hidden="true" tabindex="-1">${ppl.map(p => `<option value="${p.id}" ${p.id === me ? "selected" : ""}>${p.label}</option>`).join("")}${extra.map(u => `<option value="${u.id}" ${u.id === me ? "selected" : ""}>${(u.user_metadata || {}).name || u.email} (you made this account)</option>`).join("")}</select></div>
+        <div class="dbsec dbopts">${lite ? `<label class="dbsw"><input type="checkbox" id="demoFull" ${ls.get("ckr:fullApp", true) ? "checked" : ""}><span>Show every feature</span></label>` : ""}
+          ${pub ? "" : `<label class="dbsel"><span>Plan</span><select id="demoPlan">${[["", "Everything (testing)"], ["cfi", "Independent CFI"], ["small", "Small school"], ["full", "Full school"], ["academy", "Academy (Part 141)"]].map(([v, n]) => `<option value="${v}" ${(ls.get("ckr:simPlan", "") || "") === v ? "selected" : ""}>${n}</option>`).join("")}</select></label>`}</div>
+        <div class="dbsec" id="dbOwner" hidden><button type="button" id="dbProbBtn" class="dbpbtn">Reported problems</button></div>
+        <div class="dbfoot"><button type="button" id="demoReset">Reset sample data</button>${pub ? `<button type="button" id="demoLeave">Leave the demo</button>` : ""}<span>Weather is made up. Downloads don't work inside Claude.</span></div>
+      </div>`;
     document.body.appendChild(bar);
     const st = document.createElement("style");
-    if (window.__CKR_PUBLIC_DEMO) document.body.classList.add("ctdemo");
+    if (pub) document.body.classList.add("ctdemo");
     st.textContent = `body.ctdemo{padding-top:24px}body.ctdemo::before{content:"DEMO · a sample flight school, not real data";position:fixed;top:0;left:0;right:0;height:24px;z-index:250;display:flex;align-items:center;justify-content:center;font:700 12px/1 system-ui,sans-serif;letter-spacing:.08em;color:#3b2405;background:repeating-linear-gradient(135deg,#f6c453 0 14px,#f0b429 14px 28px)}body.ctdemo .top{top:24px}
-      #demoBar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 14px;background:#111d;backdrop-filter:blur(6px);color:#fff;font:14px/1.3 Barlow,system-ui,sans-serif}
-      #demoBar b{background:#f0c674;color:#222;border-radius:5px;padding:2px 8px}#demoBar span{opacity:.85;flex:1 1 260px}#demoBar select,#demoBar button{font:inherit;min-height:40px;border-radius:8px;border:1px solid #fff6;background:#fff;color:#111;padding:4px 10px;max-width:100%}
-      body{padding-bottom:110px}
-      #demoTab{display:none}#demoBar.min{left:8px;right:auto;bottom:8px;padding:0;background:none;backdrop-filter:none}#demoBar.min>*:not(#demoTab){display:none}
-      #demoBar.min #demoTab{display:inline-flex;align-items:center;min-height:30px;padding:2px 10px;border-radius:999px;background:#f0c674;color:#222;border:1px solid #0003;font-weight:800;font-size:12px;opacity:.9;box-shadow:0 2px 6px #0004}
-      body:has(#demoBar.min){padding-bottom:0}
-      #demoBar{z-index:200}@media(max-width:700px){#demoBar{bottom:calc(64px + env(safe-area-inset-bottom))}#demoBar.min{bottom:calc(72px + env(safe-area-inset-bottom))}}`;
+      #demoBar{position:fixed;left:12px;bottom:12px;z-index:200;font:14px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1f2937}
+      #demoTab{display:none}
+      #demoBar.min .dbcard{display:none}#demoBar.min #demoTab{display:inline-flex;align-items:center;min-height:30px;padding:2px 12px;border-radius:999px;background:#f0c674;color:#222;border:1px solid #0003;font-weight:800;font-size:12px;opacity:.95;box-shadow:0 2px 6px #0004;cursor:pointer}
+      .dbcard{width:340px;max-width:calc(100vw - 24px);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border:1px solid #e5e7eb;border-radius:16px;box-shadow:0 18px 50px rgba(15,23,42,.28)}
+      .dbhead{display:flex;gap:10px;align-items:flex-start;padding:14px 16px 12px;border-bottom:1px solid #eef0f3;background:linear-gradient(#fff8e1,#fff)}.dbhead b{display:block;font-size:15px}.dbhead span{display:block;font-size:12.5px;color:#6b7280;margin-top:2px}
+      #demoHide{margin-left:auto;border:0;background:none;font-size:22px;line-height:1;color:#6b7280;cursor:pointer;padding:0 2px;min-height:0}
+      .dbsec{padding:12px 16px;border-bottom:1px solid #eef0f3}.tvk{font-size:12px;font-weight:700;color:#6b7280;margin:0 0 8px}
+      .dbppl{display:grid;gap:6px}.dbp{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;padding:8px 10px;border:1px solid #e5e7eb;border-radius:10px;background:#fff;cursor:pointer;color:inherit;min-height:0}
+      .dbp:hover{background:#f8fafc;border-color:#cbd5e1}.dbp.on{border-color:#6366f1;background:#eef2ff}.dbp i{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 11px/1 inherit;font-style:normal}
+      .dbp span{display:grid;min-width:0}.dbp b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dbp em{font-style:normal;font-size:12px;color:#6b7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dbp small{margin-left:auto;font-size:11px;font-weight:700;color:#4f46e5}
+      .dbmore{margin-top:8px}.dbmore summary{cursor:pointer;font-size:13px;font-weight:600;color:#4f46e5;padding:4px 0;list-style:none}.dbmore summary::-webkit-details-marker{display:none}.dbmore summary::before{content:"▸ "}.dbmore[open] summary::before{content:"▾ "}.dbmore .dbppl{margin-top:6px}
+      .dbsec{position:relative}#demoWho{position:absolute!important;left:0!important;top:0!important;width:1px!important;height:1px!important;min-height:0!important;max-width:1px!important;padding:0!important;margin:0!important;border:0!important;opacity:0!important;overflow:hidden!important;pointer-events:none!important;background:none!important;box-shadow:none!important}
+      .dbopts{display:grid;gap:10px}.dbsw{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer}.dbsel{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px}.dbsel select{font:inherit;min-height:34px;border-radius:8px;border:1px solid #d1d5db;padding:2px 8px;background:#fff;color:inherit;max-width:200px}
+      .dbfoot{padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.dbfoot button{font:inherit;font-size:13px;min-height:34px;padding:4px 12px;border-radius:8px;border:1px solid #fca5a5;background:#fff;color:#b91c1c;cursor:pointer}.dbfoot span{flex:1 1 100%;font-size:12px;color:#6b7280}
+      .dbpbtn{width:100%;font:inherit;font-weight:600;min-height:38px;border-radius:10px;border:1px solid #c7d2fe;background:#eef2ff;color:#3730a3;cursor:pointer}
+      #dbProb{position:fixed;inset:0;z-index:260;background:rgba(15,23,42,.45);display:grid;place-items:center;padding:16px;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1f2937}
+      .dbpcard{width:min(680px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;background:#fff;border-radius:16px;box-shadow:0 18px 50px rgba(15,23,42,.35);overflow:hidden}.dbx{margin-left:auto;border:0;background:none;font-size:22px;color:#6b7280;cursor:pointer}
+      .dbplist{overflow:auto;padding:12px 16px;display:grid;gap:10px}.dbpm{color:#6b7280;margin:6px 0}
+      .dbpr{border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px}.dbpr.fixed{opacity:.55}.dbpr header{display:flex;justify-content:space-between;gap:10px}.dbpr header span{font-size:12px;color:#6b7280}.dbpr p{margin:6px 0;white-space:pre-wrap}.dbpmeta{font-size:12px;color:#6b7280;margin-bottom:6px}.dbpr label{font-size:13px;display:inline-flex;gap:6px;align-items:center}
+      @media(max-width:700px){#demoBar{bottom:calc(72px + env(safe-area-inset-bottom))}.dbcard{max-height:calc(100vh - 170px)}}
+      @media(prefers-color-scheme:dark){html.dark .dbcard{background:#111827;color:#e5e7eb;border-color:#374151}}`;
     document.head.appendChild(st);
-    const setOpen = o => { ls.set("ckr:demobar", o ? "open" : "closed"); bar.className = o ? "" : "min"; const t = document.getElementById("demoTab"); t.textContent = (window.__CKR_PUBLIC_DEMO ? "DEMO " : "TEST ") + (o ? "▾" : "▴"); t.setAttribute("aria-expanded", o); };
+    const setOpen = o => { ls.set("ckr:demobar", o ? "open" : "closed"); bar.className = o ? "" : "min"; const t = document.getElementById("demoTab"); t.textContent = (pub ? "DEMO " : "TEST ") + (o ? "▾" : "▴"); t.setAttribute("aria-expanded", o); };
     document.getElementById("demoTab").onclick = () => setOpen(true);
     { const lv = document.getElementById("demoLeave"); if (lv) lv.onclick = () => { try { sessionStorage.removeItem("ct:urldemo"); sessionStorage.removeItem("ct:demoOK"); } catch (e) {} location.href = location.pathname; }; }
-    if (window.__CKR_PUBLIC_DEMO) { const t = document.getElementById("demoTab"); if (t) t.textContent = "DEMO " + (bar.className === "min" ? "▴" : "▾"); document.title = "Clearing Turn · Demo"; }
+    if (pub) document.title = "Clearing Turn · Demo";
     document.getElementById("demoHide").onclick = () => setOpen(false);
+    // the owner of the test version sees what testers reported
+    (async () => { try { const user = await artUse("user"); if (!user || !(await user.isOwner())) return; const box = document.getElementById("dbOwner"); box.hidden = false; const pb = document.getElementById("dbProbBtn"); pb.onclick = openProblemsList;
+      try { const L = await testProblems(); const n = (L || []).filter(r => !r.fixed).length; pb.textContent = n ? `Reported problems · ${n} open` : "Reported problems"; } catch (e) {} } catch (e) {} })();
+    bar.querySelectorAll("[data-dbwho]").forEach(b => b.onclick = () => { const w = document.getElementById("demoWho"); w.value = b.dataset.dbwho; w.dispatchEvent(new Event("change")); });
     const fresh = () => Object.keys(localStorage).filter(k => k.startsWith("ckr:") && ![K, UK, "ckr:demobar", "ckr:ckrStage", "ckr:fullApp"].includes(k)).forEach(k => localStorage.removeItem(k));
     { const fu = document.getElementById("demoFull"); if (fu) fu.onchange = () => { ls.set("ckr:fullApp", fu.checked); location.hash = ""; location.reload(); }; }
     { const pl = document.getElementById("demoPlan"); if (pl) pl.onchange = () => { ls.set("ckr:simPlan", pl.value); location.reload(); }; }

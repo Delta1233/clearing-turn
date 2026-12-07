@@ -11264,7 +11264,9 @@ function openReport() {
     const info = { ver: NEW_VER, ua: navigator.userAgent.slice(0, 200), w: innerWidth, h: innerHeight, dark: document.documentElement.dataset.theme === "dark", name: MYNAME || "" };
     const { error } = await SB.rpc("report_problem", { p_school: reportSchool(), p_page: page.slice(0, 120), p_note: note.slice(0, 2000), p_info: info });
     if (error) throw new Error(/report_problem|schema cache|function/i.test(error.message || "") ? "Reporting needs the latest database update (run schema.sql in Supabase)." : errText(error));
-    bkToast("Thanks. Sent to your school's administrators.");
+    // test version: it also goes to the app's developer (see demo.js)
+    let dev = false; if (window.__ctTestReport) { try { const who = ((document.querySelector("#demoWho option:checked") || {}).textContent || "").trim(); dev = await window.__ctTestReport({ at: new Date().toISOString(), note: note.slice(0, 2000), page: page.slice(0, 120), as: who, ver: NEW_VER, w: innerWidth, h: innerHeight, ua: navigator.userAgent.slice(0, 160) }); } catch (e) { dev = false; } }
+    bkToast(dev ? "Thanks. Sent to the app's developer to fix." : "Thanks. Sent to your school's administrators.");
   }, "Send");
 }
 /* ---------- Requests: anything someone asks for, in the app, at the desk, on the phone or on the ramp ----------
