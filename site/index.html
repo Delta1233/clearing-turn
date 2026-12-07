@@ -2841,6 +2841,18 @@ html body .tptools>label{display:flex!important;flex-direction:row!important;ali
 #v-weather .presets{display:grid!important;grid-template-columns:1fr;gap:6px}
 #v-weather .step{border-top:1px solid #eceef2;padding-top:14px;margin-top:16px}#v-weather .step h3{font-size:17px}
 .wxabout{margin-top:16px;border-top:1px solid #eceef2;padding-top:12px}.wxabout summary{cursor:pointer;font-size:13.5px;color:#4f46e5}
+.pp2h{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.pp2l{border:1px solid #e6e8ee;border-radius:12px;background:#fff;overflow:hidden}
+.pp2g{margin:0;padding:8px 16px;background:#f6f7f9;font-size:12.5px;font-weight:600;color:#6b7280;border-top:1px solid #e6e8ee}.pp2g:first-child{border-top:0}.pp2g span{font-weight:500;color:#9aa0aa;margin-left:4px}
+.pp2{display:grid;grid-template-columns:36px minmax(160px,1fr) minmax(0,1.4fr) auto;gap:14px;align-items:center;padding:12px 16px;border-top:1px solid #eef0f3}
+.pp2g+.pp2{border-top:0}
+.pp2a{width:36px;height:36px;border-radius:50%;background:#eef0ff;color:#4f46e5;display:grid;place-items:center;font-size:13px;font-weight:700}
+.pp2n b{font-size:15px}.pp2t{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:2px;font-size:13px}.pp2r{color:#4b5563}
+.pp2s{font-size:12px;padding:1px 8px;border-radius:999px;background:#ecfdf3;color:#067647}
+.pp2c{display:grid;gap:6px;justify-items:start}.pp2c select{max-width:240px;min-height:36px}.pp2c .alsorow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:13.5px}.pp2c .alsorow label{display:inline-flex;gap:5px;align-items:center}
+.pp2x{display:flex;gap:14px}.pp2rm{color:#b42318!important}
+.pp2how{margin-top:12px}.pp2how summary{cursor:pointer;font-size:13.5px;color:#4f46e5}.pp2how p{max-width:80ch}
+@media (max-width:720px){.pp2{grid-template-columns:36px 1fr;gap:8px 12px}.pp2c,.pp2x{grid-column:2}}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -4856,7 +4868,7 @@ async function renderSchool(skipFetch) {
   if (!caps().teach) return renderStaffSchool();
   const admin = sc.role === "admin", me = MEMBERS.find(m => m.user_id === ME) || {};
   el.innerHTML = `<div class="card">
-    <div class="row" style="justify-content:space-between;align-items:flex-start">${meMode() ? `<div class="mehead"><span class="uav big">${esc(uInit(me.display_name || MYNAME || ""))}</span><div><h2 style="font-size:clamp(26px,3.4vw,38px)">My profile</h2><p class="meta" style="margin:4px 0 0">${esc(me.display_name || MYNAME || "")} · ${admin ? "owner" : "instructor"} at ${esc(sc.name)} · just for you</p></div></div>` : `<div><h2 style="font-size:clamp(26px,3.4vw,38px)">${esc(sc.name)}</h2><p class="meta" style="margin:4px 0 0">School settings · you are ${admin ? "an admin (chief instructor)" : "an instructor"} here · ${MEMBERS.length} instructor${MEMBERS.length === 1 ? "" : "s"}. Your own settings are under <a href="#me">My profile</a>.</p></div>`}
+    <div class="row" style="justify-content:space-between;align-items:flex-start">${meMode() ? `<div class="mehead"><span class="uav big">${esc(uInit(me.display_name || MYNAME || ""))}</span><div><h2 style="font-size:clamp(26px,3.4vw,38px)">My profile</h2><p class="meta" style="margin:4px 0 0">${esc(me.display_name || MYNAME || "")} · ${admin ? "owner" : "instructor"} at ${esc(sc.name)} · just for you</p></div></div>` : `<div><h2 style="font-size:clamp(26px,3.4vw,38px)">${esc(sc.name)}</h2><p class="meta" style="margin:4px 0 0">School settings · you are ${admin ? "an admin (chief instructor)" : "an instructor"} here · ${MEMBERS.filter(m => m.active !== false).length} staff. Your own settings are under <a href="#me">My profile</a>.</p></div>`}
     ${SCHOOLS.length > 1 ? `<label class="meta">Switch school <select id="scSwitch" class="f">${SCHOOLS.map(s => `<option value="${esc(s.id)}" ${s.id === sc.id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>` : ""}</div>
     ${schoolTabsHtml(admin)}
     <div class="sct" data-sct="school"><div class="sgrid" style="margin-top:16px">
@@ -12134,13 +12146,23 @@ function staffHtml(sc, admin) {
   const act = MEMBERS.filter(m => m.active !== false), gone = MEMBERS.filter(m => m.active === false), f = feats();
   const roles = [["instructor", "Instructor (CFI)"], ["chief", "Chief instructor"], ["admin", "Administrator (owner)"], ...(f.office ? [["office", "Office"]] : []), ...(f.maintenance ? [["maintenance", "Maintenance"]] : [])];
   const alsoOpts = m => [["instructor", "Teaches"], ...(f.office ? [["office", "Office"]] : []), ...(f.maintenance || m.role === "admin" ? [["maintenance", "Maintenance"]] : [])].filter(([k]) => k !== m.role && !(m.role === "admin" && k === "office"));
-  const row = m => `<tr><td><span class="mname">${esc(m.display_name || "Instructor")}</span>${m.user_id === ME ? " <span class='meta'>(you)</span>" : ""}${admin && m.user_id !== ME ? ` <button class="linkbtn" data-rename="${esc(m.user_id)}">Rename</button>` : ""}</td>
-    <td>${admin && m.user_id !== ME ? `<select class="f" data-role="${esc(m.user_id)}">${roles.map(([k, n]) => `<option value="${k}" ${roleKey(m) === k ? "selected" : ""}>${n}</option>`).join("")}${roles.some(r => r[0] === roleKey(m)) ? "" : `<option value="${esc(m.role)}" selected>${esc(ROLE_NAMES[m.role] || m.role)}</option>`}</select>` : esc(roleLabel(m))}
-      ${admin && sc.alsoKnown ? `<div class="alsorow">${alsoOpts(m).map(([k, n]) => `<label><input type="checkbox" data-also="${esc(m.user_id)}|${k}" ${(m.also || []).includes(k) ? "checked" : ""}> ${n}</label>`).join("")}</div>` : (m.also || []).length ? `<div class="meta">also ${esc(m.also.map(a => (ROLE_NAMES[a] || a).toLowerCase()).join(", "))}</div>` : ""}</td>
-    <td>${sylCell(m, sc, admin)}</td>
-    <td>${admin && m.user_id !== ME ? `<button class="btn ghost" data-remove="${esc(m.user_id)}">Remove</button>` : ""}</td></tr>`;
-  return `<h3 class="sect">People</h3><p class="meta" style="margin:-4px 0 8px">One person can hold more than one role (for example an owner who also does maintenance): tick what else they do. <b>Administrators (owners)</b> run the school: settings, colors, who sees what, staff. <b>Chief instructor</b> is a CFI who can also edit the syllabus and lessons. ${sylMode(sc) === "all" ? "Right now <b>every instructor</b> can edit the syllabus" : "Right now <b>only Chief instructors</b> edit the syllabus"}${ownerSyl(sc) ? ", and owners can too" : "; owners can't unless marked Chief instructor"}. Change this in Set-up → Who edits the syllabus.</p>
-    <div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Role</th><th>Edits syllabus</th><th></th></tr></thead><tbody>${act.map(row).join("")}</tbody></table></div>
+  const ini = n => String(n || "?").trim().split(/\s+/).map(w => w[0] || "").slice(0, 2).join("").toUpperCase();
+  const syl = m => sylCell(m, sc, admin), sylYes = m => /Yes/.test(syl(m)) && !/<input/.test(syl(m));
+  const row = m => { const me = m.user_id === ME, ed = admin && !me;
+    return `<div class="pp2">
+    <span class="pp2a">${esc(ini(m.display_name))}</span>
+    <div class="pp2n"><b class="mname">${esc(m.display_name || "Instructor")}</b>${me ? ` <span class="meta">(you)</span>` : ""}
+      <div class="pp2t">${ed ? "" : `<span class="pp2r">${esc(roleLabel(m))}</span>`}${!(admin && sc.alsoKnown) && (m.also || []).length ? `<span class="meta">also ${esc(m.also.map(a => (ROLE_NAMES[a] || a).toLowerCase()).join(", "))}</span>` : ""}${sylYes(m) ? `<span class="pp2s">Edits syllabus</span>` : ""}</div></div>
+    <div class="pp2c">${ed ? `<select class="f" data-role="${esc(m.user_id)}" aria-label="Role">${roles.map(([k, n]) => `<option value="${k}" ${roleKey(m) === k ? "selected" : ""}>${n}</option>`).join("")}${roles.some(r => r[0] === roleKey(m)) ? "" : `<option value="${esc(m.role)}" selected>${esc(ROLE_NAMES[m.role] || m.role)}</option>`}</select>` : ""}
+      ${admin && sc.alsoKnown && alsoOpts(m).length ? `<div class="alsorow"><span class="meta">Also:</span>${alsoOpts(m).map(([k, n]) => `<label><input type="checkbox" data-also="${esc(m.user_id)}|${k}" ${(m.also || []).includes(k) ? "checked" : ""}> ${n}</label>`).join("")}</div>` : ""}
+      ${/<input/.test(syl(m)) ? `<div class="alsorow">${syl(m)}</div>` : ""}</div>
+    <div class="pp2x">${ed ? `<button class="linkbtn" data-rename="${esc(m.user_id)}">Rename</button><button class="linkbtn pp2rm" data-remove="${esc(m.user_id)}">Remove</button>` : ""}</div></div>`; };
+  const ORD = ["admin", "chief", "instructor", "office", "maintenance"], GRP = { admin: "Administrators", chief: "Chief instructors", instructor: "Instructors", office: "Office", maintenance: "Maintenance" };
+  const grp = {}; act.forEach(m => { const k = ORD.includes(roleKey(m)) ? roleKey(m) : "instructor"; (grp[k] = grp[k] || []).push(m); });
+  const list = ORD.filter(k => grp[k]).map(k => `<p class="pp2g">${GRP[k]} <span>${grp[k].length}</span></p>${grp[k].sort((a, b) => String(a.display_name).localeCompare(String(b.display_name))).map(row).join("")}`).join("");
+  return `<div class="pp2h"><h3 class="sect" style="margin:0">People</h3><span class="meta">${act.length} ${act.length === 1 ? "person" : "people"}</span></div>
+    <div class="pp2l">${list}</div>
+    <details class="pp2how"><summary>How roles work</summary><p class="meta">One person can hold more than one role (for example an owner who also does maintenance): tick what else they do. <b>Administrators (owners)</b> run the school: settings, colors, who sees what, staff. <b>Chief instructor</b> is a CFI who can also edit the syllabus and lessons. ${sylMode(sc) === "all" ? "Right now <b>every instructor</b> can edit the syllabus" : "Right now <b>only Chief instructors</b> edit the syllabus"}${ownerSyl(sc) ? ", and owners can too" : "; owners can't unless marked Chief instructor"}. Change this in Set-up → Who edits the syllabus.</p></details>
     ${gone.length && admin ? `<details style="margin-top:8px" open><summary class="meta">Removed (${gone.length})</summary><ul class="reslist2">${gone.map(m => `<li><span>${esc(m.display_name || "Instructor")} <span class="meta">${esc(ROLE_NAMES[m.role] || "")} · no access</span></span><span class="row" style="flex-wrap:nowrap"><button class="btn xs" data-reinstate="${esc(m.user_id)}">Reinstate</button><button class="btn ghost xs" data-forget="${esc(m.user_id)}">Delete for good</button></span></li>`).join("")}</ul><p class="meta">Removed people can't see anything at the school. Their own records (endorsements and lessons they signed) stay theirs, and the school keeps its copy.</p></details>` : ""}`;
 }
 function bindStaff(sc, el, ym) {
