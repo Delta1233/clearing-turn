@@ -2826,6 +2826,11 @@ select.docaud{width:auto;min-width:130px;padding:4px 8px;margin:0;font-size:13px
 .dsh,.dsr{grid-template-columns:1.1fr 0.9fr 1fr 1.4fr 70px 150px!important}.dsgo .btn{flex:none;white-space:nowrap;overflow:visible!important;text-overflow:clip!important;max-width:none!important}.dsnl{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}.dsgo{display:flex;gap:6px;justify-content:flex-end}
 @media(max-width:1100px){.dsh,.dsr{grid-template-columns:1.2fr 1fr 1.4fr 70px 150px!important}.dsh>span:nth-child(3),.dsr>span:nth-child(3){display:none}}
 @media(max-width:760px){html body .dsr{grid-template-columns:minmax(0,1fr) auto auto!important}html body .dsr>.dsp,html body .dsr>.dsnl,html body .dsr>span:nth-child(3){display:none}}
+.tabs a .tabwho{font-weight:500;opacity:.75}.tabs:has(a[data-v="lesson"]:not([hidden])) a[data-v="training"]{display:none!important}
+.ckrtp{display:inline-block;font-size:13.5px;font-weight:600;margin:0 0 8px;text-decoration:none;color:var(--accent,#4f46e5)}.ckrtp:hover{text-decoration:underline}
+.tp3h{align-items:center!important;gap:14px;flex-wrap:wrap}.tptools{display:flex;align-items:center!important;gap:8px;flex-wrap:wrap;margin:0}
+html body .tptools>label{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;margin:0!important;white-space:nowrap;font-size:13px}.tptools select,.tptools>.btn,.tptools .tpmore>summary{height:38px!important;min-height:38px!important;box-sizing:border-box;display:inline-flex;align-items:center;margin:0!important}
+.tptools select{width:auto;min-width:150px;padding:0 10px}.tptools .tpmore>summary{border:1px solid var(--line)!important;background:var(--sheet)!important;padding:0 14px!important;border-radius:10px;color:var(--ink)!important;font-weight:500}.tptools .tpmore{position:relative;margin:0}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -3143,6 +3148,7 @@ select.docaud{width:auto;min-width:130px;padding:4px 8px;margin:0;font-size:13px
   <section id="v-lesson" class="view">
     <div id="list">
       <div class="card start">
+        <a class="ckrtp" href="#training" id="ckrToPlan">← Training plan</a>
         <div class="ckrhead"><span class="pplbadge">PPL ASEL</span><span>Private Pilot checkride prep · Airplane Single-Engine Land · built on the Private Pilot ACS (FAA-S-ACS-6C)</span></div>
         <div class="ckrleft"><label class="routepick"><span>Checkride route</span>
 <select id="route" aria-label="Private Pilot checkride route">
@@ -4167,6 +4173,8 @@ const ckrStageMap = () => store.get("ckr:ckrStage", {});
 function setCkrStage(sid, on) { const m = ckrStageMap(); if (!!m[sid] === !!on) return; if (on) m[sid] = 1; else delete m[sid]; store.set("ckr:ckrStage", m); paintTabs(); }
 const ckrTabOn = x => !!x && (ckrMode(x) || !!ckrStageMap()[x.id]);
 function paintTabs() { paintSchoolTheme(); try { paintWs(); } catch (e) {} const on = ckrTabOn(cur()), a = document.querySelector('.tabs a[data-v="lesson"]'), w = document.querySelector('.tabs a[data-v="weather"]'); if (a) a.hidden = !on; if (w) w.hidden = on;
+  // a student in checkride prep gets the Checkride tab instead of Training (never both)
+  { const tr = document.querySelector('.tabs a[data-v="training"]'); if (tr && cur() && on) { tr.hidden = true; if (location.hash === "#training" && a) a.setAttribute("aria-current", "page"); } }
   const sr = typeof staffRole === "function" && school() ? staffRole() : "", ofc = document.querySelector('.tabs a[data-v="office"]'); document.body.classList.toggle("staffmode", !!sr); document.body.dataset.role = sr;
   const ok = allowedTabs(); document.querySelectorAll(".tabs a").forEach(t => { const v = t.dataset.v; if (v === "lesson" || v === "weather") { if (!ok.has(v)) t.hidden = true; return; } t.hidden = !ok.has(v); }); if (ofc) ofc.hidden = !ok.has("office"); }
 const STAFF_TABS = { office: ["office", "aircraft", "school", "help"], maintenance: ["aircraft", "school", "help"] };
@@ -5464,7 +5472,7 @@ async function renderTraining0() {
   el.innerHTML = `<div class="card tp3">
     <div class="row tp3h" style="justify-content:space-between;align-items:flex-end"><div><nav class="crumb" aria-label="Breadcrumb" style="margin:0 0 4px"><a href="#home">Students</a><span>/</span><a href="#student">${esc(x.name)}</a><span>/</span>Training plan</nav><h2 class="stu3h">${esc(x.name)}</h2>
       <p class="meta" style="margin:4px 0 0">${PLANS.length > 1 || live.length > 1 ? `Syllabus: <select id="tpSwitch" class="f" style="min-height:32px;padding:2px 6px">${live.concat(SYLLABI.filter(z => z.archived && PLANS.some(p => p.yid === z.id))).map(z => `<option value="${esc(z.id)}" ${z.id === y.id ? "selected" : ""}>${PLANS.some(p => p.yid === z.id) ? "" : "Start: "}${esc(z.name)}</option>`).join("")}</select>` : esc(y.name)}</p></div>
-      <div class="row"><label class="meta">Aircraft type <select id="tpAc" class="f" style="min-height:36px">${stuType(x) ? "" : `<option value="">Choose…</option>`}${acTypes().map(t => `<option ${stuType(x) === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label><button class="btn" id="tpUns">+ Log unscheduled lesson</button><details class="tpmore" ${OPEN_ALL() ? "open" : ""}><summary class="btn ghost">Plan tools</summary><div class="tpmenu"><button class="btn" id="tpAddL">+ Add lesson to plan</button><button class="btn" id="tpCombine">Combine lessons…</button>${canSyl() ? `<a class="btn ghost" href="#syllabus" id="tpEditSyl" style="text-decoration:none;display:inline-flex;align-items:center">Edit syllabus</a>` : ""}</div></details></div></div>
+      <div class="row tptools"><label class="meta">Aircraft type <select id="tpAc" class="f" style="min-height:36px">${stuType(x) ? "" : `<option value="">Choose…</option>`}${acTypes().map(t => `<option ${stuType(x) === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label><button class="btn" id="tpUns">+ Log unscheduled lesson</button><details class="tpmore" ${OPEN_ALL() ? "open" : ""}><summary class="btn ghost">Plan tools</summary><div class="tpmenu"><button class="btn" id="tpAddL">+ Add lesson to plan</button><button class="btn" id="tpCombine">Combine lessons…</button>${canSyl() ? `<a class="btn ghost" href="#syllabus" id="tpEditSyl" style="text-decoration:none;display:inline-flex;align-items:center">Edit syllabus</a>` : ""}</div></details></div></div>
     <div class="kstrip"><span><b>${doneN}/${ls.length}</b> lessons</span><span><b>${fmtH(h.total)}</b> flight h${plan.P && priorTotal(plan.P) ? ` (incl. ${fmtH(priorTotal(plan.P))} previous)` : ""}</span><span class="meta">dual ${fmtH(h.dual)} · solo ${fmtH(h.solo)} · ground ${fmtH(h.gnd)}</span>${(plan.U || []).filter(u => !u.del).length ? `<span><b>${(plan.U || []).filter(u => !u.del).length}</b> unscheduled</span>` : ""}</div>
     ${stageBannerHtml(x, y, plan)}
     ${(() => { const un = [...ls.filter(l => ["done", "credit"].includes((Lr[l.id] || {}).st) && !(Lr[l.id] || {}).prior && !((Lr[l.id] || {}).log || {}).signed).map(l => ({ k: "L", id: l.id })), ...(plan.U || []).filter(u => !u.del && !(u.log || {}).signed).map(u => ({ k: "U", id: u.id }))]; return un.length && esignOn() ? `<div class="unsigned"><span><b>${un.length} logbook ${un.length === 1 ? "entry needs" : "entries need"} a signature</b></span><button class="btn" id="tpSignNext" data-k="${un[0].k}" data-id="${esc(un[0].id)}">Sign next</button></div>` : ""; })()}
@@ -17795,8 +17803,12 @@ function show() {
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + (name === "student" ? "dashboard" : name)));
   paintTabs(); const ckrOn = ckrTabOn(cur());
   { const inStu = ["student", "training", "lesson"].includes(name) && !!cur(), tr = document.querySelector('.tabs a[data-v="training"]'), lz = document.querySelector('.tabs a[data-v="lesson"]'), wh = $("#who");
-    if (tr) tr.hidden = !inStu; if (lz && !inStu) lz.hidden = true; if (wh) wh.hidden = !cur() && !whoPickOn(); }
-  document.querySelectorAll(".tabs a").forEach(a => a.setAttribute("aria-current", !isMe && a.dataset.v === (name === "student" ? "dashboard" : name === "weather" && ckrOn ? "lesson" : name) ? "page" : "false"));
+    // one student tab, never both: Checkride for a student in checkride prep or checkride mode, Training for everyone else
+    const fn = cur() ? esc(String(cur().name || "").split(" ")[0]) : "";
+    if (tr) { tr.hidden = !inStu || ckrOn; tr.innerHTML = fn ? `Training <span class="tabwho">· ${fn}</span>` : "Training"; }
+    if (lz) { if (!inStu) lz.hidden = true; else { lz.hidden = !ckrOn; lz.innerHTML = fn ? `Checkride <span class="tabwho">· ${fn}</span>` : "Checkride"; } }
+    if (wh) wh.hidden = !cur() && !whoPickOn(); }
+  document.querySelectorAll(".tabs a").forEach(a => a.setAttribute("aria-current", !isMe && a.dataset.v === (name === "student" ? "dashboard" : (name === "weather" || name === "training") && ckrOn ? "lesson" : name) ? "page" : "false"));
   if (name !== "lesson" && running) setRunning(false);
   if (name === "help") fitHelp();
   if (LAST_VIEW && LAST_VIEW !== name) document.querySelectorAll(".dlg.on").forEach(d => { if (d.id !== "dlg") d.classList.remove("on", "ontop"); }); LAST_VIEW = name;
