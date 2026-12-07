@@ -7045,7 +7045,7 @@ async function renderOverview() {
   wb.innerHTML = setupBannerHtml() + wn; bindSetupBanner(wb); const wk = $("#wnOk"); if (wk) wk.onclick = () => { store.set("ct:seenVer", NEW_VER); wb.innerHTML = setupBannerHtml(); bindSetupBanner(wb); };
   let bx = $("#dashAlerts"); if (!bx) { bx = document.createElement("div"); bx.id = "dashAlerts"; el.parentNode.insertBefore(bx, el); }
   try { renderDashHome(bx); } catch (e) {}
-  loadAircraft(true).then(async () => { let sa = "", ha = "", rn = ""; try { await loadHolds(true); } catch (e) {} try { sa = await staffAlertsHtml(); } catch (e) {} try { ha = await holdAlertsHtml(); } catch (e) {} try { rn = await recordsNagHtml(); } catch (e) {} if (!bx.isConnected) return; let mn = "", sl = ""; try { mn = await mfaNagHtml(); } catch (e) {} try { sl = await slogPendingAlert(); } catch (e) {} let po = ""; try { po = await poAlertHtml(); } catch (e) {} if (!bx.isConnected) return; bx.innerHTML = backupNagHtml() + ha + po + sa + sl + rn + (feat("aircraft") ? mxWarnHtml() : "") + mn; bindMxWarn(bx); bindMfaNag(bx); bx.querySelectorAll("[data-slgo]").forEach(z => z.onclick = () => openStudent(z.dataset.slgo, "student")); bindStaffAlerts(bx); bindHoldAlerts(bx); bindRecordsNag(bx); holdRequestPopup().catch(() => {}); compactAlerts(bx); paintDashNeeds(bx); const bn = $("#bkNag"); if (bn) bn.onclick = () => { setTimeout(() => { const b = $("#bkEvery"); if (b) b.scrollIntoView({ block: "center" }); }, 700); }; const bl = $("#bkLater"); if (bl) bl.onclick = () => askLater(bl, day => { store.set("ct:bkLater:" + school().id, day); const n = bx.querySelector(".bknag"); if (n) n.remove(); }); }).catch(() => {});
+  loadAircraft(true).then(async () => { let sa = "", ha = "", rn = ""; try { await loadHolds(true); } catch (e) {} try { sa = await staffAlertsHtml(); } catch (e) {} try { ha = await holdAlertsHtml(); } catch (e) {} try { rn = await recordsNagHtml(); } catch (e) {} if (!bx.isConnected) return; let mn = "", sl = ""; try { mn = await mfaNagHtml(); } catch (e) {} try { sl = await slogPendingAlert(); } catch (e) {} let po = ""; try { po = await poAlertHtml(); } catch (e) {} if (!bx.isConnected) return; bx.innerHTML = backupNagHtml() + ha + po + sa + sl + rn + (feat("aircraft") ? mxWarnHtml() : "") + mn; bindMxWarn(bx); bindMfaNag(bx); bx.querySelectorAll("[data-slgo]").forEach(z => z.onclick = () => openStudent(z.dataset.slgo, "student")); bindStaffAlerts(bx); bindHoldAlerts(bx); bindRecordsNag(bx); holdRequestPopup().catch(() => {}); compactAlerts(bx); paintDashNeeds(bx); const bn = $("#bkNag"); if (bn) bn.onclick = () => { setTimeout(() => { const b = $("#bkEvery"); if (b) b.scrollIntoView({ block: "center" }); }, 700); }; const bl = $("#bkLater"); if (bl) bl.onclick = () => askLater(bl, day => { remSet("ct:bkLater:" + school().id, day); const n = bx.querySelector(".bknag"); if (n) n.remove(); }); }).catch(() => {});
   const chiefView = !isLite() && (caps().admin || !!(school() || {}).canSyl) && !soloCfi() && MEMBERS.filter(TEACHER).length > 1;
   const statsView = !isLite() && (caps().admin || !!(school() || {}).canSyl) && !soloCfi();
   if (!OV_TAB_SET && statsView && myPref("statsFirst") === true) OV_TAB = "school";
@@ -7532,8 +7532,12 @@ function openSetupTemplates() { const cur = (settingsOf().setup || {}).tpl;
     const k = (document.querySelector("input[name=tplK]:checked") || {}).value; if (!k) throw new Error("Pick the one that fits best."); const t = SETUP_TPL.find(z => z.k === k), st = settingsOf(), patch = { kind: t.kind, features: t.features || null, part: t.part, setup: { tpl: k, at: Date.now(), by: ME } };
     Object.entries(t.set || {}).forEach(([key, v]) => { patch[key] = { ...(st[key] || {}), ...v }; }); await setSv(patch, `Set up as ${t.n}.`); setTimeout(() => location.reload(), 600); }, "Use this set-up");
   document.querySelectorAll("#shareBody .tplcard input").forEach(i => i.onchange = () => document.querySelectorAll("#shareBody .tplcard").forEach(c => c.classList.toggle("on", c.contains(i) && i.checked))); }
-function setupBannerHtml() { const st = settingsOf(); if (!caps().admin || st.setup || (STUDENTS || []).length > 2 || (v => v === true || String(v || "") > today())(store.get("ckr:tplNo:" + ((school() || {}).id || ""), false))) return "";
+function setupBannerHtml() { const st = settingsOf(); if (!caps().admin || st.setup || (STUDENTS || []).length > 2 || (v => v === true || String(v || "") > today())(remGet("ckr:tplNo:" + ((school() || {}).id || ""), false))) return "";
   return `<div class="tplban"><span><b>Set up your school in one step.</b> Pick how you run (independent CFI, small or large Part 61, Part 141, club) and the right parts switch on.</span><span class="row"><button class="btn pri xs" id="tplGo">Pick a set-up</button><button class="btn ghost xs" id="tplNo">Later</button></span></div>`; }
+// reminders ("Later", missing-document pushes) follow the person to every device: kept in their account prefs,
+// with this device's copy as a fallback until the prefs have loaded
+const remGet = (k, d) => { const r = (MYPREF && MYPREF.rem) || {}; return k in r ? r[k] : store.get(k, d); };
+function remSet(k, v) { store.set(k, v); if (!MYPREF) { loadMyPrefs().then(() => remSet(k, v)).catch(() => {}); return; } MYPREF.rem = MYPREF.rem || {}; MYPREF.rem[k] = v; saveMyPrefs().catch(() => {}); }
 // "Later" everywhere: a small "Remind me" menu. onPick(untilDay) gets the day the item should come back (YYYY-MM-DD).
 function askLater(btn, onPick) { document.querySelectorAll(".laterpop").forEach(z => z.remove());
   const pop = document.createElement("div"); pop.className = "laterpop"; pop.setAttribute("role", "menu");
@@ -7545,7 +7549,7 @@ function askLater(btn, onPick) { document.querySelectorAll(".laterpop").forEach(
   pop.querySelectorAll("[data-lpd]").forEach(b => b.onclick = () => done(addDays(today(), +b.dataset.lpd)));
   const di = pop.querySelector("input[type=date]"); di.onchange = () => { if (di.value && di.value > today()) done(di.value); };
   const f = pop.querySelector("[data-lpd]"); if (f) f.focus(); }
-function bindSetupBanner(root) { const g = root.querySelector("#tplGo"); if (g) g.onclick = openSetupTemplates; const n = root.querySelector("#tplNo"); if (n) n.onclick = () => askLater(n, day => { store.set("ckr:tplNo:" + school().id, day); const b = n.closest(".tplban"); if (b) b.remove(); }); }
+function bindSetupBanner(root) { const g = root.querySelector("#tplGo"); if (g) g.onclick = openSetupTemplates; const n = root.querySelector("#tplNo"); if (n) n.onclick = () => askLater(n, day => { remSet("ckr:tplNo:" + school().id, day); const b = n.closest(".tplban"); if (b) b.remove(); }); }
 /* 3.0 students likely to quit: a score from signals the app already has, weighted by the owner, checked against what really happened */
 const RET_SIG = [
   ["gap", "Long gap since the last flight", 25, "Nothing under 10 days; full weight at 30 days or more."],
@@ -8746,7 +8750,7 @@ function openDeleteAccount() {
 /* monthly backup reminder for admins: the free Supabase plan keeps no automatic backups */
 function backupNagHtml() {
   const sc = school(); if (!sc || myRole() !== "admin") return "";
-  const { last, due, overdue } = backupDue(), later = store.get("ct:bkLater:" + sc.id, 0);
+  const { last, due, overdue } = backupDue(), later = remGet("ct:bkLater:" + sc.id, 0);
   if (!due || (typeof later === "string" && later > today())) return "";
   return `<div class="mxw ${overdue ? "red" : "yellow"} bknag"><span><b>${overdue ? "Backup overdue." : "Backup due."}</b> ${last ? `Last one ${esc(fmtD(new Date(last).toISOString().slice(0, 10)))}.` : "No backup yet."} Download everything (spreadsheets and documents) and keep it outside the app. <span class="meta" id="bkNagMsg"></span></span><span class="row"><a class="btn pri" id="bkNag" href="#school">Back up now</a>${overdue ? "" : `<button class="btn ghost" id="bkLater">Later</button>`}</span></div>`;
 }
@@ -11517,13 +11521,13 @@ async function renderMfaBox() {
 }
 // a reminder on the dashboard for admins who haven't turned it on
 async function mfaNagHtml() {
-  if (!hasMfa() || myRole() !== "admin" || store.get("ckr:mfaNagOff", false) === true || String(store.get("ckr:mfaNagOff", "")) > today()) return "";
+  if (!hasMfa() || myRole() !== "admin" || remGet("ckr:mfaNagOff", false) === true || String(remGet("ckr:mfaNagOff", "")) > today()) return "";
   const fs = await mfaFactors(); if (fs.some(z => z.status === "verified")) return "";
   return `<div class="mxw yellow" id="mfaNag"><span><b>Protect your school:</b> turn on two-step sign-in (My profile → Profile & account).</span><span class="row"><a class="btn xs" href="#school" id="mfaNagGo">Set it up</a><button class="btn ghost xs" id="mfaNagX">Later</button></span></div>`;
 }
 function bindMfaNag(bx) {
   const go = bx.querySelector("#mfaNagGo"); if (go) go.onclick = e => { e.preventDefault(); goMe("you"); };
-  const x = bx.querySelector("#mfaNagX"); if (x) x.onclick = () => askLater(x, day => { store.set("ckr:mfaNagOff", day); const n = $("#mfaNag"); if (n) n.remove(); });
+  const x = bx.querySelector("#mfaNagX"); if (x) x.onclick = () => askLater(x, day => { remSet("ckr:mfaNagOff", day); const n = $("#mfaNag"); if (n) n.remove(); });
 }
 function confirm2(btn, txt) { if (btn.dataset.sure) return true; btn.dataset.sure = 1; const o = btn.textContent; btn.textContent = txt; setTimeout(() => { btn.textContent = o; delete btn.dataset.sure; }, 4000); return false; }
 
@@ -12449,11 +12453,11 @@ async function downloadMyRecords(msg) {
 }
 /* once a year, if records are past the 3-year requirement: suggest a copy. Nothing is ever deleted automatically. */
 async function recordsNagHtml() {
-  if (!SB || !caps().teach) return ""; const last = store.get("ct:recExport", ""), later = store.get("ct:recLater", ""); if ((last && last > addDays(today(), -365)) || (later && later > today())) return "";
+  if (!SB || !caps().teach) return ""; const last = store.get("ct:recExport", ""), later = remGet("ct:recLater", ""); if ((last && last > addDays(today(), -365)) || (later && later > today())) return "";
   try { const { data } = await SB.from("instructor_records").select("day").eq("user_id", ME); if (!(data || []).some(r => r.day && r.day < addDays(today(), -365 * 3))) return ""; } catch (e) { return ""; }
   return `<div class="mxw yellow"><span><b>Your records:</b> some are over 3 years old (the 61.189 requirement). Download a copy for your files. They stay in the app too; nothing is deleted.</span><button class="btn xs" id="recDl">Download</button><button class="btn ghost xs" id="recLater">Later</button></div>`;
 }
-function bindRecordsNag(bx) { const d = bx.querySelector("#recDl"); if (d) d.onclick = () => downloadMyRecords(t => setSync(t)); const l = bx.querySelector("#recLater"); if (l) l.onclick = () => askLater(l, day => { store.set("ct:recLater", day); l.closest(".mxw").remove(); }); }
+function bindRecordsNag(bx) { const d = bx.querySelector("#recDl"); if (d) d.onclick = () => downloadMyRecords(t => setSync(t)); const l = bx.querySelector("#recLater"); if (l) l.onclick = () => askLater(l, day => { remSet("ct:recLater", day); l.closest(".mxw").remove(); }); }
 
 /* =====================================================================================
    2.1 Schedule and billing. Bookings can't double-book an airplane or an instructor (the database enforces it),
@@ -17294,6 +17298,7 @@ async function renderOffice(skipLoad) {
   ({ school: b => renderStats(b, !!(MEMBERS.find(m => m.user_id === ME) || {}).can_edit_syllabus), today: ofToday, students: ofPeople, flights: ofFlights, instructors: ofInstructors, billing: ofBilling }[OF.tab] || ofToday)(body);
 }
 function ofToday(body) {
+  if (!MYPREF && SB && ME && !ofToday.lp) { ofToday.lp = 1; loadMyPrefs().then(() => { if (body.isConnected) ofToday(body); }).catch(() => {}); }
   const t = today(), soon = addDays(t, 14), open = OF.flights.filter(f => f.status === "open" && f.day >= t).sort((a, b) => (a.day + a.start_time).localeCompare(b.day + b.start_time));
   const due = OF.pros.filter(p => !["converted", "closed"].includes(p.status) && (!p.next_at || p.next_at <= t));
   const quiet = OF.roster.filter(r => !r.hold && sumOf(r).status !== "Finished" && (() => { const d = daysSince(sumOf(r).last || (r.last_at || "").slice(0, 10) || (r.created_at || "").slice(0, 10)); return d != null && d >= 30; })());
@@ -17658,7 +17663,7 @@ async function renderAvailBox() {
 // "remind me" timer. Until the timer runs out the student drops off your list; if the documents still aren't in
 // by then, they come back marked "pushed". Kept per person on this device.
 const DOCP_DAYS = [[2, "2 days"], [3, "3 days"], [7, "1 week"], [14, "2 weeks"]];
-const docPush = () => store.get("ct:docPush", {}) || {}, docSnoozed = sid => { const z = docPush()[sid]; return !!(z && z.until > today()); };
+const docPush = () => remGet("ct:docPush", {}) || {}, docSnoozed = sid => { const z = docPush()[sid]; return !!(z && z.until > today()); };
 function docRowsHtml(list, open) { // list: [{ sid, name, miss }]
   return list.map(z => { const p = docPush()[z.sid]; return `<div class="dqrow"><div class="dqw"><button type="button" class="linkbtn dqn" data-ofstu="${esc(z.sid)}">${esc(z.name)}</button>${p ? `<span class="meta">Pushed ${esc(fmtD(p.at))}, still missing</span>` : ""}<div class="dqm">${z.miss.map(m => `<span class="tag t-amber">${esc(m)}</span>`).join("")}</div></div>
     <div class="dqa"><label class="meta">Remind me in <select class="f dqd" data-dqd="${esc(z.sid)}">${DOCP_DAYS.map(([d, t]) => `<option value="${d}" ${d === 3 ? "selected" : ""}>${t}</option>`).join("")}</select></label><button type="button" class="btn pri xs" data-dqpush="${esc(z.sid)}">Push</button></div></div>`; }).join(""); }
@@ -17668,7 +17673,7 @@ function bindDocPush(root, list, after) {
     try { const { data: sa } = await SB.from("student_accounts").select("user_id").eq("student_id", z.sid).maybeSingle();
       if (sa && sa.user_id) { const { error } = await SB.rpc("send_message", { p_school: school().id, p_users: [sa.user_id], p_names: [z.name], p_title: "Please send your documents", p_body: `Your school still needs: ${z.miss.join(", ")}. Add them in the app under Docs, or bring copies to the office.` }); if (error) err = errText(error); else sent = true; } } catch (e2) { err = e2.message; }
     if (err) { b.disabled = false; b.textContent = "Push"; return alertMsg("Couldn't send it: " + err); }
-    const P = docPush(); P[z.sid] = { at: today(), until: addDays(today(), days) }; store.set("ct:docPush", P);
+    const P = { ...docPush() }; P[z.sid] = { at: today(), until: addDays(today(), days) }; Object.keys(P).forEach(k => { if (P[k].until < addDays(today(), -60)) delete P[k]; }); remSet("ct:docPush", P);
     bkToast(sent ? `Sent to ${z.name.split(" ")[0]}. You'll be reminded ${fmtD(addDays(today(), days))} if it's still missing.` : `${z.name.split(" ")[0]} isn't on the app yet, so ask them in person. You'll be reminded ${fmtD(addDays(today(), days))}.`);
     if (after) after(); });
   root.querySelectorAll(".dqd").forEach(sel => sel.onclick = e => e.stopPropagation());
