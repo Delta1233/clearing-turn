@@ -7988,3 +7988,38 @@ drop policy if exists ck_select_office on public.checkrides;
 create policy ck_select_office on public.checkrides for select to authenticated using (public.is_office(school_id));
 drop policy if exists tq_select_office on public.topic_questions;
 create policy tq_select_office on public.topic_questions for select to authenticated using (public.is_office(school_id));
+
+-- =====================================================================================
+-- Part 74 (2.3): import a student from a training report. Instructors can now import students too (one at a time,
+-- from the Students page); the student is theirs unless they pick another instructor. Opening balances stay owner-only.
+-- =====================================================================================
+create or replace function public.import_students(p_school uuid, p_rows jsonb) returns integer
+language plpgsql security definer set search_path = public as $$
+declare r jsonb; sid uuid; ins uuid; n integer := 0; hrs jsonb; k text; bal numeric; billing boolean := public.billing_on(p_school);
+begin
+  -- Part 74: instructors may import too (one student from a training report); opening balances stay owner-only
+  if not (public.is_admin(p_school) or exists (select 1 from members m where m.school_id = p_school and m.user_id = auth.uid() and m.active and (m.role = 'instructor' or 'instructor' = any(coalesce(m.also, '{}'))))) then raise exception 'Only an owner or an instructor can import.'; end if;
+  if jsonb_typeof(p_rows) <> 'array' or jsonb_array_length(p_rows) > 500 then raise exception 'Import up to 500 students at a time.'; end if;
+  for r in select * from jsonb_array_elements(p_rows) loop
+    if char_length(btrim(coalesce(r->>'name', ''))) < 2 then raise exception 'Row %: every student needs a name.', n + 1; end if;
+    select m.user_id into ins from members m where m.school_id = p_school and m.active and (lower(m.display_name) = lower(btrim(coalesce(r->>'instructor', ''))) or m.user_id::text = coalesce(r->>'instructor_id', '')) limit 1;
+    insert into students (school_id, name, goal, created_by) values (p_school, left(btrim(r->>'name'), 80), left(coalesce(r->>'goal', ''), 80), coalesce(ins, auth.uid())) returning id into sid;
+    update people set email = left(lower(btrim(coalesce(r->>'email', ''))), 120), phone = left(regexp_replace(coalesce(r->>'phone', ''), '[^0-9+()\-. x]', '', 'g'), 30)
+      where student_id = sid and (coalesce(r->>'email', '') <> '' or coalesce(r->>'phone', '') <> '');
+    hrs := '{}'::jsonb;
+    foreach k in array array['total', 'pic', 'dual', 'solo', 'xcDual', 'xcSolo', 'xcPic', 'inst', 'nightDual', 'nightLdg', 'nightPic', 'flights'] loop
+      if coalesce(r->>k, '') ~ '^\d+(\.\d+)?$' and (r->>k)::numeric > 0 then hrs := hrs || jsonb_build_object(k, least((r->>k)::numeric, 30000)); end if;
+    end loop;
+    if coalesce(r->>'note', '') <> '' then hrs := hrs || jsonb_build_object('note', left(r->>'note', 300)); end if;
+    if hrs <> '{}'::jsonb then insert into student_prior (student_id, school_id, data) values (sid, p_school, hrs) on conflict (student_id) do update set data = excluded.data, updated_at = now(); end if;
+    bal := case when coalesce(r->>'balance', '') ~ '^-?\d+(\.\d{1,2})?$' then (r->>'balance')::numeric end;
+    if billing and public.is_admin(p_school) and bal is not null and bal > 0 then
+      insert into charges (school_id, student_id, day, description, qty, rate, amount, created_by) values (p_school, sid, current_date, 'Opening balance (imported)', 1, bal, bal, auth.uid());
+    end if;
+    n := n + 1;
+  end loop;
+  insert into audit_log (school_id, action, target, detail) values (p_school, 'students_imported', null, jsonb_build_object('count', n));
+  return n;
+end $$;
+revoke all on function public.import_students(uuid, jsonb) from public, anon;
+grant execute on function public.import_students(uuid, jsonb) to authenticated;

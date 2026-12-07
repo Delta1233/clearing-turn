@@ -2863,6 +2863,10 @@ html body header.top>#passTop::before,html body header.top>#passTop::after{displ
 .ntwrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;border-top:1px solid var(--line)}.ntwrap .ntrow{border-top:0!important}
 .ntwrap.hid{opacity:.6}.ntact{display:flex;gap:12px;padding:12px 4px 0 8px;font-size:13.5px;white-space:nowrap}.ntact .linkbtn{font-size:13.5px}
 .ntact [data-ntd]{color:#6b7280}
+.trdrop{display:grid;place-items:center;gap:4px;border:2px dashed #c9cdd6;border-radius:12px;padding:22px;cursor:pointer;text-align:center}.trdrop:hover{border-color:#4f46e5;background:#f7f7ff}.trdrop b{color:#4f46e5}
+.trfound{background:#f6f7f9;border-radius:10px;padding:9px 12px;font-size:14px}.trfound .meta{display:block;margin-top:2px}
+.trhrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}.trf.got{border-color:#12b76a!important;background:#f3fbf6}
+.trmore summary{cursor:pointer;font-size:13.5px;color:#4f46e5}.trmore ul{margin:6px 0 0;padding-left:18px;font-size:13px;max-height:160px;overflow:auto}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -3483,6 +3487,70 @@ async function loadStudents() {
 const cleanName = v => String(v || "").normalize("NFC").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 40).trim();
 const nameProblem = (n, what) => !n ? `Type ${what}.` : n.length < 2 ? "A name needs at least 2 characters." : !/\p{L}/u.test(n) ? "A name needs at least one letter." : "";
 const who = id => !id ? "" : id === ME ? "you" : ((MEMBERS.find(m => m.user_id === id) || {}).display_name || "a former instructor");
+/* ---------- import one student from a training report (PDF or text) from another school or app ---------- */
+async function pdfText(file) {
+  const pdfjs = await import(new URL("vendor/pdf.min.mjs", location.href).href); pdfjs.GlobalWorkerOptions.workerSrc = new URL("vendor/pdf.worker.min.mjs", location.href).href;
+  const doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise; let out = "";
+  for (let i = 1; i <= Math.min(doc.numPages, 40); i++) { const pg = await doc.getPage(i), tc = await pg.getTextContent(); let lastY = null;
+    tc.items.forEach(it => { const y = Math.round(it.transform[5]); if (lastY !== null && Math.abs(y - lastY) > 2) out += "\n"; else if (lastY !== null) out += " "; out += it.str; lastY = y; }); out += "\n"; }
+  return out;
+}
+const TR_HRS = [["total", /total(?:\s+flight)?\s+(?:time|hours|hrs)/i], ["dual", /dual(?:\s+received)?(?!\s*(?:x|cross|night))/i], ["solo", /\bsolo\b(?!\s*(?:x|cross))/i], ["pic", /\bPIC\b|pilot\s+in\s+command/i],
+  ["xcDual", /(?:cross[\s-]?country|\bXC\b)\s+dual|dual\s+(?:cross[\s-]?country|XC)/i], ["xcSolo", /(?:cross[\s-]?country|\bXC\b)\s+solo|solo\s+(?:cross[\s-]?country|XC)/i], ["inst", /(?:simulated\s+)?instrument|\bhood\b/i],
+  ["nightDual", /night(?:\s+dual)?(?!\s+(?:landing|ldg))/i], ["nightLdg", /night\s+(?:full[\s-]stop\s+)?(?:landings|ldgs?)/i], ["flights", /(?:number\s+of\s+)?flights\s+(?:flown|logged)|total\s+flights/i]];
+function parseTrainingReport(t) {
+  t = String(t || "").replace(/\r/g, ""); const lines = t.split("\n").map(z => z.replace(/\s+/g, " ").trim()).filter(Boolean), o = {};
+  const nm = t.match(/(?:[Ss]tudent(?:[ \t]+[Nn]ame)?|STUDENT(?:[ \t]+NAME)?|[Nn]ame|NAME|[Tt]rainee|[Pp]ilot)[ \t]*[:\-][ \t]*([A-Z][A-Za-z.'\-]+(?:[ \t]+[A-Z][A-Za-z.'\-]+){1,3})/); if (nm) o.name = nm[1].trim();
+  const em = t.match(/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/); if (em) o.email = em[0];
+  const ph = t.match(/(?:\+?1[\s.\-]?)?\(?\d{3}\)?[\s.\-]\d{3}[\s.\-]\d{4}/); if (ph) o.phone = ph[0].trim();
+  const g = t.match(/\b(private pilot|instrument(?: rating)?|commercial(?: pilot)?|sport pilot|recreational pilot|flight instructor|CFII?|multi[\s-]?engine|ATP)\b/i);
+  if (g) { const v = g[1].toLowerCase(); o.goal = /private/.test(v) ? "Private pilot" : /instrument|cfii/.test(v) && !/flight instructor/.test(v) && v !== "cfi" ? "Instrument rating" : /commercial/.test(v) ? "Commercial pilot" : /sport/.test(v) ? "Sport pilot" : /recreational/.test(v) ? "Recreational pilot" : /instructor|cfi/.test(v) ? "Flight instructor" : /multi/.test(v) ? "Multi-engine" : "ATP"; }
+  // hours: a label followed (on the same line) by a number like 12.3
+  lines.forEach(l => TR_HRS.forEach(([k, re]) => { if (o[k] != null) return; const m = l.match(re); if (!m) return; const after = l.slice(m.index + m[0].length).match(/[:\s]*(\d{1,5}(?:\.\d{1,2})?)\b/); if (after && +after[1] < 30000) o[k] = after[1]; }));
+  if (o.nightLdg && o.nightDual === o.nightLdg) delete o.nightDual;
+  const lessons = lines.filter(l => /\b(lesson|flight|ground|stage)\s*#?\s*\d+/i.test(l) && /(complete|satisfactory|\bsat\b|passed|\bS\b|done|✓)/i.test(l) && !/incomplete|unsat/i.test(l));
+  const ends = lines.filter(l => /endorse|61\.8[79]|61\.93|61\.31|solo cross|\bA\.\d{1,2}\b/i.test(l) && !/^endorsements?:?$/i.test(l)).slice(0, 8);
+  const dates = (t.match(/\b(\d{1,2}\/\d{1,2}\/\d{2,4}|\d{4}-\d{2}-\d{2})\b/g) || []);
+  o._lessons = lessons; o._ends = ends; o._last = dates.length ? dates[dates.length - 1] : "";
+  const bits = []; if (lessons.length) bits.push(`${lessons.length} lesson${lessons.length === 1 ? "" : "s"} completed${lessons.length ? " (last: " + lessons[lessons.length - 1].slice(0, 70) + ")" : ""}`); if (ends.length) bits.push("Endorsements: " + ends.map(z => z.slice(0, 70)).join("; "));
+  o.note = ("From a training report" + (bits.length ? ". " + bits.join(". ") : "")).slice(0, 300);
+  return o;
+}
+function openReportImport() {
+  const admin = caps().admin, tea = MEMBERS.filter(TEACHER), meT = tea.find(m => m.user_id === ME);
+  const F = [["name", "Name", "text"], ["email", "Email", "email"], ["phone", "Phone", "tel"], ["goal", "Working toward", "text"]], H = [["total", "Total"], ["dual", "Dual received"], ["solo", "Solo"], ["pic", "PIC"], ["xcDual", "Cross-country dual"], ["xcSolo", "Cross-country solo"], ["nightDual", "Night"], ["nightLdg", "Night landings"], ["inst", "Instrument"]];
+  let R = null, src = "";
+  const form = () => `<div class="trfound"><b>${esc(src)}</b> <span class="meta">${Object.keys(R).filter(k => !k.startsWith("_") && k !== "note" && R[k]).length} things found. Check them and fill any gaps; nothing is added until you press Add student.</span></div>
+    <div class="sgrid">${F.map(([k, n, ty]) => `<label class="meta">${n}<input class="f trf ${R[k] ? "got" : ""}" data-tr="${k}" type="${ty}" value="${esc(R[k] || "")}"></label>`).join("")}
+      <label class="meta">Instructor<select id="trIns" class="f">${tea.map(m => `<option value="${esc(m.display_name)}" ${m.user_id === ME ? "selected" : ""}>${esc(m.display_name)}</option>`).join("")}</select></label></div>
+    <p class="meta" style="margin:6px 0 0"><b>Hours already flown</b></p>
+    <div class="trhrs">${H.map(([k, n]) => `<label class="meta">${n}<input class="f trf ${R[k] ? "got" : ""}" data-tr="${k}" inputmode="decimal" value="${esc(R[k] || "")}"></label>`).join("")}</div>
+    <label class="meta">Note on their record<textarea class="f" data-tr="note" rows="3" maxlength="300">${esc(R.note || "")}</textarea></label>
+    ${R._lessons.length ? `<details class="trmore"><summary>${R._lessons.length} completed lessons found</summary><ul>${R._lessons.slice(0, 40).map(l => `<li>${esc(l.slice(0, 120))}</li>`).join("")}</ul></details>` : ""}
+    <p class="meta" style="margin:0"><button type="button" class="linkbtn" id="trAgain">Use a different report</button></p>`;
+  const pick = () => `<p class="meta" style="margin:0">Bring a student over from another school or app. Choose their training report (PDF) and we'll fill in their name, contact details, hours and completed lessons for you to check.</p>
+    <label class="trdrop"><input type="file" id="trFile" accept=".pdf,application/pdf,.txt,.csv,text/plain" hidden><b>Choose the training report</b><span class="meta">PDF or text file</span></label>
+    <details class="trmore"><summary>No file? Paste the report text instead</summary><textarea id="trPaste" class="f" rows="5" placeholder="Paste the report here"></textarea><button type="button" class="btn xs" id="trPasteGo" style="margin-top:6px">Read it</button></details>
+    ${admin ? `<p class="meta" style="margin:0">Moving a whole list from a spreadsheet? <button type="button" class="linkbtn" id="trCsv">Import a spreadsheet instead</button></p>` : ""}
+    <p class="msg err" id="trErr"></p>`;
+  dlgShell("Import a student", `<div id="trBox">${pick()}</div>`, async () => {
+    if (!R) throw new Error("Choose a training report first.");
+    const row = {}; document.querySelectorAll("[data-tr]").forEach(i => { const v = String(i.value || "").replace(/[<>]/g, "").trim(); if (v) row[i.dataset.tr] = v; });
+    if (!row.name || row.name.length < 2) throw new Error("Add the student's name."); for (const [k, n] of H) if (row[k] && !/^\d+(\.\d+)?$/.test(row[k])) throw new Error(`${n} must be a number of hours, like 12.5.`);
+    row.instructor = $("#trIns").value || (meT || {}).display_name || "";
+    const { error } = await SB.rpc("import_students", { p_school: school().id, p_rows: [row] });
+    if (error) throw new Error(/only an owner|import_students|function|schema cache/i.test(error.message || "") ? "Importing as an instructor needs the latest database update (Part 74 of schema.sql)." : errText(error));
+    try { await loadStudents(); } catch (e) {} try { renderHome(); } catch (e) {} bkToast(`${esc(row.name)} added, with their earlier hours on their record.`);
+  }, "Add student");
+  const save = $("#dsSave"); save.hidden = true;
+  const read = async (text, name) => { const box = $("#trBox"); R = parseTrainingReport(text); src = name; if (!R.name && !Object.keys(R).some(k => !k.startsWith("_") && k !== "note" && R[k])) { $("#trErr").textContent = "Couldn't read anything useful from that report. Try pasting its text, or add the student by hand."; R = null; return; }
+    box.innerHTML = form(); save.hidden = false; $("#trAgain").onclick = () => { R = null; box.innerHTML = pick(); save.hidden = true; bind(); }; };
+  const bind = () => { const fi = $("#trFile"); if (fi) fi.onchange = async () => { const f = fi.files[0]; if (!f) return; if (f.size > 15e6) { $("#trErr").textContent = "That file is too big (15 MB at most)."; return; }
+      $("#trErr").textContent = "Reading…"; try { const t = /pdf$/i.test(f.name) || f.type === "application/pdf" ? await pdfText(f) : await f.text(); $("#trErr").textContent = ""; await read(t, f.name); } catch (e) { $("#trErr").textContent = "Couldn't open that file. If it's a scanned picture rather than text, paste what it says or add the student by hand."; } };
+    const pg = $("#trPasteGo"); if (pg) pg.onclick = () => read($("#trPaste").value, "Pasted report");
+    const cs = $("#trCsv"); if (cs) cs.onclick = () => { $("#shareDlg").classList.remove("on"); store.set("ckr:setcat", "school"); store.set("ckr:sct", "setup"); location.hash = "school"; }; };
+  bind();
+}
 async function addStudent(name, goal) {
   const sc = school();
   const { data, error } = await SB.from("students").insert({ school_id: sc.id, name, goal: goal || "", created_by: ME, last_at: new Date().toISOString() }).select().single();
@@ -4288,7 +4356,7 @@ const STU3 = { q: "", ins: "", st: "cur", sel: null, view: null, data: null, bks
 function stu3Bind() { const v = $("#v-home"); if (!v || v.dataset.b3) return; v.dataset.b3 = "1"; STU3.view = STU3.view || store.get("ckr:stuView", "table");
   $("#addStuBtn").onclick = () => { v.classList.add("adding"); setTimeout(() => { const n = $("#newName"); if (n) n.focus(); }, 50); };
   $("#addStuClose").onclick = () => v.classList.remove("adding");
-  $("#stuImport").onclick = () => { store.set("ckr:setcat", "school"); location.hash = "school"; };
+  $("#stuImport").onclick = () => openReportImport();
   $("#stuQ").oninput = e => { STU3.q = e.target.value.trim().toLowerCase(); stu3Paint(); };
   $("#stuIns").onchange = e => { STU3.ins = e.target.value; stu3Paint(); };
   $("#stuSt").onchange = e => { STU3.st = e.target.value; stu3Paint(); };
