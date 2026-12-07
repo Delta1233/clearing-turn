@@ -2909,6 +2909,13 @@ html body .mxhome .sthero .ofsum{color:var(--ink,#1f2937)!important}
 html body .s-due .mxduetl{padding:12px 34px 16px 18px!important}html body .s-due .mxduetl .mxtl{margin:0!important}
 html body .ohdash>#overview{display:none!important}
 html body .oh3 .dhacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}html body .oh3 .dhacts #ohPer{margin-left:auto}
+.ohgo{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;padding:14px 16px 16px}
+.ohgoc{display:grid;grid-template-rows:auto auto auto 1fr auto;gap:4px;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--sheet,#fff);padding:14px;cursor:pointer;font:inherit;color:inherit;min-height:150px;transition:border-color .15s,box-shadow .15s}
+.ohgoc:hover{border-color:#a5b4fc;box-shadow:0 2px 10px rgba(79,70,229,.08)}.ohgoc:focus-visible{outline:2px solid #4f46e5;outline-offset:2px}
+.ohgoi{width:30px;height:30px;border-radius:8px;background:#eef0ff;color:#4f46e5;display:grid;place-items:center}.ohgoi svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ohgot{font-size:13px;font-weight:600;color:#6b7280;margin-top:4px}.ohgob{font-size:24px;font-weight:700;line-height:1.15}.ohgob small{font-size:13px;font-weight:500;color:#6b7280}
+.ohgol{display:grid;gap:1px;font-size:13px;color:#4b5563;align-content:start}.ohgol .wn{color:#b45309;font-weight:600}.ohgoa{font-size:13px;font-weight:600;color:#4f46e5;margin-top:6px}
+@media (max-width:560px){html body .ohgo{grid-template-columns:1fr 1fr;gap:8px;padding:10px}html body .ohgoc{min-height:0;padding:11px}html body .ohgob{font-size:20px}html body .ohgoa{font-size:12.5px}}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -8122,6 +8129,26 @@ async function finPaint() { const box = $("#fdMain"); if (!box) return; let D; t
 const OH = { per: null };
 const ownerHomeOn = () => !!school() && !!caps().admin && !soloCfi() && myPref("ownerHome") !== false;
 const ohGoal = () => { const g = tgSet().hours || (settingsOf().goals || {}).hoursMonth; return +g > 0 ? +g : null; };
+/* owner dashboard: one card per area of the school, with its key numbers, that opens its page */
+async function ohGoFill(h, d) { const box = h.querySelector("#ohGo"); if (!box) return; const ok = allowedTabs(), sc = school();
+  const today0 = d.bk.filter(b => dayOf(b.starts) === d.now && b.status !== "cancelled" && b.kind !== "maintenance").sort((a, b) => a.starts.localeCompare(b.starts)), nowI = new Date().toISOString(), nx = today0.find(b => b.starts > nowI);
+  let sq = 0; if (feat("squawks")) { try { const { data } = await SB.from("squawks").select("id, status").eq("school_id", sc.id); sq = (data || []).filter(z => z.status !== "fixed").length; } catch (e) {} }
+  const need = d.fleet.filter(a => { const m = mxState(a) || {}; return m.hold || (m.left != null && m.left <= 10) || (m.annDays != null && m.annDays <= 30); }).length;
+  let owed = null; try { if (d.money0) owed = Math.max(0, d.money0.ch - d.money0.py); } catch (e) {}
+  const T = MEMBERS.filter(TEACHER), dual = (d.ins || []).reduce((n, z) => n + (z.v || 0), 0);
+  const card = (k, ico, title, big, lines, label) => `<button type="button" class="ohgoc" data-ohgo="${k}"><span class="ohgoi">${ico}</span><span class="ohgot">${esc(title)}</span><span class="ohgob">${big}</span><span class="ohgol">${lines.filter(Boolean).map(z => `<span>${z}</span>`).join("")}</span><span class="ohgoa">${esc(label)} →</span></button>`;
+  const C = [];
+  if (ok.has("schedule")) C.push(card("schedule", `<svg viewBox="0 0 24 24">${NAVICO.schedule || ""}</svg>`, "Schedule", `${today0.length} <small>today</small>`, [nx ? `Next at ${esc(hhmm(nx.starts))}` : today0.length ? "All under way or done" : "Nothing booked today"], "Open the schedule"));
+  if (d.money0 && (ok.has("finances") || ok.has("office"))) C.push(card(ok.has("finances") ? "finances" : "billing", ICO.bill || "", "Money", `${money(d.money0.ch).replace(/\.00$/, "")} <small>charged</small>`, [`${money(d.money0.py).replace(/\.00$/, "")} paid`, owed ? `<b class="wn">${money(owed).replace(/\.00$/, "")} still open</b>` : "Nothing open"], ok.has("finances") ? "Open finances" : "Open billing"));
+  if (ok.has("aircraft")) C.push(card("aircraft", ICO.train || "", "Fleet", `${d.fleet.length} <small>airplane${d.fleet.length === 1 ? "" : "s"}</small>`, [need ? `<b class="wn">${need} need${need === 1 ? "s" : ""} a look</b>` : "All current", feat("squawks") ? `${sq} open squawk${sq === 1 ? "" : "s"}` : ""], "Open the fleet"));
+  C.push(card(ok.has("home") ? "students" : "people", ICO.person || "", "Students", `${d.act.length - d.held.length} <small>active</small>`, [d.stg.ckr ? `${d.stg.ckr} in checkride prep` : "", d.held.length ? `${d.held.length} on hold` : "", d.quiet.length ? `<b class="wn">${d.quiet.length} not flown in 3 weeks</b>` : ""], ok.has("home") ? "Open students" : "Open people"));
+  if (ok.has("office")) C.push(card("instructors", ICO.person || "", "Instructors", `${T.length} <small>on staff</small>`, [`${fmtH(dual)} h given, 30 days`], "Open instructors"));
+  if (ok.has("reports")) C.push(card("reports", ICO.file || "", "Reports", `<small>Records and exports</small>`, ["Training records, payroll, flight log"], "Open reports"));
+  box.innerHTML = C.join("");
+  box.querySelectorAll("[data-ohgo]").forEach(b => b.onclick = () => { const k = b.dataset.ohgo;
+    if (["billing", "instructors", "people"].includes(k)) { OF.tab = k === "people" ? "students" : k; store.set("ckr:oftab", OF.tab); location.hash = "office"; if (location.hash === "#office") renderOffice(true); return; }
+    if (k === "students") { location.hash = "home"; return; } if (k === "school") { store.set("ckr:sct", "school"); location.hash = "school"; return; } location.hash = k; });
+}
 async function ownerHome(h, bx) { if (OH.per == null) OH.per = store.get("ckr:ohPer", "month");
   const sc = school(), now = today(), y = +now.slice(0, 4), m = +now.slice(5, 7), mStart = now.slice(0, 8) + "01", qStart = `${y}-${String(Math.floor((m - 1) / 3) * 3 + 1).padStart(2, "0")}-01`, yStart = `${y}-01-01`;
   const start = OH.per === "year" ? yStart : OH.per === "quarter" ? qStart : mStart, perWord = { month: "This month", quarter: "This quarter", year: "This year" }[OH.per];
@@ -8130,6 +8157,7 @@ async function ownerHome(h, bx) { if (OH.per == null) OH.per = store.get("ckr:oh
   const ohActs = `<div class="dhacts">${feat("schedule") && canBook() ? `<button class="btn pri" data-hq="book">New booking</button>` : ""}${allowedTabs().has("home") ? `<button class="btn" data-hq="add">Add student</button>` : typeof openQuickAdd === "function" ? `<button class="btn" data-hq="person">Add a person</button>` : ""}${typeof openReportDlg === "function" ? `<button class="btn" id="ohRep">Training report</button>` : ""}${caps().teach ? `<button class="btn ghost" id="ohMine" title="Your own day as an instructor: today's schedule, students and dual given">My instructor view</button>` : ""}<span class="seg sm" id="ohPer">${[["month", "This month"], ["quarter", "Quarter"], ["year", "Year"]].map(([k, t]) => `<button type="button" data-ohp="${k}" class="${OH.per === k ? "on" : ""}">${t}</button>`).join("")}</span></div>`;
   h.innerHTML = `<div class="ofhome dhome f3 oh3">${homeHero(`<span id="ohSum">Loading the school's numbers…</span> <span id="dhSum"></span>`, null, ohActs)}
     <div class="ofstats" id="ohStats"><div class="stat"><span class="statn">–</span><span class="statl">Loading…</span></div></div>
+    ${homeSec("Around the school", `<div class="ohgo" id="ohGo"><div class="ofrow meta">Loading…</div></div>`, "", "s-docs ohgosec")}
     <div class="ofcols f3cols">${homeSec("Hours flown by month", `<div id="ohChart"><div class="ofrow meta">Loading…</div></div>`, `<span class="ohleg"><i class="met"></i>Met goal<i class="under"></i>Under goal<i class="goal"></i>Goal</span>`, "s-sched ohchart")}
       ${homeSec("Waiting on you", `<div class="ofrow meta dhnone">Nothing needs you right now.</div>`, "", "s-check dhneeds", "dhNeeds")}</div>
     <div class="ofcols ohcols3">${homeSec("Fleet use", `<div id="ohFleet"><div class="ofrow meta">Loading…</div></div>`, `<a href="#aircraft">Fleet</a>`, "s-docs")}
@@ -8182,6 +8210,7 @@ async function ownerHome(h, bx) { if (OH.per == null) OH.per = store.get("ckr:oh
   $("#ohIns").innerHTML = ins.length ? `<div class="ohbars">${ins.map(z => bar(esc((z.mm.display_name || "Instructor").split(" ")[0]), z.v / iMax, fmtH(z.v) + " h")).join("")}</div><p class="meta ohnote">Dual and ground given, last 30 days.</p>` : `<div class="ofrow meta">No instructors yet.</div>`;
   const stg = { start: 0, train: 0, ckr: 0, hold: 0 }; act.forEach(x => { if (holdOf(x)) stg.hold++; else if (typeof ckrTabOn === "function" && ckrTabOn(x)) stg.ckr++; else if (lastFly[x.id]) stg.train++; else stg.start++; });
   const sMax = Math.max(1, ...Object.values(stg));
+  try { await ohGoFill(h, { bk, now, act, held, stg, fleet, money0, ins, quiet }); } catch (e) { console.warn(e); }
   $("#ohStage").innerHTML = act.length ? `<div class="ohbars">${[["start", "Not flying yet"], ["train", "In training"], ["ckr", "Checkride prep"], ["hold", "On hold"]].map(([k, l]) => bar(l, stg[k] / sMax, String(stg[k]))).join("")}</div>` : `<div class="ofrow meta">No students yet.</div>`;
   // worth a look: students who stopped flying, and the goal pace
   const slot = h.querySelector("#dhNeeds .oflist"), extra = [];
@@ -16221,7 +16250,7 @@ const WG_SYN = { mx: [["fleethealth", "Fleet health", "What's coming due on a ti
 const WG_DEFAULT_OFF = { dash: ["dual-given", "my-flying", "close-to-the-checkride", "my-day-and-week", "coming-up-milestones"], stats: ["g:sched", "g:money", "g:office", "g:records"], mx: ["x:fleethealth", "x:squawks", "x:acuse", "x:mxkpi"] };
 const WG_SIZES = [["s", "Small"], ["m", "Medium"], ["l", "Large"], ["f", "Full width"]];
 const WG_FIRST = { rent: ["number-tiles", "quick-buttons"], stu: ["number-tiles", "quick-buttons"] };
-const WG_DEF_SZ = { mx: { "coming-due": "f" }, dash: { "students-who-may-quit": "f", "my-flying": "f", "today-s-schedule": "l", "action-items": "s", "students": "l", "dual-given": "l", "hours-flown-by-month": "l", "worth-a-look": "s", "waiting-on-you": "s", "fleet-use": "s", "instructors": "s", "students-by-stage": "s" }, office: { "students-who-may-quit": "m", "this-week-across-the-school": "f", "the-month-at-a-glance": "f", "today-on-the-schedule": "m", "waiting-on-you": "m", "notes-from-instructors": "m", "coming-up": "m", "today": "m" } };
+const WG_DEF_SZ = { mx: { "coming-due": "f" }, dash: { "students-who-may-quit": "f", "my-flying": "f", "today-s-schedule": "l", "action-items": "s", "students": "l", "dual-given": "l", "hours-flown-by-month": "l", "worth-a-look": "s", "waiting-on-you": "s", "around-the-school": "f", "fleet-use": "s", "instructors": "s", "students-by-stage": "s" }, office: { "students-who-may-quit": "m", "this-week-across-the-school": "f", "the-month-at-a-glance": "f", "today-on-the-schedule": "m", "waiting-on-you": "m", "notes-from-instructors": "m", "coming-up": "m", "today": "m" } };
 const wgDefSize = (el, scope, k) => (WG_DEF_SZ[scope] || {})[k] || (el && el.matches && el.matches(".ofstats, .ofquick, .cvkpis, .mxwork") ? "f" : "m");
 const dashBoard = scope => { const s = (MYPREF || {}).set || {}, b = (s.board || {})[scope]; if (b) return b; const old = (s.dash || {})[scope]; return old ? { list: old.order || [], hid: old.hide || [] } : {}; };
 function dashLabel(el) { const t = s => String(s || "").replace(/\d+/g, "").replace(/\s+/g, " ").replace(/[·:•]\s*$/, "").trim();
