@@ -2906,6 +2906,7 @@ html body .mxhome>.mxtabs button{flex:none!important;background:transparent!impo
 html body .mxhome>.mxtabs button.on{background:#fff!important;color:#1f2937!important;box-shadow:0 1px 2px rgba(23,33,44,.1)!important}
 html body .mxhome>.mxtabs button::after{display:none!important}
 html body .mxhome .sthero .ofsum{color:var(--ink,#1f2937)!important}
+html body .s-due .mxduetl{padding:12px 34px 16px 18px!important}html body .s-due .mxduetl .mxtl{margin:0!important}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -14438,7 +14439,7 @@ function paintMxTab(box) { if (!box || !box.isConnected || !MXD) return; const D
   document.querySelectorAll(".mxhome .sthero, .mxhome .ofstats").forEach(z => z.classList.toggle("mxoff", t !== "todo"));
   const todoN = mxTodo().filter(z => z.sev !== "ok").length, tb = document.querySelector('[data-mxt="todo"] .mxtn'); if (tb) tb.textContent = todoN || "";
   let html = "";
-  if (t === "todo") { const L = mxTodo(), nT = L.filter(z => z.sev !== "ok").length; html = `<div class="ofcols mxcols"><div class="oftoday">${homeSec("Coming due", `<div id="mxDue" class="mxdue"><div class="ofrow meta">Loading…</div></div>`, `<span class="mxleg"><i class="fx"></i>Due date<i class="lk"></i>Likely, from bookings<i class="sn"></i>Soon</span>`, "s-due")}
+  if (t === "todo") { const L = mxTodo(), nT = L.filter(z => z.sev !== "ok").length; html = `<div class="ofcols mxcols"><div class="oftoday">${homeSec("Coming due", `<div class="cvz mxduetl">${(() => { try { return mxTimelineHtml(D.acs || [], D.plan || []); } catch (e) { console.warn(e); return `<div class="ofrow meta">Nothing to show yet.</div>`; } })()}</div>`, `<span class="meta">next 60 days · hover a mark</span>`, "s-due")}
       ${feat("schedule") ? homeSec("Today on the schedule", ctx.schedHtml || `<div class="ofrow meta">Nothing booked today.</div>`, `<a class="btn ghost xs" href="#schedule">Open schedule</a>`, "s-sched") : ""}</div>
       <div class="oftoday">${ctx.alerts ? homeSec("Holds and requests", `<div class="mxwarn" id="fleetAlerts">${ctx.alerts}</div>`, "", "s-unpaid fleetal") : ""}
       ${homeSec(`To do <span class="meta">${nT || ""}</span>`, L.length ? `<div class="mxtodo">${L.map(z => `<div class="ofrow mxtd" data-s="${z.sev}"><span class="fdot" data-s="${z.sev}" aria-hidden="true"></span><span class="mxtdm"><span class="mxtdk">${esc(z.kind)}</span><span class="mxtdw">${z.what}</span>${z.sub ? `<span class="meta">${esc(z.sub)}</span>` : ""}</span><span class="mxtda">${z.act}</span></div>`).join("")}</div>` : `<div class="ofrow meta">Nothing to do. Every airplane is current.</div>`, "", "s-check mxtodosec")}</div></div>`; }
@@ -14447,7 +14448,7 @@ function paintMxTab(box) { if (!box || !box.isConnected || !MXD) return; const D
   else if (t === "work") html = `<div id="woHost"><div class="ofrow meta">Loading work orders…</div></div>`;
   else { let viz = ""; try { viz = uiOn("mx.stats") && myPref("mxViz") !== false ? mxVizHtml(D.acs, D.sq, D.bk, D.plan, D.st) : ""; } catch (e) { console.warn(e); }
     html = (D.prone.length ? `<div class="mxw red"><span><b>${D.prone.map(z => esc(z.a.tail)).join(", ")}</b> ${D.prone.length === 1 ? "has" : "have"} more problems than the rest of the fleet (${D.prone.map(z => `${z.per.toFixed(1)} squawks per 100 h`).join(", ")} against ${D.avgPer.toFixed(1)} on average).</span></div>` : "") + (viz || `<p class="meta">${uiOn("mx.stats") ? "Charts are off in your settings (School → You → My settings → Charts on my dashboard)." : "Charts are switched off for this school."}</p>`); }
-  box.innerHTML = html; if (t === "todo") mxDueFill(box.querySelector("#mxDue"), D.acs).catch(e => console.warn(e));
+  box.innerHTML = html;
   const fa = box.querySelector("#fleetAlerts"); if (fa) bindHoldAlerts(fa);
   if (ctx.bind) ctx.bind(box);
   box.querySelectorAll("[data-flopen]").forEach(c => { const go = () => { ACV = { id: c.dataset.flopen, tab: "mx" }; location.hash = "aircraft"; if (location.hash === "#aircraft") renderAircraft(); scrollTo(0, 0); }; c.onclick = e => { if (!e.target.closest("button, a")) go(); }; c.onkeydown = e => { if (e.key === "Enter" && e.target === c) go(); }; });
@@ -15087,6 +15088,13 @@ async function statsOverviewHtml(D, range, chief) { const sc = school(), now = t
 
 /* 2.5 maintenance at a glance: status tiles, hours left before each inspection, what's coming due on a timeline,
    squawks opened against fixed, which systems break, and how hard each airplane is flown */
+/* the next 60 days: one lane per airplane with what comes due (Statistics, and the maintenance Today tab) */
+function mxTimelineHtml(acs, plan) { const now = today();
+  const D60 = 60, lane = acs.map(a => ({ a, items: (plan || []).filter(p => p.a.dbId === a.dbId && p.days <= D60) }));
+  const tl = `<div class="mxtl"><div class="mxtlh"><span></span><div>${[0, 15, 30, 45, 60].map(d => `<span style="left:${100 * d / D60}%">${d ? fmtD(addDays(now, d)).slice(0, 5) : "Today"}</span>`).join("")}</div></div>
+    ${lane.map(({ a, items }) => `<div class="mxtlr"><b>${esc(a.tail)}</b><div class="mxtlt">${items.map(p => { const x = Math.max(0, Math.min(100, 100 * Math.max(0, p.days) / D60)); return `<span class="mxtlm ${p.days <= 7 ? "hot" : p.days <= 21 ? "warm" : ""}" style="left:${x}%" data-tip="${esc(`<b>${cvEsc(a.tail)} · ${cvEsc(p.name)}</b><span>likely ${cvEsc(fmtD(p.due))} (${p.days <= 0 ? "now" : "in " + p.days + " days"})</span>${p.best ? `<span>Best day ${cvEsc(fmtD(p.best.d))}</span>` : ""}`)}"></span>`; }).join("")}${p0(items)}</div></div>`).join("")}</div>`;
+  return tl;
+  function p0(items) { return items.length ? "" : `<span class="meta mxtlnone">nothing due</span>`; } }
 function mxVizHtml(acs, sq, bk, plan, st) { const now = today(), wk0 = (() => { const d = new Date(now + "T12:00"); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayOf(d.toISOString()); })(), W = [...Array(12)].map((_, i) => addDays(wk0, 7 * (i - 11)));
   const ms = acs.map(a => ({ a, m: mxState(a) })), bad = ms.filter(({ a, m }) => (m.left != null && m.left <= 0) || (m.annDays != null && m.annDays < 0) || activeHold(a)), open = sq.filter(s => s.status !== "fixed"), unsafe = open.filter(s => s.safe === "no");
   const hrsWk = W.map(w => bk.filter(b => dayOf(b.starts) >= w && dayOf(b.starts) < addDays(w, 7)).reduce((n, b) => n + bkHrs(b), 0)), totH = st.reduce((n, z) => n + z.h, 0), gd = st.reduce((n, z) => n + z.gd, 0);
@@ -15107,11 +15115,7 @@ function mxVizHtml(acs, sq, bk, plan, st) { const now = today(), wk0 = (() => { 
   // flying per airplane per week: the airplane keeps its color everywhere on the page
   const slotOf = {}; acs.forEach((a, i) => slotOf[a.dbId] = (i % CV_SLOTS) + 1);
   const series = acs.slice(0, 8).map(a => ({ name: a.tail || a.model, slot: slotOf[a.dbId], vals: W.map(w => bk.filter(b => b.aircraft_id === a.dbId && dayOf(b.starts) >= w && dayOf(b.starts) < addDays(w, 7)).reduce((n, b) => n + bkHrs(b), 0)) })).filter(s => s.vals.some(v => v > 0));
-  // the next 60 days: one lane per airplane with what comes due
-  const D60 = 60, lane = acs.map(a => ({ a, items: (plan || []).filter(p => p.a.dbId === a.dbId && p.days <= D60) }));
-  const tl = `<div class="mxtl"><div class="mxtlh"><span></span><div>${[0, 15, 30, 45, 60].map(d => `<span style="left:${100 * d / D60}%">${d ? fmtD(addDays(now, d)).slice(0, 5) : "Today"}</span>`).join("")}</div></div>
-    ${lane.map(({ a, items }) => `<div class="mxtlr"><b>${esc(a.tail)}</b><div class="mxtlt">${items.map(p => { const x = Math.max(0, Math.min(100, 100 * Math.max(0, p.days) / D60)); return `<span class="mxtlm ${p.days <= 7 ? "hot" : p.days <= 21 ? "warm" : ""}" style="left:${x}%" data-tip="${esc(`<b>${cvEsc(a.tail)} · ${cvEsc(p.name)}</b><span>likely ${cvEsc(fmtD(p.due))} (${p.days <= 0 ? "now" : "in " + p.days + " days"})</span>${p.best ? `<span>Best day ${cvEsc(fmtD(p.best.d))}</span>` : ""}`)}"></span>`; }).join("")}${p0(items)}</div></div>`).join("")}</div>`;
-  function p0(items) { return items.length ? "" : `<span class="meta mxtlnone">nothing due</span>`; }
+  const tl = mxTimelineHtml(acs, plan);
   const card = (title, sub, inner, wide) => `<section class="cvcard ${wide ? "wide" : ""}"><div class="cvch"><h3>${esc(title)}</h3>${sub ? `<span class="meta">${esc(sub)}</span>` : ""}</div>${inner}</section>`;
   return `<div class="cvz mxviz"><div class="cvkpis">${kpis.join("")}</div><div class="cvgrid">
     ${card("Coming due", "next 60 days · hover a mark", tl, true)}
