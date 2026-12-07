@@ -8155,3 +8155,268 @@ language sql immutable as $$
     when k in ('part', 'reqs141', 'instrTools', 'readiness', 'stageChecks') then 'training'
     else null end;
 $$;
+
+
+-- =====================================================================================
+-- Part 78: more ways for a school to set itself up.
+--  * Renters cancel their own rentals up to settings.renterCancelHours before (0 or empty = any time before it starts).
+--  * The billing hold can cover students and renters, students only or renters only (settings.holdFor: '' | students | renters).
+--  * Reimbursement notices can go to the office only (settings.fuel.reimburse: admin | office | officeonly).
+--  * The weekly summary can go to the office too (settings.weekly.to: owner | chief | office | all).
+--  * Student time-off notices can go to the office only (settings.stuSched.awayTell: instructor | both | office).
+--  * Stage checks can go to instructors the school picks (settings.stageChecks: { who: chief | any | list, givers: [user ids] }).
+-- =====================================================================================
+create or replace function public.renter_cancel(p_booking uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare h numeric;
+begin
+  h := coalesce((select nullif(settings->>'renterCancelHours', '')::numeric from schools where id = public.renter_school()), 0);
+  update bookings set status = 'cancelled' where id = p_booking and person_id = public.my_person() and kind = 'rental' and status = 'booked'
+    and starts > now() + make_interval(mins => (h * 60)::int) and school_id = public.renter_school();
+  if not found then
+    if h > 0 then raise exception 'Rentals can be cancelled here up to % hours before. Call the office.', h; end if;
+    raise exception 'That booking can''t be cancelled here. Call the office.';
+  end if;
+end $$;
+alter table public.schools drop constraint if exists schools_rentercancel_ok;
+alter table public.schools add constraint schools_rentercancel_ok check (settings->'renterCancelHours' is null or jsonb_typeof(settings->'renterCancelHours') = 'null'
+  or (jsonb_typeof(settings->'renterCancelHours') = 'number' and (settings->>'renterCancelHours')::numeric between 0 and 168));
+
+create or replace function public.bookings_unpaid_hold() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare lim int; n int; hf text;
+begin
+  if new.student_id is null or new.status <> 'booked' or new.kind = 'maintenance' then return new; end if;
+  if tg_op = 'UPDATE' and old.status = 'booked' and old.student_id is not distinct from new.student_id then return new; end if;
+  select nullif(settings->>'holdAfter', '')::int, coalesce(settings->>'holdFor', '') into lim, hf from schools where id = new.school_id;
+  if lim is null or lim < 1 or public.is_billing(new.school_id) then return new; end if;
+  if (hf = 'students' and new.kind = 'rental') or (hf = 'renters' and new.kind <> 'rental') then return new; end if;
+  n := public.unpaid_flights(new.student_id);
+  if n >= lim then raise exception 'Billing hold: % unpaid flight(s). They need to pay before booking more (the office can still book).', n; end if;
+  return new;
+end $$;
+
+create or replace function public.log_fuel(p_booking uuid, p_aircraft uuid, p_kind text, p_qty numeric, p_amount numeric, p_paid text, p_card uuid, p_vendor text, p_receipt text, p_receipt_status text default 'none')
+returns uuid language plpgsql security definer set search_path = public as $$
+declare os oil_stock; b bookings; ac uuid; sc uuid; ok boolean := false; nid uuid; nm text; u uuid; st jsonb; routes jsonb; amt numeric; who text;
+begin
+  if p_kind not in ('fuel', 'oil') then raise exception 'Pick fuel or oil'; end if;
+  if p_qty is null or p_qty <= 0 or p_qty > 500 then raise exception 'Enter how many % you bought', case when p_kind = 'fuel' then 'gallons' else 'quarts' end; end if;
+  if p_paid not in ('company_card', 'fuel_card', 'fbo_account', 'school_tank', 'school_oil', 'own_money', 'cash', 'other') then raise exception 'Pick how it was paid'; end if;
+  if coalesce(p_receipt, '') <> '' and p_receipt !~* '^https?://' then raise exception 'The receipt link should start with https://'; end if;
+  if coalesce(p_receipt_status, 'none') not in ('none', 'photo', 'link', 'paper_awaiting') then raise exception 'Bad receipt'; end if;
+  if p_booking is not null then
+    select * into b from bookings where id = p_booking; if b.id is null or b.aircraft_id is null then raise exception 'That flight has no airplane'; end if;
+    ac := b.aircraft_id; sc := b.school_id;
+    ok := public.is_staff(sc) or b.instructor_id = auth.uid() or (b.person_id is not null and b.person_id = public.my_person())
+      or (b.student_id is not null and exists (select 1 from student_accounts sa where sa.user_id = auth.uid() and sa.student_id = b.student_id));
+  else
+    ac := p_aircraft; select school_id into sc from aircraft where id = ac; if sc is null then raise exception 'Pick the airplane'; end if;
+    ok := public.is_staff(sc) or exists (select 1 from public.renter_fleet() f where f.aircraft_id = ac);
+  end if;
+  if not ok then raise exception 'Not allowed'; end if;
+  select coalesce(settings->'fuel', '{}'::jsonb) into st from schools where id = sc;
+  routes := coalesce(st->'routes', '["plane_card","pilot_card","fbo_account","own_money"]'::jsonb);
+  -- the way of paying must be one the school uses
+  if p_paid = 'school_oil' and p_kind <> 'oil' then raise exception 'The school''s own oil is for oil only'; end if;
+  if not (p_paid = 'school_oil' or (p_paid in ('company_card', 'fuel_card') and (routes ? 'plane_card' or routes ? 'pilot_card')) or (p_paid = 'fbo_account' and routes ? 'fbo_account')
+      or (p_paid = 'school_tank' and routes ? 'school_tank') or (p_paid = 'own_money' and routes ? 'own_money') or p_paid in ('cash', 'other')) then
+    raise exception 'The school doesn''t take that way of paying for fuel'; end if;
+  if p_paid = 'school_oil' then
+    -- the school's own oil: the price per quart is set by the owner or maintenance; nobody types a cost
+    select * into os from oil_stock where school_id = sc for update;
+    if os.school_id is null or not os.own then raise exception 'The school isn''t set up to use its own oil'; end if;
+    amt := round(p_qty * os.price, 2);
+    if os.how = 'bulk' then
+      update oil_stock set on_hand = greatest(on_hand - p_qty, 0) where school_id = sc returning * into os;
+      if os.on_hand <= os.low and not os.warned and os.alert <> 'off' then
+        for u in select m.user_id from members m where m.school_id = sc and m.active and (
+            (os.alert in ('maint', 'maint_owner') and (m.role = 'maintenance' or 'maintenance' = any(coalesce(m.also, '{}'))))
+            or (os.alert in ('owner', 'maint_owner') and m.role = 'admin')) loop
+          perform public.notify(sc, u, 'aircraft', 'Oil is running low', os.on_hand || ' qt left on the shelf. Time to order more.', jsonb_build_object('oil', true));
+        end loop;
+        update oil_stock set warned = true where school_id = sc;
+      end if;
+    end if;
+  elsif p_paid = 'school_tank' then amt := round(p_qty * coalesce(nullif(st->>(case when p_kind = 'fuel' then 'tankPrice' else 'oilPrice' end), '')::numeric, 0), 2);
+  else if p_amount is null or p_amount < 0 or p_amount > 20000 then raise exception 'Enter what you paid'; end if; amt := round(p_amount, 2); end if;
+  if p_card is not null and not exists (select 1 from pay_cards c where c.id = p_card and c.school_id = sc and c.active) then raise exception 'That card isn''t one of the school''s'; end if;
+  insert into expenses (school_id, day, category, aircraft_id, amount, vendor, note, receipt_link, paid_with, card_id, paid_by, booking_id, qty, source, receipt_status, created_by)
+  values (sc, current_date, p_kind, ac, amt, left(coalesce(p_vendor, ''), 80),
+          p_qty || case when p_kind = 'fuel' then ' gal fuel' else ' qt oil' end, coalesce(p_receipt, ''),
+          case when p_card is not null then coalesce((select kind from pay_cards where id = p_card), 'company_card') else p_paid end, p_card,
+          case when p_paid = 'own_money' then auth.uid() end, p_booking, p_qty, 'pilot', coalesce(p_receipt_status, 'none'), auth.uid())
+  returning id into nid;
+  if p_paid = 'own_money' then
+    select coalesce(m.display_name, p.name, 'A pilot') into nm from (select 1) x left join members m on m.school_id = sc and m.user_id = auth.uid() left join people p on p.id = public.my_person();
+    who := coalesce(st->>'reimburse', 'admin');
+    for u in select m.user_id from members m where m.school_id = sc and m.active and ((m.role = 'admin' and who <> 'officeonly') or (who in ('office', 'officeonly') and m.role <> 'admin' and (m.role = 'office' or 'office' = any(m.also)))) loop
+      perform public.notify(sc, u, 'money', 'Reimburse ' || nm, '$' || amt || ' for ' || p_qty || case when p_kind = 'fuel' then ' gal of fuel' else ' qt of oil' end || '.', jsonb_build_object('expense', nid));
+    end loop;
+  end if;
+  return nid;
+end $$;
+
+create or replace function public.queue_weekly_summaries() returns integer
+language plpgsql security definer set search_path = public as $$
+declare s record; n integer := 0; body text; fl integer; hrs numeric; cn integer; nw integer; sq integer; u uuid;
+begin
+  for s in select * from schools where coalesce((settings->'weekly'->>'on')::boolean, false)
+      and extract(dow from now())::int = coalesce((settings->'weekly'->>'day')::int, 1)
+      and (weekly_sent is null or weekly_sent < current_date) loop
+    select count(*), coalesce(sum(case when hobbs_in is not null and hobbs_out is not null then hobbs_in - hobbs_out else extract(epoch from ends - starts) / 3600 end), 0)
+      into fl, hrs from bookings where school_id = s.id and status = 'done' and kind not in ('ground', 'maintenance') and starts >= now() - interval '7 days';
+    select count(*) into cn from bookings where school_id = s.id and status = 'cancelled' and starts >= now() - interval '7 days' and starts < now();
+    select count(*) into nw from students where school_id = s.id and created_at >= now() - interval '7 days';
+    select count(*) into sq from squawks where school_id = s.id and status <> 'fixed';
+    body := fl || ' flights, ' || round(hrs, 1) || ' hours flown, ' || cn || ' cancelled, ' || nw || ' new students, ' || sq || ' open squawks.';
+    for u in select m.user_id from members m where m.school_id = s.id and m.active
+        and (m.role = 'admin' or (coalesce(s.settings->'weekly'->>'to', 'owner') in ('chief', 'all') and m.can_edit_syllabus)
+          or (coalesce(s.settings->'weekly'->>'to', 'owner') in ('office', 'all') and (m.role = 'office' or 'office' = any(m.also)))) loop
+      perform public.notify(s.id, u, 'weekly', 'Your week at ' || s.name, body, jsonb_build_object('page', 'stats'));
+      n := n + 1;
+    end loop;
+    update schools set weekly_sent = current_date where id = s.id;
+  end loop;
+  return n;
+end $$;
+
+create or replace function public.add_student_away(p_student uuid, p_from date, p_to date, p_note text) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare sc uuid := public.student_sched_ok(p_student); nid uuid; nm text; ins uuid; r jsonb := public.sched_rules(sc); mine boolean := coalesce(public.my_student() = p_student, false);
+  pend boolean; ttl text; m record;
+begin
+  if mine and not coalesce((r->>'away')::boolean, true) then raise exception 'Your school doesn''t use this.'; end if;
+  if p_from is null or p_to is null or p_to < p_from then raise exception 'The last day can''t be before the first.'; end if;
+  if p_to - p_from > 366 then raise exception 'A year at most.'; end if;
+  if p_to < current_date then raise exception 'Those days have passed.'; end if;
+  if (select count(*) from student_away where student_id = p_student and ends >= current_date) >= 20 then raise exception 'Twenty time-off entries at most.'; end if;
+  pend := mine and coalesce((r->>'awayApprove')::boolean, false);
+  insert into student_away (school_id, student_id, starts, ends, note, status) values (sc, p_student, p_from, p_to, left(trim(coalesce(p_note, '')), 120), case when pend then 'pending' else 'approved' end) returning id into nid;
+  if mine then
+    select name, created_by into nm, ins from students where id = p_student;
+    ttl := coalesce(nm, 'Your student') || case when pend then ' asks for time off ' else ' is away ' end || to_char(p_from, 'Mon DD') || case when p_to > p_from then '–' || to_char(p_to, 'Mon DD') else '' end;
+    if coalesce(r->>'awayTell', 'instructor') <> 'office' then perform public.notify(sc, ins, 'timeoff', ttl, left(coalesce(p_note, ''), 300), jsonb_build_object('student', p_student, 'away', nid)); end if;
+    if r->>'awayTell' in ('both', 'office') then
+      for m in select user_id from members where school_id = sc and active and role in ('admin', 'office') and user_id is distinct from ins loop
+        perform public.notify(sc, m.user_id, 'timeoff', ttl, left(coalesce(p_note, ''), 300), jsonb_build_object('student', p_student, 'away', nid));
+      end loop;
+    end if;
+  end if;
+  return nid;
+end $$;
+
+create or replace function public.request_stage_check(p_student uuid, p_label text, p_to text)
+returns int language plpgsql security definer set search_path = public as $$
+declare sc uuid; nm text; n int := 0; r record; who text; mode text; givers jsonb;
+begin
+  select school_id, name into sc, nm from students where id = p_student; if sc is null then raise exception 'Student not found'; end if;
+  if not public.can_see_student(p_student) then raise exception 'Not allowed'; end if;
+  select display_name into who from members where school_id = sc and user_id = auth.uid();
+  select coalesce(settings->'stageChecks'->>'who', p_to, 'chief'), coalesce(settings->'stageChecks'->'givers', '[]'::jsonb) into mode, givers from schools where id = sc;
+  if mode = 'list' and jsonb_array_length(givers) = 0 then mode := 'chief'; end if;
+  for r in select m.user_id from members m where m.school_id = sc and m.user_id <> auth.uid() and coalesce(m.active, true)
+      and (case when mode = 'list' then givers ? m.user_id::text
+           else (m.role = 'admin' or coalesce(m.can_edit_syllabus, false) or (mode = 'any' and m.role = 'instructor')) end) loop
+    insert into notifications (school_id, user_id, kind, title, body, ref)
+    values (sc, r.user_id, 'stage', left(nm || ' is ready for a stage check', 160), left(coalesce(nullif(p_label, ''), 'Stage check') || coalesce(' · asked by ' || nullif(who, ''), ''), 500), jsonb_build_object('student', p_student));
+    n := n + 1;
+  end loop;
+  return n;
+end $$;
+
+alter table public.schools drop constraint if exists schools_stusched_ok;
+alter table public.schools add constraint schools_stusched_ok check (settings->'stuSched' is null or (jsonb_typeof(settings->'stuSched') = 'object' and length((settings->'stuSched')::text) <= 600
+  and coalesce(settings->'stuSched'->>'reqTo', 'both') in ('both', 'instructor', 'office') and coalesce(settings->'stuSched'->>'awayTell', 'instructor') in ('instructor', 'both', 'office')));
+-- these settings are scheduling, money and training settings for whoever may change those groups
+create or replace function public.setting_group(k text) returns text
+language sql immutable as $$
+  select case
+    when k in ('durations', 'cancelHours', 'renterCancelHours', 'dutyBuffer', 'dutyWarn', 'fillSlots', 'openFlights', 'rebook', 'openHours', 'fees') then 'schedule'
+    when k in ('msgTemplates', 'msgGroups', 'notices') then 'messages'
+    when k in ('mxTimes') then 'mxtimes'
+    when k in ('fuel', 'mxLabor', 'payMethods', 'qb', 'priceList') then 'money'
+    when k in ('mxMode', 'mxChecklists', 'mxQr', 'parts', 'workOrders') then 'maintenance'
+    when k in ('clubRules', 'clubPdf', 'renterRules', 'renterReqs', 'renterTools', 'renter') then 'renters'
+    when k in ('pub', 'prospect', 'firstFlight', 'pubDesign', 'discovery', 'gift') then 'prospects'
+    when k in ('mins', 'rules', 'safetySys') then 'safety'
+    when k in ('signupForm', 'hobbsCheck', 'docItems', 'reminders', 'licenseScan') then 'office'
+    when k in ('part', 'reqs141', 'instrTools', 'readiness', 'stageChecks') then 'training'
+    else null end;
+$$;
+
+-- who gets which notices: the school can stop a staff role getting a kind of notice
+-- (settings.notices = { group: ["owner" | "chief" | "instructor" | "office" | "maintenance", ...] } lists the roles turned off).
+-- Students and renters always get their own notices. A person with several roles still gets it if any of their roles is on.
+create or replace function public.notice_group(k text) returns text
+language sql immutable as $$
+  select case
+    when k in ('booking', 'booked', 'changed', 'cancelled', 'swap') then 'bookings'
+    when k in ('request', 'answer') then 'requests'
+    when k = 'timeoff' then 'timeoff'
+    when k = 'slot' then 'slots'
+    when k in ('squawk', 'aircraft') then 'airplanes'
+    when k = 'parts' then 'parts'
+    when k in ('money', 'payment', 'payclaim', 'receipt') then 'money'
+    when k = 'hobbs' then 'hobbs'
+    when k = 'safety' then 'safety'
+    when k in ('prospect', 'renter') then 'signups'
+    when k = 'stage' then 'stage'
+    else null end;
+$$;
+create or replace function public.notify(p_school uuid, p_user uuid, p_kind text, p_title text, p_body text, p_ref jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+declare g text := public.notice_group(p_kind); off jsonb; m members;
+begin
+  if p_user is null or p_user = auth.uid() then return; end if;
+  if g is not null then
+    select settings->'notices'->g into off from schools where id = p_school;
+    if jsonb_typeof(off) = 'array' and jsonb_array_length(off) > 0 then
+      select * into m from members where school_id = p_school and user_id = p_user and active limit 1;
+      if m.user_id is not null and not (
+           (m.role = 'admin' and not off ? 'owner')
+        or (coalesce(m.can_edit_syllabus, false) and not off ? 'chief')
+        or ((m.role = 'instructor' or 'instructor' = any(coalesce(m.also, '{}'))) and not off ? 'instructor')
+        or ((m.role = 'office' or 'office' = any(coalesce(m.also, '{}'))) and not off ? 'office')
+        or ((m.role = 'maintenance' or 'maintenance' = any(coalesce(m.also, '{}'))) and not off ? 'maintenance')
+        or m.role not in ('admin', 'instructor', 'office', 'maintenance')) then return; end if;
+    end if;
+  end if;
+  insert into notifications (school_id, user_id, kind, title, body, ref) values (p_school, p_user, left(p_kind, 30), left(p_title, 160), left(coalesce(p_body, ''), 500), coalesce(p_ref, '{}'::jsonb));
+end $$;
+revoke all on function public.notify(uuid, uuid, text, text, text, jsonb) from public, anon, authenticated;
+alter table public.schools drop constraint if exists schools_notices_ok;
+alter table public.schools add constraint schools_notices_ok check (settings->'notices' is null or (jsonb_typeof(settings->'notices') = 'object' and length((settings->'notices')::text) <= 2000));
+
+-- renters: the school can cap how many rentals one renter has booked at once (settings.renter.maxActive; 0 = no cap)
+create or replace function public.renter_book(p_aircraft uuid, p_starts timestamptz, p_ends timestamptz) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare sc uuid := public.renter_school(); me uuid := public.my_person(); v_id uuid; maxh numeric; ahead int; miss text[];
+begin
+  if sc is null then raise exception 'Your renter access is off. Ask the office.'; end if;
+  miss := public.renter_reqs_missing(me);
+  if array_length(miss, 1) > 0 then raise exception 'Before you can book, the office needs to approve: %', array_to_string(miss, ', '); end if;
+  if not exists (select 1 from public.renter_fleet() f where f.aircraft_id = p_aircraft) then raise exception 'Pick one of the rental airplanes'; end if;
+  -- the club's currency rule, only if the school set one (settings.renterRules.days)
+  if coalesce(nullif((select settings->'renterRules'->>'days' from schools where id = sc), '')::int, 0) > 0
+     and exists (select 1 from bookings where person_id = me and status = 'done')
+     and (select max(starts)::date from bookings where person_id = me and status = 'done') < current_date - (select (settings->'renterRules'->>'days')::int from schools where id = sc) then
+    raise exception 'It''s been more than % days since you flew here. Book a checkout with an instructor first.', (select settings->'renterRules'->>'days' from schools where id = sc);
+  end if;
+  select coalesce(nullif(settings->'renter'->>'maxH', '')::numeric, 8), coalesce(nullif(settings->'renter'->>'days', '')::int, 60) into maxh, ahead from schools where id = sc;
+  if p_starts is null or p_ends is null or p_ends <= p_starts then raise exception 'The end has to be after the start'; end if;
+  if p_starts < now() then raise exception 'That time has already passed'; end if;
+  if p_ends - p_starts > make_interval(mins => (maxh * 60)::int) then raise exception 'Rentals here are up to % hours. Call the office for longer trips.', maxh; end if;
+  if p_starts > now() + make_interval(days => ahead) then raise exception 'You can book up to % days ahead.', ahead; end if;
+  if coalesce(nullif((select settings->'renter'->>'maxActive' from schools where id = sc), '')::int, 0) > 0
+     and (select count(*) from bookings where person_id = me and school_id = sc and kind = 'rental' and status = 'booked' and starts > now())
+         >= (select (settings->'renter'->>'maxActive')::int from schools where id = sc) then
+    raise exception 'You can have % rentals booked at a time. Fly or cancel one first.', (select settings->'renter'->>'maxActive' from schools where id = sc);
+  end if;
+  begin
+    insert into bookings (school_id, kind, aircraft_id, person_id, who, starts, ends, status, created_by)
+      values (sc, 'rental', p_aircraft, me, left((select name from people where id = me), 60), p_starts, p_ends, 'booked', auth.uid()) returning id into v_id;
+  exception when exclusion_violation then raise exception 'That airplane is already booked then. Pick another time.';
+  end;
+  return v_id;
+end $$;
