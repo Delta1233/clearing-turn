@@ -2540,6 +2540,8 @@ select.docaud{width:auto;min-width:130px;padding:4px 8px;margin:0;font-size:13px
 .rpendbar{margin:6px 0 8px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,#e0a800 12%,var(--sheet));font-size:13.5px}
 .rentsched .sbbar.rbusy.req,.rentsched .swchip.rbusy.req{background:repeating-linear-gradient(135deg,color-mix(in srgb,#e0a800 18%,var(--sheet)) 0 6px,var(--sheet) 6px 12px);border:1.5px dashed #c99700;color:light-dark(#7a5800,#f0cf7c)}.rkey .k-req{border:1.5px dashed #c99700;background:color-mix(in srgb,#e0a800 18%,var(--sheet))}
 .needrow.needhi{background:color-mix(in srgb,#e0a800 22%,transparent);border-radius:8px;transition:background .4s}
+.dlg .card{position:relative}.dlg .card>.dlgx{position:sticky;top:0;float:right;margin:-6px -6px 0 8px;width:34px;height:34px;border-radius:50%;border:0;background:transparent;color:var(--mute);font-size:22px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;z-index:2}
+.dlg .card>.dlgx:hover{background:color-mix(in srgb,var(--mute) 14%,transparent);color:var(--ink)}.dlg .card>.dlgx:focus-visible{outline:2px solid var(--accent,#4f46e5);outline-offset:1px}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -17119,6 +17121,19 @@ mapObs.observe($("#map"));
   show();
 })();
 }
+</script>
+<script>
+// every pop-up gets an X in its top-right corner (Esc already closes them). It does what the pop-up's own Cancel or Close does.
+(() => {
+  const closeOf = d => { const c = d.querySelector(".card") || d, bs = [...c.querySelectorAll("button")].filter(b => !b.classList.contains("dlgx") && b.offsetParent !== null);
+    return c.querySelector("[data-close]") || c.querySelector("#dsCancel") || bs.find(b => /^(cancel|close|not now|no|keep it|back|maybe later|skip)$/i.test((b.textContent || "").trim())) || null; };
+  const shut = d => { const b = closeOf(d); if (b) b.click(); else d.classList.remove("on"); };
+  const addX = d => { if (!d.classList.contains("on")) return; const c = d.querySelector(".card"); if (!c || c.querySelector(":scope > .dlgx")) return;
+    const x = document.createElement("button"); x.type = "button"; x.className = "dlgx"; x.setAttribute("aria-label", "Close"); x.title = "Close"; x.textContent = "×"; x.onclick = e => { e.stopPropagation(); shut(d); }; c.prepend(x); };
+  const sweep = () => document.querySelectorAll(".dlg.on").forEach(addX);
+  new MutationObserver(sweep).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+  sweep();
+})();
 </script>
 </body>
 </html>
