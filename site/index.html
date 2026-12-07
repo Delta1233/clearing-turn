@@ -8749,7 +8749,7 @@ async function renderFleet(el, list) {
   if (mxOk) { el.querySelectorAll("[data-mxt]").forEach(b => b.onclick = () => { store.set("ckr:mxtab", b.dataset.mxt); paintMxTab($("#mxDash")); });
     mxDash($("#mxDash"), rows.map(r => r.x), { rows, alerts, schedHtml, fleetHtml, bind: bindRows, redraw }).catch(e => console.warn(e)); }
   else { const fa = el.querySelector("#fleetAlerts"); if (fa) bindHoldAlerts(fa); bindRows(el); }
-  if (oilCan()) { (el.querySelector(".ofhome") || el).insertAdjacentHTML("beforeend", `<div class="oilHost" hidden style="margin-top:14px"></div>`); oilPaintAll(); }
+  if (oilCan() && !(caps().office && !caps().admin && !caps().maint)) { (el.querySelector(".ofhome") || el).insertAdjacentHTML("beforeend", `<div class="oilHost" hidden style="margin-top:14px"></div>`); oilPaintAll(); }
   if (el.querySelector("#fleetAll")) el.querySelector("#fleetAll").onclick = () => { AC_ALL = true; AC_FLEET = false; if (el.id === "overview") location.hash = "aircraft"; else renderAircraft(); };
 }
 /* ---------- 3.1 aircraft for instructors: squawks, what's coming due, the day each airplane will likely hit its hours, and when inspections were last done ---------- */
@@ -8815,8 +8815,10 @@ async function renderAircraft() {
       ${AC_ERR ? `<div class="warn" style="margin-top:10px">${esc(AC_ERR)}</div>` : ""}
       <div class="acgrid">${list.map(x => `<article class="accard" data-s="${x.dbId ? acSev(x) : ""}" data-acopen="${esc(x.id)}" tabindex="0" title="${x.tpl ? "Built in · from the POH" : "Set up by your school"}"><div><h3>${x.tail ? esc(x.tail) : esc(x.model)}</h3><p class="meta" style="margin:2px 0 0">${x.tail ? esc(x.model) + " · " : ""}${x.tpl ? "Built in · from the POH" : "Set up by your school"}</p>${(() => { const v = avOf(x); if (!v) return ""; const due = avDueOf(v).filter(z => z.st !== "ok"); return due.length ? `<p style="margin:6px 0 0">${due.map(z => `<span class="duest ${z.st}">${esc(avDueText(z))}</span>`).join(" ")}</p>` : ""; })()}</div>
         ${x.dbId ? acMeters(x) : ""}<div class="row acbtns">${mxFirst && x.dbId && x.tail ? `<button class="btn pri" data-acgo="${esc(x.id)}|mx">Maintenance</button>` : `<button class="btn" data-acgo="${esc(x.id)}|card">Data card</button>`}${x.dbId && x.tail ? `<button class="btn" data-acmx="${esc(x.id)}">Tach</button>` : ""}<details class="lmore" ${OPEN_ALL() ? "open" : ""}><summary class="btn ghost">More</summary><div class="lmenu">${mxFirst ? `<button class="btn ghost" data-acgo="${esc(x.id)}|card">Data card</button>` : x.dbId && x.tail ? `<button class="btn ghost" data-acgo="${esc(x.id)}|mx">Maintenance</button>` : ""}<button class="btn ghost" data-acgo="${esc(x.id)}|wb">Weight & balance</button><button class="btn ghost" data-acgo="${esc(x.id)}|perf">Takeoff & landing</button></div></details></div></article>`).join("")}</div></div>`;
-    if (poOn()) { el.insertAdjacentHTML("beforeend", `<div class="poHost" hidden style="margin-top:16px"></div>`); poPaintAll(); }
-    if (oilCan()) { el.insertAdjacentHTML("beforeend", `<div class="oilHost" hidden style="margin-top:16px"></div>`); oilPaintAll(); }
+    // the office sees just the aircraft cards here; parts and oil live with maintenance and the owner
+    const acOfOnly = caps().office && !caps().admin && !caps().maint;
+    if (poOn() && !acOfOnly) { el.insertAdjacentHTML("beforeend", `<div class="poHost" hidden style="margin-top:16px"></div>`); poPaintAll(); }
+    if (oilCan() && !acOfOnly) { el.insertAdjacentHTML("beforeend", `<div class="oilHost" hidden style="margin-top:16px"></div>`); oilPaintAll(); }
     el.querySelectorAll("[data-acgo]").forEach(b => b.onclick = e => { e.stopPropagation(); const [id, tab] = b.dataset.acgo.split("|"); ACV = { id, tab }; renderAircraft(); scrollTo(0, 0); });
     { const fb = el.querySelector("#acFleet"); if (fb) fb.onclick = () => { AC_ALL = false; AC_FLEET = true; renderAircraft(); }; }
     el.querySelectorAll(".accard .lmore").forEach(d => d.onclick = e => { if (e.target.closest("button, summary, label, input")) e.stopPropagation(); });
