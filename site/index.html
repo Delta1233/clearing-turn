@@ -2860,6 +2860,9 @@ html body header.top>#passTop::before,html body header.top>#passTop::after{displ
 .pskinds{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.pskind{min-height:40px;border:1px solid #d9dce3;border-radius:10px;background:#fff;font:600 14px inherit;cursor:pointer}.pskind.on{background:#4f46e5;border-color:#4f46e5;color:#fff}
 .psto{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}.pstoi{display:flex;gap:8px;align-items:center;border:1px solid #e3e5ea;border-radius:10px;padding:7px 10px;cursor:pointer;font-size:14px}.pstoi input{accent-color:#4f46e5}.pstoi:has(input:checked){border-color:#4f46e5;background:#f3f2ff}.pstoi small{display:block;color:#6b7280;font-size:12px}
 @media (max-width:480px){.pskinds{grid-template-columns:repeat(2,1fr)}}
+.ntwrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;border-top:1px solid var(--line)}.ntwrap .ntrow{border-top:0!important}
+.ntwrap.hid{opacity:.6}.ntact{display:flex;gap:12px;padding:12px 4px 0 8px;font-size:13.5px;white-space:nowrap}.ntact .linkbtn{font-size:13.5px}
+.ntact [data-ntd]{color:#6b7280}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -13293,27 +13296,40 @@ async function remindersFor() {
   try { const w = mxWeeklyReminder(); if (w) out.push({ id: w.id, kind: "reminder", title: w.title, ref: {}, created_at: new Date().toISOString(), synthetic: true }); } catch (e) {}
   return out;
 }
+// clear a notice, or snooze it to a day; kept with your own settings so it holds on every device
+const ntHideMap = () => { const h = remGet("ntHide", {}); return h && typeof h === "object" ? h : {}; };
+const ntHidden = (n, h) => { const v = (h || ntHideMap())[n.id]; return v === "done" || (typeof v === "string" && v > today()); };
+function ntHideSet(ids, v) { const h = { ...ntHideMap() }; [].concat(ids).forEach(id => { if (v == null) delete h[id]; else h[id] = v; });
+  Object.keys(h).forEach(k => { if (h[k] !== "done" && !(h[k] > today())) delete h[k]; }); const ks = Object.keys(h); if (ks.length > 400) ks.slice(0, ks.length - 400).forEach(k => delete h[k]);
+  remSet("ntHide", h); paintBell(); }
 function paintBell() {
-  const b = $("#bellBtn"); if (!b) return; const unread = NT.list.filter(n => !n.read_at).length + NT.rem.filter(r => !NT.shown.has(r.id + ":seen")).length;
+  const b = $("#bellBtn"); if (!b) return; const hm = ntHideMap(); const unread = NT.list.filter(n => !n.read_at && !ntHidden(n, hm)).length + NT.rem.filter(r => !NT.shown.has(r.id + ":seen") && !ntHidden(r, hm)).length;
   b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${unread ? `<span class="belln">${unread > 9 ? "9+" : unread}</span>` : ""}`;
   b.setAttribute("aria-label", unread ? `${unread} new notices` : "Notices"); b.hidden = !ME;
   // pop up what's new, once each
   // flight reminders stay in the bell; only real notices (requests, changes, answers) pop up at the bottom
-  const fresh = [...NT.rem.filter(n => n.kind === "risk"), ...NT.list.filter(n => !n.read_at && n.kind !== "reminder")].filter(n => !NT.shown.has(n.id));
+  const fresh = [...NT.rem.filter(n => n.kind === "risk"), ...NT.list.filter(n => !n.read_at && n.kind !== "reminder")].filter(n => !NT.shown.has(n.id) && !ntHidden(n, hm));
   if (fresh.length && document.visibilityState === "visible") { const n = fresh[0]; fresh.forEach(z => NT.shown.add(z.id)); store.set("ckr:ntShown", [...NT.shown].slice(-300));
     bkToast(`<b>${esc(n.title)}</b>${ntTime(n) ? " · " + esc(ntTime(n)) : ""}${fresh.length > 1 ? ` <span class="meta">+${fresh.length - 1} more</span>` : ""} <button class="linkbtn" id="ntOpen">Open</button>`); const o = $("#ntOpen"); if (o) o.onclick = () => openInbox();
     phoneNotice(n); }
 }
 function phoneNotice(n) { try { if (window.Notification && Notification.permission === "granted" && document.visibilityState !== "visible") new Notification(n.title, { body: [ntTime(n), n.body].filter(Boolean).join(" · "), tag: n.id, icon: "icon-192.png" }); } catch (e) {} }
 function openInbox() {
-  const el = $("#shareBody"), list = [...NT.rem, ...NT.list], canPhone = !!window.Notification && Notification.permission === "default";
-  el.innerHTML = `<div class="row" style="justify-content:space-between"><h3 style="font-size:22px;margin:0">Notices</h3>${NT.list.some(n => !n.read_at) ? `<button class="btn xs ghost" id="ntAll">Mark all read</button>` : ""}</div>
+  const hm = ntHideMap(), every = [...NT.rem, ...NT.list], hid = every.filter(n => ntHidden(n, hm)), list = NT.showHid ? every : every.filter(n => !ntHidden(n, hm)), el = $("#shareBody"), canPhone = !!window.Notification && Notification.permission === "default";
+  el.innerHTML = `<div class="row" style="justify-content:space-between"><h3 style="font-size:22px;margin:0">Notices</h3><span class="row" style="gap:6px">${NT.list.some(n => !n.read_at && !ntHidden(n, hm)) ? `<button class="btn xs ghost" id="ntAll">Mark all read</button>` : ""}${list.some(n => !ntHidden(n, hm)) ? `<button class="btn xs ghost" id="ntClr">Clear all</button>` : ""}</span></div>
     ${canPhone ? `<div class="panel" style="padding:10px 12px;margin:8px 0"><span class="meta">Get these on your phone or computer too, while the app is open in the background.</span> <button class="btn xs" id="ntPerm">Allow notifications</button></div>` : ""}
-    <div class="ntlist">${list.map(n => `<button class="ntrow ${n.read_at || (n.synthetic && NT.shown.has(n.id + ":seen")) ? "" : "new"}" data-nt="${esc(n.id)}"><span class="ntk k-${esc(n.kind)}"></span><span class="ntm"><b>${esc(n.title)}</b><span class="meta">${esc([ntTime(n), n.body].filter(Boolean).join(" · "))}</span><span class="meta">${n.synthetic ? "Reminder" : esc(ago(Date.parse(n.created_at)))}</span></span></button>`).join("") || `<p class="meta">Nothing yet. Bookings, changes, cancellations, requests and reminders show up here.</p>`}</div>
+    <div class="ntlist">${list.map(n => `<div class="ntwrap ${ntHidden(n, hm) ? "hid" : ""}"><button class="ntrow ${n.read_at || (n.synthetic && NT.shown.has(n.id + ":seen")) ? "" : "new"}" data-nt="${esc(n.id)}"><span class="ntk k-${esc(n.kind)}"></span><span class="ntm"><b>${esc(n.title)}</b><span class="meta">${esc([ntTime(n), n.body].filter(Boolean).join(" · "))}</span><span class="meta">${n.synthetic ? "Reminder" : esc(ago(Date.parse(n.created_at)))}${ntHidden(n, hm) ? " · " + (hm[n.id] === "done" ? "cleared" : "back " + esc(fmtD(hm[n.id]))) : ""}</span></span></button><span class="ntact">${ntHidden(n, hm) ? `<button type="button" class="linkbtn" data-ntb="${esc(n.id)}">Put back</button>` : `<button type="button" class="linkbtn" data-ntl="${esc(n.id)}">Later</button><button type="button" class="linkbtn" data-ntd="${esc(n.id)}">Clear</button>`}</span></div>`).join("") || `<p class="meta">${hid.length ? "All clear." : "Nothing yet. Bookings, changes, cancellations, requests and reminders show up here."}</p>`}</div>
+    ${hid.length ? `<p class="meta" style="margin:8px 0 0"><button type="button" class="linkbtn" id="ntShowHid">${NT.showHid ? "Hide cleared and snoozed" : `Show ${hid.length} cleared or snoozed`}</button></p>` : ""}
     ${(STU ? (STU.brand || {}).notify : RENT ? true : (settingsOf().messaging || {}).provider) ? "" : `<p class="meta" style="margin:8px 0 0">Email and text notices: <span class="soontag">Coming soon</span></p>`}
     <div class="row" style="margin-top:8px"><button class="btn" data-close>Close</button></div>`;
   $("#shareDlg").classList.add("on"); el.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $("#shareDlg").classList.remove("on"));
   const all = $("#ntAll"); if (all) all.onclick = async () => { const ids = NT.list.filter(n => !n.read_at).map(n => n.id); for (const id of ids) await SB.from("notifications").update({ read_at: new Date().toISOString() }).eq("id", id); NT.list.forEach(n => { if (!n.read_at) n.read_at = new Date().toISOString(); }); NT.rem.forEach(r => NT.shown.add(r.id + ":seen")); store.set("ckr:ntShown", [...NT.shown].slice(-300)); paintBell(); openInbox(); };
+  const markRead = n => { if (n.synthetic) { NT.shown.add(n.id + ":seen"); store.set("ckr:ntShown", [...NT.shown].slice(-300)); } else if (!n.read_at) { n.read_at = new Date().toISOString(); SB.from("notifications").update({ read_at: n.read_at }).eq("id", n.id); } };
+  el.querySelectorAll("[data-ntd]").forEach(b => b.onclick = () => { const n = every.find(z => z.id === b.dataset.ntd); if (n) markRead(n); ntHideSet(b.dataset.ntd, "done"); openInbox(); });
+  el.querySelectorAll("[data-ntl]").forEach(b => b.onclick = () => askLater(b, day => { ntHideSet(b.dataset.ntl, day); openInbox(); }));
+  el.querySelectorAll("[data-ntb]").forEach(b => b.onclick = () => { ntHideSet(b.dataset.ntb, null); openInbox(); });
+  { const c = $("#ntClr"); if (c) c.onclick = () => { const vis = list.filter(n => !ntHidden(n, hm)); vis.forEach(markRead); ntHideSet(vis.map(n => n.id), "done"); bkToast("Cleared."); openInbox(); }; }
+  { const sh = $("#ntShowHid"); if (sh) sh.onclick = () => { NT.showHid = !NT.showHid; openInbox(); }; }
   const pm = $("#ntPerm"); if (pm) pm.onclick = async () => { try { await Notification.requestPermission(); } catch (e) {} openInbox(); };
   el.querySelectorAll("[data-nt]").forEach(b => b.onclick = async () => { const n = list.find(z => z.id === b.dataset.nt); if (!n) return;
     if (n.synthetic) { NT.shown.add(n.id + ":seen"); store.set("ckr:ntShown", [...NT.shown].slice(-300)); } else if (!n.read_at) { n.read_at = new Date().toISOString(); SB.from("notifications").update({ read_at: n.read_at }).eq("id", n.id); }
