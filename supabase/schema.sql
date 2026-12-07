@@ -8023,3 +8023,34 @@ begin
 end $$;
 revoke all on function public.import_students(uuid, jsonb) from public, anon;
 grant execute on function public.import_students(uuid, jsonb) to authenticated;
+
+-- =====================================================================================
+-- Part 75 (2.3): parts sorted into categories with a counting unit (quarts, cans, boxes), and a shipment log:
+-- when a pallet of oil or a case of filters comes in, maintenance counts it in and the cost is kept.
+-- =====================================================================================
+alter table public.parts add column if not exists category text not null default '' check (char_length(category) <= 40);
+alter table public.parts add column if not exists unit text not null default 'each' check (char_length(unit) <= 20);
+create table if not exists public.part_buys (
+  id         bigserial primary key,
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  part_id    uuid references public.parts(id) on delete set null,
+  day        date not null default current_date,
+  qty        numeric not null check (qty > 0 and qty <= 100000),
+  packs      integer not null default 1 check (packs between 1 and 10000),
+  pack_size  numeric not null default 1 check (pack_size > 0 and pack_size <= 100000),
+  total      numeric not null default 0 check (total >= 0 and total <= 1000000),
+  vendor     text not null default '' check (char_length(vendor) <= 60),
+  created_by uuid default auth.uid(),
+  created_at timestamptz not null default now()
+);
+create index if not exists part_buys_school on public.part_buys (school_id, day desc);
+alter table public.part_buys enable row level security;
+grant select, insert, delete on public.part_buys to authenticated;
+grant usage, select on sequence public.part_buys_id_seq to authenticated;
+revoke all on public.part_buys from anon;
+drop policy if exists part_buys_select on public.part_buys;
+drop policy if exists part_buys_insert on public.part_buys;
+drop policy if exists part_buys_delete on public.part_buys;
+create policy part_buys_select on public.part_buys for select to authenticated using (public.is_maint(school_id) or public.is_admin(school_id) or public.is_office(school_id));
+create policy part_buys_insert on public.part_buys for insert to authenticated with check ((public.is_maint(school_id) or public.is_admin(school_id)) and created_by = auth.uid());
+create policy part_buys_delete on public.part_buys for delete to authenticated using (public.is_maint(school_id) or public.is_admin(school_id));
