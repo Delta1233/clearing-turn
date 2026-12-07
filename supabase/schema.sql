@@ -8332,7 +8332,7 @@ alter table public.schools add constraint schools_stusched_ok check (settings->'
 create or replace function public.setting_group(k text) returns text
 language sql immutable as $$
   select case
-    when k in ('durations', 'cancelHours', 'renterCancelHours', 'dutyBuffer', 'dutyWarn', 'fillSlots', 'openFlights', 'rebook', 'openHours', 'fees') then 'schedule'
+    when k in ('durations', 'cancelHours', 'renterCancelHours', 'dutyBuffer', 'dutyWarn', 'fillSlots', 'openFlights', 'rebook', 'openHours', 'fees', 'stuBook') then 'schedule'
     when k in ('msgTemplates', 'msgGroups', 'notices') then 'messages'
     when k in ('mxTimes') then 'mxtimes'
     when k in ('fuel', 'mxLabor', 'payMethods', 'qb', 'priceList') then 'money'
@@ -8420,3 +8420,125 @@ begin
   end;
   return v_id;
 end $$;
+
+-- =====================================================================================
+-- Part 79: students book lessons themselves, the school's way.
+-- settings.stuBook = { who: 'all' (every student sees open times, the default) | 'allowed' (only students their instructor or the office allows),
+--                      with: 'own' (their own instructor, the default) | 'any' (any instructor who teaches),
+--                      direct: false (picking a time sends a request the instructor or office confirms, the default) | true (it's booked) }
+-- A student sees open times (inside each instructor's weekly hours, not booked, 2+ hours from now), sooner first,
+-- with one instructor or with everyone they may book, and books one as a lesson.
+-- =====================================================================================
+create or replace function public.student_open_hours(p_tz text default 'UTC', p_days int default 14, p_instructor uuid default null)
+returns table (instructor_id uuid, instructor text, starts timestamptz, ends timestamptz)
+language plpgsql stable security definer set search_path = public as $$
+declare s students; st jsonb; ok boolean; mode text; ins record; av jsonb; d date; wd text; r jsonb; ws timestamptz; we timestamptz; cur timestamptz; bk record; tz text;
+  arr jsonb; pa text; pp text; pe text; pz text;
+begin
+  tz := case when p_tz is not null and exists (select 1 from pg_timezone_names where name = p_tz) then p_tz else 'UTC' end;
+  select * into s from students x where x.id = public.my_student();
+  if s.id is null then return; end if;
+  select coalesce(settings->'stuBook', '{}'::jsonb) into st from schools where id = s.school_id;
+  ok := coalesce(s.self_book, false) or coalesce(st->>'who', 'all') = 'all';
+  if not ok then return; end if;
+  mode := coalesce(st->>'with', 'own');
+  -- an instructor without exact open hours: their usual mornings, afternoons and evenings count, using the school's part-of-day times
+  select coalesce(settings->'stuSched'->'parts'->>'am', '08:00'), coalesce(settings->'stuSched'->'parts'->>'pm', '13:00'), coalesce(settings->'stuSched'->'parts'->>'eve', '17:00') into pa, pp, pe from schools where id = s.school_id;
+  begin pz := to_char(least(pe::time + interval '3 hours', '22:00'::time), 'HH24:MI'); exception when others then pa := '08:00'; pp := '13:00'; pe := '17:00'; pz := '20:00'; end;
+  for ins in select m.user_id, m.display_name from members m
+      where m.school_id = s.school_id and m.active
+        and ((m.role = 'admin' and m.also is null) or m.role = 'instructor' or 'instructor' = any(coalesce(m.also, '{}')))
+        and (case when mode = 'any' then true else m.user_id = s.created_by end)
+        and (p_instructor is null or m.user_id = p_instructor) loop
+    select data into av from availability where user_id = ins.user_id and school_id = s.school_id;
+    if av is null or (jsonb_typeof(av->'hours') <> 'object' and jsonb_typeof(av->'blocks') <> 'object') then continue; end if;
+    for i in 0..least(greatest(coalesce(p_days, 14), 1), 28) loop
+      d := (now() at time zone tz)::date + i; wd := to_char(d, 'Dy');
+      if jsonb_typeof(av->'hours') = 'object' then arr := case when jsonb_typeof(av->'hours'->wd) = 'array' then av->'hours'->wd else '[]'::jsonb end;
+      else arr := '[]'::jsonb;
+        if av->'blocks'->wd->>'am' in ('pref', 'ok') then arr := arr || jsonb_build_array(jsonb_build_array(pa, pp)); end if;
+        if av->'blocks'->wd->>'pm' in ('pref', 'ok') then arr := arr || jsonb_build_array(jsonb_build_array(pp, pe)); end if;
+        if av->'blocks'->wd->>'eve' in ('pref', 'ok') then arr := arr || jsonb_build_array(jsonb_build_array(pe, pz)); end if;
+      end if;
+      for r in select value from jsonb_array_elements(arr) loop
+        begin ws := (d + (r->>0)::time) at time zone tz; we := (d + (r->>1)::time) at time zone tz; exception when others then continue; end;
+        if we <= ws then continue; end if;
+        cur := greatest(ws, now() + interval '2 hours');
+        for bk in select b.starts, b.ends from bookings b where b.school_id = s.school_id and b.instructor_id = ins.user_id and b.status = 'booked' and b.starts < we and b.ends > cur order by b.starts loop
+          if bk.starts - cur >= interval '1 hour' then instructor_id := ins.user_id; instructor := ins.display_name; starts := cur; ends := bk.starts; return next; end if;
+          cur := greatest(cur, bk.ends);
+        end loop;
+        if we - cur >= interval '1 hour' then instructor_id := ins.user_id; instructor := ins.display_name; starts := cur; ends := we; return next; end if;
+      end loop;
+    end loop;
+  end loop;
+end $$;
+revoke all on function public.student_open_hours(text, int, uuid) from public, anon;
+grant execute on function public.student_open_hours(text, int, uuid) to authenticated;
+-- the student's own list of instructors they may book (names only)
+create or replace function public.student_book_rules() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('who', coalesce(sc.settings->'stuBook'->>'who', 'all'), 'with', coalesce(sc.settings->'stuBook'->>'with', 'own'),
+    'allowed', coalesce(s.self_book, false) or coalesce(sc.settings->'stuBook'->>'who', 'all') = 'all', 'mine', s.created_by, 'goal', coalesce(s.goal, ''), 'direct', coalesce((sc.settings->'stuBook'->>'direct')::boolean, false),
+    'instructors', coalesce((select jsonb_agg(jsonb_build_object('id', m.user_id, 'name', m.display_name) order by m.display_name) from members m
+       where m.school_id = s.school_id and m.active and ((m.role = 'admin' and m.also is null) or m.role = 'instructor' or 'instructor' = any(coalesce(m.also, '{}')))
+         and (coalesce(sc.settings->'stuBook'->>'with', 'own') = 'any' or m.user_id = s.created_by)), '[]'::jsonb))
+  from students s join schools sc on sc.id = s.school_id where s.id = public.my_student();
+$$;
+revoke all on function public.student_book_rules() from public, anon;
+grant execute on function public.student_book_rules() to authenticated;
+create or replace function public.student_book_hour(p_starts timestamptz, p_ends timestamptz, p_tz text default 'UTC', p_instructor uuid default null)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare s students; ok boolean; nid uuid; ins uuid;
+begin
+  select * into s from students x where x.id = public.my_student();
+  if s.id is null then raise exception 'Not allowed'; end if;
+  if not coalesce((select (settings->'stuBook'->>'direct')::boolean from schools where id = s.school_id), false) then raise exception 'Your school confirms lessons. Send it as a request.'; end if;
+  ins := coalesce(p_instructor, s.created_by);
+  if p_ends <= p_starts or p_ends - p_starts > interval '4 hours' then raise exception 'Pick a time between 1 and 4 hours'; end if;
+  select exists (select 1 from public.student_open_hours(p_tz, 28, ins) h where h.starts <= p_starts and h.ends >= p_ends) into ok;
+  if not ok then raise exception 'That time is no longer open'; end if;
+  insert into bookings (school_id, kind, instructor_id, student_id, who, starts, ends, status, notes, lesson_title)
+    values (s.school_id, 'lesson', ins, s.id, left(s.name, 60), p_starts, p_ends, 'booked', 'Booked by the student', left(coalesce(nullif(trim(s.goal), '') || ' lesson', ''), 80))
+    returning bookings.id into nid;
+  perform public.notify(s.school_id, ins, 'booked', s.name || ' booked a lesson with you', to_char(p_starts at time zone coalesce(nullif(p_tz, ''), 'UTC'), 'Dy Mon DD HH24:MI'), jsonb_build_object('booking', nid));
+  return nid;
+end $$;
+revoke all on function public.student_book_hour(timestamptz, timestamptz, text, uuid) from public, anon;
+grant execute on function public.student_book_hour(timestamptz, timestamptz, text, uuid) to authenticated;
+alter table public.schools drop constraint if exists schools_stubook_ok;
+alter table public.schools add constraint schools_stubook_ok check (settings->'stuBook' is null or (jsonb_typeof(settings->'stuBook') = 'object'
+  and coalesce(settings->'stuBook'->>'who', 'allowed') in ('allowed', 'all') and coalesce(settings->'stuBook'->>'with', 'own') in ('own', 'any')));
+-- picking an open time sends a request for that exact time and instructor; they (and the office, if the school's lesson
+-- requests go there) are told, and booking it from the request fills in the time, length and instructor
+create or replace function public.request_open_hour(p_starts timestamptz, p_ends timestamptz, p_tz text default 'UTC', p_instructor uuid default null, p_note text default '')
+returns uuid language plpgsql security definer set search_path = public as $$
+declare s students; ok boolean; ins uuid; rid uuid; r jsonb; dest text; txt text; tz text; m record; nm text;
+begin
+  select * into s from students x where x.id = public.my_student();
+  if s.id is null then raise exception 'Not allowed'; end if;
+  r := public.sched_rules(s.school_id);
+  if not coalesce((r->>'request')::boolean, true) then raise exception 'Your school doesn''t take lesson requests in the app.'; end if;
+  ins := coalesce(p_instructor, s.created_by);
+  if p_ends <= p_starts or p_ends - p_starts > interval '4 hours' then raise exception 'Pick a time between 1 and 4 hours'; end if;
+  select exists (select 1 from public.student_open_hours(p_tz, 28, ins) h where h.starts <= p_starts and h.ends >= p_ends) into ok;
+  if not ok then raise exception 'That time is no longer open'; end if;
+  if (select count(*) from requests where from_user = auth.uid() and created_at > now() - interval '1 hour') >= 20 then raise exception 'That''s a lot of requests in an hour. Try again a little later.'; end if;
+  tz := case when p_tz is not null and exists (select 1 from pg_timezone_names where name = p_tz) then p_tz else 'UTC' end;
+  select display_name into nm from members where school_id = s.school_id and user_id = ins limit 1;
+  dest := coalesce(r->>'reqTo', 'both');
+  txt := coalesce(nullif(trim(s.goal), '') || ' lesson', 'Lesson') || ', ' || to_char(p_starts at time zone tz, 'Dy Mon DD HH24:MI') || ' for '
+    || trim(to_char(extract(epoch from p_ends - p_starts) / 3600, 'FM990.0')) || ' h with ' || coalesce(nm, 'an instructor');
+  insert into requests (school_id, kind, student_id, to_role, to_user, note, meta)
+    values (s.school_id, 'lesson', s.id, case when dest = 'office' then 'office' else 'instructor' end, case when dest = 'office' then null else ins end,
+      left(trim('Asks for ' || txt || case when coalesce(trim(p_note), '') <> '' then '. ' || trim(p_note) else '' end), 1000),
+      jsonb_build_object('slots', jsonb_build_array(jsonb_build_object('day', to_char(p_starts at time zone tz, 'YYYY-MM-DD'), 'part', 'any')),
+        'at', to_char(p_starts at time zone tz, 'YYYY-MM-DD"T"HH24:MI'), 'hours', round(extract(epoch from p_ends - p_starts) / 3600, 1), 'instructor', ins))
+    returning id into rid;
+  for m in select user_id from members where school_id = s.school_id and active and ((dest <> 'office' and user_id = ins) or (dest <> 'instructor' and (role in ('admin', 'office') or 'office' = any(coalesce(also, '{}'))))) loop
+    perform public.notify(s.school_id, m.user_id, 'request', s.name || ' asked for a lesson', left(txt, 300), jsonb_build_object('request', rid));
+  end loop;
+  return rid;
+end $$;
+revoke all on function public.request_open_hour(timestamptz, timestamptz, text, uuid, text) from public, anon;
+grant execute on function public.request_open_hour(timestamptz, timestamptz, text, uuid, text) to authenticated;
