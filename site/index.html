@@ -2545,6 +2545,8 @@ select.docaud{width:auto;min-width:130px;padding:4px 8px;margin:0;font-size:13px
 .rftimes{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 10px;align-items:center}.rftimes>b{font-size:13px;color:var(--mute)}.rftimes .uselast{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.rftimes input{min-width:0;width:100%}.rftimes .uselast input{flex:1 1 90px}
 .rfphoto{display:grid;gap:4px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,#3b6fd8 9%,var(--sheet));border:1px solid color-mix(in srgb,#3b6fd8 30%,var(--line))}
 .rffuel{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.rltin{color:light-dark(#9b2c2c,#f5a3a3)!important;font-weight:600}
+.rentdue{margin:0 0 16px;padding:14px 16px;border-radius:14px;border:1.5px solid color-mix(in srgb,#e0a800 55%,var(--line));background:color-mix(in srgb,#e0a800 10%,var(--sheet));display:grid;gap:10px}
+.rentdue .rdhead{display:flex;flex-direction:column;gap:2px}.rentdue .rdhead>b{font-size:16px}.rentdue .rdrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:10px;border-top:1px solid color-mix(in srgb,#e0a800 30%,var(--line))}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -13749,7 +13751,10 @@ async function fillRentStatus() {
     if (false) out.push(`<div class="stucard rreqs"><span class="sk">What it takes to rent here</span><p class="meta" style="margin:2px 0 6px">${miss.length ? `Send each item with its details and a photo. The office checks them; you can book once everything is approved.` : "Everything's approved. Thanks!"}</p>
       ${L.map(({ r, s }) => `<div class="ofrow rreq"><span><b>${esc(r.label)}</b> <span class="tag ${s === "ok" ? "t-green" : s === "soon" ? "t-amber" : s === "wait" ? "t-blue" : "t-rose"}">${{ ok: "Approved", soon: "Expires soon", wait: "Waiting for the office", expired: "Expired", miss: "Needed" }[s]}</span>${(mine[r.k] || {}).exp ? ` <span class="meta">expires ${esc(fmtD(mine[r.k].exp))}</span>` : ""}</span>${s === "ok" ? "" : `<button class="btn xs ${s === "miss" || s === "expired" ? "pri" : "ghost"}" data-rreq="${esc(r.k)}">${s === "wait" ? "Change" : "Send it"}</button>`}</div>`).join("")}${rvRow}</div>`); }
   out.push(`<div class="stucard rneeds" id="rentNeeds"><span class="sk">What it takes to rent here</span><p class="meta">Loading…</p></div>`);
-  if (st && (st.toFinish || []).length) out.push(`<div class="stucard rentfin"><span class="sk">Enter your flight times</span><p class="meta" style="margin:2px 0 6px">The Hobbs and tach${br.hobbsCheck === "photo" ? ", a picture of the tin," : ""} and anything that didn't work. The office checks it, then bills the rental.</p>${st.toFinish.map(z => `<div class="ofrow"><span><b>${esc(fmtD(dayOf(z.starts)))} ${hhmm(z.starts)}–${hhmm(z.ends)}</b> · ${esc(z.tail || "")}</span><button class="btn xs pri" data-rfin="${esc(z.booking_id)}">Enter times</button></div>`).join("")}</div>`);
+  // flights that need their times: a bar right under the next-flight card, where it can't be missed
+  { const old = document.querySelector(".renthome2 .rentdue"); if (old) old.remove(); const hero = $("#rentHero");
+    if (hero && st && (st.toFinish || []).length) hero.insertAdjacentHTML("afterend", `<section class="rentdue"><div class="rdhead"><b>Enter your flight times</b><span class="meta">${st.toFinish.length === 1 ? "A rental is" : st.toFinish.length + " rentals are"} waiting for the Hobbs and tach${br.hobbsCheck === "photo" ? " and a picture of the tin" : ""}. The office checks them, then bills the rental.</span></div>
+      ${st.toFinish.map(z => `<div class="rdrow"><span><b>${esc(new Date(z.starts).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }))}</b> ${hhmm(z.starts)}–${hhmm(z.ends)} · ${esc(z.tail || "")}</span><button class="btn pri" data-rfin="${esc(z.booking_id)}">Enter times</button></div>`).join("")}</section>`); }
   if (st && st.waiting) out.push(`<p class="meta">${st.waiting} finished rental${st.waiting === 1 ? "" : "s"} waiting for the office to check.</p>`);
   // staying current: only the rules the school set
   if (st && (days || mo)) { const warn = [], since = st.lastFlight ? Math.round((new Date(today() + "T12:00") - new Date(st.lastFlight + "T12:00")) / 864e5) : null;
@@ -13772,7 +13777,7 @@ async function fillRentStatus() {
     sec.append(head, list); c.replaceWith(sec); });
   document.querySelectorAll("[data-rgo]").forEach(b => b.onclick = () => { RENT.tab = "log"; RLB.tab = b.dataset.rgo; renderRenterApp(); scrollTo(0, 0); });
   box.querySelectorAll("[data-rreq]").forEach(b => b.onclick = () => openRenterReq(reqs.find(r => r.k === b.dataset.rreq), mine[b.dataset.rreq] || {}));
-  box.querySelectorAll("[data-rfin]").forEach(b => b.onclick = () => openRentFlight(st.toFinish.find(q => q.booking_id === b.dataset.rfin)));
+  document.querySelectorAll(".renthome2 [data-rfin]").forEach(b => b.onclick = () => openRentFlight(st.toFinish.find(q => q.booking_id === b.dataset.rfin)));
   { const a = $("#rAskCfi"); if (a) { a.onclick = openRenterAskCfi; paintRenterAsks(); } }
   { const f = $("#rFleet"); if (f) paintRenterFleet(f); }
   { const nb = document.querySelector(".rneeds"); if (nb) renderRentNeeds(nb.querySelector(".oflist > .ofrow") || nb.querySelector(".oflist") || nb, { noHead: !!nb.querySelector(".oflist") }); }
