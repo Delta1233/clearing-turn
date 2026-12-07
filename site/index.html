@@ -3699,6 +3699,18 @@ async function openTimeCard() { const mon = (() => { const d = new Date(today() 
   const tot = () => { const t = [...document.querySelectorAll("[data-tch]")].reduce((n, i) => n + (+i.value || 0), 0); $("#tcTot").textContent = `${fmtH(t)} hours this week.`; }; document.querySelectorAll("[data-tch]").forEach(i => i.oninput = tot); tot();
   $("#tcPrev").onclick = () => { TC_WK--; openTimeCard(); }; $("#tcNext").onclick = () => { TC_WK++; openTimeCard(); }; }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-tcopen]"); if (b) { TC_WK = 0; openTimeCard(); } });
+/* add an expense from anywhere (the owner's dashboard, the top of Finances) */
+function openAddExpense(after) { const acs = acList().filter(a => a.dbId && a.tail);
+  dlgShell("Add an expense", `<p class="meta" style="margin:0">A bill, a fuel receipt, rent, insurance: anything the school paid. It counts in Finances straight away.</p>
+    <div class="sgrid"><label class="meta">Amount ($)<input id="xeA" class="f" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 245.80"></label><label class="meta">Date<input id="xeD" class="f" type="date" max="${addDays(today(), 31)}" value="${today()}"></label></div>
+    <div class="sgrid"><label class="meta">What kind<select id="xeC" class="f">${FIN_CAT.filter(([k]) => k !== "parts").map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("")}</select></label><label class="meta">Airplane (if it's for one)<select id="xeP" class="f"><option value="">The whole school</option>${acs.map(a => `<option value="${esc(a.dbId)}">${esc(a.tail)}</option>`).join("")}</select></label></div>
+    <div class="sgrid"><label class="meta">Paid to<input id="xeV" class="f" maxlength="80" placeholder="e.g. Signature Aviation"></label><label class="meta">What it was for<input id="xeN" class="f" maxlength="300" placeholder="e.g. 38 gal 100LL"></label></div>
+    <label class="meta">Link to the receipt (optional)<input id="xeR" class="f" type="url" maxlength="500" placeholder="https://"></label>`, async () => {
+    const a = $("#xeA").value.trim(), link = clean($("#xeR").value, 500); if (a === "" || !(+a > 0)) throw new Error("Enter the amount."); if (link && !/^https?:\/\//i.test(link)) throw new Error("The receipt link should start with https://");
+    const row = { school_id: school().id, day: $("#xeD").value || today(), category: $("#xeC").value, amount: Math.round(+a * 100) / 100, aircraft_id: $("#xeP").value || null, vendor: clean($("#xeV").value, 80), note: clean($("#xeN").value, 300), receipt_link: link };
+    const { error } = await SB.from("expenses").insert(row); if (error) throw new Error(typeof finErr === "function" ? finErr(error) : errText(error));
+    try { FD.data = null; } catch (e) {} bkToast(`${money(row.amount)} ${esc(finCat(row.category).toLowerCase())} added.`); if (after) after(); }, "Add expense");
+  setTimeout(() => { try { $("#xeA").focus(); } catch (e) {} }, 60); }
 async function addStudent(name, goal) {
   const sc = school();
   const { data, error } = await SB.from("students").insert({ school_id: sc.id, name, goal: goal || "", created_by: ME, last_at: new Date().toISOString() }).select().single();
@@ -8152,11 +8164,12 @@ function cvGroup({ labels, series, fmt, h = 200, w }) { fmt = fmt || fmtMoneyK; 
 async function renderFinances() { const el = $("#finBody"); if (!el) return; if (FD.per == null) FD.per = store.get("ckr:finPer", "month");
   try { await loadAircraft(); } catch (e) {} const acs0 = acList().filter(a => a.dbId && a.tail); if (FD.ac && !acs0.some(a => a.dbId === FD.ac)) FD.ac = "";
   el.innerHTML = `<div class="fin4 cvz"><div class="fin4head"><div><h2>Finances</h2><p class="meta">Money in, money out and what each airplane earns, on one page.</p></div>
-      <div class="fin4ctl"><span class="seg sm" id="fdPer">${FIN_PERS.map(([k, t]) => `<button type="button" data-fdp="${k}" class="${FD.per === k ? "on" : ""}">${t}</button>`).join("")}</span>
+      <div class="fin4ctl"><button type="button" class="btn pri" id="fdAddExp">Add an expense</button><span class="seg sm" id="fdPer">${FIN_PERS.map(([k, t]) => `<button type="button" data-fdp="${k}" class="${FD.per === k ? "on" : ""}">${t}</button>`).join("")}</span>
         <select class="f" id="fdAc" aria-label="Airplane"><option value="">All airplanes and school costs</option>${acs0.map(a => `<option value="${esc(a.dbId)}" ${FD.ac === a.dbId ? "selected" : ""}>${esc(a.tail)}</option>`).join("")}</select></div></div>
     <div id="fdMain"><div class="cvkpis fin4kpis">${[1, 2, 3, 4, 5, 6].map(() => `<div class="cvkpi"><span class="cvkl">Loading</span><b class="cvkv">–</b></div>`).join("")}</div></div>
     <div class="fin4sech"><h3>Getting every cost in</h3><p class="meta">Enter bills, cards, each airplane's per-hour and monthly costs, pay rates and budgets. The numbers above use all of it.</p></div>
     <div class="fin4grid"><div class="cvcard" id="finReady"><p class="meta">Checking what's coming in…</p></div><div class="cvcard" id="finGet"></div></div></div>`;
+  { const ax = $("#fdAddExp"); if (ax) ax.onclick = () => openAddExpense(() => renderFinances()); }
   el.querySelectorAll("[data-fdp]").forEach(b => b.onclick = () => { FD.per = b.dataset.fdp; store.set("ckr:finPer", FD.per); el.querySelectorAll("[data-fdp]").forEach(z => z.classList.toggle("on", z === b)); finPaint(); });
   $("#fdAc").onchange = e => { FD.ac = e.target.value; finPaint(); };
   FD.data = null; finPaint(); finPanel($("#finGet")); finReadiness($("#finReady")).catch(e => console.warn(e)); }
@@ -8227,7 +8240,7 @@ async function ownerHome(h, bx) { if (OH.per == null) OH.per = store.get("ckr:oh
   const start = OH.per === "year" ? yStart : OH.per === "quarter" ? qStart : mStart, perWord = { month: "This month", quarter: "This quarter", year: "This year" }[OH.per];
   const mNext = (() => { const d = new Date(y, m, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-01`; })();
   const from12 = `${m === 12 ? y : y - 1}-${String(m === 12 ? 1 : m + 1).padStart(2, "0")}-01`;
-  const ohActs = `<div class="dhacts">${feat("schedule") && canBook() ? `<button class="btn pri" data-hq="book">New booking</button>` : ""}${allowedTabs().has("home") ? `<button class="btn" data-hq="add">Add student</button>` : typeof openQuickAdd === "function" ? `<button class="btn" data-hq="person">Add a person</button>` : ""}${typeof openReportDlg === "function" ? `<button class="btn" id="ohRep">Training report</button>` : ""}${caps().teach ? `<button class="btn ghost" id="ohMine" title="Your own day as an instructor: today's schedule, students and dual given">My instructor view</button>` : ""}<span class="seg sm" id="ohPer">${[["month", "This month"], ["quarter", "Quarter"], ["year", "Year"]].map(([k, t]) => `<button type="button" data-ohp="${k}" class="${OH.per === k ? "on" : ""}">${t}</button>`).join("")}</span></div>`;
+  const ohActs = `<div class="dhacts">${feat("schedule") && canBook() ? `<button class="btn pri" data-hq="book">New booking</button>` : ""}${allowedTabs().has("home") ? `<button class="btn" data-hq="add">Add student</button>` : typeof openQuickAdd === "function" ? `<button class="btn" data-hq="person">Add a person</button>` : ""}${allowedTabs().has("finances") ? `<button class="btn" data-hq="expense">Add an expense</button>` : ""}${typeof openReportDlg === "function" ? `<button class="btn" id="ohRep">Training report</button>` : ""}${caps().teach ? `<button class="btn ghost" id="ohMine" title="Your own day as an instructor: today's schedule, students and dual given">My instructor view</button>` : ""}<span class="seg sm" id="ohPer">${[["month", "This month"], ["quarter", "Quarter"], ["year", "Year"]].map(([k, t]) => `<button type="button" data-ohp="${k}" class="${OH.per === k ? "on" : ""}">${t}</button>`).join("")}</span></div>`;
   const ohTab = store.get("ckr:ohtab", "today") === "stats" ? "stats" : "today";
   h.innerHTML = `<div class="ofhead mxhead dchost ohhead"><div><h2>Dashboard</h2><p class="meta" style="margin:2px 0 10px">${esc(sc.name)}</p></div></div>
     <div class="segtabs ohtabs" role="tablist">${[["today", "Today"], ["stats", "School stats"]].map(([k, t]) => `<button type="button" role="tab" data-oht="${k}" class="${ohTab === k ? "on" : ""}" aria-selected="${ohTab === k}">${t}</button>`).join("")}</div>
@@ -8242,7 +8255,7 @@ async function ownerHome(h, bx) { if (OH.per == null) OH.per = store.get("ckr:oh
       ${homeSec("Students by stage", `<div id="ohStage"><div class="ofrow meta">Loading…</div></div>`, `<a href="#home">Students</a>`, "s-stu")}</div>
     ${retOn() ? homeSec("Students who may quit", `<div id="retBox"><div class="ofrow meta">Working it out…</div></div>`, "", "s-unpaid retsec") : ""}
     <span id="dhNeedT" hidden><span class="statn"></span><span class="stats"></span></span></div>`;
-  h.querySelectorAll("[data-hq]").forEach(b => b.onclick = () => { if (b.dataset.hq === "book") openBooking(null, { day: today() }); else if (b.dataset.hq === "person") openQuickAdd(); else { location.hash = "home"; setTimeout(() => { const n = $("#newName"); if (n) n.focus(); }, 300); } });
+  h.querySelectorAll("[data-hq]").forEach(b => b.onclick = () => { if (b.dataset.hq === "book") openBooking(null, { day: today() }); else if (b.dataset.hq === "person") openQuickAdd(); else if (b.dataset.hq === "expense") openAddExpense(); else { location.hash = "home"; setTimeout(() => { const n = $("#newName"); if (n) n.focus(); }, 300); } });
   h.querySelectorAll("[data-oht]").forEach(b => b.onclick = () => { store.set("ckr:ohtab", b.dataset.oht); ownerHome(h, $("#dashAlerts")); });
   if (ohTab === "stats") { try { renderStats($("#ohStatsTab"), !!(MEMBERS.find(m => m.user_id === ME) || {}).can_edit_syllabus); } catch (e) { console.warn(e); } }
   h.querySelectorAll("[data-ohp]").forEach(b => b.onclick = () => { OH.per = b.dataset.ohp; store.set("ckr:ohPer", OH.per); ownerHome(h, $("#dashAlerts")); });
