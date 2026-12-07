@@ -2797,6 +2797,17 @@ select.docaud{width:auto;min-width:130px;padding:4px 8px;margin:0;font-size:13px
 @media(max-width:760px){.in2sum{flex-wrap:wrap;gap:10px}.in2k{order:3;flex:1 1 100%;gap:20px}.in2f{order:4;justify-content:flex-start;flex:1 1 100%}.in2f:empty{display:none}.in2chev{margin-left:auto}}
 .dth,.dtr{grid-template-columns:118px 1.3fr 1.6fr 80px 120px 72px}@media(max-width:760px){.dtr{grid-template-columns:auto minmax(0,1fr) auto!important}}.dtt{white-space:nowrap}.s-stu a[href="#home"]{text-decoration:none;font-weight:600}
 .sthero.hh1{grid-template-columns:1fr}.sthero.hh{position:relative}.sthero.hh>.dcust{position:absolute;top:14px;right:16px}.sthero.hh .ofsum{margin:6px 0 0;font-size:15px;color:var(--mute)}.sthero.hh .ofsum b{color:var(--ink)}.sthero.hh .sth-b{margin-top:14px}.sthero.hh .dhacts{display:flex;gap:8px;flex-wrap:wrap}
+/* instructor Action items: grouped like the office's "Waiting on you" (grey header per kind, compact rows, no dots) */
+#dhNeeds .mxw:before,#dhNeeds .remind:before,#dhNeeds .bknag:before{display:none!important}
+#dhNeeds .mxw,#dhNeeds .remind,#dhNeeds .bknag{padding:10px 18px!important;font-size:13px;line-height:1.45;border-top:0!important;border-bottom:1px solid var(--line2)!important}
+#dhNeeds .mxw.ofl{padding:0!important}
+#dhNeeds .mxw.ofl>b:first-child,#dhNeeds .mxwarn::before,#dhNeeds .slal::before,#dhNeeds .remind:not(.remind+.remind)::before,#dhNeeds .bknag:not(.bknag+.bknag)::before,#dhNeeds .cvpush::before,#dhNeeds .docs::before{display:block!important;margin:0;padding:12px 18px 6px;font-size:13px;font-weight:600;color:var(--ink);background:light-dark(#f8fafc,#121a23);border-bottom:1px solid var(--line2)}
+#dhNeeds .mxwarn::before{content:"Airplanes"}#dhNeeds .slal>span>b:first-child{display:none}#dhNeeds #dashAlerts,#dhNeeds .oflist{padding:0!important;margin:0!important}#dhNeeds .mxwarn,#dhNeeds .mxw.ofl{margin:0!important}#dhNeeds .slal::before{content:"Student logbooks";margin:-10px -18px 8px!important}#dhNeeds .remind::before{content:"Students to reach out to";margin:-10px -18px 8px!important}
+#dhNeeds .bknag::before{content:"Flights to finish";margin:-10px -18px 8px!important}#dhNeeds .cvpush::before{content:"From other instructors";margin:-10px -18px 8px!important}#dhNeeds .docs::before{content:"Paperwork";margin:-10px -18px 8px!important}
+#dhNeeds .slal,#dhNeeds .remind,#dhNeeds .bknag,#dhNeeds .cvpush,#dhNeeds .docs{flex-wrap:wrap}#dhNeeds .slal::before,#dhNeeds .remind::before,#dhNeeds .bknag::before,#dhNeeds .cvpush::before,#dhNeeds .docs::before{flex:1 1 100%;position:static!important;width:auto!important;height:auto!important;border-radius:0!important}
+#dhNeeds .mxwarn{display:block}#dhNeeds .mxwarn>.mxw{border-bottom:1px solid var(--line2)!important}
+#dhNeeds .ofpick{padding:10px 18px!important;border-bottom:1px solid var(--line2)}#dhNeeds .ofpick:last-child{border-bottom:0}
+#dhNeeds .alertmore{justify-self:center;margin:8px auto;font-weight:600;color:var(--accent,#4f46e5)}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
