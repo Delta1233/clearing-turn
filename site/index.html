@@ -2921,6 +2921,7 @@ html body #dashHome>.ohtabs{display:inline-flex!important;width:auto!important;b
 html body #dashHome>.ohtabs button{background:transparent!important;border:0!important;border-radius:8px!important;padding:8px 14px!important;font-size:14px!important;font-weight:600!important;color:#6b7280!important;box-shadow:none!important;min-height:0!important}
 html body #dashHome>.ohtabs button.on{background:#fff!important;color:#1f2937!important;box-shadow:0 1px 2px rgba(23,33,44,.1)!important}
 html body #dashHome>.oh3[hidden],html body #dashHome>#ohStatsTab[hidden]{display:none!important}
+.stov2 .stsec{display:flex;align-items:baseline;gap:10px;margin:22px 0 10px;font-size:16px;font-weight:600}.stov2 .stsec span{font-size:13px;font-weight:400;color:#6b7280}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -13994,7 +13995,7 @@ async function renderStats(el, chief) {
   el.innerHTML = `<div class="stwrap"><div class="row sttop"><div class="segtabs sm" role="tablist" aria-label="Period">${[[7, "Week"], [30, "Month"], [90, "Quarter"]].map(([d, n]) => `<button role="tab" data-strange="${d}" class="${range === d ? "on" : ""}">${n}</button>`).join("")}</div>
       ${caps().admin ? `<details class="stset"><summary class="btn ghost xs">Chart settings</summary><div class="panel"><div class="sgrid"><label class="meta">"Well below average" margin (grade points)<input class="f" type="number" min="0.1" max="3" step="0.1" id="stMargin" value="${o.margin}"></label><label class="meta">Flag students flying fewer than (flights a week)<input class="f" type="number" min="0" max="7" step="0.25" id="stMin" value="${o.minWeek}"></label></div>
         <div class="featlist">${ST_CHARTS.map(([k, n]) => `<label class="ckl"><input type="checkbox" data-stshow="${k}" ${stShow(k, chief) ? "checked" : ""}> <span>${esc(n)}</span></label>`).join("")}</div></div></details>` : ""}</div>
-    ${overview}<div class="stgoals"></div>${cvMore("stdet", `Details by area (${cards.length})`, `<div class="stgrid">${cards.join("")}</div>`)}</div>`;
+    ${overview}${/class="stgoals"/.test(overview) ? "" : `<div class="stgoals"></div>`}${cvMore("stdet", `Details by area (${cards.length})`, `<div class="stgrid">${cards.join("")}</div>`)}</div>`;
   el.querySelectorAll("[data-strange]").forEach(b => b.onclick = () => { STS.range = +b.dataset.strange; renderStats(el, chief); });
   el.querySelectorAll("[data-stwhy]").forEach(b => b.onclick = () => openHold(b.dataset.stwhy));
   el.querySelectorAll("[data-staddr]").forEach(b => b.onclick = async () => { const [sid, rid] = b.dataset.staddr.split("|"), x = STUDENTS.find(z => z.id === sid); if (!x) return;
@@ -15118,17 +15119,21 @@ async function statsOverviewHtml(D, range, chief) { const sc = school(), now = t
   const pros = (D.pros || []).filter(p => p.created_at >= localIso(cur0)), funnel = [{ l: "New prospects", v: pros.length, slot: 1 }, { l: "Got in touch", v: pros.filter(p => ["contacted", "booked", "flown", "converted"].includes(p.status)).length, slot: 7 }, { l: "Discovery flight", v: pros.filter(p => ["booked", "flown", "converted"].includes(p.status)).length, slot: 3 }, { l: "Became students", v: pros.filter(p => p.status === "converted").length, slot: 6 }];
   const card = (title, sub, inner, wide) => `<section class="cvcard ${wide ? "wide" : ""}"><div class="cvch"><h3>${esc(title)}</h3>${sub ? `<span class="meta">${esc(sub)}</span>` : ""}</div>${inner}</section>`;
   const rest = [];
-  return `<div class="cvz"><div class="cvkpis">${kpis.join("")}</div><div class="cvgrid">
+  return `<div class="cvz stov2"><div class="cvkpis">${kpis.join("")}</div>
+    <h3 class="stsec">Flying<span>hours, airplanes and when people fly</span></h3><div class="cvgrid">
     ${card("Hours flown", byDay ? "by day" : "by week", hSeries.length ? cvStack({ labels: buckets.map(z => z[2]), series: hSeries, fmt: v => fmtH(v), every: buckets.length > 10 ? 2 : 1 }) : `<p class="meta">No flights logged yet.</p>`, true)}
     ${card("Fleet in use", `${range} days · line = fleet average`, `<div class="cvrow">${cvGauge(util, "Fleet in use")}<div style="flex:1;min-width:0">${cvHBars(fRows, { fmt: v => fmtH(v), mark: true, markName: "Fleet average" })}</div></div>`)}
-  </div>${cvMore("stov", "More charts: students, busiest times, instructors, cancellations, prospects" + (money0 ? ", money" : ""), `<div class="cvgrid">
-    ${card("Students", `${act.length} active`, cvDonut(stParts, { center: String(act.length), sub: "students" }))}
     ${card("Busiest times", `booked hours · last ${span} days`, cvHeat(DOW, HRS.map(h => (h % 12 || 12) + (h < 12 ? "a" : "p")), (i, j) => heat[i][j], { tipOf: v => `${v} booked hour${v === 1 ? "" : "s"}` }), true)}
-    ${card("Instructors", `hours given · ${range} days`, cvHBars(iRows, { fmt: v => fmtH(v) }))}
     ${card("Why flights were cancelled", `${range} days`, Object.keys(why).length ? cvDonut(Object.entries(why).sort((a, b) => b[1] - a[1]).map(([l, v]) => ({ l, v, slot: whySlot[l] || 4 }))) : `<p class="meta" style="margin:0">No cancellations. Nice.</p>`)}
+  </div>
+    <h3 class="stsec">Students<span>who is training and who might start</span></h3><div class="cvgrid">
+    ${card("Students", `${act.length} active`, cvDonut(stParts, { center: String(act.length), sub: "students" }))}
     ${caps().office || caps().admin ? card("Prospects", `${range} days`, cvHBars(funnel, { fmt: v => String(v), max: Math.max(1, funnel[0].v) })) : ""}
+  </div><div class="stgoals"></div>
+    <h3 class="stsec">Staff and money<span>instructor hours, charges and payments</span></h3><div class="cvgrid">
+    ${card("Instructors", `hours given · ${range} days`, cvHBars(iRows, { fmt: v => fmtH(v) }))}
     ${money0 ? card("Money", byDay ? "by day" : "by week", cvLines({ labels: buckets.map(z => z[2]), series: [{ name: "Charged", slot: 1, vals: money0.ch }, { name: "Paid", slot: 3, vals: money0.py }], fmt: v => money(v).replace(/\.00$/, ""), every: buckets.length > 10 ? 2 : 1 }), true) : ""}
-  </div>`)}</div>`; }
+  </div></div>`; }
 
 /* 2.5 maintenance at a glance: status tiles, hours left before each inspection, what's coming due on a timeline,
    squawks opened against fixed, which systems break, and how hard each airplane is flown */
