@@ -163,6 +163,8 @@
   const shareOk = (st, u) => { const x = (st.share_until || {})[u]; if (!x) return true; if (x.end && Date.parse(x.end) <= Date.now()) return false; if (x.lid && T("student_plans").some(p => p.student_id === st.id && ["done", "credit"].includes((((p.data || {}).L || {})[x.lid] || {}).st))) return false; return true; };
   const canSee = (u, st) => isAdmin(u, st.school_id) || !!(mem(u, st.school_id) || {}).can_edit_syllabus || (isMember(u, st.school_id) && (st.created_by === u || st.shared_all || ((st.shared_with || []).includes(u) && shareOk(st, u))));
   const stuOk = (u, sid) => DB.students.some(s => s.id === sid && canSee(u, s));
+  // Part 73: the office reads every student's training records (view only: never used for writes)
+  let OFFREAD = true; const offStu = (u, sid) => { if (!OFFREAD) return false; const s = DB.students.find(x => x.id === sid); return !!s && isOffice(u, s.school_id); };
   const acct = u => T("student_accounts").find(a => a.user_id === u) || {};
   // people directory (2.2): profiles, ID numbers, files, renters
   const renterTagged = pid => { const p = T("people").find(x => x.id === pid); return !!p && p.status === "active" && (p.tags || []).some(t => String(t).trim().toLowerCase() === "renter"); };
@@ -271,10 +273,10 @@
       case "payment_claims": { const p = T("people").find(x => x.id === rentAcct(u).person_id); return isBilling(u, r.school_id) || r.student_id === acct(u).student_id || (!!p && p.student_id === r.student_id); }
       case "receipts": { const p = T("people").find(x => x.id === rentAcct(u).person_id); return isBilling(u, r.school_id) || r.student_id === acct(u).student_id || (!!p && p.student_id === r.student_id); }
       case "charges": case "payments": return isBilling(u, r.school_id) || (r.student_id === acct(u).student_id && schoolShows(r.school_id, "account")) || (!!r.student_id && r.student_id === ((T("people").find(x => x.id === rentAcct(u).person_id) || {}).student_id));
-      case "students": return canSee(u, r);
-      case "progress": case "student_plans": return stuOk(u, r.student_id) && !(DB.students.find(x => x.id === r.student_id) && blind(u, DB.students.find(x => x.id === r.student_id)));
+      case "students": return canSee(u, r) || (OFFREAD && isOffice(u, r.school_id));
+      case "progress": case "student_plans": return (stuOk(u, r.student_id) && !(DB.students.find(x => x.id === r.student_id) && blind(u, DB.students.find(x => x.id === r.student_id)))) || offStu(u, r.student_id);
       case "instructor_prefs": return r.user_id === u || DB.members.some(a => a.user_id === u && ["admin", "instructor"].includes(a.role) && DB.members.some(b => b.user_id === r.user_id && b.school_id === a.school_id));
-      case "syllabi": case "topic_questions": case "checkrides": return isMember(u, r.school_id);
+      case "syllabi": case "topic_questions": case "checkrides": return isMember(u, r.school_id) || (OFFREAD && r.school_id && isOffice(u, r.school_id));
       case "aircraft": return isStaff(u, r.school_id);
       case "student_views": return r.student_id === acct(u).student_id || stuOk(u, r.student_id);
       case "student_accounts": return r.user_id === u || stuOk(u, r.student_id);
@@ -283,9 +285,9 @@
       case "resources": return isMember(u, r.school_id) || (r.school_id === acct(u).school_id && (r.scope === "school" || (r.scope === "mine" && myInstr(u).includes(r.owner)) || (r.scope === "student" && r.student_id === acct(u).student_id)));
       case "documents": if (r.folder === "Aircraft" && (isMaint(u, r.school_id) || isOffice(u, r.school_id) || isMember(u, r.school_id))) return true; return (isMember(u, r.school_id) && ((r.scope || "school") === "school" || r.owner === u || isAdmin(u, r.school_id))) || (r.shared && r.school_id === acct(u).school_id && ((r.scope || "school") === "school" || myInstr(u).includes(r.owner))) || (!!renterSchool(u) && r.school_id === renterSchool(u) && (r.scope || "school") === "school" && ["everyone", "renters"].includes(r.audience));
       case "pilot_records": return r.person_id === myPerson(u) || isStaff(u, r.school_id);
-      case "practice_results": return r.student_id === acct(u).student_id || stuOk(u, r.student_id);
-      case "student_log": return r.student_id === acct(u).student_id || stuOk(u, r.student_id);
-      case "homework_done": return r.student_id === acct(u).student_id || stuOk(u, r.student_id);
+      case "practice_results": return r.student_id === acct(u).student_id || stuOk(u, r.student_id) || offStu(u, r.student_id);
+      case "student_log": return r.student_id === acct(u).student_id || stuOk(u, r.student_id) || offStu(u, r.student_id);
+      case "homework_done": return r.student_id === acct(u).student_id || stuOk(u, r.student_id) || offStu(u, r.student_id);
       case "problem_reports": return r.user_id === u || isAdmin(u, r.school_id);
       case "requests": return isStaff(u, r.school_id) || r.from_user === u || (!!r.student_id && r.student_id === acct(u).student_id);
       case "photos": return isStaff(u, r.school_id) || r.by_user === u;
@@ -315,7 +317,7 @@
       case "office_requests": return isOffice(u, r.school_id) || r.person_id === myPerson(u);
       case "notifications": return r.user_id === u;
       case "flight_log_history": return isOffice(u, r.school_id) || (T("bookings").find(b => b.id === r.booking_id) || {}).instructor_id === u;
-      case "student_prior": return r.student_id === acct(u).student_id || stuOk(u, r.student_id);
+      case "student_prior": return r.student_id === acct(u).student_id || stuOk(u, r.student_id) || offStu(u, r.student_id);
       case "renter_log": case "renter_prior": return r.person_id === myPerson(u) || isOffice(u, r.school_id);
       case "booking_requests": return r.from_user === u || r.to_user === u || isOffice(u, r.school_id) || (r.kind === "swap" && isMember(u, r.school_id));
       case "stripe_accounts": return isAdmin(u, r.school_id) || isBilling(u, r.school_id);
@@ -436,7 +438,7 @@
     }
     if (op.op === "update") {
       for (const r of rows) {
-        if (!visible(t, u, r) || !match(r)) continue;
+        OFFREAD = false; const vis0 = visible(t, u, r); OFFREAD = true; if (!vis0 || !match(r)) continue;
         if (t === "students" && "staff_ok" in op.row && !!op.row.staff_ok !== !!r.staff_ok && !isAdmin(u, r.school_id)) return err("Only an administrator can allow staff access");
         if (t === "problem_reports" && !isAdmin(u, r.school_id)) continue;
         if (t === "schools" && !isAdmin(u, r.id)) continue;
@@ -534,7 +536,7 @@
       save(); return ok();
     }
     if (op.op === "delete") {
-      const gone = rows.filter(r => visible(t, u, r) && match(r) && (() => {
+      OFFREAD = false; const gone = rows.filter(r => visible(t, u, r) && match(r) && (() => {
         if (t === "students" || t === "topic_questions" || t === "checkrides") return r.created_by === u || isAdmin(u, r.school_id);
         if (t === "syllabi") return !T("student_plans").some(p => p.syllabus_id === r.id) && (r.owner === u || (!!r.archived && (isAdmin(u, r.school_id) || (!r.owner && canSyl(u, r.school_id)))));
         if (t === "documents" && r.folder === "Aircraft") return isMaint(u, r.school_id) || isAdmin(u, r.school_id);
@@ -560,7 +562,7 @@
         if (t === "rates") return isOffice(u, r.school_id);
         if (t === "availability") return r.user_id === u || isOffice(u, r.school_id) || isAdmin(u, r.school_id);
         if (t === "notifications") return r.user_id === u;
-        return false; })());
+        return false; })()); OFFREAD = true;
       if (t === "students") { const keep = gone.find(x => T("charges").some(c => c.student_id === x.id) || T("payments").some(c => c.student_id === x.id) || T("person_files").some(f => (T("people").find(pp => pp.id === f.person_id) || {}).student_id === x.id)); if (keep) return err("This student has billing records or files, so they can't be erased. Archive them instead: everything is kept.");
         if (gone.some(x => T("student_plans").some(p => p.student_id === x.id && Object.keys((p.data || {}).L || {}).length) || T("progress").some(p => p.student_id === x.id) || T("student_log").some(p => p.student_id === x.id) || T("bookings").some(b => b.student_id === x.id && b.status === "done"))) return err("Training records are always kept, so this student can't be erased. Archive them instead: everything is kept.");
         gone.forEach(x => T("people").forEach(pp => { if (pp.student_id === x.id) { hist(pp, u, ["student record erased"]); Object.assign(pp, { student_id: null, status: "former", updated_at: now() }); } })); }

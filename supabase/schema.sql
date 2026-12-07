@@ -7955,3 +7955,36 @@ language sql stable security definer set search_path = public as $$
   from schools s where s.id = coalesce(public.student_school(), (select p.school_id from people p where p.id = public.my_person())); $$;
 revoke all on function public.my_fuel_rules() from public, anon;
 grant execute on function public.my_fuel_rules() to authenticated;
+
+-- =====================================================================================
+-- Part 73 (2.3): the office can read every student's training records, view only, so it can print one
+-- student's training report from Reports. These are extra SELECT policies; nothing here lets the office
+-- insert, change or delete training records (those policies still use can_see_student).
+-- =====================================================================================
+create or replace function public.office_sees_student(p_student uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from students s where s.id = p_student and public.is_office(s.school_id)); $$;
+revoke all on function public.office_sees_student(uuid) from public, anon;
+grant execute on function public.office_sees_student(uuid) to authenticated;
+
+drop policy if exists students_select_office on public.students;
+create policy students_select_office on public.students for select to authenticated using (public.is_office(school_id));
+drop policy if exists progress_select_office on public.progress;
+create policy progress_select_office on public.progress for select to authenticated using (public.office_sees_student(student_id));
+drop policy if exists plans_select_office on public.student_plans;
+create policy plans_select_office on public.student_plans for select to authenticated using (public.office_sees_student(student_id));
+drop policy if exists slog_select_office on public.student_log;
+create policy slog_select_office on public.student_log for select to authenticated using (public.office_sees_student(student_id));
+drop policy if exists sp_select_office on public.student_prior;
+create policy sp_select_office on public.student_prior for select to authenticated using (public.office_sees_student(student_id));
+drop policy if exists pr_select_office on public.practice_results;
+create policy pr_select_office on public.practice_results for select to authenticated using (public.office_sees_student(student_id));
+drop policy if exists hd_select_office on public.homework_done;
+create policy hd_select_office on public.homework_done for select to authenticated using (public.office_sees_student(student_id));
+-- the office also reads the school's syllabi and checkride question sets (to match grades to lessons in that report)
+drop policy if exists syllabi_select_office on public.syllabi;
+create policy syllabi_select_office on public.syllabi for select to authenticated using (public.is_office(school_id));
+drop policy if exists ck_select_office on public.checkrides;
+create policy ck_select_office on public.checkrides for select to authenticated using (public.is_office(school_id));
+drop policy if exists tq_select_office on public.topic_questions;
+create policy tq_select_office on public.topic_questions for select to authenticated using (public.is_office(school_id));
