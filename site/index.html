@@ -2927,6 +2927,12 @@ html body #dashHome>.oh3[hidden],html body #dashHome>#ohStatsTab[hidden]{display
 .tcgrid{display:grid;gap:6px}.tcday{display:grid;grid-template-columns:70px 90px minmax(0,1fr);gap:8px;align-items:center;padding:4px 6px;border-radius:8px}.tcday.today{background:#f3f2ff}.tcd{display:grid;line-height:1.2}.tcday .f{min-height:38px}
 @media (max-width:480px){.tcday{grid-template-columns:56px 76px minmax(0,1fr)}}
 .stpay{display:flex;align-items:baseline;gap:8px;margin:0 0 10px}.stpay b{font-size:22px;font-weight:700}.stpay span{font-size:13px;color:#6b7280}
+.fin5head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.fin5head h2{font-size:22px;font-weight:600;margin:0 0 4px}
+html body .fin5tabs{display:inline-flex!important;width:auto!important;justify-self:start!important;align-self:flex-start!important;max-width:100%;overflow-x:auto;background:color-mix(in srgb,#1f2937 6%,transparent)!important;border:0!important;border-radius:10px!important;padding:3px!important;gap:2px!important;margin:4px 0 18px!important}
+html body .fin5tabs button{flex:none!important;background:transparent!important;border:0!important;border-radius:8px!important;padding:8px 14px!important;font-size:14px!important;font-weight:600!important;color:#6b7280!important;box-shadow:none!important;min-height:0!important;white-space:nowrap}
+html body .fin5tabs button.on{background:#fff!important;color:#1f2937!important;box-shadow:0 1px 2px rgba(23,33,44,.1)!important}
+#fdOver .fin4head{justify-content:flex-end;margin-bottom:12px}#fdOver[hidden],.fin5panel[hidden]{display:none!important}.fin5panel{padding:16px}
+.fin4 .stsec{display:flex;align-items:baseline;gap:10px;margin:24px 0 10px;font-size:16px;font-weight:600}.fin4 .stsec span{font-size:13px;font-weight:400;color:#6b7280}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -3135,7 +3141,7 @@ html body #dashHome>.oh3[hidden],html body #dashHome>#ohStatsTab[hidden]{display
       <ul>
         <li>The Finances tab shows money in, costs and profit for the period you pick, with charts by month.</li>
         <li>See where money comes from, where it goes, who owes and for how long, and figures for each airplane and instructor.</li>
-        <li>Where a cost hasn't been entered, the page estimates it and says so. <b>Getting every cost in</b> at the bottom shows what's missing.</li>
+        <li>Where a cost hasn't been entered, the page estimates it and says so. The checklist at the bottom of the Overview shows what's missing, and the Expenses, Staff pay, Airplane costs, Cards and Budgets tabs are where you fill it in.</li>
       </ul>
     </section>
 
@@ -7980,12 +7986,12 @@ async function finCardsPanel(box, host) { const sc = school(), acs = acList().fi
   const kindW = { company_card: "Company card", fuel_card: "Fuel card", fbo_account: "FBO account" }, holder = id => (MEMBERS.find(m => m.user_id === id) || {}).display_name || "";
   box.innerHTML = `<div class="fin3bar"><p class="meta" style="margin:0">Each card or account the school pays with. Tie a card to an airplane (kept in it) or to a person (handed to them). Only the last 4 digits are kept, never the card number.</p><button class="btn pri xs" id="pcAdd">Add a card</button></div>
     <div class="fin3ways"><b>How each card's charges get in</b>
-      <div class="ofrow"><span>Pilot logs it after the flight, with a receipt photo or a paper receipt for the office tin</span><span class="pill">Works now</span></div>
+      <div class="ofrow"><span>The pilot logs it after the flight (Log fuel, when they close out the booking), with a receipt photo or a paper receipt for the office tin</span><span class="meta">Automatic</span></div>
       <div class="ofrow"><span>Monthly statement or card platform export (CSV), matched by the last 4 digits</span><button class="btn xs" id="pcStmt">Upload a statement</button></div>
-      <div class="ofrow"><span>The office types a charge in by hand</span><span class="pill">Works now</span></div>
+      <div class="ofrow"><span>You or the office type a charge in by hand</span><button class="btn xs" id="pcHand">Add an expense</button></div>
       <div class="ofrow"><span>Live connection to the card account, charges arrive by themselves</span><span class="pill">Coming soon</span></div></div>
     ${C.length ? `<div class="scroll"><table class="rep3tab"><thead><tr><th>Card</th><th>Type</th><th>Last 4</th><th>Airplane</th><th>Held by</th><th></th></tr></thead><tbody>${C.map(c => `<tr class="${c.active ? "" : "fin3off"}"><td><b>${esc(c.name)}</b>${c.active ? "" : ` <span class="pill">Not in use</span>`}</td><td>${esc(kindW[c.kind] || c.kind)}</td><td>${esc(c.last4) || "–"}</td><td>${esc((acs.find(a => a.dbId === c.aircraft_id) || {}).tail || "") || "Any"}</td><td>${esc(holder(c.holder)) || "Anyone"}</td><td><button class="linkbtn" data-pced="${esc(c.id)}">Edit</button></td></tr>`).join("")}</tbody></table></div>` : `<div class="ofrow meta">No cards yet. Add each card the school pays for fuel with${fuelSet().routes.includes("plane_card") ? ", one per airplane if it's kept in the airplane" : ""}.</div>`}`;
-  { const sb = box.querySelector("#pcStmt"); if (sb) sb.onclick = () => openStatementImport(host, C); }
+  { const sb = box.querySelector("#pcStmt"); if (sb) sb.onclick = () => openStatementImport(host, C); const hb = box.querySelector("#pcHand"); if (hb) hb.onclick = () => openAddExpense(() => finPanel(host)); }
   const edit = c0 => { const c = c0 || { kind: "company_card", active: true };
     dlgShell(c0 ? "Edit the card" : "Add a card", `<label class="meta">Name<input id="pcN" class="f" maxlength="60" value="${esc(c.name || "")}" placeholder="e.g. N172SP fuel card"></label>
       <div class="sgrid"><label class="meta">Type<select id="pcK" class="f">${Object.entries(kindW).map(([k, n]) => `<option value="${k}" ${c.kind === k ? "selected" : ""}>${n}</option>`).join("")}</select></label><label class="meta">Last 4 digits<input id="pcL" class="f" maxlength="4" inputmode="numeric" value="${esc(c.last4 || "")}" placeholder="1234"></label></div>
@@ -8026,7 +8032,7 @@ async function finReadiness(box) { if (!box) return; const sc = school(), now = 
   const n = items.filter(i => !i.ok).length;
   box.innerHTML = `<div class="fin3gh"><div><h3>Is Finances getting everything it needs?</h3><p class="meta">${n ? `${n} thing${n === 1 ? "" : "s"} missing for accurate numbers.` : "Everything's coming in."} Checked from the last 30 to 90 days.</p></div></div>
     <div class="fin3chk">${items.map(i => `<div class="fin3ck ${i.ok ? "ok" : "no"}"><span class="fin3ic" aria-label="${i.ok ? "Done" : "Missing"}">${i.ok ? "✓" : "!"}</span><div><b>${esc(i.t)}</b><span class="meta">${esc(i.sub)}</span></div>${!i.ok && i.fix ? (i.fix[0] ? `<button class="btn xs" data-finfix="${i.fix[0]}">${esc(i.fix[1])}</button>` : `<span class="meta">${esc(i.fix[1])}</span>`) : ""}</div>`).join("")}</div>`;
-  box.querySelectorAll("[data-finfix]").forEach(b => b.onclick = () => { const k = b.dataset.finfix; if (k === "set") { store.set("ckr:sct", "setup"); location.hash = "school"; return; } if (k === "reprice") { const rt = +ml.rate || 0; b.disabled = true; (async () => { for (const e of (ex || []).filter(e => e.source === "labor" && +e.qty > 0 && !(+e.amount > 0))) { const { error } = await SB.from("expenses").update({ amount: Math.round(+e.qty * rt * 100) / 100 }).eq("id", e.id); if (error) { b.disabled = false; return alertMsg(finErr(error)); } } bkToast("Priced."); finReadiness(box); })(); return; } FIN.tab = k; store.set("ckr:finTab", k); const h = $("#finGet"); if (h) { finPanel(h); h.scrollIntoView({ behavior: "smooth", block: "start" }); } }); }
+  box.querySelectorAll("[data-finfix]").forEach(b => b.onclick = () => { const k = b.dataset.finfix; if (k === "set") { store.set("ckr:sct", "setup"); location.hash = "school"; return; } if (k === "reprice") { const rt = +ml.rate || 0; b.disabled = true; (async () => { for (const e of (ex || []).filter(e => e.source === "labor" && +e.qty > 0 && !(+e.amount > 0))) { const { error } = await SB.from("expenses").update({ amount: Math.round(+e.qty * rt * 100) / 100 }).eq("id", e.id); if (error) { b.disabled = false; return alertMsg(finErr(error)); } } bkToast("Priced."); finReadiness(box); })(); return; } FIN.tab = k; store.set("ckr:finTab", k); FD.tab = k; store.set("ckr:finTop", k); if (location.hash === "#finances") { renderFinances(); scrollTo(0, 0); } else location.hash = "finances"; }); }
 /* 3.2 Finances groundwork: what the reports will use, collected from today (expenses, airplane costs, instructor pay, budgets) */
 const FIN_CAT = [["fuel", "Fuel"], ["oil", "Oil"], ["maintenance", "Maintenance and shop work"], ["parts", "Parts"], ["insurance", "Insurance"], ["loan_lease", "Loan or lease"], ["hangar", "Hangar or tie-down"], ["instructor_pay", "Staff pay"], ["facility", "Rent and utilities"], ["marketing", "Marketing"], ["software", "Software and subscriptions"], ["fees", "Fees and taxes"], ["other", "Other"]];
 const finCat = k => (FIN_CAT.find(z => z[0] === k) || [k, k])[1];
@@ -8034,7 +8040,8 @@ const FIN = { tab: null, month: null };
 const finErr = e => /expenses|aircraft_costs|instructor_pay|budgets|schema cache|does not exist/i.test((e && e.message) || "") ? "This needs the latest database update (schema.sql)." : errText(e);
 async function finPanel(host) { if (!host) return; if (FIN.tab == null) FIN.tab = store.get("ckr:finTab", "exp"); if (FIN.month == null) FIN.month = today().slice(0, 7);
   const sc = school(), tabs = [["exp", "Expenses"], ["cards", "Cards"], ["ac", "Airplane costs"], ["pay", "Staff pay"], ["bud", "Budgets"]];
-  host.innerHTML = `<div class="fin3gh"><div><h3>Start collecting now</h3><p class="meta">The Finances reports will be built from this. Anything entered now is there on day one. Only owners see this.</p></div></div>
+  const top = host.classList.contains("fin5panel");
+  host.innerHTML = top ? `<div id="finBox"><p class="meta">Loading…</p></div>` : `<div class="fin3gh"><div><h3>Start collecting now</h3><p class="meta">The Finances reports will be built from this. Anything entered now is there on day one. Only owners see this.</p></div></div>
     <div class="segtabs fin3tabs" role="tablist">${tabs.map(([k, t]) => `<button role="tab" data-fint="${k}" class="${FIN.tab === k ? "on" : ""}">${t}</button>`).join("")}</div><div id="finBox"><p class="meta">Loading…</p></div>`;
   host.querySelectorAll("[data-fint]").forEach(b => b.onclick = () => { FIN.tab = b.dataset.fint; store.set("ckr:finTab", FIN.tab); finPanel(host); });
   const box = $("#finBox"), acs = acList().filter(a => a.dbId && a.tail), tail = id => ((acs.find(a => a.dbId === id) || {}).tail) || "";
@@ -8163,16 +8170,20 @@ function cvGroup({ labels, series, fmt, h = 200, w }) { fmt = fmt || fmtMoneyK; 
   return `${cvLegend(series.filter(s => !s.sign))}<svg class="cvsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(series.map(s => s.name).join(" and "))} by month">${grid}${cols}<line class="cvbase" x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}"/></svg>`; }
 async function renderFinances() { const el = $("#finBody"); if (!el) return; if (FD.per == null) FD.per = store.get("ckr:finPer", "month");
   try { await loadAircraft(); } catch (e) {} const acs0 = acList().filter(a => a.dbId && a.tail); if (FD.ac && !acs0.some(a => a.dbId === FD.ac)) FD.ac = "";
-  el.innerHTML = `<div class="fin4 cvz"><div class="fin4head"><div><h2>Finances</h2><p class="meta">Money in, money out and what each airplane earns, on one page.</p></div>
-      <div class="fin4ctl"><button type="button" class="btn pri" id="fdAddExp">Add an expense</button><span class="seg sm" id="fdPer">${FIN_PERS.map(([k, t]) => `<button type="button" data-fdp="${k}" class="${FD.per === k ? "on" : ""}">${t}</button>`).join("")}</span>
+  const FT = [["over", "Overview"], ["exp", "Expenses"], ["pay", "Staff pay"], ["ac", "Airplane costs"], ["cards", "Cards"], ["bud", "Budgets"]], ft = FT.some(z => z[0] === FD.tab) ? FD.tab : (FD.tab = store.get("ckr:finTop", "over"), FT.some(z => z[0] === FD.tab) ? FD.tab : (FD.tab = "over"));
+  el.innerHTML = `<div class="fin4 cvz"><div class="ofhead fin5head"><div><h2>Finances</h2><p class="meta" style="margin:2px 0 10px">${esc(school().name)}</p></div><button type="button" class="btn pri" id="fdAddExp">Add an expense</button></div>
+    <div class="segtabs fin5tabs" role="tablist">${FT.map(([k, t]) => `<button type="button" role="tab" data-fdt="${k}" class="${ft === k ? "on" : ""}" aria-selected="${ft === k}">${t}</button>`).join("")}</div>
+    <div id="fdOver" ${ft === "over" ? "" : "hidden"}><div class="fin4head"><div></div>
+      <div class="fin4ctl"><span class="seg sm" id="fdPer">${FIN_PERS.map(([k, t]) => `<button type="button" data-fdp="${k}" class="${FD.per === k ? "on" : ""}">${t}</button>`).join("")}</span>
         <select class="f" id="fdAc" aria-label="Airplane"><option value="">All airplanes and school costs</option>${acs0.map(a => `<option value="${esc(a.dbId)}" ${FD.ac === a.dbId ? "selected" : ""}>${esc(a.tail)}</option>`).join("")}</select></div></div>
     <div id="fdMain"><div class="cvkpis fin4kpis">${[1, 2, 3, 4, 5, 6].map(() => `<div class="cvkpi"><span class="cvkl">Loading</span><b class="cvkv">–</b></div>`).join("")}</div></div>
-    <div class="fin4sech"><h3>Getting every cost in</h3><p class="meta">Enter bills, cards, each airplane's per-hour and monthly costs, pay rates and budgets. The numbers above use all of it.</p></div>
-    <div class="fin4grid"><div class="cvcard" id="finReady"><p class="meta">Checking what's coming in…</p></div><div class="cvcard" id="finGet"></div></div></div>`;
+    <div class="cvcard" id="finReady" style="margin-top:24px"><p class="meta">Checking what's coming in…</p></div></div>
+    <div class="cvcard fin5panel" id="finGet" ${ft === "over" ? "hidden" : ""}></div></div>`;
   { const ax = $("#fdAddExp"); if (ax) ax.onclick = () => openAddExpense(() => renderFinances()); }
   el.querySelectorAll("[data-fdp]").forEach(b => b.onclick = () => { FD.per = b.dataset.fdp; store.set("ckr:finPer", FD.per); el.querySelectorAll("[data-fdp]").forEach(z => z.classList.toggle("on", z === b)); finPaint(); });
   $("#fdAc").onchange = e => { FD.ac = e.target.value; finPaint(); };
-  FD.data = null; finPaint(); finPanel($("#finGet")); finReadiness($("#finReady")).catch(e => console.warn(e)); }
+  el.querySelectorAll("[data-fdt]").forEach(b => b.onclick = () => { FD.tab = b.dataset.fdt; store.set("ckr:finTop", FD.tab); renderFinances(); });
+  FD.data = null; if (ft === "over") { finPaint(); finReadiness($("#finReady")).catch(e => console.warn(e)); } else { FIN.tab = ft; store.set("ckr:finTab", ft); finPanel($("#finGet")); } }
 addEventListener("resize", () => { clearTimeout(FD.rt); FD.rt = setTimeout(() => { if (location.hash === "#finances" && $("#fdMain")) finPaint(); }, 250); });
 async function finPaint() { const box = $("#fdMain"); if (!box) return; let D; try { D = await finLoad(); } catch (e) { box.innerHTML = `<div class="warn">${esc(finErr(e))}</div>`; return; } if (!box.isConnected) return;
   const R = finRange(FD.per), ac = FD.ac, C = finCompute(D, R.months, ac), P = finCompute(D, R.prevMonths, ac), ym = today().slice(0, 7), last12 = Array.from({ length: 12 }, (_, i) => finMonthAdd(ym, i - 11));
@@ -8200,15 +8211,18 @@ async function finPaint() { const box = $("#fdMain"); if (!box) return; let D; t
   const age = cvHBars([["0 to 30 days", 0, 3], ["31 to 60 days", 1, 4], ["61 to 90 days", 2, 2], ["Over 90 days", 3, 8]].map(([l, i, s]) => ({ l, v: A.buckets[i], slot: s, t: fmtMoney0(A.buckets[i]) })), { fmt: fmtMoney0 });
   const owe = A.who.slice(0, 6).map(w => `<div class="fin4row"><span><b>${esc(w.name)}</b> <span class="meta">oldest charge ${w.days} day${w.days === 1 ? "" : "s"} ago</span></span><b>${fmtMoney0(w.owed)}</b></div>`).join("");
   const budRows = CATS.filter(([k]) => bud(k)).map(([k, l]) => { const v = C.cat[k] || 0, m = bud(k); return { l, v, m, slot: v > m ? 8 : 3, t: `${fmtMoney0(v)} of ${fmtMoney0(m)}` }; });
-  const goes = catRows.length ? cvHBars(catRows.map((r, i) => ({ l: r.l + (C.est[r.k] ? " *" : ""), v: r.v, m: bud(r.k) ?? undefined, slot: (i % 8) + 1, t: fmtMoney0(r.v), tip: `${fmtMoney0(r.v)}${C.est[r.k] ? ` (${fmtMoney0(C.est[r.k])} worked out)` : ""}` })), { fmt: fmtMoney0, mark: true, markName: "Budget" }) + (catRows.some(r => C.est[r.k]) ? `<p class="meta fin4foot">* includes costs worked out from per-hour and monthly costs or pay rates.</p>` : "") : `<p class="meta" style="margin:0">No costs in this period yet. Add them under Getting every cost in.</p>`;
+  const goes = catRows.length ? cvHBars(catRows.map((r, i) => ({ l: r.l + (C.est[r.k] ? " *" : ""), v: r.v, m: bud(r.k) ?? undefined, slot: (i % 8) + 1, t: fmtMoney0(r.v), tip: `${fmtMoney0(r.v)}${C.est[r.k] ? ` (${fmtMoney0(C.est[r.k])} worked out)` : ""}` })), { fmt: fmtMoney0, mark: true, markName: "Budget" }) + (catRows.some(r => C.est[r.k]) ? `<p class="meta fin4foot">* includes costs worked out from per-hour and monthly costs or pay rates.</p>` : "") : `<p class="meta" style="margin:0">No costs in this period yet. Use Add an expense at the top, or fill in the Airplane costs tab.</p>`;
   const buds = budRows.length ? cvHBars(budRows, { fmt: fmtMoney0, mark: true, markName: "Budget" }) : `<p class="meta" style="margin:0 0 10px">No budgets yet. A monthly budget per cost shows here against what was spent, and warns before you go over.</p><button type="button" class="btn xs" id="fdBud">Set budgets</button>`;
   box.innerHTML = `${C.estT || ac ? `<div class="fin4notes">${C.estT ? `<p class="meta">Costs include <b>${fmtMoney0(C.estT)}</b> worked out from each airplane's per-hour and monthly costs and from pay rates, where no bill was entered. Real bills replace the estimates.</p>` : ""}${ac ? `<p class="meta">Showing <b>${esc(acName)}</b> only. School-wide costs, like rent and instructor pay, are left out.</p>` : ""}</div>` : ""}
     <div class="cvkpis fin4kpis">${kpis.join("")}</div>
+    <h3 class="stsec">Money in and out<span>${esc(R.label.toLowerCase())} and the last 12 months</span></h3>
     <div class="fin4grid wide1">${card("Money in and costs by month", "Last 12 months", pl)}${card("Where the money comes from", esc(R.label), cvDonut(revParts, { fmt: fmtMoney0, center: fmtMoneyK(C.revT), sub: "money in" }))}</div>
     <div class="fin4grid">${card("Profit each month", "Last 12 months · red is a loss", prof)}${ac ? card("Hours flown by month", "Last 12 months", cvLines({ labels: last12.map(finMonthName), series: [{ name: "Hours flown", slot: 4, vals: M.map(z => z.hours) }], fmt: v => fmtH(v), every: wHalf < 480 ? 3 : 2, w: wHalf, h: 200 }) || "") : card("Cash in and out", "Last 12 months", cash || `<p class="meta" style="margin:0">Not enough months yet.</p>`)}</div>
+    <h3 class="stsec">Where it goes and who owes<span>costs by kind and unpaid accounts</span></h3>
     <div class="fin4grid">${card("Where the money goes", esc(R.label) + (budRows.length ? " · marks are budgets" : ""), goes)}${ac ? card("Budgets", esc(R.label), buds) : card("Who owes the school", `${fmtMoney0(A.total)} in all`, age + (owe ? `<div class="fin4list">${owe}</div>` : ""))}</div>
+    <h3 class="stsec">Airplanes<span>what each one earns and costs</span></h3>
     ${card("Each airplane", esc(R.label) + " · most profitable first", acTable)}
-    ${ac ? "" : `<div class="fin4grid">${card("Staff pay", esc(R.label), insTable)}${card("Budgets", esc(R.label), buds)}</div>`}`;
+    ${ac ? "" : `<h3 class="stsec">Staff and budgets<span>pay this period and spending against budget</span></h3><div class="fin4grid">${card("Staff pay", esc(R.label), insTable)}${card("Budgets", esc(R.label), buds)}</div>`}`;
   const fb = box.querySelector("#fdBud"); if (fb) fb.onclick = () => { FIN.tab = "bud"; store.set("ckr:finTab", "bud"); const g = $("#finGet"); finPanel(g); g.scrollIntoView({ behavior: "smooth", block: "start" }); }; }
 
 /* ---------- 3.2 owner dashboard: hours against the goal, money, the fleet, instructors and students at a glance ---------- */
@@ -15514,7 +15528,7 @@ function easeSetupSecs(sec, row, sel) { const L = isLite(), f = feats(), sw = (i
       + row("Reimbursements go to", "Who is told when a pilot paid with their own money, and marks it paid back.", sel("fuRe", [["admin", "The owner"], ["office", "The owner and the office"]], fuelSet().reimburse))
       + row("Renters who buy fuel or oil", "They ask from their Finances page with the flight, amount and a copy of the receipt. Students don't ask: they don't rent on their own. Dry rate? Turn this off: renters pay for their own fuel.", sel("fuPP", [["credit", "They can ask; the office credits their account"], ["cash", "They can ask; the office pays them back directly"], ["off", "Off (dry rate: fuel is on the renter)"]], fuelSet().pilotPay || "credit"))
       + row("Monthly card statements", "Upload each card's statement under Finances; lines match to what pilots logged and to the airplane the card belongs to.", sw("fuSt", fuelSet().statements !== false))
-      + row("Card platform exports", "Ramp, Brex, Amex and most bank sites export charges as a spreadsheet (CSV). Upload it the same way as a statement.", `<span class="pill">Works now</span>`)
+      + row("Card platform exports", "Ramp, Brex, Amex and most bank sites export charges as a spreadsheet (CSV). Upload it the same way as a statement: Finances → Cards → Upload a statement.", `<button type="button" class="btn xs" onclick="FD.tab='cards';store.set('ckr:finTop','cards');location.hash='finances'">Open Cards</button>`)
       + row("Live card connection", "The school connects its card account read-only and each charge arrives by itself, matched to the airplane by the card's last 4 digits. Card numbers are never stored.", `<span class="pill">Coming soon</span>`)),
     sec("money", "Shop labor", "How maintenance labor reaches Finances, so each airplane's cost per hour includes it.",
       row("Our maintenance is done by", "", sel("mlMode", [["outside", "Outside shops that bill us (log each bill)"], ["inhouse", "Our own mechanic, paid by the hour"], ["both", "Both"]], mxLaborSet().mode))
