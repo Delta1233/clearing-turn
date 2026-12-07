@@ -2916,6 +2916,11 @@ html body .oh3 .dhacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}ht
 .ohgot{font-size:13px;font-weight:600;color:#6b7280;margin-top:4px}.ohgob{font-size:24px;font-weight:700;line-height:1.15}.ohgob small{font-size:13px;font-weight:500;color:#6b7280}
 .ohgol{display:grid;gap:1px;font-size:13px;color:#4b5563;align-content:start}.ohgol .wn{color:#b45309;font-weight:600}.ohgoa{font-size:13px;font-weight:600;color:#4f46e5;margin-top:6px}
 @media (max-width:560px){html body .ohgo{grid-template-columns:1fr 1fr;gap:8px;padding:10px}html body .ohgoc{min-height:0;padding:11px}html body .ohgob{font-size:20px}html body .ohgoa{font-size:12.5px}}
+html body #dashHome>.ohhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}html body #dashHome>.ohhead h2{font-size:22px;font-weight:600;margin:0 0 4px}html body #dashHome>.ohhead .dcust{position:static!important;margin:4px 0 0 auto!important}
+html body #dashHome>.ohtabs{display:inline-flex!important;width:auto!important;background:color-mix(in srgb,#1f2937 6%,transparent)!important;border:0!important;border-radius:10px!important;padding:3px!important;gap:2px!important;margin:4px 0 18px!important;overflow:visible}
+html body #dashHome>.ohtabs button{background:transparent!important;border:0!important;border-radius:8px!important;padding:8px 14px!important;font-size:14px!important;font-weight:600!important;color:#6b7280!important;box-shadow:none!important;min-height:0!important}
+html body #dashHome>.ohtabs button.on{background:#fff!important;color:#1f2937!important;box-shadow:0 1px 2px rgba(23,33,44,.1)!important}
+html body #dashHome>.oh3[hidden],html body #dashHome>#ohStatsTab[hidden]{display:none!important}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -8155,7 +8160,11 @@ async function ownerHome(h, bx) { if (OH.per == null) OH.per = store.get("ckr:oh
   const mNext = (() => { const d = new Date(y, m, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-01`; })();
   const from12 = `${m === 12 ? y : y - 1}-${String(m === 12 ? 1 : m + 1).padStart(2, "0")}-01`;
   const ohActs = `<div class="dhacts">${feat("schedule") && canBook() ? `<button class="btn pri" data-hq="book">New booking</button>` : ""}${allowedTabs().has("home") ? `<button class="btn" data-hq="add">Add student</button>` : typeof openQuickAdd === "function" ? `<button class="btn" data-hq="person">Add a person</button>` : ""}${typeof openReportDlg === "function" ? `<button class="btn" id="ohRep">Training report</button>` : ""}${caps().teach ? `<button class="btn ghost" id="ohMine" title="Your own day as an instructor: today's schedule, students and dual given">My instructor view</button>` : ""}<span class="seg sm" id="ohPer">${[["month", "This month"], ["quarter", "Quarter"], ["year", "Year"]].map(([k, t]) => `<button type="button" data-ohp="${k}" class="${OH.per === k ? "on" : ""}">${t}</button>`).join("")}</span></div>`;
-  h.innerHTML = `<div class="ofhome dhome f3 oh3">${homeHero(`<span id="ohSum">Loading the school's numbers…</span> <span id="dhSum"></span>`, null, ohActs)}
+  const ohTab = store.get("ckr:ohtab", "today") === "stats" ? "stats" : "today";
+  h.innerHTML = `<div class="ofhead mxhead dchost ohhead"><div><h2>Dashboard</h2><p class="meta" style="margin:2px 0 10px">${esc(sc.name)}</p></div></div>
+    <div class="segtabs ohtabs" role="tablist">${[["today", "Today"], ["stats", "School stats"]].map(([k, t]) => `<button type="button" role="tab" data-oht="${k}" class="${ohTab === k ? "on" : ""}" aria-selected="${ohTab === k}">${t}</button>`).join("")}</div>
+    <div class="card" id="ohStatsTab" ${ohTab === "stats" ? "" : "hidden"}></div>
+    <div class="ofhome dhome f3 oh3" ${ohTab === "stats" ? "hidden" : ""}>${homeHero(`<span id="ohSum">Loading the school's numbers…</span> <span id="dhSum"></span>`, null, ohActs)}
     <div class="ofstats" id="ohStats"><div class="stat"><span class="statn">–</span><span class="statl">Loading…</span></div></div>
     ${homeSec("Around the school", `<div class="ohgo" id="ohGo"><div class="ofrow meta">Loading…</div></div>`, "", "s-docs ohgosec")}
     <div class="ofcols f3cols">${homeSec("Hours flown by month", `<div id="ohChart"><div class="ofrow meta">Loading…</div></div>`, `<span class="ohleg"><i class="met"></i>Met goal<i class="under"></i>Under goal<i class="goal"></i>Goal</span>`, "s-sched ohchart")}
@@ -8166,6 +8175,8 @@ async function ownerHome(h, bx) { if (OH.per == null) OH.per = store.get("ckr:oh
     ${retOn() ? homeSec("Students who may quit", `<div id="retBox"><div class="ofrow meta">Working it out…</div></div>`, "", "s-unpaid retsec") : ""}
     <span id="dhNeedT" hidden><span class="statn"></span><span class="stats"></span></span></div>`;
   h.querySelectorAll("[data-hq]").forEach(b => b.onclick = () => { if (b.dataset.hq === "book") openBooking(null, { day: today() }); else if (b.dataset.hq === "person") openQuickAdd(); else { location.hash = "home"; setTimeout(() => { const n = $("#newName"); if (n) n.focus(); }, 300); } });
+  h.querySelectorAll("[data-oht]").forEach(b => b.onclick = () => { store.set("ckr:ohtab", b.dataset.oht); ownerHome(h, $("#dashAlerts")); });
+  if (ohTab === "stats") { try { renderStats($("#ohStatsTab"), !!(MEMBERS.find(m => m.user_id === ME) || {}).can_edit_syllabus); } catch (e) { console.warn(e); } }
   h.querySelectorAll("[data-ohp]").forEach(b => b.onclick = () => { OH.per = b.dataset.ohp; store.set("ckr:ohPer", OH.per); ownerHome(h, $("#dashAlerts")); });
   { const r = $("#ohRep"); if (r) r.onclick = openReportDlg; const mi = $("#ohMine"); if (mi) mi.hidden = !caps().teach; if (mi) mi.onclick = async () => { await loadMyPrefs(); MYPREF.set = { ...(MYPREF.set || {}), ownerHome: false }; await saveMyPrefs(); renderOverview(); }; }
   { const slot = h.querySelector("#dhNeeds .oflist"); if (slot) { const cn = caps().teach ? coverNew(null) : [], n = cn.reduce((a, z) => a + z.pts.length, 0); if (n) slot.insertAdjacentHTML("afterbegin", `<div class="mxw cvpush"><span><b>${n} new “What to cover” point${n === 1 ? "" : "s"}</b> from other instructors. Take the ones you like.</span><button class="btn xs" data-cvrev="">Review</button></div>`); if (bx) slot.appendChild(bx); } }
@@ -17665,7 +17676,7 @@ async function renderOffice(skipLoad) {
   if (isLite()) { el.innerHTML = `<div class="card"><p>The office tools (roster, billing, payroll, prospects) come in a later release.</p></div>`; return; }
   if (!isOfficeish()) { el.innerHTML = `<div class="card"><p>The Office tab is for office staff and admins.</p></div>`; return; }
   if (!skipLoad) { if (!el.innerHTML.trim()) el.innerHTML = `<p class="meta">Loading…</p>`; try { await loadOffice(); } catch (e) { OF.err = errText(e); } }
-  const tabs = [["today", "Today"], ...(caps().admin ? [["school", "School"]] : []), ...(feat("billing") && caps().billing ? [["billing", "Billing"]] : []), ...(feat("flights") ? [["flights", "Flights"]] : []), ["instructors", "Instructors"], ["students", "People"]].filter(z => caps().office || z[0] === "billing" || z[0] === "school"); if (!tabs.some(z => z[0] === OF.tab)) OF.tab = tabs[0][0];
+  const tabs = [["today", "Today"], ...(feat("billing") && caps().billing ? [["billing", "Billing"]] : []), ...(feat("flights") ? [["flights", "Flights"]] : []), ["instructors", "Instructors"], ["students", "People"]].filter(z => caps().office || caps().admin || z[0] === "billing"); if (!tabs.some(z => z[0] === OF.tab)) OF.tab = tabs[0][0];
   el.innerHTML = `<div class="card"><div class="ofhead" id="ofHead"><div><h2>Office</h2><p class="meta" style="margin:2px 0 10px">${esc(school().name)}</p></div></div>
     ${OF.err ? `<div class="warn">${esc(OF.err)}</div>` : ""}
     <div class="segtabs" role="tablist">${tabs.map(([k, t]) => `<button data-oft="${k}" class="${OF.tab === k ? "on" : ""}" role="tab">${t}</button>`).join("")}</div><div id="ofBody"></div></div>`;
