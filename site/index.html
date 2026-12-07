@@ -2876,6 +2876,8 @@ html body header.top>#passTop::before,html body header.top>#passTop::after{displ
 .trend{display:grid;gap:4px;max-height:240px;overflow:auto}.trendr{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px;align-items:center;padding:4px 6px;border-radius:8px}.trendr.got{background:#f3fbf6}.trendr label{display:flex;gap:8px;align-items:center;font-size:13.5px}.trendr input[type=date]{min-height:34px;padding:2px 6px}
 @media (max-width:560px){.trendr{grid-template-columns:1fr}}
 select.got{border-color:#12b76a!important;background-color:#f3fbf6}
+html body .tdrow{grid-template-columns:82px 4px minmax(0,1fr) auto!important;column-gap:12px!important}.tdtime b,.tdtime .meta{font-variant-numeric:tabular-nums}
+@media (max-width:480px){html body .tdrow{grid-template-columns:72px 4px minmax(0,1fr)!important}html body .tdrow>.tag{grid-column:3;justify-self:start}.tdtime b{font-size:14px}}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
