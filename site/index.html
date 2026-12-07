@@ -12450,7 +12450,14 @@ function bindInsp(box, a, redraw) {
   const list = inspList(a), t = mxNum((a.mx || {}).tach);
   box.querySelectorAll("[data-idone]").forEach(b => b.onclick = async () => { const z = list.find(q => q.id === b.dataset.idone); z.last = today(); if (t != null) z.lastTach = t;
     if (z.mo) z.due = (() => { const d = new Date(today() + "T12:00"); d.setMonth(d.getMonth() + z.mo + 1, 0); return d.toISOString().slice(0, 10); })(); if (z.hrs && t != null) z.dueTach = Math.round((t + z.hrs) * 10) / 10;
-    try { await saveInsp(a, list); redraw(); } catch (e) { alertMsg(e.message); } });
+    const nm = z.name.replace(/\s*\(.*\)$/, "");
+    if (!z.mo && !z.hrs) { // nothing to count from (an ELT battery): ask when it's due next
+      dlgShell(`${esc(nm)}: done today`, `<p class="meta" style="margin:0">${z.id === "eltbat" ? "When does the new battery expire? It's printed on the battery. 91.207(c) wants it replaced by then, or after 1 hour of use." : "When is it due next? This one has no set interval."}</p>
+        <label class="meta">${z.id === "eltbat" ? "Battery expires" : "Next due"}<input id="idNext" class="f" type="date" min="${addDays(today(), 1)}" value="${esc(z.due && z.due > today() ? z.due : "")}"></label>`, async () => {
+        const d = $("#idNext").value; if (d && d <= today()) throw new Error("Pick a date after today."); z.due = d || ""; await saveInsp(a, list); redraw();
+        bkToast(`${esc(nm)} marked done today.${z.due ? " Next due " + esc(fmtD(z.due)) + "." : ""}`); }, "Save");
+      return; }
+    try { await saveInsp(a, list); redraw(); bkToast(`${esc(nm)} marked done today. Next due ${[z.due ? fmtD(z.due) : "", z.dueTach != null && z.hrs ? "at tach " + z.dueTach : ""].filter(Boolean).map(esc).join(" or ")}.`); } catch (e) { alertMsg(e.message); } });
   box.querySelectorAll("[data-iedit]").forEach(b => b.onclick = () => { const z = list.find(q => q.id === b.dataset.iedit);
     dlgShell(esc(z.name), `<div class="sgrid"><label class="meta">Last done<input id="ieL" type="date" value="${esc(z.last || "")}" max="${today()}"></label><label class="meta">Next due by date<input id="ieD" type="date" value="${esc(z.due || "")}"></label><label class="meta">Next due at tach<input id="ieT" type="number" inputmode="decimal" step="0.1" min="0" value="${z.dueTach ?? ""}"></label></div>
       ${isLite() ? "" : `<div class="sgrid"><label class="meta">Usual cost ($, for the forecast)<input id="ieC" inputmode="decimal" value="${z.cost ?? ""}" placeholder="e.g. 1800"></label><label class="meta">Usual days out of service<input id="ieW" inputmode="numeric" value="${z.down ?? ""}" placeholder="e.g. 3"></label></div>`}
@@ -14413,7 +14420,7 @@ function mxFindBind(inp, rows) { const wrap = inp.closest(".dirsearch") || inp.p
 }
 let PT_Q = "", PT_CAT = "";
 const MX_TABS = [["todo", "To do"], ["fleet", "Fleet"], ["work", "Work orders"], ["parts", "Parts"], ["charts", "Charts"]];
-const mxTabs = () => [["todo", "Today"], ["work", "Work orders"], ["fleet", "Airplanes"], ["parts", "Parts"], ["charts", "Charts"]].filter(([k]) => (k !== "work" || woOn()) && (k !== "parts" || ptSet().on || oilCan() || poOn()));
+const mxTabs = () => [["todo", "Today"], ["work", "Work orders"], ["fleet", "Airplanes"], ["parts", "Parts"], ["charts", "Statistics"]].filter(([k]) => (k !== "work" || woOn()) && (k !== "parts" || ptSet().on || oilCan() || poOn()));
 function mxTabNow() { const L = mxTabs(), t = store.get("ckr:mxtab:" + MXPG(), L[0] ? L[0][0] : "todo"); return L.some(z => z[0] === t) ? t : (L[0] ? L[0][0] : "todo"); }
 function mxTodo() { const D = MXD, out = [], ctx = D.ctx, rows = ctx.rows || [], rank = { bad: 0, warn: 1, ok: 2 }, can = caps().maint || caps().admin || caps().office;
   const tail = id => (D.acs.find(z => z.dbId === id) || {}).tail || "";
