@@ -7812,3 +7812,37 @@ select p.school_id, p.student_id, 'payment', p.id, jsonb_build_object('school', 
   p.voided, p.recorded_by, p.created_at
 from payments p join schools s on s.id = p.school_id join students st on st.id = p.student_id
 where not exists (select 1 from receipts r where r.payment_id = p.id) order by p.created_at;
+
+-- =====================================================================================
+-- Part 70 (2.3): a posted flight carries two notes: one for the instructors (only staff see it, as before) and one for
+-- the student. When an instructor accepts it, a student with the app gets a notice with who, when, and that note.
+-- It can also list several days and times that work (options); the instructor who accepts picks one.
+-- =====================================================================================
+alter table public.flight_requests add column if not exists student_note text not null default '' check (char_length(student_note) <= 300);
+alter table public.flight_requests add column if not exists options jsonb not null default '[]'::jsonb check (jsonb_typeof(options) = 'array' and jsonb_array_length(options) <= 8);
+comment on column public.flight_requests.options is 'Other days and times that work for them: [{day, start_time}]. day/start_time hold the earliest; the instructor who accepts picks one.';
+drop function if exists public.accept_flight(uuid);
+create or replace function public.accept_flight(p_id uuid, p_option int default null) returns public.flight_requests
+language plpgsql security definer set search_path = public as $$
+declare f flight_requests; nm text; u uuid; o jsonb;
+begin
+  select * into f from flight_requests where id = p_id for update;
+  if not found or not public.is_member(f.school_id) then raise exception 'Not allowed'; end if;
+  if f.status <> 'open' then raise exception 'Someone already took that flight.'; end if;
+  if p_option is not null and jsonb_array_length(f.options) > 0 then
+    if p_option < 0 or p_option >= jsonb_array_length(f.options) then raise exception 'Pick one of the times offered.'; end if;
+    o := f.options->p_option;
+    if (o->>'day')::date < current_date then raise exception 'That day has passed. Pick another time.'; end if;
+    update flight_requests set day = (o->>'day')::date, start_time = coalesce(o->>'start_time', '') where id = p_id;
+  end if;
+  update flight_requests set status = 'taken', taken_by = auth.uid(), taken_at = now() where id = p_id returning * into f;
+  if f.student_id is not null then
+    select display_name into nm from members where school_id = f.school_id and user_id = auth.uid();
+    select user_id into u from student_accounts where student_id = f.student_id;
+    perform public.notify(f.school_id, u, 'booked', coalesce(nm, 'An instructor') || ' will fly with you ' || to_char(f.day, 'Mon FMDD') || case when f.start_time <> '' then ' at ' || to_char(f.start_time::time, 'FMHH12:MI AM') else '' end,
+      coalesce(nullif(trim(f.student_note), ''), 'Your ' || case f.kind when 'discovery' then 'discovery flight' when 'stage' then 'stage check' else f.kind end || ' is set.'), jsonb_build_object('flight', f.id));
+  end if;
+  return f;
+end $$;
+revoke all on function public.accept_flight(uuid, int) from public, anon;
+grant execute on function public.accept_flight(uuid, int) to authenticated;

@@ -2634,6 +2634,23 @@ select.docaud{width:auto;min-width:130px;padding:4px 8px;margin:0;font-size:13px
 @media (max-width:700px){.rtrow{grid-template-columns:1fr 1fr}.rtrow>select,.rtrow>.rtnote{grid-column:1/-1}}
 .rcpt .rcpth4{margin:16px 0 6px;font-size:14px}.rcpt .rcpbill{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 8px}.rcpt .rcpbh{display:grid;gap:1px;margin:0 0 4px}
 .rcpt .rcpbill .billtab{margin:0}.rcpt .rcpcred{margin:8px 0;font-size:14px}.rcpt .rcpbal{margin-top:10px}
+.frform{padding:14px 18px 16px}.frwhens{margin:12px 0}.frwhens>.meta{display:block;margin:0 0 6px}.frwhen{display:flex;gap:8px;align-items:center;margin:0 0 6px;flex-wrap:wrap}.frwhen input{max-width:200px;min-height:40px}
+.frnotes label>span{display:block;margin-bottom:4px}
+.frlist{display:block}.frcard{padding:16px 18px;border-bottom:1px solid var(--line2)}.frcard:last-child{border-bottom:0}.frcard.soon{background:color-mix(in srgb,#f59e0b 6%,var(--sheet))}
+.frhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.frwho{font-size:16px}.frhead .tag{margin-left:6px}.frst{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.frnote{display:flex;gap:8px;align-items:baseline;margin:8px 0 0;padding:6px 10px;border-radius:8px;font-size:13.5px}.frnote b{white-space:nowrap;font-size:12px}
+.frnote.ins{background:color-mix(in srgb,#3b82f6 10%,var(--sheet))}.frnote.ins b{color:#1d4ed8}.frnote.stu{background:color-mix(in srgb,#10b981 10%,var(--sheet))}.frnote.stu b{color:#047857}
+.fropt{margin-top:12px}.froh{margin:0 0 6px;font-size:13.5px}.froh span{color:var(--mute)}
+.frday{border:1px solid var(--line);border-radius:10px;padding:8px 10px 10px}.frdh,.frdr{display:grid;grid-template-columns:72px 1fr;gap:8px;align-items:center}
+.frticks{position:relative;height:16px}.frticks span{position:absolute;transform:translateX(-50%);font-size:10.5px;color:var(--mute)}
+.frdn{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.frdr.ac .frdn{font-weight:600}
+.frdt{position:relative;height:16px;margin:3px 0;background:light-dark(#f3f4f6,#1b242f);border-radius:4px}
+.frbk{position:absolute;top:2px;bottom:2px;border-radius:3px;background:light-dark(#94a3b8,#64748b)}
+.frband{position:absolute;top:-3px;bottom:-3px;border-radius:3px;background:color-mix(in srgb,var(--accent,#4f46e5) 22%,transparent);border:1.5px solid var(--accent,#4f46e5)}
+.frcall{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}.frcl{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;margin:0 0 4px}
+.frcl.ok{background:color-mix(in srgb,#10b981 14%,var(--sheet));color:#047857}.frcl.no{background:light-dark(#f3f4f6,#1b242f);color:var(--mute)}.frci{font-size:13.5px;margin:3px 0}
+.frdecl:empty{display:none}.frdecl{margin-top:8px}
+@media (max-width:700px){.frcall{grid-template-columns:1fr}.frdh,.frdr{grid-template-columns:52px 1fr}}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -14530,7 +14547,7 @@ async function loadOpenFlights() { const sc = school(); if (!sc || !feat("flight
   const t = today(); let fl = [], dec = [], mine = [];
   try { const [a, b, c] = await Promise.all([SB.from("flight_requests").select("*").eq("school_id", sc.id).eq("status", "open"), Promise.resolve(SB.from("flight_declines").select("*").eq("school_id", sc.id)).catch(() => ({ data: [] })),
       SB.from("bookings").select("*").eq("school_id", sc.id).eq("instructor_id", ME).gte("starts", localIso(t)).lt("starts", localIso(addDays(t, 60)))]);
-    fl = (a.data || []).filter(f => f.day >= t).sort((x, y) => (x.day + x.start_time).localeCompare(y.day + y.start_time)); dec = b.data || []; mine = (c.data || []).filter(z => z.status === "booked"); } catch (e) {}
+    fl = (a.data || []).filter(f => f.day >= t || (Array.isArray(f.options) && f.options.some(o => o.day >= t))).sort((x, y) => (x.day + x.start_time).localeCompare(y.day + y.start_time)); dec = b.data || []; mine = (c.data || []).filter(z => z.status === "booked"); } catch (e) {}
   try { await loadTimeOff(); } catch (e) {} return (OFL = { list: fl, dec, mine }); }
 const ofStart = f => { const [h, m] = (f.start_time || "09:00").split(":").map(Number); const d = new Date(f.day + "T00:00"); d.setHours(h, m, 0, 0); return d; };
 const ofEnd = f => new Date(ofStart(f).getTime() + (+f.hours || 1) * 36e5);
@@ -14543,11 +14560,12 @@ function ofDayStrip(f) { const H0 = 6, H1 = 22, pct = d => Math.max(0, Math.min(
     ${mine.map(b => `<i class="ofmine" style="left:${pct(new Date(b.starts))}%;width:${Math.max(1.5, pct(new Date(b.ends)) - pct(new Date(b.starts)))}%" title="${esc(hhmm(b.starts) + "–" + hhmm(b.ends) + " " + (b.who || BK_KIND[b.kind] || ""))}"></i>`).join("")}
     <i class="ofnew ${clash ? "clash" : ""}" style="left:${pct(s)}%;width:${Math.max(2, pct(e) - pct(s))}%" title="This flight"></i></div>`; }
 function ofRowHtml(f, declined) { const cl = ofClash(f), st = ofSet(), d = (OFL.dec || []).find(z => z.request_id === f.id && z.user_id === ME), nDec = (OFL.dec || []).filter(z => z.request_id === f.id).length;
-  return `<div class="ofrow ofpick ${declined ? "dec" : ""}" data-ofrow="${esc(f.id)}"><div class="ofpickt"><span><b>${esc(new Date(f.day + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }))}${f.start_time ? " · " + esc(f.start_time) + "–" + hhmm(ofEnd(f).toISOString()) : ""}</b> · ${esc(f.who)} <span class="meta">${esc(kindWord(f.kind))} · ${fmtH(+f.hours)} h${f.aircraft ? " · " + esc(f.aircraft) : ""}${f.notes ? " · " + esc(f.notes) : ""}</span>
+  return `<div class="ofrow ofpick ${declined ? "dec" : ""}" data-ofrow="${esc(f.id)}"><div class="ofpickt"><span><b>${esc(new Date(f.day + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }))}${f.start_time ? " · " + hhmm(ofStart(f).toISOString()) + "–" + hhmm(ofEnd(f).toISOString()) : ""}</b> · ${esc(f.who)} <span class="meta">${esc(kindWord(f.kind))} · ${fmtH(+f.hours)} h${f.aircraft ? " · " + esc(f.aircraft) : ""}</span>${f._n > 1 ? ` <span class="tag">Option ${f._opt + 1} of ${f._n}</span>` : ""}${f.notes ? `<br><span class="frnote ins"><b>Note for you</b><span>${esc(f.notes)}</span></span>` : ""}
       ${cl ? `<br><span class="badc">${esc(cl)}</span>` : `<br><span class="okc">Fits your day</span>`}${declined && d && d.reason ? ` <span class="meta">You said: ${esc(d.reason)}</span>` : ""}${!declined && nDec ? ` <span class="meta">${nDec} declined</span>` : ""}</span>
-    <span class="row ofbtns"><button class="btn pri xs" data-fracc="${esc(f.id)}">${cl ? "Accept anyway" : "Accept"}</button>${declined ? `<button class="btn ghost xs" data-frund="${esc(f.id)}">Undo decline</button>` : st.decline ? `<button class="btn ghost xs" data-frdec="${esc(f.id)}">Decline</button>` : ""}</span></div>${f.start_time ? ofDayStrip(f) : ""}</div>`; }
+    <span class="row ofbtns"><button class="btn pri xs" data-fracc="${esc(f.id)}" ${f._n > 1 ? `data-fropt="${f._opt}"` : ""}>${cl ? "Accept anyway" : "Accept"}</button>${declined ? `<button class="btn ghost xs" data-frund="${esc(f.id)}">Undo decline</button>` : st.decline ? `<button class="btn ghost xs" data-frdec="${esc(f.id)}">Decline</button>` : ""}</span></div>${f.start_time ? ofDayStrip(f) : ""}</div>`; }
 async function openFlightsHtml() { if (!feat("flights") || !caps().teach) return ""; await loadOpenFlights(); const mineDec = new Set((OFL.dec || []).filter(z => z.user_id === ME).map(z => z.request_id));
-  const act = OFL.list.filter(f => !mineDec.has(f.id)), dec = OFL.list.filter(f => mineDec.has(f.id)); if (!act.length && !dec.length) return "";
+  const ex = L => L.flatMap(f => frOpts(f).filter(o => o.day >= today())).sort((a, b) => (a.day + a.start_time).localeCompare(b.day + b.start_time));
+  const act = ex(OFL.list.filter(f => !mineDec.has(f.id))), dec = ex(OFL.list.filter(f => mineDec.has(f.id))); if (!act.length && !dec.length) return "";
   return `<div class="mxw ofl ofpanel"><b>Flights you can pick up</b>${act.length ? act.slice(0, 8).map(f => ofRowHtml(f, false)).join("") : `<div class="ofrow meta">Nothing new. You declined the rest.</div>`}
     ${dec.length && ofSet().showDeclined ? `<details class="ofdec"><summary>Declined, still open (${dec.length})</summary>${dec.map(f => ofRowHtml(f, true)).join("")}</details>` : ""}</div>`; }
 function bindOpenFlights(bx, redraw) {
@@ -17020,33 +17038,76 @@ function openOfficeStudent(id) {
     const { error } = await SB.rpc("set_student_docs", { p_student: id, p_docs: docs }); b.disabled = false; if (error) return $("#odMsg").textContent = errText(error);
     r.docs = docs; close(); renderOffice(true); };
 }
+// a posted flight's days and times: the earliest is day/start_time; options holds every one that works for them
+const frOpts = f => (Array.isArray(f.options) && f.options.length ? f.options : [{ day: f.day, start_time: f.start_time || "" }]).map((o, i) => ({ ...f, day: o.day, start_time: o.start_time || "", _opt: i, _n: Array.isArray(f.options) && f.options.length > 1 ? f.options.length : 1 }));
+const frWhen = f => `${new Date(f.day + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}${f.start_time ? " · " + hhmm(ofStart(f).toISOString()) + "–" + hhmm(ofEnd(f).toISOString()) : " · any time"}`;
+// who can fly it: saved availability, students they already have, time off, and what's already on their schedule then
+function frWho(f, bks) { const ranked = callList(f), ins = MEMBERS.filter(TEACH), s = f.start_time ? ofStart(f) : null, e = f.start_time ? ofEnd(f) : null, dow = dowOf(f.day), slot = slotOf(f.start_time);
+  const off = m => (typeof TOFF !== "undefined" ? TOFF : []).find(t => t.user_id === m.user_id && t.status !== "declined" && t.starts <= f.day && t.ends >= f.day && (t.part === "all" || !slot || (t.part === "am" ? slot === "am" : slot !== "am")));
+  const clash = m => s ? bks.find(b => b.instructor_id === m.user_id && b.status !== "cancelled" && new Date(b.starts) < e && new Date(b.ends) > s) : null;
+  const yes = [], no = [];
+  ins.forEach(m => { const c = clash(m), t = off(m), r = ranked.find(z => z.m.user_id === m.user_id);
+    if (c) no.push({ m, why: `booked ${hhmm(c.starts)}–${hhmm(c.ends)}${c.who ? " with " + c.who : ""}` });
+    else if (t) no.push({ m, why: `time off${t.kind && t.kind !== "away" ? " (" + t.kind + ")" : ""}` });
+    else if (!r) no.push({ m, why: `marked not available ${dow >= 0 ? DAYS[dow] : ""} ${slot ? (SLOTS.find(z => z[0] === slot) || ["", ""])[1].toLowerCase() + "s" : ""}`.trim() });
+    else yes.push({ ...r, free: !!s }); });
+  yes.sort((a, b) => ranked.indexOf(ranked.find(z => z.m.user_id === a.m.user_id)) - ranked.indexOf(ranked.find(z => z.m.user_id === b.m.user_id)));
+  return { yes, no }; }
+// that day at a glance: one row per instructor (and the airplane, if one is set), with the flight's time marked across all of them
+function frDayBar(f, bks) { const H0 = 6, H1 = 22, p = d => Math.max(0, Math.min(100, ((d.getHours() + d.getMinutes() / 60) - H0) / (H1 - H0) * 100)), day = bks.filter(b => dayOf(b.starts) === f.day && b.status !== "cancelled");
+  const ac = f.aircraft ? acList().find(a => a.tail === f.aircraft) : null, rows = [...MEMBERS.filter(TEACH).map(m => [m.display_name.split(" ")[0], day.filter(b => b.instructor_id === m.user_id)]), ...(ac ? [[ac.tail, day.filter(b => b.aircraft_id === ac.dbId)]] : [])];
+  const band = f.start_time ? `<i class="frband" style="left:${p(ofStart(f))}%;width:${Math.max(1.5, p(ofEnd(f)) - p(ofStart(f)))}%"></i>` : "";
+  return `<div class="frday" aria-label="The schedule that day"><div class="frdh"><span></span><div class="frticks">${[8, 10, 12, 14, 16, 18, 20].map(h => `<span style="left:${(h - H0) / (H1 - H0) * 100}%">${h % 12 || 12}${h < 12 ? "a" : "p"}</span>`).join("")}</div></div>
+    ${rows.map(([nm, L], i) => `<div class="frdr ${ac && i === rows.length - 1 ? "ac" : ""}"><span class="frdn">${esc(nm)}</span><div class="frdt">${band}${L.map(b => `<i class="frbk" style="left:${p(new Date(b.starts))}%;width:${Math.max(1.2, p(new Date(b.ends)) - p(new Date(b.starts)))}%" title="${esc(hhmm(b.starts) + "–" + hhmm(b.ends) + " · " + (b.who || BK_KIND[b.kind] || "Booked"))}"></i>`).join("")}</div></div>`).join("")}</div>`; }
+function frCard(f, bks, taken) { const t = today(), soon = !taken && f.day <= addDays(t, 2), opts = frOpts(f);
+  const notes = `${f.notes ? `<div class="frnote ins"><b>For instructors</b><span>${esc(f.notes)}</span></div>` : ""}${f.student_note ? `<div class="frnote stu"><b>For the student</b><span>${esc(f.student_note)}</span></div>` : ""}`;
+  const optHtml = o => { const w = taken ? null : frWho(o, bks); return `<div class="fropt">${opts.length > 1 ? `<div class="froh"><b>Option ${o._opt + 1}</b> <span>${esc(frWhen(o))}</span></div>` : ""}${frDayBar(o, bks)}
+      ${w ? `<div class="frcall"><div><span class="frcl ok">Available${w.yes.length ? ` · ${w.yes.length}` : ""}</span>${w.yes.map((c, i) => `<div class="frci"><b>${i + 1}. ${esc(c.m.display_name)}</b> <span class="meta">${esc(c.why.join(", ") || "free then")}</span></div>`).join("") || `<div class="frci meta">Nobody is free then.</div>`}</div>
+        <div><span class="frcl no">Not available${w.no.length ? ` · ${w.no.length}` : ""}</span>${w.no.map(c => `<div class="frci"><b>${esc(c.m.display_name)}</b> <span class="meta">${esc(c.why)}</span></div>`).join("") || `<div class="frci meta">Everyone could fly it.</div>`}</div></div>` : ""}</div>`; };
+  return `<div class="frcard ${soon ? "soon" : ""} ${taken ? "taken" : ""}" data-frid="${esc(f.id)}"><div class="frhead"><div><b class="frwho">${esc(f.who)}</b> <span class="tag">${esc(kindWord(f.kind))}</span>
+      <div class="meta">${opts.length > 1 ? `${opts.length} days and times work` : esc(frWhen(f))} · ${fmtH(+f.hours)} h${f.aircraft ? " · " + esc(f.aircraft) : " · any airplane"}</div></div>
+      <div class="frst">${taken ? `<span class="tag t-green">Taken by ${esc(mname(f.taken_by) || "an instructor")}</span>` : soon ? `<span class="tag t-amber">Nobody yet · ${f.day === t ? "today" : f.day === addDays(t, 1) ? "tomorrow" : "in 2 days"}</span>` : `<span class="tag">Open</span>`}${taken ? "" : `<button class="btn ghost xs" data-frx="${esc(f.id)}">Cancel</button>`}</div></div>
+    ${notes}${(taken ? [opts[0]] : opts).map(optHtml).join("")}<div class="frdecl"></div></div>`; }
 function ofFlights(body) {
   const t = today(), open = OF.flights.filter(f => f.status === "open").sort((a, b) => (a.day + a.start_time).localeCompare(b.day + b.start_time)), taken = OF.flights.filter(f => f.status === "taken" && f.day >= addDays(t, -7)).sort((a, b) => (a.day + a.start_time).localeCompare(b.day + b.start_time));
   const pre = OF.pre || {}; OF.pre = null;
-  body.innerHTML = `<form class="panel" id="frF" novalidate><b>Post a flight</b><span class="meta" style="display:block;margin-bottom:6px">Instructors see it on their Dashboard. The first to tap Accept gets it and it goes on their calendar.</span>
-    <div class="sgrid"><label class="meta">Who<input id="frWho" list="frWhoL" maxlength="60" value="${esc(pre.who || "")}" placeholder="Student or prospect name" autocomplete="off" required><datalist id="frWhoL">${OF.roster.map(r => `<option value="${esc(r.name)}">`).join("")}${OF.pros.filter(p => p.status !== "closed").map(p => `<option value="${esc(p.name)}">`).join("")}</datalist></label>
+  const whenRow = (d, tm) => `<div class="frwhen"><input type="date" class="f" data-frd min="${t}" max="${addDays(t, 180)}" value="${d}" aria-label="Day"><input type="time" class="f" data-frt value="${tm}" step="900" aria-label="Start time"><button type="button" class="btn ghost xs" data-frwx aria-label="Remove this time">Remove</button></div>`;
+  body.innerHTML = `<section class="tbsec"><div class="tb2head"><div><h3 class="sect">Post a flight</h3><p class="meta">Instructors see it on their Dashboard. The first to tap Accept gets it.</p></div></div>
+    <form id="frF" novalidate class="frform"><div class="sgrid"><label class="meta">Who<input id="frWho" list="frWhoL" maxlength="60" value="${esc(pre.who || "")}" placeholder="Student or prospect name" autocomplete="off" required><datalist id="frWhoL">${OF.roster.map(r => `<option value="${esc(r.name)}">`).join("")}${OF.pros.filter(p => p.status !== "closed").map(p => `<option value="${esc(p.name)}">`).join("")}</datalist></label>
       <label class="meta">Kind<select id="frKind" class="f">${["discovery", "lesson", "stage", "checkride", "other"].map(k => `<option value="${k}" ${(pre.kind || "lesson") === k ? "selected" : ""}>${kindWord(k)}</option>`).join("")}</select></label>
-      <label class="meta">Day<input id="frDay" type="date" min="${t}" max="${addDays(t, 180)}" value="${addDays(t, 1)}" required></label><label class="meta">Start<input id="frTime" type="time" value="09:00" step="900"></label>
       <label class="meta">Length (hours)<input id="frHrs" type="number" inputmode="decimal" min="0.5" max="12" step="0.5" value="${pre.kind === "discovery" ? 1 : 1.5}"></label>
       <label class="meta">Airplane (optional)<select id="frAc" class="f"><option value="">Any</option>${acList().filter(a => a.tail).map(a => `<option>${esc(a.tail)}</option>`).join("")}</select></label></div>
-    <label class="meta">Note (optional)<input id="frNote" maxlength="300" placeholder="e.g. Bring the W&B sheet"></label>
-    <div class="row" style="margin-top:6px"><button class="btn pri" type="submit" id="frGo">Post flight</button></div><p class="msg err" id="frMsg"></p></form>
-    <h3 class="sect">Open</h3>${open.map(f => `<div class="rrow pro ${f.day <= addDays(t, 2) ? "soon" : ""}" data-frid="${esc(f.id)}">${f.day <= addDays(t, 2) ? `<span class="hchip due" style="flex:0 0 auto">Nobody yet · ${f.day === t ? "today" : f.day === addDays(t, 1) ? "tomorrow" : "in 2 days"}</span>` : ""}<span class="rmain"><b>${esc(fmtD(f.day))}${f.start_time ? " " + esc(f.start_time) : ""} · ${esc(f.who)}</b><span class="meta">${esc(kindWord(f.kind))} · ${fmtH(+f.hours)}${f.aircraft ? " · " + esc(f.aircraft) : ""}${f.notes ? " · " + esc(f.notes) : ""}</span>
-      <span class="meta">Call list: ${callList(f).map((c, i) => `${i + 1}. <b>${esc(c.m.display_name)}</b> <span>(${esc(c.why.join(", ") || "available")})</span>`).join(" · ") || "nobody available then"}</span></span><button class="btn ghost xs" data-frx="${esc(f.id)}">Cancel</button></div>`).join("") || `<p class="meta">No open flights.</p>`}
-    <h3 class="sect">Taken</h3>${taken.map(f => `<div class="rrow pro"><span class="rmain"><b>${esc(fmtD(f.day))}${f.start_time ? " " + esc(f.start_time) : ""} · ${esc(f.who)}</b><span class="meta">${esc(kindWord(f.kind))} with ${esc(mname(f.taken_by) || "an instructor")}</span></span></div>`).join("") || `<p class="meta">None this week.</p>`}`;
-  (async () => { try { const { data } = await SB.from("flight_declines").select("*").eq("school_id", school().id); (data || []).reduce((m, d) => { (m[d.request_id] = m[d.request_id] || []).push(d); return m; }, {}) && Object.entries((data || []).reduce((m, d) => { (m[d.request_id] = m[d.request_id] || []).push(d); return m; }, {})).forEach(([rid, L]) => {
-    const row = body.querySelector(`[data-frid="${rid}"] .rmain`); if (row) row.insertAdjacentHTML("beforeend", `<span class="meta frdecl">Declined: ${L.map(d => `<b>${esc(mname(d.user_id) || "someone")}</b>${d.reason ? " (" + esc(d.reason) + ")" : ""}`).join(", ")}</span>`); }); } catch (e) {} })();
-  body.querySelectorAll("[data-frx]").forEach(b => b.onclick = async () => { if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again"; return; } const { error } = await SB.from("flight_requests").update({ status: "cancelled" }).eq("id", b.dataset.frx); if (error) return alertMsg(errText(error)); await loadOffice(); renderOffice(true); });
+      <div class="frwhens"><span class="meta"><b>Days and times that work for them</b> · add every one they gave you; the instructor picks one</span><div id="frWhens">${whenRow(addDays(t, 1), "09:00")}</div><button type="button" class="btn xs" id="frAddWhen">+ Add another day or time</button></div>
+      <div class="sgrid frnotes"><label class="meta"><span><b>Note for the instructor</b> · only instructors and the office see this</span><input id="frNote" maxlength="300" placeholder="e.g. Nervous flyer, go easy on steep turns"></label>
+        <label class="meta"><span><b>Note for the student</b> · they get it when an instructor takes the flight</span><input id="frSNote" maxlength="300" placeholder="e.g. Bring your logbook and medical"></label></div>
+      <div class="row" style="margin-top:6px"><button class="btn pri" type="submit" id="frGo">Post flight</button></div><p class="msg err" id="frMsg"></p></form></section>
+    <section class="tbsec"><div class="tb2head"><div><h3 class="sect">Open <span class="meta">${open.length}</span></h3><p class="meta">Each one shows that day's schedule, with the flight's time shaded, and who can fly it.</p></div></div><div class="frlist" id="frOpen">${open.length ? `<p class="meta tbnote">Loading the schedule…</p>` : `<p class="meta tbnote">No open flights.</p>`}</div></section>
+    <section class="tbsec"><div class="tb2head"><div><h3 class="sect">Taken <span class="meta">${taken.length}</span></h3><p class="meta">The last week and coming up.</p></div></div><div class="frlist" id="frTaken">${taken.length ? `<p class="meta tbnote">Loading…</p>` : `<p class="meta tbnote">None this week.</p>`}</div></section>`;
+  // the cards need that day's bookings: fetch once for every day shown
+  (async () => { const days = [...open.flatMap(f => frOpts(f).map(o => o.day)), ...taken.map(f => f.day)]; let bks = [];
+    if (days.length) { const lo = days.reduce((a, b) => a < b ? a : b), hi = days.reduce((a, b) => a > b ? a : b);
+      try { const { data } = await SB.from("bookings").select("*").eq("school_id", school().id).gte("starts", localIso(lo)).lt("starts", localIso(addDays(hi, 1))); bks = data || []; } catch (e) {} try { await loadTimeOff(); } catch (e) {} }
+    if (!body.isConnected) return; const O = $("#frOpen"), Tk = $("#frTaken");
+    if (O && open.length) O.innerHTML = open.map(f => frCard(f, bks, false)).join(""); if (Tk && taken.length) Tk.innerHTML = taken.map(f => frCard(f, bks, true)).join("");
+    bindFrx();
+    try { const { data } = await SB.from("flight_declines").select("*").eq("school_id", school().id); const by = (data || []).reduce((m, d) => { (m[d.request_id] = m[d.request_id] || []).push(d); return m; }, {});
+      Object.entries(by).forEach(([rid, L]) => { const row = body.querySelector(`[data-frid="${rid}"] .frdecl`); if (row) row.innerHTML = `<span class="meta">Declined: ${L.map(d => `<b>${esc(mname(d.user_id) || "someone")}</b>${d.reason ? " (" + esc(d.reason) + ")" : ""}`).join(", ")}</span>`; }); } catch (e) {} })();
+  const bindFrx = () => body.querySelectorAll("[data-frx]").forEach(b => b.onclick = async () => { if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again"; return; } const { error } = await SB.from("flight_requests").update({ status: "cancelled" }).eq("id", b.dataset.frx); if (error) return alertMsg(errText(error)); await loadOffice(); renderOffice(true); });
+  const wireWhens = () => body.querySelectorAll("[data-frwx]").forEach(b => { b.hidden = body.querySelectorAll(".frwhen").length < 2; b.onclick = () => { b.closest(".frwhen").remove(); wireWhens(); }; });
+  wireWhens(); $("#frAddWhen").onclick = () => { const L = body.querySelectorAll(".frwhen"); if (L.length >= 8) return $("#frMsg").textContent = "Up to 8 days and times."; const last = L[L.length - 1]; $("#frWhens").insertAdjacentHTML("beforeend", whenRow(last ? addDays(last.querySelector("[data-frd]").value || t, 1) : t, last ? last.querySelector("[data-frt]").value : "09:00")); wireWhens(); };
   $("#frF").onsubmit = async e => { e.preventDefault(); const b = $("#frGo"), m = x => $("#frMsg").textContent = x; if (b.disabled) return;
     const who = cleanName($("#frWho").value), bad = nameProblem(who, "who's flying"); if (bad) return m(bad);
-    const day = $("#frDay").value, tm = $("#frTime").value, hrs = +$("#frHrs").value;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return m("Pick a day."); if (day < t) return m("That day has already passed."); if (day > addDays(t, 180)) return m("Pick a day within the next 6 months.");
-    if (tm && !/^([01]\d|2[0-3]):[0-5]\d$/.test(tm)) return m("Pick a start time.");
-    if (!(hrs >= 0.5 && hrs <= 12)) return m("Length is 0.5 to 12 hours.");
+    const hrs = +$("#frHrs").value; if (!(hrs >= 0.5 && hrs <= 12)) return m("Length is 0.5 to 12 hours.");
+    const W = [...body.querySelectorAll(".frwhen")].map(r => ({ day: r.querySelector("[data-frd]").value, start_time: r.querySelector("[data-frt]").value || "" }));
+    for (const w of W) { if (!/^\d{4}-\d{2}-\d{2}$/.test(w.day)) return m("Pick a day for each time."); if (w.day < t) return m("One of those days has already passed."); if (w.day > addDays(t, 180)) return m("Pick days within the next 6 months."); if (w.start_time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(w.start_time)) return m("Pick a start time for each day."); }
+    const opts = W.filter((w, i) => W.findIndex(z => z.day === w.day && z.start_time === w.start_time) === i).sort((a, c) => (a.day + a.start_time).localeCompare(c.day + c.start_time));
     const stu = OF.roster.find(r => r.name.toLowerCase() === who.toLowerCase()), pro = pre.prospect_id || (OF.pros.find(p => p.name.toLowerCase() === who.toLowerCase() && p.status !== "closed") || {}).id || null;
-    b.disabled = true; const { error } = await SB.from("flight_requests").insert({ school_id: school().id, kind: $("#frKind").value, who, student_id: stu ? stu.student_id : null, prospect_id: stu ? null : pro, day, start_time: tm || "", hours: Math.round(hrs * 10) / 10, aircraft: $("#frAc").value, notes: cleanTitle($("#frNote").value).slice(0, 300) });
-    if (!error && pro && !stu) await SB.from("prospects").update({ status: "booked", next_at: day }).eq("id", pro);
-    b.disabled = false; if (error) return m(errText(error)); await loadOffice(); renderOffice(true); };
+    const row = { school_id: school().id, kind: $("#frKind").value, who, student_id: stu ? stu.student_id : null, prospect_id: stu ? null : pro, day: opts[0].day, start_time: opts[0].start_time, hours: Math.round(hrs * 10) / 10, aircraft: $("#frAc").value, notes: cleanTitle($("#frNote").value).slice(0, 300) };
+    const sn = cleanTitle($("#frSNote").value).slice(0, 300); if (sn) row.student_note = sn; if (opts.length > 1) row.options = opts;
+    b.disabled = true; const { error } = await SB.from("flight_requests").insert(row);
+    if (error) { b.disabled = false; return m(/student_note|options|schema cache|column/i.test(error.message || "") ? "A note for the student and several days need the latest database update (Part 70)." : errText(error)); }
+    if (pro && !stu) await SB.from("prospects").update({ status: "booked", next_at: opts[0].day }).eq("id", pro);
+    b.disabled = false; await loadOffice(); renderOffice(true); };
 }
 function ofInstructors(body) {
   const counts = {}; OF.roster.forEach(r => { (counts[r.instructor] = counts[r.instructor] || []).push(r.name); });
@@ -17117,9 +17178,9 @@ async function staffAlertsHtml() {
   return out;
 }
 function bindStaffAlerts(bx) { bindOpenFlights(bx, () => { try { renderOverview(); } catch (e) {} });
-  bx.querySelectorAll("[data-fracc]").forEach(b => b.onclick = async () => { if (b.disabled) return; b.disabled = true; const { data, error } = await SB.rpc("accept_flight", { p_id: b.dataset.fracc });
+  bx.querySelectorAll("[data-fracc]").forEach(b => b.onclick = async () => { if (b.disabled) return; b.disabled = true; const { data, error } = await SB.rpc("accept_flight", b.dataset.fropt != null ? { p_id: b.dataset.fracc, p_option: +b.dataset.fropt } : { p_id: b.dataset.fracc });
     if (error) { b.disabled = false; b.textContent = "Taken"; return alertMsg(/already took/i.test(error.message || "") ? "Someone already took that flight." : errText(error)); }
-    const f = Array.isArray(data) ? data[0] : data; b.replaceWith(Object.assign(document.createElement("span"), { innerHTML: `<b>Yours.</b> <a class="btn xs" href="${icsHref(f)}" download="flight-${esc(f.day)}.ics">Add to calendar</a>` })); });
+    const f = Array.isArray(data) ? data[0] : data; bx.querySelectorAll(`[data-fracc="${CSS.escape(b.dataset.fracc)}"]`).forEach(z => { if (z !== b) { const r = z.closest(".ofpick"); if (r) r.remove(); } }); b.replaceWith(Object.assign(document.createElement("span"), { innerHTML: `<b>Yours.</b> <a class="btn xs" href="${icsHref(f)}" download="flight-${esc(f.day)}.ics">Add to calendar</a>` })); });
   const dl = $("#docsLater"); if (dl) dl.onclick = () => { store.set("ct:docsLater:" + today(), true); dl.closest(".mxw").remove(); };
 }
 function icsHref(f) {
