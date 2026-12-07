@@ -2938,6 +2938,10 @@ html body .fin5tabs button.on{background:#fff!important;color:#1f2937!important;
 .st2wrap{max-height:52vh;overflow:auto}.st2 td{vertical-align:middle}.st2 .f{min-height:34px;padding:3px 6px;font-size:13.5px}.st2 select.f{max-width:170px}.st2r.off td{opacity:.5}.st2r.dup td{opacity:.45}.st2 td:first-child input{width:18px;height:18px}
 html body .card.stwide{max-width:min(1000px,96vw)!important;width:100%}
 .st2{table-layout:auto;width:100%}.st2 th,.st2 td{white-space:normal!important;padding:8px 6px!important}.st2 td:nth-child(2){white-space:nowrap!important;width:96px}.st2 td:nth-child(3){min-width:160px}.st2 td:nth-child(3) input{width:100%}.st2 select.f{max-width:150px!important;width:100%}.st2 td.n{white-space:nowrap!important;width:90px}.st2 td:nth-child(2) input{width:130px}
+.setmerge{display:grid;gap:12px}.setmerge>.panel{margin:0}.setmerge>.panel>h3:first-child{font-size:16px!important}
+.sucheck{display:grid;gap:0}.sucbar{height:8px;border-radius:99px;background:#eef0f3;overflow:hidden;margin:0 0 10px}.sucbar i{display:block;height:100%;background:#12b76a;border-radius:99px}
+.sucrow{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #eef0f3}.sucrow:first-of-type{border-top:0}
+.sucdot{width:22px;height:22px;border-radius:50%;border:2px solid #cfd3da;display:grid;place-items:center;font-size:12px;color:#fff}.sucrow.ok .sucdot{background:#12b76a;border-color:#12b76a}.suct{display:grid}.sucrow.ok .suct b{color:#6b7280}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -12418,9 +12422,9 @@ function compactAlerts(bx) { if (OPEN_ALL()) return; const rows = [...bx.querySe
   const b = document.createElement("button"); b.className = "btn ghost xs alertmore"; b.textContent = `Show ${hid.length} more`; b.onclick = () => { rows.forEach(r => r.hidden = false); b.remove(); }; bx.appendChild(b); }
 /* ---------- School tab: split into short pages so nothing is buried ---------- */
 // two pages share these tabs: School (the school's settings) and My profile (#me, opened from the account menu: just you)
-const SCT = [["you", "Profile & account"], ["prefs", "Settings"], ["avail", "Availability & time off"], ["logbook", "Logbook"], ["records", "Records & currency"], ["school", "School"], ["setup", "Set-up"], ["people", "People"], ["content", "Questions & documents"]];
+const SCT = [["you", "Profile & account"], ["prefs", "Settings"], ["avail", "Availability & time off"], ["logbook", "Logbook"], ["records", "Records & currency"], ["school", "School"], ["setup", "Settings"], ["people", "People"], ["content", "Questions & documents"]];
 const ME_TABS = new Set(["you", "prefs", "avail", "logbook", "records"]), meMode = () => location.hash === "#me", sctKey = () => meMode() ? "ckr:mct" : "ckr:sct";
-const sctList = admin => SCT.filter(([k]) => ME_TABS.has(k) === meMode() && (admin || anySet() || k !== "setup") && (k !== "logbook" || caps().teach) && (k !== "records" || caps().teach) && (k !== "content" || caps().teach) && (k !== "school" || caps().teach || admin));
+const sctList = admin => SCT.filter(([k]) => ME_TABS.has(k) === meMode() && (admin || anySet() || k !== "setup") && (k !== "logbook" || caps().teach) && (k !== "records" || caps().teach) && (k !== "content" || caps().teach) && (k !== "school" || ((caps().teach || admin) && !admin)));
 const sctCur = admin => { const L = sctList(admin).map(z => z[0]), c = store.get(sctKey(), L[0]); return L.includes(c) ? c : L[0]; };
 function goMe(tab) { store.set("ckr:mct", tab || "you"); if (location.hash === "#me") { try { show(); } catch (e) {} } else location.hash = "me"; scrollTo(0, 0); }
 function schoolTabsHtml(admin) { const cur = sctCur(admin), L = sctList(admin); return L.length > 1 ? `<nav class="segtabs scnav" role="tablist">${L.map(([k, t]) => `<button role="tab" data-sct-go="${k}" class="${cur === k ? "on" : ""}">${t}</button>`).join("")}</nav>` : ""; }
@@ -12485,7 +12489,7 @@ function setupHtml() {
     ${L ? "" : sec(9, "Import students", "Bring students over from a spreadsheet: names, contact details, hours they've already flown and opening balances.", `<div id="stImpBox">${importHtml()}</div>`)}
     ${sec(9, "Text and email notices", "In-app notices (the bell) always work. Texts and email go out too once you turn them on here.", messagingHtml().replace(/^<h3[^>]*>.*?<\/h3>/, ""))}
     ${moreSetupHtml(true)}
-    <p class="meta" style="margin:14px 0 0">Home airport, school name, invite link and colors are on the <b>School</b> tab. Staff roles are on <b>People</b>.</p></div>`).replace(/<span class="setn">\d+<\/span>/g, () => `<span class="setn">${++_n}</span>`);
+    <p class="meta" style="margin:14px 0 0">Staff roles are on the <b>People</b> tab.</p></div>`).replace(/<span class="setn">\d+<\/span>/g, () => `<span class="setn">${++_n}</span>`);
 }
 function bindSetup(sc) {
   const box = $("#setupBox"); if (!box) return; const msg = t => $("#setMsg").textContent = t;
@@ -16050,13 +16054,16 @@ function bindV30Setup(root) { if (!root) return; bindPayMethods(root); bindQb(ro
   root.querySelectorAll(".setsec > h3.sect").forEach(h => { if (h.querySelector(".plantag")) return; const t = [...h.childNodes].filter(n => !(n.classList && n.classList.contains("setn"))).map(n => n.textContent).join("").trim(); const m = TAGS.find(([re]) => re.test(t)); if (m && planMin(m[1]) !== "cfi") h.insertAdjacentHTML("beforeend", " " + planTag(m[1])); }); }
 
 /* ---------- set-up: a category index above the settings, so the long page is quick to get around ---------- */
-const SET_CATS = [["school", "Your school"], ["access", "People and permissions"], ["schedule", "Scheduling"], ["training", "Training"], ["safety", "Safety"], ["money", "Billing and payments"], ["maintenance", "Maintenance"], ["renters", "Renters"], ["prospects", "Prospects and your public page"], ["messages", "Messages and reminders"]];
+const SET_CATS = [["start", "Getting started"], ["details", "School details"], ["access", "People and permissions"], ["schedule", "Scheduling"], ["training", "Training"], ["safety", "Safety"], ["money", "Billing and payments"], ["maintenance", "Maintenance"], ["renters", "Renters"], ["prospects", "Prospects and your public page"], ["messages", "Messages and reminders"], ["data", "Import and export"]];
 // each section by its title: [title, group, plain name shown, owner-only tag]. Groups are named for the job; nothing here changes what a setting does.
 const SET_MAP = [
-  [/^Your plan/, "school", "Plan"], [/^Your operation/, "school", "Features you use"], [/^Bases$/, "school", "Locations (bases)"], [/^Move from another system/, "school", "Bring data from another system"],
-  [/^Import students/, "school", "Import students"], [/^Exports/, "school", "Exports and backups"], [/^Calendar sync/, "school", "Calendar sync", 1],
+  [/^Set-up checklist/, "start", "Set-up checklist"],
+  [/^School name and home airport/, "details", "School name and home airport"], [/^Logo and colors/, "details", "Logo and colors"], [/^Your plan/, "details", "Plan"], [/^Your operation/, "details", "Features you use"], [/^Bases$/, "details", "Locations (bases)"],
+  [/^Invite instructors/, "access", "Invite instructors"], [/^Prices$/, "money", "Prices"], [/^Billing rules/, "money", "Billing rules"], [/^Student requirements/, "training", "Student requirements"], [/^School phone/, "details", "School phone"],
+  [/^Syllabi$/, "training", "Syllabi"],
+  [/^Move from another system/, "data", "Bring data from another system"], [/^Import students/, "data", "Import students"], [/^Exports/, "data", "Exports"], [/^Backups$/, "data", "Backups"], [/^Calendar sync/, "data", "Calendar sync", 1],
   [/^Who sees what/, "access", "What each role can see"], [/^Pages for each role/, "access", "Pages each role sees"], [/^Who may change settings/, "access", "Who can change settings"], [/^Who edits/, "access", "Who edits the syllabus"],
-  [/^Owner's view/, "access", "Owner's view of students"], [/^Maintenance team/, "access", "Maintenance team"], [/^Students and contact/, "access", "Student contact details"],
+  [/^Owner's view/, "access", "Owner's view of students"], [/^Maintenance team/, "access", "Maintenance team"], [/^Students and contact/, "access", "Students and contact"],
   [/^Booking/, "schedule", "Booking rules"], [/^Time off/, "schedule", "Time off"], [/^Student lesson times/, "schedule", "Student lesson times"], [/^Open flights/, "schedule", "Open flights"], [/^Filling open slots/, "schedule", "Filling empty slots"], [/^Book the same again/, "schedule", "Book the same again"], [/^The 8-hour rule/, "schedule", "Instructor duty limit (8 hours)"],
   [/^Part 61 or Part 141/, "training", "Part 61 or Part 141"], [/^Stage checks/, "training", "Stage checks"], [/^Checkride readiness/, "training", "Checkride readiness"], [/^Mock checkrides/, "training", "Mock checkrides"], [/^Instructor tools/, "training", "Instructor tools"],
   [/^What students see/, "training", "What students see"], [/^Students likely to quit/, "training", "Students likely to quit"],
@@ -16069,14 +16076,51 @@ const SET_MAP = [
   [/^Scan a driver's license/, "access", "Scan a driver's license"]];
 const SET_TITLE_CAT = SET_MAP.map(([re, k]) => [re, k]);
 // Set-up as two panes: categories on the left (a scrolling row of chips on phones), one category's settings at a time on the right
+/* the owner's settings in one place: what used to be on the School tab becomes sections here, plus a set-up checklist */
+function setMergeSchool(root) { const st = document.querySelector('.sct[data-sct="school"]'), sc = school(), S = settingsOf();
+  const mk = (title, what, nodes, sg, first) => { nodes = nodes.filter(Boolean); if (!nodes.length) return null; const sec = document.createElement("section"); sec.className = "setsec setmerged"; sec.dataset.sg = sg;
+    sec.innerHTML = `<h3 class="sect">${title}</h3><p class="meta setwhat">${what}</p>`; const w = document.createElement("div"); w.className = "setmerge"; nodes.forEach(n => w.appendChild(n)); sec.appendChild(w); if (first) root.insertBefore(sec, root.querySelector(".setsec")); else root.appendChild(sec); return sec; };
+  if (st) { const panels = [...st.querySelectorAll(".panel")], byH = re => panels.find(p => { const h = p.querySelector("h3"); return h && re.test(h.textContent); });
+    mk("School name and home airport", "Your school's name everywhere in the app, and the airport the weather finder starts from.", [byH(/Home airport/)], "details");
+    mk("Logo and colors", "What students and renters see at the top of their app, and the color scheme for everyone.", [$("#logoBox"), $("#themeBox")], "details");
+    mk("Invite instructors", "One link that brings an instructor straight into your school.", [byH(/Invite instructors/)], "access");
+    const nextPanel = re => { const h = [...st.querySelectorAll("h3.sect")].find(z => re.test(z.textContent)); if (!h) return null; const p = h.nextElementSibling; h.remove(); return p; };
+    mk("Syllabi", "Build your own syllabus, or adapt the ones that come with the app.", [nextPanel(/^Syllabi/)], "training");
+    mk("Backups", "Download everything (people, training, bookings, billing, documents) to keep outside the app.", [nextPanel(/^Backups/)], "data"); }
+  // settings that sat under the wrong heading move to where people look for them
+  const secBy = re => [...root.querySelectorAll(".setsec")].find(x => { const h = x.querySelector("h3"); return h && re.test([...h.childNodes].filter(n => !(n.classList && n.classList.contains("setn"))).map(n => n.textContent).join("").trim()); });
+  const rowsBy = (sec, re) => sec ? [...sec.querySelectorAll(".setrow")].filter(r => { const b = r.querySelector(".setl b"); return b && re.test(b.textContent); }) : [];
+  const panelOf = rows => { if (!rows.length) return null; const pn = document.createElement("div"); pn.className = "panel"; rows.forEach(r => pn.appendChild(r)); return pn; };
+  const bk = secBy(/^Booking/), sc0 = secBy(/^Students and contact/);
+  const billRows = [...rowsBy(bk, /Who handles billing|Billing hold|How students pay|Billing and payroll period/), ...rowsBy(sc0, /Independent students/)];
+  mk("Billing rules", "Who bills, when unpaid flights stop new bookings, what students see about paying, and the billing period.", [panelOf(billRows)], "money");
+  const phone = rowsBy(sc0, /phone/i), req = rowsBy(sc0, /Documents each student|own insurance/);
+  if (phone.length) { const home = [...root.querySelectorAll(".setsec")].find(x => x.dataset.sg === "details" && /School name/.test(x.querySelector("h3").textContent)); const pn = panelOf(phone); if (home && pn) home.querySelector(".setmerge").appendChild(pn); else mk("School phone", "", [pn], "details"); }
+  mk("Student requirements", "The documents every new student starts with on their checklist, and whether they need their own insurance.", [panelOf(req)], "training");
+  if (sc0 && !sc0.querySelector(".setrow, input, select, textarea")) sc0.remove();
+  if (feat("billing")) mk("Prices", "Each airplane's hourly rate and the instruction rate. Finished flights are priced from these.", [(() => { const d = document.createElement("div"); d.className = "panel"; d.innerHTML = `<div class="setrow"><div class="setl"><b>Airplane and instruction rates</b><span class="meta">Kept with billing, where the office uses them every day.</span></div><div class="setc"><button type="button" class="btn" id="setRates">Edit prices</button></div></div>`; d.querySelector("#setRates").onclick = () => { OF.tab = "billing"; store.set("ckr:oftab", "billing"); BILL.tab = "rates"; location.hash = "office"; if (location.hash === "#office") renderOffice(true); }; return d; })()], "money");
+  // the checklist: what a new school sets up, each with a button that opens the right place
+  const acs = acList().filter(a => a.dbId && a.tail), staff = (MEMBERS || []).filter(m => m.active !== false), f = feats(), items = [
+    ["School name and home airport", !!sc.home_airport, "details|School name and home airport", "Set your home airport so the weather finder and schedule start in the right place."],
+    ["Features you use", !!S.kind, "details|Features you use", "Pick independent CFI, flight school or full school, then fine-tune."],
+    ["Logo and colors", !!(S.theme || sc.logo_url || S.logo), "details|Logo and colors", "Optional: your logo and colors on everyone's app."],
+    ["Instructors and staff", staff.length > 1, "access|Invite instructors", "Send the invite link, then set roles on the People tab."],
+    ["Airplanes", acs.length > 0, "", "Add each airplane on the Fleet page, with its tach and inspection dates.", "#aircraft"],
+    ...(f.schedule !== false ? [["Booking rules", !!S.booking || !!S.durations, "schedule", "Lesson lengths, how far ahead people can book, cancellations."]] : []),
+    ["Weather minimums and school rules", !!(S.mins && Object.keys(S.mins).length), "safety", "Minimums for dual, solo and solo cross-country, and your school's rules."],
+    ...(f.billing ? [["How students pay", !!(S.payments || S.pay || S.payMethods), "money|How students pay", "Zelle, card, cash, check: the ways your school takes money."]] : []),
+    ["Students", (STUDENTS || []).length > 0, "data|Import students", "Add students one by one on the Students page, or import a list here."]];
+  const done = items.filter(z => z[1]).length, sec = mk("Set-up checklist", `${done} of ${items.length} done. Everything else can stay as it is; change it any time.`, [(() => { const d = document.createElement("div"); d.className = "panel sucheck";
+    d.innerHTML = `<div class="sucbar"><i style="width:${Math.round(100 * done / items.length)}%"></i></div>${items.map(([t, ok, go, what, href]) => `<div class="sucrow ${ok ? "ok" : ""}"><span class="sucdot">${ok ? "✓" : ""}</span><span class="suct"><b>${esc(t)}</b><span class="meta">${esc(what)}</span></span>${href ? `<a class="btn xs ${ok ? "ghost" : ""}" href="${href}">${ok ? "Review" : "Set up"}</a>` : `<button type="button" class="btn xs ${ok ? "ghost" : ""}" data-sgo="${esc(go)}">${ok ? "Review" : "Set up"}</button>`}</div>`).join("")}`; return d; })()], "start", true); }
 function bindSetCats(root) { if (!root || root.querySelector(".setlayout")) return; const ss = root.querySelector(".setsearch"); if (!ss) return;
+  if (caps().admin && !root.dataset.merged) { root.dataset.merged = "1"; try { setMergeSchool(root); } catch (e) { console.warn(e); } }
   const secs = [...root.querySelectorAll(".setsec")].filter(x => !x.closest(".mysets") && !x.classList.contains("mysets")); if (secs.length < 3) return;
   secs.forEach(x => { const h = x.querySelector("h3"), t = h ? [...h.childNodes].filter(n => !(n.classList && (n.classList.contains("setn") || n.classList.contains("plantag")))).map(n => n.textContent).join("").trim() : ""; const m = SET_MAP.find(([re]) => re.test(t));
-    if (!x.dataset.sg || m) x.dataset.sg = m ? m[1] : SET_CATS.some(([k]) => k === x.dataset.sg) ? x.dataset.sg : "school";
+    if (!x.dataset.sg || m) x.dataset.sg = m ? m[1] : SET_CATS.some(([k]) => k === x.dataset.sg) ? x.dataset.sg : "details";
     let shown = t; if (m && h) { const tn = [...h.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); if (tn && m[2] && tn.textContent.trim() !== m[2]) { tn.textContent = m[2] + (/\s$/.test(tn.textContent) ? " " : ""); shown = m[2]; } if (m[3] && !h.querySelector(".ownertag")) h.insertAdjacentHTML("beforeend", ` <span class="plantag ownertag">Owner</span>`); }
     x.dataset.st = shown; x.dataset.so = m ? SET_MAP.indexOf(m) : 999; });
   secs.sort((p1, p2) => (+p1.dataset.so) - (+p2.dataset.so));
-  const have = SET_CATS.filter(([k]) => secs.some(x => x.dataset.sg === k)); let cur = store.get("ckr:setcat", "school"); if (!have.some(([k]) => k === cur)) cur = have[0][0];
+  const have = SET_CATS.filter(([k]) => secs.some(x => x.dataset.sg === k)); let cur = store.get("ckr:setcat", "start"); if (cur === "school") cur = "details"; if (!have.some(([k]) => k === cur)) cur = have[0][0];
   const lay = document.createElement("div"), aside = document.createElement("aside"), main = document.createElement("div"); lay.className = "setlayout";
   aside.className = "setside"; main.className = "setmain"; ss.parentNode.insertBefore(lay, ss); aside.appendChild(ss); const saved = root.querySelector(".setsaved"); if (saved) aside.appendChild(saved);
   aside.insertAdjacentHTML("beforeend", `<nav class="setnav" aria-label="Setting categories">${have.map(([k, n]) => `<button type="button" class="setnb" data-scat="${k}"><span>${esc(n)}</span><span class="setnc">${secs.filter(x => x.dataset.sg === k).length}</span></button><div class="setsub" data-sub="${k}">${secs.filter(x => x.dataset.sg === k).map((x, i) => { x.id = x.id || "ss-" + k + "-" + i; return `<a href="#${x.id}" data-sjump="${x.id}">${esc(x.dataset.st.replace(/\s*\(.*\)$/, ""))}</a>`; }).join("")}</div>`).join("")}</nav>`);
@@ -16087,6 +16131,7 @@ function bindSetCats(root) { if (!root || root.querySelector(".setlayout")) retu
   const show = k => { cur = k; store.set("ckr:setcat", k); aside.querySelectorAll("[data-scat]").forEach(b => { b.classList.toggle("on", b.dataset.scat === k); b.setAttribute("aria-current", b.dataset.scat === k ? "true" : "false"); });
     aside.querySelectorAll("[data-sub]").forEach(z => z.classList.toggle("on", z.dataset.sub === k)); if (innerWidth < 980) { const ab = aside.querySelector(`[data-scat="${k}"]`), nv = aside.querySelector(".setnav"); if (ab && nv) nv.scrollLeft = Math.max(0, ab.offsetLeft - 12); } secs.forEach(x => { x.hidden = x.dataset.sg !== k; x.querySelectorAll("[hidden].setrow, [hidden].ckl, [hidden].grantcap, [hidden].kindbtn, [hidden].uirow").forEach(r => r.hidden = false); }); lay.classList.remove("searching"); };
   aside.querySelectorAll("[data-scat]").forEach(b => b.onclick = () => { const f = $("#setFind"); if (f && f.value) { f.value = ""; $("#setFindN").textContent = ""; } show(b.dataset.scat); if (innerWidth < 980) main.scrollIntoView({ behavior: "smooth", block: "start" }); else window.scrollTo({ top: Math.max(0, lay.getBoundingClientRect().top + scrollY - 80), behavior: "smooth" }); });
+  main.querySelectorAll("[data-sgo]").forEach(b => b.onclick = () => { const [k, id] = b.dataset.sgo.split("|"), nb = aside.querySelector(`[data-scat="${k}"]`); if (nb) nb.click(); if (id) setTimeout(() => { const t = document.getElementById(id) || [...main.querySelectorAll(".setsec")].find(z => z.dataset.st === id); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }, 300); });
   aside.querySelectorAll("[data-sjump]").forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById(a.dataset.sjump); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); });
   const f = $("#setFind"); if (f) { const base = f.oninput; f.oninput = () => { const q = f.value.trim(); if (!q) { if (OPEN_ALL() || window.__CKR_SETALL) { secs.forEach(x => x.hidden = false); if (base) base(); } else show(cur); return; } lay.classList.add("searching"); secs.forEach(x => x.hidden = false); if (base) base(); }; }
   // a change made from a search result keeps that category open when the page redraws
