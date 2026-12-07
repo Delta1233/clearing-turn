@@ -306,6 +306,7 @@
       case "photos": return isStaff(u, r.school_id) || r.by_user === u;
       case "hour_fixes": return stuOk(u, r.student_id) || r.student_id === acct(u).student_id;
       case "time_off": return isStaff(u, r.school_id);
+      case "staff_hours": return isAdmin(u, r.school_id) || r.user_id === u || isOffice(u, r.school_id);
       case "parts": case "part_buys": return isMaint(u, r.school_id) || isAdmin(u, r.school_id) || isOffice(u, r.school_id);
       case "part_orders": return isMaint(u, r.school_id) || isAdmin(u, r.school_id) || isOffice(u, r.school_id);
       case "expenses": return isAdmin(u, r.school_id) || isBilling(u, r.school_id);
@@ -372,6 +373,7 @@
         let b = (((DB.schools.find(x => x.id === r.school_id) || {}).settings || {}).parts || {}).buyer || ["admin"]; if (typeof b === "string") b = b.split(",");
         DB.members.filter(m => m.school_id === r.school_id && m.active !== false && ((b.includes("admin") && m.role === "admin") || (b.includes("office") && (m.role === "office" || (m.also || []).includes("office"))) || (b.includes("maintenance") && (m.role === "maintenance" || (m.also || []).includes("maintenance"))))).forEach(m => notify(r.school_id, m.user_id, "parts", "Part to buy: " + r.name, `${r.qty_needed} needed${r.link ? " · link included" : ""}.`, { part_order: r.id }, u)); }
       else if (t === "parts") { if (!(isMaint(u, r.school_id) || isAdmin(u, r.school_id))) return RLS(t); const nm = String(r.name || "").trim(); if (!nm || nm.length > 80) return err('violates check constraint "parts_name_check"'); r = { id: id(), part_no: "", qty: 0, min_qty: 0, place: "", fits: "", category: "", unit: "each", ...clone(r), name: nm, qty: Math.max(0, Math.round(+r.qty || 0)), min_qty: Math.max(0, Math.round(+r.min_qty || 0)), updated_by: u, updated_at: now() }; partsLow(null, r, u); }
+      else if (t === "staff_hours") { if (!(isAdmin(u, r.school_id) || r.user_id === u) || !DB.members.some(m => m.school_id === r.school_id && m.user_id === r.user_id && m.active !== false)) return RLS(t); if (!(+r.hours > 0 && +r.hours <= 24)) return err("Hours must be between 0 and 24."); r = { id: T(t).length + 1, note: "", ...clone(r), hours: +r.hours, entered_by: u, created_at: now() }; }
       else if (t === "part_buys") { if (!(isMaint(u, r.school_id) || isAdmin(u, r.school_id))) return RLS(t); r = { id: T(t).length + 1, packs: 1, pack_size: 1, total: 0, vendor: "", ...clone(r), created_by: u, created_at: now() }; }
       else if (t === "time_off") { if (r.user_id !== u || !isMember(u, r.school_id)) return RLS(t); if (!r.starts || !r.ends || r.ends < r.starts) return err("The end is before the start.");
         const st0 = ((DB.schools.find(x => x.id === r.school_id) || {}).settings || {}).timeOff || {}, req = !!st0.require && r.ends >= dayOfIso(now()), td = dayOfIso(now());

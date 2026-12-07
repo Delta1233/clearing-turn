@@ -8054,3 +8054,34 @@ drop policy if exists part_buys_delete on public.part_buys;
 create policy part_buys_select on public.part_buys for select to authenticated using (public.is_maint(school_id) or public.is_admin(school_id) or public.is_office(school_id));
 create policy part_buys_insert on public.part_buys for insert to authenticated with check ((public.is_maint(school_id) or public.is_admin(school_id)) and created_by = auth.uid());
 create policy part_buys_delete on public.part_buys for delete to authenticated using (public.is_maint(school_id) or public.is_admin(school_id));
+
+-- =====================================================================================
+-- Part 76 (2.3): payroll for everyone on staff, not only instructors. An hourly rate for work that isn't flying or ground
+-- teaching (the office, maintenance, a front desk), and a timesheet: the owner enters hours for anyone, and each person
+-- can log their own. Payroll and the owner's School stats count them.
+-- =====================================================================================
+alter table public.instructor_pay add column if not exists hourly_rate numeric(8,2) not null default 0 check (hourly_rate >= 0);
+create table if not exists public.staff_hours (
+  id         bigserial primary key,
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  user_id    uuid not null,
+  day        date not null default current_date,
+  hours      numeric(5,2) not null check (hours > 0 and hours <= 24),
+  note       text not null default '' check (char_length(note) <= 200),
+  entered_by uuid default auth.uid(),
+  created_at timestamptz not null default now()
+);
+create index if not exists staff_hours_school on public.staff_hours (school_id, day desc);
+alter table public.staff_hours enable row level security;
+grant select, insert, delete on public.staff_hours to authenticated;
+grant usage, select on sequence public.staff_hours_id_seq to authenticated;
+revoke all on public.staff_hours from anon;
+drop policy if exists sh_select on public.staff_hours;
+drop policy if exists sh_insert on public.staff_hours;
+drop policy if exists sh_delete on public.staff_hours;
+create policy sh_select on public.staff_hours for select to authenticated using (public.is_admin(school_id) or user_id = auth.uid()
+  or (public.is_office(school_id) and coalesce((select (settings->'payroll'->>'officePay')::boolean from schools where id = staff_hours.school_id), false)));
+create policy sh_insert on public.staff_hours for insert to authenticated with check (entered_by = auth.uid()
+  and exists (select 1 from members m where m.school_id = staff_hours.school_id and m.user_id = staff_hours.user_id and m.active)
+  and (public.is_admin(school_id) or (user_id = auth.uid() and day <= current_date and day >= current_date - 31)));
+create policy sh_delete on public.staff_hours for delete to authenticated using (public.is_admin(school_id) or (user_id = auth.uid() and created_at >= now() - interval '14 days'));
