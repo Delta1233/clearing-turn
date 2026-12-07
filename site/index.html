@@ -2718,7 +2718,7 @@ select.docaud{width:auto;min-width:130px;padding:4px 8px;margin:0;font-size:13px
 .wkday.today>span:first-child{color:#d14343}
 .sbnow,.wknow{width:2px!important;background:#d14343!important;z-index:3!important}
 .wkc.today{background-color:color-mix(in srgb,#d14343 3%,transparent)}
-.calday.today .calnum{background:#d14343;color:#fff;border-radius:999px;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;padding:0 4px;box-sizing:border-box;align-self:flex-start}
+.mehead{display:flex;align-items:center;gap:14px}.mehead .uav.big{display:inline-grid;place-items:center;border-radius:50%;background:#6366f1;color:#fff;font-weight:700;width:56px;height:56px;font-size:20px;flex:0 0 56px}.calday.today .calnum{background:#d14343;color:#fff;border-radius:999px;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;padding:0 4px;box-sizing:border-box;align-self:flex-start}
 .lsnow{display:flex;align-items:center;gap:8px;margin:4px 0;color:#d14343;font-size:12px}.lsnow::before,.lsnow::after{content:"";height:2px;background:#d14343;flex:1}.lsnow::before{flex:0 0 10px;height:8px;border-radius:50%}
 .wkc.wks{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:8px 8px 10px;border-left:1px solid var(--line);min-height:64px;min-width:0;position:relative;background:var(--sheet)}
 .wkc.wks:hover{background:color-mix(in srgb,var(--accent,#4f46e5) 6%,var(--sheet))}.wkc.wks:focus-visible{outline:2px solid var(--accent,#4f46e5);outline-offset:-2px}
@@ -3055,7 +3055,7 @@ select.docaud{width:auto;min-width:130px;padding:4px 8px;margin:0;font-size:13px
       <ul>
         <li>Your school's records are visible only to your school, and each person sees only what their role allows. <b>Terms and privacy</b> is on the sign-in screen and the School tab.</li>
         <li><b>Backups</b> (School → Set-up → Exports and backups): one tap downloads everything. The app reminds you when one is due.</li>
-        <li><b>Two-step sign-in</b> (School → You) adds a code from an authenticator app after your password.</li>
+        <li><b>Two-step sign-in</b> (My profile → Profile & account) adds a code from an authenticator app after your password.</li>
         <li><b>No signal:</b> once opened, the app keeps working in the airplane and uploads your changes when you're back online.</li>
         <li><b>Delete my account</b> is on the School tab under You.</li>
       </ul>
@@ -4246,7 +4246,7 @@ async function setSelfBook(x, v, el) { const { error } = await SB.from("students
   // the open times come from the instructor's weekly hours: say so when there are none yet
   let hrs = null; try { const { data } = await SB.from("availability").select("*").eq("user_id", x.createdBy); const h = ((data || [])[0] || {}).data || {}; hrs = Object.values(h.hours || {}).some(d => (d || []).length); } catch (e) {}
   const nm = x.createdBy === ME ? "you haven't" : `${(mname(x.createdBy) || "their instructor").split(" ")[0]} hasn't`;
-  bkToast(hrs === false ? `${x.name.split(" ")[0]} can book open hours, but ${nm} set weekly hours yet, so nothing shows. Set them under School → You → My hours.` : `${x.name.split(" ")[0]} can book open hours now.`, null, hrs === false ? 9 : undefined); }
+  bkToast(hrs === false ? `${x.name.split(" ")[0]} can book open hours, but ${nm} set weekly hours yet, so nothing shows. Set them under My profile → Availability & time off.` : `${x.name.split(" ")[0]} can book open hours now.`, null, hrs === false ? 9 : undefined); }
 async function setWantsMore(x, v, el) { const { error } = await SB.from("students").update({ wants_more: v }).eq("id", x.id); if (error) { if (el) el.checked = !v; return alertMsg(/wants_more|schema cache|column/i.test(error.message || "") ? "Open-flight notices need the latest database update (schema.sql)." : errText(error)); }
   x.wantsMore = v; const off = v && fsOf().mode === "off"; bkToast(!v ? `No more open-flight notices for ${x.name.split(" ")[0]}.` : off ? `Saved, but the school has Filling open slots set to Do nothing, so no offers go out. The owner can change it in Set-up → Scheduling → Filling empty slots.` : `${x.name.split(" ")[0]} will hear about open flights${fsOf().mode === "ask" ? " (after the instructor says yes to offering the time)" : ""}.`, null, off ? 9 : undefined); }
 const ckrMode = x => ((notesOf(x).mode || {}).v === "checkride");
@@ -4774,7 +4774,7 @@ async function renderSchool(skipFetch) {
   if (!caps().teach) return renderStaffSchool();
   const admin = sc.role === "admin", me = MEMBERS.find(m => m.user_id === ME) || {};
   el.innerHTML = `<div class="card">
-    <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="font-size:clamp(26px,3.4vw,38px)">${esc(sc.name)}</h2><p class="meta" style="margin:4px 0 0">You are ${admin ? "an admin (chief instructor)" : "an instructor"} here · ${MEMBERS.length} instructor${MEMBERS.length === 1 ? "" : "s"}</p></div>
+    <div class="row" style="justify-content:space-between;align-items:flex-start">${meMode() ? `<div class="mehead"><span class="uav big">${esc(uInit(me.display_name || MYNAME || ""))}</span><div><h2 style="font-size:clamp(26px,3.4vw,38px)">My profile</h2><p class="meta" style="margin:4px 0 0">${esc(me.display_name || MYNAME || "")} · ${admin ? "owner" : "instructor"} at ${esc(sc.name)} · just for you</p></div></div>` : `<div><h2 style="font-size:clamp(26px,3.4vw,38px)">${esc(sc.name)}</h2><p class="meta" style="margin:4px 0 0">School settings · you are ${admin ? "an admin (chief instructor)" : "an instructor"} here · ${MEMBERS.length} instructor${MEMBERS.length === 1 ? "" : "s"}. Your own settings are under <a href="#me">My profile</a>.</p></div>`}
     ${SCHOOLS.length > 1 ? `<label class="meta">Switch school <select id="scSwitch" class="f">${SCHOOLS.map(s => `<option value="${esc(s.id)}" ${s.id === sc.id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>` : ""}</div>
     ${schoolTabsHtml(admin)}
     <div class="sct" data-sct="school"><div class="sgrid" style="margin-top:16px">
@@ -4801,20 +4801,22 @@ async function renderSchool(skipFetch) {
     <div class="sct" data-sct="content">${caps().teach ? `<details class="panel" id="covBox" style="margin-top:18px"><summary><b>My material: what's missing</b> <span class="meta" id="covSum">videos, links and documents per topic</span></summary><div id="covBody"><p class="meta">Loading…</p></div></details>` : ""}<div class="panel" id="bankBox" style="margin-top:18px"><p class="meta">Loading the question bank…</p></div>
     ${feat("documents") ? `<div class="panel" id="docsBox" style="margin-top:18px"><p class="meta">Loading documents…</p></div>` : ""}</div>
     ${!admin && anySet() ? `<div class="sct" data-sct="setup"><div id="setupBox2" class="setwrap">${setSearchHtml()}${moreSetupHtml(false)}</div></div>` : ""}
-    <div class="sct" data-sct="you">${mySetHtml()}${caps().teach && (settingsOf().firstFlight || {}).perCfi ? `<section class="setsec"><h3 class="sect">My discovery-flight message</h3><p class="meta setwhat">What prospects read before flying with you. Leave empty to use the school's.</p><div class="panel"><textarea id="myExpect" class="f" rows="3" maxlength="1200"></textarea></div></section>` : ""}${!admin && isChiefMe() ? `<section class="setsec" id="chiefExp"><h3 class="sect">Exports</h3><p class="meta setwhat">Endorsements and training records, ready for the FAA. Every export is logged.</p><div class="panel">${exportsHtml()}</div></section>` : ""}${indepBoxHtml()}
-    ${feat("availability") && (caps().teach || caps().office || caps().admin) ? `<div class="panel" id="availBox" style="margin-top:18px"><p class="meta">Loading your availability…</p></div>` : ""}
-    ${school() && settingsOf().kind !== "cfi" ? `<div class="panel" id="toBox" style="margin-top:18px"><p class="meta">Loading time off…</p></div>` : ""}
-    <div class="panel" id="calBox" style="margin-top:18px"></div>
-    <h3 class="sect">My records</h3><div class="panel"><p class="meta" style="margin:0 0 8px">Every endorsement you've given and lesson you've signed (14 CFR 61.189). They stay yours even if you leave this school, and nothing is ever deleted automatically.</p><div class="row"><button class="btn" id="myRecs">Download my records (spreadsheet)</button></div><p class="meta" id="recMsg" style="margin:6px 0 0"></p></div>
-    <h3 class="sect">Your instructor certificate and signature</h3>
-    <div class="panel"><p class="meta" style="margin:0 0 8px">When you finish a lesson the app shows the logbook entry to write: the maneuvers trained, then your CFI number, date and signature line (14 CFR 61.51(h), 61.189). Fill these in once to have them pre-printed. Stored with your account only.</p><div id="cfiBox"></div></div>
-    ${caps().teach ? `<h3 class="sect">Your phone for students</h3><div class="panel"><p class="meta" style="margin:0 0 8px">Your students' <b>Call my CFI</b> button rings this number. Leave it empty to use the school's number.</p><div class="row"><input id="myPhone" class="f" type="tel" inputmode="tel" maxlength="30" placeholder="(303) 555-0100" style="flex:1 1 200px"><button class="btn" id="saveMyPhone">Save</button></div><p class="meta" id="myPhoneMsg" style="margin:4px 0 0"></p></div>` : ""}
-    <h3 class="sect">Two-step sign-in</h3><div class="panel" id="mfaBox"><p class="meta">Checking…</p></div>
-    <h3 class="sect">You</h3>
+    <div class="sct" data-sct="you">    <h3 class="sect">Name, password and account</h3><div class="panel">
     <div class="row"><input id="myName" type="text" value="${esc(me.display_name || MYNAME)}" maxlength="40" style="flex:1 1 220px"><button class="btn" id="saveMyName">Update my name</button><button class="btn ghost" id="leaveSchool">Leave school</button><button class="btn ghost" id="signOut">Sign out</button></div>
     <div class="row" style="margin-top:10px"><input id="newPass" type="password" autocomplete="new-password" placeholder="New password (8+ characters)" minlength="8" style="flex:1 1 220px"><button class="btn" id="savePass">Change password</button></div>
     <div class="row" style="margin-top:10px"><button class="btn ghost" id="otherSchool">Join or start another school</button><a class="btn ghost" href="#help" style="text-decoration:none;display:inline-flex;align-items:center">Help</a><button class="btn ghost" id="privBtn">Terms and privacy</button><button class="btn ghost" id="delAcct">Delete my account</button></div>
     <p class="meta" id="youMsg"></p></div>
+    <h3 class="sect">Your instructor certificate and signature</h3>
+    <div class="panel"><p class="meta" style="margin:0 0 8px">When you finish a lesson the app shows the logbook entry to write: the maneuvers trained, then your CFI number, date and signature line (14 CFR 61.51(h), 61.189). Fill these in once to have them pre-printed. Stored with your account only.</p><div id="cfiBox"></div></div>
+    ${caps().teach ? `<h3 class="sect">Your phone for students</h3><div class="panel"><p class="meta" style="margin:0 0 8px">Your students' <b>Call my CFI</b> button rings this number. Leave it empty to use the school's number.</p><div class="row"><input id="myPhone" class="f" type="tel" inputmode="tel" maxlength="30" placeholder="(303) 555-0100" style="flex:1 1 200px"><button class="btn" id="saveMyPhone">Save</button></div><p class="meta" id="myPhoneMsg" style="margin:4px 0 0"></p></div>` : ""}
+    ${caps().teach && (settingsOf().firstFlight || {}).perCfi ? `<section class="setsec"><h3 class="sect">My discovery-flight message</h3><p class="meta setwhat">What prospects read before flying with you. Leave empty to use the school's.</p><div class="panel"><textarea id="myExpect" class="f" rows="3" maxlength="1200"></textarea></div></section>` : ""}
+    <h3 class="sect">Two-step sign-in</h3><div class="panel" id="mfaBox"><p class="meta">Checking…</p></div>
+    <h3 class="sect">My records</h3><div class="panel"><p class="meta" style="margin:0 0 8px">Every endorsement you've given and lesson you've signed (14 CFR 61.189). They stay yours even if you leave this school, and nothing is ever deleted automatically.</p><div class="row"><button class="btn" id="myRecs">Download my records (spreadsheet)</button></div><p class="meta" id="recMsg" style="margin:6px 0 0"></p></div>
+    ${!admin && isChiefMe() ? `<section class="setsec" id="chiefExp"><h3 class="sect">Exports</h3><p class="meta setwhat">Endorsements and training records, ready for the FAA. Every export is logged.</p><div class="panel">${exportsHtml()}</div></section>` : ""}${indepBoxHtml()}</div>
+    <div class="sct" data-sct="prefs">${mySetHtml()}</div>
+    <div class="sct" data-sct="avail">${feat("availability") && (caps().teach || caps().office || caps().admin) ? `<div class="panel" id="availBox" style="margin-top:18px"><p class="meta">Loading your availability…</p></div>` : ""}
+    ${school() && settingsOf().kind !== "cfi" ? `<div class="panel" id="toBox" style="margin-top:18px"><p class="meta">Loading time off…</p></div>` : ""}
+    <div class="panel" id="calBox" style="margin-top:18px"></div></div>
   </div>`;
   bindSchoolTabs(el, admin);
   const m = t => $("#scMsg").textContent = t, ym = t => $("#youMsg").textContent = t, bm = t => $("#bkMsg").textContent = t;
@@ -6863,7 +6865,7 @@ const WHATS_NEW = ["<b>Billing in three steps</b>: tap Bill on a flight, check t
   "<b>Resources</b> on each topic: your videos, links and PDFs show up in the Homework of students weak on it. PDFs live in the new <b>Documents</b> library (School tab).",
   "<b>Office and Maintenance roles</b> (School tab), an <b>Office</b> tab with roster, prospects and open flights, and <b>My availability</b>. Accept open flights on your Dashboard.",
   "<b>A cleaner, calmer look:</b> lighter screens and, on phones, a tab bar at the bottom. The owner's dashboard puts what needs you first, the office gets one to-do list, and maintenance opens to a Fleet board with one line per airplane.",
-  "<b>Two-step sign-in:</b> School → You. After your password, a code from an authenticator app. Recommended for admins.",
+  "<b>Two-step sign-in:</b> My profile → Profile & account. After your password, a code from an authenticator app. Recommended for admins.",
   "<b>For admins:</b> an activity log (role changes, removals, reinstates, settings), Export everything, and your school's logo on the student app.",
   "<b>Moving a student:</b> on the student's page, More → Move to another workspace (for example from your own CFI workspace into a school). Their training record goes with them.",
   "<b>Cleaner screens:</b> the student page, School tab, training plan and lessons now show one part at a time. Extra lesson actions sit under <b>More</b>, finished stages fold away, and hours open when you need them.",
@@ -6896,14 +6898,14 @@ const WN22 = [
   { r: "admin", t: "<b>School colors</b> (School → School): pick a color scheme, your own color, or match your logo. Everyone at the school sees it, students and renters too." },
   { r: "admin", t: "<b>What students see</b> (School → Setup): turn on each part of the student app when your school is ready. Billing stays hidden from students until you turn it on." },
   { r: "admin", t: "<b>Independent students</b> (School → Setup → School details): let instructors also teach students on their own, in a private workspace the school never sees." },
-  { r: "teach", t: "<b>Independent students</b> (if your school allows it, School → You): a private workspace for students outside the school, with the same syllabus if you like. Switch with the workspace picker at the top. The school only sees that you're busy." },
+  { r: "teach", t: "<b>Independent students</b> (if your school allows it, My profile → Profile & account): a private workspace for students outside the school, with the same syllabus if you like. Switch with the workspace picker at the top. The school only sees that you're busy." },
   { r: "admin", t: "<b>Who sees what</b> (School → Setup): give a role more (for example the Office page for instructors) or take something away (billing from the office). Administrators always see everything; editing the syllabus is a separate permission." },
   { r: "admin", t: "<b>Colors for every airplane and booking type</b> (School → School → School colors), including the new <b>Checkout flight</b> type." },
   { r: "staff", t: "<b>Color by airplane, instructor, type or course</b> on the schedule, and <b>My colors</b> for your own view only. Bookings show who's aboard." },
   { r: "office", t: "<b>Renter checkouts:</b> on a renter's profile, tick the airplanes they're checked out in. They see and book only those." },
   { r: "teach", t: "<b>Two libraries:</b> the school library (for every rating or just some) and your own. Resources you add per topic go only to your students; school-approved ones can be turned off for yours. <b>My material: what's missing</b> (School → Questions & documents) shows topics and checkride tasks without material." },
   { r: "admin", t: "<b>Billing in two strengths</b> (Who sees what): instructors can be allowed to see only what their own students owe and how many flights are unpaid, without access to charging or payments. And a <b>billing hold</b> (School details): after a set number of unpaid flights, instructors can't book the student until they pay." },
-  { r: "teach", t: "<b>Independent students</b> (School → You): every owner tool for your private workspace in one place: settings, billing, people, aircraft, schedule, questions." },
+  { r: "teach", t: "<b>Independent students</b> (My profile → Profile & account): every owner tool for your private workspace in one place: settings, billing, people, aircraft, schedule, questions." },
   { r: "teach", t: "<b>Add to “What to cover”:</b> in any ground area, add points you also teach. They're yours; other instructors get a nudge to review them and take the ones they like. Syllabus editors can add points for everyone." },
   { r: "teach", t: "<b>Checkride questions by route:</b> in the question editor, pick a checkride route to see only its questions; your own can be tied to one route or every route." },
   { r: "teach", t: "<b>Adding a student</b> asks plainly whether they're a school student or yours independently; you can move them either way later." },
@@ -7951,7 +7953,7 @@ async function renderDashHome(bx) { if (DH.scope == null) DH.scope = store.get("
     h.querySelectorAll("[data-hq]").forEach(b => b.onclick = () => { const k = b.dataset.hq;
       if (k === "owner") { loadMyPrefs().then(() => { MYPREF.set = { ...(MYPREF.set || {}), ownerHome: true }; return saveMyPrefs(); }).then(() => renderOverview()); return; }
       if (k === "book") openBooking(null, { day: today() }); else if (k === "add") { location.hash = "home"; setTimeout(() => { const n = $("#newName"); if (n) n.focus(); }, 300); }
-      else if (k === "log") { store.set("ckr:sct", "logbook"); location.hash = "school"; } else if (k === "wx") location.hash = "weather"; });
+      else if (k === "log") goMe("logbook"); else if (k === "wx") location.hash = "weather"; });
     const fi = $("#dhFind"); if (fi) { fi.oninput = () => { const q = fi.value.trim().toLowerCase(); document.querySelectorAll("#overview [data-ov]").forEach(c => { c.hidden = !!q && !((c.querySelector("h4") || {}).textContent || "").toLowerCase().includes(q); }); };
       fi.onkeydown = e => { if (e.key !== "Enter") return; const vis = [...document.querySelectorAll("#overview [data-ov]")].filter(c => !c.hidden); if (vis.length === 1) openStudent(vis[0].dataset.ov, "student"); else $("#overview").scrollIntoView({ behavior: "smooth" }); }; }
     if (DH.due != null) paintDashDue(DH.due); };
@@ -8652,7 +8654,7 @@ const PRIVACY = `<h3 style="font-size:22px">Privacy policy</h3>
   <h4 class="lgh">Your choices and rights</h4>
   <ul class="lgul">
   <li><b>See, correct or export</b> your information: ask your school, or use the export tools in the app.</li>
-  <li><b>Delete your account:</b> School tab, then You, then Delete my account. Training records your school must keep stay with the school.</li>
+  <li><b>Delete your account:</b> My profile (your initials, top right), then Delete my account. Training records your school must keep stay with the school.</li>
   <li><b>Notices:</b> turn email or text notices on or off in your settings.</li>
   <li>Depending on where you live, you may have further rights, such as knowing what we hold about you or asking us to delete it. Contact us at <span class="ph">contact email to be added</span> and we will respond within the time the law allows. We will not treat you differently for using these rights.</li>
   </ul>
@@ -10049,7 +10051,7 @@ function openUserMenu() { const b = $("#userBtn"); if (!b) return; if ($("#userM
   const sw = (k, t, on) => `<label class="umsw" role="menuitemcheckbox" aria-checked="${on}"><span>${t}</span><span class="tgl"><input type="checkbox" data-umsw="${k}" ${on ? "checked" : ""}><i></i></span></label>`;
   const m = document.createElement("div"); m.id = "userMenu"; m.className = "usermenu"; m.setAttribute("role", "menu");
   m.innerHTML = `<div class="umhead"><span class="uav big">${esc(uInit(u.name))}</span><span><b>${esc(u.name || "You")}</b><span class="meta">${esc([u.role, u.where].filter(Boolean).join(" · "))}</span></span></div>
-    ${umExtra(u)}<div class="umsec">${item("profile", u.kind === "staff" ? "My profile" : "My info", ICO.person || "")}${u.kind === "staff" ? item("settings", "Settings", "") : ""}${u.kind === "staff" ? item("help", "Help", "") : ""}</div>
+    ${umExtra(u)}<div class="umsec">${item("profile", u.kind === "staff" ? "My profile" : "My info", ICO.person || "")}${u.kind === "staff" ? item("mysettings", "My settings", "") : ""}${u.kind === "staff" && school() && (caps().admin || anySet()) ? item("settings", "School settings", "") : ""}${u.kind === "staff" ? item("help", "Help", "") : ""}</div>
     <div class="umsec"><span class="umk">App settings</span>${u.kind !== "staff" ? `<button type="button" role="menuitem" data-um="cal"><span>Calendar sync</span></button>` : ""}${sw("dark", "Night mode", dark)}${sw("simple", "Simple view", simple)}${sw("clock24", "24-hour time", use24())}</div>
     <div class="umsec">${item("out", "Sign out", "")}</div>`;
   document.body.appendChild(m); const r = b.getBoundingClientRect(); m.style.top = Math.round(r.bottom + 8) + "px"; m.style.right = Math.max(8, Math.round(innerWidth - r.right)) + "px";
@@ -10065,7 +10067,8 @@ function openUserMenu() { const b = $("#userBtn"); if (!b) return; if ($("#userM
     if (k === "cal") { dlgShell("Calendar sync", `<div id="calDlg"><p class="meta">Loading…</p></div>`, async () => true, "Done"); const cx = $("#shareBody").querySelector("[data-close]"); if (cx) cx.hidden = true; renderCalSync($("#calDlg")).catch(() => {}); return; }
     if (u.kind === "stu") { STU_TAB = stuSee("myinfo") ? "me" : "home"; renderStudentApp(); scrollTo(0, 0); return; }
     if (u.kind === "rent") { RENT.tab = "me"; renderRenterApp(); scrollTo(0, 0); return; }
-    store.set("ckr:sct", k === "profile" ? "you" : "setup"); if (location.hash === "#school") { try { show(); } catch (e) {} } else location.hash = "school"; scrollTo(0, 0); }); }
+    if (k === "profile" || k === "mysettings") return goMe(k === "profile" ? "you" : "prefs");
+    store.set("ckr:sct", "setup"); if (location.hash === "#school") { try { show(); } catch (e) {} } else location.hash = "school"; scrollTo(0, 0); }); }
 $("#userBtn").onclick = e => { e.stopPropagation(); openUserMenu(); };
 document.addEventListener("click", e => { if ($("#userMenu") && !e.target.closest("#userMenu,#userBtn")) closeUserMenu(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeUserMenu(); });
@@ -11447,10 +11450,10 @@ async function renderMfaBox() {
 async function mfaNagHtml() {
   if (!hasMfa() || myRole() !== "admin" || store.get("ckr:mfaNagOff", false)) return "";
   const fs = await mfaFactors(); if (fs.some(z => z.status === "verified")) return "";
-  return `<div class="mxw yellow" id="mfaNag"><span><b>Protect your school:</b> turn on two-step sign-in (School → You).</span><span class="row"><a class="btn xs" href="#school" id="mfaNagGo">Set it up</a><button class="btn ghost xs" id="mfaNagX">Not now</button></span></div>`;
+  return `<div class="mxw yellow" id="mfaNag"><span><b>Protect your school:</b> turn on two-step sign-in (My profile → Profile & account).</span><span class="row"><a class="btn xs" href="#school" id="mfaNagGo">Set it up</a><button class="btn ghost xs" id="mfaNagX">Not now</button></span></div>`;
 }
 function bindMfaNag(bx) {
-  const go = bx.querySelector("#mfaNagGo"); if (go) go.onclick = () => store.set("ckr:sct", "you");
+  const go = bx.querySelector("#mfaNagGo"); if (go) go.onclick = e => { e.preventDefault(); goMe("you"); };
   const x = bx.querySelector("#mfaNagX"); if (x) x.onclick = () => { store.set("ckr:mfaNagOff", true); const n = $("#mfaNag"); if (n) n.remove(); };
 }
 function confirm2(btn, txt) { if (btn.dataset.sure) return true; btn.dataset.sure = 1; const o = btn.textContent; btn.textContent = txt; setTimeout(() => { btn.textContent = o; delete btn.dataset.sure; }, 4000); return false; }
@@ -11909,11 +11912,16 @@ function OPEN_ALL() { const v = !!((window.__CKR_TEST || window.__CKR_OPENALL) &
 function compactAlerts(bx) { if (OPEN_ALL()) return; const rows = [...bx.querySelectorAll(".mxw, .bknag, .remind")].filter(r => !r.closest(".mxw") || r.matches(".mxw")); if (rows.length <= 3) return; const urgent = r => r.matches(".red, .hqalert, .ofl, .slal") || !!r.querySelector(".red"), keep = new Set(rows.filter(urgent)); rows.forEach(r => { if (keep.size < 3) keep.add(r); }); const hid = rows.filter(r => !keep.has(r)); if (!hid.length) return; hid.forEach(r => r.hidden = true);
   const b = document.createElement("button"); b.className = "btn ghost xs alertmore"; b.textContent = `Show ${hid.length} more`; b.onclick = () => { rows.forEach(r => r.hidden = false); b.remove(); }; bx.appendChild(b); }
 /* ---------- School tab: split into short pages so nothing is buried ---------- */
-const SCT = [["you", "You"], ["logbook", "Logbook"], ["records", "Records & currency"], ["school", "School"], ["setup", "Set-up"], ["people", "People"], ["content", "Questions & documents"]];
-function schoolTabsHtml(admin) { const cur = store.get("ckr:sct", admin ? "school" : "you"); return `<nav class="segtabs scnav" role="tablist">${SCT.filter(([k]) => (admin || anySet() || k !== "setup") && (k !== "logbook" || caps().teach) && (k !== "records" || caps().teach)).map(([k, t]) => `<button role="tab" data-sct-go="${k}" class="${cur === k ? "on" : ""}">${t}</button>`).join("")}</nav>`; }
+// two pages share these tabs: School (the school's settings) and My profile (#me, opened from the account menu: just you)
+const SCT = [["you", "Profile & account"], ["prefs", "Settings"], ["avail", "Availability & time off"], ["logbook", "Logbook"], ["records", "Records & currency"], ["school", "School"], ["setup", "Set-up"], ["people", "People"], ["content", "Questions & documents"]];
+const ME_TABS = new Set(["you", "prefs", "avail", "logbook", "records"]), meMode = () => location.hash === "#me", sctKey = () => meMode() ? "ckr:mct" : "ckr:sct";
+const sctList = admin => SCT.filter(([k]) => ME_TABS.has(k) === meMode() && (admin || anySet() || k !== "setup") && (k !== "logbook" || caps().teach) && (k !== "records" || caps().teach) && (k !== "content" || caps().teach) && (k !== "school" || caps().teach || admin));
+const sctCur = admin => { const L = sctList(admin).map(z => z[0]), c = store.get(sctKey(), L[0]); return L.includes(c) ? c : L[0]; };
+function goMe(tab) { store.set("ckr:mct", tab || "you"); if (location.hash === "#me") { try { show(); } catch (e) {} } else location.hash = "me"; scrollTo(0, 0); }
+function schoolTabsHtml(admin) { const cur = sctCur(admin), L = sctList(admin); return L.length > 1 ? `<nav class="segtabs scnav" role="tablist">${L.map(([k, t]) => `<button role="tab" data-sct-go="${k}" class="${cur === k ? "on" : ""}">${t}</button>`).join("")}</nav>` : ""; }
 function bindSchoolTabs(el, admin) {
-  let cur = store.get("ckr:sct", admin ? "school" : "you"); if (!admin && !anySet() && cur === "setup") cur = "you";
-  const show = k => { el.querySelectorAll(".sct").forEach(d => d.hidden = d.dataset.sct !== k); el.querySelectorAll("[data-sct-go]").forEach(b => b.classList.toggle("on", b.dataset.sctGo === k)); store.set("ckr:sct", k); if (k === "logbook" && $("#myLb")) { renderLogbook($("#myLb")); renderMyPrior($("#myPrior")); } };
+  let cur = sctCur(admin);
+  const show = k => { el.querySelectorAll(".sct").forEach(d => d.hidden = d.dataset.sct !== k); el.querySelectorAll("[data-sct-go]").forEach(b => b.classList.toggle("on", b.dataset.sctGo === k)); store.set(sctKey(), k); if (k === "logbook" && $("#myLb")) { renderLogbook($("#myLb")); renderMyPrior($("#myPrior")); } };
   el.querySelectorAll("[data-sct-go]").forEach(b => b.onclick = () => show(b.dataset.sctGo)); show(cur);
   if (OPEN_ALL()) el.querySelectorAll(".sct").forEach(d => d.hidden = false); // older function tests see every section at once
 }
@@ -11956,7 +11964,7 @@ function setupHtml() {
       ${L ? "" : row("How students pay", "Shown on the student's Account page: your Zelle or Venmo details, a Stripe or Square payment link, or what to bring to the desk. Links become buttons. The office still records each payment.", `<textarea id="setPay" class="f" rows="3" maxlength="1000" placeholder="Zelle: billing@skyhawk.example\nCard: https://buy.stripe.com/...">${esc(st.payInfo || "")}</textarea>`)}
       ${L ? "" : row("Billing and payroll period", "How often statements and instructor pay are totaled, and the day the first period starts.", `${sel("setPer", PERIODS, perOf().every)}<input id="setPerStart" type="date" value="${esc(perOf().start)}" aria-label="Periods start on">`)}`)}
     ${sec(6, "Students and contact", "What new students start with, and how students and renters reach you.",
-      row(L ? "School phone" : "Office phone", L ? "Students' Call my CFI button rings their own instructor (each instructor adds their number under School → You). This number is used when their instructor hasn't." : "Students and renters get a Call office button with this number.", `<input id="setPhone" class="f" type="tel" inputmode="tel" maxlength="30" value="${esc(st.officePhone || "")}" placeholder="(303) 555-0100">`)
+      row(L ? "School phone" : "Office phone", L ? "Students' Call my CFI button rings their own instructor (each instructor adds their number under My profile). This number is used when their instructor hasn't." : "Students and renters get a Call office button with this number.", `<input id="setPhone" class="f" type="tel" inputmode="tel" maxlength="30" value="${esc(st.officePhone || "")}" placeholder="(303) 555-0100">`)
       + row("Documents each student must bring", "One per line. Every new student starts with this checklist; the office ticks them off.", `<textarea id="setDocs" class="f" rows="5" maxlength="800">${esc((st.docItems || DEFAULT_DOCS).join("\n"))}</textarea>`)
       + row("Students need their own insurance", `Adds "${esc(INS_DOC)}" to every student's checklist. Leave off if the school's insurance covers students.`, `<label class="swl"><input type="checkbox" id="setIns" ${st.insReq ? "checked" : ""}> Required</label>`)
       + row("Independent students", "Students an instructor teaches on their own, often in the student's own airplane. <b>Billed by the instructor</b>: a private workspace you never see; the schedule just shows the instructor as busy. <b>Billed through the school</b>: they're school students marked Independent, so the school bills them and keeps the records (insurance, record keeping). Pick <b>No airplane charge</b> for a student's own airplane under Billing → Rates.", `<select class="f" id="setIndep">${[["off", "Not offered"], ["own", "Billed by the instructor, privately"], ["school", "Billed through the school"], ["both", "Instructor picks for each student"]].map(([v, t]) => `<option value="${v}" ${indepMode(st) === v ? "selected" : ""}>${t}</option>`).join("")}</select>`))}
@@ -13181,7 +13189,7 @@ function openInbox() {
     else if (r.request && n.kind === "request") openRequests("open");
     else if (r.gap) openGapOffer(r);
     else if (r.slot && !STU) { location.hash = "dashboard"; }
-    else if (r.timeoff) { store.set("ckr:sct", "you"); location.hash = "school"; setTimeout(() => { const b = $("#toBox"); if (b) b.scrollIntoView({ block: "start", behavior: "smooth" }); }, 900); }
+    else if (r.timeoff) { goMe("avail"); setTimeout(() => { const b = $("#toBox"); if (b) b.scrollIntoView({ block: "start", behavior: "smooth" }); }, 900); }
     else if (r.prospect && feat("office")) { OF.tab = "today"; store.set("ckr:oftab", "today"); location.hash = "office"; }
     else if (r.report) { store.set("ckr:sct", "setup"); location.hash = "school"; setTimeout(() => { const b = $("#probBox"); if (b) b.scrollIntoView({ block: "center" }); }, 900); }
     else if (r.booking) openBookingById(r.booking); });
@@ -17644,21 +17652,34 @@ function officeLine(y, plan, line) {
 
 /* ---------- simple School tab for office and maintenance ---------- */
 function renderStaffSchool() {
-  const el = $("#schoolBody"), sc = school(), me = MEMBERS.find(m => m.user_id === ME) || {};
-  el.innerHTML = `<div class="card"><h2 style="font-size:clamp(28px,3.4vw,40px)">${esc(sc.name)}</h2><p class="meta">You're signed in as <b>${esc(ROLE_NAMES[myRole()])}</b>. ${myRole() === "maintenance" ? "You see the Fleet tab: tach times, the next 100-hour and the annual." : "You see the Office tab and the Fleet tab. Grades and instructor notes stay with the instructors."}</p>
-    <h3 class="sect">You</h3><div class="row"><input id="myName" type="text" value="${esc(me.display_name || MYNAME)}" maxlength="40" style="flex:1 1 220px"><button class="btn" id="saveMyName">Save name</button></div>
-    ${sc.role === "admin" ? `${feat("studentApp") ? logoBoxHtml(sc) : ""}${themeBoxHtml(sc)}<h3 class="sect">Activity</h3><div class="panel" id="auditBox" style="margin-top:10px"><p class="meta">Loading…</p></div>` : ""}
-    ${mySetHtml()}${isMxPerson() ? `<div class="panel" id="mxAvBox" style="margin-top:12px"></div>` : ""}<div class="panel" id="toBox" style="margin-top:12px"></div><div class="panel" id="calBox" style="margin-top:12px"></div>
-    ${sc.role === "admin" ? `<h3 class="sect">Set-up</h3>${setupHtml()}` : anySet() ? `<h3 class="sect">Set-up</h3><div id="setupBox2" class="setwrap">${setSearchHtml()}${moreSetupHtml(false)}</div>` : ""}
-    <h3 class="sect">Two-step sign-in</h3><div class="panel" id="mfaBox"><p class="meta">Checking…</p></div>
-    <div class="row" style="margin-top:10px"><button class="btn ghost" id="signOut">Sign out</button><button class="btn ghost" id="privBtn">Terms and privacy</button><a class="btn ghost" href="#help" style="text-decoration:none;display:inline-flex;align-items:center">Help</a></div><p class="meta" id="youMsg"></p></div>${caps().admin ? setupHtml() + staffHtml(sc, true) : ""}`; if (caps().admin) { bindSetup(sc); bindStaff(sc, el, t => $("#youMsg").textContent = t); }
-  $("#saveMyName").onclick = async () => { const n = cleanName($("#myName").value), bad = nameProblem(n, "your name"), ym = t => $("#youMsg").textContent = t; if (bad) return ym(bad); const { error } = await SB.from("members").update({ display_name: n }).eq("school_id", sc.id).eq("user_id", ME); ym(error ? errText(error) : "Name updated."); if (!error) MYNAME = n; };
-  $("#signOut").onclick = () => SB.auth.signOut(); $("#privBtn").onclick = openTerms;
-  renderMfaBox().catch(() => {}); if (sc.role === "admin") { renderAuditBox().catch(() => {}); if ($("#logoBox")) bindLogoBox(sc); bindThemeBox(sc); try { bindSetup(sc); } catch (e) { console.warn(e); } }
-  try { const sb = $("#setupBox") || $("#setupBox2"); if (sb) { bindMoreSetup(sb); bindSetSearch(sb); bindSetCats(sb); } bindMySet(); renderMxAvailBox($("#mxAvBox")).catch(() => {}); renderTimeOffBox($("#toBox")).catch(() => {}); renderCalSync($("#calBox")).catch(() => {}); } catch (e) { console.warn(e); }
+  const el = $("#schoolBody"), sc = school(), me = MEMBERS.find(m => m.user_id === ME) || {}, admin = sc.role === "admin", mm = meMode();
+  const roleLine = myRole() === "maintenance" ? "You see the Fleet tab: tach times, the next 100-hour and the annual." : "You see the Office tab and the Fleet tab. Grades and instructor notes stay with the instructors.";
+  el.innerHTML = mm ? `<div class="card"><div class="mehead"><span class="uav big">${esc(uInit(me.display_name || MYNAME || ""))}</span><div><h2 style="font-size:clamp(28px,3.4vw,40px)">My profile</h2><p class="meta" style="margin:4px 0 0">${esc(me.display_name || MYNAME || "")} · ${esc(ROLE_NAMES[myRole()])} at ${esc(sc.name)} · just for you</p></div></div>
+      ${schoolTabsHtml(admin)}
+      <div class="sct" data-sct="you"><h3 class="sect">Name and account</h3><div class="panel"><div class="row"><input id="myName" type="text" value="${esc(me.display_name || MYNAME)}" maxlength="40" style="flex:1 1 220px"><button class="btn" id="saveMyName">Save name</button></div>
+        <div class="row" style="margin-top:10px"><button class="btn ghost" id="signOut">Sign out</button><button class="btn ghost" id="privBtn">Terms and privacy</button><a class="btn ghost" href="#help" style="text-decoration:none;display:inline-flex;align-items:center">Help</a></div><p class="meta" id="youMsg"></p></div>
+        <h3 class="sect">Two-step sign-in</h3><div class="panel" id="mfaBox"><p class="meta">Checking…</p></div></div>
+      <div class="sct" data-sct="prefs">${mySetHtml()}</div>
+      <div class="sct" data-sct="avail">${isMxPerson() ? `<div class="panel" id="mxAvBox" style="margin-top:12px"></div>` : ""}<div class="panel" id="toBox" style="margin-top:12px"></div><div class="panel" id="calBox" style="margin-top:12px"></div></div></div>`
+    : `<div class="card"><h2 style="font-size:clamp(28px,3.4vw,40px)">${esc(sc.name)}</h2><p class="meta">School settings. You're signed in as <b>${esc(ROLE_NAMES[myRole()])}</b>. ${roleLine} Your own settings are under <a href="#me">My profile</a>.</p>
+      ${schoolTabsHtml(admin)}
+      ${admin ? `<div class="sct" data-sct="school">${feat("studentApp") ? logoBoxHtml(sc) : ""}${themeBoxHtml(sc)}<h3 class="sect">Activity</h3><div class="panel" id="auditBox" style="margin-top:10px"><p class="meta">Loading…</p></div></div>` : ""}
+      ${admin ? `<div class="sct" data-sct="setup">${setupHtml()}</div>` : anySet() ? `<div class="sct" data-sct="setup"><div id="setupBox2" class="setwrap">${setSearchHtml()}${moreSetupHtml(false)}</div></div>` : ""}
+      <div class="sct" data-sct="people">${staffHtml(sc, admin)}</div><p class="meta" id="youMsg"></p></div>`;
+  bindSchoolTabs(el, admin);
+  const ym = t => { const z = $("#youMsg"); if (z) z.textContent = t; };
+  if (mm) {
+    $("#saveMyName").onclick = async () => { const n = cleanName($("#myName").value), bad = nameProblem(n, "your name"); if (bad) return ym(bad); const { error } = await SB.from("members").update({ display_name: n }).eq("school_id", sc.id).eq("user_id", ME); ym(error ? errText(error) : "Name updated."); if (!error) MYNAME = n; };
+    $("#signOut").onclick = () => SB.auth.signOut(); $("#privBtn").onclick = openTerms;
+    renderMfaBox().catch(() => {});
+    try { bindMySet(); renderMxAvailBox($("#mxAvBox")).catch(() => {}); renderTimeOffBox($("#toBox")).catch(() => {}); renderCalSync($("#calBox")).catch(() => {}); } catch (e) { console.warn(e); }
+    return; }
+  try { bindStaff(sc, el, ym); } catch (e) { console.warn(e); }
+  if (admin) { renderAuditBox().catch(() => {}); if ($("#logoBox")) bindLogoBox(sc); bindThemeBox(sc); try { bindSetup(sc); } catch (e) { console.warn(e); } }
+  try { const sb = $("#setupBox") || $("#setupBox2"); if (sb) { bindMoreSetup(sb); bindSetSearch(sb); bindSetCats(sb); } } catch (e) { console.warn(e); }
 }
 
-let LAST_VIEW = "", SHOWN_ONCE = false;
+let LAST_VIEW = "", SHOWN_ONCE = false, LAST_SCH = "";
 document.addEventListener("keydown", e => { if (e.key !== "Escape") return; const d = [...document.querySelectorAll(".dlg.on")].pop(); if (d) { d.classList.remove("on", "ontop"); e.preventDefault(); } });
 function show() {
   setTimeout(() => { try { safetyFootBtn(); } catch (e) {} try { if (!STU && !RENT) baseBar(); } catch (e) {} }, 0);
@@ -17667,14 +17688,15 @@ function show() {
   if (!location.hash && !SHOWN_ONCE && typeof MYPREF !== "undefined" && MYPREF && myPref("startTab") && myPref("startTab") !== "dashboard") history.replaceState(null, "", "#" + myPref("startTab"));
   SHOWN_ONCE = true; const v = (location.hash || "#dashboard").slice(1);
   if (AC_DIRTY && v !== "aircraft" && $("#v-aircraft").classList.contains("on")) { const target = location.hash; history.replaceState(null, "", "#aircraft"); return acLeaveGuard(() => { ACV = { id: "", tab: "card" }; location.hash = target; }); }
-  let name = ["home", "lesson", "weather", "dashboard", "student", "school", "help", "training", "syllabus", "aircraft", "office", "schedule", "finances", "reports"].includes(v) ? v : "dashboard";
-  if (school()) { const ok = allowedTabs(); if (!ok.has(name)) { name = ["dashboard", "office", "aircraft", "school"].find(v => ok.has(v)); history.replaceState(null, "", "#" + name); } }
+  const isMe = v === "me";
+  let name = isMe ? "school" : ["home", "lesson", "weather", "dashboard", "student", "school", "help", "training", "syllabus", "aircraft", "office", "schedule", "finances", "reports"].includes(v) ? v : "dashboard";
+  if (school() && !isMe) { const ok = allowedTabs(); if (!ok.has(name)) { name = ["dashboard", "office", "aircraft", "school"].find(v => ok.has(v)); history.replaceState(null, "", "#" + name); } }
   if ((name === "lesson" || name === "student" || name === "training") && !cur() && ready) { name = "home"; if (location.hash !== "#home") history.replaceState(null, "", "#home"); }
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + (name === "student" ? "dashboard" : name)));
   paintTabs(); const ckrOn = ckrTabOn(cur());
   { const inStu = ["student", "training", "lesson"].includes(name) && !!cur(), tr = document.querySelector('.tabs a[data-v="training"]'), lz = document.querySelector('.tabs a[data-v="lesson"]'), wh = $("#who");
     if (tr) tr.hidden = !inStu; if (lz && !inStu) lz.hidden = true; if (wh) wh.hidden = !cur() && !whoPickOn(); }
-  document.querySelectorAll(".tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.v === (name === "student" ? "dashboard" : name === "weather" && ckrOn ? "lesson" : name) ? "page" : "false"));
+  document.querySelectorAll(".tabs a").forEach(a => a.setAttribute("aria-current", !isMe && a.dataset.v === (name === "student" ? "dashboard" : name === "weather" && ckrOn ? "lesson" : name) ? "page" : "false"));
   if (name !== "lesson" && running) setRunning(false);
   if (name === "help") fitHelp();
   if (LAST_VIEW && LAST_VIEW !== name) document.querySelectorAll(".dlg.on").forEach(d => { if (d.id !== "dlg") d.classList.remove("on", "ontop"); }); LAST_VIEW = name;
@@ -17684,7 +17706,7 @@ function show() {
   if (name === "office") renderOffice();
   if (name === "schedule") renderSchedule();
   if (name === "home") { fillAcTypeSelect(); if (SB && ME && ready) loadStudents(); renderMyPros().catch(() => {}); }
-  if (name === "school") renderSchool();
+  if (name === "school") { LAST_SCH = v; renderSchool(); }
   if (name === "aircraft") renderAircraft();
   if (name === "finances") renderFinances();
   if (name === "reports") renderReports();
