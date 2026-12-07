@@ -2934,6 +2934,10 @@ html body .fin5tabs button.on{background:#fff!important;color:#1f2937!important;
 #fdOver .fin4head{justify-content:flex-end;margin-bottom:12px}#fdOver[hidden],.fin5panel[hidden]{display:none!important}.fin5panel{padding:16px}
 .fin4 .stsec{display:flex;align-items:baseline;gap:10px;margin:24px 0 10px;font-size:16px;font-weight:600}.fin4 .stsec span{font-size:13px;font-weight:400;color:#6b7280}
 .xpk{display:flex;width:100%}.xpk button{flex:1}
+.st2sum{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px}.st2t{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:#f1f2f4;color:#4b5563;margin-left:6px}.st2t.ok{background:#ecfdf3;color:#067647}.st2t.new{background:#eef0ff;color:#4f46e5}
+.st2wrap{max-height:52vh;overflow:auto}.st2 td{vertical-align:middle}.st2 .f{min-height:34px;padding:3px 6px;font-size:13.5px}.st2 select.f{max-width:170px}.st2r.off td{opacity:.5}.st2r.dup td{opacity:.45}.st2 td:first-child input{width:18px;height:18px}
+html body .card.stwide{max-width:min(1000px,96vw)!important;width:100%}
+.st2{table-layout:auto;width:100%}.st2 th,.st2 td{white-space:normal!important;padding:8px 6px!important}.st2 td:nth-child(2){white-space:nowrap!important;width:96px}.st2 td:nth-child(3){min-width:160px}.st2 td:nth-child(3) input{width:100%}.st2 select.f{max-width:150px!important;width:100%}.st2 td.n{white-space:nowrap!important;width:90px}.st2 td:nth-child(2) input{width:130px}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -7981,28 +7985,64 @@ function retAskOutcome(x, done) { const caps0 = caps(); if (!SB) return done();
 function stmtParse(text) { const rows = parseTable(text).filter(r => r.some(c => String(c).trim())); const out = [];
   const dOf = v => { v = String(v || "").trim(); let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(v); if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`; m = /^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(v); if (m) { const y = m[3].length === 2 ? "20" + m[3] : m[3]; return `${y}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}`; } return null; };
   const nOf = v => { const t = String(v || "").replace(/[$,\s]/g, ""); if (!/^\(?-?\d+(\.\d+)?\)?$/.test(t)) return null; const n = parseFloat(t.replace(/[()]/g, "")); return /^\(/.test(t) ? -n : n; };
-  rows.forEach(r => { const d = r.map(dOf).find(Boolean); if (!d) return; const nums = r.map(nOf).filter(v => v != null && Math.abs(v) < 1e6 && !/^\d{4}$/.test(String(Math.abs(v)))); const amt = nums.length ? nums[nums.length - 1] : null; if (amt == null || amt === 0) return;
+  rows.forEach(r => { const d = r.map(dOf).find(Boolean); if (!d) return; const nums = r.filter(c => !/^\s*\d{4}\s*$/.test(String(c))).map(nOf).filter(v => v != null && Math.abs(v) < 1e6); const amt = nums.length ? nums[nums.length - 1] : null; if (amt == null || amt === 0) return;
     const desc = r.filter(c => !dOf(c) && nOf(c) == null).map(c => String(c).trim()).filter(Boolean).join(" ").slice(0, 80); out.push({ day: d, amount: Math.abs(amt), credit: amt < 0 && !/debit|charge/i.test(desc), desc }); });
   return out.filter(z => !z.credit); }
 const FUELRX = /fuel|avgas|100\s?ll|jet[\s-]?a|fbo|aviation|signature|atlantic|million air|sheltair|wilson air|ross aviation|cutter/i;
-async function openStatementImport(host, cards) { const C = cards.filter(c => c.active);
-  if (!C.length) return alertMsg("Add the card under Cards first, so its charges go to the right airplane.");
-  dlgShell("Upload a card statement", `<p class="meta" style="margin:0">Download the month's transactions from your bank as a CSV file, pick the card, then choose the file (or paste the rows). Lines that match fuel a pilot already logged are linked to it; the rest are added as expenses for the card's airplane.</p>
-    <label class="meta">Card<select id="stC" class="f">${C.map(c => `<option value="${esc(c.id)}">${esc(c.name)}${c.last4 ? " ··" + esc(c.last4) : ""}</option>`).join("")}</select></label>
-    <label class="btn ghost" style="display:inline-flex;align-items:center;cursor:pointer;justify-self:start">Choose the CSV file<input id="stF" type="file" accept=".csv,.tsv,.txt,text/csv" hidden></label>
-    <textarea id="stT" rows="5" placeholder="Or paste the statement rows here"></textarea><p class="meta" id="stPrev" style="margin:0"></p>`, async () => {
-      const rows = stmtParse($("#stT").value), card = C.find(c => c.id === $("#stC").value); if (!rows.length) throw new Error("No transactions found. Each row needs a date and an amount.");
-      const sc = school(), d0 = rows.reduce((m, r) => r.day < m ? r.day : m, rows[0].day), d1 = rows.reduce((m, r) => r.day > m ? r.day : m, rows[0].day);
-      const { data: ex } = await SB.from("expenses").select("*").eq("school_id", sc.id).gte("day", addDays(d0, -4)).lt("day", addDays(d1, 5)); const pool = (ex || []).filter(e => !e.statement_ref && e.source === "pilot" && (e.card_id === card.id || (!e.card_id && card.aircraft_id && e.aircraft_id === card.aircraft_id && ["company_card", "fuel_card", "fbo_account"].includes(e.paid_with))));
-      let matched = 0, added = 0, dup = 0;
-      for (const r of rows) { const ref = `${card.id}|${r.day}|${r.amount.toFixed(2)}|${r.desc}`.slice(0, 200); if ((ex || []).some(e => e.statement_ref === ref)) { dup++; continue; }
-        const hit = pool.find(e => Math.abs(+e.amount - r.amount) < 0.01 && Math.abs(Date.parse(e.day) - Date.parse(r.day)) <= 3 * 864e5);
-        if (hit) { pool.splice(pool.indexOf(hit), 1); const { error } = await SB.from("expenses").update({ statement_ref: ref, card_id: card.id }).eq("id", hit.id); if (!error) matched++; continue; }
-        const { error } = await SB.from("expenses").insert({ school_id: sc.id, day: r.day, category: FUELRX.test(r.desc) ? "fuel" : "other", aircraft_id: card.aircraft_id || null, amount: Math.round(r.amount * 100) / 100, vendor: r.desc.slice(0, 80), note: "From the " + card.name + " statement", paid_with: card.kind, card_id: card.id, source: "statement", statement_ref: ref });
-        if (error) { if (/duplicate|unique/i.test(error.message || "")) { dup++; continue; } throw new Error(finErr(error)); } added++; }
-      bkToast(`Statement read: ${matched} matched to what pilots logged, ${added} added${dup ? `, ${dup} already there` : ""}.`); finPanel(host); }, "Upload");
-  const prev = () => { const r = stmtParse($("#stT").value); $("#stPrev").textContent = r.length ? `${r.length} charge${r.length === 1 ? "" : "s"} found, ${money(r.reduce((n, z) => n + z.amount, 0))} in all.` : ""; };
-  $("#stT").oninput = prev; $("#stF").onchange = async e => { const f = e.target.files[0]; if (f) { $("#stT").value = await f.text(); prev(); } }; }
+// a statement read from a PDF: one line per charge, a date near the start and the amount at the end
+function stmtParseLines(text) { const out = [], dRx = /(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?|(\d{4})-(\d{2})-(\d{2})/, yr = today().slice(0, 4);
+  String(text || "").split(/\n/).map(l => l.replace(/\s+/g, " ").trim()).forEach(l => { const d = l.match(dRx); if (!d || d.index > 12) return; const am = l.match(/(-?\(?\$?\s?\d{1,3}(?:,\d{3})*\.\d{2}\)?)(?:\s*(CR|-))?\s*$/i); if (!am) return;
+    const iso = d[4] ? `${d[4]}-${d[5]}-${d[6]}` : `${d[3] ? (d[3].length === 2 ? "20" + d[3] : d[3]) : yr}-${d[1].padStart(2, "0")}-${d[2].padStart(2, "0")}`, raw = am[1].replace(/[$,\s]/g, ""), neg = /^-|\(/.test(raw) || !!am[2], v = parseFloat(raw.replace(/[()-]/g, ""));
+    if (!(v > 0) || neg) return; const desc = l.slice(d.index + d[0].length, am.index).replace(/^\s*(\d{1,2}\/\d{1,2}(\/\d{2,4})?)\s*/, "").trim().slice(0, 80); out.push({ day: iso, amount: v, desc }); });
+  return out; }
+const STMT_CAT = [["fuel", FUELRX], ["oil", /\boil\b|aeroshell|phillips 66 x\/c/i], ["maintenance", /avionics|repair|maint|aircraft spruce|spruce|wag-aero|aviall|overhaul|propeller|annual insp/i], ["insurance", /insur|avemco|starr|global aerospace|w\.?\s?brown|aopa insurance/i], ["hangar", /hangar|tie.?down|airport auth|ramp fee|parking/i], ["facility", /electric|utility|water|rent\b|internet|comcast|xfinity|verizon|at&t|spectrum|power co/i], ["software", /google|microsoft|adobe|zoom|software|subscription|aws|dropbox|foreflight|jeppesen|garmin pilot/i], ["marketing", /facebook|meta|google ads|advert|print|vistaprint|marketing/i], ["fees", /\bfee\b|interest|finance charge|late charge/i]];
+const stmtCat = desc => (STMT_CAT.find(([, rx]) => rx.test(desc || "")) || ["other"])[0];
+async function openStatementImport(host, cards) { const C = (cards || []).filter(c => c.active), acs = acList().filter(a => a.dbId && a.tail), cats = FIN_CAT.filter(([k]) => k !== "parts");
+  let L = null, card = null;
+  const pick = () => `<p class="meta" style="margin:0">Download the month's transactions from your bank or card site (CSV is best; a PDF statement works too). You'll check every line before anything is saved.</p>
+    <label class="meta">Which card or account<select id="stC" class="f">${C.map(c => `<option value="${esc(c.id)}">${esc(c.name)}${c.last4 ? " ··" + esc(c.last4) : ""}</option>`).join("")}<option value="">Another account (not a saved card)</option></select></label>
+    <label class="trdrop"><input type="file" id="stF" accept=".csv,.tsv,.txt,.pdf,text/csv,application/pdf" hidden><b>Choose the statement</b><span class="meta">CSV or PDF</span></label>
+    <details class="trmore"><summary>Or paste the rows</summary><textarea id="stT" class="f" rows="5" placeholder="Date, description, amount"></textarea><button type="button" class="btn xs" id="stGo" style="margin-top:6px">Read it</button></details><p class="msg err" id="stErr"></p>`;
+  const opt = (L0, v) => L0.map(([k, n]) => `<option value="${esc(k)}" ${v === k ? "selected" : ""}>${esc(n)}</option>`).join("");
+  const rowHtml = (r, i) => `<tr class="st2r ${r.dup ? "dup" : ""} ${r.on ? "" : "off"}"><td><input type="checkbox" data-sti="${i}" ${r.on ? "checked" : ""} ${r.dup ? "disabled" : ""} aria-label="Include"></td>
+    <td>${r.added ? `<input class="f" type="date" data-stf="${i}|day" value="${esc(r.day)}" max="${today()}">` : esc(fmtD(r.day))}</td>
+    <td>${r.added ? `<input class="f" data-stf="${i}|desc" value="${esc(r.desc)}" maxlength="80" placeholder="What it was">` : `<b>${esc(r.desc || "–")}</b>`}${r.match ? `<span class="st2t ok">Matches fuel a pilot logged</span>` : r.dup ? `<span class="st2t">Already added</span>` : r.added ? `<span class="st2t new">Added by you</span>` : ""}</td>
+    <td>${r.match ? `<span class="meta">Fuel (pilot's log)</span>` : `<select class="f" data-stf="${i}|cat" ${r.dup ? "disabled" : ""}>${opt(cats, r.cat)}</select>`}</td>
+    <td>${r.match ? `<span class="meta">${esc((acs.find(a => a.dbId === r.ac) || {}).tail || "")}</span>` : `<select class="f" data-stf="${i}|ac" ${r.dup ? "disabled" : ""}><option value="">Whole school</option>${acs.map(a => `<option value="${esc(a.dbId)}" ${r.ac === a.dbId ? "selected" : ""}>${esc(a.tail)}</option>`).join("")}</select>`}</td>
+    <td class="n">${r.added ? `<input class="f" type="number" step="0.01" min="0" data-stf="${i}|amount" value="${r.amount || ""}" placeholder="0.00" style="width:100px">` : money(r.amount)}</td>${r.added ? `<td><button type="button" class="linkbtn" data-stx="${i}">Remove</button></td>` : "<td></td>"}</tr>`;
+  const review = () => { const on = L.filter(r => r.on && !r.dup), nNew = on.filter(r => !r.match).length, nM = on.filter(r => r.match).length, tot = on.reduce((n, r) => n + (+r.amount || 0), 0);
+    return `<div class="st2sum"><span><b>${L.filter(r => !r.added).length}</b> lines read${card ? ` from ${esc(card.name)}` : ""}</span>${nM ? `<span class="st2t ok">${nM} match pilots' fuel logs</span>` : ""}${L.some(r => r.dup) ? `<span class="st2t">${L.filter(r => r.dup).length} already added</span>` : ""}<span>Saving <b>${on.length}</b>, ${money(tot)}</span></div>
+      <p class="meta" style="margin:0">Untick anything that isn't a school cost. Check each category and airplane, then add anything the statement missed.</p>
+      <div class="scroll st2wrap"><table class="rep3tab st2"><thead><tr><th></th><th>Date</th><th>Description</th><th>Category</th><th>Airplane</th><th class="n">Amount</th><th></th></tr></thead><tbody>${L.map(rowHtml).join("")}</tbody></table></div>
+      <div class="row" style="gap:8px"><button type="button" class="btn" id="stAdd">+ Add a missed charge</button><button type="button" class="linkbtn" id="stBack">Use a different statement</button></div>`; };
+  dlgShell("Upload a statement", `<div id="stBox" style="display:grid;gap:10px">${pick()}</div>`, async () => {
+    if (!L) throw new Error("Choose a statement first."); const sc = school(), on = L.filter(r => r.on && !r.dup); if (!on.length) throw new Error("Nothing is ticked.");
+    for (const r of on) if (r.added && !(+r.amount > 0)) throw new Error("Give each charge you added an amount."); let matched = 0, added = 0;
+    for (const r of on) { if (r.match) { const { error } = await SB.from("expenses").update({ statement_ref: r.ref, card_id: card ? card.id : null }).eq("id", r.match.id); if (error) throw new Error(finErr(error)); matched++; continue; }
+      const row = { school_id: sc.id, day: r.day || today(), category: r.cat, aircraft_id: r.ac || null, amount: Math.round(+r.amount * 100) / 100, vendor: String(r.desc || "").slice(0, 80), note: r.added ? "Added while checking a statement" : "From " + (card ? "the " + card.name : "a") + " statement", source: "statement", statement_ref: r.added ? null : r.ref };
+      if (card) Object.assign(row, { paid_with: card.kind, card_id: card.id });
+      let { error } = await SB.from("expenses").insert(row); if (error && /paid_with|card_id/.test(error.message || "")) { delete row.paid_with; delete row.card_id; ({ error } = await SB.from("expenses").insert(row)); }
+      if (error) { if (/duplicate|unique/i.test(error.message || "")) continue; throw new Error(finErr(error)); } added++; }
+    try { FD.data = null; } catch (e) {} bkToast(`Statement saved: ${added} expense${added === 1 ? "" : "s"} added${matched ? `, ${matched} linked to pilots' fuel logs` : ""}.`); if (host) finPanel(host); }, "Save these");
+  const card0 = $("#shareBody").closest(".card"); if (card0) card0.classList.add("stwide");
+  const save = $("#dsSave"); save.hidden = true;
+  const paint = () => { const box = $("#stBox"); box.innerHTML = review(); save.hidden = false; save.textContent = `Save ${L.filter(r => r.on && !r.dup).length}`;
+    box.querySelectorAll("[data-sti]").forEach(c => c.onchange = () => { L[+c.dataset.sti].on = c.checked; paint(); });
+    box.querySelectorAll("[data-stf]").forEach(c => c.onchange = () => { const [i, k] = c.dataset.stf.split("|"); L[+i][k] = c.value; if (k === "amount") paint(); });
+    box.querySelectorAll("[data-stx]").forEach(b => b.onclick = () => { L.splice(+b.dataset.stx, 1); paint(); });
+    $("#stAdd").onclick = () => { L.push({ added: true, on: true, day: today(), desc: "", amount: "", cat: "other", ac: card ? card.aircraft_id || "" : "" }); paint(); const ins = box.querySelectorAll('[data-stf$="|desc"]'); if (ins.length) ins[ins.length - 1].focus(); };
+    $("#stBack").onclick = () => { L = null; $("#stBox").innerHTML = pick(); save.hidden = true; bind(); }; };
+  const read = async rows => { const err = $("#stErr"); if (!rows.length) { err.textContent = "No charges found. Each line needs a date and an amount. Try the CSV download instead of the PDF."; return; }
+    card = C.find(c => c.id === $("#stC").value) || null; const sc = school(), d0 = rows.reduce((m, r) => r.day < m ? r.day : m, rows[0].day), d1 = rows.reduce((m, r) => r.day > m ? r.day : m, rows[0].day);
+    let ex = []; try { const { data } = await SB.from("expenses").select("*").eq("school_id", sc.id).gte("day", addDays(d0, -4)).lt("day", addDays(d1, 5)); ex = data || []; } catch (e) {}
+    const pool = ex.filter(e => !e.statement_ref && e.source === "pilot" && (!card || e.card_id === card.id || (!e.card_id && card.aircraft_id && e.aircraft_id === card.aircraft_id)));
+    L = rows.map(r => { const ref = `${card ? card.id : "acct"}|${r.day}|${r.amount.toFixed(2)}|${r.desc}`.slice(0, 200), dup = ex.some(e => e.statement_ref === ref), hit = dup ? null : pool.find(e => Math.abs(+e.amount - r.amount) < 0.01 && Math.abs(Date.parse(e.day) - Date.parse(r.day)) <= 3 * 864e5);
+      if (hit) pool.splice(pool.indexOf(hit), 1); return { ...r, ref, dup, match: hit || null, on: !dup, cat: stmtCat(r.desc), ac: hit ? hit.aircraft_id : card ? card.aircraft_id || "" : "" }; }).sort((a, b) => a.day.localeCompare(b.day));
+    paint(); };
+  const bind = () => { const f = $("#stF"); if (f) f.onchange = async () => { const file = f.files[0]; if (!file) return; $("#stErr").textContent = "Reading…"; try { const pdf = /pdf$/i.test(file.name) || file.type === "application/pdf", t = pdf ? await pdfText(file) : await file.text(); $("#stErr").textContent = ""; await read(pdf ? stmtParseLines(t) : (stmtParse(t).length ? stmtParse(t) : stmtParseLines(t))); } catch (e) { $("#stErr").textContent = "Couldn't open that file. Try the CSV download from your bank, or paste the rows."; } };
+    const g = $("#stGo"); if (g) g.onclick = () => { const t = $("#stT").value; read(stmtParse(t).length ? stmtParse(t) : stmtParseLines(t)); }; };
+  bind();
+}
 async function finCardsPanel(box, host) { const sc = school(), acs = acList().filter(a => a.dbId && a.tail); let C = []; try { const r = await SB.from("pay_cards").select("*").eq("school_id", sc.id); if (r.error) throw r.error; C = r.data || []; } catch (e) { box.innerHTML = `<div class="ofrow meta">${esc(finErr(e))}</div>`; return; }
   const kindW = { company_card: "Company card", fuel_card: "Fuel card", fbo_account: "FBO account" }, holder = id => (MEMBERS.find(m => m.user_id === id) || {}).display_name || "";
   box.innerHTML = `<div class="fin3bar"><p class="meta" style="margin:0">Each card or account the school pays with. Tie a card to an airplane (kept in it) or to a person (handed to them). Only the last 4 digits are kept, never the card number.</p><button class="btn pri xs" id="pcAdd">Add a card</button></div>
@@ -8752,7 +8792,7 @@ function prepWindow(y, plan, ckrD) {
   return { hrs, label, from };
 }
 function dlgShell(title, body, onSave, saveLabel) {
-  const el = $("#shareBody"); { const cd0 = el.closest(".card"); if (cd0) cd0.classList.remove("rtwide"); }
+  const el = $("#shareBody"); { const cd0 = el.closest(".card"); if (cd0) cd0.classList.remove("rtwide", "stwide"); }
   el.innerHTML = `<h3 style="font-size:24px">${title}</h3><div style="display:grid;gap:8px;margin-top:8px">${body}</div><div class="row" style="margin-top:12px"><button class="btn pri" id="dsSave">${saveLabel || "Save"}</button><button class="btn ghost" data-close>Cancel</button></div><p class="msg err" id="dsMsg"></p>`;
   $("#shareDlg").classList.add("on");
   el.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $("#shareDlg").classList.remove("on"));
