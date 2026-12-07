@@ -8642,7 +8642,8 @@ language sql stable security definer set search_path = public as $$
   select case when coalesce((sc.settings->>'showPrices')::boolean, true) then jsonb_build_object(
     'aircraft', coalesce((select jsonb_agg(jsonb_build_object('name', r.name, 'per_hour', r.per_hour, 'basis', r.basis) order by r.name) from rates r where r.school_id = s.school_id and r.kind = 'aircraft'), '[]'::jsonb),
     'instr', (select r.per_hour from rates r where r.school_id = s.school_id and r.kind = 'instructor' and r.ref_id is null limit 1),
-    'instrBy', coalesce((select jsonb_object_agg(r.ref_id::text, r.per_hour) from rates r where r.school_id = s.school_id and r.kind = 'instructor' and r.ref_id is not null), '{}'::jsonb))
+    'instrBy', coalesce((select jsonb_object_agg(r.ref_id::text, r.per_hour) from rates r where r.school_id = s.school_id and r.kind = 'instructor' and r.ref_id is not null), '{}'::jsonb),
+    'ground', (select r.per_hour from rates r where r.school_id = s.school_id and r.kind = 'ground' and r.ref_id is null limit 1))
   else null end
   from students s join schools sc on sc.id = s.school_id where s.id = public.my_student();
 $$;

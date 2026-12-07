@@ -833,7 +833,7 @@
         return ok(out); }
       case "student_prices": { const me = acct(u).student_id, s0 = DB.students.find(z => z.id === me); if (!s0) return ok(null); const st = (DB.schools.find(x => x.id === s0.school_id) || {}).settings || {}; if (st.showPrices === false) return ok(null);
         const R = T("rates").filter(r => r.school_id === s0.school_id), dI = R.find(r => r.kind === "instructor" && !r.ref_id), by = {}; R.filter(r => r.kind === "instructor" && r.ref_id).forEach(r => by[r.ref_id] = +r.per_hour);
-        return ok({ aircraft: R.filter(r => r.kind === "aircraft").map(r => ({ name: r.name, per_hour: +r.per_hour, basis: r.basis || "hobbs" })).sort((a, b) => a.name.localeCompare(b.name)), instr: dI ? +dI.per_hour : null, instrBy: by }); }
+        return ok({ aircraft: R.filter(r => r.kind === "aircraft").map(r => ({ name: r.name, per_hour: +r.per_hour, basis: r.basis || "hobbs" })).sort((a, b) => a.name.localeCompare(b.name)), instr: dI ? +dI.per_hour : null, instrBy: by, ground: (R.find(r => r.kind === "ground" && !r.ref_id) || {}).per_hour ?? null }); }
       case "set_member_ratings": { const m = DB.members.find(x => x.school_id === a.p_school && x.user_id === a.p_user); if (!m) return err("Not found"); if (!(a.p_user === u || isAdmin(u, a.p_school) || isOffice(u, a.p_school))) return err("Not allowed");
         m.ratings = [...new Set((a.p_ratings || []).filter(r => ["ppl", "ir", "cpl", "me", "cfi", "sport"].includes(r)))].sort(); save(); return ok(); }
       case "student_book_rules": { const me = acct(u).student_id, s0 = DB.students.find(z => z.id === me); if (!s0) return ok(null); const sb = ((DB.schools.find(x => x.id === s0.school_id) || {}).settings || {}).stuBook || {}, wh = sb.who || "all", wi = sb.with || "own";
