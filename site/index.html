@@ -3742,6 +3742,25 @@ function openAddExpense(after) { const acs = acList().filter(a => a.dbId && a.ta
     const { error } = await SB.from("expenses").insert(row); if (error) throw new Error(typeof finErr === "function" ? finErr(error) : errText(error));
     try { FD.data = null; } catch (e) {} bkToast(`${money(row.amount)} ${esc(finCat(row.category).toLowerCase())} added.`); if (after) after(); }, "Add expense");
   setTimeout(() => { try { $("#xeA").focus(); } catch (e) {} }, 60); }
+/* ---------- export: every financial record to Excel, and the QuickBooks files ---------- */
+function openFinExport() { const ym = today().slice(0, 7), PER = [["month", "This month"], ["last", "Last month"], ["quarter", "This quarter"], ["year", "This year"], ["12m", "Last 12 months"]];
+  dlgShell("Export finances", `<section class="trsec"><h4><span>1</span>Everything, to Excel</h4><p class="meta">One file with a sheet each for the summary, charges, payments, expenses, staff pay, and hours and extra pay. Open it in Excel or Google Sheets, or hand it to your accountant.</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><select id="fxPer" class="f" style="width:auto">${PER.map(([k, t]) => `<option value="${k}" ${k === (FD.per || "month") ? "selected" : ""}>${t}</option>`).join("")}</select><button type="button" class="btn pri" id="fxGo">Download Excel</button></div><p class="meta" id="fxMsg" style="margin:0"></p></section>
+    <section class="trsec"><h4><span>2</span>QuickBooks</h4>${typeof qbHtml === "function" ? `<div id="fxQb">${qbHtml()}</div>` : `<p class="meta">Not available on this plan.</p>`}</section>`, async () => true, "Done");
+  { const cx = $("#shareBody").querySelector("[data-close]"); if (cx) cx.hidden = true; } try { bindQb($("#fxQb")); } catch (e) {}
+  $("#fxGo").onclick = async () => { const b = $("#fxGo"); b.disabled = true; $("#fxMsg").textContent = "Gathering everything…";
+    try { const D = await finLoad(true), R = finRange($("#fxPer").value), set = new Set(R.months), inM = d => set.has(String(d).slice(0, 7)), C = finCompute(D, R.months, "");
+      const nm = id => ((D.names || []).find(z => z.id === id) || {}).name || "", tl = id => ((acList().find(a => a.dbId === id) || {}).tail || ""), pn = u => ((MEMBERS.find(m => m.user_id === u) || {}).display_name || ""), r2 = v => Math.round((+v || 0) * 100) / 100;
+      const ch = D.charges.filter(z => inM(z.day)).sort((a, b) => String(a.day).localeCompare(b.day)), py = D.payments.filter(z => inM(z.day)).sort((a, b) => String(a.day).localeCompare(b.day)), ex = D.expenses.filter(z => inM(z.day)).sort((a, b) => String(a.day).localeCompare(b.day)), sh = (D.sh || []).filter(z => inM(z.day));
+      const sum = [["Finances", school().name], ["Period", R.label || ""], ["Downloaded", fmtD(today())], [], ["Money in", ""], ...Object.entries(C.rev).filter(([, v]) => v).map(([k, v]) => [k, r2(v)]), ["Total money in", r2(C.revT)], [], ["Costs", ""], ...Object.entries(C.cat).filter(([, v]) => v).map(([k, v]) => [finCat(k) + (C.est[k] ? " (partly estimated)" : ""), r2(v)]), ["Total costs", r2(C.costT)], [], ["Profit", r2(C.profit)], ["Payments collected", r2(C.collected)], ["Hours flown", r2(C.hours)]];
+      const sheets = [{ name: "Summary", rows: sum },
+        { name: "Charges", rows: [["Date", "Student or customer", "What", "Airplane", "Amount"], ...ch.map(z => [z.day, nm(z.student_id) || z.who || "", z.description || "", tl(z.aircraft_id), r2(z.amount)]), ["Total", "", "", "", r2(ch.reduce((n, z) => n + +z.amount, 0))]], totals: true },
+        { name: "Payments", rows: [["Date", "From", "How", "Note", "Amount"], ...py.map(z => [z.day, nm(z.student_id) || z.who || "", z.method || "", z.note || "", r2(z.amount)]), ["Total", "", "", "", r2(py.reduce((n, z) => n + +z.amount, 0))]], totals: true },
+        { name: "Expenses", rows: [["Date", "Category", "Airplane", "Paid to", "What it was for", "Source", "Amount"], ...ex.map(z => [z.day, finCat(z.category), tl(z.aircraft_id), z.vendor || "", z.note || "", z.source || "", r2(z.amount)]), ["Total", "", "", "", "", "", r2(ex.reduce((n, z) => n + +z.amount, 0))]], totals: true },
+        { name: "Staff pay", rows: [["Person", "Flight hours", "Ground hours", "Other work hours", "Extra pay", "Pay"], ...C.ins.filter(z => z.fh || z.gh || z.wh || z.pay).map(z => [z.m.display_name || "", r2(z.fh), r2(z.gh), r2(z.wh), r2(z.extra), r2(z.pay)]), ["Total", "", "", "", "", r2(C.ins.reduce((n, z) => n + (z.pay || 0), 0))]], totals: true },
+        { name: "Hours and extra pay", rows: [["Date", "Person", "Kind", "Hours", "Rate", "Lump sum", "Pay", "Note"], ...sh.sort((a, b) => String(a.day).localeCompare(b.day)).map(h => [h.day, pn(h.user_id), h.kind === "bonus" ? "Bonus or lump sum" : h.kind === "task" ? "Task at its own rate" : "Hours", r2(h.hours), h.rate != null ? r2(h.rate) : "", r2(h.amount), r2(shPay(h, D.pay)), h.note || ""])] }];
+      downloadBlob(`${school().name} finances ${R.months[0]}${R.months.length > 1 ? " to " + R.months[R.months.length - 1] : ""}.xlsx`, makeXlsx(sheets)); $("#fxMsg").textContent = `Downloaded: ${ch.length} charges, ${py.length} payments, ${ex.length} expenses.`;
+    } catch (e) { $("#fxMsg").textContent = "Couldn't make the file: " + (e.message || e); } b.disabled = false; }; }
 async function addStudent(name, goal) {
   const sc = school();
   const { data, error } = await SB.from("students").insert({ school_id: sc.id, name, goal: goal || "", created_by: ME, last_at: new Date().toISOString() }).select().single();
@@ -7458,7 +7477,7 @@ const repSchoolOk = () => { const c = caps(); return !!(c.admin || c.office || (
 function repList() { const c = caps(), out = [];
   if (c.teach && uiOn("ins.reports")) out.push(["Yours", [["mine", "My hours"], ["mystu", "My students"]]]);
   const sch = []; if (repSchoolOk()) { sch.push(["progress", "Student progress"], ["ckr", "Checkrides"]); } if (repSchoolOk() || c.maint) sch.push(["acuse", "Aircraft use"]); if (repSchoolOk()) sch.push(["cancel", "Cancellations"]); if (sch.length) out.push(["School", sch]);
-  if (c.office || c.admin) out.push(["Office", [["payroll", "Payroll hours"], ["flog", "Flight log export"]]]);
+  if (c.office || c.admin) out.push(["Office", [["payroll", "Payroll hours"], ["flog", "Flight log export"], ...(c.admin && allowedTabs().has("finances") ? [["finx", "Finances export (Excel, QuickBooks)"]] : [])]]);
   if (c.teach || c.admin || c.office) out.push(["Printable", [["trainrep", "Training report"]]]);
   return out; }
 const repFlown = b => b.status === "done" && !["ground", "maintenance"].includes(b.kind), repHrs = b => +b.hobbs_in > 0 && b.hobbs_in > b.hobbs_out ? b.hobbs_in - b.hobbs_out : bkHrs(b), repGnd = b => b.status === "done" && b.kind === "ground" ? bkHrs(b) : 0;
@@ -7466,7 +7485,7 @@ const repWhy = b => /weather|wx|wind|ceiling|ifr|storm|fog/i.test(b.notes || "")
 // office staff don't load the student list at sign-in; Reports needs it (view only, schema Part 73)
 async function repStudents() { if (STUDENTS.length || !staffRole() || !school() || !SB) return; try { const { data } = await SB.from("students").select("*").eq("school_id", school().id).eq("archived", false); STUDENTS = (data || []).filter(x => !x.account_only).map(mapStu); } catch (e) {} }
 async function renderReports() { const el = $("#repBody"); if (!el) return; const L = repList(); if (!L.length) { el.innerHTML = `<p class="empty">No reports for your role.</p>`; return; } await repStudents();
-  const keys = L.flatMap(g => g[1].map(z => z[0])).filter(k => k !== "trainrep"); if (!keys.length) { REP.k = "trainrep"; } if (REP.k == null) REP.k = store.get("ckr:repK", keys[0]); if (!keys.includes(REP.k)) REP.k = keys[0]; if (REP.per == null) REP.per = store.get("ckr:repPer", "8w");
+  const keys = L.flatMap(g => g[1].map(z => z[0])).filter(k => k !== "trainrep" && k !== "finx"); if (!keys.length) { REP.k = "trainrep"; } if (REP.k == null) REP.k = store.get("ckr:repK", keys[0]); if (!keys.includes(REP.k)) REP.k = keys[0]; if (REP.per == null) REP.per = store.get("ckr:repPer", "8w");
   const title = L.flatMap(g => g[1]).find(z => z[0] === REP.k)[1], [a, z] = repRange(REP.per);
   const trOn = L.some(g => g[1].some(z => z[0] === "trainrep"));
   el.innerHTML = `<div class="rep3"><div class="rep3head"><div><h2>Reports</h2><p class="meta">Every report prints or saves as a PDF, and downloads as an Excel file.</p></div>
@@ -7474,7 +7493,7 @@ async function renderReports() { const el = $("#repBody"); if (!el) return; cons
     <div class="rep3cols"><nav class="rep3nav" aria-label="Reports">${L.filter(g => g[0] !== "Printable").map(([g, its]) => `<div class="rep3g">${esc(g)}</div>${its.map(([k, t]) => `<button type="button" data-repk="${k}" class="${k === REP.k ? "on" : ""}">${esc(t)}</button>`).join("")}`).join("")}
       ${trOn ? `<div class="rep3g">Training report</div><div class="rep4find"><p class="meta">One student's complete record: every lesson, grade and instructor note.</p><div class="dirsearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="repStu" type="search" placeholder="Find a student" maxlength="40" autocomplete="off" aria-label="Find a student for the training report"></div><div id="repStuL" class="rep4hits"></div>${caps().teach ? `<button type="button" class="linkbtn" id="repClass">Summary of all my students</button>` : ""}</div>` : ""}</nav>
       <div class="rep3main4" id="repOut"><div class="rpdoc"><p class="meta">Loading…</p></div></div></div></div>`;
-  el.querySelectorAll("[data-repk]").forEach(b => b.onclick = () => { REP.k = b.dataset.repk; REP.all = false; store.set("ckr:repK", REP.k); renderReports(); });
+  el.querySelectorAll("[data-repk]").forEach(b => b.onclick = () => { if (b.dataset.repk === "finx") return openFinExport(); REP.k = b.dataset.repk; REP.all = false; store.set("ckr:repK", REP.k); renderReports(); });
   { const si = $("#repStu"), hl = $("#repStuL"), rc = $("#repClass"); if (rc) rc.onclick = openReportDlg;
     if (si) { const pool = () => STUDENTS.filter(x => !x.archived).sort((p, q) => p.name.localeCompare(q.name)), draw = () => { const q2 = si.value.trim().toLowerCase(), L3 = pool().filter(x => !q2 || x.name.toLowerCase().includes(q2)).slice(0, 8);
         hl.innerHTML = q2 || document.activeElement === si ? (L3.length ? L3.map(x => `<button type="button" data-srx="${esc(x.id)}">${avatar(x.name, "s")}<span>${esc(x.name)}</span></button>`).join("") : `<p class="meta">No student matches.</p>`) : "";
@@ -8232,7 +8251,7 @@ function cvGroup({ labels, series, fmt, h = 200, w }) { fmt = fmt || fmtMoneyK; 
 async function renderFinances() { const el = $("#finBody"); if (!el) return; if (FD.per == null) FD.per = store.get("ckr:finPer", "month");
   try { await loadAircraft(); } catch (e) {} const acs0 = acList().filter(a => a.dbId && a.tail); if (FD.ac && !acs0.some(a => a.dbId === FD.ac)) FD.ac = "";
   const FT = [["over", "Overview"], ["exp", "Expenses"], ["pay", "Staff pay"], ["ac", "Airplane costs"], ["cards", "Cards"], ["bud", "Budgets"]], ft = FT.some(z => z[0] === FD.tab) ? FD.tab : (FD.tab = store.get("ckr:finTop", "over"), FT.some(z => z[0] === FD.tab) ? FD.tab : (FD.tab = "over"));
-  el.innerHTML = `<div class="fin4 cvz"><div class="ofhead fin5head"><div><h2>Finances</h2><p class="meta" style="margin:2px 0 10px">${esc(school().name)}</p></div><button type="button" class="btn pri" id="fdAddExp">Add an expense</button></div>
+  el.innerHTML = `<div class="fin4 cvz"><div class="ofhead fin5head"><div><h2>Finances</h2><p class="meta" style="margin:2px 0 10px">${esc(school().name)}</p></div><span class="row" style="gap:8px"><button type="button" class="btn" id="fdExport">Export</button><button type="button" class="btn pri" id="fdAddExp">Add an expense</button></span></div>
     <div class="segtabs fin5tabs" role="tablist">${FT.map(([k, t]) => `<button type="button" role="tab" data-fdt="${k}" class="${ft === k ? "on" : ""}" aria-selected="${ft === k}">${t}</button>`).join("")}</div>
     <div id="fdOver" ${ft === "over" ? "" : "hidden"}><div class="fin4head"><div></div>
       <div class="fin4ctl"><span class="seg sm" id="fdPer">${FIN_PERS.map(([k, t]) => `<button type="button" data-fdp="${k}" class="${FD.per === k ? "on" : ""}">${t}</button>`).join("")}</span>
@@ -8240,7 +8259,7 @@ async function renderFinances() { const el = $("#finBody"); if (!el) return; if 
     <div id="fdMain"><div class="cvkpis fin4kpis">${[1, 2, 3, 4, 5, 6].map(() => `<div class="cvkpi"><span class="cvkl">Loading</span><b class="cvkv">–</b></div>`).join("")}</div></div>
     <div class="cvcard" id="finReady" style="margin-top:24px"><p class="meta">Checking what's coming in…</p></div></div>
     <div class="cvcard fin5panel" id="finGet" ${ft === "over" ? "hidden" : ""}></div></div>`;
-  { const ax = $("#fdAddExp"); if (ax) ax.onclick = () => openAddExpense(() => renderFinances()); }
+  { const ax = $("#fdAddExp"); if (ax) ax.onclick = () => openAddExpense(() => renderFinances()); const xb = $("#fdExport"); if (xb) xb.onclick = () => openFinExport(); }
   el.querySelectorAll("[data-fdp]").forEach(b => b.onclick = () => { FD.per = b.dataset.fdp; store.set("ckr:finPer", FD.per); el.querySelectorAll("[data-fdp]").forEach(z => z.classList.toggle("on", z === b)); finPaint(); });
   $("#fdAc").onchange = e => { FD.ac = e.target.value; finPaint(); };
   el.querySelectorAll("[data-fdt]").forEach(b => b.onclick = () => { FD.tab = b.dataset.fdt; store.set("ckr:finTop", FD.tab); renderFinances(); });
