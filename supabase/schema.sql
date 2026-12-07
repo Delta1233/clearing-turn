@@ -7703,6 +7703,33 @@ begin
 end $$;
 revoke all on function public.receipt_notify(receipts) from public, anon, authenticated;
 
+-- what a payment paid for: the account's bills, oldest first, after the payments made before it (credits count as paid).
+-- Only charges that existed when the payment came in are counted.
+create or replace function public.rc_applied(p_student uuid, p_amount numeric, p_at timestamptz, p_payment uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare pool numeric; amt numeric := p_amount; out jsonb := '[]'::jsonb; b record; left0 numeric; take numeric;
+begin
+  select coalesce(sum(amount), 0) into pool from payments where student_id = p_student and not voided and id <> coalesce(p_payment, '00000000-0000-0000-0000-000000000000'::uuid) and created_at <= p_at;
+  pool := pool - coalesce((select sum(amount) from charges where student_id = p_student and not voided and amount < 0 and created_at <= p_at), 0);
+  for b in select coalesce(c.booking_id::text, 'c:' || c.id::text) k, min(c.day) d, min(c.created_at) at, sum(c.amount) tot,
+                  jsonb_agg(jsonb_build_object('d', c.description, 'qty', c.qty, 'rate', c.rate, 'amt', c.amount) order by c.created_at) lines,
+                  max(c.booking_id::text) bk
+           from charges c where c.student_id = p_student and not c.voided and c.amount > 0 and c.created_at <= p_at
+           group by coalesce(c.booking_id::text, 'c:' || c.id::text) order by min(c.day), min(c.created_at) loop
+    take := least(pool, b.tot); pool := pool - take; left0 := b.tot - take;
+    if left0 > 0.005 and amt > 0.005 then
+      take := least(amt, left0); amt := amt - take;
+      out := out || jsonb_build_object('day', b.d, 'title', coalesce((select case k.kind when 'rental' then 'Rental' when 'ground' then 'Ground lesson' when 'discovery' then 'Discovery flight' when 'solo' then 'Solo flight' when 'checkride' then 'Checkride' else 'Flight lesson' end from bookings k where k.id::text = b.bk), (b.lines->0->>'d')),
+        'tail', coalesce((select a.data->>'tail' from bookings k join aircraft a on a.id = k.aircraft_id where k.id::text = b.bk), ''),
+        'instructor', coalesce((select m.display_name from bookings k join members m on m.user_id = k.instructor_id and m.school_id = k.school_id where k.id::text = b.bk limit 1), ''),
+        'bill_no', (select r.no from receipts r where r.kind = 'bill' and not r.voided and r.booking_id::text = b.bk order by r.created_at desc limit 1),
+        'lines', b.lines, 'total', round(b.tot, 2), 'before', round(left0, 2), 'applied', round(take, 2), 'left', round(left0 - take, 2));
+    end if;
+  end loop;
+  return jsonb_build_object('applied', out, 'credit', round(greatest(amt, 0), 2));
+end $$;
+revoke all on function public.rc_applied(uuid, numeric, timestamptz, uuid) from public, anon, authenticated;
+
 -- payments: a receipt on every new payment, however it came in
 create or replace function public.payments_receipt() returns trigger
 language plpgsql security definer set search_path = public as $$
@@ -7713,7 +7740,8 @@ begin
   values (new.school_id, new.student_id, 'payment', new.id, jsonb_build_object(
     'school', coalesce(sc, ''), 'name', coalesce(nm, ''), 'day', new.day, 'amount', new.amount, 'method', new.method, 'ref', new.ref,
     'receipt_no', new.receipt_no, 'balance', public.acct_balance(new.student_id),
-    'by', coalesce((select display_name from members where school_id = new.school_id and user_id = auth.uid() limit 1), '')), auth.uid())
+    'by', coalesce((select display_name from members where school_id = new.school_id and user_id = auth.uid() limit 1), ''))
+    || public.rc_applied(new.student_id, new.amount, new.created_at, new.id), auth.uid())
   returning * into r;
   perform public.receipt_notify(r);
   return new;
@@ -7779,7 +7807,8 @@ grant execute on function public.issue_bill_receipt(uuid, uuid) to authenticated
 -- payments made before receipts existed get theirs once, quietly (no notice; the balance at the time isn't known)
 insert into receipts (school_id, student_id, kind, payment_id, data, voided, created_by, created_at)
 select p.school_id, p.student_id, 'payment', p.id, jsonb_build_object('school', coalesce(s.name, ''), 'name', coalesce(st.name, ''), 'day', p.day, 'amount', p.amount, 'method', p.method,
-  'ref', p.ref, 'receipt_no', p.receipt_no, 'balance', null, 'by', coalesce((select display_name from members m where m.school_id = p.school_id and m.user_id = p.recorded_by limit 1), '')),
+  'ref', p.ref, 'receipt_no', p.receipt_no, 'balance', null, 'by', coalesce((select display_name from members m where m.school_id = p.school_id and m.user_id = p.recorded_by limit 1), ''))
+  || public.rc_applied(p.student_id, p.amount, p.created_at, p.id),
   p.voided, p.recorded_by, p.created_at
 from payments p join schools s on s.id = p.school_id join students st on st.id = p.student_id
 where not exists (select 1 from receipts r where r.payment_id = p.id) order by p.created_at;
