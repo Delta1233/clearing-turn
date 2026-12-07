@@ -8973,7 +8973,8 @@ async function renderAircraft() {
   const list = await loadAircraft(); try { await loadHolds(); } catch (e) {}
   const a = ACV.id && acById(ACV.id);
   if (!a && (fleetHome() || AC_FLEET) && !AC_ALL) { await renderFleet(el, atBase(list)); return; }
-  if (!a && !caps().maint && !caps().office && !caps().admin && list.some(x => x.dbId && x.tail)) { await renderAcIns(el, list); return; }
+  // one Fleet page for everyone (the office's cards); maintenance adds its own buttons, parts and oil
+  if (false && !a && !caps().maint && !caps().office && !caps().admin && list.some(x => x.dbId && x.tail)) { await renderAcIns(el, list); return; }
   if (!a) { const mxFirst = caps().maint && !caps().teach;
     el.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><h2 style="font-size:clamp(28px,3.4vw,40px)">Fleet</h2>${caps().maint && school() ? `<button class="linkbtn" id="acFleet">Fleet board</button>` : ""}</div>${canAc() ? `<button class="btn pri" id="acAdd">+ Add aircraft</button>` : ""}</div>
       ${AC_ERR ? `<div class="warn" style="margin-top:10px">${esc(AC_ERR)}</div>` : ""}
@@ -8981,8 +8982,8 @@ async function renderAircraft() {
         ${x.dbId ? acMeters(x) : ""}<div class="row acbtns">${mxFirst && x.dbId && x.tail ? `<button class="btn pri" data-acgo="${esc(x.id)}|mx">Maintenance</button>` : `<button class="btn" data-acgo="${esc(x.id)}|card">Data card</button>`}${x.dbId && x.tail ? `<button class="btn" data-acmx="${esc(x.id)}">Tach</button>` : ""}<details class="lmore" ${OPEN_ALL() ? "open" : ""}><summary class="btn ghost">More</summary><div class="lmenu">${mxFirst ? `<button class="btn ghost" data-acgo="${esc(x.id)}|card">Data card</button>` : x.dbId && x.tail ? `<button class="btn ghost" data-acgo="${esc(x.id)}|mx">Maintenance</button>` : ""}<button class="btn ghost" data-acgo="${esc(x.id)}|wb">Weight & balance</button><button class="btn ghost" data-acgo="${esc(x.id)}|perf">Takeoff & landing</button></div></details></div>${x.dbId && x.tail && feat("squawks") ? `<div class="acsq" data-acsq="${esc(x.dbId)}"><div class="acsqh"><b>Squawks</b><button type="button" class="linkbtn" data-acsqnew="${esc(x.id)}">Report one</button></div><div class="acsql"><span class="meta">Loading…</span></div></div>` : ""}</article>`).join("")}</div></div>`;
     // the office sees just the aircraft cards here; parts and oil live with maintenance and the owner,
     // unless the school picked the office to buy parts (then the parts list shows for them too)
-    const acOfOnly = caps().office && !caps().admin && !caps().maint;
-    if (poOn() && (!acOfOnly || poBuyers().includes("office"))) { el.insertAdjacentHTML("beforeend", `<div class="poHost" hidden style="margin-top:16px"></div>`); poPaintAll(); }
+    const acOfOnly = !caps().maint, acParts = caps().maint || (caps().office && poBuyers().includes("office")) || (caps().admin && poBuyers().includes("admin") && !caps().teach && false);
+    if (poOn() && acParts) { el.insertAdjacentHTML("beforeend", `<div class="poHost" hidden style="margin-top:16px"></div>`); poPaintAll(); }
     if (oilCan() && !acOfOnly) { el.insertAdjacentHTML("beforeend", `<div class="oilHost" hidden style="margin-top:16px"></div>`); oilPaintAll(); }
     el.querySelectorAll("[data-acgo]").forEach(b => b.onclick = e => { e.stopPropagation(); const [id, tab] = b.dataset.acgo.split("|"); ACV = { id, tab }; renderAircraft(); scrollTo(0, 0); });
     { const fb = el.querySelector("#acFleet"); if (fb) fb.onclick = () => { AC_ALL = false; AC_FLEET = true; renderAircraft(); }; }
