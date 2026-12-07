@@ -304,6 +304,7 @@
       case "role_invites": return isOffice(u, r.school_id) || isAdmin(u, r.school_id) || r.created_by === u;
       case "office_views": return isOffice(u, r.school_id) || stuOk(u, r.student_id);
       case "availability": return isStaff(u, r.school_id);
+      case "instructor_quals": return (r.user_id === u && isMember(u, r.school_id)) || isOffice(u, r.school_id) || isAdmin(u, r.school_id);
       case "prospects": return isOffice(u, r.school_id) || (r.instructor === u && isMember(u, r.school_id));
       case "flight_requests": return isOffice(u, r.school_id) || isMember(u, r.school_id);
       case "people": return isOffice(u, r.school_id) || r.id === myPerson(u);
@@ -420,6 +421,7 @@
       if (t === "instructor_prefs") { if (r.user_id !== u) return RLS(t); ex = rows.find(x => x.user_id === u); }
       else if (t === "student_views" || t === "office_views") { if (!stuOk(u, r.student_id)) return RLS(t); ex = rows.find(x => x.student_id === r.student_id); }
       else if (t === "instructor_records") { if (r.user_id !== u || (r.school_id && !isMember(u, r.school_id))) return RLS(t); ex = rows.find(x => x.user_id === u && x.kind === r.kind && x.student_id === r.student_id && x.ref === r.ref); if (!ex) r.id = id(); }
+      else if (t === "instructor_quals") { if (!((r.user_id === u && isMember(u, r.school_id)) || isOffice(u, r.school_id) || isAdmin(u, r.school_id)) || !DB.members.some(m => m.school_id === r.school_id && m.user_id === r.user_id)) return RLS(t); r.updated_at = now(); r.updated_by = u; ex = rows.find(x => x.user_id === r.user_id && x.school_id === r.school_id); }
       else if (t === "availability") { if (!((r.user_id === u && isMember(u, r.school_id)) || isOffice(u, r.school_id) || isAdmin(u, r.school_id))) return RLS(t); ex = rows.find(x => x.user_id === r.user_id && x.school_id === r.school_id); }
       else if (t === "pub_assets") { if (!canGroup(u, r.school_id, "prospects")) return RLS(t); if (!/^data:image\/(jpeg|png|webp);base64,/.test(r.data || "") || String(r.data).length > 700000 || !["hero", "g1", "g2", "g3", "g4"].includes(r.k)) return err("violates check constraint"); ex = rows.find(x => x.school_id === r.school_id && x.k === r.k); }
       else if (t === "aircraft_costs") { if (!isAdmin(u, r.school_id) || !T("aircraft").some(a => a.id === r.aircraft_id && a.school_id === r.school_id)) return RLS(t); if (Object.entries(r).some(([k, v]) => /_(hour|month)$/.test(k) && !(+v >= 0))) return err('violates check constraint "aircraft_costs"'); r.updated_by = u; r.updated_at = now(); ex = rows.find(x => x.aircraft_id === r.aircraft_id); }

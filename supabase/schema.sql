@@ -7846,3 +7846,28 @@ begin
 end $$;
 revoke all on function public.accept_flight(uuid, int) from public, anon;
 grant execute on function public.accept_flight(uuid, int) to authenticated;
+
+-- =====================================================================================
+-- Part 71 (2.3): an instructor's own records and currency (CFI certificate and ratings, medical, flight review,
+-- landings and instrument currency dates, other dated items like TSA training). The instructor keeps them;
+-- the office and the owner can see and fix them.
+-- =====================================================================================
+create table if not exists public.instructor_quals (
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  user_id    uuid not null references auth.users(id) on delete cascade,
+  data       jsonb not null default '{}'::jsonb check (jsonb_typeof(data) = 'object' and length(data::text) <= 20000),
+  updated_at timestamptz not null default now(),
+  updated_by uuid default auth.uid(),
+  primary key (school_id, user_id)
+);
+alter table public.instructor_quals enable row level security;
+revoke all on public.instructor_quals from anon;
+grant select, insert, update on public.instructor_quals to authenticated;
+drop policy if exists iq_select on public.instructor_quals;
+drop policy if exists iq_insert on public.instructor_quals;
+drop policy if exists iq_update on public.instructor_quals;
+create policy iq_select on public.instructor_quals for select to authenticated using ((user_id = auth.uid() and public.is_member(school_id)) or public.is_office(school_id) or public.is_admin(school_id));
+create policy iq_insert on public.instructor_quals for insert to authenticated with check (((user_id = auth.uid() and public.is_member(school_id)) or public.is_office(school_id) or public.is_admin(school_id))
+  and exists (select 1 from members m where m.school_id = instructor_quals.school_id and m.user_id = instructor_quals.user_id));
+create policy iq_update on public.instructor_quals for update to authenticated using ((user_id = auth.uid() and public.is_member(school_id)) or public.is_office(school_id) or public.is_admin(school_id))
+  with check ((user_id = auth.uid() and public.is_member(school_id)) or public.is_office(school_id) or public.is_admin(school_id));

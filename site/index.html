@@ -2651,6 +2651,21 @@ select.docaud{width:auto;min-width:130px;padding:4px 8px;margin:0;font-size:13px
 .frcl.ok{background:color-mix(in srgb,#10b981 14%,var(--sheet));color:#047857}.frcl.no{background:light-dark(#f3f4f6,#1b242f);color:var(--mute)}.frci{font-size:13.5px;margin:3px 0}
 .frdecl:empty{display:none}.frdecl{margin-top:8px}
 @media (max-width:700px){.frcall{grid-template-columns:1fr}.frdh,.frdr{grid-template-columns:52px 1fr}}
+.incard{padding:0}.inhead{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line2)}.inname{display:grid;flex:1}.inname b{font-size:16px}.inacts{display:flex;gap:8px;align-items:center}
+.inbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:24px;padding:16px 18px}
+.instats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 12px}.instats>div{display:grid;gap:1px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}.instats b{font-size:18px}.instats b.innext{font-size:15px}
+.inbar{display:block;height:5px;border-radius:3px;background:var(--line2);margin-top:4px;overflow:hidden}.inbar>i{display:block;height:100%;background:var(--accent,#4f46e5)}.inbar>i.full{background:#d14343}
+.inrow{display:grid;grid-template-columns:70px 1fr;gap:10px;align-items:baseline;margin:6px 0;font-size:14px}.inrow>span:last-child{display:flex;flex-wrap:wrap;gap:6px}
+.tag.inst{cursor:pointer;border:0;font:inherit;font-size:12.5px}.tag.inst:hover{text-decoration:underline}
+.inright>.meta:first-child{display:block;margin:0 0 6px}.ingrid{border-collapse:separate;border-spacing:4px;width:100%}.ingrid th{font-size:12px;font-weight:600;color:var(--mute);text-align:center;padding:0}.ingrid tbody th{text-align:left;padding-right:6px;white-space:nowrap}
+.ingrid td,.ingrid th{padding:0!important;border:0!important;vertical-align:middle!important;background:none!important}.ingrid tbody th{padding-right:8px!important}.inc{display:inline-flex;align-items:center;justify-content:center;width:100%;min-width:22px;height:28px;border-radius:6px;font-size:13px;font-weight:700;background:light-dark(#f3f4f6,#1b242f);color:var(--mute)}
+.inc.pref{background:color-mix(in srgb,#10b981 18%,var(--sheet));color:#047857}.inc.ok{background:color-mix(in srgb,#f59e0b 18%,var(--sheet));color:#b45309}.inc.no{background:color-mix(in srgb,#d14343 14%,var(--sheet));color:#b91c1c}
+.inleg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0}.inleg .inc{width:22px;height:20px;min-width:0;font-size:11px}
+@media (max-width:900px){.inbody{grid-template-columns:1fr}.instats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.iqbody{padding:12px 18px 16px}.iqlist{display:grid;gap:0}.iqwhy{font-size:11.5px;color:var(--mute);margin-left:6px;white-space:nowrap}
+.iqed fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 14px 12px;margin:0 0 12px}.iqed legend{font-weight:700;font-size:14px;padding:0 6px}.iqhint{margin:0 0 6px}.iqrat{gap:14px;margin-top:8px}
+.iqoth{display:flex;gap:8px;align-items:center;margin:0 0 6px;flex-wrap:wrap}.iqoth [data-iqon]{flex:1 1 220px}.iqoth input[type=date]{max-width:180px}
+#iqDlg .tbsec{margin:0;border:0}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -4654,6 +4669,7 @@ async function renderSchool(skipFetch) {
     </div>
     ${admin ? `<div class="sct" data-sct="setup">${setupHtml()}<h3 class="sect">Problem reports <span class="meta" style="text-transform:none;font-weight:400">sent with Report a problem, newest first</span></h3><div class="panel" id="probBox"><p class="meta">Loading…</p></div><h3 class="sect">Activity log <span class="meta" style="text-transform:none;font-weight:400">who changed what, newest first</span></h3><div class="panel" id="auditBox"><p class="meta">Loading…</p></div></div>` : ""}
     <div class="sct" data-sct="people">${staffHtml(sc, admin)}</div>
+    ${caps().teach ? `<div class="sct" data-sct="records"><div id="iqBox"><p class="meta">Loading…</p></div></div>` : ""}
     <div class="sct" data-sct="logbook"><h3 class="sect">My logbook</h3><div class="panel" id="myLb"></div><div id="myPrior" style="margin-top:12px"></div></div>
     <div class="sct" data-sct="content">${caps().teach ? `<details class="panel" id="covBox" style="margin-top:18px"><summary><b>My material: what's missing</b> <span class="meta" id="covSum">videos, links and documents per topic</span></summary><div id="covBody"><p class="meta">Loading…</p></div></details>` : ""}<div class="panel" id="bankBox" style="margin-top:18px"><p class="meta">Loading the question bank…</p></div>
     ${feat("documents") ? `<div class="panel" id="docsBox" style="margin-top:18px"><p class="meta">Loading documents…</p></div>` : ""}</div>
@@ -4675,6 +4691,7 @@ async function renderSchool(skipFetch) {
   </div>`;
   bindSchoolTabs(el, admin);
   const m = t => $("#scMsg").textContent = t, ym = t => $("#youMsg").textContent = t, bm = t => $("#bkMsg").textContent = t;
+  { const iq = $("#iqBox"); if (iq) renderIqBox(iq, ME); }
   try { bindIndepBox(); } catch (e) {} { const cv = $("#covBox"); if (cv) cv.addEventListener("toggle", () => { if (cv.open) renderCoverage(); }, { once: false }); } renderProfileBox(); renderBankBox(); renderDocsBox().catch(() => {}); renderAvailBox().catch(() => {}); renderTimeOffBox($("#toBox")).catch(() => {}); renderCalSync($("#calBox")).catch(() => {}); renderMfaBox().catch(() => {}); if (admin) { renderProblemBox().catch(() => {}); renderAuditBox().catch(() => {}); bindLogoBox(sc); bindThemeBox(sc); }
   $("#bkJson").onclick = () => backupJSON(bm); if ($("#bkEvery")) bindBackupBox();
   $("#bkCsv").onclick = () => reportCSV(bm);
@@ -11674,8 +11691,8 @@ function OPEN_ALL() { const v = !!((window.__CKR_TEST || window.__CKR_OPENALL) &
 function compactAlerts(bx) { if (OPEN_ALL()) return; const rows = [...bx.querySelectorAll(".mxw, .bknag, .remind")].filter(r => !r.closest(".mxw") || r.matches(".mxw")); if (rows.length <= 3) return; const urgent = r => r.matches(".red, .hqalert, .ofl, .slal") || !!r.querySelector(".red"), keep = new Set(rows.filter(urgent)); rows.forEach(r => { if (keep.size < 3) keep.add(r); }); const hid = rows.filter(r => !keep.has(r)); if (!hid.length) return; hid.forEach(r => r.hidden = true);
   const b = document.createElement("button"); b.className = "btn ghost xs alertmore"; b.textContent = `Show ${hid.length} more`; b.onclick = () => { rows.forEach(r => r.hidden = false); b.remove(); }; bx.appendChild(b); }
 /* ---------- School tab: split into short pages so nothing is buried ---------- */
-const SCT = [["you", "You"], ["logbook", "Logbook"], ["school", "School"], ["setup", "Set-up"], ["people", "People"], ["content", "Questions & documents"]];
-function schoolTabsHtml(admin) { const cur = store.get("ckr:sct", admin ? "school" : "you"); return `<nav class="segtabs scnav" role="tablist">${SCT.filter(([k]) => (admin || anySet() || k !== "setup") && (k !== "logbook" || caps().teach)).map(([k, t]) => `<button role="tab" data-sct-go="${k}" class="${cur === k ? "on" : ""}">${t}</button>`).join("")}</nav>`; }
+const SCT = [["you", "You"], ["logbook", "Logbook"], ["records", "Records & currency"], ["school", "School"], ["setup", "Set-up"], ["people", "People"], ["content", "Questions & documents"]];
+function schoolTabsHtml(admin) { const cur = store.get("ckr:sct", admin ? "school" : "you"); return `<nav class="segtabs scnav" role="tablist">${SCT.filter(([k]) => (admin || anySet() || k !== "setup") && (k !== "logbook" || caps().teach) && (k !== "records" || caps().teach)).map(([k, t]) => `<button role="tab" data-sct-go="${k}" class="${cur === k ? "on" : ""}">${t}</button>`).join("")}</nav>`; }
 function bindSchoolTabs(el, admin) {
   let cur = store.get("ckr:sct", admin ? "school" : "you"); if (!admin && !anySet() && cur === "setup") cur = "you";
   const show = k => { el.querySelectorAll(".sct").forEach(d => d.hidden = d.dataset.sct !== k); el.querySelectorAll("[data-sct-go]").forEach(b => b.classList.toggle("on", b.dataset.sctGo === k)); store.set("ckr:sct", k); if (k === "logbook" && $("#myLb")) { renderLogbook($("#myLb")); renderMyPrior($("#myPrior")); } };
@@ -17043,7 +17060,7 @@ const frOpts = f => (Array.isArray(f.options) && f.options.length ? f.options : 
 const frWhen = f => `${new Date(f.day + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}${f.start_time ? " · " + hhmm(ofStart(f).toISOString()) + "–" + hhmm(ofEnd(f).toISOString()) : " · any time"}`;
 // who can fly it: saved availability, students they already have, time off, and what's already on their schedule then
 function frWho(f, bks) { const ranked = callList(f), ins = MEMBERS.filter(TEACH), s = f.start_time ? ofStart(f) : null, e = f.start_time ? ofEnd(f) : null, dow = dowOf(f.day), slot = slotOf(f.start_time);
-  const off = m => (typeof TOFF !== "undefined" ? TOFF : []).find(t => t.user_id === m.user_id && t.status !== "declined" && t.starts <= f.day && t.ends >= f.day && (t.part === "all" || !slot || (t.part === "am" ? slot === "am" : slot !== "am")));
+  const off = m => ((typeof TOFF !== "undefined" && TOFF) || []).find(t => t.user_id === m.user_id && t.status !== "declined" && t.starts <= f.day && t.ends >= f.day && (t.part === "all" || !slot || (t.part === "am" ? slot === "am" : slot !== "am")));
   const clash = m => s ? bks.find(b => b.instructor_id === m.user_id && b.status !== "cancelled" && new Date(b.starts) < e && new Date(b.ends) > s) : null;
   const yes = [], no = [];
   ins.forEach(m => { const c = clash(m), t = off(m), r = ranked.find(z => z.m.user_id === m.user_id);
@@ -17109,14 +17126,83 @@ function ofFlights(body) {
     if (pro && !stu) await SB.from("prospects").update({ status: "booked", next_at: opts[0].day }).eq("id", pro);
     b.disabled = false; await loadOffice(); renderOffice(true); };
 }
+/* ---- an instructor's own records and currency (Part 71): they keep them, the office sees and can fix them ---- */
+const IQ_RAT = [["cfi", "CFI"], ["cfii", "CFII"], ["mei", "MEI"]], IQ_MED = [["1", "First class"], ["2", "Second class"], ["3", "Third class"], ["basic", "BasicMed"]];
+async function loadIq(uid) { const { data, error } = await SB.from("instructor_quals").select("*").eq("school_id", school().id).eq("user_id", uid).maybeSingle(); if (error) throw error; return (data && data.data) || {}; }
+// one row per record: name, state (cur / due / late / need), what it says, the rule
+function iqRows(d, meta) { const t = today(), out = [], dd = x => new Date(String(x).slice(0, 10) + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  const st = (due, soon) => !due ? "need" : due < t ? "late" : daysTo(due) <= soon ? "due" : "cur";
+  const c = { ...(d.cfi || {}) }; if (meta && !c.no && meta.cfi) { c.no = meta.cfi; c.kind = meta.cfiKind; c.date = meta.cfiDate; }
+  const cDue = c.date ? lastOfMonth(c.date + "-01", 0) : "", rat = (c.ratings || []).map(k => (IQ_RAT.find(z => z[0] === k) || ["", k])[1]).join(", ");
+  out.push({ k: "cfi", name: "Flight instructor certificate", st: st(cDue, 90), sub: cDue ? `${c.no ? "#" + esc(c.no) + " · " : ""}${rat ? esc(rat) + " · " : ""}${c.kind === "re" ? "recent experience through" : "expires"} ${esc(dd(cDue))}` : "Not entered", why: "61.197" });
+  const m = d.med || {}; out.push({ k: "med", name: m.cls === "basic" ? "BasicMed" : "Medical", st: st(m.exp, 30), sub: m.exp ? `${m.cls && m.cls !== "basic" ? esc((IQ_MED.find(z => z[0] === m.cls) || ["", ""])[1]) + " · " : ""}${m.exp < t ? "expired" : "good until"} ${esc(dd(m.exp))}` : "Not entered", why: m.cls === "basic" ? "68" : "61.23" });
+  const fr = d.fr ? lastOfMonth(d.fr, 24) : ""; out.push({ k: "fr", name: "Flight review", st: st(fr, 60), sub: fr ? `last ${esc(dd(d.fr))} · ${fr < t ? "was due" : "good until"} ${esc(dd(fr))}` : "Not entered", why: "61.56" });
+  const cu = d.cur || {}, d90 = x => x ? addDays(x, 90) : "";
+  out.push({ k: "day", name: "Passengers: takeoffs and landings", st: st(d90(cu.day), 14), sub: cu.day ? `3 done by ${esc(dd(cu.day))} · ${d90(cu.day) < t ? "lapsed" : "current until"} ${esc(dd(d90(cu.day)))}` : "Not entered", why: "61.57(a)" });
+  out.push({ k: "night", name: "Passengers at night: full-stop landings", st: st(d90(cu.night), 14), sub: cu.night ? `3 done by ${esc(dd(cu.night))} · ${d90(cu.night) < t ? "lapsed" : "current until"} ${esc(dd(d90(cu.night)))}` : "Not entered", why: "61.57(b)" });
+  if (cu.inst || (c.ratings || []).includes("cfii")) { const iu = cu.inst ? lastOfMonth(cu.inst, 6) : ""; out.push({ k: "inst", name: "Instrument: 6 approaches, holding, tracking", st: st(iu, 30), sub: cu.inst ? `met ${esc(dd(cu.inst))} · ${iu < t ? "lapsed" : "current through"} ${esc(dd(iu))}` : "Not entered", why: "61.57(c)" }); }
+  (d.other || []).filter(o => o && o.name).forEach((o, i) => out.push({ k: "o" + i, name: o.name, st: st(o.exp, 30), sub: o.exp ? `${o.exp < t ? "expired" : "good until"} ${esc(dd(o.exp))}` : "No date", why: "" }));
+  return out; }
+const iqSum = rows => { const late = rows.filter(r => r.st === "late").length, due = rows.filter(r => r.st === "due").length, need = rows.filter(r => r.st === "need").length; return { late, due, need }; };
+function iqStatusHtml(rows) { return `<div class="iqlist">${rows.map(r => needRow(r.name, r.st, r.sub + (r.why ? ` <span class="iqwhy">${r.why === "68" ? "Part 68" : "14 CFR " + r.why}</span>` : ""))).join("")}</div>`; }
+function iqEditorHtml(d, meta) { const c = { ...(d.cfi || {}) }; if (meta && !c.no && meta.cfi) { c.no = meta.cfi; c.kind = meta.cfiKind; c.date = meta.cfiDate; } const m = d.med || {}, cu = d.cur || {};
+  return `<div class="iqed"><fieldset><legend>Flight instructor certificate</legend><div class="sgrid"><label class="meta">Certificate number<input id="iqNo" class="f" maxlength="20" value="${esc(c.no || "")}"></label>
+      <label class="meta">Date on your certificate<span class="row" style="gap:6px;flex-wrap:nowrap"><select id="iqKind" class="f">${[["exp", "Expires"], ["re", "Recent experience through"]].map(([k, n]) => `<option value="${k}" ${(c.kind || "exp") === k ? "selected" : ""}>${n}</option>`).join("")}</select><input id="iqDate" class="f" type="month" value="${esc(c.date || "")}"></span></label></div>
+      <div class="row iqrat">${IQ_RAT.map(([k, n]) => `<label class="ckl"><input type="checkbox" data-iqr="${k}" ${(c.ratings || []).includes(k) ? "checked" : ""}> <span>${n}</span></label>`).join("")}</div></fieldset>
+    <fieldset><legend>Medical</legend><div class="sgrid"><label class="meta">Kind<select id="iqMc" class="f"><option value="">Pick one</option>${IQ_MED.map(([k, n]) => `<option value="${k}" ${m.cls === k ? "selected" : ""}>${n}</option>`).join("")}</select></label><label class="meta">Good until<input id="iqMe" class="f" type="date" value="${esc(m.exp || "")}"></label></div></fieldset>
+    <fieldset><legend>Flight review</legend><label class="meta">Date of your last one<input id="iqFr" class="f" type="date" value="${esc(d.fr || "")}"></label><p class="meta iqhint">A checkride for a new certificate or rating counts too (61.56(d)). Good for 24 calendar months.</p></fieldset>
+    <fieldset><legend>Currency</legend><p class="meta iqhint">The date you finished each one. Landings in flights you teach usually aren't yours, so the app doesn't count them for you.</p><div class="sgrid">
+      <label class="meta">3 takeoffs and landings done by<input id="iqCd" class="f" type="date" value="${esc(cu.day || "")}"></label><label class="meta">3 night full-stop landings done by<input id="iqCn" class="f" type="date" value="${esc(cu.night || "")}"></label>
+      <label class="meta">Instrument (6 approaches, holding, tracking) met on<input id="iqCi" class="f" type="date" value="${esc(cu.inst || "")}"></label></div></fieldset>
+    <fieldset><legend>Other dated items</legend><p class="meta iqhint">For example TSA security awareness training, insurance, a company checkout.</p><div id="iqOth">${(d.other || []).map(o => iqOthRow(o)).join("")}</div><button type="button" class="btn xs" id="iqAddO">+ Add an item</button></fieldset></div>`; }
+const iqOthRow = o => `<div class="iqoth"><input class="f" data-iqon list="iqOL" maxlength="60" placeholder="What" value="${esc((o || {}).name || "")}"><input class="f" type="date" data-iqoe value="${esc((o || {}).exp || "")}" aria-label="Good until"><button type="button" class="btn ghost xs" data-iqox>Remove</button></div><datalist id="iqOL"><option value="TSA security awareness training"><option value="Insurance"><option value="Company checkout"><option value="Instrument proficiency check"></datalist>`;
+function iqRead(box) { const v = id => (box.querySelector("#" + id) || {}).value || "";
+  return { cfi: { no: v("iqNo").trim().slice(0, 20), kind: v("iqKind"), date: v("iqDate"), ratings: [...box.querySelectorAll("[data-iqr]:checked")].map(c => c.dataset.iqr) }, med: { cls: v("iqMc"), exp: v("iqMe") }, fr: v("iqFr"),
+    cur: { day: v("iqCd"), night: v("iqCn"), inst: v("iqCi") }, other: [...box.querySelectorAll(".iqoth")].map(r => ({ name: cleanTitle(r.querySelector("[data-iqon]").value).slice(0, 60), exp: r.querySelector("[data-iqoe]").value })).filter(o => o.name).slice(0, 20) }; }
+function bindIqEditor(box) { const wire = () => box.querySelectorAll("[data-iqox]").forEach(b => b.onclick = () => { b.closest(".iqoth").remove(); }); wire();
+  box.querySelector("#iqAddO").onclick = () => { box.querySelector("#iqOth").insertAdjacentHTML("beforeend", iqOthRow({})); wire(); }; }
+async function saveIq(uid, d) { const { error } = await SB.from("instructor_quals").upsert({ school_id: school().id, user_id: uid, data: d, updated_at: new Date().toISOString() });
+  if (error) throw new Error(/instructor_quals|schema cache|does not exist/i.test(error.message || "") ? "Records need the latest database update (Part 71)." : errText(error));
+  if (uid === ME && d.cfi && (d.cfi.no || d.cfi.date)) { try { await saveProfile2({ cfi: d.cfi.no, cfiKind: d.cfi.kind || "exp", cfiDate: d.cfi.date }); } catch (e) {} } }
+// the instructor's own page (School → Records & currency), and the same page opened by the office for one instructor
+async function renderIqBox(box, uid, edit) { let d = {}, err = null; try { d = await loadIq(uid); } catch (e) { err = e; } if (!box.isConnected) return; const mine = uid === ME, meta = mine ? MYMETA : null, nm = mine ? "Your" : esc((mname(uid) || "Their").split(" ")[0]) + "'s";
+  if (err) { box.innerHTML = `<p class="meta">${/instructor_quals|schema cache|does not exist/i.test(err.message || "") ? "Records need the latest database update (Part 71)." : esc(errText(err))}</p>`; return; }
+  const rows = iqRows(d, meta), sm = iqSum(rows);
+  box.innerHTML = `<section class="tbsec"><div class="tb2head"><div><h3 class="sect">${nm} records and currency</h3><p class="meta">${sm.late ? `<b class="badc">${sm.late} expired or lapsed.</b> ` : ""}${sm.due ? `${sm.due} coming due. ` : ""}${!sm.late && !sm.due && !sm.need ? "Everything is current. " : ""}${mine ? "The office can see these too." : "Kept by the instructor; you can fix them here."}</p></div><button type="button" class="btn ${edit ? "" : "pri"} xs" id="iqEdit">${edit ? "Done" : "Update"}</button></div>
+    <div class="iqbody">${edit ? `${iqEditorHtml(d, meta)}<div class="row" style="margin-top:10px"><button type="button" class="btn pri" id="iqSave">Save</button><button type="button" class="btn ghost" id="iqCancel">Cancel</button><span class="meta" id="iqMsg"></span></div>` : iqStatusHtml(rows)}</div></section>`;
+  box.querySelector("#iqEdit").onclick = () => renderIqBox(box, uid, !edit);
+  if (edit) { bindIqEditor(box); box.querySelector("#iqCancel").onclick = () => renderIqBox(box, uid, false);
+    box.querySelector("#iqSave").onclick = async e => { const b = e.target; b.disabled = true; try { await saveIq(uid, iqRead(box)); bkToast("Saved."); renderIqBox(box, uid, false); } catch (x) { b.disabled = false; box.querySelector("#iqMsg").textContent = x.message; } }; } }
 function ofInstructors(body) {
-  const counts = {}; OF.roster.forEach(r => { (counts[r.instructor] = counts[r.instructor] || []).push(r.name); });
-  body.innerHTML = `<div class="ofgrid">${MEMBERS.filter(TEACH).map(m => { const av = ((OF.avail.find(a => a.user_id === m.user_id) || {}).data) || {}, st = counts[m.user_id] || [];
-    return `<div class="ofcard"><span class="sk">${esc(ROLE_NAMES[m.role])}</span><h3 style="margin:0">${esc(m.display_name)}</h3>
-      <p class="meta" style="margin:2px 0 6px">${st.length}${+av.cap ? " of " + (+av.cap) : ""} student${st.length === 1 ? "" : "s"}${+av.minFlight ? " · flights of " + fmtH(+av.minFlight) + "+" : ""}</p>
-      ${availGridHtml(av, true)}
-      ${(av.wants || []).length ? `<p style="margin:6px 0 0"><b>Wants:</b> ${esc(av.wants.map(w => (AV_WANTS.find(z => z[0] === w) || ["", w])[1]).join(", "))}</p>` : ""}${av.note ? `<p class="meta" style="margin:4px 0 0">${esc(av.note)}</p>` : ""}
-      ${st.length ? `<p class="meta" style="margin:6px 0 0">Teaches: ${esc(st.join(", "))}</p>` : ""}</div>`; }).join("") || `<p class="meta">No instructors yet.</p>`}</div>`;
+  const ins = MEMBERS.filter(TEACH), byIns = {}; OF.roster.forEach(r => { (byIns[r.instructor] = byIns[r.instructor] || []).push(r); });
+  const t = today(), wk0 = t, wk1 = addDays(t, 7);
+  const card = (m, bks) => { const av = ((OF.avail.find(a => a.user_id === m.user_id) || {}).data) || {}, st = (byIns[m.user_id] || []).sort((a, b) => a.name.localeCompare(b.name)), cap = +av.cap || 0;
+    const mine = bks.filter(b => b.instructor_id === m.user_id && b.status === "booked"), hrs = mine.reduce((n, b) => n + (new Date(b.ends) - new Date(b.starts)) / 36e5, 0), nx = mine.filter(b => new Date(b.ends) > new Date()).sort((a, b) => a.starts.localeCompare(b.starts))[0];
+    const off = ((typeof TOFF !== "undefined" && TOFF) || []).filter(z => z.user_id === m.user_id && z.status !== "declined" && z.ends >= t).sort((a, b) => a.starts.localeCompare(b.starts))[0];
+    const wants = (av.wants || []).map(w => (AV_WANTS.find(z => z[0] === w) || ["", w])[1]), iq = IQ[m.user_id], iqr = iq ? iqRows(iq) : null, iqs = iqr ? iqSum(iqr) : null;
+    return `<section class="tbsec incard"><div class="inhead">${avatar(m.display_name || "?")}<div class="inname"><b>${esc(m.display_name || "Instructor")}</b><span class="meta">${esc(ROLE_NAMES[m.role] || "Instructor")}${m.user_id === ME ? " · you" : ""}</span></div>
+        <div class="inacts">${iqs && iqs.late ? `<span class="tag t-rose">${iqs.late} expired</span>` : ""}${iqs && iqs.due ? `<span class="tag t-amber">${iqs.due} due soon</span>` : ""}${off ? `<span class="tag t-amber">Off ${esc(fmtD(off.starts))}${off.ends !== off.starts ? "–" + esc(fmtD(off.ends)) : ""}</span>` : ""}<button type="button" class="btn xs" data-iqopen="${esc(m.user_id)}">Records</button><button type="button" class="btn xs" data-inav="${esc(m.user_id)}">Edit hours</button></div></div>
+      <div class="inbody"><div class="inleft">
+        <div class="instats"><div><span class="meta">Students</span><b>${st.length}${cap ? ` <span class="meta">of ${cap}</span>` : ""}</b>${cap ? `<i class="inbar"><i style="width:${Math.min(100, Math.round(st.length / cap * 100))}%" class="${st.length >= cap ? "full" : ""}"></i></i>` : ""}</div>
+          <div><span class="meta">Next 7 days</span><b>${fmtH(hrs)} h</b><span class="meta">${mine.length} booking${mine.length === 1 ? "" : "s"}</span></div>
+          <div><span class="meta">Next up</span><b class="innext">${nx ? `${esc(new Date(nx.starts).toLocaleDateString(undefined, { weekday: "short" }))} ${hhmm(nx.starts)}` : "–"}</b><span class="meta">${nx ? esc(nx.who || BK_KIND[nx.kind] || "") : "nothing booked"}</span></div>
+          <div><span class="meta">Shortest flight</span><b>${+av.minFlight ? fmtH(+av.minFlight) + " h" : "any"}</b><span class="meta">they'll take</span></div></div>
+        ${wants.length ? `<div class="inrow"><span class="meta">Wants</span><span>${wants.map(w => `<span class="tag t-blue">${esc(w)}</span>`).join("")}</span></div>` : ""}
+        ${av.note ? `<div class="inrow"><span class="meta">Note</span><span>${esc(av.note)}</span></div>` : ""}
+        <div class="inrow"><span class="meta">Records</span><span>${iqr ? iqr.filter(r => r.st !== "need" || ["cfi", "med", "fr"].includes(r.k)).map(r => `<span class="tag ${{ cur: "t-green", due: "t-amber", late: "t-rose", need: "t-unconf" }[r.st]}" title="${esc(r.sub.replace(/<[^>]+>/g, ""))}">${esc(r.name.replace(/^Passengers: takeoffs and landings$/, "Day currency").replace(/^Passengers at night: full-stop landings$/, "Night currency").replace(/^Instrument: .*/, "Instrument currency").replace(/^Flight instructor certificate$/, "CFI"))}${r.st === "need" ? " · not entered" : r.st === "late" ? " · expired" : r.st === "due" ? " · due soon" : ""}</span>`).join("") : `<span class="meta">Not entered yet</span>`}</span></div>
+        <div class="inrow"><span class="meta">Teaches</span><span>${st.map(r => `<button type="button" class="tag inst" data-ofstu="${esc(r.student_id)}">${esc(r.name)}</button>`).join("") || `<span class="meta">No students yet</span>`}</span></div></div>
+      <div class="inright"><span class="meta">When they fly</span>${av.blocks ? `<table class="ingrid"><thead><tr><th></th>${DAYS.map(d => `<th>${d}</th>`).join("")}</tr></thead><tbody>${SLOTS.map(([k, n]) => `<tr><th>${n}</th>${DAYS.map(d => { const v = ((av.blocks || {})[d] || {})[k] || ""; return `<td><span class="inc ${v}" title="${esc(d + " " + n.toLowerCase() + ": " + (AV_SYM[v] || ["", "Not set"])[1])}">${(AV_SYM[v] || ["", ""])[0]}</span></td>`; }).join("")}</tr>`).join("")}</tbody></table>
+        <p class="meta inleg"><span class="inc pref">✓</span> Preferred <span class="inc ok">~</span> Only if needed <span class="inc no">✕</span> Not available <span class="inc"></span> Not set</p>` : `<p class="meta">Hasn't set their hours yet. Tap <b>Edit hours</b> to set them.</p>`}</div></div></section>`; };
+  let IQ = {};
+  const draw = bks => { body.innerHTML = `<p class="meta tbintro">${ins.length} instructor${ins.length === 1 ? "" : "s"}. Hours, students and what's booked in the next 7 days. Tap a student to open them, or <b>Edit hours</b> to change when someone flies.</p>${ins.map(m => card(m, bks)).join("") || `<section class="tbsec"><p class="meta tbnote">No instructors yet.</p></section>`}`;
+    body.querySelectorAll("[data-ofstu]").forEach(b => b.onclick = () => openOfficeStudent(b.dataset.ofstu));
+    body.querySelectorAll("[data-iqopen]").forEach(b => b.onclick = () => { const el = $("#shareBody"); el.innerHTML = `<div id="iqDlg"><p class="meta">Loading…</p></div><div class="row" style="margin-top:10px"><button class="btn" data-close>Close</button></div>`; $("#shareDlg").classList.add("on");
+      el.querySelector("[data-close]").onclick = () => { $("#shareDlg").classList.remove("on"); el.innerHTML = ""; ofInstructors(body); }; renderIqBox($("#iqDlg"), b.dataset.iqopen); });
+    body.querySelectorAll("[data-inav]").forEach(b => b.onclick = () => { AV_WHO = b.dataset.inav; const el = $("#shareBody");
+      el.innerHTML = `<div id="availBox"><p class="meta">Loading…</p></div><div class="row" style="margin-top:10px"><button class="btn" data-close>Close</button></div>`; $("#shareDlg").classList.add("on");
+      el.querySelector("[data-close]").onclick = async () => { $("#shareDlg").classList.remove("on"); el.innerHTML = ""; await loadOffice(); renderOffice(true); }; renderAvailBox(); }); };
+  draw([]);
+  (async () => { let bks = []; try { const { data } = await SB.from("bookings").select("*").eq("school_id", school().id).gte("starts", localIso(wk0)).lt("starts", localIso(wk1)); bks = data || []; } catch (e) {} try { await loadTimeOff(); } catch (e) {} try { const { data } = await SB.from("instructor_quals").select("*").eq("school_id", school().id); IQ = Object.fromEntries((data || []).map(r => [r.user_id, r.data || {}])); } catch (e) {} if (body.isConnected) draw(bks); })();
 }
 const AV_SYM = { pref: ["✓", "Preferred"], ok: ["~", "Only if needed"], no: ["✕", "Not available"] };
 function availGridHtml(av, ro) {
