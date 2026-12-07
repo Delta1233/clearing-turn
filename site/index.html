@@ -2853,6 +2853,13 @@ html body .tptools>label{display:flex!important;flex-direction:row!important;ali
 .pp2x{display:flex;gap:14px}.pp2rm{color:#b42318!important}
 .pp2how{margin-top:12px}.pp2how summary{cursor:pointer;font-size:13.5px;color:#4f46e5}.pp2how p{max-width:80ch}
 @media (max-width:720px){.pp2{grid-template-columns:36px 1fr;gap:8px 12px}.pp2c,.pp2x{grid-column:2}}
+html body header.top>#passTop{display:inline-flex!important;align-items:center!important;gap:6px!important;width:auto!important;max-width:none!important;min-width:0!important;height:38px!important;padding:0 14px!important;margin:0 4px 0 0!important;border-radius:999px!important;border:0!important;background:#E8590C!important;color:#fff!important;font:600 14px/1 inherit!important;cursor:pointer;white-space:nowrap;flex:none!important;position:static!important;order:2!important}
+html body header.top>#passTop:hover{background:#cf4f0a!important}html body header.top>#passTop[hidden]{display:none!important}
+html body header.top>#passTop::before,html body header.top>#passTop::after{display:none!important;content:none!important}html body header.top>#passTop svg{width:16px!important;height:16px!important;color:#fff!important}
+@media (max-width:700px){html body header.top>#passTop{padding:0!important;width:38px!important;justify-content:center!important}html body header.top>#passTop span{display:none!important}}
+.pskinds{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.pskind{min-height:40px;border:1px solid #d9dce3;border-radius:10px;background:#fff;font:600 14px inherit;cursor:pointer}.pskind.on{background:#4f46e5;border-color:#4f46e5;color:#fff}
+.psto{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}.pstoi{display:flex;gap:8px;align-items:center;border:1px solid #e3e5ea;border-radius:10px;padding:7px 10px;cursor:pointer;font-size:14px}.pstoi input{accent-color:#4f46e5}.pstoi:has(input:checked){border-color:#4f46e5;background:#f3f2ff}.pstoi small{display:block;color:#6b7280;font-size:12px}
+@media (max-width:480px){.pskinds{grid-template-columns:repeat(2,1fr)}}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -2885,6 +2892,7 @@ html body .tptools>label{display:flex!important;flex-direction:row!important;ali
 <body>
 <header class="top">
   <h1 class="logo"><a href="#dashboard" aria-label="Clearing Turn: dashboard"><svg class="lgsw" viewBox="0 0 480 96" aria-hidden="true"><path d="M14,86 Q236,-14 430,58" fill="none" stroke="#E8590C" stroke-width="7" stroke-linecap="round" stroke-dasharray="12 10"/><g transform="translate(446,64) rotate(111) scale(1.25)"><path d="M0,-18 C1.6,-18 2.6,-16 2.6,-13 L2.6,-5 L19,3 L19,7 L2.6,3 L2.6,11 L7,14.5 L7,17 L0,15.5 L-7,17 L-7,14.5 L-2.6,11 L-2.6,3 L-19,7 L-19,3 L-2.6,-5 L-2.6,-13 C-2.6,-16 -1.6,-18 0,-18 Z" fill="currentColor"/></g></svg><span>CLEARING TURN</span></a></h1>
+  <button type="button" class="passtop" id="passTop" hidden title="Pass it on: a student's question, a reschedule, a squawk"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Pass it on</span></button>
   <button type="button" class="topreq" id="reqTop" hidden>Requests</button>
   <button type="button" class="topreq topsearch" id="searchTop" hidden aria-label="Find (Ctrl+K)" title="Find (Ctrl+K)"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
   <button type="button" class="themebtn bellbtn" id="bellBtn" hidden aria-label="Notices"></button>
@@ -4201,7 +4209,8 @@ function visibleStudents() { return STUDENTS.filter(x => !x.archived).sort((a, b
 const ckrStageMap = () => store.get("ckr:ckrStage", {});
 function setCkrStage(sid, on) { const m = ckrStageMap(); if (!!m[sid] === !!on) return; if (on) m[sid] = 1; else delete m[sid]; store.set("ckr:ckrStage", m); paintTabs(); }
 const ckrTabOn = x => !!x && (ckrMode(x) || !!ckrStageMap()[x.id]);
-function paintTabs() { paintSchoolTheme(); try { paintWs(); } catch (e) {} const on = ckrTabOn(cur()), a = document.querySelector('.tabs a[data-v="lesson"]'), w = document.querySelector('.tabs a[data-v="weather"]'); if (a) a.hidden = !on; if (w) w.hidden = on;
+function paintTabs() { try { const pb = $("#passTop"), c = caps(), sm = document.body.classList.contains("stumode") || document.body.classList.contains("rentmode"); if (pb) { pb.hidden = !(SB && ME && school() && !sm && (c.teach || c.admin || c.office || c.maint)); pb.onclick = () => openPassOn(); } } catch (e) {}
+  paintSchoolTheme(); try { paintWs(); } catch (e) {} const on = ckrTabOn(cur()), a = document.querySelector('.tabs a[data-v="lesson"]'), w = document.querySelector('.tabs a[data-v="weather"]'); if (a) a.hidden = !on; if (w) w.hidden = on;
   // a student in checkride prep gets the Checkride tab instead of Training (never both)
   { const tr = document.querySelector('.tabs a[data-v="training"]'); if (tr && cur() && on) { tr.hidden = true; if (location.hash === "#training" && a) a.setAttribute("aria-current", "page"); } }
   const sr = typeof staffRole === "function" && school() ? staffRole() : "", ofc = document.querySelector('.tabs a[data-v="office"]'); document.body.classList.toggle("staffmode", !!sr); document.body.dataset.role = sr;
@@ -13955,14 +13964,7 @@ function openContactLog(pre) { pre = pre || {}; const def = myPref("fuDefault") 
   $("#clW").onchange = () => { $("#clDl").hidden = $("#clW").value !== "date"; }; $("#clN").focus(); }
 
 /* ---- pass a question to the right person ---- */
-function openPassOn(pre) { pre = pre || {}; const insId = pre.student_id ? ((STUDENTS.find(z => z.id === pre.student_id) || {}).createdBy || ((OF.roster || []).find(r => r.student_id === pre.student_id) || {}).instructor) : null;
-  const to = MEMBERS.filter(m => m.active !== false && m.user_id !== ME && (TEACHER(m) || m.role === "admin")).sort((a, b) => (b.user_id === insId) - (a.user_id === insId) || (a.role === "admin") - (b.role === "admin"));
-  dlgShell("Pass it on", `<p class="meta" style="margin:0">Can't answer it yourself? Send it to the right person with a note. They get a notice and answer in Requests; it stays on ${esc(pre.name || "the person")}'s record.</p>
-    <label class="meta">To<select id="poT" class="f">${to.map(m => `<option value="${esc(m.user_id)}" ${m.user_id === insId ? "selected" : ""}>${esc(m.display_name)}${m.role === "admin" ? " (owner)" : m.user_id === insId ? " (their instructor)" : ""}</option>`).join("")}</select></label>
-    <label class="meta">What they asked<textarea id="poN" class="f" rows="3" maxlength="1000" placeholder="e.g. Sam asked if he can switch to Saturday lessons and fly the 152 instead"></textarea></label>`, async () => {
-    const note = clean($("#poN").value, 1000); if (note.length < 3) throw new Error("Write the question.");
-    const { error } = await SB.rpc("pass_request", { p_school: school().id, p_to: $("#poT").value, p_note: (pre.name ? pre.name + ": " : "") + note, p_person: pre.person_id || null, p_student: pre.student_id || null });
-    if (error) throw new Error(errText(error)); bkToast("Sent. You'll see the answer in Requests."); try { await loadRequests(); paintReqBtn(); } catch (e) {} }, "Send"); }
+// (Pass it on lives with the top bar button below)
 
 /* ---- join links made for one role ---- */
 function roleInviteRoles() { const c = caps(), f = feats(), k = settingsOf().kind, out = [["student", "Student"]];
@@ -14090,6 +14092,42 @@ async function squawksHtml(a) {
     <button class="btn xs" data-sqnew="${esc(a.dbId)}">Report a problem</button></div>`;
 }
 let SQPH = {}, MEPH = () => null;
+/* ---------- Pass it on: catch what a student says on the ramp and send it to whoever deals with it ---------- */
+const PASS_KINDS = [["reschedule", "Reschedule"], ["question", "Question"], ["squawk", "Squawk"], ["message", "Message"]];
+async function openPassOn(pre) { pre = pre || {}; let kind = pre.kind || (pre.student_id || pre.person_id ? "question" : "reschedule");
+  let ppl = []; try { ppl = await schedPeople(); } catch (e) {}
+  const byId = new Map(); STUDENTS.filter(x => !x.archived).forEach(x => byId.set(x.id, { id: x.id, name: x.name, createdBy: x.createdBy })); (ppl || []).forEach(r => { if (!r || !r.id || byId.has(r.id)) return; const m = MEMBERS.find(z => z.user_id === r.instructor || (r.instructor && z.display_name === r.instructor)); byId.set(r.id, { id: r.id, name: r.name, createdBy: m ? m.user_id : null }); });
+  const staff = MEMBERS.filter(m => m.active !== false && m.user_id !== ME), stus = [...byId.values()].filter(x => x.name).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  const isOff = m => m.role === "office" || (m.also || []).includes("office"), isAdm = m => m.role === "admin", isMx = m => m.role === "maintenance" || (m.also || []).includes("maintenance");
+  const roleOf = m => isAdm(m) ? "Owner" : m.role === "office" ? "Office" : m.role === "maintenance" ? "Maintenance" : m.can_edit_syllabus ? "Chief instructor" : "Instructor";
+  dlgShell("Pass it on", `<p class="meta" style="margin:0">Catch it now, while ${pre.name ? esc(pre.name) + " is" : "the student's"} in front of you. The person you pick gets a notice straight away and answers it in Requests.</p>
+    <div class="pskinds" role="radiogroup" aria-label="What is it">${PASS_KINDS.map(([k, n]) => `<button type="button" class="pskind" role="radio" data-pk="${k}">${n}</button>`).join("")}</div>
+    <div id="psSq" hidden><p class="meta" style="margin:0">Squawks go to maintenance through the airplane's own write-up, so they show on the Fleet page too.</p></div>
+    <div id="psMain" style="display:grid;gap:8px">
+    ${pre.person_id && !pre.student_id ? `<p class="meta" style="margin:0">About <b>${esc(pre.name || "")}</b></p><select id="psStu" hidden><option value=""></option></select>` : `<label class="meta">Which student<select id="psStu" class="f">`}<option value="">Not about a student</option>${pre.person_id && !pre.student_id ? "" : `${stus.map(x => `<option value="${esc(x.id)}" ${pre.student_id === x.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>`}
+    <label class="meta">What did they say?<textarea id="psT" class="f" rows="3" maxlength="450" placeholder="e.g. Can't make Thursday at 9, could do Friday afternoon"></textarea></label>
+    <div><p class="meta" style="margin:0 0 6px">Who deals with it</p><div class="psto">${staff.length ? staff.map(m => `<label class="pstoi"><input type="radio" name="psTo" value="${esc(m.user_id)}"> <span>${esc(m.display_name || "Staff")}<small>${roleOf(m)}</small></span></label>`).join("") : `<span class="meta">No one else at the school yet.</span>`}</div></div>
+    <label class="meta" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="psU" style="width:18px;height:18px"> Needs an answer today</label></div>`, async () => {
+    if (kind === "squawk") { $("#shareDlg").classList.remove("on"); const acs = acList().filter(a => a.dbId && a.tail); if (!acs.length) throw new Error("There are no airplanes set up yet."); setTimeout(() => pickPlane(acs, "Write up a squawk on", a => openSquawkReport(a, () => { if (location.hash === "#aircraft") renderAircraft(); })), 50); return false; }
+    const toI = document.querySelector(".psto input:checked"), t = clean($("#psT").value, 900), x = stus.find(z => z.id === $("#psStu").value);
+    if (t.length < 3) throw new Error("Write down what they said."); if (!toI) throw new Error("Pick who deals with it.");
+    const kn = PASS_KINDS.find(z => z[0] === kind)[1], who = x ? x.name : pre.name || "";
+    const note = `${kn}${who ? " · " + who : ""}${$("#psU").checked ? " (needs an answer today)" : ""}: ${t}`;
+    const { error } = await SB.rpc("pass_request", { p_school: school().id, p_to: toI.value, p_note: note, p_person: pre.person_id || null, p_student: x ? x.id : (pre.student_id || null) });
+    if (error) throw new Error(errText(error));
+    bkToast(`Sent to ${esc(String((MEMBERS.find(m => m.user_id === toI.value) || {}).display_name || "them").split(" ")[0])}. You'll see the answer in Requests.`); try { await loadRequests(); } catch (e) {}
+  }, "Send");
+  const pickTo = () => { const x = stus.find(z => z.id === $("#psStu").value), cfi = x && x.createdBy && x.createdBy !== ME ? x.createdBy : null, off = staff.filter(isOff), adm = staff.filter(isAdm);
+    let want = []; if (kind === "reschedule") want = off.length ? off.map(m => m.user_id) : cfi ? [cfi] : adm.map(m => m.user_id);
+    else if (kind === "question") want = cfi ? [cfi] : (off.length ? off : adm).map(m => m.user_id);
+    document.querySelectorAll(".psto input").forEach(i => i.checked = want[0] === i.value); };
+  const paint = () => { document.querySelectorAll(".pskind").forEach(b => { const on = b.dataset.pk === kind; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+    $("#psSq").hidden = kind !== "squawk"; $("#psMain").hidden = kind === "squawk"; $("#dsSave").textContent = kind === "squawk" ? "Pick the airplane" : "Send";
+    $("#psT").placeholder = kind === "reschedule" ? "e.g. Can't make Thursday at 9, could do Friday afternoon" : kind === "question" ? "e.g. Does my medical need to be done before solo?" : "e.g. Left a headset in the office"; if (kind !== "message") pickTo(); };
+  document.querySelectorAll(".pskind").forEach(b => b.onclick = () => { kind = b.dataset.pk; paint(); });
+  $("#psStu").onchange = () => { if (kind !== "message") pickTo(); };
+  paint(); setTimeout(() => { try { $("#psT").focus(); } catch (e) {} }, 60);
+}
 function openSquawkReport(a, then, renter) { const get = {};
   dlgShell(`Report a problem: ${esc(a.tail || "")}`, `<p class="meta" style="margin:0">Maintenance sees it right away. Reporting doesn't ground the airplane; say if you think it isn't safe.</p>
     <label class="meta">Which part of the airplane<select id="sqS" class="f">${SQ_SYS.map(z => `<option>${esc(z)}</option>`).join("")}</select></label>
