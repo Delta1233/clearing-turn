@@ -2610,6 +2610,9 @@ select.docaud{width:auto;min-width:130px;padding:4px 8px;margin:0;font-size:13px
 .dpop .dpg button[disabled]{opacity:.3;cursor:default}.dpop .dpf{display:flex;justify-content:space-between;margin-top:8px}
 .rentnav .schdate{font-weight:700;font-size:14px;padding:4px 8px}
 .rcexp{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.rcpmore .ofmorem{left:auto;right:0}
+.balstats{align-items:center}.balstats .balfind{display:flex;align-items:center;justify-content:flex-end}.balstats .balfind input{width:100%;max-width:300px;min-height:40px}
+.balnote{margin:10px 0 0}.balrow .rmain>b{margin-right:2px}.balrow .rmain>.tag{margin-left:8px!important}
+.balrow .rpct b.balz{color:var(--mute);font-weight:600}.balmore{padding:8px 18px 12px;text-align:center}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -15838,7 +15841,7 @@ function mergeCharges(list, on) {
 async function ofBilling(body) {
   if (!feat("billing")) { body.innerHTML = `<p class="meta">Billing is off. An admin can turn it on in Set up for your operation (School tab).</p>`; return; }
   const tabs = [["tobill", "To bill"], ["balances", "Balances"], ["reports", "Reports"], ["payroll", "Payroll"], ["rates", "Rates"]];
-  body.innerHTML = `<div class="billtop"><div class="seg billseg">${tabs.map(([k, t]) => `<button data-bt="${k}" class="${BILL.tab === k ? "on" : ""}">${t}</button>`).join("")}</div>${caps().billing ? `<span class="billacts"><button type="button" class="btn" id="bgChg">Charge someone</button><button type="button" class="btn pri" id="bgPay">Record a payment</button></span>` : ""}</div><div id="billBody"><p class="meta">Loading…</p></div>`;
+  body.innerHTML = `<div class="billtop"><div class="segtabs billseg" role="tablist">${tabs.map(([k, t]) => `<button data-bt="${k}" class="${BILL.tab === k ? "on" : ""}">${t}</button>`).join("")}</div>${caps().billing ? `<span class="billacts"><button type="button" class="btn" id="bgChg">Charge someone</button><button type="button" class="btn pri" id="bgPay">Record a payment</button></span>` : ""}</div><div id="billBody"><p class="meta">Loading…</p></div>`;
   { const again = () => { OF.tb = null; ofBilling(body); }, c = $("#bgChg"), p2 = $("#bgPay"); if (c) c.onclick = () => openCharge({ then: again }); if (p2) p2.onclick = () => openPayment({ then: again }); }
   body.querySelectorAll("[data-bt]").forEach(b => b.onclick = () => { BILL.tab = b.dataset.bt; ofBilling(body); });
   const bb = $("#billBody"); if (BILL.tab === "rates") return billRates(bb); if (BILL.tab === "payroll") return billPayroll(bb); if (BILL.tab === "tobill") return billToBill(bb); if (BILL.tab === "reports") return billReports(bb);
@@ -15847,13 +15850,20 @@ async function ofBilling(body) {
   let TB = null; try { TB = await loadToBill(); } catch (e) {}
   const lastB = sid => TB ? TB.billed.filter(b => b.student_id === sid).pop() : null, toB = sid => TB ? TB.todo.filter(b => b.student_id === sid) : [];
   const q = BILL.q.toLowerCase(), rows = (data || []).filter(r => !q || r.name.toLowerCase().includes(q)).sort((a, b) => (+b.balance) - (+a.balance) || a.name.localeCompare(b.name)), owed = rows.reduce((n, r) => n + Math.max(0, +r.balance), 0);
-  const balRow = r => `<button class="rrow" data-acct="${esc(r.student_id)}"><span class="rmain"><b>${esc(r.name)}</b> <span class="tag ${+r.balance > 0.005 ? "t-rose" : "t-green"}">${+r.balance > 0.005 ? "Balance due" : "Paid up"}</span><span class="meta">charged ${money(r.charged)} · paid ${money(r.paid)}${r.last_payment ? " · last paid " + esc(fmtD(r.last_payment)) : ""}</span>
-      <span class="meta">${(() => { const lb = lastB(r.student_id), tb = toB(r.student_id); return [lb ? esc("last billed " + tbLine(lb)) : "nothing billed yet", tb.length ? `<b>${tb.length} flight${tb.length === 1 ? "" : "s"} to bill</b> (${tb.slice(0, 3).map(b => esc(new Date(b.starts).toLocaleDateString(undefined, { month: "numeric", day: "numeric" }))).join(", ")}${tb.length > 3 ? "…" : ""})` : "all flights billed"].join(" · "); })()}</span></span><span class="rpct"><b class="${+r.balance > 0 ? "badc" : ""}">${money(r.balance)}</b><span class="meta">${+r.balance > 0 ? "owes" : +r.balance < 0 ? "credit" : "even"}</span></span></button>`;
-  const due = rows.filter(r => +r.balance > 0.005), even = rows.filter(r => !(+r.balance > 0.005));
-  bb.innerHTML = `<div class="tbbar"><p class="meta">Owed to the school: <b>${money(owed)}</b>. Payments are recorded here (cash, check, Zelle, bank transfer), so there are no card fees.</p><input id="blQ" type="search" placeholder="Search by student" value="${esc(BILL.q)}"></div>
+  const dd = d => new Date(String(d).slice(0, 10) + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  const balRow = r => { const bal = +r.balance, lb = lastB(r.student_id), tb = toB(r.student_id), act = +r.charged || +r.paid;
+    return `<button class="rrow balrow" data-acct="${esc(r.student_id)}"><span class="rmain"><b>${esc(r.name)}</b>${bal < -0.005 ? `<span class="tag t-green">Credit</span>` : ""}${tb.length ? `<span class="tag t-amber">${tb.length} flight${tb.length === 1 ? "" : "s"} to bill</span>` : ""}
+      <span class="meta">${act ? `Charged ${money(r.charged)} · Paid ${money(r.paid)}${r.last_payment ? ` · Last paid ${esc(dd(r.last_payment))}` : ""}${lb ? ` · Last billed ${esc(dd(lb.starts))}` : ""}` : "No charges yet"}</span></span>
+      <span class="rpct"><b class="${bal > 0.005 ? "badc" : "balz"}">${money(Math.abs(bal) < 0.005 ? 0 : bal)}</b><span class="meta">${bal > 0.005 ? "owes" : bal < -0.005 ? "credit" : "paid up"}</span></span></button>`; };
+  const due = rows.filter(r => +r.balance > 0.005), even = rows.filter(r => !(+r.balance > 0.005)), nTb = TB ? TB.todo.length + (TB.check || []).length + (TB.verify || []).length : 0;
+  const btile = (cls, n, l, sub) => `<div class="stat ${cls}"><span class="static">${ICO.bill}</span><span class="statn">${n}</span><span class="statl">${l}</span><span class="stats">${sub}</span></div>`;
+  bb.innerHTML = `<div class="ofstats balstats">${btile("s4", money(owed), "Owed to the school", `${due.length} account${due.length === 1 ? "" : "s"}`)}${btile("s5", nTb, "Flights still to bill", nTb ? "in To bill" : "all billed")}${btile("s2", (data || []).length, "Accounts", `${(data || []).length - due.length} paid up`)}
+      <div class="balfind"><input id="blQ" type="search" placeholder="Search by name" value="${esc(BILL.q)}" aria-label="Search accounts"></div></div>
+    <p class="meta balnote">Payments are recorded here (cash, check, Zelle, bank transfer), so there are no card fees. Tap a name to see the account or record a payment.</p>
     ${!rows.length ? `<section class="tbsec"><div class="ofempty"><p class="meta">${q ? "Nobody matches that search." : "No students yet."}</p></div></section>` : ""}
-    ${due.length ? `<section class="tbsec"><div class="tb2head"><div><h3 class="sect">Balance due <span class="meta">${due.length}</span></h3><p class="meta">Tap a name to see the account or record a payment.</p></div></div><div class="roster">${due.map(balRow).join("")}</div></section>` : ""}
-    ${even.length ? `<section class="tbsec"><div class="tb2head"><div><h3 class="sect">Paid up <span class="meta">${even.length}</span></h3></div></div><div class="roster">${even.map(balRow).join("")}</div></section>` : ""}`;
+    ${due.length ? `<section class="tbsec"><div class="tb2head"><div><h3 class="sect">Balance due <span class="meta">${due.length}</span></h3></div></div><div class="roster">${due.map(balRow).join("")}</div></section>` : ""}
+    ${even.length ? `<section class="tbsec"><div class="tb2head"><div><h3 class="sect">Paid up <span class="meta">${even.length}</span></h3></div></div><div class="roster">${(q ? even : fiveOf("balEven", even)).map(balRow).join("")}</div>${!q && moreBtn("balEven", even) ? `<div class="balmore">${moreBtn("balEven", even)}</div>` : ""}</section>` : ""}`;
+  bindMore(bb, () => ofBilling(body));
   const qi = $("#blQ"); if (BILL.q) { qi.focus(); qi.setSelectionRange(qi.value.length, qi.value.length); } qi.oninput = () => { BILL.q = qi.value.slice(0, 60); clearTimeout(qi._t); qi._t = setTimeout(() => { ofBilling(body); }, 300); };
   bb.querySelectorAll("[data-acct]").forEach(b => b.onclick = () => openAccount(b.dataset.acct, (rows.find(r => r.student_id === b.dataset.acct) || {}).name, () => ofBilling(body)));
 }
