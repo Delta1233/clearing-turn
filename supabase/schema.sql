@@ -8511,7 +8511,7 @@ alter table public.schools add constraint schools_stubook_ok check (settings->'s
   and coalesce(settings->'stuBook'->>'who', 'allowed') in ('allowed', 'all') and coalesce(settings->'stuBook'->>'with', 'own') in ('own', 'any')));
 -- picking an open time sends a request for that exact time and instructor; they (and the office, if the school's lesson
 -- requests go there) are told, and booking it from the request fills in the time, length and instructor
-create or replace function public.request_open_hour(p_starts timestamptz, p_ends timestamptz, p_tz text default 'UTC', p_instructor uuid default null, p_note text default '')
+create or replace function public.request_open_hour(p_starts timestamptz, p_ends timestamptz, p_tz text default 'UTC', p_instructor uuid default null, p_note text default '', p_until date default null)
 returns uuid language plpgsql security definer set search_path = public as $$
 declare s students; ok boolean; ins uuid; rid uuid; r jsonb; dest text; txt text; tz text; m record; nm text;
 begin
@@ -8527,18 +8527,124 @@ begin
   tz := case when p_tz is not null and exists (select 1 from pg_timezone_names where name = p_tz) then p_tz else 'UTC' end;
   select display_name into nm from members where school_id = s.school_id and user_id = ins limit 1;
   dest := coalesce(r->>'reqTo', 'both');
+  if p_until is not null and (p_until <= (p_starts at time zone tz)::date or p_until > (p_starts at time zone tz)::date + 366) then raise exception 'The last date has to be after the first, and within a year.'; end if;
   txt := coalesce(nullif(trim(s.goal), '') || ' lesson', 'Lesson') || ', ' || to_char(p_starts at time zone tz, 'Dy Mon DD HH24:MI') || ' for '
-    || trim(to_char(extract(epoch from p_ends - p_starts) / 3600, 'FM990.0')) || ' h with ' || coalesce(nm, 'an instructor');
+    || trim(to_char(extract(epoch from p_ends - p_starts) / 3600, 'FM990.0')) || ' h with ' || coalesce(nm, 'an instructor')
+    || case when p_until is not null then ', every week until ' || to_char(p_until, 'Mon DD') else '' end;
   insert into requests (school_id, kind, student_id, to_role, to_user, note, meta)
     values (s.school_id, 'lesson', s.id, case when dest = 'office' then 'office' else 'instructor' end, case when dest = 'office' then null else ins end,
       left(trim('Asks for ' || txt || case when coalesce(trim(p_note), '') <> '' then '. ' || trim(p_note) else '' end), 1000),
       jsonb_build_object('slots', jsonb_build_array(jsonb_build_object('day', to_char(p_starts at time zone tz, 'YYYY-MM-DD'), 'part', 'any')),
-        'at', to_char(p_starts at time zone tz, 'YYYY-MM-DD"T"HH24:MI'), 'hours', round(extract(epoch from p_ends - p_starts) / 3600, 1), 'instructor', ins))
+        'at', to_char(p_starts at time zone tz, 'YYYY-MM-DD"T"HH24:MI'), 'hours', round(extract(epoch from p_ends - p_starts) / 3600, 1), 'instructor', ins,
+        'until', case when p_until is not null then to_char(p_until, 'YYYY-MM-DD') end))
     returning id into rid;
   for m in select user_id from members where school_id = s.school_id and active and ((dest <> 'office' and user_id = ins) or (dest <> 'instructor' and (role in ('admin', 'office') or 'office' = any(coalesce(also, '{}'))))) loop
     perform public.notify(s.school_id, m.user_id, 'request', s.name || ' asked for a lesson', left(txt, 300), jsonb_build_object('request', rid));
   end loop;
   return rid;
 end $$;
-revoke all on function public.request_open_hour(timestamptz, timestamptz, text, uuid, text) from public, anon;
-grant execute on function public.request_open_hour(timestamptz, timestamptz, text, uuid, text) to authenticated;
+drop function if exists public.request_open_hour(timestamptz, timestamptz, text, uuid, text);
+revoke all on function public.request_open_hour(timestamptz, timestamptz, text, uuid, text, date) from public, anon;
+grant execute on function public.request_open_hour(timestamptz, timestamptz, text, uuid, text, date) to authenticated;
+
+
+-- =====================================================================================
+-- Part 80: the ratings each instructor teaches (private, instrument, commercial, multi-engine, CFI, sport).
+-- Set by the owner or office, or by the instructor themselves. When students may fly with any instructor, they only see
+-- instructors who teach the rating they're working toward; their own instructor always shows, and an instructor with
+-- no ratings ticked isn't filtered out.
+-- =====================================================================================
+alter table public.members add column if not exists ratings text[] not null default '{}';
+alter table public.members drop constraint if exists members_ratings_ok;
+alter table public.members add constraint members_ratings_ok check (ratings <@ array['ppl', 'ir', 'cpl', 'me', 'cfi', 'sport']::text[]);
+create or replace function public.goal_rating(p_goal text) returns text
+language sql immutable as $$
+  select case
+    when coalesce(p_goal, '') ~* 'multi' then 'me'
+    when coalesce(p_goal, '') ~* '(flight instructor|\mcfi)' then 'cfi'
+    when coalesce(p_goal, '') ~* 'instrument' then 'ir'
+    when coalesce(p_goal, '') ~* 'commercial' then 'cpl'
+    when coalesce(p_goal, '') ~* 'sport' then 'sport'
+    when coalesce(p_goal, '') ~* '(private|recreational)' then 'ppl'
+    else null end;
+$$;
+create or replace function public.teaches_goal(p_ratings text[], p_goal text) returns boolean
+language sql immutable as $$
+  select coalesce(cardinality(p_ratings), 0) = 0 or public.goal_rating(p_goal) is null or public.goal_rating(p_goal) = any(p_ratings);
+$$;
+create or replace function public.set_member_ratings(p_school uuid, p_user uuid, p_ratings text[]) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not (p_user = auth.uid() or public.is_admin(p_school) or public.is_office(p_school)) then raise exception 'Not allowed'; end if;
+  update members set ratings = (select coalesce(array_agg(distinct r order by r), '{}') from unnest(coalesce(p_ratings, '{}')) r where r = any(array['ppl', 'ir', 'cpl', 'me', 'cfi', 'sport']))
+    where school_id = p_school and user_id = p_user;
+  if not found then raise exception 'Not found'; end if;
+end $$;
+revoke all on function public.set_member_ratings(uuid, uuid, text[]) from public, anon;
+grant execute on function public.set_member_ratings(uuid, uuid, text[]) to authenticated;
+create or replace function public.student_open_hours(p_tz text default 'UTC', p_days int default 14, p_instructor uuid default null)
+returns table (instructor_id uuid, instructor text, starts timestamptz, ends timestamptz)
+language plpgsql stable security definer set search_path = public as $$
+declare s students; st jsonb; ok boolean; mode text; ins record; av jsonb; d date; wd text; r jsonb; ws timestamptz; we timestamptz; cur timestamptz; bk record; tz text;
+  arr jsonb; pa text; pp text; pe text; pz text;
+begin
+  tz := case when p_tz is not null and exists (select 1 from pg_timezone_names where name = p_tz) then p_tz else 'UTC' end;
+  select * into s from students x where x.id = public.my_student();
+  if s.id is null then return; end if;
+  select coalesce(settings->'stuBook', '{}'::jsonb) into st from schools where id = s.school_id;
+  ok := coalesce(s.self_book, false) or coalesce(st->>'who', 'all') = 'all';
+  if not ok then return; end if;
+  mode := coalesce(st->>'with', 'own');
+  -- an instructor without exact open hours: their usual mornings, afternoons and evenings count, using the school's part-of-day times
+  select coalesce(settings->'stuSched'->'parts'->>'am', '08:00'), coalesce(settings->'stuSched'->'parts'->>'pm', '13:00'), coalesce(settings->'stuSched'->'parts'->>'eve', '17:00') into pa, pp, pe from schools where id = s.school_id;
+  begin pz := to_char(least(pe::time + interval '3 hours', '22:00'::time), 'HH24:MI'); exception when others then pa := '08:00'; pp := '13:00'; pe := '17:00'; pz := '20:00'; end;
+  for ins in select m.user_id, m.display_name from members m
+      where m.school_id = s.school_id and m.active
+        and ((m.role = 'admin' and m.also is null) or m.role = 'instructor' or 'instructor' = any(coalesce(m.also, '{}')))
+        and (case when mode = 'any' then (m.user_id = s.created_by or public.teaches_goal(m.ratings, s.goal)) else m.user_id = s.created_by end)
+        and (p_instructor is null or m.user_id = p_instructor) loop
+    select data into av from availability where user_id = ins.user_id and school_id = s.school_id;
+    if av is null or (jsonb_typeof(av->'hours') <> 'object' and jsonb_typeof(av->'blocks') <> 'object') then continue; end if;
+    for i in 0..least(greatest(coalesce(p_days, 14), 1), 28) loop
+      d := (now() at time zone tz)::date + i; wd := to_char(d, 'Dy');
+      if jsonb_typeof(av->'hours') = 'object' then arr := case when jsonb_typeof(av->'hours'->wd) = 'array' then av->'hours'->wd else '[]'::jsonb end;
+      else arr := '[]'::jsonb;
+        if av->'blocks'->wd->>'am' in ('pref', 'ok') then arr := arr || jsonb_build_array(jsonb_build_array(pa, pp)); end if;
+        if av->'blocks'->wd->>'pm' in ('pref', 'ok') then arr := arr || jsonb_build_array(jsonb_build_array(pp, pe)); end if;
+        if av->'blocks'->wd->>'eve' in ('pref', 'ok') then arr := arr || jsonb_build_array(jsonb_build_array(pe, pz)); end if;
+      end if;
+      for r in select value from jsonb_array_elements(arr) loop
+        begin ws := (d + (r->>0)::time) at time zone tz; we := (d + (r->>1)::time) at time zone tz; exception when others then continue; end;
+        if we <= ws then continue; end if;
+        cur := greatest(ws, now() + interval '2 hours');
+        for bk in select b.starts, b.ends from bookings b where b.school_id = s.school_id and b.instructor_id = ins.user_id and b.status = 'booked' and b.starts < we and b.ends > cur order by b.starts loop
+          if bk.starts - cur >= interval '1 hour' then instructor_id := ins.user_id; instructor := ins.display_name; starts := cur; ends := bk.starts; return next; end if;
+          cur := greatest(cur, bk.ends);
+        end loop;
+        if we - cur >= interval '1 hour' then instructor_id := ins.user_id; instructor := ins.display_name; starts := cur; ends := we; return next; end if;
+      end loop;
+    end loop;
+  end loop;
+end $$;
+create or replace function public.student_book_rules() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('who', coalesce(sc.settings->'stuBook'->>'who', 'all'), 'with', coalesce(sc.settings->'stuBook'->>'with', 'own'),
+    'allowed', coalesce(s.self_book, false) or coalesce(sc.settings->'stuBook'->>'who', 'all') = 'all', 'mine', s.created_by, 'goal', coalesce(s.goal, ''), 'direct', coalesce((sc.settings->'stuBook'->>'direct')::boolean, false),
+    'instructors', coalesce((select jsonb_agg(jsonb_build_object('id', m.user_id, 'name', m.display_name) order by m.display_name) from members m
+       where m.school_id = s.school_id and m.active and ((m.role = 'admin' and m.also is null) or m.role = 'instructor' or 'instructor' = any(coalesce(m.also, '{}')))
+         and ((coalesce(sc.settings->'stuBook'->>'with', 'own') = 'any' and public.teaches_goal(m.ratings, s.goal)) or m.user_id = s.created_by)), '[]'::jsonb))
+  from students s join schools sc on sc.id = s.school_id where s.id = public.my_student();
+$$;
+-- what a lesson costs, for the student's estimate: airplane rates and instructor rates (no other money data).
+-- The school can hide it (settings.showPrices = false).
+create or replace function public.student_prices() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select case when coalesce((sc.settings->>'showPrices')::boolean, true) then jsonb_build_object(
+    'aircraft', coalesce((select jsonb_agg(jsonb_build_object('name', r.name, 'per_hour', r.per_hour, 'basis', r.basis) order by r.name) from rates r where r.school_id = s.school_id and r.kind = 'aircraft'), '[]'::jsonb),
+    'instr', (select r.per_hour from rates r where r.school_id = s.school_id and r.kind = 'instructor' and r.ref_id is null limit 1),
+    'instrBy', coalesce((select jsonb_object_agg(r.ref_id::text, r.per_hour) from rates r where r.school_id = s.school_id and r.kind = 'instructor' and r.ref_id is not null), '{}'::jsonb))
+  else null end
+  from students s join schools sc on sc.id = s.school_id where s.id = public.my_student();
+$$;
+revoke all on function public.student_prices() from public, anon;
+grant execute on function public.student_prices() to authenticated;
