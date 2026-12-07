@@ -17636,7 +17636,7 @@ async function renderOffice(skipLoad) {
   if (isLite()) { el.innerHTML = `<div class="card"><p>The office tools (roster, billing, payroll, prospects) come in a later release.</p></div>`; return; }
   if (!isOfficeish()) { el.innerHTML = `<div class="card"><p>The Office tab is for office staff and admins.</p></div>`; return; }
   if (!skipLoad) { if (!el.innerHTML.trim()) el.innerHTML = `<p class="meta">Loading…</p>`; try { await loadOffice(); } catch (e) { OF.err = errText(e); } }
-  const tabs = [...(caps().admin ? [["school", "School"]] : []), ["today", "Today"], ...(feat("billing") && caps().billing ? [["billing", "Billing"]] : []), ...(feat("flights") ? [["flights", "Flights"]] : []), ["instructors", "Instructors"], ["students", "People"]].filter(z => caps().office || z[0] === "billing" || z[0] === "school"); if (!tabs.some(z => z[0] === OF.tab)) OF.tab = tabs[0][0];
+  const tabs = [["today", "Today"], ...(caps().admin ? [["school", "School"]] : []), ...(feat("billing") && caps().billing ? [["billing", "Billing"]] : []), ...(feat("flights") ? [["flights", "Flights"]] : []), ["instructors", "Instructors"], ["students", "People"]].filter(z => caps().office || z[0] === "billing" || z[0] === "school"); if (!tabs.some(z => z[0] === OF.tab)) OF.tab = tabs[0][0];
   el.innerHTML = `<div class="card"><div class="ofhead" id="ofHead"><div><h2>Office</h2><p class="meta" style="margin:2px 0 10px">${esc(school().name)}</p></div></div>
     ${OF.err ? `<div class="warn">${esc(OF.err)}</div>` : ""}
     <div class="segtabs" role="tablist">${tabs.map(([k, t]) => `<button data-oft="${k}" class="${OF.tab === k ? "on" : ""}" role="tab">${t}</button>`).join("")}</div><div id="ofBody"></div></div>`;
