@@ -7575,3 +7575,26 @@ begin
 end $$;
 revoke all on function public.ask_for_document(uuid, text, text) from public, anon;
 grant execute on function public.ask_for_document(uuid, text, text) to authenticated;
+
+-- Part 67 (2.3): the renter's schedule says which of their own rentals already have their times in (done)
+drop function if exists public.renter_busy(date, date);
+create or replace function public.renter_busy(p_from date, p_to date) returns table (aircraft_id uuid, starts timestamptz, ends timestamptz, mine boolean, booking_id uuid, hold boolean, ins text, done boolean)
+language plpgsql stable security definer set search_path = public as $$
+declare sc uuid := public.renter_school(); me uuid := public.my_person(); see boolean;
+begin
+  if sc is null then raise exception 'Not allowed'; end if;
+  if p_to < p_from or p_to - p_from > 62 then raise exception 'Pick up to two months at a time'; end if;
+  select coalesce(p.see_ins, false) into see from people p where p.id = me;
+  return query
+    select b.aircraft_id, b.starts, b.ends, b.person_id = me and b.kind = 'rental', case when b.person_id = me and b.kind = 'rental' then b.id end, false,
+        case when coalesce(see, false) and b.instructor_id is not null and not (b.person_id = me and b.kind = 'rental')
+          then (select coalesce(nullif(m.display_name, ''), 'An instructor') from members m where m.school_id = sc and m.user_id = b.instructor_id limit 1) end,
+        b.person_id = me and b.kind = 'rental' and b.status = 'done'
+      from bookings b where b.school_id = sc and b.aircraft_id is not null and b.status in ('booked', 'done') and b.starts < (p_to + 1)::timestamptz and b.ends > p_from::timestamptz
+        and (b.aircraft_id in (select f.aircraft_id from public.renter_fleet() f) or (b.person_id = me and b.kind = 'rental'))
+    union all
+    select h.aircraft_id, greatest(h.starts, p_from)::timestamptz, (least(coalesce(h.ends, p_to), p_to) + 1)::timestamptz, false, null::uuid, true, null::text, false
+      from aircraft_holds h where h.school_id = sc and not h.lifted and h.starts <= p_to and (h.ends is null or h.ends >= p_from) and h.aircraft_id in (select f.aircraft_id from public.renter_fleet() f);
+end $$;
+revoke all on function public.renter_busy(date, date) from public, anon;
+grant execute on function public.renter_busy(date, date) to authenticated;
