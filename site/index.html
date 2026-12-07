@@ -2628,6 +2628,10 @@ select.docaud{width:auto;min-width:130px;padding:4px 8px;margin:0;font-size:13px
 .rptbl.rpkv{max-width:520px;margin-top:6px}.rptbl tr.rpclick{cursor:pointer}.rptbl tr.rpclick:hover td{background:light-dark(#f8fafc,#121a23)}
 .rpfoot{margin:8px 0 0;padding-top:12px;border-top:1px solid var(--line2)}.rpnote{margin:4px 0 0}
 @media (max-width:760px){.rpdoc{padding:18px}.rpkpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rptbl td.rpb,.rptbl th.rpb{display:none}}
+.rtlist{display:block}.rtrow{display:grid;grid-template-columns:minmax(160px,1fr) 240px minmax(200px,300px);gap:16px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line2)}
+.rtrow:last-child{border-bottom:0}.rtname{display:grid;gap:1px}.rtamt{display:flex;align-items:center;gap:6px;margin:0}.rtamt>span:first-child{color:var(--mute);font-weight:600}
+.rtamt input{width:120px;min-height:40px;font-variant-numeric:tabular-nums}.rtrow select{width:100%;min-height:40px}.rtrow .rtnote{font-size:13px;border:0!important;background:none!important;padding:0!important;box-shadow:none!important;min-height:0!important}
+@media (max-width:700px){.rtrow{grid-template-columns:1fr 1fr}.rtrow>select,.rtrow>.rtnote{grid-column:1/-1}}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -6689,7 +6693,7 @@ const WHATS_NEW = ["<b>Billing in three steps</b>: tap Bill on a flight, check t
   "<b>Renter login</b>: tag someone Renter and send them a link. They see only when the airplanes are free, and book a rental.",
   "<b>Week view for the whole school</b>: every airplane (and a row for ground lessons) across the week, or switch to <b>By instructor</b> to see each instructor's airplanes, ground lessons and when they're off. Ground lessons always have their own column in Day view.",
   "<b>A brighter office home</b> with today's schedule, counts that matter and one-tap actions. <b>Share</b> is now a button on every student page and dashboard card.",
-  "<b>One charge per lesson</b> (Office → Billing → Rates, on by default): students see airplane and instructor as one line; reports still split them.",
+  "<b>Every charge on its own line</b>: students and renters see the airplane, the instructor and any extras separately on each bill and receipt.",
   "<b>Your own practice questions</b>: on a student's Student app panel, <b>Manage my questions</b>. Add your own per topic or for every lesson, and turn the built-in ones off if you like.",
   "<b>Student app:</b> invite a student from their page. They see their next lesson, homework and progress, never grades, scores or anything private.",
   "<b>Two note boxes</b> per lesson (student sees / instructors only) and <b>Preview as student</b>.",
@@ -15876,7 +15880,7 @@ const money = v => (v < 0 ? "−$" : "$") + Math.abs(+v || 0).toFixed(2).replace
 const PAY_METHOD = { cash: "Cash", check: "Check", zelle: "Zelle", venmo: "Venmo", paypal: "PayPal", bank: "Bank transfer", card: "Card", stripe: "Card (Stripe)", stripe_bank: "Bank (Stripe)", other: "Other" };
 let BILL = { tab: "tobill", q: "" };
 /* one combined line per lesson (airplane + instructor), or each part on its own. The database always keeps the two parts. */
-const mergeOn = () => (settingsOf().billing || {}).merge !== false;
+const mergeOn = () => false; // each charge shows on its own line, as on the receipts
 function mergeCharges(list, on) {
   if (!on) return list; const out = [], byBk = {};
   list.forEach(z => { if (z.t === "c" && !z.voided && z.booking_id && (z.part === "aircraft" || z.part === "instructor" || /^Instruction: /.test(z.description || ""))) { (byBk[z.booking_id] = byBk[z.booking_id] || []).push(z); } else out.push(z); });
@@ -15917,25 +15921,23 @@ async function billRates(bb) {
   try { await loadAircraft(); if (!MEMBERS.length) { const m = await memberQuery(school().id); if (!m.error) MEMBERS = m.data || []; } } catch (e) {}
   const { data, error } = await SB.from("rates").select("*").eq("school_id", school().id); if (error) { bb.innerHTML = `<div class="warn">${esc(errText(error))}</div>`; return; }
   const rates = data || [], acs = acList().filter(a => a.dbId && a.tail), teachers = MEMBERS.filter(TEACHER), get = (k, id) => rates.find(r => r.kind === k && (r.ref_id || null) === (id || null));
-  const row = (k, id, name, ph) => { const r = get(k, id); return `<tr><td>${esc(name)}</td><td><input type="number" inputmode="decimal" min="0" max="10000" step="0.01" data-rate="${k}|${id || ""}|${esc(name)}" value="${r ? (+r.per_hour).toFixed(2) : ""}" placeholder="${ph}" style="max-width:120px;min-height:40px"></td>${k === "aircraft" ? `<td><select class="f" data-basis="${id}"><option value="hobbs" ${!r || r.basis === "hobbs" ? "selected" : ""}>by Hobbs</option><option value="tach" ${r && r.basis === "tach" ? "selected" : ""}>by tach</option><option value="flat" ${r && r.basis === "flat" ? "selected" : ""}>flat, per flight</option><option value="none" ${r && r.basis === "none" ? "selected" : ""}>No airplane charge (student's or owner's own)</option></select></td>` : "<td></td>"}</tr>`; };
-  bb.innerHTML = `<p class="meta tbintro">Only the office and owners see this. Charges are made from these when a flight is finished. Leave a box empty for no charge.</p>
-    <section class="tbsec"><label class="mergesw tbmerge"><input type="checkbox" id="bMerge" ${mergeOn() ? "checked" : ""}> <span><b>One charge per lesson</b><br><span class="meta">Students see the airplane and the instructor as a single "Flight lesson" line. Reports still split airplane and instruction. Turn off to list them separately.</span></span></label></section>
-    <section class="tbsec"><div class="tb2head"><div><h3 class="sect">Airplanes</h3><p class="meta">Flying a student in their own airplane? Pick <b>No airplane charge</b> for it, and only your instructor time is billed.</p></div></div>
-    <table class="kv tbkv"><thead><tr><th>Airplane (per hour, wet)</th><th>Rate</th><th>Charged</th></tr></thead><tbody>${acs.map(a => row("aircraft", a.dbId, a.tail, "e.g. 165")).join("")}</tbody></table></section>
-    <section class="tbsec"><div class="tb2head"><div><h3 class="sect">Instruction</h3><p class="meta">Leave an instructor empty to use the standard rate.</p></div></div>
-    <table class="kv tbkv"><thead><tr><th>Instruction (per hour)</th><th>Rate</th><th></th></tr></thead><tbody>${row("instructor", null, "Standard rate", "e.g. 65")}${teachers.map(m => row("instructor", m.user_id, m.display_name, "standard")).join("")}</tbody></table></section>
-    <p class="meta" id="rtMsg"></p>`;
+  const std = get("instructor", null), sel = (id, r) => `<select class="f" data-basis="${id}" aria-label="How it's charged"><option value="hobbs" ${!r || r.basis === "hobbs" ? "selected" : ""}>By Hobbs time</option><option value="tach" ${r && r.basis === "tach" ? "selected" : ""}>By tach time</option><option value="flat" ${r && r.basis === "flat" ? "selected" : ""}>Flat, per flight</option><option value="none" ${r && r.basis === "none" ? "selected" : ""}>No airplane charge (student's or owner's own)</option></select>`;
+  const row = (k, id, name, ph, sub) => { const r = get(k, id); return `<div class="rtrow"><div class="rtname"><b>${esc(name)}</b>${sub ? `<span class="meta">${esc(sub)}</span>` : ""}</div><label class="rtamt"><span>$</span><input type="number" inputmode="decimal" min="0" max="10000" step="0.01" data-rate="${k}|${id || ""}|${esc(name)}" value="${r ? (+r.per_hour).toFixed(2) : ""}" placeholder="${esc(ph)}" aria-label="${esc(name)} rate"><span class="meta">${k === "aircraft" && r && r.basis === "flat" ? "per flight" : "per hour"}</span></label>${k === "aircraft" ? sel(id, r) : `<span class="meta rtnote">${id ? (r ? "Own rate" : `Uses the standard rate${std ? ` (${money(+std.per_hour)})` : ""}`) : "For every instructor without their own rate"}</span>`}</div>`; };
+  bb.innerHTML = `<p class="meta tbintro">Charges are made from these rates when a flight is finished. Changes save as you type and apply to flights billed from now on. Leave a box empty for no charge. Only the office and owners see this page.</p>
+    <section class="tbsec"><div class="tb2head"><div><h3 class="sect">Airplanes <span class="meta">${acs.length}</span></h3><p class="meta">Wet rate per hour. Flying a student in their own airplane? Pick <b>No airplane charge</b> and only instructor time is billed.</p></div></div>
+      <div class="rtlist">${acs.map(a => row("aircraft", a.dbId, a.tail, "e.g. 165", a.model || "")).join("") || `<p class="meta tbnote">No airplanes yet. Add them under Aircraft.</p>`}</div></section>
+    <section class="tbsec"><div class="tb2head"><div><h3 class="sect">Instruction</h3><p class="meta">Per hour of instruction, flight or ground. Give an instructor their own rate, or leave it empty to use the standard rate.</p></div></div>
+      <div class="rtlist">${row("instructor", null, "Standard rate", "e.g. 65")}${teachers.map(m => row("instructor", m.user_id, m.display_name, std ? (+std.per_hour).toFixed(2) : "standard")).join("")}</div></section>
+    <p class="meta tbintro">Fees and extras you charge often (headset rental, late cancel) are saved from <b>Charge someone</b>, and show there as quick picks.</p>`;
   let chain = Promise.resolve(); const save = (...args) => (chain = chain.then(() => save1(...args)).catch(() => {}));
-  const save1 = async (k, id, name, v, basis) => { const m = t => $("#rtMsg").textContent = t; const fresh = await SB.from("rates").select("*").eq("school_id", school().id); if (!fresh.error) { rates.length = 0; rates.push(...(fresh.data || [])); } const ex = get(k, id || null);
+  const save1 = async (k, id, name, v, basis) => { const m = t => bkToast(t); const fresh = await SB.from("rates").select("*").eq("school_id", school().id); if (!fresh.error) { rates.length = 0; rates.push(...(fresh.data || [])); } const ex = get(k, id || null);
     if (v === "") { if (ex) { const { error } = await SB.from("rates").delete().eq("id", ex.id); if (error) return m(errText(error)); } return m("Saved."); }
     const n = basis === "none" ? 0 : +v; if (!(n >= 0 && n <= 10000)) return m("Rates are $0 to $10,000 an hour.");
     const r = { school_id: school().id, kind: k, ref_id: id || null, name: name.slice(0, 60), per_hour: Math.round(n * 100) / 100, basis: basis || (ex && ex.basis) || "hobbs", updated_at: new Date().toISOString() };
     if (ex && +ex.per_hour === r.per_hour && ex.basis === r.basis) return m("Saved.");
     const res = ex ? await SB.from("rates").update(r).eq("id", ex.id) : await SB.from("rates").insert(r); if (res.error) return m(errText(res.error)); m("Saved."); };
   bb.querySelectorAll("[data-rate]").forEach(i => i.onchange = () => { const [k, id, name] = i.dataset.rate.split("|"); save(k, id, name, i.value.trim()); });
-  $("#bMerge").onchange = async e => { const sc = school(), st = { ...(sc.settings || {}), billing: { ...((sc.settings || {}).billing || {}), merge: e.target.checked } }; const { error } = await SB.rpc("set_billing_merge", { p_school: sc.id, p_on: e.target.checked });
-    if (error) { e.target.checked = !e.target.checked; return $("#rtMsg").textContent = /admin|row-level|permission/i.test(error.message || "") ? "Only the office or an admin can change this." : /set_billing_merge|function/i.test(error.message || "") ? "This needs the 2.2 database update." : errText(error); } sc.settings = st; $("#rtMsg").textContent = e.target.checked ? "Lessons now show as one charge." : "Airplane and instructor now show separately."; };
-  const noAir = s => { const i = bb.querySelector(`[data-rate^="aircraft|${s.dataset.basis}|"]`); if (!i) return i; i.disabled = s.value === "none"; if (s.value === "none") { i.value = ""; i.placeholder = "no charge"; } else if (i.placeholder === "no charge") i.placeholder = "e.g. 165"; return i; };
+  const noAir = s => { const i = bb.querySelector(`[data-rate^="aircraft|${s.dataset.basis}|"]`); if (!i) return i; { const u = i.parentElement.querySelector(".meta"); if (u) u.textContent = s.value === "flat" ? "per flight" : "per hour"; } i.disabled = s.value === "none"; if (s.value === "none") { i.value = ""; i.placeholder = "no charge"; } else if (i.placeholder === "no charge") i.placeholder = "e.g. 165"; return i; };
   bb.querySelectorAll("[data-basis]").forEach(s => { noAir(s); s.onchange = () => { const i = noAir(s); if (!i) return; const [k, id, name] = i.dataset.rate.split("|"); if (s.value === "none") save(k, id, name, "0", "none"); else if (i.value) save(k, id, name, i.value, s.value); else { const ex = get(k, id); if (ex && ex.basis === "none") save(k, id, name, ""); } }; });
 }
 async function openAccount(sid, name, then) {
