@@ -2738,6 +2738,35 @@ select.docaud{width:auto;min-width:130px;padding:4px 8px;margin:0;font-size:13px
 .acsqh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.acsqh b{font-size:13px}.acsqh .linkbtn{font-size:13px}
 .acsql{display:grid;gap:6px}.acsqr{display:flex;gap:8px;align-items:flex-start}.acsqr>i{flex:0 0 8px;height:8px;margin-top:6px;border-radius:50%;background:#e5484d}.acsqr.def>i{background:#e0a800}
 .acsqr>span{display:grid;min-width:0}.acsqt{font-size:13.5px;line-height:1.35}.acsqr .meta{font-size:12px}.acsqnone{font-size:13px}
+/* airplane pages: one look for Data card, Weight & balance, Takeoff & landing and Maintenance */
+.acdet{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+.acback{font-weight:600;font-size:14px;margin:0 0 10px;display:inline-block}
+.achead{justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:4px}
+.achead-t h2{font-size:clamp(28px,3.2vw,38px);margin:0;line-height:1.05;letter-spacing:-.01em}.acmodel{margin:4px 0 0;font-size:15px;font-weight:600;color:var(--ink)}.acsrc{margin:2px 0 0;font-size:12.5px}
+#acPane{margin-top:18px!important}
+.acpanel{border:1px solid var(--line);border-radius:14px;background:var(--sheet);padding:16px 18px;min-width:0;box-sizing:border-box}
+.acph{margin:0 0 12px}.acph h3{font-size:17px;font-weight:700;margin:0;line-height:1.3}.acph .meta{margin:3px 0 0;font-size:13px}
+.acbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px}.acbar .meta{margin:0}
+.acsheet{display:block!important;columns:3 330px;column-gap:14px}
+.acsheet>section{break-inside:avoid;display:inline-block;width:100%;box-sizing:border-box;margin:0 0 14px;border:1px solid var(--line)!important;border-radius:14px!important;background:var(--sheet);padding:16px 18px!important}
+.acsheet>section>h3{font-size:17px!important;font-weight:700;margin:0 0 10px!important;line-height:1.3}
+.acsheet table.kv{width:100%;border-collapse:collapse}.acsheet table.kv th,.acsheet table.kv td{padding:8px 0;border-top:1px solid var(--line);vertical-align:top;text-align:left}
+.acsheet table.kv tr:first-child th,.acsheet table.kv tr:first-child td{border-top:0;padding-top:0}
+.acsheet table.kv th{width:44%;padding-right:12px;font-size:13px;font-weight:600;color:var(--mute)}.acsheet table.kv td{font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums}
+.acsheet table.grid{width:100%;font-variant-numeric:tabular-nums}.acsheet table.grid th{font-size:12px;color:var(--mute);font-weight:600}
+.acsheet .qbsrc{margin:12px 0 0;font-size:12px}.acsheet>.acfoot{column-span:all;margin:4px 0 0;font-size:12.5px}
+.acsheet .emerg{padding:10px 0;border-top:1px solid var(--line)}.acsheet .emerg:first-of-type{border-top:0;padding-top:0}.acsheet .emerg ol{margin:6px 0 0;padding-left:20px}
+.wbgrid{display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+.wbgrid .wbin{width:100%}.wbgrid .wbin input{max-width:96px}#wbOut{margin-top:12px}
+@media(max-width:900px){.wbgrid{grid-template-columns:1fr}}
+.pfgrid{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
+.pfgrid .hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}.pfgrid .hgrid input,.pfgrid .hgrid select{width:100%;box-sizing:border-box}
+@media(max-width:900px){.pfgrid{grid-template-columns:1fr}}
+.mxpane .mxacts .btn,.mxpane .mxacts .linkbtn{min-height:38px;display:inline-flex;align-items:center;font-size:14px;padding-left:14px;padding-right:14px;border-radius:10px}.mxpane .mxacts .btn.gnd{color:#c81e3c;border-color:color-mix(in srgb,#c81e3c 45%,var(--line));background:var(--sheet)}.mxpane .mxacts .btn.gnd:hover{background:color-mix(in srgb,#c81e3c 6%,var(--sheet))}
+.mxjump{gap:4px!important;padding:4px!important;margin:4px 0 12px!important;background:var(--sheet)!important;border:1px solid var(--line);border-radius:12px;width:fit-content;max-width:100%;box-sizing:border-box}
+.mxjump .chip{border:0!important;background:none!important;color:var(--mute)!important;font-weight:600;font-size:13.5px;padding:7px 12px!important;border-radius:9px!important}
+.mxjump .chip:hover{background:color-mix(in srgb,var(--accent,#4f46e5) 8%,transparent)!important;color:var(--ink)!important}
+@media(max-width:600px){html body .card .segtabs:has([data-actab]):not(:has(:nth-child(5))){grid-template-columns:repeat(2,minmax(0,1fr))}.wbin th:nth-child(4),.wbin td:nth-child(4){display:none}.wbin td:first-child{font-size:13.5px}.wbin td:first-child .meta{font-size:11.5px;line-height:1.35}.wbin input{width:64px!important;max-width:64px}.wbin th,.wbin td{padding-left:4px!important;padding-right:4px!important}.acpanel,.acsheet>section{padding:14px!important}.pfgrid .hgrid{grid-template-columns:1fr 1fr}.acbar .meta{display:none}}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -8841,8 +8870,8 @@ async function renderAircraft() {
     return;
   }
   const tabs = [["card", "Data card"], ["wb", "Weight & balance"], ["perf", "Takeoff & landing"], ...(a.dbId && a.tail ? [["mx", "Maintenance"]] : []), ...(canAc() ? [["edit", "Edit"]] : [])];
-  el.innerHTML = `<div class="card"><button class="btn" id="acBack" style="margin-bottom:10px">← All aircraft</button>
-    <div class="row" style="justify-content:space-between;align-items:flex-end"><div><h2 style="font-size:clamp(26px,3.2vw,38px)">${esc(a.model)}${a.tail ? ` <span class="meta" style="font-size:20px">${esc(a.tail)}</span>` : ""}</h2><p class="meta" style="margin:2px 0 0">Source: ${esc(a.poh || "")}${a.tpl ? " · built in" : a.updated_by ? " · last edited by " + esc(who(a.updated_by)) : ""}</p></div>
+  el.innerHTML = `<div class="card acdet"><button class="linkbtn acback" id="acBack">← Fleet</button>
+    <div class="row achead"><div class="achead-t"><h2>${esc(a.tail || a.model)}</h2><p class="acmodel">${a.tail ? esc(a.model) : "Built-in airplane"}</p><p class="meta acsrc">From ${esc(a.poh || "the POH")}${a.tpl ? " · built in" : a.updated_by ? " · last edited by " + esc(who(a.updated_by)) : ""}</p></div>
     <div class="segtabs">${tabs.map(([k, t]) => `<button data-actab="${k}" class="${ACV.tab === k ? "on" : ""}">${t}</button>`).join("")}</div></div>
     <div id="acPane" style="margin-top:12px"></div></div>`;
   $("#acBack").onclick = () => acLeaveGuard(() => { ACV = { id: "", tab: "card" }; renderAircraft(); });
@@ -8858,7 +8887,7 @@ function renderAcCard(p, a) {
   const S = a.spd, L = a.lim, E = a.eng, Y = a.sys, F = a.fuel, W = a.wb;
   const row = (k, v) => v == null || v === "" ? "" : `<tr><th>${k}</th><td>${esc(String(v))}</td></tr>`;
   const src = s => s ? `<p class="qbsrc"><span>Source</span> ${esc(s)}</p>` : "";
-  p.innerHTML = `<div class="row noprint" style="justify-content:flex-end"><button class="btn" id="acPrint">Print data card</button></div>
+  p.innerHTML = `<div class="acbar noprint"><p class="meta">The numbers pilots need, from the airplane's manual.</p><button class="btn" id="acPrint">Print data card</button></div>
     <div class="acsheet">
     <section><h3>Airspeeds (${a.spdUnit === "MPH" ? "mph" : "KIAS"})</h3><table class="kv">
       ${row("VS0 · stall, landing configuration", S.vso)}${row("VS1 · stall, flaps up", S.vs1)}${row("VX · best angle", S.vx)}${row("VY · best rate", S.vy)}${row("VR · rotation/lift-off", S.vr)}
@@ -8875,7 +8904,7 @@ function renderAcCard(p, a) {
     ${a.perf && a.perf.cruise ? `<section><h3>${esc(a.perf.cruise.title)}</h3><table class="grid"><thead><tr>${a.perf.cruise.cols.map(c => `<th class="n">${esc(c)}</th>`).join("")}</tr></thead><tbody>${a.perf.cruise.rows.map(r => `<tr>${r.map(x => `<td class="n">${typeof x === "number" ? x.toLocaleString() : esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table>${src(a.perf.cruise.src)}</section>` : ""}
     ${avCardHtml(a)}
     ${a.notes ? `<section><h3>Notes</h3><p>${esc(a.notes)}</p></section>` : ""}
-    <p class="meta">Training aid only. The airplane's own POH/AFM, placards and weight and balance record are the authority.</p></div>`;
+    <p class="meta acfoot">Training aid only. The airplane's own POH/AFM, placards and weight and balance record are the authority.</p></div>`;
   $("#acPrint").onclick = () => { document.body.classList.add("acprint"); setTimeout(() => { window.print(); setTimeout(() => document.body.classList.remove("acprint"), 500); }, 50); };
 }
 
@@ -8886,15 +8915,14 @@ const insideEnv = (pt, pts) => inPoly(pt, pts) || onEdge(pt, pts);
 let WBS = {};
 function renderWB(p, a) {
   const W = a.wb, F = a.fuel, st = WBS[a.id] = WBS[a.id] || { emptyW: W.emptyW, emptyArm: W.emptyArm, w: W.stations.map(() => 0), fuel: F.usable, burn: 0 };
-  p.innerHTML = `<p class="meta" style="margin:0 0 8px">Enter this flight's loads. Start from the airplane's actual empty weight and arm (from its weight and balance record); the numbers below come from ${esc(a.poh)}.</p>
-    <div class="wbgrid"><div><table class="grid wbin"><thead><tr><th>Item</th><th class="n">Weight (lb)</th><th class="n">Arm (in.)</th><th class="n">Moment/1000</th></tr></thead><tbody>
+  p.innerHTML = `<div class="wbgrid"><div class="acpanel"><div class="acph"><h3>This flight's loads</h3><p class="meta">Start from the airplane's actual empty weight and arm, from its weight and balance record.</p></div><table class="grid wbin"><thead><tr><th>Item</th><th class="n">Weight (lb)</th><th class="n">Arm (in.)</th><th class="n">Moment/1000</th></tr></thead><tbody>
       <tr><td>Empty weight${W.oilIncluded ? " (includes oil)" : ""}<br><span class="meta">${esc(W.emptyNote || "")}</span></td><td class="n"><input type="number" id="wbEW" value="${st.emptyW}" step="1"></td><td class="n"><input type="number" id="wbEA" value="${st.emptyArm}" step="0.01"></td><td class="n" data-m="e"></td></tr>
       ${W.oilIncluded ? "" : `<tr><td>Oil</td><td class="n">${W.oil.lb}</td><td class="n">${W.oil.arm}</td><td class="n" data-m="o"></td></tr>`}
       ${W.stations.map((s, i) => `<tr><td>${esc(s.name)}${s.max ? ` <span class="meta">(max ${s.max} lb)</span>` : ""}${s.note ? `<br><span class="meta">${esc(s.note)}</span>` : ""}</td><td class="n"><input type="number" min="0" data-sw="${i}" value="${st.w[i] || ""}" placeholder="0"></td><td class="n">${s.arm}</td><td class="n" data-m="s${i}"></td></tr>`).join("")}
       <tr><td>Fuel <span class="meta">(${F.usable} gal usable, ${F.lbPerGal} lb/gal)</span></td><td class="n"><input type="number" min="0" max="${F.usable}" step="0.5" id="wbFuel" value="${st.fuel}" title="Gallons"> gal</td><td class="n">${F.arm}</td><td class="n" data-m="f"></td></tr>
       ${F.taxi ? `<tr><td>Start, taxi and run-up fuel</td><td class="n">−${F.taxi}</td><td class="n">${F.arm}</td><td class="n" data-m="t"></td></tr>` : ""}
       <tr><td>Fuel burned before landing</td><td class="n"><input type="number" min="0" step="0.5" id="wbBurn" value="${st.burn || ""}" placeholder="0"> gal</td><td class="n">${F.arm}</td><td class="n"></td></tr>
-    </tbody></table><div id="wbOut"></div></div><div id="wbChart"></div></div>
+    </tbody></table><div id="wbOut"></div></div><div class="acpanel wbchartp"><div class="acph"><h3>Center of gravity</h3><p class="meta">Where this load sits in the approved envelope.</p></div><div id="wbChart"></div></div></div>
     <p class="qbsrc"><span>Source</span> ${esc(W.src || "")}</p>`;
   const calc = () => {
     st.emptyW = +$("#wbEW").value || 0; st.emptyArm = +$("#wbEA").value || 0; st.fuel = Math.max(0, +$("#wbFuel").value || 0); st.burn = Math.max(0, +$("#wbBurn").value || 0);
@@ -8953,7 +8981,7 @@ function renderPerf(p, a) {
   const P = a.perf || {};
   p.innerHTML = `<div class="segtabs"><button data-pk="to" class="${st.kind === "to" ? "on" : ""}">Takeoff</button><button data-pk="ldg" class="${st.kind === "ldg" ? "on" : ""}">Landing</button></div>
     <div class="pfgrid">
-      <div class="pfin">
+      <div class="pfin acpanel"><div class="acph"><h3>Conditions</h3><p class="meta">Pull them from the airport's METAR or type them in.</p></div>
         <div class="row"><label class="meta">Airport <input id="pfApt" type="text" value="${esc(st.apt)}" maxlength="5" placeholder="KFRG" style="width:90px;letter-spacing:0"></label><button class="btn" id="pfWx">Use airport + current METAR</button></div>
         <p class="meta" id="pfWxMsg" style="margin:2px 0 6px"></p>
         <div class="hgrid">
@@ -8970,7 +8998,7 @@ function renderPerf(p, a) {
         </div>
         <p class="meta" id="pfRwys"></p>
       </div>
-      <div id="pfOut"></div>
+      <div class="acpanel pfoutp"><div class="acph"><h3>${st.kind === "ldg" ? "Landing distance" : "Takeoff distance"}</h3></div><div id="pfOut"></div></div>
     </div>`;
   p.querySelectorAll("[data-pk]").forEach(b => b.onclick = () => { st.kind = b.dataset.pk; renderPerf(p, a); });
   const get = () => { st.apt = $("#pfApt").value.trim().toUpperCase(); st.elev = +$("#pfElev").value || 0; st.alt = +$("#pfAlt").value || 29.92; st.oat = +$("#pfOat").value; st.w = +$("#pfW").value || 0; st.hdg = +$("#pfHdg").value || 0; st.wdir = +$("#pfWd").value || 0; st.wspd = Math.max(0, +$("#pfWs").value || 0); st.len = $("#pfLen").value; st.surf = $("#pfSurf").value; st.margin = Math.max(0, +$("#pfMar").value || 0); };
@@ -12157,7 +12185,7 @@ function mxExtraHtml(a, edit) {
   return `<section class="mxx"><h3>Airworthiness directives</h3>${ads.length ? `<table class="insp"><tbody>${ads.map(ad => { const s2 = adState(ad, t); return `<tr><td><b>AD ${esc(ad.num)}</b>${ad.title ? `<div class="meta">${esc(ad.title)}</div>` : ""}<div class="meta">${ad.kind === "once" ? "One time" : `Every ${[ad.mo ? ad.mo + " months" : "", ad.hrs ? ad.hrs + " hours" : ""].filter(Boolean).join(" or ")}`}</div></td><td class="duest ${s2.st}">${esc(s2.text)}</td>${edit ? `<td style="white-space:nowrap"><button class="btn xs" data-addone="${esc(ad.id)}">Complied today</button><button class="btn ghost xs" data-adedit="${esc(ad.id)}">Edit</button></td>` : ""}</tr>`; }).join("")}</tbody></table>` : `<p class="meta">No ADs listed for this airplane yet.</p>`}
       ${edit ? `<button class="btn xs" id="adAdd">+ Add an AD</button>` : ""}</section>
     <section class="mxx"><h3>Inoperative equipment</h3>${inop.length ? `<ul class="reslist2">${inop.map(z => `<li><span><b>${esc(z.item)}</b> <span class="duest ${z.status === "grounded" ? "bad" : "warn"}">${z.status === "grounded" ? "Can't fly until fixed" : "Deferred, placarded INOPERATIVE (91.213(d))"}</span><span class="meta" style="display:block">since ${esc(fmtD(z.at))}${z.by ? " · " + esc(z.by) : ""}${z.note ? " · " + esc(z.note) : ""}</span></span>${edit ? `<button class="btn xs" data-inopfix="${esc(z.id)}">Fixed</button>` : ""}</li>`).join("")}</ul>` : `<p class="meta">Nothing inoperative.</p>`}
-      ${edit ? `<button class="btn xs" id="inopAdd">+ Something doesn't work</button>` : `<p class="meta" style="margin:0">Found something broken? Report it as a squawk below.</p>`}</section>
+      ${edit ? `<button class="btn xs" id="inopAdd">+ Something doesn't work</button>` : `<p class="meta" style="margin:0">Found something broken? Report it as a squawk above.</p>`}</section>
     ${edit ? `<section class="mxx"><h3>Coming up (next 6 months)</h3>${fc.list.length ? `<table class="insp"><tbody>${fc.list.map(z => `<tr><td><b>${esc(z.name)}</b><div class="meta">${esc(z.why)}</div></td><td>${esc(fmtD(z.d))}</td><td>${money0(z.cost)}${z.down ? `<div class="meta">${z.down} day${z.down == 1 ? "" : "s"} out</div>` : ""}</td></tr>`).join("")}</tbody></table>
         <p class="meta">${fc.list.some(z => z.cost) ? `About <b>${money0(fc.list.reduce((n, z) => n + (+z.cost || 0), 0))}</b> and ${fc.list.reduce((n, z) => n + (+z.down || 0), 0)} days out of service. ` : ""}Hours are projected from the last 30 days of tach (${fc.rate ? fc.rate.toFixed(1) + " h a day" : "not enough tach history yet"}). Add usual costs and days under each inspection's <b>Dates</b>.</p>` : `<p class="meta">Nothing due in the next 6 months, or no due dates set.</p>`}</section>` : ""}
     <section class="mxx"><h3>Maintenance log</h3>${ent.length ? `<ul class="reslist2 mxlog">${ent.slice(0, MX_LOG_ALL[a.dbId] ? 500 : 8).map(e => `<li data-mxent="${esc(e.id)}"><span><b>${esc(fmtD(e.date))}</b>${e.tach != null ? ` · tach ${(+e.tach).toFixed(1)}` : ""}<span style="display:block;white-space:pre-wrap">${esc(e.text)}</span><span class="meta">${esc(e.by || "")}${e.cert ? " · " + esc(e.cert) : ""}${e.doc ? ` · <button class="linkbtn" data-opendoc="${esc(e.doc)}">Attached document</button>` : ""}</span></span></li>`).join("")}</ul>${ent.length > 8 && !MX_LOG_ALL[a.dbId] ? `<button class="linkbtn" id="mxAll">All ${ent.length} entries</button>` : ""}` : `<p class="meta">No entries yet.</p>`}
