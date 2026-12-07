@@ -2951,6 +2951,29 @@ html body .card.stwide{max-width:min(1000px,96vw)!important;width:100%}
 .setlayout.searching .sethome,.setlayout.searching .setcrumb{display:none!important}
 .sethomeb{font-weight:600}
 @media(max-width:979px){.setlayout.athome .setnav{display:none!important}.sethc{min-height:0;padding:14px}.sethgrid{gap:10px}}
+/* Settings questions: one design for every question */
+.setlayout .setsec>.panel,.setlayout .setsec .panel{padding:4px 20px}
+.setlayout .setrow,.setlayout .setrow.setfull{display:grid!important;grid-template-columns:minmax(0,1fr) 280px!important;gap:6px 28px;align-items:center!important;padding:14px 0!important;border-top:1px solid var(--line2);margin:0}
+.setlayout .setrow:first-child,.setlayout .panel>div>.setrow:first-child{border-top:0}
+.setlayout .setl{gap:3px;min-width:0}.setlayout .setl b{font-size:15px;font-weight:500;line-height:1.35}.setlayout .setl .meta{font-size:13px;line-height:1.45}
+.setlayout .setc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-start;min-width:0}
+.setlayout .setc>select,.setlayout .setc>input:not([type=checkbox]):not([type=radio]),.setlayout .setc>textarea,.setlayout .setc>.f{width:100%;box-sizing:border-box;min-height:38px}
+.setlayout .setc>.meta{width:100%;font-size:12.5px;margin:0}
+.setlayout .setc:has(>.swl:only-child),.setlayout .setc:has(>.swl:first-child:nth-last-child(2)>input){justify-content:flex-end}
+.setlayout .setc>.swl{margin-left:auto}
+.setlayout .setc:has(>select+span.meta+select),.setlayout .setc:has(>select+.meta+select){flex-wrap:nowrap}
+.setlayout .setc:has(>select+span.meta+select)>select{flex:1 1 0;width:auto;min-width:0}
+.setlayout .setc:has(>select+span.meta+select)>span.meta{width:auto;flex:none}
+.setlayout .setrow.setfull{grid-template-columns:1fr!important}
+.setlayout .setrow.setfull .setc{width:100%}
+.setlayout .setc .durgrid,.setlayout .setc.durgrid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+@media(max-width:700px){.setlayout .setrow,.setlayout .setrow.setfull{grid-template-columns:1fr!important;gap:10px}.setlayout .setc:has(>.swl:only-child){position:static}
+ .setlayout .setrow:has(>.setc>.swl:only-child){grid-template-columns:minmax(0,1fr) auto!important}}
+.featg{font-size:13px;font-weight:600;color:var(--muted,#64748b);margin:18px 0 6px}.featg:first-of-type{margin-top:6px}
+.setlayout .featrow .setl .featgo{align-self:flex-start;font-size:13px;margin-top:2px;padding:0}
+.sethc[data-scard="features"]{border-color:#c7d2fe;background:linear-gradient(0deg,rgba(79,70,229,.04),rgba(79,70,229,.04)),var(--sheet,#fff)}
+.setsec.flash{animation:setflash 1.6s ease}@keyframes setflash{0%,40%{box-shadow:0 0 0 3px #c7d2fe;border-radius:12px}100%{box-shadow:none}}
+@media (prefers-reduced-motion:reduce){.setsec.flash{animation:none}}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -11661,11 +11684,12 @@ const FEATS = [
   ["availability", "Instructor availability", "When each instructor prefers to fly, for the office's call list."],
   ["maintenance", "Maintenance staff", "A maintenance role that sees only the Fleet tab."],
   ["schedule", "Schedule", "Book airplanes and instructors with no double-booking."],
-  ["billing", "Billing", "Rates, charges from finished flights, payments, receipts and balances (office and owners only)."]];
+  ["billing", "Billing", "Rates, charges from finished flights, payments, receipts and balances (office and owners only)."],
+  ["renting", "Renting", "Members rent your airplanes. Off: no new renters can be added; renters you already have keep their access until you remove them."]];
 const KINDS = {
   cfi: { label: "Independent CFI", sub: "Just you and your students", f: ["studentApp", "documents", "practice", "prospects", "aircraft", "schedule"] },
   group: { label: "Several CFIs", sub: "Instructors and their students; no office or billing yet", f: ["studentApp", "documents", "practice", "aircraft", "squawks", "schedule"] },
-  school: { label: "Flight school", sub: "Several instructors, an owner or chief pilot", f: ["studentApp", "documents", "practice", "prospects", "aircraft", "squawks", "office", "flights", "availability", "schedule", "billing"] },
+  school: { label: "Flight school", sub: "Several instructors, an owner or chief pilot", f: ["studentApp", "documents", "practice", "prospects", "aircraft", "squawks", "office", "flights", "availability", "schedule", "billing", "renting"] },
   full: { label: "Full school", sub: "Adds office and maintenance staff", f: FEATS.map(z => z[0]) } };
 const settingsOf = () => ((school() || {}).settings) || {};
 /* Instructor-and-student release: the office, billing, payroll, prospects and owner tools stay switched off for every school
@@ -14381,7 +14405,7 @@ function openContactLog(pre) { pre = pre || {}; const def = myPref("fuDefault") 
 
 /* ---- join links made for one role ---- */
 function roleInviteRoles() { const c = caps(), f = feats(), k = settingsOf().kind, out = [["student", "Student"]];
-  if ((f.office || c.admin || c.office) && planHas("renters")) out.push(["renter", "Renter"]); if ((c.admin || (k === "group" && c.teach) || c.office) && (!planMax() || (MEMBERS || []).filter(TEACHER).length < planMax())) out.push(["instructor", "Instructor"]);
+  if ((f.office || c.admin || c.office) && planHas("renters") && feat("renting")) out.push(["renter", "Renter"]); if ((c.admin || (k === "group" && c.teach) || c.office) && (!planMax() || (MEMBERS || []).filter(TEACHER).length < planMax())) out.push(["instructor", "Instructor"]);
   if ((c.admin || c.office) && f.office && planHas("officestaff") && k !== "cfi") out.push(["office", "Office staff"]); if ((c.admin || c.office) && f.maintenance && k !== "cfi") out.push(["maintenance", "Maintenance"]); return out; }
 function openJoinLink() { dlgShell("Send a join link", `<p class="meta" style="margin:0">Pick who it's for. Students and renters fill in your sign-up form themselves; you approve them. Staff join right away. Links last 30 days.</p>
     <label class="meta">For a<select id="jlR" class="f">${roleInviteRoles().map(([v, n]) => `<option value="${v}">${n}</option>`).join("")}</select></label><div id="jlOut"></div>`, async () => {
@@ -14437,7 +14461,7 @@ function fillMsg(s) { const sc = school(), d = $("#smD") ? $("#smD").value : tod
 /* ---- quick add v2: just a name and a phone or email; prospect, student or renter; then the next step ---- */
 function openQuickAdd() {
   dlgShell("Add a person", `<p class="meta" style="margin:0">Only the name and a phone or email now. Everything else can wait.</p>
-    <div class="kindpick qakind">${[["prospect", "Interested (prospect)"], ["student", "Student"], ["renter", "Renter"], ["other", "Someone else"]].map(([v, n]) => `<button type="button" class="kindbtn ${v === (myPref("qaRole") || "prospect") ? "on" : ""}" data-qak="${v}"><b>${n}</b></button>`).join("")}</div>
+    <div class="kindpick qakind">${[["prospect", "Interested (prospect)"], ["student", "Student"], ["renter", "Renter"], ["other", "Someone else"]].filter(z => z[0] !== "renter" || feat("renting")).map(([v, n]) => `<button type="button" class="kindbtn ${v === (myPref("qaRole") || "prospect") ? "on" : ""}" data-qak="${v}"><b>${n}</b></button>`).join("")}</div>
     <label class="meta">Full name<input id="qaN" class="f" maxlength="80" autocomplete="off"></label>${!isLite() && lsSet().on ? `<div class="row qascan"><button type="button" class="btn ghost xs" id="qaScan">Scan a driver's license</button><span class="meta" id="qaScanNote"></span></div>` : ""}<div class="sgrid"><label class="meta">Phone<input id="qaP" class="f" type="tel" maxlength="30"></label><label class="meta">Email<input id="qaE" class="f" type="email" maxlength="120"></label></div>`, async () => {
     const k = $(".qakind .on").dataset.qak, name = cleanName($("#qaN").value).slice(0, 80), bad = nameProblem(name, "their name"); if (bad) throw new Error(bad);
     const phone = String($("#qaP").value || "").replace(/[^0-9+()\-. x]/g, "").slice(0, 30), email = clean($("#qaE").value, 120); if (!phone && !email) throw new Error("Add a phone number or an email.");
@@ -16065,9 +16089,9 @@ function bindV30Setup(root) { if (!root) return; bindPayMethods(root); bindQb(ro
   root.querySelectorAll(".setsec > h3.sect").forEach(h => { if (h.querySelector(".plantag")) return; const t = [...h.childNodes].filter(n => !(n.classList && n.classList.contains("setn"))).map(n => n.textContent).join("").trim(); const m = TAGS.find(([re]) => re.test(t)); if (m && planMin(m[1]) !== "cfi") h.insertAdjacentHTML("beforeend", " " + planTag(m[1])); }); }
 
 /* ---------- set-up: a category index above the settings, so the long page is quick to get around ---------- */
-const SET_CATS = [["start", "Getting started"], ["details", "School details"], ["access", "People and permissions"], ["schedule", "Scheduling"], ["training", "Training"], ["safety", "Safety"], ["money", "Billing and payments"], ["maintenance", "Maintenance"], ["renters", "Renters"], ["prospects", "Prospects and your public page"], ["messages", "Messages and reminders"], ["data", "Import and export"]];
+const SET_CATS = [["start", "Getting started"], ["features", "Features on or off"], ["details", "School details"], ["access", "People and permissions"], ["schedule", "Scheduling"], ["training", "Training"], ["safety", "Safety"], ["money", "Billing and payments"], ["maintenance", "Maintenance"], ["renters", "Renters"], ["prospects", "Prospects and your public page"], ["messages", "Messages and reminders"], ["data", "Import and export"]];
 // each section by its title: [title, group, plain name shown, owner-only tag]. Groups are named for the job; nothing here changes what a setting does.
-const SET_MAP = [
+const SET_MAP = [[/^Turn features/, "features", "Turn features on or off"], 
   [/^Set-up checklist/, "start", "Set-up checklist"],
   [/^School name and home airport/, "details", "School name and home airport"], [/^Logo and colors/, "details", "Logo and colors"], [/^Your plan/, "details", "Plan"], [/^Your operation/, "details", "Features you use"], [/^Bases$/, "details", "Locations (bases)"],
   [/^Invite instructors/, "access", "Invite instructors"], [/^Prices$/, "money", "Prices"], [/^Billing rules/, "money", "Billing rules"], [/^Student requirements/, "training", "Student requirements"], [/^School phone/, "details", "School phone"], [/^School contact/, "details", "School contact"],
@@ -16086,7 +16110,7 @@ const SET_MAP = [
   [/^Text and email notices/, "messages", "Text and email notices"], [/^Standard messages/, "messages", "Standard messages"], [/^Reminders/, "messages", "Reminders"], [/^Weekly summary/, "messages", "Weekly summary", 1],
   [/^Scan a driver's license/, "access", "Scan a driver's license"]];
 const SET_TITLE_CAT = SET_MAP.map(([re, k]) => [re, k]);
-const SET_DESC = { details: "Name, home airport, contact details, logo and colors, plan, the features you use, locations.", access: "Invite instructors, what each role sees and can change, who edits the syllabus.", schedule: "Booking rules, open hours, cancellations and fees, time off, lesson times, open flights.", training: "Student requirements, syllabi, Part 61 or 141, stage checks, checkride readiness.", safety: "Weather minimums, school and safety rules, safety reports and the risk check.", money: "Prices, billing rules, how students pay, Hobbs checks, fuel and receipts, QuickBooks.", maintenance: "Work orders, parts on hand, how long work takes, shop labor, QR stickers.", renters: "Renting on or off, requirements to rent, club rules, renter conveniences.", prospects: "Your public page, first-flight info, discovery-flight times, gift certificates, sign-up.", messages: "Text and email notices, standard messages, reminders, the weekly summary.", data: "Bring data from another system, import students, exports, backups, calendar sync." };
+const SET_DESC = { features: "Turn parts of the app on or off in one place: renting, the office, billing, prospects, maintenance and more.", details: "Name, home airport, contact details, logo and colors, plan, the features you use, locations.", access: "Invite instructors, what each role sees and can change, who edits the syllabus.", schedule: "Booking rules, open hours, cancellations and fees, time off, lesson times, open flights.", training: "Student requirements, syllabi, Part 61 or 141, stage checks, checkride readiness.", safety: "Weather minimums, school and safety rules, safety reports and the risk check.", money: "Prices, billing rules, how students pay, Hobbs checks, fuel and receipts, QuickBooks.", maintenance: "Work orders, parts on hand, how long work takes, shop labor, QR stickers.", renters: "Renting on or off, requirements to rent, club rules, renter conveniences.", prospects: "Your public page, first-flight info, discovery-flight times, gift certificates, sign-up.", messages: "Text and email notices, standard messages, reminders, the weekly summary.", data: "Bring data from another system, import students, exports, backups, calendar sync." };
 // Set-up as two panes: categories on the left (a scrolling row of chips on phones), one category's settings at a time on the right
 /* the owner's settings in one place: what used to be on the School tab becomes sections here, plus a set-up checklist */
 /* late-cancel and no-show fees (School settings → Scheduling): asked, never charged automatically */
@@ -16142,8 +16166,37 @@ function setMergeSchool(root) { const st = document.querySelector('.sct[data-sct
     ["Students", (STUDENTS || []).length > 0, "data|Import students", "Add students one by one on the Students page, or import a list here."]];
   const done = items.filter(z => z[1]).length, sec = mk("Set-up checklist", `${done} of ${items.length} done. Everything else can stay as it is; change it any time.`, [(() => { const d = document.createElement("div"); d.className = "panel sucheck";
     d.innerHTML = `<div class="sucbar"><i style="width:${Math.round(100 * done / items.length)}%"></i></div>${items.map(([t, ok, go, what, href]) => `<div class="sucrow ${ok ? "ok" : ""}"><span class="sucdot">${ok ? "✓" : ""}</span><span class="suct"><b>${esc(t)}</b><span class="meta">${esc(what)}</span></span>${href ? `<a class="btn xs ${ok ? "ghost" : ""}" href="${href}">${ok ? "Review" : "Set up"}</a>` : `<button type="button" class="btn xs ${ok ? "ghost" : ""}" data-sgo="${esc(go)}">${ok ? "Review" : "Set up"}</button>`}</div>`).join("")}`; return d; })()], "start", true); }
+// Every on/off switch for a part of the app, in one list. Section switches are mirrored, so they save exactly as they do in their own section.
+const FEAT_GROUPS = [
+  ["Teaching", [["f", "studentApp"], ["f", "documents"], ["f", "practice"], ["id", "scOn", "Stage check requests", "Instructors ask for a stage check and the check instructor gets it."], ["id", "rdOn", "Checkride readiness board", "A board of who is close to a checkride and what's missing."], ["id", "retOn", "Students likely to quit", "Flags students who haven't flown in a while or are slipping, so you can reach out."]]],
+  ["Scheduling", [["f", "schedule"], ["f", "flights", "", "schedule"], ["f", "availability"], ["id", "rbOn", "Book the same again", "A button on lessons that books the same slot again a week later."], ["id", "setOhOn", "Open hours", "Warns when a booking falls outside the hours you're open."]]],
+  ["Renting", [["f", "renting", "", "renters"]]],
+  ["Office and money", [["f", "office"], ["f", "billing", "", "money"], ["id", "fuSt", "Monthly card statements", "Upload each card's statement and match it to what pilots logged."]]],
+  ["Airplanes and maintenance", [["f", "aircraft"], ["f", "squawks"], ["f", "maintenance", "", "maintenance"], ["id", "woOn", "Work orders", "Turn squawks into work orders with parts and labor."], ["id", "ptOn", "Parts list", "Track parts and supplies on hand, with low-stock warnings."], ["id", "qrOn", "QR stickers", "Stickers in each airplane that open its page and report a squawk."]]],
+  ["Prospects", [["f", "prospects", "", "prospects"], ["id", "pubOn", "Public page", "A page anyone can open, with your programs, prices and a sign-up form."], ["id", "dsOn", "Prospects pick a discovery-flight time", "Prospects book their own discovery flight in an open slot."], ["id", "gfOn", "Gift certificates", "Sell discovery-flight gift certificates on your public page."]]],
+  ["Safety", [["id", "ssOn", "Safety reports and risk check", "Anyone can report a hazard or near miss, and fill in a risk check before a flight."]]],
+  ["Messages", [["id", "rmOn", "Reminders", "Text and email reminders before each booking."], ["id", "wkOn", "Weekly summary", "A weekly email to the owner with flights, money and what needs attention."], ["id", "clOn", "Calendar sync", "Everyone gets a link that puts their bookings in their own calendar."]]]];
+const FEAT_PLAN = { office: "office", flights: "flights", availability: "availability", maintenance: "maintenance", billing: "billing", renting: "renters" };
+function buildFeatSec(root) { if (root.querySelector("#featSec")) return; const f = feats(), L = isLite(), out = [];
+  const sw = (key, on, dis) => `<label class="swl"><input type="checkbox" data-fsw="${esc(key)}" ${on ? "checked" : ""} ${dis ? "disabled" : ""}> On</label>`;
+  FEAT_GROUPS.forEach(([g, items]) => { const rows = items.map(([t, k, nm, go]) => { const dsc = t === "id" ? go : "";
+      if (t === "f") { const d = FEATS.find(z => z[0] === k); if (!d) return ""; let tag = ""; let dis = false;
+        if (L && LITE_OFF.includes(k)) { tag = `<span class="plantag">Coming soon</span>`; dis = true; } else { try { if (FEAT_PLAN[k] && !planHas(FEAT_PLAN[k])) { tag = `<span class="plantag">Not in your plan</span>`; dis = true; } } catch (e) {} }
+        return `<div class="setrow featrow"><div class="setl"><b>${esc(nm || d[1])} ${tag}</b><span class="meta">${esc(d[2])}</span>${go ? `<button type="button" class="linkbtn featgo" data-fgo="${go}">Its settings ›</button>` : ""}</div><div class="setc">${sw("f:" + k, f[k], dis)}</div></div>`; }
+      const o = root.querySelector("#" + k); if (!o) return ""; const r = o.closest(".setrow"), sec = o.closest(".setsec"), m = { textContent: dsc || ((r && r.querySelector(".setl .meta")) || {}).textContent || "" };
+      return `<div class="setrow featrow"><div class="setl"><b>${esc(nm)}</b><span class="meta">${esc(m ? m.textContent : "")}</span>${sec ? `<button type="button" class="linkbtn featgo" data-fgo-id="${esc(k)}">Its settings ›</button>` : ""}</div><div class="setc">${sw("id:" + k, o.checked, o.disabled)}</div></div>`; }).filter(Boolean);
+    if (rows.length) out.push(`<h4 class="featg">${esc(g)}</h4><div class="panel">${rows.join("")}</div>`); });
+  if (!out.length) return; const sec = document.createElement("section"); sec.className = "setsec setmerged"; sec.id = "featSec"; sec.dataset.sg = "features";
+  sec.innerHTML = `<h3 class="sect" hidden>Turn features on or off</h3><p class="meta setwhat">Switch off anything your school doesn't use and it disappears from everyone's app. Nothing is deleted: switch it back on and it's all still there.</p>${out.join("")}`;
+  root.insertBefore(sec, root.querySelector(".setsec"));
+  sec.querySelectorAll("[data-fsw]").forEach(c => { const [t, k] = c.dataset.fsw.split(":");
+    if (t === "f") c.onchange = () => { const fx = { ...(settingsOf().features || {}) }; fx[k] = c.checked; const twin = root.querySelector(`[data-feat="${k}"]`); if (twin) twin.checked = c.checked; setSv({ features: fx }, (FEATS.find(z => z[0] === k) || [, "Feature"])[1] + (c.checked ? " is on." : " is off.")); };
+    else { const o = root.querySelector("#" + k); if (!o) return; c.onchange = () => { o.checked = c.checked; o.dispatchEvent(new Event("change", { bubbles: true })); o.dispatchEvent(new Event("input", { bubbles: true })); }; o.addEventListener("change", () => { c.checked = o.checked; }); } });
+  root.querySelectorAll("[data-feat]").forEach(o => o.addEventListener("change", () => { const c = sec.querySelector(`[data-fsw="f:${o.dataset.feat}"]`); if (c) c.checked = o.checked; }));
+  sec.querySelectorAll("[data-fgo],[data-fgo-id]").forEach(b => b.onclick = () => { const o = b.dataset.fgoId ? root.querySelector("#" + b.dataset.fgoId) : null, tsec = o ? o.closest(".setsec") : null, cat = tsec ? tsec.dataset.sg : b.dataset.fgo;
+    const nb = root.querySelector(`.setnav [data-scat="${cat}"]`); if (!nb) return; nb.click(); setTimeout(() => { const el = tsec || root.querySelector(`.setsec[data-sg="${cat}"]:not([hidden])`); if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1600); } }, 60); }); }
 function bindSetCats(root) { if (!root || root.querySelector(".setlayout")) return; const ss = root.querySelector(".setsearch"); if (!ss) return;
-  if (caps().admin && !root.dataset.merged) { root.dataset.merged = "1"; try { setMergeSchool(root); } catch (e) { console.warn(e); } }
+  if (caps().admin && !root.dataset.merged) { root.dataset.merged = "1"; try { setMergeSchool(root); } catch (e) { console.warn(e); } try { buildFeatSec(root); } catch (e) { console.warn(e); } }
   const secs = [...root.querySelectorAll(".setsec")].filter(x => !x.closest(".mysets") && !x.classList.contains("mysets")); if (secs.length < 3) return;
   secs.forEach(x => { const h = x.querySelector("h3"), t = h ? [...h.childNodes].filter(n => !(n.classList && (n.classList.contains("setn") || n.classList.contains("plantag")))).map(n => n.textContent).join("").trim() : ""; const m = SET_MAP.find(([re]) => re.test(t));
     if (!x.dataset.sg || m) x.dataset.sg = m ? m[1] : SET_CATS.some(([k]) => k === x.dataset.sg) ? x.dataset.sg : "details";
@@ -16164,8 +16217,9 @@ function bindSetCats(root) { if (!root || root.querySelector(".setlayout")) retu
   { const st = aside.querySelector('[data-scat="start"]'); if (st) { const sb = st.nextElementSibling; st.remove(); if (sb && sb.matches("[data-sub]")) sb.remove(); }
     aside.querySelector(".setnav").insertAdjacentHTML("afterbegin", `<button type="button" class="setnb sethomeb" data-scat="home"><span>All settings</span></button>`); }
   const navHave = have.filter(([k]) => k !== "start"), home = document.createElement("div"), crumb = document.createElement("div"); home.className = "sethome"; crumb.className = "setcrumb";
-  home.innerHTML = `<h2 class="sethh">School settings</h2><p class="meta" style="margin:0 0 14px">Pick an area to change. Changes save as soon as you make them.</p><div class="sethgrid">${navHave.map(([k, n]) => `<button type="button" class="sethc" data-scard="${k}"><b>${esc(n)}</b><span class="meta">${esc(SET_DESC[k] || "")}</span><span class="sethn">${secs.filter(x => x.dataset.sg === k).length} sections →</span></button>`).join("")}</div>`;
+  home.innerHTML = `<h2 class="sethh">School settings</h2><p class="meta" style="margin:0 0 14px">Pick an area to change. Changes save as soon as you make them.</p><div class="sethgrid">${navHave.map(([k, n]) => `<button type="button" class="sethc" data-scard="${k}"><b>${esc(n)}</b><span class="meta">${esc(SET_DESC[k] || "")}</span><span class="sethn" data-shn="${k}">${k === "features" ? "" : secs.filter(x => x.dataset.sg === k).length + " sections →"}</span></button>`).join("")}</div>`;
   main.prepend(home); main.prepend(crumb);
+  const featCount = () => { const z = [...root.querySelectorAll("#featSec [data-fsw]")]; const e = home.querySelector('[data-shn="features"]'); if (e) e.textContent = `${z.filter(c => c.checked).length} of ${z.length} on →`; }; featCount(); root.addEventListener("change", e => { if (e.target.matches && e.target.matches("[data-fsw]")) featCount(); });
   const show = k => { if (k === "home") { show0("start"); store.set("ckr:setcat", "home"); cur = "home"; aside.querySelectorAll("[data-scat]").forEach(b => b.classList.toggle("on", b.dataset.scat === "home")); home.hidden = false; crumb.hidden = true; lay.classList.add("athome"); return; }
     show0(k); home.hidden = true; lay.classList.remove("athome"); const nm = (SET_CATS.find(z => z[0] === k) || [k, k])[1]; crumb.hidden = false;
     crumb.innerHTML = `<button type="button" class="linkbtn" data-scat-back>← All settings</button><h2>${esc(nm)}</h2><p class="meta">${esc(SET_DESC[k] || "")}</p>`; crumb.querySelector("[data-scat-back]").onclick = () => { show("home"); window.scrollTo({ top: Math.max(0, lay.getBoundingClientRect().top + scrollY - 80), behavior: "smooth" }); }; };
