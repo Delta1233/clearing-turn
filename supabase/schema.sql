@@ -8058,7 +8058,8 @@ create policy part_buys_delete on public.part_buys for delete to authenticated u
 -- =====================================================================================
 -- Part 76 (2.3): payroll for everyone on staff, not only instructors. An hourly rate for work that isn't flying or ground
 -- teaching (the office, maintenance, a front desk), and a timesheet: the owner enters hours for anyone, and each person
--- can log their own. Payroll and the owner's School stats count them.
+-- can log their own. The owner can also add extra pay: a bonus or lump sum, or hours on a special task at their own rate.
+-- Payroll, Finances and the owner's School stats count all of it.
 -- =====================================================================================
 alter table public.instructor_pay add column if not exists hourly_rate numeric(8,2) not null default 0 check (hourly_rate >= 0);
 create table if not exists public.staff_hours (
@@ -8072,6 +8073,14 @@ create table if not exists public.staff_hours (
   created_at timestamptz not null default now()
 );
 create index if not exists staff_hours_school on public.staff_hours (school_id, day desc);
+-- extra pay on the same list: a bonus or lump sum (amount), or hours on a special task at their own rate (rate)
+alter table public.staff_hours add column if not exists amount numeric(10,2) not null default 0;
+alter table public.staff_hours add column if not exists rate numeric(8,2);
+alter table public.staff_hours add column if not exists kind text not null default 'hours';
+alter table public.staff_hours drop constraint if exists staff_hours_hours_check;
+alter table public.staff_hours drop constraint if exists staff_hours_pay_check;
+alter table public.staff_hours add constraint staff_hours_pay_check check (hours >= 0 and hours <= 24 and amount >= 0 and amount <= 100000
+  and (rate is null or (rate >= 0 and rate <= 10000)) and kind in ('hours', 'task', 'bonus') and (hours > 0 or amount > 0));
 alter table public.staff_hours enable row level security;
 grant select, insert, delete on public.staff_hours to authenticated;
 grant usage, select on sequence public.staff_hours_id_seq to authenticated;
@@ -8083,5 +8092,5 @@ create policy sh_select on public.staff_hours for select to authenticated using 
   or (public.is_office(school_id) and coalesce((select (settings->'payroll'->>'officePay')::boolean from schools where id = staff_hours.school_id), false)));
 create policy sh_insert on public.staff_hours for insert to authenticated with check (entered_by = auth.uid()
   and exists (select 1 from members m where m.school_id = staff_hours.school_id and m.user_id = staff_hours.user_id and m.active)
-  and (public.is_admin(school_id) or (user_id = auth.uid() and day <= current_date and day >= current_date - 31)));
+  and (public.is_admin(school_id) or (user_id = auth.uid() and kind = 'hours' and amount = 0 and rate is null and day <= current_date and day >= current_date - 31)));
 create policy sh_delete on public.staff_hours for delete to authenticated using (public.is_admin(school_id) or (user_id = auth.uid() and created_at >= now() - interval '14 days'));
