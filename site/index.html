@@ -2597,6 +2597,10 @@ select.docaud{width:auto;min-width:130px;padding:4px 8px;margin:0;font-size:13px
 .tbsec .tbkv input{max-width:140px!important}.tbsec .tbkv select{max-width:340px}
 .tbsec .tbmerge{margin:0;border:0;padding:14px 18px;display:flex;gap:10px;align-items:flex-start}
 .tbintro{margin:4px 0 0}
+.rcpt .rcpth{display:flex;justify-content:space-between;gap:12px;margin:0 0 10px}.rcpt .rcpth>div{display:grid;gap:2px}.rcpt .rcptr{text-align:right}.rcpt .rcptfl{margin:0 0 8px}
+.rcpt .rcptvoid{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,#d14343 10%,var(--sheet));color:#b91c1c;font-weight:600;font-size:13px}.rcpt .rcptft{margin:10px 0 0}
+.rcsent{margin-top:10px}.rcsent>summary{cursor:pointer}.rclist li.voided b,.c-rcpt li.voided b,.rcsent li.voided b{text-decoration:line-through;opacity:.7}
+.c-rcpt .rchead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 8px}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -12827,7 +12831,8 @@ function openInbox() {
   el.querySelectorAll("[data-nt]").forEach(b => b.onclick = async () => { const n = list.find(z => z.id === b.dataset.nt); if (!n) return;
     if (n.synthetic) { NT.shown.add(n.id + ":seen"); store.set("ckr:ntShown", [...NT.shown].slice(-300)); } else if (!n.read_at) { n.read_at = new Date().toISOString(); SB.from("notifications").update({ read_at: n.read_at }).eq("id", n.id); }
     paintBell(); $("#shareDlg").classList.remove("on"); const r = n.ref || {};
-    if (r.riskbk) openRiskCheck({ booking: r.riskbk, aircraft: r.aircraft || null, label: r.label || "" });
+    if (r.receipt) openReceiptById(r.receipt);
+    else if (r.riskbk) openRiskCheck({ booking: r.riskbk, aircraft: r.aircraft || null, label: r.label || "" });
     else if (r.needdoc && (STU || RENT)) { if (STU) { STU_TAB = "me"; renderStudentApp(); } else { RENT.tab = "me"; RENT.cal = null; renderRenterApp(); } NEED_FOCUS = String(r.needdoc); }
     else if (r.precord && RENT && !STU) { RENT.tab = "log"; RENT.cal = null; RLB.tab = "review"; renderRenterApp(); }
     else if (r.precord && !STU && !RENT) openSignRecord(r.precord);
@@ -15750,6 +15755,7 @@ async function billToBill(bb) {
         const sid = b.student_id || await acctOf("p:" + b.person_id);
         if (noAirOn()) { const { data: cz } = await SB.from("charges").select("*").eq("booking_id", b.id); for (const z of (cz || []).filter(z => !z.voided && z.part !== "instructor" && z.part !== "other" && !/^Instruction: /.test(z.description || ""))) { const { error } = await SB.from("charges").update({ voided: true }).eq("id", z.id); if (error) throw new Error("Billed, but the airplane charge is still on: " + errText(error)); } }
         for (const x of extra) { const { error } = await SB.from("charges").insert({ school_id: school().id, student_id: sid, booking_id: b.id, day: dayOf(b.starts), description: x.d, qty: 1, rate: x.a, amount: x.a, part: "other" }); if (error) throw new Error(errText(error)); }
+        await issueRcpt(b.id, null);
         if ($("#bsP").checked) { const a = r2(+$("#bsPA").value); if (!(a > 0 && a <= 100000)) throw new Error("Enter the amount they paid.");
           const { error } = await SB.from("payments").insert({ school_id: school().id, student_id: sid, amount: a, method: $("#bsM").value, day: today(), ref: ("Flight " + tbLine(b)).slice(0, 60) }); if (error) throw new Error("Billed, but the payment didn't save: " + errText(error)); }
         el.classList.add("gone"); setTimeout(() => done(1), 250); }, "Charge");
@@ -15779,7 +15785,7 @@ async function billToBill(bb) {
   bb.querySelectorAll("[data-tbpay]").forEach(x => x.onclick = () => openPayment({ sid: acctOf2[x.dataset.tbpay], amt: owedOn[x.dataset.tbpay], ref: "Flight " + tbLine(T.billed.find(z => z.id === x.dataset.tbpay)), then: () => { OF.tb = null; billToBill(bb); } }));
   const allB = $("#tbAll"); if (allB) allB.onchange = () => { bb.querySelectorAll("[data-tb]").forEach(c => { if (!c.disabled) c.checked = allB.checked; }); upd(); };
   const go = $("#tbGo"); if (go) go.onclick = async () => { const els = sel().map(c => c.closest("[data-tbr]")); go.disabled = true; let n = 0, fail = [];
-    for (const el of els) { try { await billOne(el); n++; } catch (err) { fail.push(err.message); } } if (fail.length) alertMsg(fail[0] + (fail.length > 1 ? ` (and ${fail.length - 1} more)` : "")); done(n); };
+    for (const el of els) { try { await billOne(el); await issueRcpt(el.dataset.tbr, null); n++; } catch (err) { fail.push(err.message); } } if (fail.length) alertMsg(fail[0] + (fail.length > 1 ? ` (and ${fail.length - 1} more)` : "")); done(n); };
   // photos of the Hobbs (or the paper tin) next to each flight, and a flag when the numbers don't meet the airplane's last flight
   try { const map = await photosFor("hobbs", all.map(b => b.id)); let prev = []; try { const { data } = await SB.from("bookings").select("id, aircraft_id, starts, hobbs_in").eq("school_id", school().id).eq("status", "done").gte("starts", localIso(addDays(today(), -120))); prev = data || []; } catch (e) {}
     all.forEach(b => { const el = rowEl(b.id); if (!el) return; const last = prev.filter(z => z.aircraft_id === b.aircraft_id && z.starts < b.starts && z.hobbs_in != null).sort((x, y) => y.starts.localeCompare(x.starts))[0], gap = last && b.hobbs_out != null && Math.abs(+b.hobbs_out - +last.hobbs_in) >= 0.05;
@@ -15880,7 +15886,9 @@ async function openAccount(sid, name, then) {
   $("#acPay").onclick = () => openPayment({ sid, then: reopen });
   $("#acChg").onclick = () => openCharge({ sid, then: reopen });
   el.querySelectorAll("[data-void]").forEach(b => b.onclick = async () => { if (!confirm1(b)) { b.textContent = "Tap again to void"; return; } const [t, ids] = b.dataset.void.split("|"); for (const id of ids.split(",")) { const { error } = await SB.from(t === "c" ? "charges" : "payments").update({ voided: true }).eq("id", id); if (error) return alertMsg(errText(error)); } reopen(); });
-  el.querySelectorAll("[data-rcpt]").forEach(b => b.onclick = () => printDoc(receiptHtml((p.data || []).find(z => z.id === b.dataset.rcpt), name)));
+  const RC = await receiptsOf(sid);
+  el.querySelectorAll("[data-rcpt]").forEach(b => b.onclick = () => { const r = (RC || []).find(z => z.payment_id === b.dataset.rcpt); if (r) openReceipt(r); else printDoc(receiptHtml((p.data || []).find(z => z.id === b.dataset.rcpt), name)); });
+  if (RC && RC.length) { const ul = el.querySelector(".reslist2"); ul.insertAdjacentHTML("afterend", `<details class="rcsent"><summary><b>Receipts sent</b> <span class="meta">${RC.length} · exactly as ${esc((name || "they").split(" ")[0])} saw them</span></summary><ul class="stulist bk2">${RC.map(rcptRow).join("")}</ul></details>`); bindRcpts(el, RC); }
   $("#acStmt").onclick = () => printDoc(statementHtml(items, name, bal));
 }
 /* ---- charging a student and taking a payment: one short form each, the amount worked out from your rates ---- */
@@ -15906,7 +15914,8 @@ async function openCharge(pre) { pre = pre || {}; const [people, rates] = await 
     <label class="meta cgdate">Date<input type="date" id="cgT" value="${today()}" max="${addDays(today(), 1)}"></label>
     <p class="cgsum" id="cgSum">Pick who to charge.</p>`, async () => { const c = calc(); if (!$("#cgS").value) throw new Error("Pick who to charge."); if (c.err) throw new Error(c.err); const sid = await acctOf($("#cgS").value);
       const amt = Math.round(c.qty * c.rate * 100) / 100 * (c.cr ? -1 : 1);
-      const { error } = await SB.from("charges").insert({ school_id: school().id, student_id: sid, description: (c.cr ? "Credit: " : "") + c.desc, qty: c.qty, rate: c.rate * (c.cr ? -1 : 1), amount: amt, part: c.part, day: $("#cgT").value || today() }); if (error) throw new Error(errText(error));
+      const { data: cRow, error } = await SB.from("charges").insert({ school_id: school().id, student_id: sid, description: (c.cr ? "Credit: " : "") + c.desc, qty: c.qty, rate: c.rate * (c.cr ? -1 : 1), amount: amt, part: c.part, day: $("#cgT").value || today() }).select("id").single(); if (error) throw new Error(errText(error));
+      if (cRow && cRow.id) await issueRcpt(null, cRow.id);
       if (c.save) { const L = prSet().filter(z => z.name !== c.desc).concat([{ name: c.desc, price: c.rate }]).slice(-30); try { await setSv({ priceList: L }, ""); } catch (e) {} }
       bkToast(c.cr ? `${money(-amt)} credit given.` : `${money(amt)} charged.`); if (pre.then) setTimeout(pre.then, 50); }, "Charge");
   const el = $("#shareBody"), sel = (id, opts, cur) => `<select class="f" id="${id}">${opts.map(([v, t]) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
@@ -15959,6 +15968,21 @@ async function openPayment(pre) { pre = pre || {}; const people = await chargePe
     $("#pySum").innerHTML = `<b>${esc(nm)}</b> ${o > 0.005 ? `owes ${money(o)}. After this: ${left > 0.005 ? `<b>${money(left)}</b> still owed` : left < -0.005 ? `<b>${money(-left)}</b> credit` : "<b>paid up</b>"}.` : "owes nothing right now, so this becomes a credit."}`; };
   $("#pyS").onchange = () => { const o = owe($("#pyS").value); if (o > 0) $("#pyA").value = o.toFixed(2); upd(); }; $("#pyA").oninput = upd; upd(); }
 
+/* ---- receipts (Part 69): a saved copy of exactly what the pilot was sent; the pilot and the office open the same copy ---- */
+async function issueRcpt(bk, ch) { try { const { error } = await SB.rpc("issue_bill_receipt", { p_booking: bk || null, p_charge: ch || null }); if (error && !/issue_bill_receipt|schema cache|does not exist/i.test(error.message || "")) bkToast("Billed, but the receipt didn't save: " + errText(error)); } catch (e) {} }
+const rcptTitle = r => r.kind === "payment" ? `Payment receipt #${r.data.receipt_no || r.no}` : `Bill #${r.no}: ${r.data.title || "Charge"}`;
+function rcptBody(r) { const d = r.data || {}, f = d.flight, dt = x => new Date(String(x).slice(0, 10) + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  const head = `<div class="rcpth"><div><b>${esc(d.school || "")}</b><span class="meta">${r.kind === "payment" ? "Payment receipt" : "Bill"} #${esc(String(r.kind === "payment" ? d.receipt_no || r.no : r.no))}</span></div><div class="rcptr"><span class="meta">${r.kind === "payment" ? "Received from" : "Billed to"}</span><b>${esc(d.name || "")}</b><span class="meta">${esc(dt(d.day || r.created_at))}</span></div></div>`;
+  const vd = r.voided ? `<p class="rcptvoid">Voided. This ${r.kind === "payment" ? "payment" : "bill"} was cancelled after it was sent.</p>` : "";
+  const fl = f ? `<p class="meta rcptfl">${esc([new Date(f.starts).toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " " + hhmm(f.starts) + "–" + hhmm(f.ends), f.tail, f.instructor ? "with " + f.instructor : "", f.hobbs_out != null && f.hobbs_in != null ? `Hobbs ${(+f.hobbs_out).toFixed(1)} → ${(+f.hobbs_in).toFixed(1)}` : ""].filter(Boolean).join(" · "))}</p>` : "";
+  const body = r.kind === "payment" ? `<table class="billtab"><tbody><tr><td>Amount received</td><td><b>${money(+d.amount)}</b></td></tr><tr><td>Paid by</td><td>${esc(PAY_METHOD[d.method] || d.method || "")}${d.ref ? ` <span class="meta">(${esc(d.ref)})</span>` : ""}</td></tr></tbody>${d.balance != null ? `<tfoot><tr><td>Balance after this payment</td><td>${money(+d.balance)}</td></tr></tfoot>` : ""}</table>`
+    : `<table class="billtab"><tbody>${(d.lines || []).map(l => `<tr><td>${esc(l.d)}${+l.qty && +l.qty !== 1 ? `<span class="meta"> · ${(+l.qty).toFixed(1)} × ${money(+l.rate)}</span>` : ""}</td><td>${money(+l.amt)}</td></tr>`).join("")}</tbody><tfoot><tr><td><b>Total</b></td><td><b>${money(+d.total)}</b></td></tr>${d.balance != null ? `<tr><td>Account balance after this bill</td><td>${money(+d.balance)}</td></tr>` : ""}</tfoot></table>`;
+  return `<div class="rcpt">${vd}${head}${fl}${body}<p class="meta rcptft">Sent ${esc(new Date(r.created_at).toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }))}${d.by ? " by " + esc(d.by) : ""}. ${r.kind === "payment" ? "Thank you." : ""}</p></div>`; }
+function openReceipt(r) { const html = rcptBody(r); dlgShell(rcptTitle(r), html, async () => { printDoc(`<style>.meta{color:#666;font-size:12px;display:block}.billtab{width:100%;border-collapse:collapse}.billtab td{padding:6px 0;border-bottom:1px solid #ddd}.billtab td:last-child{text-align:right}.rcpth{display:flex;justify-content:space-between;margin-bottom:12px}.rcptr{text-align:right}.rcptvoid{color:#b91c1c;font-weight:700}</style>${html}`); }, "Print"); }
+async function openReceiptById(id) { const { data, error } = await SB.from("receipts").select("*").eq("id", id).maybeSingle(); if (error || !data) return alertMsg(error ? errText(error) : "That receipt isn't available."); openReceipt(data); }
+async function receiptsOf(sid) { try { const { data, error } = await SB.from("receipts").select("*").eq("student_id", sid); if (error) return null; return (data || []).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))); } catch (e) { return null; } }
+const rcptRow = r => `<li class="${r.voided ? "voided" : ""}"><span class="bk2m"><b>${r.kind === "payment" ? "Payment" : esc(r.data.title || "Bill")} · ${money(r.kind === "payment" ? +r.data.amount : +r.data.total)}</b><span class="meta">${esc(new Date(r.created_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }))} · ${r.kind === "payment" ? `receipt #${esc(String(r.data.receipt_no || r.no))}` : `bill #${esc(String(r.no))}`}${r.voided ? " · voided" : ""}</span></span><button type="button" class="btn ghost xs" data-rcview="${esc(r.id)}">View</button></li>`;
+function bindRcpts(box, list) { box.querySelectorAll("[data-rcview]").forEach(b => b.onclick = () => { const r = list.find(z => z.id === b.dataset.rcview); if (r) openReceipt(r); }); }
 const receiptHtml = (z, name) => `<h1>${esc(school().name)}</h1><h2>Receipt #${esc(z.receipt_no)}</h2><p><b>Received from:</b> ${esc(name)}<br><b>Date:</b> ${esc(fmtD(z.day))}<br><b>Amount:</b> ${money(z.amount)}<br><b>Paid by:</b> ${esc(PAY_METHOD[z.method] || z.method)}${z.ref ? " (" + esc(z.ref) + ")" : ""}</p><p>Thank you.</p>`;
 const statementHtml = (items, name, bal) => `<h1>${esc(school().name)}</h1><h2>Statement: ${esc(name)}</h2><p>${esc(fmtD(today()))}</p><table><thead><tr><th>Date</th><th>Item</th><th style="text-align:right">Amount</th></tr></thead><tbody>${items.filter(z => !z.voided).map(z => `<tr><td>${esc(fmtD(z.day))}</td><td>${z.t === "c" ? esc(z.description) : "Payment, " + esc(PAY_METHOD[z.method] || z.method) + " (receipt #" + esc(z.receipt_no) + ")"}</td><td style="text-align:right">${z.t === "p" ? "−" : ""}${money(z.amount)}</td></tr>`).join("")}</tbody></table><p><b>Balance: ${money(bal)}</b></p>`;
 function printDoc(html) {
@@ -16000,15 +16024,17 @@ async function renderStuAccount(el, cx) {
   bills.sort((a, b) => String(b.day).localeCompare(String(a.day)) || String(b.at).localeCompare(String(a.at)));
   const open = bills.filter(b => b.left > 0.005), payBox = bal > 0.005 || claims.length ? await owePanelHtml(sid, bal, [], claims, open.map(b => ({ day: b.day, items: b.lines.map(z => z.description), owed: b.left, total: b.total }))) : ""; if (!el.isConnected) return;
   const dt = d => new Date(String(d).slice(0, 10) + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  const RCS = await receiptsOf(sid); if (!el.isConnected) return; if (SFIN.tab === "rcpts" && !RCS) SFIN.tab = "bills";
   const st = b => b.total < 0 ? `<span class="slsrc ok">Credit</span>` : b.left <= 0.005 ? `<span class="slsrc ok">Paid</span>` : b.left < b.total - 0.005 ? `<span class="slsrc wait">${money(b.left)} left</span>` : `<span class="slsrc no">Due</span>`;
   el.dataset.stuacct = "1"; el.innerHTML = `<div class="stucard fin2"><div class="finhead"><div><span class="sk">${bal > 0.005 ? "Amount due" : bal < -0.005 ? "Credit on your account" : "Your balance"}</span><b class="finamt ${bal > 0.005 ? "due" : ""}">${bal > 0.005 ? money(bal) : bal < -0.005 ? money(-bal) : "Paid up"}</b>
       <span class="meta">${bal > 0.005 ? `${open.length} bill${open.length === 1 ? "" : "s"} not paid yet` : bal < -0.005 ? "It comes off your next bill." : "Nothing to pay right now. Thank you!"}</span></div></div>
       ${payBox ? `<div class="finpay">${payBox}</div>` : ""}</div>
-    <div class="stucard"><div class="hw2top"><span class="sk">History</span><div class="segtabs fintabs" role="tablist"><button type="button" role="tab" data-fint="bills" class="${SFIN.tab !== "pays" ? "on" : ""}">Bills (${bills.length})</button><button type="button" role="tab" data-fint="pays" class="${SFIN.tab === "pays" ? "on" : ""}">Payments (${P.length})</button></div></div>
-      ${SFIN.tab === "pays" ? (P.length ? `<ul class="stulist bk2">${fiveOf("pays", P).map(z => `<li><span class="bk2m"><b>${money(+z.amount)} · ${esc(PAY_METHOD[z.method] || z.method)}</b><span class="meta">${esc(dt(z.day))}${z.ref ? " · " + esc(z.ref) : ""}${z.receipt_no ? " · receipt #" + esc(z.receipt_no) : ""}</span></span><button class="btn ghost xs" data-rcpt="${esc(z.id)}">Receipt</button></li>`).join("")}</ul>${moreBtn("pays", P)}` : `<p class="meta">No payments yet.</p>`)
+    <div class="stucard"><div class="hw2top"><span class="sk">History</span><div class="segtabs fintabs" role="tablist"><button type="button" role="tab" data-fint="bills" class="${SFIN.tab !== "pays" && SFIN.tab !== "rcpts" ? "on" : ""}">Bills (${bills.length})</button><button type="button" role="tab" data-fint="pays" class="${SFIN.tab === "pays" ? "on" : ""}">Payments (${P.length})</button>${RCS ? `<button type="button" role="tab" data-fint="rcpts" class="${SFIN.tab === "rcpts" ? "on" : ""}">Receipts (${RCS.length})</button>` : ""}</div></div>
+      ${SFIN.tab === "rcpts" && RCS ? (RCS.length ? `<ul class="stulist bk2 rclist">${fiveOf("rcpts", RCS).map(rcptRow).join("")}</ul>${moreBtn("rcpts", RCS)}` : `<p class="meta">No receipts yet. You get one for every bill and every payment.</p>`) : SFIN.tab === "pays" ? (P.length ? `<ul class="stulist bk2">${fiveOf("pays", P).map(z => `<li><span class="bk2m"><b>${money(+z.amount)} · ${esc(PAY_METHOD[z.method] || z.method)}</b><span class="meta">${esc(dt(z.day))}${z.ref ? " · " + esc(z.ref) : ""}${z.receipt_no ? " · receipt #" + esc(z.receipt_no) : ""}</span></span><button class="btn ghost xs" data-rcpt="${esc(z.id)}">Receipt</button></li>`).join("")}</ul>${moreBtn("pays", P)}` : `<p class="meta">No payments yet.</p>`)
         : bills.length ? `<ul class="stulist bk2">${fiveOf("bills", bills).map(b => `<li><span class="bk2m"><b>${esc(b.title)}</b><span class="meta">${esc(dt(b.day))}${b.hrs && b.lines.length > 1 ? ` · ${(+b.hrs).toFixed(1)} h` : ""} · ${money(b.total)}</span></span>${st(b)}<button class="btn ghost xs" data-bill="${esc(b.k)}">View</button></li>`).join("")}</ul>${moreBtn("bills", bills)}` : `<p class="meta">No bills yet.</p>`}</div>`;
   el.querySelectorAll("[data-fint]").forEach(b => b.onclick = () => { SFIN.tab = b.dataset.fint; cx.again(); }); bindMore(el, cx.again);
-  el.querySelectorAll("[data-rcpt]").forEach(b => b.onclick = () => printDoc(receiptHtml(P.find(z => z.id === b.dataset.rcpt), cx.name || "")));
+  el.querySelectorAll("[data-rcpt]").forEach(b => b.onclick = () => { const r = (RCS || []).find(z => z.payment_id === b.dataset.rcpt); if (r) openReceipt(r); else printDoc(receiptHtml(P.find(z => z.id === b.dataset.rcpt), cx.name || "")); });
+  if (RCS) bindRcpts(el, RCS);
   el.querySelectorAll("[data-bill]").forEach(x => x.onclick = () => { const b = bills.find(z => z.k === x.dataset.bill); if (!b) return;
     const body = `<div class="billview"><p class="meta" style="margin:0">${esc(dt(b.day))} · ${esc((cx.brand || {}).name || "")}</p><table class="billtab"><tbody>${b.lines.map(z => `<tr><td>${esc(z.description)}${+z.qty && +z.qty !== 1 ? `<span class="meta"> · ${(+z.qty).toFixed(1)} × ${money(+z.rate)}</span>` : ""}</td><td>${money(+z.amount)}</td></tr>`).join("")}</tbody><tfoot><tr><td>Total</td><td>${money(b.total)}</td></tr>${b.total > 0 ? `<tr><td>Paid</td><td>${money(b.paid)}</td></tr><tr><td><b>Still owed</b></td><td><b>${money(b.left)}</b></td></tr>` : ""}</tfoot></table></div>`;
     dlgShell(b.title, body, async () => { printDoc(`<h2>${esc(b.title)}</h2>${body}`); }, "Print"); });
@@ -16248,12 +16274,14 @@ async function renderPerson(body, pid) {
         <dt>Bill to</dt><dd>${fv("billing", bl.name || bl.email || bl.phone ? esc([bl.name, bl.email, bl.phone].filter(Boolean).join(" · ")) : `<span class="meta">Same as contact</span>`)}</dd>
         ${bl.method ? `<dt>Pays by</dt><dd>${esc(bl.method)}</dd>` : ""}${bl.note ? `<dt>Note</dt><dd>${esc(bl.note)}</dd>` : ""}</dl>
         <p class="meta pfine">Card and bank numbers stay in your payment system, never here.</p>${r && feat("billing") ? `<button class="btn xs" data-pacct>Open billing account</button>` : ""}</section>
+      ${p.student_id && feat("billing") && caps().billing ? `<section class="pcard c-rcpt wide"><h3><span class="pci">${ICO.bill}</span>Billing history and receipts</h3><div id="pRcBody"><p class="meta">Loading…</p></div></section>` : ""}
       <section class="pcard c-ids" id="pIds"><h3><span class="pci">${ICO.id}</span>ID numbers</h3><div id="pIdsBody"><p class="meta">Loading…</p></div></section>
       <section class="pcard c-files wide"><h3><span class="pci">${ICO.file}</span>Files</h3><div id="pFilesBody"><p class="meta">Loading…</p></div></section>
       ${p.other ? `<section class="pcard c-notes wide"><h3><span class="pci">${ICO.note}</span>Office notes</h3><p style="margin:0;white-space:pre-wrap">${esc(p.other)}</p></section>` : ""}
       <section class="pcard c-hist wide"><details id="pHist"><summary><h3 style="display:inline-flex"><span class="pci">${ICO.clock}</span>History</h3> <span class="meta">every change, kept</span></summary><div id="pHistBody"><p class="meta">Loading…</p></div></details></section>
     </div>`;
   $("#pBack").onclick = () => { OF.person = null; renderOffice(true); };
+  if ($("#pRcBody")) personReceipts($("#pRcBody"), p);
   $("#pEdit").onclick = () => openPersonEdit(p, "office");
   $("#pTags").onclick = () => openPersonTags(p);
   $("#pPass").onclick = () => openPassOn({ name: p.name, person_id: p.id, student_id: p.student_id || null });
@@ -16444,6 +16472,13 @@ async function renderFilesBox(box, p, mode) {
     bkToast(bk.error ? `Saved. <b>The backup copy didn't save</b> (${esc(errText(bk.error))}); add the file again later to back it up.` : `<b>${esc(name)}</b> is saved and backed up.`);
     renderFilesBox(box, p, mode); if (office) loadPeople(); else if (typeof NEED_AFTER === "function") NEED_AFTER(); }
 }
+async function personReceipts(box, p) { const sid = p.student_id, RC = await receiptsOf(sid); if (!box.isConnected) return;
+  let bal = null; try { const { data } = await SB.rpc("balances", { p_school: school().id }); const row = (data || []).find(z => z.student_id === sid); if (row) bal = +row.balance; } catch (e) {}
+  if (!box.isConnected) return; const first = (p.nickname || p.name).split(" ")[0];
+  box.innerHTML = `<div class="rchead"><span>Balance <b class="${bal > 0.005 ? "badc" : ""}">${bal == null ? "–" : money(bal)}</b> ${bal > 0.005 ? "owed" : bal < -0.005 ? "credit" : ""}</span><button type="button" class="btn xs" id="pRcAcct">Open account</button></div>
+    ${RC == null ? `<p class="meta">Saved receipts need the latest database update (Part 69).</p>` : RC.length ? `<p class="meta" style="margin:0 0 6px">Every bill and payment ${esc(first)} was sent, exactly as they saw it.</p><ul class="stulist bk2">${fiveOf("pRc", RC).map(rcptRow).join("")}</ul>${moreBtn("pRc", RC)}` : `<p class="meta">No receipts yet. One is made for every bill and every payment.</p>`}`;
+  if (RC) bindRcpts(box, RC); bindMore(box, () => personReceipts(box, p));
+  $("#pRcAcct").onclick = () => openAccount(sid, p.name, () => personReceipts(box, p)); }
 async function renderPersonHistory(box, p) {
   const { data, error } = await SB.from("people_history").select("*").eq("person_id", p.id); if (!box.isConnected) return;
   if (error) { box.innerHTML = `<p class="meta">${esc(errText(error))}</p>`; return; }

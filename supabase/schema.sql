@@ -7652,3 +7652,134 @@ begin
 end $$;
 revoke all on function public.student_finish_solo(uuid, numeric, numeric, numeric, numeric, int, int, boolean, text) from public, anon;
 grant execute on function public.student_finish_solo(uuid, numeric, numeric, numeric, numeric, int, int, boolean, text) to authenticated;
+
+-- =====================================================================================
+-- Part 69 (2.3): receipts. Every payment and every finished bill gets a receipt, saved exactly as the pilot sees it
+-- (a frozen copy, so later changes to rates, names or charges never change what was sent). The pilot gets a notice;
+-- the office sees the same saved copy on the person's account. Payments make theirs on their own (cash, Zelle, card
+-- online, a confirmed "I paid"); a bill's receipt is made when the office finishes billing a flight or a charge.
+-- =====================================================================================
+create table if not exists public.receipts (
+  id          uuid primary key default gen_random_uuid(),
+  school_id   uuid not null references public.schools(id) on delete cascade,
+  student_id  uuid not null references public.students(id) on delete cascade,
+  kind        text not null check (kind in ('bill', 'payment')),
+  no          bigint generated always as identity,
+  payment_id  uuid unique references public.payments(id) on delete set null,
+  booking_id  uuid references public.bookings(id) on delete set null,
+  charge_id   uuid references public.charges(id) on delete set null,
+  data        jsonb not null check (jsonb_typeof(data) = 'object' and length(data::text) <= 20000),
+  voided      boolean not null default false,
+  created_by  uuid default auth.uid(),
+  created_at  timestamptz not null default now()
+);
+create index if not exists receipts_student_idx on public.receipts (student_id, created_at desc);
+create index if not exists receipts_booking_idx on public.receipts (booking_id);
+alter table public.receipts enable row level security;
+revoke all on public.receipts from anon, authenticated;
+grant select on public.receipts to authenticated;
+drop policy if exists rc_select on public.receipts;
+create policy rc_select on public.receipts for select to authenticated using (
+  public.is_billing(school_id) or student_id = public.my_student()
+  or exists (select 1 from people p where p.user_id = auth.uid() and p.student_id = receipts.student_id));
+
+create or replace function public.acct_balance(p_student uuid) returns numeric
+language sql stable security definer set search_path = public as $$
+  select round(coalesce((select sum(amount) from charges where student_id = p_student and not voided), 0)
+             - coalesce((select sum(amount) from payments where student_id = p_student and not voided), 0), 2); $$;
+revoke all on function public.acct_balance(uuid) from public, anon, authenticated;
+
+-- tell everyone who logs in to this account (the student, or the renter) that a receipt is ready
+create or replace function public.receipt_notify(r receipts) returns void
+language plpgsql security definer set search_path = public as $$
+declare u uuid; t text;
+begin
+  t := case when r.kind = 'payment' then 'Receipt: payment of $' || to_char((r.data->>'amount')::numeric, 'FM999G990D00') || ' received'
+            else 'New bill: $' || to_char((r.data->>'total')::numeric, 'FM999G990D00') || ' for ' || coalesce(r.data->>'title', 'your flight') end;
+  for u in select user_id from student_accounts where student_id = r.student_id
+           union select user_id from people where student_id = r.student_id and user_id is not null loop
+    perform public.notify(r.school_id, u, 'receipt', t, 'Tap to see the receipt. It stays under Finances.', jsonb_build_object('receipt', r.id));
+  end loop;
+end $$;
+revoke all on function public.receipt_notify(receipts) from public, anon, authenticated;
+
+-- payments: a receipt on every new payment, however it came in
+create or replace function public.payments_receipt() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare r receipts; nm text; sc text;
+begin
+  select name into nm from students where id = new.student_id; select name into sc from schools where id = new.school_id;
+  insert into receipts (school_id, student_id, kind, payment_id, data, created_by)
+  values (new.school_id, new.student_id, 'payment', new.id, jsonb_build_object(
+    'school', coalesce(sc, ''), 'name', coalesce(nm, ''), 'day', new.day, 'amount', new.amount, 'method', new.method, 'ref', new.ref,
+    'receipt_no', new.receipt_no, 'balance', public.acct_balance(new.student_id),
+    'by', coalesce((select display_name from members where school_id = new.school_id and user_id = auth.uid() limit 1), '')), auth.uid())
+  returning * into r;
+  perform public.receipt_notify(r);
+  return new;
+end $$;
+drop trigger if exists payments_receipt on public.payments;
+create trigger payments_receipt after insert on public.payments for each row execute function public.payments_receipt();
+
+-- a voided payment or charge voids its receipt (the copy stays, marked voided)
+create or replace function public.receipts_void() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.voided and not old.voided then
+    if tg_table_name = 'payments' then update receipts set voided = true where payment_id = new.id;
+    else update receipts set voided = true where (charge_id = new.id) or (kind = 'bill' and new.booking_id is not null and booking_id = new.booking_id and voided = false and data->'lines' @> jsonb_build_array(jsonb_build_object('id', new.id))); end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists payments_rcvoid on public.payments;
+create trigger payments_rcvoid after update of voided on public.payments for each row execute function public.receipts_void();
+drop trigger if exists charges_rcvoid on public.charges;
+create trigger charges_rcvoid after update of voided on public.charges for each row execute function public.receipts_void();
+
+-- the office finished billing a flight (p_booking) or made a single charge (p_charge): save the bill as sent
+create or replace function public.issue_bill_receipt(p_booking uuid, p_charge uuid) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare b bookings; c charges; sid uuid; sch uuid; lines jsonb; tot numeric; nm text; sc text; title text; flight jsonb := null; r receipts; prev receipts;
+begin
+  if p_booking is not null then
+    select * into b from bookings where id = p_booking; if not found then raise exception 'No such flight'; end if;
+    if not public.is_billing(b.school_id) then raise exception 'Not allowed'; end if;
+    select student_id into sid from charges where booking_id = b.id and not voided order by created_at limit 1;
+    if sid is null then return null; end if; sch := b.school_id;
+    select coalesce(jsonb_agg(jsonb_build_object('id', z.id, 'd', z.description, 'qty', z.qty, 'rate', z.rate, 'amt', z.amount) order by z.created_at), '[]'::jsonb), coalesce(sum(z.amount), 0)
+      into lines, tot from charges z where z.booking_id = b.id and not z.voided;
+    title := case b.kind when 'rental' then 'Rental' when 'ground' then 'Ground lesson' when 'discovery' then 'Discovery flight' when 'solo' then 'Solo flight' when 'checkride' then 'Checkride' else 'Flight lesson' end;
+    flight := jsonb_build_object('starts', b.starts, 'ends', b.ends, 'tail', coalesce((select data->>'tail' from aircraft where id = b.aircraft_id), ''),
+      'instructor', coalesce((select display_name from members where school_id = b.school_id and user_id = b.instructor_id limit 1), ''),
+      'hobbs_out', b.hobbs_out, 'hobbs_in', b.hobbs_in, 'kind', b.kind);
+    -- billed twice with nothing changed: keep the one already sent
+    select * into prev from receipts where booking_id = b.id and kind = 'bill' and not voided order by created_at desc limit 1;
+    if found and prev.data->'lines' = lines then return prev.id; end if;
+    update receipts set voided = true where booking_id = b.id and kind = 'bill' and not voided;
+  else
+    select * into c from charges where id = p_charge; if not found then raise exception 'No such charge'; end if;
+    if not public.is_billing(c.school_id) then raise exception 'Not allowed'; end if;
+    if c.voided then return null; end if;
+    if exists (select 1 from receipts where charge_id = c.id) then return (select id from receipts where charge_id = c.id limit 1); end if;
+    sid := c.student_id; sch := c.school_id; tot := c.amount; title := c.description;
+    lines := jsonb_build_array(jsonb_build_object('id', c.id, 'd', c.description, 'qty', c.qty, 'rate', c.rate, 'amt', c.amount));
+  end if;
+  select name into nm from students where id = sid; select name into sc from schools where id = sch;
+  insert into receipts (school_id, student_id, kind, booking_id, charge_id, data, created_by)
+  values (sch, sid, 'bill', p_booking, case when p_booking is null then p_charge end, jsonb_build_object(
+    'school', coalesce(sc, ''), 'name', coalesce(nm, ''), 'day', coalesce(case when p_booking is not null then (select min(z.day) from charges z where z.booking_id = p_booking and not z.voided) else c.day end, current_date), 'title', title, 'flight', flight,
+    'lines', lines, 'total', round(tot, 2), 'balance', public.acct_balance(sid),
+    'by', coalesce((select display_name from members where school_id = sch and user_id = auth.uid() limit 1), '')), auth.uid())
+  returning * into r;
+  perform public.receipt_notify(r);
+  return r.id;
+end $$;
+revoke all on function public.issue_bill_receipt(uuid, uuid) from public, anon;
+grant execute on function public.issue_bill_receipt(uuid, uuid) to authenticated;
+-- payments made before receipts existed get theirs once, quietly (no notice; the balance at the time isn't known)
+insert into receipts (school_id, student_id, kind, payment_id, data, voided, created_by, created_at)
+select p.school_id, p.student_id, 'payment', p.id, jsonb_build_object('school', coalesce(s.name, ''), 'name', coalesce(st.name, ''), 'day', p.day, 'amount', p.amount, 'method', p.method,
+  'ref', p.ref, 'receipt_no', p.receipt_no, 'balance', null, 'by', coalesce((select display_name from members m where m.school_id = p.school_id and m.user_id = p.recorded_by limit 1), '')),
+  p.voided, p.recorded_by, p.created_at
+from payments p join schools s on s.id = p.school_id join students st on st.id = p.student_id
+where not exists (select 1 from receipts r where r.payment_id = p.id) order by p.created_at;

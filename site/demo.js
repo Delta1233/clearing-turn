@@ -223,6 +223,20 @@
     if (mode === "off" || Date.parse(n.starts) < Date.now() + hrs * 36e5) return;
     if (mode === "auto") { if (!T("open_slots").some(z => z.from_booking === n.id)) slotPost(n.school_id, n.starts, n.ends, n.aircraft_id, n.instructor_id, n.kind, "", n.student_id, n.id, by); }
     else notify(n.school_id, n.instructor_id, "gap", "A gap opened in your day", "A " + n.kind + " was cancelled. Offer the time to students who want more flying?", { gap: n.id, starts: n.starts, ends: n.ends }, null); };
+  // Part 69: receipts, a saved copy of what the pilot was sent
+  const acBal = sid => Math.round((T("charges").filter(c => c.student_id === sid && !c.voided).reduce((n, c) => n + +c.amount, 0) - T("payments").filter(p => p.student_id === sid && !p.voided).reduce((n, p) => n + +p.amount, 0)) * 100) / 100;
+  const mnm = (sc, uid) => ((DB.members || []).find(m => m.school_id === sc && m.user_id === uid) || {}).display_name || "";
+  const rcNotify = r => { const t = r.kind === "payment" ? `Receipt: payment of $${(+r.data.amount).toFixed(2)} received` : `New bill: $${(+r.data.total).toFixed(2)} for ${r.data.title || "your flight"}`;
+    const us = new Set([...T("student_accounts").filter(a => a.student_id === r.student_id).map(a => a.user_id), ...T("renter_accounts").filter(a => (T("people").find(p => p.id === a.person_id) || {}).student_id === r.student_id).map(a => a.user_id)]);
+    us.forEach(x => notify(r.school_id, x, "receipt", t, "Tap to see the receipt. It stays under Finances.", { receipt: r.id }, r.created_by)); };
+  const rcNew = (r0) => { DB.rcno = (DB.rcno || 0) + 1; const r = { id: id(), no: DB.rcno, voided: false, created_at: now(), payment_id: null, booking_id: null, charge_id: null, ...r0 }; T("receipts").push(r); rcNotify(r); return r; };
+  const payRcpt = (p, by) => { const st = DB.students.find(x => x.id === p.student_id) || {}, sc = (DB.schools || []).find(x => x.id === p.school_id) || {};
+    rcNew({ school_id: p.school_id, student_id: p.student_id, kind: "payment", payment_id: p.id, created_by: by || null, data: { school: sc.name || "", name: st.name || "", day: p.day, amount: +p.amount, method: p.method, ref: p.ref || "", receipt_no: p.receipt_no, balance: acBal(p.student_id), by: mnm(p.school_id, by) } }); };
+  const rcVoid = (t, row) => { if (t === "payments") T("receipts").filter(r => r.payment_id === row.id).forEach(r => r.voided = true);
+    else T("receipts").filter(r => r.charge_id === row.id || (r.kind === "bill" && row.booking_id && r.booking_id === row.booking_id && !r.voided && (r.data.lines || []).some(l => l.id === row.id))).forEach(r => r.voided = true); };
+  // older payments get their receipt once, quietly (no notice)
+  if (!DB.rcBack) { DB.rcBack = 1; T("payments").filter(p => !T("receipts").some(r => r.payment_id === p.id)).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))).forEach(p => { const st = DB.students.find(x => x.id === p.student_id) || {}, sc = (DB.schools || []).find(x => x.id === p.school_id) || {};
+    DB.rcno = (DB.rcno || 0) + 1; T("receipts").push({ id: id(), no: DB.rcno, voided: !!p.voided, created_at: p.created_at || now(), payment_id: p.id, booking_id: null, charge_id: null, school_id: p.school_id, student_id: p.student_id, kind: "payment", created_by: p.recorded_by || null, data: { school: sc.name || "", name: st.name || "", day: p.day, amount: +p.amount, method: p.method, ref: p.ref || "", receipt_no: p.receipt_no, balance: null, by: mnm(p.school_id, p.recorded_by) } }); }); }
   const bkNotify = (o, n, by) => { if (!o) { if (n.status === "booked") bkPeople(n).forEach(x => notify(n.school_id, x, "booked", "Booked: " + bkWhat(n), "", { booking: n.id, starts: n.starts }, by)); return; }
     if (n.status === "cancelled" && o.status !== "cancelled") { bkPeople(o).forEach(x => notify(n.school_id, x, "cancelled", "Cancelled: " + bkWhat(n), "", { booking: n.id, starts: o.starts }, by)); slotOnCancel(o, n, by); }
     else if (n.status === "booked" && (n.starts !== o.starts || n.ends !== o.ends || n.aircraft_id !== o.aircraft_id || n.instructor_id !== o.instructor_id)) [...new Set([...bkPeople(n), ...bkPeople(o)])].forEach(x => notify(n.school_id, x, "changed", "Changed: " + bkWhat(n), "", { booking: n.id, starts: n.starts, was: o.starts }, by)); };
@@ -246,6 +260,7 @@
       case "rates": return isOffice(u, r.school_id);
       case "student_avail": case "student_away": { const st0 = DB.students.find(x => x.id === r.student_id); return acct(u).student_id === r.student_id || (!!st0 && canSee(u, st0)) || isOffice(u, r.school_id) || (isMember(u, r.school_id) && !!schedRules(r.school_id).seeAll); }
       case "payment_claims": { const p = T("people").find(x => x.id === rentAcct(u).person_id); return isBilling(u, r.school_id) || r.student_id === acct(u).student_id || (!!p && p.student_id === r.student_id); }
+      case "receipts": { const p = T("people").find(x => x.id === rentAcct(u).person_id); return isBilling(u, r.school_id) || r.student_id === acct(u).student_id || (!!p && p.student_id === r.student_id); }
       case "charges": case "payments": return isBilling(u, r.school_id) || (r.student_id === acct(u).student_id && schoolShows(r.school_id, "account")) || (!!r.student_id && r.student_id === ((T("people").find(x => x.id === rentAcct(u).person_id) || {}).student_id));
       case "students": return canSee(u, r);
       case "progress": case "student_plans": return stuOk(u, r.student_id) && !(DB.students.find(x => x.id === r.student_id) && blind(u, DB.students.find(x => x.id === r.student_id)));
@@ -389,7 +404,7 @@
       else return RLS(t);
       if (t === "prospects" && !r.fu_token) Object.assign(r, { fu_token: id(), answer: "", answer_at: null });
       if (t === "squawks") r = { system: "", safe: "", tach: null, parts: "", parts_eta: null, ...r };
-      rows.push(r); save(); return ok(op.single ? clone(r) : [clone(r)]);
+      rows.push(r); if (t === "payments") payRcpt(r, u); save(); return ok(op.single ? clone(r) : [clone(r)]);
     }
     if (op.op === "upsert") {
       const r = clone(op.row); let ex = null;
@@ -503,7 +518,7 @@
           if ("logo" in op.row) audit(r.id, "logo", u);
           if ("name" in op.row && op.row.name !== r.name) audit(r.id, "renamed", u, null, { from: r.name, to: op.row.name });
           if ("settings" in op.row && JSON.stringify(op.row.settings) !== JSON.stringify(r.settings)) { const o = r.settings || {}, n = op.row.settings || {}; audit(r.id, "settings", u, null, { kind_from: o.kind, kind_to: n.kind, changed: [...new Set([...Object.keys(o), ...Object.keys(n)])].filter(k => JSON.stringify(o[k]) !== JSON.stringify(n[k])) }); } }
-        Object.assign(r, clone(op.row)); if (t === "syllabi") { r.updated_at = now(); r.updated_by = u; }
+        const wasV = r.voided; Object.assign(r, clone(op.row)); if (t === "syllabi") { r.updated_at = now(); r.updated_by = u; } if ((t === "payments" || t === "charges") && r.voided && !wasV) rcVoid(t, r);
       }
       save(); return ok();
     }
@@ -905,7 +920,7 @@
         DB.payment_claims = T("payment_claims").filter(x => x.id !== c.id); save(); return ok(null); }
       case "payment_claim_decide": { const c = T("payment_claims").find(x => x.id === a.p_id); if (!c) return err("No such payment"); if (!isBilling(u, c.school_id)) return err("Not allowed"); if (c.status !== "pending") return err("That one is already sorted.");
         let pid = null; if (a.p_ok) { const amt = Math.round(+(a.p_amount == null ? c.amount : a.p_amount) * 100) / 100; if (!(amt > 0 && amt <= 20000)) return err("Enter an amount from $0.01 to $20,000.");
-          pid = id(); T("payments").push({ id: pid, school_id: c.school_id, student_id: c.student_id, day: c.day, amount: amt, method: c.method, ref: (c.ref || "Confirmed by the office").slice(0, 60), receipt_no: T("payments").length + 1001, voided: false, recorded_by: u, created_at: now() }); Object.assign(c, { status: "confirmed", payment_id: pid, amount: amt }); }
+          pid = id(); T("payments").push({ id: pid, school_id: c.school_id, student_id: c.student_id, day: c.day, amount: amt, method: c.method, ref: (c.ref || "Confirmed by the office").slice(0, 60), receipt_no: T("payments").length + 1001, voided: false, recorded_by: u, created_at: now() }); payRcpt(T("payments").find(x => x.id === pid), u); Object.assign(c, { status: "confirmed", payment_id: pid, amount: amt }); }
         else c.status = "rejected"; Object.assign(c, { decided_by: u, decided_at: now() });
         notify(c.school_id, c.created_by, "payclaim", a.p_ok ? `Your $${c.amount.toFixed(2)} payment is confirmed` : `The office couldn't find your $${c.amount.toFixed(2)} payment`, a.p_ok ? "It's on your account now." : "Check it went through, or talk to the office.", { claim: c.id }, u); save(); return ok(pid); }
       case "my_renter_account": { const p = T("people").find(x => x.id === rentAcct(u).person_id); return ok((p && p.student_id) || null); }
@@ -914,6 +929,18 @@
           .sort((x, y) => String(y.day).localeCompare(String(x.day)) || String(y.at).localeCompare(String(x.at))).slice(0, 30);
         return ok({ student_id: sid, balance: Math.round(balOf(sid) * 100) / 100, lines: L }); }
       case "person_account": { const p = T("people").find(x => x.id === a.p_person); if (!p) return err("No such person"); if (!isBilling(u, p.school_id)) return err("Not allowed"); return ok(personAcct(p, u)); }
+      case "issue_bill_receipt": { const BK = { rental: "Rental", ground: "Ground lesson", discovery: "Discovery flight", solo: "Solo flight", checkride: "Checkride" }; let sid, sc0, lines, title, flight = null, day;
+        if (a.p_booking) { const b = T("bookings").find(x => x.id === a.p_booking); if (!b) return err("No such flight"); if (!isBilling(u, b.school_id)) return err("Not allowed");
+          const cs = T("charges").filter(z => z.booking_id === b.id && !z.voided).sort((x, y) => String(x.created_at).localeCompare(String(y.created_at))); if (!cs.length) return ok(null);
+          sid = cs[0].student_id; sc0 = b.school_id; lines = cs.map(z => ({ id: z.id, d: z.description, qty: +z.qty, rate: +z.rate, amt: +z.amount })); title = BK[b.kind] || "Flight lesson"; day = cs.map(z => z.day).sort()[0];
+          flight = { starts: b.starts, ends: b.ends, tail: (((T("aircraft").find(x => x.id === b.aircraft_id) || {}).data) || {}).tail || "", instructor: mnm(b.school_id, b.instructor_id), hobbs_out: b.hobbs_out, hobbs_in: b.hobbs_in, kind: b.kind };
+          const prev = T("receipts").filter(r => r.booking_id === b.id && r.kind === "bill" && !r.voided).pop(); if (prev && JSON.stringify(prev.data.lines) === JSON.stringify(lines)) return ok(prev.id);
+          T("receipts").filter(r => r.booking_id === b.id && r.kind === "bill").forEach(r => r.voided = true); }
+        else { const c = T("charges").find(x => x.id === a.p_charge); if (!c) return err("No such charge"); if (!isBilling(u, c.school_id)) return err("Not allowed"); if (c.voided) return ok(null);
+          const ex = T("receipts").find(r => r.charge_id === c.id); if (ex) return ok(ex.id); sid = c.student_id; sc0 = c.school_id; title = c.description; day = c.day; lines = [{ id: c.id, d: c.description, qty: +c.qty, rate: +c.rate, amt: +c.amount }]; }
+        const st = DB.students.find(x => x.id === sid) || {}, scn = ((DB.schools || []).find(x => x.id === sc0) || {}).name || "";
+        const r = rcNew({ school_id: sc0, student_id: sid, kind: "bill", booking_id: a.p_booking || null, charge_id: a.p_booking ? null : a.p_charge, created_by: u, data: { school: scn, name: st.name || "", day: day || now().slice(0, 10), title, flight, lines, total: Math.round(lines.reduce((n, l) => n + l.amt, 0) * 100) / 100, balance: acBal(sid), by: mnm(sc0, u) } });
+        save(); return ok(r.id); }
       case "balances": { if (!isBilling(u, a.p_school)) return ok([]); return ok(DB.students.filter(x => x.school_id === a.p_school).map(x => { const ch = T("charges").filter(c => c.student_id === x.id && !c.voided).reduce((n, c) => n + +c.amount, 0), pd = T("payments").filter(c => c.student_id === x.id && !c.voided), paid = pd.reduce((n, c) => n + +c.amount, 0);
         return { student_id: x.id, name: x.name, charged: ch, paid, balance: Math.round((ch - paid) * 100) / 100, last_payment: pd.map(c => c.day).sort().pop() || null }; })); }
       case "docs_usage": return ok(isMember(u, a.p_school) ? T("documents").filter(d => d.school_id === a.p_school).reduce((n, d) => n + (d.size_bytes || 0), 0) : 0);
@@ -1063,7 +1090,7 @@
         const rAcc = ((T("people").find(p => p.id === rentAcct(u).person_id) || {}).student_id) || null;
         if (!(acct(u).student_id === st.id || (rAcc && rAcc === st.id) || isBilling(u, sc))) return { data: { error: "Not allowed" }, error: null }; if (!pm.stripe || !T("stripe_accounts").some(z => z.school_id === sc && z.charges_enabled)) return { data: { error: "The school doesn't take payments in the app." }, error: null };
         const amt = Math.round(+b.amount * 100) / 100; if (!(amt >= 1 && amt <= 20000)) return { data: { error: "Enter an amount from $1 to $20,000." }, error: null };
-        T("payments").push({ id: id(), school_id: sc, student_id: st.id, day: now().slice(0, 10), amount: amt, method: "stripe", ref: "pi_TEST" + id().slice(0, 8), receipt_no: T("payments").length + 1001, voided: false, recorded_by: null, created_at: now() });
+        T("payments").push({ id: id(), school_id: sc, student_id: st.id, day: now().slice(0, 10), amount: amt, method: "stripe", ref: "pi_TEST" + id().slice(0, 8), receipt_no: T("payments").length + 1001, voided: false, recorded_by: null, created_at: now() }); payRcpt(T("payments")[T("payments").length - 1], null);
         DB.members.filter(m => m.school_id === sc && m.active !== false && (m.role === "admin" || m.role === "office" || (m.also || []).includes("office"))).forEach(m => notify(sc, m.user_id, "payment", "Payment received: $" + amt.toFixed(2), st.name + " paid by card through Stripe", { student: st.id }, null)); save(); return { data: { demo: true, url: null }, error: null }; }
       return { data: { error: "Unknown action" }, error: null }; } },
     rpc: (fn, a) => Promise.resolve(rpc(fn, a)),
