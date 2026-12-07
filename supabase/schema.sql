@@ -8094,3 +8094,64 @@ create policy sh_insert on public.staff_hours for insert to authenticated with c
   and exists (select 1 from members m where m.school_id = staff_hours.school_id and m.user_id = staff_hours.user_id and m.active)
   and (public.is_admin(school_id) or (user_id = auth.uid() and kind = 'hours' and amount = 0 and rate is null and day <= current_date and day >= current_date - 31)));
 create policy sh_delete on public.staff_hours for delete to authenticated using (public.is_admin(school_id) or (user_id = auth.uid() and created_at >= now() - interval '14 days'));
+
+-- =====================================================================================
+-- Part 77: the school decides who does what.
+--  * Time off can be approved by the office, or by the owner, chief instructor or office (settings.timeOff.approver:
+--    owner | chief | either | office | any). The office approvers are told about each request. The owner can always
+--    step in when the office approves.
+--  * Instructor and staff pay can be handled by the office even when the owner does the billing, and the other way round:
+--    the office reads pay rates when settings.payroll.officePay is on, whether or not it bills students.
+-- =====================================================================================
+create or replace function public.time_off_approver(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  with w as (select coalesce((select settings->'timeOff'->>'approver' from schools where id = p_school), 'owner') as who)
+  select (public.is_admin(p_school) and (select who from w) in ('owner', 'either', 'any', 'office'))
+      or (public.is_chief(p_school) and (select who from w) in ('chief', 'either', 'any'))
+      or (public.is_admin(p_school) and (select who from w) = 'chief'
+          and not exists (select 1 from members where school_id = p_school and active and can_edit_syllabus))
+      or (public.is_office(p_school) and (select who from w) in ('office', 'any'));
+$$;
+-- the existing trigger tells the owner and chief instructors; this one tells whoever else the setting names
+create or replace function public.time_off_notify_more() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare who text; nm text; chiefs boolean;
+begin
+  if new.status <> 'pending' then return new; end if;
+  select coalesce(settings->'timeOff'->>'approver', 'owner') into who from schools where id = new.school_id;
+  if who not in ('office', 'any') then return new; end if;
+  select display_name into nm from members where school_id = new.school_id and user_id = new.user_id;
+  chiefs := exists (select 1 from members c where c.school_id = new.school_id and c.active and c.can_edit_syllabus);
+  perform public.notify(new.school_id, m.user_id, 'timeoff', coalesce(nm, 'Someone') || ' asks for time off',
+    to_char(new.starts, 'Mon DD') || case when new.ends > new.starts then ' – ' || to_char(new.ends, 'Mon DD') else '' end || case when new.note <> '' then ' · ' || new.note else '' end,
+    jsonb_build_object('timeoff', new.id))
+  from members m join schools s on s.id = m.school_id
+  where m.school_id = new.school_id and m.active and m.user_id <> new.user_id
+    and ((m.role <> 'admin' and not m.can_edit_syllabus and exists (select 1 from unnest(array[m.role] || coalesce(m.also, '{}'::text[])) r where r <> 'admin' and public.role_can(r, 'office', s.settings)))
+      or (who = 'any' and m.role = 'admin' and chiefs)
+      or (who = 'any' and m.can_edit_syllabus and m.role <> 'admin'));
+  return new;
+end $$;
+drop trigger if exists time_off_notify_more on public.time_off;
+create trigger time_off_notify_more after insert on public.time_off for each row execute function public.time_off_notify_more();
+revoke all on function public.time_off_notify_more() from public, anon;
+
+drop policy if exists ip_select on public.instructor_pay;
+create policy ip_select on public.instructor_pay for select to authenticated using (public.is_admin(school_id) or user_id = auth.uid()
+  or (public.is_office(school_id) and coalesce((select (s.settings->'payroll'->>'officePay')::boolean from schools s where s.id = instructor_pay.school_id), false)));
+-- open hours and late-cancel / no-show fees are scheduling settings
+create or replace function public.setting_group(k text) returns text
+language sql immutable as $$
+  select case
+    when k in ('durations', 'cancelHours', 'dutyBuffer', 'dutyWarn', 'fillSlots', 'openFlights', 'rebook', 'openHours', 'fees') then 'schedule'
+    when k in ('msgTemplates', 'msgGroups') then 'messages'
+    when k in ('mxTimes') then 'mxtimes'
+    when k in ('fuel', 'mxLabor', 'payMethods', 'qb', 'priceList') then 'money'
+    when k in ('mxMode', 'mxChecklists', 'mxQr', 'parts', 'workOrders') then 'maintenance'
+    when k in ('clubRules', 'clubPdf', 'renterRules', 'renterReqs', 'renterTools') then 'renters'
+    when k in ('pub', 'prospect', 'firstFlight', 'pubDesign', 'discovery', 'gift') then 'prospects'
+    when k in ('mins', 'rules', 'safetySys') then 'safety'
+    when k in ('signupForm', 'hobbsCheck', 'docItems', 'reminders', 'licenseScan') then 'office'
+    when k in ('part', 'reqs141', 'instrTools', 'readiness', 'stageChecks') then 'training'
+    else null end;
+$$;
