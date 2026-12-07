@@ -7893,6 +7893,10 @@ begin
      and coalesce((select s.settings->'fuel'->>'pilotPay' from schools s where s.id = new.school_id), 'credit') = 'off' then
     raise exception 'This school doesn''t pay pilots back for fuel or oil. Ask the office if you''re not sure.';
   end if;
+  -- a pay-back request always comes with a copy of the receipt: a photo, or a link to the emailed one
+  if new.source = 'pilot' and new.paid_with = 'own_money' and not public.is_staff(new.school_id) and coalesce(new.receipt_status, 'none') not in ('photo', 'link') then
+    raise exception 'Add a photo of the receipt, or a link to the emailed receipt.';
+  end if;
   return new;
 end $$;
 drop trigger if exists expenses_pilot_pay on public.expenses;
