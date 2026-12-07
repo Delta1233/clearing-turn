@@ -7695,6 +7695,7 @@ language plpgsql security definer set search_path = public as $$
 declare u uuid; t text;
 begin
   t := case when r.kind = 'payment' then 'Receipt: payment of $' || to_char((r.data->>'amount')::numeric, 'FM999G990D00') || ' received'
+            when (r.data->>'total')::numeric < 0 then 'Credit on your account: $' || to_char(-(r.data->>'total')::numeric, 'FM999G990D00')
             else 'New bill: $' || to_char((r.data->>'total')::numeric, 'FM999G990D00') || ' for ' || coalesce(r.data->>'title', 'your flight') end;
   for u in select user_id from student_accounts where student_id = r.student_id
            union select user_id from people where student_id = r.student_id and user_id is not null loop
@@ -7871,3 +7872,77 @@ create policy iq_insert on public.instructor_quals for insert to authenticated w
   and exists (select 1 from members m where m.school_id = instructor_quals.school_id and m.user_id = instructor_quals.user_id));
 create policy iq_update on public.instructor_quals for update to authenticated using ((user_id = auth.uid() and public.is_member(school_id)) or public.is_office(school_id) or public.is_admin(school_id))
   with check ((user_id = auth.uid() and public.is_member(school_id)) or public.is_office(school_id) or public.is_admin(school_id));
+
+-- =====================================================================================
+-- Part 72 (2.3): (1) the owner can let the office see instructor pay (settings.payroll.officePay), for schools where
+-- the office runs payroll. (2) Students and renters who buy fuel or oil with their own money ask to be paid back
+-- from Finances; the owner decides if that's allowed (settings.fuel.pilotPay: 'credit' default, 'cash', or 'off'
+-- for dry-rate schools). The office credits their account, pays them back, or declines, and the pilot sees which.
+-- =====================================================================================
+drop policy if exists ip_select on public.instructor_pay;
+create policy ip_select on public.instructor_pay for select to authenticated using (public.is_admin(school_id) or user_id = auth.uid()
+  or (public.is_billing(school_id) and coalesce((select (s.settings->'payroll'->>'officePay')::boolean from schools s where s.id = instructor_pay.school_id), false)));
+
+alter table public.expenses add column if not exists refund text not null default '' check (refund in ('', 'credit', 'cash', 'declined'));
+
+-- pilots who aren't staff can only ask to be paid back if the school allows it
+create or replace function public.expenses_pilot_pay() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.source = 'pilot' and new.paid_with = 'own_money' and not public.is_staff(new.school_id)
+     and coalesce((select s.settings->'fuel'->>'pilotPay' from schools s where s.id = new.school_id), 'credit') = 'off' then
+    raise exception 'This school doesn''t pay pilots back for fuel or oil. Ask the office if you''re not sure.';
+  end if;
+  return new;
+end $$;
+drop trigger if exists expenses_pilot_pay on public.expenses;
+create trigger expenses_pilot_pay before insert on public.expenses for each row execute function public.expenses_pilot_pay();
+
+-- the pilot's own fuel and oil they asked to be paid back for, and what happened
+create or replace function public.my_fuel_claims() returns table (id uuid, day date, kind text, note text, vendor text, amount numeric, aircraft text, refund text, reimbursed_at timestamptz, created_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select e.id, e.day, e.category, e.note, e.vendor, e.amount, coalesce(a.data->>'tail', ''), e.refund, e.reimbursed_at, e.created_at
+  from expenses e left join aircraft a on a.id = e.aircraft_id
+  where e.paid_by = auth.uid() and e.paid_with = 'own_money' and e.source = 'pilot'
+  order by e.created_at desc limit 100; $$;
+revoke all on function public.my_fuel_claims() from public, anon;
+grant execute on function public.my_fuel_claims() to authenticated;
+
+-- the office decides: credit their account (a credit line, with a receipt), paid back directly, or declined
+create or replace function public.settle_fuel_claim(p_expense uuid, p_how text) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare e expenses; sid uuid; pid uuid; cid uuid;
+begin
+  select * into e from expenses where id = p_expense for update;
+  if not found or not (public.is_billing(e.school_id) or public.is_admin(e.school_id)) then raise exception 'Not allowed'; end if;
+  if e.paid_with <> 'own_money' or e.reimbursed_at is not null then raise exception 'That one is already sorted.'; end if;
+  if p_how not in ('credit', 'cash', 'declined') then raise exception 'Pick credit, paid back or decline'; end if;
+  if p_how = 'credit' then
+    select student_id into sid from student_accounts where user_id = e.paid_by and school_id = e.school_id;
+    if sid is null then
+      select p.id, p.student_id into pid, sid from people p where p.school_id = e.school_id and (p.user_id = e.paid_by or p.id in (select ra.person_id from renter_accounts ra where ra.user_id = e.paid_by)) limit 1;
+      if sid is null and pid is not null then sid := public.person_account_int(pid); end if;
+    end if;
+    if sid is null then raise exception 'They have no account here to credit. Pay them back directly instead.'; end if;
+    insert into charges (school_id, student_id, booking_id, day, description, qty, rate, amount, part)
+      values (e.school_id, sid, null, current_date, left('Credit: ' || e.category || ' you paid for (' || e.note || case when e.vendor <> '' then ', ' || e.vendor else '' end || ')', 120), 1, -e.amount, -e.amount, 'other')
+      returning id into cid;
+    perform public.issue_bill_receipt(null, cid);
+  elsif p_how = 'declined' then
+    perform public.notify(e.school_id, e.paid_by, 'money', 'Your ' || e.category || ' pay-back was declined', 'For $' || e.amount || ' (' || e.note || '). Ask the office if you have questions.', jsonb_build_object('fuelclaim', e.id));
+  else
+    perform public.notify(e.school_id, e.paid_by, 'money', 'Paid back: $' || e.amount || ' for ' || e.category, e.note || case when e.vendor <> '' then ' at ' || e.vendor else '' end || '.', jsonb_build_object('fuelclaim', e.id));
+  end if;
+  update expenses set reimbursed_at = now(), refund = p_how where id = e.id;
+  return cid;
+end $$;
+revoke all on function public.settle_fuel_claim(uuid, text) from public, anon;
+grant execute on function public.settle_fuel_claim(uuid, text) to authenticated;
+-- what a student or renter needs to know before asking: is pay-back allowed here, how it's paid, and the receipt rule
+create or replace function public.my_fuel_rules() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('pilotPay', case when not coalesce(s.settings->'fuel'->'routes', '["own_money"]'::jsonb) ? 'own_money' then 'off' else coalesce(s.settings->'fuel'->>'pilotPay', 'credit') end,
+                            'receipt', coalesce(s.settings->'fuel'->>'receipt', 'photo'))
+  from schools s where s.id = coalesce(public.student_school(), (select p.school_id from people p where p.id = public.my_person())); $$;
+revoke all on function public.my_fuel_rules() from public, anon;
+grant execute on function public.my_fuel_rules() to authenticated;

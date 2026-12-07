@@ -226,7 +226,7 @@
   // Part 69: receipts, a saved copy of what the pilot was sent
   const acBal = sid => Math.round((T("charges").filter(c => c.student_id === sid && !c.voided).reduce((n, c) => n + +c.amount, 0) - T("payments").filter(p => p.student_id === sid && !p.voided).reduce((n, p) => n + +p.amount, 0)) * 100) / 100;
   const mnm = (sc, uid) => ((DB.members || []).find(m => m.school_id === sc && m.user_id === uid) || {}).display_name || "";
-  const rcNotify = r => { const t = r.kind === "payment" ? `Receipt: payment of $${(+r.data.amount).toFixed(2)} received` : `New bill: $${(+r.data.total).toFixed(2)} for ${r.data.title || "your flight"}`;
+  const rcNotify = r => { const t = r.kind === "payment" ? `Receipt: payment of $${(+r.data.amount).toFixed(2)} received` : +r.data.total < 0 ? `Credit on your account: $${(-r.data.total).toFixed(2)}` : `New bill: $${(+r.data.total).toFixed(2)} for ${r.data.title || "your flight"}`;
     const us = new Set([...T("student_accounts").filter(a => a.student_id === r.student_id).map(a => a.user_id), ...T("renter_accounts").filter(a => (T("people").find(p => p.id === a.person_id) || {}).student_id === r.student_id).map(a => a.user_id)]);
     us.forEach(x => notify(r.school_id, x, "receipt", t, "Tap to see the receipt. It stays under Finances.", { receipt: r.id }, r.created_by)); };
   const rcNew = (r0) => { DB.rcno = (DB.rcno || 0) + 1; const r = { id: id(), no: DB.rcno, voided: false, created_at: now(), payment_id: null, booking_id: null, charge_id: null, ...r0 }; T("receipts").push(r); rcNotify(r); return r; };
@@ -296,7 +296,7 @@
       case "expenses": return isAdmin(u, r.school_id) || isBilling(u, r.school_id);
       case "pay_cards": return isAdmin(u, r.school_id) || isBilling(u, r.school_id);
       case "aircraft_costs": case "budgets": return isAdmin(u, r.school_id);
-      case "instructor_pay": return isAdmin(u, r.school_id) || r.user_id === u;
+      case "instructor_pay": return isAdmin(u, r.school_id) || r.user_id === u || (isBilling(u, r.school_id) && !!((((DB.schools.find(x => x.id === r.school_id) || {}).settings || {}).payroll || {}).officePay));
       case "open_slots": return isStaff(u, r.school_id);
       case "flight_declines": return isStaff(u, r.school_id);
       case "pub_assets": return isMember(u, r.school_id);
@@ -728,6 +728,7 @@
         else if (p === "school_tank") amt = Math.round(q * (+(kind === "fuel" ? st.tankPrice : st.oilPrice) || 0) * 100) / 100; else { amt = +a.p_amount; if (!(amt >= 0 && amt <= 20000) || a.p_amount === "" || a.p_amount == null) return err("Enter what you paid"); amt = Math.round(amt * 100) / 100; }
         const card = a.p_card ? T("pay_cards").find(c => c.id === a.p_card && c.school_id === sc && c.active) : null; if (a.p_card && !card) return err("That card isn't one of the school's");
         const row = { id: id(), school_id: sc, day: dayOfIso(now()), category: kind, aircraft_id: ac, amount: amt, vendor: String(a.p_vendor || "").slice(0, 80), note: q + (kind === "fuel" ? " gal fuel" : " qt oil"), receipt_link: a.p_receipt || "", part_order_id: null, paid_with: card ? card.kind : p, card_id: card ? card.id : null, paid_by: p === "own_money" ? u : null, reimbursed_at: null, booking_id: a.p_booking || null, qty: q, source: "pilot", receipt_status: a.p_receipt_status || "none", receipt_checked_by: null, statement_ref: null, matched_id: null, created_by: u, created_at: now() };
+        if (p === "own_money" && !isStaff(u, sc) && (st.pilotPay || "credit") === "off") return err("This school doesn't pay pilots back for fuel or oil. Ask the office if you're not sure."); row.refund = "";
         T("expenses").push(row);
         if (p === "own_money") { const nm = (DB.members.find(m => m.school_id === sc && m.user_id === u) || {}).display_name || (T("people").find(z => z.id === myPerson(u)) || {}).name || "A pilot", who = st.reimburse || "admin";
           DB.members.filter(m => m.school_id === sc && m.active !== false && (m.role === "admin" || (who === "office" && (m.role === "office" || (m.also || []).includes("office"))))).forEach(m => notify(sc, m.user_id, "money", "Reimburse " + nm, "$" + amt.toFixed(2) + " for " + q + (kind === "fuel" ? " gal of fuel." : " qt of oil."), { expense: row.id }, u)); }
@@ -940,6 +941,17 @@
           .sort((x, y) => String(y.day).localeCompare(String(x.day)) || String(y.at).localeCompare(String(x.at))).slice(0, 30);
         return ok({ student_id: sid, balance: Math.round(balOf(sid) * 100) / 100, lines: L }); }
       case "person_account": { const p = T("people").find(x => x.id === a.p_person); if (!p) return err("No such person"); if (!isBilling(u, p.school_id)) return err("Not allowed"); return ok(personAcct(p, u)); }
+      case "my_fuel_rules": { const sid = acct(u).student_id, st0 = sid ? DB.students.find(x => x.id === sid) : null, pp = T("people").find(z => z.id === rentAcct(u).person_id), scid = st0 ? st0.school_id : pp ? pp.school_id : null, sc0 = (DB.schools || []).find(x => x.id === scid); if (!sc0) return ok(null);
+        const fu = (sc0.settings || {}).fuel || {}; return ok({ pilotPay: !(fu.routes || ["own_money"]).includes("own_money") ? "off" : fu.pilotPay || "credit", receipt: fu.receipt || "photo" }); }
+      case "my_fuel_claims": return ok(T("expenses").filter(e => e.paid_by === u && e.paid_with === "own_money" && e.source === "pilot").sort((a, b) => String(b.created_at || b.day).localeCompare(String(a.created_at || a.day))).map(e => ({ id: e.id, day: e.day, kind: e.category, note: e.note, vendor: e.vendor, amount: +e.amount, aircraft: (((T("aircraft").find(x => x.id === e.aircraft_id) || {}).data) || {}).tail || "", refund: e.refund || "", reimbursed_at: e.reimbursed_at, created_at: e.created_at })));
+      case "settle_fuel_claim": { const e = T("expenses").find(x => x.id === a.p_expense); if (!e || !(isBilling(u, e.school_id) || isAdmin(u, e.school_id))) return err("Not allowed"); if (e.paid_with !== "own_money" || e.reimbursed_at) return err("That one is already sorted.");
+        if (!["credit", "cash", "declined"].includes(a.p_how)) return err("Pick credit, paid back or decline"); let cid = null;
+        if (a.p_how === "credit") { let sid = (T("student_accounts").find(z => z.user_id === e.paid_by) || {}).student_id; if (!sid) { const ra = T("renter_accounts").find(z => z.user_id === e.paid_by), pp = T("people").find(z => z.school_id === e.school_id && (z.user_id === e.paid_by || (ra && z.id === ra.person_id))); if (pp) { if (!pp.student_id) { const nid = id(); DB.students.push({ id: nid, school_id: pp.school_id, name: pp.name, created_by: u, archived: true, account_only: true, notes: {} }); pp.student_id = nid; } sid = pp.student_id; } }
+          if (!sid) return err("They have no account here to credit. Pay them back directly instead.");
+          const desc = ("Credit: " + e.category + " you paid for (" + e.note + (e.vendor ? ", " + e.vendor : "") + ")").slice(0, 120); cid = id(); T("charges").push({ id: cid, school_id: e.school_id, student_id: sid, booking_id: null, day: now().slice(0, 10), description: desc, qty: 1, rate: -e.amount, amount: -e.amount, part: "other", voided: false, created_by: u, created_at: now() });
+          const st0 = DB.students.find(x => x.id === sid) || {}; rcNew({ school_id: e.school_id, student_id: sid, kind: "bill", charge_id: cid, created_by: u, data: { school: ((DB.schools.find(x => x.id === e.school_id) || {}).name) || "", name: st0.name || "", day: now().slice(0, 10), title: desc, flight: null, lines: [{ id: cid, d: desc, qty: 1, rate: -e.amount, amt: -e.amount }], total: -e.amount, balance: acBal(sid), by: mnm(e.school_id, u) } }); }
+        else notify(e.school_id, e.paid_by, "money", a.p_how === "declined" ? `Your ${e.category} pay-back was declined` : `Paid back: $${(+e.amount).toFixed(2)} for ${e.category}`, a.p_how === "declined" ? `For $${(+e.amount).toFixed(2)} (${e.note}). Ask the office if you have questions.` : e.note + (e.vendor ? " at " + e.vendor : "") + ".", { fuelclaim: e.id }, u);
+        Object.assign(e, { reimbursed_at: now(), refund: a.p_how }); save(); return ok(cid); }
       case "issue_bill_receipt": { const BK = { rental: "Rental", ground: "Ground lesson", discovery: "Discovery flight", solo: "Solo flight", checkride: "Checkride" }; let sid, sc0, lines, title, flight = null, day;
         if (a.p_booking) { const b = T("bookings").find(x => x.id === a.p_booking); if (!b) return err("No such flight"); if (!isBilling(u, b.school_id)) return err("Not allowed");
           const cs = T("charges").filter(z => z.booking_id === b.id && !z.voided).sort((x, y) => String(x.created_at).localeCompare(String(y.created_at))); if (!cs.length) return ok(null);
