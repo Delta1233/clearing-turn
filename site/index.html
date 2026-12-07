@@ -2907,6 +2907,8 @@ html body .mxhome>.mxtabs button.on{background:#fff!important;color:#1f2937!impo
 html body .mxhome>.mxtabs button::after{display:none!important}
 html body .mxhome .sthero .ofsum{color:var(--ink,#1f2937)!important}
 html body .s-due .mxduetl{padding:12px 34px 16px 18px!important}html body .s-due .mxduetl .mxtl{margin:0!important}
+html body .ohdash>#overview{display:none!important}
+html body .oh3 .dhacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}html body .oh3 .dhacts #ohPer{margin-left:auto}
 /* top bar, final pass: one height, one gap, one icon size (desktop and tablet: the dark bar; phone: the light bar) */
 @media (min-width:701px){
   body.sbon .top{height:56px!important;gap:6px!important;padding:0 20px!important}
@@ -8125,16 +8127,17 @@ async function ownerHome(h, bx) { if (OH.per == null) OH.per = store.get("ckr:oh
   const start = OH.per === "year" ? yStart : OH.per === "quarter" ? qStart : mStart, perWord = { month: "This month", quarter: "This quarter", year: "This year" }[OH.per];
   const mNext = (() => { const d = new Date(y, m, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-01`; })();
   const from12 = `${m === 12 ? y : y - 1}-${String(m === 12 ? 1 : m + 1).padStart(2, "0")}-01`;
-  h.innerHTML = `<div class="ofhome dhome f3 oh3">${homeHero(`<span id="ohSum">Loading the school's numbers…</span> <span id="dhSum"></span>`)}
+  const ohActs = `<div class="dhacts">${feat("schedule") && canBook() ? `<button class="btn pri" data-hq="book">New booking</button>` : ""}<button class="btn" data-hq="add">Add student</button>${typeof openReportDlg === "function" ? `<button class="btn" id="ohRep">Training report</button>` : ""}${caps().teach ? `<button class="btn ghost" id="ohMine" title="Your own day as an instructor: today's schedule, students and dual given">My instructor view</button>` : ""}<span class="seg sm" id="ohPer">${[["month", "This month"], ["quarter", "Quarter"], ["year", "Year"]].map(([k, t]) => `<button type="button" data-ohp="${k}" class="${OH.per === k ? "on" : ""}">${t}</button>`).join("")}</span></div>`;
+  h.innerHTML = `<div class="ofhome dhome f3 oh3">${homeHero(`<span id="ohSum">Loading the school's numbers…</span> <span id="dhSum"></span>`, null, ohActs)}
     <div class="ofstats" id="ohStats"><div class="stat"><span class="statn">–</span><span class="statl">Loading…</span></div></div>
     <div class="ofcols f3cols">${homeSec("Hours flown by month", `<div id="ohChart"><div class="ofrow meta">Loading…</div></div>`, `<span class="ohleg"><i class="met"></i>Met goal<i class="under"></i>Under goal<i class="goal"></i>Goal</span>`, "s-sched ohchart")}
-      ${homeSec("Worth a look", `<div class="ofrow meta dhnone">Nothing needs you right now.</div>`, "", "s-check dhneeds", "dhNeeds")}</div>
+      ${homeSec("Waiting on you", `<div class="ofrow meta dhnone">Nothing needs you right now.</div>`, "", "s-check dhneeds", "dhNeeds")}</div>
     <div class="ofcols ohcols3">${homeSec("Fleet use", `<div id="ohFleet"><div class="ofrow meta">Loading…</div></div>`, `<a href="#aircraft">Fleet</a>`, "s-docs")}
       ${homeSec("Instructors", `<div id="ohIns"><div class="ofrow meta">Loading…</div></div>`, "", "s-stu")}
       ${homeSec("Students by stage", `<div id="ohStage"><div class="ofrow meta">Loading…</div></div>`, `<a href="#home">Students</a>`, "s-stu")}</div>
     ${retOn() ? homeSec("Students who may quit", `<div id="retBox"><div class="ofrow meta">Working it out…</div></div>`, "", "s-unpaid retsec") : ""}
     <span id="dhNeedT" hidden><span class="statn"></span><span class="stats"></span></span></div>`;
-  { const hero = h.querySelector(".ofhero"); if (hero) hero.insertAdjacentHTML("beforeend", `<div class="dhacts"><span class="seg sm" id="ohPer">${[["month", "This month"], ["quarter", "Quarter"], ["year", "Year"]].map(([k, t]) => `<button type="button" data-ohp="${k}" class="${OH.per === k ? "on" : ""}">${t}</button>`).join("")}</span>${typeof openReportDlg === "function" ? `<button class="btn" id="ohRep">Training report</button>` : ""}<button class="btn ghost" id="ohMine" title="Your own day as an instructor: today's schedule, students and dual given">My instructor view</button></div>`); }
+  h.querySelectorAll("[data-hq]").forEach(b => b.onclick = () => { if (b.dataset.hq === "book") openBooking(null, { day: today() }); else { location.hash = "home"; setTimeout(() => { const n = $("#newName"); if (n) n.focus(); }, 300); } });
   h.querySelectorAll("[data-ohp]").forEach(b => b.onclick = () => { OH.per = b.dataset.ohp; store.set("ckr:ohPer", OH.per); ownerHome(h, $("#dashAlerts")); });
   { const r = $("#ohRep"); if (r) r.onclick = openReportDlg; const mi = $("#ohMine"); if (mi) mi.hidden = !caps().teach; if (mi) mi.onclick = async () => { await loadMyPrefs(); MYPREF.set = { ...(MYPREF.set || {}), ownerHome: false }; await saveMyPrefs(); renderOverview(); }; }
   { const slot = h.querySelector("#dhNeeds .oflist"); if (slot) { const cn = caps().teach ? coverNew(null) : [], n = cn.reduce((a, z) => a + z.pts.length, 0); if (n) slot.insertAdjacentHTML("afterbegin", `<div class="mxw cvpush"><span><b>${n} new “What to cover” point${n === 1 ? "" : "s"}</b> from other instructors. Take the ones you like.</span><button class="btn xs" data-cvrev="">Review</button></div>`); if (bx) slot.appendChild(bx); } }
@@ -12161,7 +12164,7 @@ function allowedTabs() {
   try { if (school() && repList().length) t.add("reports"); } catch (e) {}
   return t;
 }
-const TEACHER = m => !!m && m.active !== false && (m.role === "admin" || m.role === "instructor" || (m.also || []).includes("instructor"));
+const TEACHER = m => !!m && m.active !== false && ((m.role === "admin" && !Array.isArray(m.also)) || m.role === "instructor" || (m.also || []).includes("instructor")); // an owner teaches only when marked "Teaches" (School → People)
 
 /* a long stack of notices becomes the top three plus "Show N more" */
 /* keep an opened More / Plan tools menu on screen: on phones it's placed against the viewport (clear of the bottom tabs),
@@ -16217,7 +16220,7 @@ const WG_SYN = { mx: [["fleethealth", "Fleet health", "What's coming due on a ti
 const WG_DEFAULT_OFF = { dash: ["dual-given", "my-flying", "close-to-the-checkride", "my-day-and-week", "coming-up-milestones"], stats: ["g:sched", "g:money", "g:office", "g:records"], mx: ["x:fleethealth", "x:squawks", "x:acuse", "x:mxkpi"] };
 const WG_SIZES = [["s", "Small"], ["m", "Medium"], ["l", "Large"], ["f", "Full width"]];
 const WG_FIRST = { rent: ["number-tiles", "quick-buttons"], stu: ["number-tiles", "quick-buttons"] };
-const WG_DEF_SZ = { mx: { "coming-due": "f" }, dash: { "students-who-may-quit": "f", "my-flying": "f", "today-s-schedule": "l", "action-items": "s", "students": "l", "dual-given": "l", "hours-flown-by-month": "l", "worth-a-look": "s", "fleet-use": "s", "instructors": "s", "students-by-stage": "s" }, office: { "students-who-may-quit": "m", "this-week-across-the-school": "f", "the-month-at-a-glance": "f", "today-on-the-schedule": "m", "waiting-on-you": "m", "notes-from-instructors": "m", "coming-up": "m", "today": "m" } };
+const WG_DEF_SZ = { mx: { "coming-due": "f" }, dash: { "students-who-may-quit": "f", "my-flying": "f", "today-s-schedule": "l", "action-items": "s", "students": "l", "dual-given": "l", "hours-flown-by-month": "l", "worth-a-look": "s", "waiting-on-you": "s", "fleet-use": "s", "instructors": "s", "students-by-stage": "s" }, office: { "students-who-may-quit": "m", "this-week-across-the-school": "f", "the-month-at-a-glance": "f", "today-on-the-schedule": "m", "waiting-on-you": "m", "notes-from-instructors": "m", "coming-up": "m", "today": "m" } };
 const wgDefSize = (el, scope, k) => (WG_DEF_SZ[scope] || {})[k] || (el && el.matches && el.matches(".ofstats, .ofquick, .cvkpis, .mxwork") ? "f" : "m");
 const dashBoard = scope => { const s = (MYPREF || {}).set || {}, b = (s.board || {})[scope]; if (b) return b; const old = (s.dash || {})[scope]; return old ? { list: old.order || [], hid: old.hide || [] } : {}; };
 function dashLabel(el) { const t = s => String(s || "").replace(/\d+/g, "").replace(/\s+/g, " ").replace(/[·:•]\s*$/, "").trim();

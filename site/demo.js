@@ -1216,7 +1216,7 @@
     const me = ls.get(UK, null), open = ls.get("ckr:demobar", "closed") === "open", pub = !!window.__CKR_PUBLIC_DEMO, lite = !!(window.CKR_CONFIG || {}).lite;
     const extra = Object.values(DB.users).filter(u => !PEOPLE.some(p => p.id === u.id));
     // student, renter and office first; then the rest
-    const ORDER = ["Student (", "Renter", "Office", "Admin", "Instructor (", "Instructor,", "Maintenance", "checkride", "Instrument", "Another"], rank = p => { const i = ORDER.findIndex(o => p.label.includes(o)); return i < 0 ? 99 : i; };
+    const ORDER = ["Student (", "Renter", "Office", "Owner, doesn", "Owner and", "Admin", "Instructor (", "Instructor,", "Maintenance", "checkride", "Instrument", "Another"], rank = p => { const i = ORDER.findIndex(o => p.label.includes(o)); return i < 0 ? 99 : i; };
     const ppl = PEOPLE.slice().sort((x, y) => rank(x) - rank(y)), split = l => { const m = /^(.*?)\s*\((.*)\)\s*$/.exec(l); return m ? [m[1], m[2]] : [l, ""]; };
     const ROLEC = { student: "#2563eb", renter: "#0d9488", office: "#7c3aed", admin: "#b45309", instructor: "#16a34a", maintenance: "#dc2626" };
     const btn = (id, l, role) => { const [r, n] = split(l); return `<button type="button" class="dbp ${id === me ? "on" : ""}" data-dbwho="${id}"><i style="background:${ROLEC[role] || "#64748b"}">${(n || r).split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase()}</i><span><b>${n || r}</b><em>${n ? r : ""}</em></span>${id === me ? "<small>Now</small>" : ""}</button>`; };
