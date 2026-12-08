@@ -3097,6 +3097,7 @@ button.ratchip:hover{border-color:var(--blue)}.ratchip.on{background:color-mix(i
 .uacts,.gotosec,.udinfo{border:1px solid var(--line);border-radius:14px;background:var(--sheet,#fff);overflow:hidden}
 .ofinfo2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 14px}.ofinfo2>.ofsec{margin:0;border:0;box-shadow:none;background:none}.ofinfo2>.ofmonth{grid-column:1/-1;border-top:1px solid var(--line2,var(--line))}.udgrid>.ofacts{margin:0}
 .uwarn{display:grid;gap:8px}.holdban.uwred{background:#fdecea;border-color:#f3a7a0;color:#6b1a12}[data-theme=dark] .holdban.uwred,.dark .holdban.uwred{background:#3a1512;border-color:#7a2a22;color:#ffd6d0}
+.udday{border:1px solid var(--line);border-radius:14px;background:var(--sheet,#fff);overflow:hidden;margin:0 0 14px}
 </style>
 </head>
 <body>
@@ -8636,6 +8637,7 @@ async function renderDashHome(bx) { if (DH.scope == null) DH.scope = store.get("
         ${homeTile("needs", "s2", "–", "Action items", "checking…", "", "dhNeedT")}
         ${caps().teach ? homeTile("dual", "s5", "–", "Dual given · 30 d", "loading…", "", "dhDualT") : ""}
         ${homeTile("due", "s3", "–", "Due for a flight", "14+ days since the last one", "", "dhDueT")}</div>
+      ${sch && caps().teach ? homeSec("My day", `<div id="dhSched"><div class="ofrow meta">Loading…</div></div>`, `<a class="btn ghost xs" href="#schedule">Open schedule</a>`, "s-sched udday") : ""}
       <div class="udgrid">${homeSec("Action items", `<div class="ofrow meta dhnone">All caught up.</div>`, "", "s-check dhneeds uacts", "dhNeeds")}
       <section class="ofsec s-docs gotosec" id="uGoTo"></section></div>
       ${caps().teach ? `<section class="ofsec udinfo" id="udInfo"><div class="ofsech"><h3>Currency</h3><button type="button" class="linkbtn" data-udcur>Records and currency</button></div><div class="udinfob" id="udCur"><p class="meta" style="padding:12px 16px;margin:0">Checking…</p></div></section>` : ""}</div>`;
@@ -8646,7 +8648,7 @@ async function renderDashHome(bx) { if (DH.scope == null) DH.scope = store.get("
     { const gt = h.querySelector("#uGoTo"); fillGoTo(gt, staffPages(), { schedule: sch ? (bks.length ? `${bks.length} today${nx ? ", next " + hhmm(nx.starts) : ""}` : "Nothing today") : "", home: `${act} active${held ? ", " + held + " on hold" : ""}` }, k => { location.hash = k; }); }
     { const vz = $("#dhViz"); if (vz) insViz(vz).catch(() => { vz.innerHTML = ""; }); const rd = $("#dhReady"); if (rd) readinessRows(!isChiefOrOwner()).then(r => { if (rd.isConnected) rd.innerHTML = `<div class="cvz">${readinessHtml(r)}</div>`; }).catch(() => { rd.innerHTML = ""; }); }
     { const wk = $("#dhWeek"); if (wk) weekHtml(wk).catch(() => {}); const ms = $("#dhMs"); if (ms) msCompact(ms, 6).catch(() => { ms.innerHTML = ""; }); }
-    if (caps().teach) dhDual().catch(() => {});
+    if (caps().teach) { dhDual().catch(() => {}); DH.scope = "mine"; dhSched().catch(() => {}); }
     h.querySelectorAll("[data-dsc]").forEach(b => b.onclick = () => { DH.scope = b.dataset.dsc; store.set("ckr:dhScope", DH.scope); h.querySelectorAll("[data-dsc]").forEach(z => z.classList.toggle("on", z === b)); dhSched().catch(() => {}); });
     h.querySelectorAll("[data-home]").forEach(b => b.onclick = () => { const k = b.dataset.home;
       if (k === "sched") location.hash = "schedule"; else if (k === "needs") $("#dhNeeds").scrollIntoView({ behavior: "smooth", block: "start" });
