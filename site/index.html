@@ -3087,6 +3087,7 @@ button.ratchip:hover{border-color:var(--blue)}.ratchip.on{background:color-mix(i
 .hoban{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;padding:12px 14px;border-radius:12px;border:1px solid #b9c8ff;background:rgba(79,124,255,.08);margin:0 0 12px}
 .segtabs.tabsel-on,.inbchips.tabsel-on{display:none!important}.tabsel{width:100%;margin:0 0 10px;min-height:44px;font-weight:600}
 .pp-before{padding:32px 20px;max-width:880px;margin:0 auto}.pp-before ul{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}.pp-before li{display:flex;flex-direction:column;gap:2px}.pp-before li span{opacity:.8;font-size:14px}
+.balwrap{display:flex;align-items:center;gap:8px}.balwrap>.balrow{flex:1 1 auto;min-width:0}.balwrap>.balhold{flex:0 0 auto}@media(max-width:640px){.balwrap{flex-wrap:wrap}.balwrap>.balhold{margin-left:auto}}
 </style>
 </head>
 <body>
@@ -17558,13 +17559,18 @@ async function ofBilling(body) {
   const { data, error } = await SB.rpc("balances", { p_school: school().id });
   if (error) { bb.innerHTML = `<div class="warn">${/balances|schema cache|function/i.test(error.message || "") ? "Billing needs the 2.1 database update: run schema.sql again in Supabase." : esc(errText(error))}</div>`; return; }
   let TB = null; try { TB = await loadToBill(); } catch (e) {}
+  // holds, so each balance can show its hold and be put on hold or lifted right here
+  let HL = []; try { const { data: hd } = await SB.rpc("school_holds", { p_school: school().id }); HL = hd || []; OF.holds = HL; } catch (e) {}
+  if (!(DIR.list || []).length) { try { await loadPeople(); } catch (e) {} }
+  const canH = canHoldMe(), personOf = sid => personOfStudent(sid), holdsOfSid = sid => { const pp = personOf(sid); return pp ? ((HL.find(z => z.person_id === pp.id) || {}).holds || []) : []; };
   const lastB = sid => TB ? TB.billed.filter(b => b.student_id === sid).pop() : null, toB = sid => TB ? TB.todo.filter(b => b.student_id === sid) : [];
   const q = BILL.q.toLowerCase(), rows = (data || []).filter(r => !q || r.name.toLowerCase().includes(q)).sort((a, b) => (+b.balance) - (+a.balance) || a.name.localeCompare(b.name)), owed = rows.reduce((n, r) => n + Math.max(0, +r.balance), 0);
   const dd = d => new Date(String(d).slice(0, 10) + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
-  const balRow = r => { const bal = +r.balance, lb = lastB(r.student_id), tb = toB(r.student_id), act = +r.charged || +r.paid;
-    return `<button class="rrow balrow" data-acct="${esc(r.student_id)}"><span class="rmain"><b>${esc(r.name)}</b>${bal < -0.005 ? `<span class="tag t-green">Credit</span>` : ""}${tb.length ? `<span class="tag t-amber">${tb.length} flight${tb.length === 1 ? "" : "s"} to bill</span>` : ""}
+  const balRow = r => { const bal = +r.balance, lb = lastB(r.student_id), tb = toB(r.student_id), act = +r.charged || +r.paid, H = holdsOfSid(r.student_id), man = H.some(h => h.src !== "auto"), pp = personOf(r.student_id);
+    const hb = canH && pp ? `<button type="button" class="btn xs ${man ? "" : "ghost"} balhold" data-bhold="${esc(r.student_id)}" data-bman="${man ? 1 : ""}">${man ? "Lift hold" : "Put on hold"}</button>` : "";
+    return `<div class="balwrap"><button class="rrow balrow" data-acct="${esc(r.student_id)}"><span class="rmain"><b>${esc(r.name)}</b>${H.length ? `<span class="tag t-red" title="${esc(H.map(h => h.reason).join("; "))}">On hold${H[0].type === "billing" ? ": billing" : ""}</span>` : ""}${bal < -0.005 ? `<span class="tag t-green">Credit</span>` : ""}${tb.length ? `<span class="tag t-amber">${tb.length} flight${tb.length === 1 ? "" : "s"} to bill</span>` : ""}
       <span class="meta">${act ? `Charged ${money(r.charged)} · Paid ${money(r.paid)}${r.last_payment ? ` · Last paid ${esc(dd(r.last_payment))}` : ""}${lb ? ` · Last billed ${esc(dd(lb.starts))}` : ""}` : "No charges yet"}</span></span>
-      <span class="rpct"><b class="${bal > 0.005 ? "badc" : "balz"}">${money(Math.abs(bal) < 0.005 ? 0 : bal)}</b><span class="meta">${bal > 0.005 ? "owes" : bal < -0.005 ? "credit" : "paid up"}</span></span></button>`; };
+      <span class="rpct"><b class="${bal > 0.005 ? "badc" : "balz"}">${money(Math.abs(bal) < 0.005 ? 0 : bal)}</b><span class="meta">${bal > 0.005 ? "owes" : bal < -0.005 ? "credit" : "paid up"}</span></span></button>${hb}</div>`; };
   const due = rows.filter(r => +r.balance > 0.005), even = rows.filter(r => !(+r.balance > 0.005)), nTb = TB ? TB.todo.length + (TB.check || []).length + (TB.verify || []).length : 0;
   const btile = (cls, n, l, sub) => `<div class="stat ${cls}"><span class="static">${ICO.bill}</span><span class="statn">${n}</span><span class="statl">${l}</span><span class="stats">${sub}</span></div>`;
   bb.innerHTML = `<div class="ofstats balstats">${btile("s4", money(owed), "Owed to the school", `${due.length} account${due.length === 1 ? "" : "s"}`)}${btile("s5", nTb, "Flights still to bill", nTb ? "in To bill" : "all billed")}${btile("s2", (data || []).length, "Accounts", `${(data || []).length - due.length} paid up`)}
@@ -17576,6 +17582,9 @@ async function ofBilling(body) {
   bindMore(bb, () => ofBilling(body));
   const qi = $("#blQ"); if (BILL.q) { qi.focus(); qi.setSelectionRange(qi.value.length, qi.value.length); } qi.oninput = () => { BILL.q = qi.value.slice(0, 60); clearTimeout(qi._t); qi._t = setTimeout(() => { ofBilling(body); }, 300); };
   bb.querySelectorAll("[data-acct]").forEach(b => b.onclick = () => openAccount(b.dataset.acct, (rows.find(r => r.student_id === b.dataset.acct) || {}).name, () => ofBilling(body)));
+  bb.querySelectorAll("[data-bhold]").forEach(b => b.onclick = async e => { e.stopPropagation(); const r = rows.find(z => z.student_id === b.dataset.bhold), pp = personOf(b.dataset.bhold); if (!r || !pp) return;
+    if (b.dataset.bman) { if (!confirm2(b, "Tap again to lift")) return; const { error } = await SB.rpc("lift_hold", { p_person: pp.id }); if (error) return alertMsg(errText(error)); bkToast(`Hold lifted. ${r.name.split(" ")[0]} can book again.`); return ofBilling(body); }
+    openPutHold(pp, { type: "billing", reason: +r.balance > 0.005 ? `Unpaid balance of ${money(+r.balance)}` : "" }, () => ofBilling(body)); });
 }
 async function billRates(bb) {
   try { await loadAircraft(); if (!MEMBERS.length) { const m = await memberQuery(school().id); if (!m.error) MEMBERS = m.data || []; } } catch (e) {}
@@ -18301,12 +18310,14 @@ async function renderHoldCard(box, p) { if (!box) return; let L = []; try { cons
     : `<p class="meta" style="margin:0">Not on hold. ${esc(first)} can book.</p>`)
     + (can ? `<div class="row" style="margin-top:8px">${lift ? `<button type="button" class="btn xs" id="phLift">Lift hold</button>` : ""}<button type="button" class="btn ${lift ? "ghost " : ""}xs" id="phPut">Put on hold</button></div>` : `<p class="meta" style="margin:6px 0 0">Only ${holdWho() === "office" ? "the owner and office" : "the owner, office and chief instructors"} can put someone on hold.</p>`);
   const pl = box.querySelector("#phLift"); if (pl) pl.onclick = async () => { if (!confirm2(pl, "Tap again to lift")) return; const { error } = await SB.rpc("lift_hold", { p_person: p.id }); if (error) return alertMsg(errText(error)); bkToast(`Hold lifted. ${first} can book again.`); renderHoldCard(box, p); };
-  const pp = box.querySelector("#phPut"); if (pp) pp.onclick = () => dlgShell(`Put ${esc(first)} on hold`, `<p class="meta" style="margin:0">${esc(first)} sees the reason and can't book until it's lifted or the end date passes. Billing and document holds start and lift by themselves.</p>
-      <label class="meta">Type<select id="phT" class="f"><option value="manual">Other</option><option value="training">Training (a pause)</option><option value="billing">Billing</option><option value="documents">Documents</option></select></label>
-      <label class="meta">Reason (${esc(first)} sees this)<input id="phR" class="f" maxlength="200" placeholder="e.g. Taking a break until after exams"></label>
+  const pp = box.querySelector("#phPut"); if (pp) pp.onclick = () => openPutHold(p, {}, () => renderHoldCard(box, p)); }
+function openPutHold(p, pre, after) { pre = pre || {}; const first = String(p.name || "").split(" ")[0];
+  dlgShell(`Put ${esc(first)} on hold`, `<p class="meta" style="margin:0">${esc(first)} sees the reason and can't book until it's lifted or the end date passes. Billing and document holds start and lift by themselves.</p>
+      <label class="meta">Type<select id="phT" class="f">${[["manual", "Other"], ["training", "Training (a pause)"], ["billing", "Billing"], ["documents", "Documents"]].map(([v, t]) => `<option value="${v}" ${pre.type === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+      <label class="meta">Reason (${esc(first)} sees this)<input id="phR" class="f" maxlength="200" value="${esc(pre.reason || "")}" placeholder="e.g. Taking a break until after exams"></label>
       <label class="meta">Ends (optional)<input id="phU" class="f" type="date" min="${addDays(today(), 1)}"></label>`, async () => {
       const why = String($("#phR").value || "").replace(/[<>]/g, "").trim(); if (!why) throw new Error("Add a reason. They see it.");
-      const { error } = await SB.rpc("put_on_hold", { p_person: p.id, p_type: $("#phT").value, p_reason: why, p_until: $("#phU").value || null }); if (error) throw new Error(errText(error)); bkToast(`${first} is on hold. They've been told why.`); renderHoldCard(box, p); }, "Put on hold"); }
+      const { error } = await SB.rpc("put_on_hold", { p_person: p.id, p_type: $("#phT").value, p_reason: why, p_until: $("#phU").value || null }); if (error) throw new Error(errText(error)); bkToast(`${first} is on hold. They've been told why.`); if (after) after(); }, "Put on hold"); }
 async function renderPersonHistory(box, p) {
   const { data, error } = await SB.from("people_history").select("*").eq("person_id", p.id); if (!box.isConnected) return;
   if (error) { box.innerHTML = `<p class="meta">${esc(errText(error))}</p>`; return; }
