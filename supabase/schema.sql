@@ -9219,23 +9219,27 @@ create trigger aircraft_mx_not_future before insert or update of mx on public.ai
 -- Part 84: training progress. The checkride check: when a student doesn't meet it, the chief instructor (or an owner)
 -- can OK the checkride; the OK is kept on the student (notes.ckrOk, good for 45 days) and in the activity log.
 -- settings.ckrGate.mode = ok (default: need the chief's OK) | warn | block, owner only.
-create or replace function public.ckr_ok(p_student uuid, p_note text) returns void
+drop function if exists public.ckr_ok(uuid, text);
+-- the OK lasts until a date the chief picks (the school's default of 30, 60 or 90 days in settings.ckrGate.okDays), never past 90 days
+create or replace function public.ckr_ok(p_student uuid, p_note text, p_until date default null) returns void
 language plpgsql security definer set search_path = public as $$
-declare x students; t text := left(trim(coalesce(p_note, '')), 300); m uuid;
+declare x students; t text := left(trim(coalesce(p_note, '')), 300); m uuid; un date;
 begin
   select * into x from students where id = p_student;
   if x.id is null or not (public.is_admin(x.school_id) or exists (select 1 from members where school_id = x.school_id and user_id = auth.uid() and active and can_edit_syllabus)) then
     raise exception 'Only the chief instructor or an owner can OK a checkride.';
   end if;
   if t = '' then raise exception 'Add a reason. It''s kept in the log.'; end if;
-  update students set notes = coalesce(notes, '{}'::jsonb) || jsonb_build_object('ckrOk', jsonb_build_object('by', auth.uid(), 'at', (extract(epoch from now()) * 1000)::bigint, 'note', t)) where id = x.id;
-  insert into audit_log (school_id, action, target, detail) values (x.school_id, 'checkride.ok', x.id, jsonb_build_object('note', t));
+  un := coalesce(p_until, current_date + coalesce(nullif((select settings->'ckrGate'->>'okDays' from schools where id = x.school_id), '')::int, 90));
+  if un < current_date or un > current_date + 90 then raise exception 'Pick a date from today to 90 days from now.'; end if;
+  update students set notes = coalesce(notes, '{}'::jsonb) || jsonb_build_object('ckrOk', jsonb_build_object('by', auth.uid(), 'at', (extract(epoch from now()) * 1000)::bigint, 'note', t, 'until', un)) where id = x.id;
+  insert into audit_log (school_id, action, target, detail) values (x.school_id, 'checkride.ok', x.id, jsonb_build_object('note', t, 'until', un));
   foreach m in array (array[x.created_by] || coalesce(x.shared_with, '{}'::uuid[])) loop
-    if m is not null then perform public.notify(x.school_id, m, 'answer', 'Checkride OK''d for ' || x.name, t, jsonb_build_object('student', x.id)); end if;
+    if m is not null then perform public.notify(x.school_id, m, 'answer', 'Checkride OK''d for ' || x.name, t || ' Good through ' || to_char(un, 'Mon DD') || '.', jsonb_build_object('student', x.id)); end if;
   end loop;
 end $$;
-revoke all on function public.ckr_ok(uuid, text) from public, anon;
-grant execute on function public.ckr_ok(uuid, text) to authenticated;
+revoke all on function public.ckr_ok(uuid, text, date) from public, anon;
+grant execute on function public.ckr_ok(uuid, text, date) to authenticated;
 -- mock orals students practice on their own are kept with their other practice
 alter table public.practice_results drop constraint if exists practice_results_mode_check;
 alter table public.practice_results add constraint practice_results_mode_check check (mode in ('quiz', 'cards', 'oral'));

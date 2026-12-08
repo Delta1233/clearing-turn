@@ -4124,17 +4124,24 @@ async function ckrCheck(x, onDay) { const n = certOf(x), day = onDay || today(),
   const med = n.med && n.med.exp ? n.med.exp >= day : docsOf(n).some(z => /medical/i.test(z.name) && z.have); add("Medical certificate", med, n.med && n.med.exp ? `expires ${fmtD(n.med.exp)}` : "the office hasn't marked it received");
   const goal = String(x.goal || "").toLowerCase(); if (!/instrument|commercial/.test(goal)) add("Student pilot certificate", docsOf(n).some(z => /student pilot cert/i.test(z.name) && z.have), "the office hasn't marked it received");
   else add("Pilot certificate (private or higher)", docsOf(n).some(z => /pilot cert/i.test(z.name) && z.have) || /instrument|commercial/.test(goal), "");
-  return { items: out, met: out.every(z => z.ok), ok: (n.ckrOk && n.ckrOk.at && Date.now() - n.ckrOk.at < 45 * 864e5) ? n.ckrOk : null }; }
+  return { items: out, met: out.every(z => z.ok), ok: (n.ckrOk && n.ckrOk.at && (n.ckrOk.until ? n.ckrOk.until >= day : Date.now() - n.ckrOk.at < 90 * 864e5)) ? n.ckrOk : null }; }
 function ckrCheckHtml(R) { const miss = R.items.filter(z => !z.ok);
-  return `<div class="ckchk ${R.met ? "ok" : ""}"><b>${R.met ? "Every requirement is met" : `${miss.length} thing${miss.length === 1 ? "" : "s"} still missing`}</b>${R.ok ? ` <span class="tag t-green">OK'd by ${esc(mname(R.ok.by) || "the chief instructor")} ${esc(fmtD(isoOf(R.ok.at)))}</span>` : ""}
+  return `<div class="ckchk ${R.met ? "ok" : ""}"><b>${R.met ? "Every requirement is met" : `${miss.length} thing${miss.length === 1 ? "" : "s"} still missing`}</b>${R.ok ? ` <span class="tag t-green">OK'd by ${esc(mname(R.ok.by) || "the chief instructor")} ${esc(fmtD(isoOf(R.ok.at)))}${R.ok.until ? ", good through " + esc(fmtD(R.ok.until)) : ""}</span>` : ""}
     <ul class="ckchkl">${[...miss, ...R.items.filter(z => z.ok)].map(z => `<li class="${z.ok ? "ok" : "no"}"><span>${z.ok ? "✓" : "✗"}</span> ${esc(z.t)}${z.why && !z.ok ? ` <span class="meta">${esc(z.why)}</span>` : ""}</li>`).join("")}</ul></div>`; }
 const ckrGate = () => (settingsOf().ckrGate || {}).mode || "ok";
 const canCkrOk = () => caps().admin || !!(school() || {}).canSyl;
 async function fillCkrCheck(x) { const box = $("#dCkrChk"); if (!box) return; const R = await ckrCheck(x); if (!box.isConnected) return; box.innerHTML = ckrCheckHtml(R) + (!R.met && !R.ok && canCkrOk() && ckrGate() === "ok" ? `<button type="button" class="btn xs" id="ckOkBtn">OK the checkride anyway</button>` : "");
   const b = $("#ckOkBtn"); if (b) b.onclick = () => openCkrOk(x, () => fillCkrCheck(x)); }
-function openCkrOk(x, after) { dlgShell(`OK ${esc(x.name)}'s checkride`, `<p class="meta" style="margin:0">Lets a checkride be booked while the check above isn't fully met. It's kept in the activity log and lasts 45 days.</p><label class="meta">Why<input id="ckOkN" class="f" maxlength="300" placeholder="e.g. Prep hours flown at another school, logbook checked"></label>`, async () => {
-  const t = String($("#ckOkN").value || "").trim(); if (!t) throw new Error("Add a reason. It's kept in the log."); const { error } = await SB.rpc("ckr_ok", { p_student: x.id, p_note: t }); if (error) throw new Error(errText(error));
-  try { await loadStudents(); } catch (e) {} bkToast("OK'd. A checkride can be booked."); if (after) after(); }, "OK the checkride"); }
+// how long a checkride OK lasts: the school's default (30, 60 or 90 days), changeable for each student, never past 90 days
+const ckrOkDays = () => { const d = +((settingsOf().ckrGate || {}).okDays || 90); return [30, 60, 90].includes(d) ? d : 90; };
+function openCkrOk(x, after) { const d0 = ckrOkDays();
+  dlgShell(`OK ${esc(x.name)}'s checkride`, `<p class="meta" style="margin:0">Lets a checkride be booked while the check above isn't fully met. It's kept in the activity log.</p><label class="meta">Why<input id="ckOkN" class="f" maxlength="300" placeholder="e.g. Prep hours flown at another school, logbook checked"></label>
+    <span class="meta">Good for</span><div class="chips">${[30, 60, 90].map(n => `<button type="button" class="chip ${n === d0 ? "on" : ""}" data-ckd="${n}">${n} days</button>`).join("")}</div>
+    <label class="meta">Good through<input id="ckOkU" class="f" type="date" min="${today()}" max="${addDays(today(), 90)}" value="${addDays(today(), d0)}"></label><p class="meta" style="margin:0">Any date up to 90 days from today.</p>`, async () => {
+  const t = String($("#ckOkN").value || "").trim(); if (!t) throw new Error("Add a reason. It's kept in the log."); const u = $("#ckOkU").value; if (!/^\d{4}-\d{2}-\d{2}$/.test(u) || u < today() || u > addDays(today(), 90)) throw new Error("Pick a date from today to 90 days from now.");
+  const { error } = await SB.rpc("ckr_ok", { p_student: x.id, p_note: t, p_until: u }); if (error) throw new Error(errText(error));
+  try { await loadStudents(); } catch (e) {} bkToast("OK'd. A checkride can be booked."); if (after) after(); }, "OK the checkride");
+  document.querySelectorAll("[data-ckd]").forEach(b => b.onclick = () => { document.querySelectorAll("[data-ckd]").forEach(z => z.classList.toggle("on", z === b)); $("#ckOkU").value = addDays(today(), +b.dataset.ckd); }); }
 // before a checkride booking is saved: warn, ask for the chief's OK, or block, as the school says. Returns true to go ahead.
 async function ckrGateCheck(x) { if (!x) return true; const R = await ckrCheck(x); if (R.met || R.ok) return true; const mode = ckrGate(), miss = R.items.filter(z => !z.ok).map(z => z.t.replace(/:.*$/, ""));
   if (mode === "warn") return confirm(`${x.name} doesn't meet the checkride check yet: ${miss.join("; ")}. Book it anyway?`);
@@ -16597,6 +16604,7 @@ const SET_EXTRA = [
     { k: "awFerry.on", l: "Use the 10-hour allowance to reach an inspection (91.409(b))", h: "Only to fly to a place where the inspection can be done.", o: [[false, "Off"], [true, "On"]], def: false, owner: 1 }] },
   { t: "Hours and requirements", w: "Each student's hours and items still needed for their rating, from Part 61 or your Part 141 course.", cat: "training", rows: [
     { k: "req.showStu", l: "Students see the hours they still need", h: "On their Dashboard and in their Logbook.", o: [[true, "Yes"], [false, "No"]], def: true },
+    { k: "ckrGate.okDays", l: "A checkride OK lasts", h: "The default when the chief instructor gives an OK. They can pick another date for each student, up to 90 days.", o: [[90, "90 days"], [60, "60 days"], [30, "30 days"]], def: 90, owner: 1 },
     { k: "ckrGate.mode", l: "Booking a checkride when the checkride check isn't met", h: "The check covers hours, endorsements, knowledge test, medical and certificate.", o: [["ok", "Need the chief instructor's OK"], ["warn", "Warn only"], ["block", "Block it"]], def: "ok", owner: 1 },
     { k: "mock.stu", l: "Students can practice mock orals", h: "In the Practice tab, by ACS area.", o: [["ckr", "In checkride prep"], ["any", "Any time"], ["off", "Off"]], def: "ckr" },
     { k: "move.tellStu", l: "Tell the student when they move to another instructor", h: "", o: [[true, "Yes"], [false, "No"]], def: true }] },
