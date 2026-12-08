@@ -3098,6 +3098,7 @@ button.ratchip:hover{border-color:var(--blue)}.ratchip.on{background:color-mix(i
 .ofinfo2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 14px}.ofinfo2>.ofsec{margin:0;border:0;box-shadow:none;background:none}.ofinfo2>.ofmonth{grid-column:1/-1;border-top:1px solid var(--line2,var(--line))}.udgrid>.ofacts{margin:0}
 .uwarn{display:grid;gap:8px}.holdban.uwred{background:#fdecea;border-color:#f3a7a0;color:#6b1a12}[data-theme=dark] .holdban.uwred,.dark .holdban.uwred{background:#3a1512;border-color:#7a2a22;color:#ffd6d0}
 .udday{border:1px solid var(--line);border-radius:14px;background:var(--sheet,#fff);overflow:hidden;margin:0 0 14px;width:100%;grid-column:1/-1}
+.udinfo .stucur .cuhead>.sk{display:none}
 </style>
 </head>
 <body>
@@ -11588,7 +11589,7 @@ async function fillStuActs(body, v) { const box = body.querySelector("#stuActs .
   if (!box.isConnected) return; fillUActs(box, L, "Nothing waiting on you.");
   if (tile) { tile.querySelector(".statn").textContent = L.length; tile.querySelector(".stats").textContent = L.length ? "waiting on you" : "all caught up"; }
   // Go to: a line of status on each page
-  try { goStat(gt, "homework", stuHwLeft(v) ? `${stuHwLeft(v)} to do` : "All done"); goStat(gt, "logbook", `${fmtH((v.hours || {}).total)} h · stage ${(v.stage || {}).n || 1}`); if (v.next) goStat(gt, "upcoming", esc((v.next.code ? v.next.code + " " : "") + v.next.title)); } catch (e) {} }
+  try { goStat(gt, "homework", stuHwLeft(v) ? `${stuHwLeft(v)} to do` : "All done"); goStat(gt, "logbook", `Stage ${(v.stage || {}).n || 1} · requirements`); if (v.next) goStat(gt, "upcoming", esc((v.next.code ? v.next.code + " " : "") + v.next.title)); } catch (e) {} }
 
 /* ---------- One dashboard look for every role: status bar, tiles, Action items (each opens where it's done; quick answers allowed), Go to ---------- */
 // the Currency box at the bottom of every pilot's dashboard: a staff pilot's own records (flight review, medical, CFI, recency)
@@ -17242,6 +17243,8 @@ function dashLabel(el) { const t = s => String(s || "").replace(/\d+/g, "").repl
   return h ? t(h.textContent.split(" · ")[0]).slice(0, 60) : ""; }
 const dashKey = l => l.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
 function dashScopeOf(root) { const r = DASH_ROOTS.find(([sel]) => root.matches(sel)); if (!r) return null;
+  // dashboards are built one fixed way for every role (status, Action items | Go to, My day, Currency), so they don't take Customize; Statistics still does
+  if (["dash", "stu", "rent", "office", "mx"].includes(r[1])) return null;
   if (r[1] === "stu" && (typeof STU_TAB === "undefined" || STU_TAB !== "home" || RENT)) return null; if (r[1] === "rent" && !(RENT && rentTab() === "home" && !RENT.cal)) return null;
   if (r[1] === "mx" && !root.querySelector(".mxwork, .fleet, .flgrid")) return null; if (r[1] === "stats" && !root.querySelector(".stwrap")) return null; return { scope: r[1], title: r[2] }; }
 function dashItems(root) { const seen = new Set();
@@ -17850,7 +17853,8 @@ const receiptHtml = (z, name) => `<h1>${esc(school().name)}</h1><h2>Receipt #${e
 const statementHtml = (items, name, bal) => `<h1>${esc(school().name)}</h1><h2>Statement: ${esc(name)}</h2><p>${esc(fmtD(today()))}</p><table><thead><tr><th>Date</th><th>Item</th><th style="text-align:right">Amount</th></tr></thead><tbody>${items.filter(z => !z.voided).map(z => `<tr><td>${esc(fmtD(z.day))}</td><td>${z.t === "c" ? esc(z.description) : "Payment, " + esc(PAY_METHOD[z.method] || z.method) + " (receipt #" + esc(z.receipt_no) + ")"}</td><td style="text-align:right">${z.t === "p" ? "−" : ""}${money(z.amount)}</td></tr>`).join("")}</tbody></table><p><b>Balance: ${money(bal)}</b></p>`;
 function printDoc(html) {
   const w = window.open("", "_blank"); if (!w) return alertMsg("Allow pop-ups to print, or take a screenshot.");
-  w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(school() ? school().name : "Receipt")}</title><style>body{font:15px/1.5 system-ui,sans-serif;max-width:640px;margin:30px auto;padding:0 16px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:6px 4px;text-align:left}</style>${html}<p><button onclick="print()">Print</button></p>`); w.document.close();
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(school() ? school().name : "Receipt")}</title><style>body{font:15px/1.5 system-ui,sans-serif;max-width:640px;margin:30px auto;padding:0 16px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:6px 4px;text-align:left}/* the one dashboard layout: Action items | Go to (equal halves), then My day and Currency across the full width */
+</style>${html}<p><button onclick="print()">Print</button></p>`); w.document.close();
 }
 /* student: the ACS, only when the instructor allows it */
 async function renderStuAcs(body, v) {
@@ -19399,6 +19403,8 @@ mapObs.observe($("#map"));
   if ("serviceWorker" in navigator && !(window.CKR_CONFIG && CKR_CONFIG.demo) && (location.protocol === "https:" || window.__CKR_SW)) navigator.serviceWorker.register("sw.js").catch(() => {});
   show();
 })();
+// automated tests only: active when the test harness sets window.__CKR_TEST before load
+if (window.__CKR_TEST === true) window.__ckrEval = src => eval(src);
 }
 </script>
 <script>
@@ -19422,7 +19428,7 @@ mapObs.observe($("#map"));
       const wasOn = bar.classList.contains("tabsel-on"); if (wasOn) bar.classList.remove("tabsel-on"); const fits = !mq.matches || bar.scrollWidth <= bar.clientWidth + 4;
       if (fits) { if (sel && !sel.hidden) sel.hidden = true; return; } if (wasOn) bar.classList.add("tabsel-on");
       if (!sel) { sel = document.createElement("select"); sel.className = "f tabsel"; sel.setAttribute("aria-label", "Show"); bar.parentNode.insertBefore(sel, bar); }
-      const h = btns.map((b, i) => `<option value="${i}" ${b.classList.contains("on") || b.getAttribute("aria-selected") === "true" ? "selected" : ""}>${esc(b.textContent.replace(/\s+/g, " ").trim())}</option>`).join("");
+      const h = btns.map((b, i) => `<option value="${i}" ${b.classList.contains("on") || b.getAttribute("aria-selected") === "true" ? "selected" : ""}>${(b.textContent || "").replace(/\s+/g, " ").trim().replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";")}</option>`).join("");
       if (sel.dataset.h !== h) { sel.innerHTML = h; sel.dataset.h = h; } // only when it changed, so the observer doesn't loop
       sel.onchange = () => { const b = btns[+sel.value]; if (b) b.click(); }; if (sel.hidden) sel.hidden = false; if (!bar.classList.contains("tabsel-on")) bar.classList.add("tabsel-on"); }); };
   new MutationObserver(() => { if (!q) q = requestAnimationFrame(run); }).observe(document.documentElement, { childList: true, subtree: true });
