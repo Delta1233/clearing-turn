@@ -8649,3 +8649,856 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.student_prices() from public, anon;
 grant execute on function public.student_prices() to authenticated;
+
+-- =====================================================================================
+-- Part 81: holds people can see and clear, and one set of counts.
+-- Every hold has a type (billing, training, documents, manual), a reason, who set it and how to clear it.
+-- Billing and document holds are worked out live; training and manual ones come from staff (students: the student's
+-- notes.hold, kept as before; renters and anyone else: person_holds). holds_of() is the one place that decides.
+create table if not exists public.person_holds (
+  id         uuid primary key default gen_random_uuid(),
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  person_id  uuid not null references public.people(id) on delete cascade,
+  type       text not null default 'manual' check (type in ('billing', 'training', 'documents', 'manual')),
+  reason     text not null check (char_length(reason) between 1 and 200),
+  set_by     uuid default auth.uid(),
+  set_at     timestamptz not null default now(),
+  until      date,
+  lifted_by  uuid,
+  lifted_at  timestamptz
+);
+create index if not exists person_holds_person_idx on public.person_holds (person_id) where lifted_at is null;
+alter table public.person_holds enable row level security;
+drop policy if exists person_holds_read on public.person_holds;
+create policy person_holds_read on public.person_holds for select to authenticated using (public.is_office(school_id));
+revoke all on public.person_holds from anon;
+grant select on public.person_holds to authenticated;
+
+create or replace function public.holds_of(p_student uuid, p_person uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare pp people; st students; S jsonb; out jsonb := '[]'::jsonb; nh jsonb; ty text; why text; is_rent boolean; is_stu boolean;
+  lim int; hf text; n int; bal numeric; oldest date; left_ numeric; r record; miss text[]; od int; dm text; amt text;
+begin
+  if p_person is not null then select * into pp from people where id = p_person;
+  elsif p_student is not null then select * into pp from people where student_id = p_student limit 1; end if;
+  select * into st from students where id = coalesce(p_student, pp.student_id);
+  S := coalesce((select settings from schools where id = coalesce(st.school_id, pp.school_id)), '{}'::jsonb);
+  is_rent := pp.id is not null and exists (select 1 from renter_accounts ra where ra.person_id = pp.id);
+  is_stu := st.id is not null and not coalesce(st.archived, false);
+  -- a hold staff set on a student
+  nh := st.notes->'hold';
+  if nh is not null and coalesce((nh->>'on')::boolean, false) and (coalesce(nh->>'until', '') !~ '^\d{4}-\d{2}-\d{2}$' or (nh->>'until')::date >= current_date) then
+    why := coalesce(nullif(nh->>'reason', ''), 'On hold') || case when coalesce(nh->>'note', '') <> '' then ' (' || (nh->>'note') || ')' else '' end;
+    ty := coalesce(nullif(nh->>'type', ''), case when nh->>'reason' ~* 'financial' then 'billing' when nh->>'reason' ~* 'medical certificate|paperwork' then 'documents'
+      when nh->>'reason' ~* 'illness|travel|work or school|personal|break|weather' then 'training' else 'manual' end);
+    out := out || jsonb_build_array(jsonb_build_object('src', 'student', 'type', ty, 'reason', why, 'since', nh->>'from',
+      'until', coalesce(nullif(nh->>'until', ''), nullif(nh->>'back', '')), 'by', nh->>'by',
+      'by_name', (select display_name from members where school_id = st.school_id and user_id::text = nh->>'by' limit 1), 'applies', 'all',
+      'sentence', 'You''re on hold: ' || why || '.', 'clear', case when ty = 'billing' then 'Pay what you owe or talk to the office to book again.' else 'Ask the office or your instructor when you''re ready to fly again.' end));
+  end if;
+  -- holds staff set on a person (renters and anyone without a student record)
+  if pp.id is not null then
+    for r in select * from person_holds h where h.person_id = pp.id and h.lifted_at is null and (h.until is null or h.until >= current_date) order by h.set_at loop
+      out := out || jsonb_build_array(jsonb_build_object('id', r.id, 'src', 'person', 'type', r.type, 'reason', r.reason, 'since', r.set_at::date, 'until', r.until,
+        'by', r.set_by, 'by_name', (select display_name from members where school_id = r.school_id and user_id = r.set_by limit 1), 'applies', 'all',
+        'sentence', 'You''re on hold: ' || r.reason || '.', 'clear', 'Ask the office to lift it.'));
+    end loop;
+  end if;
+  -- billing: unpaid flights (settings.holdAfter, holdFor) or a balance older than settings.holdOld.days
+  lim := coalesce(nullif(S->>'holdAfter', '')::int, 0); hf := coalesce(S->>'holdFor', ''); od := coalesce(nullif(S->'holdOld'->>'days', '')::int, 0);
+  if st.id is not null and ((hf = 'students' and is_stu) or (hf = 'renters' and is_rent) or (hf not in ('students', 'renters') and (is_stu or is_rent))) and (lim > 0 or od > 0) then
+    bal := greatest(0, coalesce((select sum(amount) from charges where student_id = st.id and not voided), 0) - coalesce((select sum(amount) from payments where student_id = st.id and not voided), 0));
+    amt := '$' || to_char(bal, 'FM999999990.00');
+    n := case when lim > 0 then public.unpaid_flights(st.id) else 0 end;
+    if lim > 0 and n >= lim then
+      out := out || jsonb_build_array(jsonb_build_object('src', 'auto', 'type', 'billing', 'reason', n || ' unpaid flight' || case when n = 1 then '' else 's' end, 'amount', round(bal, 2), 'n', n, 'applies', 'all',
+        'sentence', 'You''re on hold: ' || n || ' unpaid flight' || case when n = 1 then '' else 's' end || ' (' || amt || ').', 'clear', 'Pay it to book again.'));
+    elsif od > 0 and bal > 0.005 then
+      left_ := bal; oldest := null;
+      for r in select c.day, c.amount from charges c where c.student_id = st.id and not c.voided order by c.day desc loop
+        exit when left_ <= 0.005; oldest := r.day; left_ := left_ - r.amount;
+      end loop;
+      if oldest is not null and current_date - oldest > od then
+        out := out || jsonb_build_array(jsonb_build_object('src', 'auto', 'type', 'billing', 'reason', 'a balance older than ' || od || ' days', 'amount', round(bal, 2), 'applies', 'all',
+          'sentence', 'You''re on hold: ' || amt || ' has been owed for more than ' || od || ' days.', 'clear', 'Pay it to book again.'));
+      end if;
+    end if;
+  end if;
+  -- documents (settings.holdDocs.mode: solo = solo flights and rentals only, all = every booking)
+  dm := coalesce(S->'holdDocs'->>'mode', 'off');
+  if dm in ('solo', 'all') and is_stu then
+    miss := array(select d->>'name' from jsonb_array_elements(coalesce(st.notes->'docs'->'items', '[]'::jsonb)) d
+                  where not coalesce((d->>'have')::boolean, false) and coalesce(d->>'name', '') !~* '\(if any\)');
+    if array_length(miss, 1) > 0 then
+      out := out || jsonb_build_array(jsonb_build_object('src', 'auto', 'type', 'documents', 'reason', 'missing ' || array_to_string(miss, ', '), 'applies', dm,
+        'sentence', 'You''re on hold: the office still needs your ' || lower(array_to_string(miss, ', ')) || '.', 'clear', 'Bring it to the office to book again.'));
+    end if;
+  end if;
+  if dm in ('solo', 'all') and is_rent then
+    miss := public.renter_reqs_missing(pp.id);
+    if array_length(miss, 1) > 0 then
+      out := out || jsonb_build_array(jsonb_build_object('src', 'auto', 'type', 'documents', 'reason', 'waiting on ' || array_to_string(miss, ', '), 'applies', dm,
+        'sentence', 'You''re on hold: the office still needs to approve your ' || lower(array_to_string(miss, ', ')) || '.', 'clear', 'Send it to the office to book again.'));
+    end if;
+  end if;
+  return out;
+end $$;
+revoke all on function public.holds_of(uuid, uuid) from public, anon, authenticated;
+
+-- the sentence that stops a booking, or null. p_kind: 'lesson' (with an instructor), 'solo' or 'rental'
+create or replace function public.hold_stop(p_student uuid, p_person uuid, p_kind text) returns text
+language sql stable security definer set search_path = public as $$
+  select h->>'sentence' || ' ' || coalesce(h->>'clear', '') from jsonb_array_elements(public.holds_of(p_student, p_person)) h
+  where h->>'applies' = 'all' or (h->>'applies' = 'solo' and p_kind <> 'lesson') limit 1;
+$$;
+revoke all on function public.hold_stop(uuid, uuid, text) from public, anon, authenticated;
+
+-- the signed-in student's or renter's own holds
+create or replace function public.my_holds() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce((select jsonb_agg(h - 'by') from jsonb_array_elements(
+    case when public.my_student() is not null then public.holds_of(public.my_student(), null)
+         when public.my_person() is not null then public.holds_of(null, public.my_person()) else '[]'::jsonb end) h), '[]'::jsonb);
+$$;
+revoke all on function public.my_holds() from public, anon;
+grant execute on function public.my_holds() to authenticated;
+
+-- staff: a person's holds. Instructors see their students' holds without amounts unless they have billing access.
+create or replace function public.holds_for(p_person uuid default null, p_student uuid default null) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare sc uuid; sid uuid; v_full boolean;
+begin
+  select school_id, student_id into sc, sid from people where id = p_person;
+  sid := coalesce(p_student, sid);
+  if sc is null then select school_id into sc from students where id = sid; end if;
+  if sc is null then return '[]'::jsonb; end if;
+  if not (public.is_office(sc) or (sid is not null and public.can_see_student(sid))) then return '[]'::jsonb; end if;
+  v_full := public.is_office(sc) or public.is_billing(sc) or public.can_do(sc, 'billview');
+  return coalesce((select jsonb_agg(case when v_full or not (h->>'type' = 'billing' and h->>'src' = 'auto') then h
+      else (h - 'amount') || jsonb_build_object('reason', 'billing', 'sentence', 'On hold: billing.') end)
+    from jsonb_array_elements(public.holds_of(sid, p_person)) h), '[]'::jsonb);
+end $$;
+revoke all on function public.holds_for(uuid, uuid) from public, anon;
+grant execute on function public.holds_for(uuid, uuid) to authenticated;
+
+-- who may put someone on hold or lift it: settings.holdWho.who = office (default) | chief | all
+create or replace function public.can_hold(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select public.is_admin(p_school) or public.is_office(p_school)
+    or (coalesce((select settings->'holdWho'->>'who' from schools where id = p_school), 'office') = 'chief'
+        and exists (select 1 from members where school_id = p_school and user_id = auth.uid() and active and can_edit_syllabus))
+    or (coalesce((select settings->'holdWho'->>'who' from schools where id = p_school), 'office') = 'all' and public.is_member(p_school));
+$$;
+revoke all on function public.can_hold(uuid) from public, anon;
+grant execute on function public.can_hold(uuid) to authenticated;
+
+create or replace function public.put_on_hold(p_person uuid, p_type text, p_reason text, p_until date default null) returns void
+language plpgsql security definer set search_path = public as $$
+declare pp people; st students; why text := left(trim(coalesce(p_reason, '')), 200); ty text; n jsonb; to_user uuid; m record;
+begin
+  select * into pp from people where id = p_person;
+  if pp.id is null or not public.can_hold(pp.school_id) then raise exception 'Not allowed: ask the office or the owner.'; end if;
+  if why = '' then raise exception 'Add a reason. The person sees it.'; end if;
+  if p_until is not null and p_until <= current_date then raise exception 'The end date has to be after today.'; end if;
+  ty := case when p_type in ('training', 'manual', 'billing', 'documents') then p_type else 'manual' end;
+  select * into st from students where id = pp.student_id and not coalesce(archived, false);
+  if st.id is not null then
+    n := coalesce(st.notes, '{}'::jsonb);
+    if coalesce((n->'hold'->>'on')::boolean, false) then
+      n := jsonb_set(n, '{holds}', coalesce(n->'holds', '[]'::jsonb) || jsonb_build_array((n->'hold') || jsonb_build_object('on', false, 'to', current_date)));
+    end if;
+    n := jsonb_set(n, '{hold}', jsonb_strip_nulls(jsonb_build_object('on', true, 'id', gen_random_uuid(), 'type', ty, 'reason', why, 'note', '', 'from', current_date,
+      'until', p_until, 'back', coalesce(p_until::text, ''), 'by', auth.uid(), 'at', (extract(epoch from now()) * 1000)::bigint)));
+    update students set notes = n where id = st.id;
+  else
+    insert into person_holds (school_id, person_id, type, reason, until) values (pp.school_id, pp.id, ty, why, p_until);
+  end if;
+  insert into audit_log (school_id, action, target, detail) values (pp.school_id, 'hold.start', pp.id, jsonb_strip_nulls(jsonb_build_object('type', ty, 'reason', why, 'until', p_until)));
+  select user_id into to_user from student_accounts where student_id = pp.student_id;
+  if to_user is null then select user_id into to_user from renter_accounts where person_id = pp.id limit 1; end if;
+  if to_user is not null then
+    perform public.notify(pp.school_id, to_user, 'hold', 'You''re on hold', why || case when p_until is not null then '. Until ' || to_char(p_until, 'Mon DD') else '' end || '. Ask the office if you have questions.', jsonb_build_object('person', pp.id));
+  end if;
+  for m in select user_id from members where school_id = pp.school_id and active and user_id <> auth.uid() and (role in ('admin', 'office') or 'office' = any(coalesce(also, '{}'))) loop
+    perform public.notify(pp.school_id, m.user_id, 'request', pp.name || ' is on hold', why, jsonb_build_object('person', pp.id));
+  end loop;
+end $$;
+revoke all on function public.put_on_hold(uuid, text, text, date) from public, anon;
+grant execute on function public.put_on_hold(uuid, text, text, date) to authenticated;
+
+create or replace function public.lift_hold(p_person uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare pp people; st students; n jsonb; k int := 0; c int; to_user uuid;
+begin
+  select * into pp from people where id = p_person;
+  if pp.id is null or not public.can_hold(pp.school_id) then raise exception 'Not allowed: ask the office or the owner.'; end if;
+  select * into st from students where id = pp.student_id;
+  if st.id is not null and coalesce((st.notes->'hold'->>'on')::boolean, false) then
+    n := st.notes;
+    n := jsonb_set(n, '{holds}', coalesce(n->'holds', '[]'::jsonb) || jsonb_build_array((n->'hold') || jsonb_build_object('on', false, 'to', current_date, 'endedBy', auth.uid())));
+    n := jsonb_set(n, '{hold}', jsonb_build_object('on', false, 'at', (extract(epoch from now()) * 1000)::bigint, 'by', auth.uid()));
+    update students set notes = n where id = st.id; k := 1;
+  end if;
+  update person_holds set lifted_at = now(), lifted_by = auth.uid() where person_id = pp.id and lifted_at is null;
+  get diagnostics c = row_count; k := k + c;
+  if k = 0 then raise exception 'Nothing to lift. Billing and document holds lift by themselves once they''re cleared.'; end if;
+  insert into audit_log (school_id, action, target, detail) values (pp.school_id, 'hold.lift', pp.id, '{}'::jsonb);
+  select user_id into to_user from student_accounts where student_id = pp.student_id;
+  if to_user is null then select user_id into to_user from renter_accounts where person_id = pp.id limit 1; end if;
+  if to_user is not null then perform public.notify(pp.school_id, to_user, 'hold', 'Your hold is lifted', 'You can book again.', jsonb_build_object('person', pp.id)); end if;
+end $$;
+revoke all on function public.lift_hold(uuid) from public, anon;
+grant execute on function public.lift_hold(uuid) to authenticated;
+
+-- the office's On hold list
+create or replace function public.school_holds(p_school uuid) returns table (person_id uuid, name text, holds jsonb)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_office(p_school) then return; end if;
+  return query select p.id, p.name, public.holds_of(case when exists (select 1 from students s where s.id = p.student_id) then p.student_id end, p.id)
+    from people p where p.school_id = p_school and p.status = 'active' and jsonb_array_length(public.holds_of(case when exists (select 1 from students s where s.id = p.student_id) then p.student_id end, p.id)) > 0
+    order by p.name;
+end $$;
+revoke all on function public.school_holds(uuid) from public, anon;
+grant execute on function public.school_holds(uuid) to authenticated;
+
+-- a student or renter booking or asking for their own time is stopped by a hold, with the same sentence they see.
+-- Staff booking for them is unchanged (the billing hold already stops instructors without billing access).
+create or replace function public.bookings_hold_check() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare msg text;
+begin
+  if new.status <> 'booked' or new.kind = 'maintenance' then return new; end if;
+  if exists (select 1 from members where school_id = new.school_id and user_id = auth.uid() and active) then return new; end if;
+  if new.student_id is not null and new.student_id = public.my_student() then
+    msg := public.hold_stop(new.student_id, null, case when new.instructor_id is null then 'solo' else 'lesson' end);
+  elsif new.person_id is not null and new.person_id = public.my_person() then
+    msg := public.hold_stop(null, new.person_id, 'rental');
+  end if;
+  if msg is not null then raise exception '%', msg; end if;
+  return new;
+end $$;
+drop trigger if exists bookings_hold_check on public.bookings;
+create trigger bookings_hold_check before insert on public.bookings for each row execute function public.bookings_hold_check();
+create or replace function public.requests_hold_check() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare msg text;
+begin
+  if new.kind <> 'lesson' or new.student_id is null or new.student_id is distinct from public.my_student() then return new; end if;
+  if exists (select 1 from members where school_id = new.school_id and user_id = auth.uid() and active) then return new; end if;
+  msg := public.hold_stop(new.student_id, null, 'lesson');
+  if msg is not null then raise exception '%', msg; end if;
+  return new;
+end $$;
+drop trigger if exists requests_hold_check on public.requests;
+create trigger requests_hold_check before insert on public.requests for each row execute function public.requests_hold_check();
+
+-- settings this part and the ones after it add, and who may change them (null = owner only)
+create or replace function public.setting_group(k text) returns text
+language sql immutable as $$
+  select case
+    when k in ('durations', 'cancelHours', 'renterCancelHours', 'dutyBuffer', 'dutyWarn', 'fillSlots', 'openFlights', 'rebook', 'openHours', 'fees', 'stuBook', 'fleetDay', 'handoff') then 'schedule'
+    when k in ('msgTemplates', 'msgGroups', 'notices', 'rem', 'notify') then 'messages'
+    when k in ('mxTimes') then 'mxtimes'
+    when k in ('fuel', 'mxLabor', 'payMethods', 'qb', 'priceList', 'holdOld', 'pay', 'bill') then 'money'
+    when k in ('mxMode', 'mxChecklists', 'mxQr', 'parts', 'workOrders', 'aw', 'mxAhead') then 'maintenance'
+    when k in ('clubRules', 'clubPdf', 'renterRules', 'renterReqs', 'renterTools', 'renter', 'rentIns') then 'renters'
+    when k in ('pub', 'prospect', 'firstFlight', 'pubDesign', 'discovery', 'gift', 'deposit') then 'prospects'
+    when k in ('mins', 'rules', 'safetySys') then 'safety'
+    when k in ('signupForm', 'hobbsCheck', 'docItems', 'reminders', 'licenseScan') then 'office'
+    when k in ('part', 'reqs141', 'instrTools', 'readiness', 'stageChecks', 'holdCountsActive', 'holdDocs', 'notes', 'req', 'mock', 'move') then 'training'
+    else null end;
+$$;
+
+-- an instructor's hold request goes where the owner says (settings.holdWho.reqTo = any | owner | office | chief),
+-- and whoever may put people on hold can decide it
+create or replace function public.hold_requests_tell() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare rt text; nm text; stn text; m record;
+begin
+  if new.target <> 'student' then return new; end if;
+  rt := coalesce((select settings->'holdWho'->>'reqTo' from schools where id = new.school_id), 'any');
+  select display_name into nm from members where school_id = new.school_id and user_id = new.requested_by limit 1;
+  select name into stn from students where id = new.student_id;
+  for m in select user_id from members where school_id = new.school_id and active and user_id <> coalesce(new.requested_by, '00000000-0000-0000-0000-000000000000'::uuid)
+      and case rt when 'owner' then role = 'admin' when 'office' then (role = 'office' or 'office' = any(coalesce(also, '{}'))) when 'chief' then can_edit_syllabus
+               else (role in ('admin', 'office') or 'office' = any(coalesce(also, '{}'))) end loop
+    perform public.notify(new.school_id, m.user_id, 'request', coalesce(nm, 'An instructor') || ' asks to put ' || coalesce(stn, 'a student') || ' on hold', left(coalesce(new.reason, ''), 300), jsonb_build_object('hold_request', new.id));
+  end loop;
+  return new;
+end $$;
+drop trigger if exists hold_requests_tell on public.hold_requests;
+create trigger hold_requests_tell after insert on public.hold_requests for each row execute function public.hold_requests_tell();
+
+create or replace function public.decide_hold_request(p_id uuid, p_ok boolean, p_note text) returns public.hold_requests
+language plpgsql security definer set search_path = public as $$
+declare r hold_requests; hid uuid; n jsonb;
+begin
+  select * into r from hold_requests where id = p_id for update;
+  if not found or not (public.is_office(r.school_id) or (public.is_maint(r.school_id) and r.kind = 'maintenance') or (r.target = 'student' and public.can_hold(r.school_id))) then raise exception 'Not allowed'; end if;
+  if r.status <> 'pending' then raise exception 'Someone already answered that request.'; end if;
+  if p_ok and r.target = 'aircraft' then
+    insert into aircraft_holds (school_id, aircraft_id, kind, reason, student_id, starts, ends, placed_by, request_id)
+    values (r.school_id, r.aircraft_id, case when r.kind = 'financial' then 'other' else r.kind end, r.reason, r.student_id, greatest(r.starts, current_date), r.ends, auth.uid(), r.id) returning id into hid;
+  elsif p_ok and r.target = 'student' then
+    select coalesce(notes, '{}'::jsonb) into n from students where id = r.student_id;
+    if coalesce((n->'hold'->>'on')::boolean, false) then
+      n := jsonb_set(n, '{holds}', coalesce(n->'holds', '[]'::jsonb) || jsonb_build_array((n->'hold') || jsonb_build_object('on', false, 'to', current_date)));
+    end if;
+    n := jsonb_set(n, '{hold}', jsonb_strip_nulls(jsonb_build_object('on', true, 'id', gen_random_uuid(), 'type', case r.kind when 'financial' then 'billing' else 'manual' end,
+      'reason', case r.kind when 'financial' then 'Financial' else 'Other' end, 'note', r.reason, 'from', greatest(r.starts, current_date), 'back', r.ends, 'by', auth.uid(),
+      'at', (extract(epoch from now()) * 1000)::bigint)));
+    update students set notes = n where id = r.student_id;
+    insert into audit_log (school_id, action, target, detail) values (r.school_id, 'hold.start', r.student_id, jsonb_build_object('request', r.id, 'reason', r.reason));
+  end if;
+  update hold_requests set status = case when p_ok then 'approved' else 'declined' end, decided_by = auth.uid(), decided_at = now(),
+    note = left(btrim(regexp_replace(coalesce(p_note, ''), '[[:cntrl:]<>]', '', 'g')), 300), seen = false where id = p_id returning * into r;
+  return r;
+end $$;
+drop policy if exists hr_select on public.hold_requests;
+create policy hr_select on public.hold_requests for select to authenticated using (requested_by = auth.uid() or public.is_office(school_id)
+  or (public.is_maint(school_id) and kind = 'maintenance') or (target = 'student' and public.can_hold(school_id)));
+
+-- =====================================================================================
+-- Part 82: who sees instructor notes. Each remark has an audience the writer picks: the student (share = true),
+-- instructors only, or instructors and the office (office = true). The office reads instructors-only notes only when the
+-- owner turns on settings.notesOffice.all. Students never see anything but their own shared notes (unchanged).
+create or replace function public.office_reads_note(p_school uuid, r jsonb) returns boolean
+language sql stable security definer set search_path = public as $$
+  select not coalesce((r->>'share')::boolean, false) and (coalesce((r->>'office')::boolean, false)
+    or coalesce((select (settings->'notesOffice'->>'all')::boolean from schools where id = p_school), false));
+$$;
+revoke all on function public.office_reads_note(uuid, jsonb) from public, anon, authenticated;
+create or replace function public.retention_detail(p_student uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare st students; adm boolean; d jsonb; out jsonb;
+begin
+  select * into st from students where id = p_student; if st.id is null then raise exception 'No such student'; end if;
+  adm := coalesce(public.is_admin(st.school_id), false);
+  if not (adm or coalesce(public.is_office(st.school_id), false)) then raise exception 'Not allowed'; end if;
+  out := jsonb_build_object('name', st.name, 'full', adm,
+    'instructor', (select coalesce(m.display_name, '') from members m where m.school_id = st.school_id and m.user_id = st.created_by limit 1),
+    'hold', case when jsonb_typeof(st.notes->'hold') = 'object' then st.notes->'hold' end,
+    'holds', coalesce((select jsonb_agg(h) from (select h from jsonb_array_elements(case when jsonb_typeof(st.notes->'holds') = 'array' then st.notes->'holds' else '[]'::jsonb end) h
+      order by h->>'from' desc nulls last limit 5) x), '[]'::jsonb),
+    'office_notes', coalesce((select jsonb_agg(jsonb_build_object('text', o.text, 'at', o.at, 'by', coalesce(m.display_name, '')) order by o.at desc)
+      from (select * from office_notes where student_id = st.id order by at desc limit 8) o left join members m on m.school_id = st.school_id and m.user_id = o.by_user), '[]'::jsonb));
+  if adm then
+    out := out || jsonb_build_object('remarks', coalesce((select jsonb_agg(jsonb_build_object('d', r->>'d', 'c', r->>'c', 'text', left(coalesce(r->>'text', ''), 500), 'tags', r->'tags'))
+      from (select r from jsonb_array_elements(case when jsonb_typeof(st.notes->'remarks') = 'array' then st.notes->'remarks' else '[]'::jsonb end) r
+        where not coalesce((r->>'del')::boolean, false) order by r->>'d' desc nulls last limit 12) x), '[]'::jsonb));
+    select sp.data into d from student_plans sp where sp.student_id = st.id order by sp.updated_at desc limit 1;
+    out := out || jsonb_build_object('lesson_notes', coalesce((select jsonb_agg(jsonb_build_object('date', e.v->>'date', 'note', left(e.v->>'n', 600)) order by e.v->>'date' desc)
+      from (select v from jsonb_each(case when jsonb_typeof(d->'L') = 'object' then d->'L' else '{}'::jsonb end) e0(k, v)
+        where jsonb_typeof(v) = 'object' and coalesce(trim(v->>'n'), '') <> '' and (v->>'date') ~ '^\d{4}-\d{2}-\d{2}$' and (v->>'date')::date >= current_date - 120
+        order by v->>'date' desc limit 8) e), '[]'::jsonb));
+  else
+    -- the office reads notes written for instructors and the office, and instructors-only notes only when the owner allows it
+    out := out || jsonb_build_object('remarks', coalesce((select jsonb_agg(jsonb_build_object('d', r->>'d', 'c', r->>'c', 'text', left(coalesce(r->>'text', ''), 500), 'tags', r->'tags'))
+      from (select r from jsonb_array_elements(case when jsonb_typeof(st.notes->'remarks') = 'array' then st.notes->'remarks' else '[]'::jsonb end) r
+        where not coalesce((r->>'del')::boolean, false) and public.office_reads_note(st.school_id, r) order by r->>'d' desc nulls last limit 12) x), '[]'::jsonb));
+  end if;
+  return out;
+end $$;
+revoke all on function public.retention_detail(uuid) from public, anon;
+grant execute on function public.retention_detail(uuid) to authenticated;
+-- "Notes for the office" on the office home and each profile: notes for instructors and office, newest first
+create or replace function public.office_student_notes(p_school uuid) returns table (student_id uuid, name text, d text, text text, by_user uuid, by_name text, at bigint)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_office(p_school) then return; end if;
+  return query select s.id, s.name, r->>'d', left(coalesce(r->>'text', '') || case when jsonb_typeof(r->'tags') = 'array' and jsonb_array_length(r->'tags') > 0
+        then case when coalesce(r->>'text', '') <> '' then ' · ' else '' end || (select string_agg(t, ', ') from jsonb_array_elements_text(r->'tags') t) else '' end, 600),
+      nullif(r->>'by', '')::uuid, coalesce((select m.display_name from members m where m.school_id = p_school and m.user_id::text = r->>'by' limit 1), ''), nullif(r->>'at', '')::bigint
+    from students s, jsonb_array_elements(case when jsonb_typeof(s.notes->'remarks') = 'array' then s.notes->'remarks' else '[]'::jsonb end) r
+    where s.school_id = p_school and not s.archived and not coalesce((r->>'del')::boolean, false) and public.office_reads_note(p_school, r)
+      and coalesce(r->>'d', '') ~ '^\d{4}-\d{2}-\d{2}$' and (r->>'d')::date >= current_date - 180
+    order by r->>'d' desc limit 60;
+end $$;
+revoke all on function public.office_student_notes(uuid) from public, anon;
+grant execute on function public.office_student_notes(uuid) to authenticated;
+
+-- =====================================================================================
+-- Part 83: airworthiness guards. Each airplane's tach is projected through its bookings (current tach + booked hours before
+-- a booking × tach hours per booked hour) and compared with the next hours limit (100-hour if the airplane is used for hire,
+-- oil change, ADs by hours); bookings dated after a date limit (annual, ELT, transponder, ADs by date) are caught too.
+-- settings.aw = { mode: tell (default) | warn | ok | block, ratio: 'learn' | a number }; settings.awFerry.on (owner only).
+-- Squawks and maintenance entries can't be dated in the future.
+create table if not exists public.aircraft_oks (
+  id          uuid primary key default gen_random_uuid(),
+  school_id   uuid not null references public.schools(id) on delete cascade,
+  aircraft_id uuid not null references public.aircraft(id) on delete cascade,
+  booking_id  uuid not null references public.bookings(id) on delete cascade,
+  reason      text not null check (char_length(reason) between 1 and 300),
+  refused     boolean not null default false,
+  by_user     uuid default auth.uid(),
+  at          timestamptz not null default now()
+);
+create index if not exists aircraft_oks_booking_idx on public.aircraft_oks (booking_id);
+alter table public.aircraft_oks enable row level security;
+drop policy if exists aircraft_oks_read on public.aircraft_oks;
+create policy aircraft_oks_read on public.aircraft_oks for select to authenticated using (public.is_staff(school_id));
+revoke all on public.aircraft_oks from anon;
+grant select on public.aircraft_oks to authenticated;
+
+create or replace function public.airworthy_limits(p_aircraft uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare mx jsonb; hire boolean; tl numeric; tln text; dl date; dln text; z jsonb; nm text; dt numeric; dd date;
+begin
+  select coalesce(a.mx, '{}'::jsonb) into mx from aircraft a where a.id = p_aircraft;
+  if mx is null then return null; end if;
+  hire := coalesce((mx->>'hire')::boolean, true);
+  for z in select e from jsonb_array_elements(case when jsonb_typeof(mx->'insp') = 'array' then mx->'insp' else '[]'::jsonb end) e loop
+    if coalesce((z->>'off')::boolean, false) or z->>'id' = 'pitot' or (z->>'id' = 'h100' and not hire) then continue; end if;
+    nm := lower(regexp_replace(coalesce(nullif(z->>'name', ''), z->>'id', 'inspection'), ' \(.*\)$', ''));
+    if coalesce(z->>'dueTach', '') ~ '^\d+(\.\d+)?$' and (tl is null or (z->>'dueTach')::numeric < tl) then tl := (z->>'dueTach')::numeric; tln := nm; end if;
+    if coalesce(z->>'due', '') ~ '^\d{4}-\d{2}-\d{2}$' and (dl is null or (z->>'due')::date < dl) then dl := (z->>'due')::date; dln := nm; end if;
+  end loop;
+  if hire and coalesce(mx->>'h100', '') ~ '^\d+(\.\d+)?$' and (tl is null or (mx->>'h100')::numeric < tl) then tl := (mx->>'h100')::numeric; tln := '100-hour'; end if;
+  if coalesce(mx->>'annual', '') ~ '^\d{4}-\d{2}-\d{2}$' and (dl is null or (mx->>'annual')::date < dl) then dl := (mx->>'annual')::date; dln := 'annual'; end if;
+  for z in select e from jsonb_array_elements(case when jsonb_typeof(mx->'ads') = 'array' then mx->'ads' else '[]'::jsonb end) e loop
+    if coalesce(z->>'kind', '') = 'once' or coalesce(z->>'last', '') !~ '^\d{4}-\d{2}-\d{2}$' then continue; end if;
+    dt := case when coalesce(z->>'hrs', '') ~ '^\d+(\.\d+)?$' and coalesce(z->>'lastTach', '') ~ '^\d+(\.\d+)?$' then (z->>'lastTach')::numeric + (z->>'hrs')::numeric end;
+    dd := case when coalesce(z->>'mo', '') ~ '^\d+$' and (z->>'mo')::int > 0 then ((z->>'last')::date + make_interval(months => (z->>'mo')::int))::date end;
+    if dt is not null and (tl is null or dt < tl) then tl := dt; tln := 'AD ' || coalesce(z->>'num', ''); end if;
+    if dd is not null and (dl is null or dd < dl) then dl := dd; dln := 'AD ' || coalesce(z->>'num', ''); end if;
+  end loop;
+  return jsonb_build_object('tach', case when coalesce(mx->>'tach', '') ~ '^\d+(\.\d+)?$' then (mx->>'tach')::numeric end,
+    'tl', case when tl is not null then jsonb_build_object('at', tl, 'name', tln) end, 'dl', case when dl is not null then jsonb_build_object('at', dl, 'name', dln) end);
+end $$;
+revoke all on function public.airworthy_limits(uuid) from public, anon;
+grant execute on function public.airworthy_limits(uuid) to authenticated;
+
+-- tach hours per booked hour: the school's number, or learned from the last 90 days (tach log against flown bookings)
+create or replace function public.aw_ratio(p_aircraft uuid) returns numeric
+language plpgsql stable security definer set search_path = public as $$
+declare a aircraft; s text; t0 numeric; t1 numeric; a0 bigint; a1 bigint; bh numeric;
+begin
+  select * into a from aircraft where id = p_aircraft;
+  s := (select settings->'aw'->>'ratio' from schools where id = a.school_id);
+  if s ~ '^\d+(\.\d+)?$' and s::numeric > 0 then return s::numeric; end if;
+  select min((e->>'at')::bigint), max((e->>'at')::bigint) into a0, a1 from jsonb_array_elements(case when jsonb_typeof(a.mx->'log') = 'array' then a.mx->'log' else '[]'::jsonb end) e
+    where coalesce(e->>'tach', '') ~ '^\d+(\.\d+)?$' and coalesce(e->>'at', '') ~ '^\d+(\.0+)?$' and (e->>'at')::numeric >= extract(epoch from now() - interval '90 days') * 1000;
+  if a0 is null or a1 <= a0 then return 0.85; end if;
+  select (e->>'tach')::numeric into t0 from jsonb_array_elements(a.mx->'log') e where (e->>'at')::numeric = a0 limit 1;
+  select (e->>'tach')::numeric into t1 from jsonb_array_elements(a.mx->'log') e where (e->>'at')::numeric = a1 limit 1;
+  select coalesce(sum(extract(epoch from ends - starts) / 3600), 0) into bh from bookings
+    where aircraft_id = p_aircraft and status = 'done' and starts >= to_timestamp(a0 / 1000.0) and ends <= to_timestamp(a1 / 1000.0) + interval '1 day';
+  if bh > 0.5 and t1 > t0 then return greatest(0.5, least(1.2, (t1 - t0) / bh)); end if;
+  return 0.85;
+end $$;
+revoke all on function public.aw_ratio(uuid) from public, anon, authenticated;
+
+create or replace function public.aw_eval(p_aircraft uuid, p_starts timestamptz, p_ends timestamptz, p_booking uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare L jsonb; S jsonb; tail text; mode text; r numeric; before numeric; p0 numeric; p1 numeric; lim numeric; past numeric; ferry boolean; items jsonb := '[]'::jsonb; msg text;
+begin
+  L := public.airworthy_limits(p_aircraft); if L is null then return null; end if;
+  select coalesce(sc.settings, '{}'::jsonb), coalesce(a.data->>'tail', 'This airplane') into S, tail from aircraft a join schools sc on sc.id = a.school_id where a.id = p_aircraft;
+  mode := coalesce(S->'aw'->>'mode', 'tell');
+  if L->'dl' is not null and (p_ends)::date > (L->'dl'->>'at')::date then
+    items := items || jsonb_build_array(jsonb_build_object('kind', 'date', 'item', L->'dl'->>'name', 'ferry', false,
+      'msg', tail || '''s ' || (L->'dl'->>'name') || ' is due ' || to_char((L->'dl'->>'at')::date, 'Mon DD, YYYY') || '. This booking is after that.'));
+  end if;
+  if L->'tl' is not null and L->>'tach' is not null then
+    r := public.aw_ratio(p_aircraft); lim := (L->'tl'->>'at')::numeric;
+    select coalesce(sum(greatest(0, extract(epoch from least(b.ends, p_starts) - greatest(b.starts, now())) / 3600)), 0) into before from bookings b
+      where b.aircraft_id = p_aircraft and b.id is distinct from p_booking and b.status = 'booked' and b.kind <> 'maintenance' and b.ends > now() and b.starts < p_starts;
+    p0 := (L->>'tach')::numeric + before * r; p1 := p0 + greatest(0, extract(epoch from p_ends - p_starts) / 3600) * r;
+    if p1 > lim then
+      past := round(p1 - lim, 1); ferry := (L->'tl'->>'name') = '100-hour' and coalesce((S->'awFerry'->>'on')::boolean, false) and past <= 10;
+      items := items || jsonb_build_array(jsonb_build_object('kind', 'tach', 'item', L->'tl'->>'name', 'at', lim, 'over', past, 'ferry', ferry,
+        'msg', tail || ' reaches its ' || (L->'tl'->>'name') || ' at tach ' || to_char(lim, 'FM999990.0') || '. '
+          || case when p0 >= lim then 'Booked flying before this one already takes it there; this booking would run about ' else 'This booking would run about ' end
+          || to_char(past, 'FM9990.0') || ' h past.' || case when ferry then ' The 10-hour allowance (91.409(b)) covers only flying it to the inspection.' else '' end));
+    end if;
+  end if;
+  if jsonb_array_length(items) = 0 then return null; end if;
+  select string_agg(i->>'msg', ' ') into msg from jsonb_array_elements(items) i;
+  return jsonb_build_object('mode', mode, 'ok', p_booking is not null and exists (select 1 from aircraft_oks o where o.booking_id = p_booking and not o.refused),
+    'items', items, 'msg', msg, 'tail', tail);
+end $$;
+revoke all on function public.aw_eval(uuid, timestamptz, timestamptz, uuid) from public, anon, authenticated;
+
+-- the line under the airplane in every booking form (staff, renters, students of that school)
+create or replace function public.aw_check(p_aircraft uuid, p_starts timestamptz, p_ends timestamptz, p_booking uuid default null) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare sc uuid;
+begin
+  select school_id into sc from aircraft where id = p_aircraft;
+  if sc is null or not (public.is_staff(sc) or public.renter_school() = sc or exists (select 1 from students s where s.id = public.my_student() and s.school_id = sc)) then return null; end if;
+  return public.aw_eval(p_aircraft, p_starts, p_ends, p_booking);
+end $$;
+revoke all on function public.aw_check(uuid, timestamptz, timestamptz, uuid) from public, anon;
+grant execute on function public.aw_check(uuid, timestamptz, timestamptz, uuid) to authenticated;
+
+-- every booked flight from now on (the next p_days) that runs past a limit: the schedule's red marks, Maintenance Today, the owner's list
+create or replace function public.aw_watch(p_school uuid, p_days int default 14)
+returns table (booking_id uuid, aircraft_id uuid, starts timestamptz, ends timestamptz, who text, mode text, ok boolean, msg text, item text, kind text, at numeric, tail text)
+language plpgsql stable security definer set search_path = public as $$
+declare b record; r jsonb;
+begin
+  if not public.is_staff(p_school) then return; end if;
+  for b in select * from bookings x where x.school_id = p_school and x.aircraft_id is not null and x.status = 'booked' and x.kind <> 'maintenance'
+             and x.ends > now() and x.starts < now() + make_interval(days => least(greatest(coalesce(p_days, 14), 1), 60)) order by x.starts loop
+    r := public.aw_eval(b.aircraft_id, b.starts, b.ends, b.id);
+    if r is not null then
+      booking_id := b.id; aircraft_id := b.aircraft_id; starts := b.starts; ends := b.ends; who := coalesce(b.who, ''); mode := r->>'mode'; ok := (r->>'ok')::boolean;
+      msg := r->>'msg'; item := r->'items'->0->>'item'; kind := r->'items'->0->>'kind'; at := nullif(r->'items'->0->>'at', '')::numeric; tail := r->>'tail';
+      return next;
+    end if;
+  end loop;
+end $$;
+revoke all on function public.aw_watch(uuid, int) from public, anon;
+grant execute on function public.aw_watch(uuid, int) to authenticated;
+
+-- maintenance or an owner OKs one flight (or refuses it, which cancels it), with a reason kept in the log
+create or replace function public.aw_ok(p_booking uuid, p_reason text, p_refuse boolean default false) returns void
+language plpgsql security definer set search_path = public as $$
+declare b bookings; why text := left(trim(coalesce(p_reason, '')), 300);
+begin
+  select * into b from bookings where id = p_booking;
+  if b.id is null or not (public.is_maint(b.school_id) or public.is_admin(b.school_id)) then raise exception 'Only maintenance or an owner can OK a flight.'; end if;
+  if why = '' then raise exception 'Add a reason. It''s kept with the flight.'; end if;
+  insert into aircraft_oks (school_id, aircraft_id, booking_id, reason, refused) values (b.school_id, b.aircraft_id, b.id, why, coalesce(p_refuse, false));
+  insert into audit_log (school_id, action, target, detail) values (b.school_id, case when p_refuse then 'aircraft.ok_refused' else 'aircraft.ok' end, b.id, jsonb_build_object('reason', why));
+  if p_refuse then update bookings set status = 'cancelled', notes = left('Cancelled: ' || why, 300) where id = b.id; end if;
+  if b.created_by is not null and b.created_by <> auth.uid() then
+    perform public.notify(b.school_id, b.created_by, 'aircraft', case when p_refuse then 'Your booking wasn''t OK''d' else 'Your booking is OK''d' end, why, jsonb_build_object('booking', b.id));
+  end if;
+end $$;
+revoke all on function public.aw_ok(uuid, text, boolean) from public, anon;
+grant execute on function public.aw_ok(uuid, text, boolean) to authenticated;
+
+-- the check on every booking: block refuses it; tell and ok tell maintenance and the owners
+create or replace function public.bookings_aw_check() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare r jsonb; m record;
+begin
+  if new.aircraft_id is null or new.kind = 'maintenance' or new.status <> 'booked' then return new; end if;
+  if tg_op = 'UPDATE' and new.aircraft_id is not distinct from old.aircraft_id and new.starts = old.starts and new.ends = old.ends and old.status = 'booked' then return new; end if;
+  r := public.aw_eval(new.aircraft_id, new.starts, new.ends, case when tg_op = 'UPDATE' then new.id end);
+  if r is null then return new; end if;
+  if r->>'mode' = 'block' and exists (select 1 from jsonb_array_elements(r->'items') i where not coalesce((i->>'ferry')::boolean, false)) then
+    raise exception '% Your school doesn''t allow bookings past a due inspection.', r->>'msg';
+  end if;
+  if r->>'mode' in ('tell', 'ok') then
+    for m in select user_id from members where school_id = new.school_id and active and user_id <> coalesce(auth.uid(), '00000000-0000-0000-0000-000000000000'::uuid)
+        and (role in ('admin', 'maintenance') or 'maintenance' = any(coalesce(also, '{}'))) loop
+      perform public.notify(new.school_id, m.user_id, 'aircraft', (r->>'tail') || case when r->>'mode' = 'ok' then ': a booking needs your OK' else ': a booking runs past an inspection' end, left(r->>'msg', 300), jsonb_build_object('booking', new.id, 'aircraft', new.aircraft_id));
+    end loop;
+  end if;
+  return new;
+end $$;
+drop trigger if exists bookings_aw_check on public.bookings;
+create trigger bookings_aw_check before insert or update of starts, ends, aircraft_id, status on public.bookings for each row execute function public.bookings_aw_check();
+
+-- squawks and maintenance entries can't be in the future
+create or replace function public.squawks_not_future() returns trigger
+language plpgsql as $$
+begin
+  if new.reported_at > now() + interval '10 minutes' then raise exception 'A squawk can''t be dated in the future.'; end if;
+  return new;
+end $$;
+drop trigger if exists squawks_not_future on public.squawks;
+create trigger squawks_not_future before insert or update of reported_at on public.squawks for each row execute function public.squawks_not_future();
+create or replace function public.aircraft_mx_not_future() returns trigger
+language plpgsql as $$
+begin
+  if exists (select 1 from jsonb_array_elements(case when jsonb_typeof(new.mx->'entries') = 'array' then new.mx->'entries' else '[]'::jsonb end) e
+             where coalesce(e->>'date', '') ~ '^\d{4}-\d{2}-\d{2}$' and (e->>'date')::date > current_date + 1
+               and not exists (select 1 from jsonb_array_elements(case when tg_op = 'UPDATE' and jsonb_typeof(old.mx->'entries') = 'array' then old.mx->'entries' else '[]'::jsonb end) o where o = e)) then
+    raise exception 'A maintenance entry can''t be dated in the future.';
+  end if;
+  return new;
+end $$;
+drop trigger if exists aircraft_mx_not_future on public.aircraft;
+create trigger aircraft_mx_not_future before insert or update of mx on public.aircraft for each row execute function public.aircraft_mx_not_future();
+
+-- =====================================================================================
+-- Part 84: training progress. The checkride check: when a student doesn't meet it, the chief instructor (or an owner)
+-- can OK the checkride; the OK is kept on the student (notes.ckrOk, good for 45 days) and in the activity log.
+-- settings.ckrGate.mode = ok (default: need the chief's OK) | warn | block, owner only.
+create or replace function public.ckr_ok(p_student uuid, p_note text) returns void
+language plpgsql security definer set search_path = public as $$
+declare x students; t text := left(trim(coalesce(p_note, '')), 300); m uuid;
+begin
+  select * into x from students where id = p_student;
+  if x.id is null or not (public.is_admin(x.school_id) or exists (select 1 from members where school_id = x.school_id and user_id = auth.uid() and active and can_edit_syllabus)) then
+    raise exception 'Only the chief instructor or an owner can OK a checkride.';
+  end if;
+  if t = '' then raise exception 'Add a reason. It''s kept in the log.'; end if;
+  update students set notes = coalesce(notes, '{}'::jsonb) || jsonb_build_object('ckrOk', jsonb_build_object('by', auth.uid(), 'at', (extract(epoch from now()) * 1000)::bigint, 'note', t)) where id = x.id;
+  insert into audit_log (school_id, action, target, detail) values (x.school_id, 'checkride.ok', x.id, jsonb_build_object('note', t));
+  foreach m in array (array[x.created_by] || coalesce(x.shared_with, '{}'::uuid[])) loop
+    if m is not null then perform public.notify(x.school_id, m, 'answer', 'Checkride OK''d for ' || x.name, t, jsonb_build_object('student', x.id)); end if;
+  end loop;
+end $$;
+revoke all on function public.ckr_ok(uuid, text) from public, anon;
+grant execute on function public.ckr_ok(uuid, text) to authenticated;
+-- mock orals students practice on their own are kept with their other practice
+alter table public.practice_results drop constraint if exists practice_results_mode_check;
+alter table public.practice_results add constraint practice_results_mode_check check (mode in ('quiz', 'cards', 'oral'));
+
+-- moving a student to another instructor: a handoff note, what happens to booked lessons, and everyone told.
+-- settings.moveWho.who = chief (default: chief instructors and owners) | office (also the office); settings.move.tellStu (default on)
+create table if not exists public.student_handoffs (
+  id         uuid primary key default gen_random_uuid(),
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  student_id uuid not null references public.students(id) on delete cascade,
+  from_user  uuid,
+  to_user    uuid,
+  note       text not null default '' check (char_length(note) <= 2000),
+  bookings   text not null default 'move' check (bookings in ('move', 'keep', 'cancel')),
+  by_user    uuid default auth.uid(),
+  at         timestamptz not null default now()
+);
+alter table public.student_handoffs enable row level security;
+drop policy if exists student_handoffs_read on public.student_handoffs;
+create policy student_handoffs_read on public.student_handoffs for select to authenticated using (public.can_see_student(student_id));
+revoke all on public.student_handoffs from anon;
+grant select on public.student_handoffs to authenticated;
+create or replace function public.move_student(p_student uuid, p_to uuid, p_keep boolean, p_note text, p_bookings text default 'move') returns void
+language plpgsql security definer set search_path = public as $$
+declare s students; old uuid; mw text; bk text := case when p_bookings in ('move', 'keep', 'cancel') then p_bookings else 'move' end; nt text := left(coalesce(p_note, ''), 2000);
+  nf text; nt2 text; sa uuid; b record;
+begin
+  select * into s from students where id = p_student;
+  if s.id is null then raise exception 'Not allowed'; end if;
+  mw := coalesce((select settings->'moveWho'->>'who' from schools where id = s.school_id), 'chief');
+  if not (s.created_by = auth.uid() or public.is_admin(s.school_id)
+          or exists (select 1 from members where school_id = s.school_id and user_id = auth.uid() and active and can_edit_syllabus)
+          or (mw = 'office' and public.is_office(s.school_id))) then
+    raise exception 'Only the student''s instructor, a chief instructor or an owner can move a student.';
+  end if;
+  if not exists (select 1 from members where school_id = s.school_id and user_id = p_to and active) then raise exception 'That instructor isn''t at this school'; end if;
+  old := s.created_by; if old = p_to then raise exception 'That''s already their instructor.'; end if;
+  update students set created_by = p_to,
+    shared_with = array(select distinct u from unnest(array_remove(coalesce(shared_with, '{}'), p_to) || case when p_keep and old is not null then array[old] else '{}'::uuid[] end) u),
+    share_until = coalesce(share_until, '{}'::jsonb) - p_to::text - coalesce(old::text, ''),
+    notes = coalesce(notes, '{}'::jsonb) || jsonb_build_object('handoff', jsonb_build_object('from', old, 'to', p_to, 'by', auth.uid(), 'at', (extract(epoch from now()) * 1000)::bigint, 'note', nt, 'bookings', bk))
+    where id = s.id;
+  if bk = 'move' then
+    for b in select * from bookings where student_id = s.id and status = 'booked' and instructor_id = old and starts > now() loop
+      begin update bookings set instructor_id = p_to where id = b.id; exception when exclusion_violation then null; end;
+    end loop;
+  elsif bk = 'cancel' then
+    update bookings set status = 'cancelled' where student_id = s.id and status = 'booked' and instructor_id = old and starts > now();
+  end if;
+  insert into student_handoffs (school_id, student_id, from_user, to_user, note, bookings) values (s.school_id, s.id, old, p_to, nt, bk);
+  insert into audit_log (school_id, action, target, detail) values (s.school_id, 'student.moved', s.id, jsonb_build_object('from', old, 'to', p_to, 'bookings', bk));
+  select display_name into nf from members where school_id = s.school_id and user_id = old limit 1;
+  select display_name into nt2 from members where school_id = s.school_id and user_id = p_to limit 1;
+  perform public.notify(s.school_id, p_to, 'answer', s.name || ' is now your student', 'From ' || coalesce(nf, 'another instructor') || '. The handoff note is at the top of their page.', jsonb_build_object('student', s.id));
+  if old is not null then perform public.notify(s.school_id, old, 'answer', s.name || ' moved to ' || coalesce(nt2, 'another instructor'), '', jsonb_build_object('student', s.id)); end if;
+  if coalesce((select (settings->'move'->>'tellStu')::boolean from schools where id = s.school_id), true) then
+    select user_id into sa from student_accounts where student_id = s.id;
+    if sa is not null then perform public.notify(s.school_id, sa, 'answer', 'Your instructor is now ' || coalesce(nt2, 'someone new'), 'Your training record moves with you.', jsonb_build_object('student', s.id)); end if;
+  end if;
+end $$;
+revoke all on function public.move_student(uuid, uuid, boolean, text, text) from public, anon;
+grant execute on function public.move_student(uuid, uuid, boolean, text, text) to authenticated;
+
+-- =====================================================================================
+-- Part 85: renters and instructors. What renters may ask an instructor for (settings.rentIns.kinds: checkout, review, ipc,
+-- lesson), whether it's booked right away (settings.rentIns.direct), an IPC only with an instructor who teaches instrument,
+-- and holds apply. renter_ins_options() gives the renter app the choices.
+create or replace function public.renter_ins_options() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select case when public.renter_school() is null then null else jsonb_build_object(
+    'kinds', coalesce((select settings->'rentIns'->'kinds' from schools where id = public.renter_school()), '["checkout", "review", "ipc", "lesson"]'::jsonb),
+    'direct', coalesce((select (settings->'rentIns'->>'direct')::boolean from schools where id = public.renter_school()), false),
+    'ins', coalesce((select jsonb_agg(jsonb_build_object('user_id', m.user_id, 'name', m.display_name, 'ratings', to_jsonb(coalesce(m.ratings, '{}'))) order by m.display_name)
+      from members m where m.school_id = public.renter_school() and m.active and (m.role in ('admin', 'instructor') or 'instructor' = any(m.also))), '[]'::jsonb)) end;
+$$;
+revoke all on function public.renter_ins_options() from public, anon;
+grant execute on function public.renter_ins_options() to authenticated;
+create or replace function public.renter_ask_flight(p_for text, p_instructor uuid, p_aircraft uuid, p_starts timestamptz, p_ends timestamptz, p_note text) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare sc uuid := public.renter_school(); me uuid := public.my_person(); v uuid; nm text; tl text; miss text[]; S jsonb; kinds text[]; k text; hs text;
+begin
+  if sc is null or me is null then raise exception 'Your renter access is off. Ask the office.'; end if;
+  if p_for not in ('flight review', 'IPC', 'checkout', 'other') then raise exception 'Pick what it''s for'; end if;
+  if p_instructor is not null and not exists (select 1 from public.renter_instructors() i where i.user_id = p_instructor) then raise exception 'Pick an instructor'; end if;
+  -- what renters may ask an instructor for (settings.rentIns.kinds), and an IPC only with an instructor who teaches instrument
+  S := coalesce((select settings from schools where id = sc), '{}'::jsonb);
+  kinds := coalesce(array(select jsonb_array_elements_text(S->'rentIns'->'kinds')), array['checkout', 'review', 'ipc', 'lesson']);
+  k := case p_for when 'flight review' then 'review' when 'IPC' then 'ipc' when 'checkout' then 'checkout' else 'lesson' end;
+  if jsonb_typeof(S->'rentIns'->'kinds') = 'array' and not (k = any(kinds)) then raise exception 'Your school doesn''t take that kind of request in the app. Call the office.'; end if;
+  if k = 'ipc' and p_instructor is not null and not exists (select 1 from members where school_id = sc and user_id = p_instructor and 'ir' = any(coalesce(ratings, '{}'))) then
+    raise exception 'Pick an instructor who teaches instrument for an IPC.'; end if;
+  hs := public.hold_stop(null, me, 'rental'); if hs is not null then raise exception '%', hs; end if;
+  if not exists (select 1 from public.renter_fleet() f where f.aircraft_id = p_aircraft) then raise exception 'Pick one of the rental airplanes'; end if;
+  miss := public.renter_reqs_missing(me);
+  if array_length(miss, 1) > 0 then raise exception 'Before you can book, the office needs to approve: %', array_to_string(miss, ', '); end if;
+  if p_starts is null or p_ends is null or p_ends <= p_starts then raise exception 'The end has to be after the start'; end if;
+  if p_starts < now() then raise exception 'That time has already passed'; end if;
+  if exists (select 1 from bookings b where b.aircraft_id = p_aircraft and b.status in ('booked', 'done') and b.starts < p_ends and b.ends > p_starts) then raise exception 'That airplane is already booked then. Pick another time.'; end if;
+  if (select count(*) from requests where person_id = me and kind = 'cfi' and status = 'open') >= 3 then raise exception 'You already have 3 requests waiting. Withdraw one first.'; end if;
+  select name into nm from people where id = me; select data->>'tail' into tl from aircraft where id = p_aircraft;
+  -- booked right away when the school says so and an instructor was picked
+  if coalesce((S->'rentIns'->>'direct')::boolean, false) and p_instructor is not null then
+    begin
+      insert into bookings (school_id, kind, aircraft_id, person_id, instructor_id, who, starts, ends, status, notes, created_by)
+        values (sc, 'rental', p_aircraft, me, p_instructor, left(coalesce(nm, ''), 60), p_starts, p_ends, 'booked', left(initcap(p_for) || case when coalesce(trim(p_note), '') <> '' then ': ' || trim(p_note) else '' end, 300), auth.uid())
+        returning id into v;
+    exception when exclusion_violation then raise exception 'That time isn''t free any more. Pick another.';
+    end;
+    perform public.notify(sc, p_instructor, 'booked', coalesce(nm, 'A renter') || ' booked you for ' || p_for, 'In ' || coalesce(tl, 'an airplane') || '.', jsonb_build_object('booking', v));
+    return v;
+  end if;
+  insert into requests (school_id, kind, person_id, from_name, to_role, to_user, note, meta)
+    values (sc, 'cfi', me, left(coalesce(nm, ''), 80), 'instructor', p_instructor, left(coalesce(p_note, ''), 1000),
+      jsonb_build_object('for', p_for, 'any', p_instructor is null, 'aircraft', p_aircraft, 'tail', coalesce(tl, ''), 'starts', p_starts, 'ends', p_ends,
+        'times', to_char(p_starts at time zone 'UTC', 'YYYY-MM-DD HH24:MI') || ' UTC, ' || round(extract(epoch from p_ends - p_starts) / 3600.0, 1) || ' h in ' || coalesce(tl, 'the airplane')))
+    returning id into v;
+  perform public.notify(sc, m.user_id, 'request', coalesce(nm, 'A renter') || ' asks for an instructor: ' || p_for, 'In ' || coalesce(tl, 'an airplane') || '. Nothing is booked until an instructor accepts.', jsonb_build_object('request', v, 'starts', p_starts))
+    from members m where m.school_id = sc and m.active and (
+      m.role in ('admin', 'office') or 'office' = any(m.also)
+      or (p_instructor is null and (m.role = 'instructor' or 'instructor' = any(m.also)))
+      or m.user_id = p_instructor);
+  return v;
+end $$;
+revoke all on function public.renter_ask_flight(text, uuid, uuid, timestamptz, timestamptz, text) from public, anon;
+grant execute on function public.renter_ask_flight(text, uuid, uuid, timestamptz, timestamptz, text) to authenticated;
+
+-- instructors hand a flight to each other: settings.handoff = { mode: direct (default) | office | off, tell: true (tell the student) }
+alter table public.booking_requests drop constraint if exists booking_requests_kind_check;
+alter table public.booking_requests add constraint booking_requests_kind_check check (kind in ('swap', 'renter', 'take'));
+create or replace function public.offer_flight(p_booking uuid, p_to uuid[], p_note text) returns int
+language plpgsql security definer set search_path = public as $$
+declare b bookings; t uuid; n int := 0; nm text; rid uuid;
+begin
+  select * into b from bookings where id = p_booking;
+  if b.id is null or b.instructor_id is distinct from auth.uid() or b.status <> 'booked' then raise exception 'Only the instructor on this flight can hand it off.'; end if;
+  if coalesce((select settings->'handoff'->>'mode' from schools where id = b.school_id), 'direct') = 'off' then raise exception 'Your school doesn''t let instructors hand flights to each other. Ask the office.'; end if;
+  update booking_requests set status = 'withdrawn', answered_at = now() where booking_id = b.id and kind = 'take' and status = 'pending';
+  select display_name into nm from members where school_id = b.school_id and user_id = auth.uid();
+  foreach t in array coalesce(p_to[1:10], '{}') loop
+    if t = auth.uid() or not exists (select 1 from members where school_id = b.school_id and user_id = t and active) then continue; end if;
+    insert into booking_requests (school_id, booking_id, kind, from_user, to_user, student_id, note) values (b.school_id, b.id, 'take', auth.uid(), t, b.student_id, left(coalesce(p_note, ''), 300)) returning id into rid;
+    perform public.notify(b.school_id, t, 'swap', coalesce(nm, 'An instructor') || ' asks you to take a flight', coalesce(b.who || ', ', '') || to_char(b.starts, 'Mon DD HH24:MI') || case when coalesce(p_note, '') <> '' then '. ' || p_note else '' end, jsonb_build_object('request', rid, 'booking', b.id, 'starts', b.starts));
+    n := n + 1;
+  end loop;
+  if n = 0 then raise exception 'Pick at least one instructor.'; end if;
+  return n;
+end $$;
+revoke all on function public.offer_flight(uuid, uuid[], text) from public, anon;
+grant execute on function public.offer_flight(uuid, uuid[], text) to authenticated;
+
+create or replace function public.answer_booking_request(p_id uuid, p_answer text, p_note text) returns void
+language plpgsql security definer set search_path = public as $$
+declare r booking_requests; b bookings; who text; H jsonb; sa uuid; old uuid;
+begin
+  select * into r from booking_requests where id = p_id for update;
+  if r.id is null then raise exception 'Not allowed'; end if;
+  if p_answer = 'withdraw' then
+    if r.from_user <> auth.uid() or r.status <> 'pending' then raise exception 'Not allowed'; end if;
+    update booking_requests set status = 'withdrawn', answered_at = now() where id = p_id; return;
+  end if;
+  if r.to_user <> auth.uid() then raise exception 'Only the instructor asked can answer'; end if;
+  if r.status not in ('pending', 'countered') then raise exception 'That request has already been answered.'; end if;
+  select * into b from bookings where id = r.booking_id;
+  if p_answer = 'give' and r.kind = 'swap' then
+    update bookings set status = 'cancelled' where id = b.id;
+    update booking_requests set status = 'accepted', reply = left(coalesce(p_note, ''), 300), answered_at = now() where id = p_id;
+  elsif p_answer = 'moved' and r.kind = 'swap' then
+    update booking_requests set status = 'accepted', reply = left(coalesce(p_note, ''), 300), answered_at = now() where id = p_id;
+  elsif p_answer = 'accept' and r.kind = 'renter' then
+    begin
+      update bookings set instructor_id = auth.uid() where id = b.id and status = 'booked';
+    exception when exclusion_violation then raise exception 'You''re already booked then.';
+    end;
+    update booking_requests set status = 'accepted', reply = left(coalesce(p_note, ''), 300), answered_at = now() where id = p_id;
+  elsif p_answer = 'accept' and r.kind = 'take' then
+    if b.status <> 'booked' or b.starts < now() then raise exception 'That flight has already happened or was cancelled.'; end if;
+    H := coalesce((select settings->'handoff' from schools where id = b.school_id), '{}'::jsonb);
+    if coalesce(H->>'mode', 'direct') = 'office' then
+      insert into requests (school_id, kind, student_id, booking_id, to_role, note, meta)
+        values (b.school_id, 'approval', b.student_id, b.id, 'office', left(coalesce((select display_name from members where school_id = b.school_id and user_id = auth.uid()), 'An instructor') || ' will take ' || coalesce(nullif(b.who, ''), 'a flight') || ' ' || to_char(b.starts, 'Mon DD HH24:MI') || '. Approve to change the instructor.', 1000),
+          jsonb_build_object('take', r.id, 'to', auth.uid()));
+    else
+      old := b.instructor_id;
+      begin
+        update bookings set instructor_id = auth.uid() where id = b.id and status = 'booked';
+      exception when exclusion_violation then raise exception 'You''re already booked then.';
+      end;
+      update booking_requests set status = 'withdrawn', answered_at = now() where booking_id = b.id and kind = 'take' and status = 'pending' and id <> p_id;
+      insert into audit_log (school_id, action, target, detail) values (b.school_id, 'booking.handoff', b.id, jsonb_build_object('from', old, 'to', auth.uid()));
+      if coalesce((H->>'tell')::boolean, true) and b.student_id is not null then
+        select user_id into sa from student_accounts where student_id = b.student_id;
+        if sa is not null then perform public.notify(b.school_id, sa, 'changed', 'New instructor for your ' || to_char(b.starts, 'Mon DD') || ' lesson', coalesce((select display_name from members where school_id = b.school_id and user_id = auth.uid()), 'Another instructor') || ' is flying with you.', jsonb_build_object('booking', b.id)); end if;
+      end if;
+    end if;
+    update booking_requests set status = 'accepted', reply = left(coalesce(p_note, ''), 300), answered_at = now() where id = p_id;
+  elsif p_answer = 'counter' then
+    if coalesce(btrim(p_note), '') = '' then raise exception 'Say which other time works.'; end if;
+    update booking_requests set status = 'countered', reply = left(p_note, 300), answered_at = now() where id = p_id;
+  elsif p_answer = 'decline' then
+    update booking_requests set status = 'declined', reply = left(coalesce(p_note, ''), 300), answered_at = now() where id = p_id;
+  else raise exception 'Unknown answer';
+  end if;
+  select display_name into who from members where school_id = r.school_id and user_id = auth.uid();
+  perform public.notify(r.school_id, r.from_user, 'answer', coalesce(who, 'The instructor') || case p_answer when 'give' then ' gave you the slot' when 'moved' then ' moved their flight' when 'accept' then case when r.kind = 'take' then ' will take your flight' else ' will fly with you' end
+    when 'counter' then ' suggests another time' else ' can''t do it' end, coalesce(p_note, ''), jsonb_build_object('request', p_id, 'booking', r.booking_id, 'starts', b.starts));
+end $$;
+
+-- a rental must have an airplane (new and changed bookings; old ones show on the office home to fix)
+create or replace function public.bookings_rental_needs_ac() returns trigger
+language plpgsql as $$
+begin
+  if new.kind = 'rental' and new.aircraft_id is null and new.status = 'booked' and (tg_op = 'INSERT' or old.aircraft_id is not null or old.kind <> 'rental') then
+    raise exception 'A rental needs an airplane. Pick one.';
+  end if;
+  return new;
+end $$;
+drop trigger if exists bookings_rental_needs_ac on public.bookings;
+create trigger bookings_rental_needs_ac before insert or update of kind, aircraft_id, status on public.bookings for each row execute function public.bookings_rental_needs_ac();
+
+-- =====================================================================================
+-- Part 86: money. A void needs a reason (the person sees it), and voids go into the activity log and tell the person.
+alter table public.charges add column if not exists void_reason text not null default '' check (char_length(void_reason) <= 200);
+alter table public.payments add column if not exists void_reason text not null default '' check (char_length(void_reason) <= 200);
+create or replace function public.money_void_log() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare to_user uuid;
+begin
+  if new.voided and not coalesce(old.voided, false) then
+    insert into audit_log (school_id, action, target, detail) values (new.school_id, case when tg_table_name = 'charges' then 'charge.void' else 'payment.void' end, new.id, jsonb_build_object('amount', new.amount, 'reason', new.void_reason));
+    select user_id into to_user from student_accounts where student_id = new.student_id;
+    if to_user is null then select ra.user_id into to_user from renter_accounts ra join people p on p.id = ra.person_id where p.student_id = new.student_id limit 1; end if;
+    if to_user is not null then
+      perform public.notify(new.school_id, to_user, 'money', case when tg_table_name = 'charges' then 'A charge was taken off: $' else 'A payment was reversed: $' end || to_char(new.amount, 'FM999999990.00'), new.void_reason, jsonb_build_object('student', new.student_id));
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists charges_void_log on public.charges;
+create trigger charges_void_log after update of voided on public.charges for each row execute function public.money_void_log();
+drop trigger if exists payments_void_log on public.payments;
+create trigger payments_void_log after update of voided on public.payments for each row execute function public.money_void_log();
+
+-- =====================================================================================
+-- the public page's "Before you start": the documents each student must bring (settings.docItems), unless settings.pub.before is off
+create or replace function public.public_before_start(p_slug text) returns text[]
+language sql stable security definer set search_path = public as $$
+  select case when coalesce((s.settings->'pub'->>'before')::boolean, true) then
+      coalesce(array(select jsonb_array_elements_text(case when jsonb_typeof(s.settings->'docItems') = 'array' then s.settings->'docItems' else null end) limit 20),
+               array['Student pilot certificate', 'Medical certificate', 'Photo ID', 'Proof of citizenship (TSA)'])
+    end
+  from schools s where coalesce((s.settings->'pub'->>'on')::boolean, false) and lower(s.settings->'pub'->>'slug') = lower(p_slug) and char_length(coalesce(p_slug, '')) >= 3 limit 1;
+$$;
+revoke all on function public.public_before_start(text) from public;
+grant execute on function public.public_before_start(text) to anon, authenticated;
+
+-- staff who also train: a booking's student and instructor can't be the same person
+create or replace function public.bookings_not_self() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.student_id is not null and new.instructor_id is not null and exists (select 1 from student_accounts a where a.student_id = new.student_id and a.user_id = new.instructor_id) then
+    raise exception 'You can''t be the instructor on your own lesson. Pick another instructor.';
+  end if;
+  return new;
+end $$;
+drop trigger if exists bookings_not_self on public.bookings;
+create trigger bookings_not_self before insert or update of student_id, instructor_id on public.bookings for each row execute function public.bookings_not_self();
