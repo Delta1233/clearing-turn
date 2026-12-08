@@ -2404,6 +2404,7 @@ language sql stable security definer set search_path = public as $$
   select a.id, a.data->>'tail', coalesce(a.data->>'model', '') from aircraft a where a.school_id = public.renter_school() and not a.archived and coalesce(a.data->>'tail', '') <> '' and coalesce(a.data->>'hiddenMarker', '') <> 'true' and coalesce(a.data->>'noRent', '') <> 'true' order by 2;
 $$;
 -- when each airplane is busy (no names, no reasons), plus the renter's own bookings
+drop function if exists public.renter_busy(date,date);
 create or replace function public.renter_busy(p_from date, p_to date) returns table (aircraft_id uuid, starts timestamptz, ends timestamptz, mine boolean, booking_id uuid, hold boolean)
 language plpgsql stable security definer set search_path = public as $$
 declare sc uuid := public.renter_school(); me uuid := public.my_person();
@@ -8976,6 +8977,7 @@ begin
   select * into st from students where id = p_student; if st.id is null then raise exception 'No such student'; end if;
   adm := coalesce(public.is_admin(st.school_id), false);
   if not (adm or coalesce(public.is_office(st.school_id), false)) then raise exception 'Not allowed'; end if;
+  if public.staff_training_hidden(st.id) then raise exception 'This training record is kept with the instructors.'; end if;
   out := jsonb_build_object('name', st.name, 'full', adm,
     'instructor', (select coalesce(m.display_name, '') from members m where m.school_id = st.school_id and m.user_id = st.created_by limit 1),
     'hold', case when jsonb_typeof(st.notes->'hold') = 'object' then st.notes->'hold' end,
@@ -9011,7 +9013,7 @@ begin
         then case when coalesce(r->>'text', '') <> '' then ' · ' else '' end || (select string_agg(t, ', ') from jsonb_array_elements_text(r->'tags') t) else '' end, 600),
       nullif(r->>'by', '')::uuid, coalesce((select m.display_name from members m where m.school_id = p_school and m.user_id::text = r->>'by' limit 1), ''), nullif(r->>'at', '')::bigint
     from students s, jsonb_array_elements(case when jsonb_typeof(s.notes->'remarks') = 'array' then s.notes->'remarks' else '[]'::jsonb end) r
-    where s.school_id = p_school and not s.archived and not coalesce((r->>'del')::boolean, false) and public.office_reads_note(p_school, r)
+    where s.school_id = p_school and not s.archived and not coalesce((r->>'del')::boolean, false) and public.office_reads_note(p_school, r) and not public.staff_training_hidden(s.id)
       and coalesce(r->>'d', '') ~ '^\d{4}-\d{2}-\d{2}$' and (r->>'d')::date >= current_date - 180
     order by r->>'d' desc limit 60;
 end $$;
@@ -9545,4 +9547,93 @@ begin
       else 'only the student''s instructor or an owner can change sharing.' end;
   end if;
   return new;
+end $$;
+
+-- =====================================================================================
+-- Part 88: the office approves a flight handoff in one tap, and the Approvals list (every decision, who, when, why).
+create or replace function public.approve_handoff(p_request uuid, p_ok boolean, p_note text default '') returns void
+language plpgsql security definer set search_path = public as $$
+declare r requests; b bookings; tk booking_requests; to_u uuid; old uuid; nt text := left(coalesce(p_note, ''), 300); sa uuid; t2 uuid;
+begin
+  select * into r from requests where id = p_request for update;
+  if r.id is null or r.kind <> 'approval' or r.meta->>'take' is null or not (public.is_office(r.school_id) or public.is_admin(r.school_id)) then raise exception 'Not allowed'; end if;
+  if r.status <> 'open' then raise exception 'Someone already answered that request.'; end if;
+  to_u := (r.meta->>'to')::uuid; select * into tk from booking_requests where id = (r.meta->>'take')::uuid; select * into b from bookings where id = r.booking_id;
+  if p_ok then
+    if b.id is null or b.status <> 'booked' then raise exception 'That flight has already happened or was cancelled.'; end if;
+    old := b.instructor_id;
+    begin
+      update bookings set instructor_id = to_u where id = b.id;
+    exception when exclusion_violation then raise exception 'That instructor is booked then now.';
+    end;
+    update booking_requests set status = 'withdrawn', answered_at = now() where booking_id = b.id and kind = 'take' and status = 'pending';
+    insert into audit_log (school_id, action, target, detail) values (r.school_id, 'booking.handoff', b.id, jsonb_build_object('from', old, 'to', to_u, 'approved', true, 'note', nt));
+    if coalesce((select (settings->'handoff'->>'tell')::boolean from schools where id = b.school_id), true) and b.student_id is not null then
+      select user_id into sa from student_accounts where student_id = b.student_id;
+      if sa is not null then perform public.notify(b.school_id, sa, 'changed', 'New instructor for your ' || to_char(b.starts, 'Mon DD') || ' lesson', coalesce((select display_name from members where school_id = b.school_id and user_id = to_u), 'Another instructor') || ' is flying with you.', jsonb_build_object('booking', b.id)); end if;
+    end if;
+  else
+    insert into audit_log (school_id, action, target, detail) values (r.school_id, 'booking.handoff_declined', r.booking_id, jsonb_build_object('to', to_u, 'note', nt));
+  end if;
+  foreach t2 in array array_remove(array[to_u, tk.from_user], null) loop
+    perform public.notify(r.school_id, t2, 'answer', case when p_ok then 'The office approved the flight handoff' else 'The office declined the flight handoff' end, nt, jsonb_build_object('booking', r.booking_id));
+  end loop;
+  update requests set status = 'done', done_by = auth.uid(), done_at = now(), reply = left(case when p_ok then 'Approved' else 'Declined' end || case when nt <> '' then ': ' || nt else '' end, 500) where id = r.id;
+end $$;
+revoke all on function public.approve_handoff(uuid, boolean, text) from public, anon;
+grant execute on function public.approve_handoff(uuid, boolean, text) to authenticated;
+
+create or replace function public.approvals_log(p_school uuid) returns table (at timestamptz, what text, action text, by_name text, target_name text, why text)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not (public.is_office(p_school) or public.is_admin(p_school)) then return; end if;
+  return query select a.at,
+      case a.action when 'hold.start' then 'Put on hold' when 'hold.lift' then 'Hold lifted' when 'checkride.ok' then 'Checkride OK'
+        when 'aircraft.ok' then 'Flight OK''d past an inspection' when 'aircraft.ok_refused' then 'Flight refused past an inspection'
+        when 'charge.void' then 'Charge voided' when 'payment.void' then 'Payment voided' when 'booking.handoff' then 'Flight handed to another instructor'
+        when 'booking.handoff_declined' then 'Flight handoff declined' when 'student.moved' then 'Student moved to another instructor' end,
+      a.action, coalesce((select m.display_name from members m where m.school_id = p_school and m.user_id = a.actor limit 1), ''),
+      coalesce((select s.name from students s where s.id = a.target), (select p.name from people p where p.id = a.target), (select b.who from bookings b where b.id = a.target), ''),
+      coalesce(a.detail->>'reason', a.detail->>'note', '')
+    from audit_log a where a.school_id = p_school and a.action in ('hold.start', 'hold.lift', 'checkride.ok', 'aircraft.ok', 'aircraft.ok_refused', 'charge.void', 'payment.void', 'booking.handoff', 'booking.handoff_declined', 'student.moved')
+    order by a.at desc limit 200;
+end $$;
+revoke all on function public.approvals_log(uuid) from public, anon;
+grant execute on function public.approvals_log(uuid) to authenticated;
+
+-- staff who also train: their training stays with their instructors, chief instructors and owners. The office reads none of
+-- it unless the owner allows (settings.staffTrain.visible = office), and nobody reads their own training through staff access.
+create or replace function public.staff_training_hidden(p_student uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from student_accounts sa where sa.student_id = p_student and sa.user_id = auth.uid())
+    or (exists (select 1 from student_accounts sa join students s on s.id = sa.student_id join members m on m.user_id = sa.user_id and m.school_id = s.school_id and m.active
+                where sa.student_id = p_student)
+        and not public.is_admin((select school_id from students where id = p_student))
+        and not exists (select 1 from members m join students s on s.id = p_student where m.school_id = s.school_id and m.user_id = auth.uid() and m.active and m.can_edit_syllabus)
+        and not exists (select 1 from students s where s.id = p_student and (s.created_by = auth.uid() or auth.uid() = any(coalesce(s.shared_with, '{}'))))
+        and coalesce((select s2.settings->'staffTrain'->>'visible' from schools s2 join students s on s.school_id = s2.id where s.id = p_student), 'ins') <> 'office');
+$$;
+revoke all on function public.staff_training_hidden(uuid) from public, anon;
+grant execute on function public.staff_training_hidden(uuid) to authenticated;
+
+-- renters: an instructor here signs off a checkout, flight review or IPC from the flight, and the renter's currency follows
+alter table public.pilot_records drop constraint if exists pilot_records_kind_check;
+alter table public.pilot_records add constraint pilot_records_kind_check check (kind in ('review', 'ipc', 'checkout', 'complex', 'hp', 'tailwheel', 'highalt', 'other'));
+create or replace function public.pilot_record_from_booking(p_booking uuid, p_kind text, p_title text, p_day date, p_note text) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare b bookings; rid uuid; u uuid;
+begin
+  select * into b from bookings where id = p_booking;
+  if not found or b.person_id is null or b.instructor_id is distinct from auth.uid() or not public.is_staff(b.school_id) then raise exception 'Not allowed'; end if;
+  if p_kind not in ('review', 'ipc', 'checkout', 'complex', 'hp', 'tailwheel', 'highalt', 'other') then raise exception 'Pick what you''re signing.'; end if;
+  -- who may sign off a checkout (settings.rentSign.who = any | chief)
+  if p_kind = 'checkout' and coalesce((select settings->'rentSign'->>'who' from schools where id = b.school_id), 'any') = 'chief'
+     and not (public.is_admin(b.school_id) or exists (select 1 from members where school_id = b.school_id and user_id = auth.uid() and active and can_edit_syllabus)) then
+    raise exception 'At your school, a chief instructor signs off checkouts.'; end if;
+  if p_day is null or p_day > current_date then raise exception 'Pick the date of the flight.'; end if;
+  insert into pilot_records (person_id, school_id, kind, title, day, by_name, note, signed_by, signed_at, booking_id)
+    values (b.person_id, b.school_id, p_kind, left(coalesce(p_title, ''), 80), p_day, coalesce((select display_name from members where school_id = b.school_id and user_id = auth.uid() limit 1), ''), left(coalesce(p_note, ''), 300), auth.uid(), now(), b.id) returning id into rid;
+  select user_id into u from renter_accounts where person_id = b.person_id limit 1;
+  if u is not null then perform public.notify(b.school_id, u, 'request', 'Signed: ' || case p_kind when 'review' then 'your flight review' when 'ipc' then 'your IPC' when 'checkout' then 'your checkout' else 'an endorsement' end, 'Your logbook here shows it now.', jsonb_build_object('precord', rid)); end if;
+  return rid;
 end $$;
