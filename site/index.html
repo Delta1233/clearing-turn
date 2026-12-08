@@ -3099,6 +3099,8 @@ button.ratchip:hover{border-color:var(--blue)}.ratchip.on{background:color-mix(i
 .uwarn{display:grid;gap:8px}.holdban.uwred{background:#fdecea;border-color:#f3a7a0;color:#6b1a12}[data-theme=dark] .holdban.uwred,.dark .holdban.uwred{background:#3a1512;border-color:#7a2a22;color:#ffd6d0}
 .udday{border:1px solid var(--line);border-radius:14px;background:var(--sheet,#fff);overflow:hidden;margin:0 0 14px;width:100%;grid-column:1/-1}
 .udinfo .stucur .cuhead>.sk{display:none}
+.ofstats[hidden],.mxtabs[hidden]{display:none!important}
+html body .udgrid .ofsec.mxtodosec>.ofsech{display:flex!important}
 </style>
 </head>
 <body>
@@ -4668,7 +4670,8 @@ function paintTabs() { try { const pb = $("#passTop"), c = caps(), sm = document
   // a student in checkride prep gets the Checkride tab instead of Training (never both)
   { const tr = document.querySelector('.tabs a[data-v="training"]'); if (tr && cur() && on) { tr.hidden = true; if (location.hash === "#training" && a) a.setAttribute("aria-current", "page"); } }
   const sr = typeof staffRole === "function" && school() ? staffRole() : "", ofc = document.querySelector('.tabs a[data-v="office"]'); document.body.classList.toggle("staffmode", !!sr); document.body.dataset.role = sr;
-  const ok = allowedTabs(); document.querySelectorAll(".tabs a").forEach(t => { const v = t.dataset.v; if (v === "lesson" || v === "weather") { if (!ok.has(v)) t.hidden = true; return; } t.hidden = !ok.has(v); }); if (ofc) ofc.hidden = !ok.has("office"); }
+  const ok = allowedTabs(); document.querySelectorAll(".tabs a").forEach(t => { const v = t.dataset.v; if (v === "lesson" || v === "weather") { if (!ok.has(v)) t.hidden = true; return; } t.hidden = !ok.has(v); }); if (ofc) ofc.hidden = !ok.has("office");
+  { const fl = document.querySelector('.tabs a[data-v="aircraft"]'); if (fl) fl.textContent = maintMode() ? "Maintenance" : "Fleet"; } }
 const STAFF_TABS = { office: ["office", "aircraft", "school", "help"], maintenance: ["aircraft", "school", "help"] };
 function renderWho() { paintTabs(); const c = cur(), w = $("#who"); w.innerHTML = c ? `<span class="whol">Student</span><span class="whon">${esc(c.name)} ▾</span>` : `<span class="whon">Pick a student ▾</span>`; w.title = "Pick a student and open their lesson"; w.hidden = !c && !whoPickOn(); w.classList.toggle("nostu", !c); }
 const whoPickOn = () => { try { return !!school() && !!caps().teach && !STU && !RENT; } catch (e) { return false; } };
@@ -9526,6 +9529,7 @@ function inspStatus(a) {
     return { ...z, st, txt, d, h }; }).filter(z => z.st);
 }
 async function renderFleet(el, list) {
+  MXP = el.id === "acBody" && maintMode() ? "maint" : "dash";
   const c = caps(); let sq = [];
   if (SB && feat("squawks")) { try { const { data } = await SB.from("squawks").select("id, aircraft_id, status").eq("school_id", school().id); sq = (data || []).filter(z => z.status === "open"); } catch (e) {} }
   let alerts = ""; try { alerts = (await holdAlertsHtml()).replace(/<div class="mxw yellow"><span><b>\d+ open squawks?<\/b>[\s\S]*?<\/div>/, "").replace(/<div class="mxw yellow"><span><b>Ending tach not logged:[\s\S]*?<\/div>/, ""); } catch (e) {}
@@ -9553,9 +9557,10 @@ async function renderFleet(el, list) {
     <div class="ofstats" ${MXPG() === "maint" ? "hidden" : ""}>${homeTile("all", "s1", rows.length, "Airplanes", held ? `${held} on hold` : "none on hold", ICO.train)}${homeTile("need", "s2", need, "Need a look", need ? "inspections, squawks, tach" : "all good", ICO.shield)}${feat("squawks") ? homeTile("sq", "s3", nsq, "Open squawks", nsq ? "to fix" : "none open", ICO.note) : ""}${feat("schedule") ? homeTile("sched", "s4", bks.length, "Booked today", bks.length ? "see the list" : "nothing booked", `<svg viewBox="0 0 24 24">${NAVICO.schedule}</svg>`) : ""}</div>
     ${mxOk ? `<div class="mxwork">` : ""}${mxOk ? `<div class="segtabs mxtabs" role="tablist" aria-label="Maintenance" ${mxTabs().length < 2 ? "hidden" : ""}>${mxTabs().map(([k, n]) => `<button role="tab" data-mxt="${k}" class="${mxTabNow() === k ? "on" : ""}" aria-selected="${mxTabNow() === k}">${n}${k === "todo" ? ` <span class="mxtn"></span>` : ""}</button>`).join("")}</div>` : ""}
     <div id="mxDash" class="mxdash">${mxOk ? `<div class="ofrow meta">Loading…</div>` : `${alerts ? homeSec("Holds and alerts", `<div class="mxwarn" id="fleetAlerts">${alerts}</div>`, "", "s-unpaid fleetal") : ""}${homeSec("Airplanes, worst first", fleetHtml, "", "s-docs")}${feat("schedule") ? homeSec("Today on the schedule", schedHtml, `<a class="btn ghost xs" href="#schedule">Open schedule</a>`, "s-sched") : ""}`}</div>${mxOk ? "</div>" : ""}</div>`;
-  el.querySelectorAll("[data-home]").forEach(b => b.onclick = () => { const k = b.dataset.home; if (k === "sched") location.hash = "schedule"; else if (k === "all") { AC_ALL = true; AC_FLEET = false; if (el.id === "overview") location.hash = "aircraft"; else renderAircraft(); } else if (mxOk) { store.set("ckr:mxtab", k === "need" || k === "sq" ? "todo" : "fleet"); paintMxTab($("#mxDash")); const bar = el.querySelector(".mxtabs"); if (bar) bar.scrollIntoView({ behavior: "smooth", block: "start" }); } else { const f = el.querySelector(".fleet"); if (f) f.scrollIntoView({ behavior: "smooth", block: "center" }); } });
-  if (mxOk && el.id === "overview") { const home = el.querySelector(".ofhome"), bar = el.querySelector(".mxtabs"); if (home && bar) { home.classList.add("mxhome", "ofhome2"); home.insertAdjacentHTML("afterbegin", `<div class="ofhead mxhead dchost"><div><h2>Maintenance</h2><p class="meta" style="margin:2px 0 10px">${esc(school().name)}</p></div></div>`); home.querySelector(".mxhead").after(bar); bar.hidden = false;
-      bar.insertAdjacentHTML("afterend", `<section class="holdwrap uwarn" id="uWarn" hidden></section>`); staffWarns().then(L => fillUWarn(home.querySelector("#uWarn"), L)).catch(() => {}); }
+  el.querySelectorAll("[data-home]").forEach(b => b.onclick = () => { const k = b.dataset.home; if (k === "sched") location.hash = "schedule"; else if (k === "all") { AC_ALL = true; AC_FLEET = false; if (el.id === "overview") location.hash = "aircraft"; else renderAircraft(); } else if (mxOk && maintMode() && MXPG() === "dash" && !(k === "need" || k === "sq")) { store.set("ckr:mxtab:maint", "fleet"); location.hash = "aircraft"; }
+    else if (mxOk) { store.set("ckr:mxtab:" + MXPG(), k === "need" || k === "sq" ? "todo" : "fleet"); paintMxTab($("#mxDash")); const bar = el.querySelector(".mxtabs"); if (bar) bar.scrollIntoView({ behavior: "smooth", block: "start" }); } else { const f = el.querySelector(".fleet"); if (f) f.scrollIntoView({ behavior: "smooth", block: "center" }); } });
+  if (mxOk && el.id === "overview") { const home = el.querySelector(".ofhome"), bar = el.querySelector(".mxtabs"); if (home && bar) { home.classList.add("mxhome", "ofhome2"); home.insertAdjacentHTML("afterbegin", `<div class="ofhead mxhead dchost"><div><h2>${maintMode() ? "Dashboard" : "Maintenance"}</h2><p class="meta" style="margin:2px 0 10px">${esc(school().name)}</p></div></div>`); home.querySelector(".mxhead").after(bar); bar.hidden = mxTabs().length < 2; const wAt = bar.hidden ? home.querySelector(".mxhead") : bar; if (bar.hidden) bar.remove();
+      wAt.insertAdjacentHTML("afterend", `<section class="holdwrap uwarn" id="uWarn" hidden></section>`); staffWarns().then(L => fillUWarn(home.querySelector("#uWarn"), L)).catch(() => {}); }
     const fi = $("#mxFind"); if (fi) mxFindBind(fi, rows); }
   if (mxOk) mxHoursDue(el);
   el.querySelectorAll("[data-fq]").forEach(b => b.onclick = () => { if (b.dataset.fq === "fuel") return openFuelLog({}); if (b.dataset.fq === "bill") return openShopBill(); if (b.dataset.fq === "hrs") return openMxHours(); if (b.dataset.fq === "sq") return pickPlane(rows.map(r => r.x), "Write up a squawk on", a => openSquawkReport(a, redraw)); if (b.dataset.fq === "book") openBooking(null, { day: today(), kind: "maintenance" }); else pickPlane(rows.map(r => r.x).sort((x, y) => tachMissing(y) - tachMissing(x)), "Log tach for", a => openMx(a, redraw)); });
@@ -9627,6 +9632,7 @@ async function renderAircraft() {
   el.innerHTML = `<p class="meta">Loading aircraft…</p>`;
   const list = await loadAircraft(); try { await loadHolds(); } catch (e) {}
   const a = ACV.id && acById(ACV.id);
+  if (!a && maintMode()) { AC_ALL = false; await renderFleet(el, atBase(list)); return; }
   if (!a && (fleetHome() || AC_FLEET) && !AC_ALL) { await renderFleet(el, atBase(list)); return; }
   // one Fleet page for everyone (the office's cards); maintenance adds its own buttons, parts and oil
   if (false && !a && !caps().maint && !caps().office && !caps().admin && list.some(x => x.dbId && x.tail)) { await renderAcIns(el, list); return; }
@@ -15106,7 +15112,7 @@ function flCard(r, st, nsq) { const m = r.m, x = r.x, wH = +myPref("mxHrsWarn") 
     <footer class="flcf"><button type="button" class="btn pri xs" data-fleet="${esc(x.id)}">Open</button><button type="button" class="btn xs" data-acmx="${esc(x.id)}">Log tach</button>${groundBtn(x, m)}</footer></article>`; }
 /* the maintenance home: what needs doing first, everything else one tab away */
 let MXD = null;
-const MXPG = () => "dash";
+let MXP = "dash"; const MXPG = () => MXP;
 const mxRole = () => { const s = school(); return !!s && (s.role === "maintenance" || (s.also || []).includes("maintenance")); };
 /* maintenance home: one search for an airplane or a part */
 function mxFindBind(inp, rows) { const wrap = inp.closest(".dirsearch") || inp.parentNode; let box = wrap.querySelector(".mxfr"); if (!box) { box = document.createElement("div"); box.className = "mxfr"; box.hidden = true; wrap.appendChild(box); }
@@ -15124,7 +15130,9 @@ function mxFindBind(inp, rows) { const wrap = inp.closest(".dirsearch") || inp.p
 }
 let PT_Q = "", PT_CAT = "";
 const MX_TABS = [["todo", "To do"], ["fleet", "Fleet"], ["work", "Work orders"], ["parts", "Parts"], ["charts", "Charts"]];
-const mxTabs = () => [["todo", "Today"], ["work", "Work orders"], ["fleet", "Airplanes"], ["parts", "Parts"], ["charts", "Statistics"]].filter(([k]) => (k !== "work" || woOn()) && (k !== "parts" || ptSet().on || oilCan() || poOn()));
+// maintenance people: the dashboard is just Today; Work orders, Airplanes, Parts and Statistics live on the Maintenance page in the top menu
+const mxTabs = () => (maintMode() && MXPG() === "maint" ? [["charts", "Statistics"], ["parts", "Parts"], ["work", "Work orders"], ["fleet", "Airplanes"]] : [["todo", "Today"], ["work", "Work orders"], ["fleet", "Airplanes"], ["parts", "Parts"], ["charts", "Statistics"]]).filter(([k]) => (k !== "work" || woOn()) && (k !== "parts" || ptSet().on || oilCan() || poOn())
+  && (!maintMode() || (MXPG() === "maint" ? k !== "todo" : k === "todo")));
 function mxTabNow() { const L = mxTabs(), t = store.get("ckr:mxtab:" + MXPG(), L[0] ? L[0][0] : "todo"); return L.some(z => z[0] === t) ? t : (L[0] ? L[0][0] : "todo"); }
 function mxTodo() { const D = MXD, out = [], ctx = D.ctx, rows = ctx.rows || [], rank = { bad: 0, warn: 1, ok: 2 }, can = caps().maint || caps().admin || caps().office;
   const tail = id => (D.acs.find(z => z.dbId === id) || {}).tail || "";
@@ -15156,8 +15164,9 @@ function paintMxTab(box) { if (!box || !box.isConnected || !MXD) return; const D
   box.innerHTML = html;
   if (Date.now() - AWW.at > 30000) awWatch().then(() => { if (box.isConnected && mxTabNow() === "todo") paintMxTab(box); }).catch(() => {});
   // Go to on Today: the other maintenance tabs, then the rest of the menu
-  if (t === "todo") { const mt = [...document.querySelectorAll(".mxtabs [data-mxt]")].filter(b => b.dataset.mxt !== "todo").map(b => ["mx:" + b.dataset.mxt, b.textContent.replace(/\d+$/, "").trim(), ""]);
-    fillGoTo(box.querySelector("#uGoTo"), [...mt, ...staffPages().filter(([k]) => k !== "aircraft" && k !== "dashboard")], { "mx:fleet": `${(D.acs || []).length} airplanes` }, k => { if (k.startsWith("mx:")) { const b = document.querySelector(`.mxtabs [data-mxt="${k.slice(3)}"]`); if (b) b.click(); scrollTo(0, 0); } else location.hash = k; }); }
+  if (t === "todo") { const mt = maintMode() ? [["charts", "Statistics"], ["parts", "Parts"], ["work", "Work orders"], ["fleet", "Airplanes"]].filter(([k]) => (k !== "work" || woOn()) && (k !== "parts" || ptSet().on || oilCan() || poOn())).map(([k, n]) => ["mx:" + k, n, ""])
+      : [...document.querySelectorAll(".mxtabs [data-mxt]")].filter(b => b.dataset.mxt !== "todo").map(b => ["mx:" + b.dataset.mxt, b.textContent.replace(/\d+$/, "").trim(), ""]);
+    fillGoTo(box.querySelector("#uGoTo"), [...mt, ...staffPages().filter(([k]) => k !== "aircraft" && k !== "dashboard")], { "mx:fleet": `${(D.acs || []).length} airplanes` }, k => { if (k.startsWith("mx:") && maintMode()) { store.set("ckr:mxtab:maint", k.slice(3)); ACV = {}; AC_ALL = false; location.hash = "aircraft"; if (location.hash === "#aircraft") renderAircraft(); scrollTo(0, 0); } else if (k.startsWith("mx:")) { const b = document.querySelector(`.mxtabs [data-mxt="${k.slice(3)}"]`); if (b) b.click(); scrollTo(0, 0); } else location.hash = k; }); }
   box.querySelectorAll("[data-awok]").forEach(b => b.onclick = () => { const w = AWW.list.find(z => z.booking_id === b.dataset.awok); if (w) openAwOk(w, () => awWatch(true).then(() => paintMxTab(box))); });
   const fa = box.querySelector("#fleetAlerts"); if (fa) bindHoldAlerts(fa);
   if (ctx.bind) ctx.bind(box);
