@@ -3103,6 +3103,7 @@ button.ratchip:hover{border-color:var(--blue)}.ratchip.on{background:color-mix(i
 html body .udgrid .ofsec.mxtodosec>.ofsech{display:flex!important}
 .mxhead[hidden]{display:none!important}
 html body .ohstop .ofcols>.ohchart{grid-column:1/-1!important}html body .ohhead[hidden]{display:none!important}
+html body .ohcols3[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -8549,7 +8550,7 @@ async function ownerHome(h, bx) { if (OH.per == null) OH.per = store.get("ckr:oh
   const ohTab = location.hash === "#stats" ? "stats" : "today";
   h.innerHTML = `<div class="ofhead mxhead dchost ohhead" ${ohTab === "stats" ? "" : "hidden"}><div><h2>Statistics</h2><p class="meta" style="margin:2px 0 10px">${esc(sc.name)}</p></div></div>
     <div class="ohstop" ${ohTab === "stats" ? "" : "hidden"}><div class="ofcols f3cols">${homeSec("Hours flown by month", `<div id="ohChart"><div class="ofrow meta">Loading…</div></div>`, `<span class="ohleg"><i class="met"></i>Met goal<i class="under"></i>Under goal<i class="goal"></i>Goal</span>`, "s-sched ohchart")}</div>
-    <div class="ofcols ohcols3">${homeSec("Fleet use", `<div id="ohFleet"><div class="ofrow meta">Loading…</div></div>`, `<a href="#aircraft">Fleet</a>`, "s-docs")}
+    <div class="ofcols ohcols3" hidden>${homeSec("Fleet use", `<div id="ohFleet"><div class="ofrow meta">Loading…</div></div>`, `<a href="#aircraft">Fleet</a>`, "s-docs")}
       ${homeSec("Instructors", `<div id="ohIns"><div class="ofrow meta">Loading…</div></div>`, "", "s-stu")}
       ${homeSec("Students by stage", `<div id="ohStage"><div class="ofrow meta">Loading…</div></div>`, `<a href="#home">Students</a>`, "s-stu")}</div>
     ${retOn() ? homeSec("Students who may quit", `<div id="retBox"><div class="ofrow meta">Working it out…</div></div>`, "", "s-unpaid retsec") : ""}
@@ -8564,6 +8565,7 @@ async function ownerHome(h, bx) { if (OH.per == null) OH.per = store.get("ckr:oh
     <span id="dhNeedT" hidden><span class="statn"></span><span class="stats"></span></span></div>`;
   h.querySelectorAll("[data-hq]").forEach(b => b.onclick = () => { if (b.dataset.hq === "book") openBooking(null, { day: today() }); else if (b.dataset.hq === "person") openQuickAdd(); else if (b.dataset.hq === "expense") openAddExpense(); else { location.hash = "home"; setTimeout(() => { const n = $("#newName"); if (n) n.focus(); }, 300); } });
   h.querySelectorAll("[data-oht]").forEach(b => b.onclick = () => { store.set("ckr:ohtab", b.dataset.oht); ownerHome(h, $("#dashAlerts")); }); fillMyCur(h); if (!caps().teach && feat("schedule") && ohTab !== "stats") { DH.scope = "all"; dhSched().catch(() => {}); } staffWarns().then(L => fillUWarn(h.querySelector("#uWarn"), L)).catch(() => {});
+  if (ohTab === "stats") { const st = h.querySelector("#ohStatsTab"), top = h.querySelector(".ohstop"); if (st && top) st.after(top); } // the school's numbers first, then hours by month and who may quit
   if (ohTab === "stats") { try { renderStats($("#ohStatsTab"), !!(MEMBERS.find(m => m.user_id === ME) || {}).can_edit_syllabus); } catch (e) { console.warn(e); } }
   h.querySelectorAll("[data-ohp]").forEach(b => b.onclick = () => { OH.per = b.dataset.ohp; store.set("ckr:ohPer", OH.per); ownerHome(h, $("#dashAlerts")); });
   { const r = $("#ohRep"); if (r) r.onclick = openReportDlg; const mi = $("#ohMine"); if (mi) mi.hidden = !caps().teach; if (mi) mi.onclick = async () => { await loadMyPrefs(); MYPREF.set = { ...(MYPREF.set || {}), ownerHome: false }; await saveMyPrefs(); renderOverview(); }; }
