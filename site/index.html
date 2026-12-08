@@ -3092,6 +3092,10 @@ button.ratchip:hover{border-color:var(--blue)}.ratchip.on{background:color-mix(i
 .uact{display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--line2,var(--line))}.uact:first-child{border-top:0}.uactm{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}.uactm .meta{font-size:12.5px}.uact.red .uactm b{color:var(--bdI,#c62828)}.uacts .oflist{padding:0}
 .pinfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:0 0 14px}.pinfo-c{border:1px solid var(--line);border-radius:12px;padding:12px 14px}.pinfo-c:empty,#stuCurWrap:has(> .stucur[hidden]){display:none}.pinfo-k{display:block;font-weight:600;margin-bottom:6px}.pinfo .reqs{margin:0;padding-left:0;list-style:none;font-size:13.5px}
 .ofacts{display:grid;gap:14px;margin:0 0 14px}.ofinfo .ofsec{margin:0;border:0;box-shadow:none;background:none}.ofinfo .pinfo-c{padding:0}
+.udgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;margin:0 0 14px}.udgrid>.ofsec{margin:0;height:100%}@media(max-width:900px){.udgrid{grid-template-columns:1fr}}
+.udgrid .gotoz{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.udinfo{margin:0 0 14px}.udinfob .stucur{margin:0;border:0;box-shadow:none}.udcur{padding:4px 16px 12px}
+.uacts,.gotosec,.udinfo{border:1px solid var(--line);border-radius:14px;background:var(--sheet,#fff);overflow:hidden}
+.ofinfo2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 14px}.ofinfo2>.ofsec{margin:0;border:0;box-shadow:none;background:none}.ofinfo2>.ofmonth{grid-column:1/-1;border-top:1px solid var(--line2,var(--line))}.udgrid>.ofacts{margin:0}
 </style>
 </head>
 <body>
@@ -7562,6 +7566,8 @@ async function ensureLiteKind() {
 async function renderOverview() {
   try { await ensureLiteKind(); } catch (e) {}
   const el = $("#overview"); if (!el) return;
+  // office staff get their own dashboard: the office's Today (status, tiles, Action items, Go to, general info)
+  if (officeDash()) { ["#dashHome", "#dashAlerts", "#wnBox"].forEach(q => { const z = $(q); if (z) z.innerHTML = ""; }); if (!el.innerHTML.trim()) el.innerHTML = `<p class="meta">Loading…</p>`; try { await loadOffice(); } catch (e) { OF.err = errText(e); } OF.tab = "today"; return ofToday(el); }
   if (maintMode()) { ["#dashHome", "#dashAlerts", "#wnBox"].forEach(q => { const z = $(q); if (z) z.innerHTML = ""; }); const list = await loadAircraft(); try { await loadHolds(); } catch (e) {} return renderFleet(el, list); }
   const wn = whatsNewHtml(); let wb = $("#wnBox"); if (!wb) { wb = document.createElement("div"); wb.id = "wnBox"; el.parentNode.insertBefore(wb, el); }
   wb.innerHTML = setupBannerHtml() + wn; bindSetupBanner(wb); const wk = $("#wnOk"); if (wk) wk.onclick = () => { store.set("ct:seenVer", NEW_VER); wb.innerHTML = setupBannerHtml(); bindSetupBanner(wb); };
@@ -8543,11 +8549,12 @@ async function ownerHome(h, bx) { if (OH.per == null) OH.per = store.get("ckr:oh
     <div class="card" id="ohStatsTab" ${ohTab === "stats" ? "" : "hidden"}></div>
     <div class="ofhome dhome f3 oh3" ${ohTab === "stats" ? "hidden" : ""}>${homeHero(`<span id="ohSum">Loading the school's numbers…</span> <span id="dhSum"></span>`, null, ohActs)}
     <div class="ofstats" id="ohStats"><div class="stat"><span class="statn">–</span><span class="statl">Loading…</span></div></div>
-      ${homeSec("Action items", `<div class="ofrow meta dhnone">Nothing needs you right now.</div>`, "", "s-check dhneeds uacts", "dhNeeds")}
-    ${homeSec("Go to", `<div class="ohgo" id="ohGo"><div class="ofrow meta">Loading…</div></div>`, "", "s-docs ohgosec")}
+    <div class="udgrid">${homeSec("Action items", `<div class="ofrow meta dhnone">Nothing needs you right now.</div>`, "", "s-check dhneeds uacts", "dhNeeds")}
+    ${homeSec("Go to", `<div class="ohgo" id="ohGo"><div class="ofrow meta">Loading…</div></div>`, "", "s-docs ohgosec")}</div>
+    ${caps().teach ? `<section class="ofsec udinfo" id="udInfo"><div class="ofsech"><h3>Currency</h3><button type="button" class="linkbtn" data-udcur>Records and currency</button></div><div class="udinfob" id="udCur"><p class="meta" style="padding:12px 16px;margin:0">Checking…</p></div></section>` : ""}
     <span id="dhNeedT" hidden><span class="statn"></span><span class="stats"></span></span></div>`;
   h.querySelectorAll("[data-hq]").forEach(b => b.onclick = () => { if (b.dataset.hq === "book") openBooking(null, { day: today() }); else if (b.dataset.hq === "person") openQuickAdd(); else if (b.dataset.hq === "expense") openAddExpense(); else { location.hash = "home"; setTimeout(() => { const n = $("#newName"); if (n) n.focus(); }, 300); } });
-  h.querySelectorAll("[data-oht]").forEach(b => b.onclick = () => { store.set("ckr:ohtab", b.dataset.oht); ownerHome(h, $("#dashAlerts")); });
+  h.querySelectorAll("[data-oht]").forEach(b => b.onclick = () => { store.set("ckr:ohtab", b.dataset.oht); ownerHome(h, $("#dashAlerts")); }); fillMyCur(h);
   if (ohTab === "stats") { try { renderStats($("#ohStatsTab"), !!(MEMBERS.find(m => m.user_id === ME) || {}).can_edit_syllabus); } catch (e) { console.warn(e); } }
   h.querySelectorAll("[data-ohp]").forEach(b => b.onclick = () => { OH.per = b.dataset.ohp; store.set("ckr:ohPer", OH.per); ownerHome(h, $("#dashAlerts")); });
   { const r = $("#ohRep"); if (r) r.onclick = openReportDlg; const mi = $("#ohMine"); if (mi) mi.hidden = !caps().teach; if (mi) mi.onclick = async () => { await loadMyPrefs(); MYPREF.set = { ...(MYPREF.set || {}), ownerHome: false }; await saveMyPrefs(); renderOverview(); }; }
@@ -8628,10 +8635,12 @@ async function renderDashHome(bx) { if (DH.scope == null) DH.scope = store.get("
         ${homeTile("needs", "s2", "–", "Action items", "checking…", "", "dhNeedT")}
         ${caps().teach ? homeTile("dual", "s5", "–", "Dual given · 30 d", "loading…", "", "dhDualT") : ""}
         ${homeTile("due", "s3", "–", "Due for a flight", "14+ days since the last one", "", "dhDueT")}</div>
-      ${homeSec("Action items", `<div class="ofrow meta dhnone">All caught up.</div>`, "", "s-check dhneeds uacts", "dhNeeds")}
-      <section class="ofsec s-docs gotosec" id="uGoTo"></section></div>`;
+      <div class="udgrid">${homeSec("Action items", `<div class="ofrow meta dhnone">All caught up.</div>`, "", "s-check dhneeds uacts", "dhNeeds")}
+      <section class="ofsec s-docs gotosec" id="uGoTo"></section></div>
+      ${caps().teach ? `<section class="ofsec udinfo" id="udInfo"><div class="ofsech"><h3>Currency</h3><button type="button" class="linkbtn" data-udcur>Records and currency</button></div><div class="udinfob" id="udCur"><p class="meta" style="padding:12px 16px;margin:0">Checking…</p></div></section>` : ""}</div>`;
     const slot = h.querySelector("#dhNeeds .oflist"); { const cn = caps().teach ? coverNew(null) : [], n = cn.reduce((a, z) => a + z.pts.length, 0); if (n) slot.insertAdjacentHTML("afterbegin", `<div class="mxw cvpush"><span><b>${n} new “What to cover” point${n === 1 ? "" : "s"}</b> from other instructors. Take the ones you like.</span><button class="btn xs" data-cvrev="">Review</button></div>`); } if (bx) { slot.appendChild(bx); paintDashNeeds(bx); }
     h.querySelectorAll("[data-hbk]").forEach(b => b.onclick = () => { const bk = DH.bks.find(z => z.id === b.dataset.hbk); if (bk) { SCH.list = SCH.list && SCH.list.length ? SCH.list : DH.bks; openBookingDetail(bk); } });
+    fillMyCur(h);
     // Go to: each main page with a line of status
     { const gt = h.querySelector("#uGoTo"); fillGoTo(gt, staffPages(), { schedule: sch ? (bks.length ? `${bks.length} today${nx ? ", next " + hhmm(nx.starts) : ""}` : "Nothing today") : "", home: `${act} active${held ? ", " + held + " on hold" : ""}` }, k => { location.hash = k; }); }
     { const vz = $("#dhViz"); if (vz) insViz(vz).catch(() => { vz.innerHTML = ""; }); const rd = $("#dhReady"); if (rd) readinessRows(!isChiefOrOwner()).then(r => { if (rd.isConnected) rd.innerHTML = `<div class="cvz">${readinessHtml(r)}</div>`; }).catch(() => { rd.innerHTML = ""; }); }
@@ -9501,6 +9510,8 @@ let AC_ALL = false, AC_FLEET = false;
 // the fleet board is home for maintenance people (a maintenance role, or owner + maintenance); teaching owners keep the aircraft cards, with the board one tap away
 function fleetHome() { const sc = school(); if (!sc) return false; const c = caps(); if (maintMode()) return false; return (sc.role === "maintenance" || (sc.also || []).includes("maintenance")) || (c.admin && !c.teach); }
 // maintenance staff (not teaching, not office) get their own Dashboard: the fleet board; Aircraft is then the plain aircraft list
+// office staff who don't teach and aren't owners: their home is a dashboard, and the Office page is for the work itself
+function officeDash() { const c = caps(); return !!school() && !isLite() && c.office && !c.teach && !c.admin && !maintMode(); }
 function maintMode() { const c = caps(); return !!school() && c.maint && !c.teach && !c.office && !c.admin; }
 function inspStatus(a) {
   const t = mxNum((a.mx || {}).tach);
@@ -11547,8 +11558,9 @@ function stuHome2Html(v) {
       ${homeTile("homework", "s2", stuHwLeft(v), "Homework", stuHwLeft(v) ? "to do" : "all done", ICO.file)}
       ${homeTile(stuSee("logbook") ? "logbook" : "stage", "s4", fmtH(hrs.total), "Flight hours", v.ratingKey === "instrument" ? `${fmtH(hrs.inst || 0)} instrument` : `${fmtH(hrs.solo)} solo · ${fmtH(hrs.xc)} cross-country`, ICO.train)}
       ${homeTile(stuSee("logbook") ? "logbook" : "stage", "s3", rq.length ? `${rd}/${rq.length}` : esc(String(s.n || 1)), `Stage ${s.n || 1}`, esc(s.name || "requirements"), ICO.shield)}</div>
-    ${sec("Action items", `<div class="ofrow meta">Checking…</div>`, "s-check uacts", "stuActs")}
-    <section class="ofsec s-docs gotosec" id="uGoTo"></section></div>`;
+    <div class="udgrid">${sec("Action items", `<div class="ofrow meta">Checking…</div>`, "s-check uacts", "stuActs")}
+    <section class="ofsec s-docs gotosec" id="uGoTo"></section></div>
+    <section class="ofsec udinfo" id="udInfo"><div class="ofsech"><h3>Currency</h3></div><div class="udinfob"><section class="stucur" id="stuCur" hidden></section><p class="meta udnone" style="padding:12px 16px;margin:0">Checking…</p></div></section></div>`;
 }
 // a student endorsed for solo (61.87(n), current) enters the times for their own solo flights
 const soloEndorsed = () => ((STU && STU.view && STU.view.endorse) || []).some(e => /61\.87\(n\)/.test(e.cfr || "") && (!e.exp || e.exp >= today()));
@@ -11574,6 +11586,12 @@ async function fillStuActs(body, v) { const box = body.querySelector("#stuActs .
   try { goStat(gt, "homework", stuHwLeft(v) ? `${stuHwLeft(v)} to do` : "All done"); goStat(gt, "logbook", `${fmtH((v.hours || {}).total)} h · stage ${(v.stage || {}).n || 1}`); if (v.next) goStat(gt, "upcoming", esc((v.next.code ? v.next.code + " " : "") + v.next.title)); } catch (e) {} }
 
 /* ---------- One dashboard look for every role: status bar, tiles, Action items (each opens where it's done; quick answers allowed), Go to ---------- */
+// the Currency box at the bottom of every pilot's dashboard: a staff pilot's own records (flight review, medical, CFI, recency)
+async function fillMyCur(root) { const box = root.querySelector("#udCur"); root.querySelectorAll("[data-udcur]").forEach(b => b.onclick = () => goMe("records")); if (!box) return;
+  let d = {}; try { d = await loadIq(ME); } catch (e) { box.innerHTML = `<p class="meta" style="padding:12px 16px;margin:0">Records need the latest database update.</p>`; return; } if (!box.isConnected) return;
+  const rows = iqRows(d, MYMETA), sm = iqSum(rows); box.innerHTML = `<p class="meta" style="padding:10px 16px 0;margin:0">${sm.late ? `<b class="badc">${sm.late} expired or lapsed.</b> ` : ""}${sm.due ? `${sm.due} coming due. ` : ""}${!sm.late && !sm.due && !sm.need ? "Everything is current." : ""}</p><div class="udcur">${iqStatusHtml(rows)}</div>`; }
+// a student's or renter's Currency box: hide the "Checking…" line once the card has filled (or say there's nothing to track)
+function udInfoDone(root) { const b = root.querySelector("#udInfo"); if (!b) return; const card = b.querySelector(".stucur"), no = b.querySelector(".udnone"); if (!no) return; if (card && !card.hidden) no.remove(); else no.textContent = "Nothing to track yet. Your instructor or the office adds dates as you get them."; }
 // Go to: the role's main pages, each with a one-line status. pages: [[key, label, icon html]]; go(key) opens it
 function fillGoTo(box, pages, stat, go) { if (!box) return; stat = stat || {};
   box.innerHTML = `<div class="ofsech"><h3>Go to</h3></div><div class="gotoz">${pages.map(([k, t, ic]) => `<button type="button" class="gotoc" data-goto="${esc(k)}"><span class="gtic">${ic || ""}</span><span class="gtm"><b>${esc(t)}</b><span class="meta" data-gost="${esc(k)}">${stat[k] || ""}</span></span><span class="gtch" aria-hidden="true">›</span></button>`).join("")}</div>`;
@@ -11627,7 +11645,7 @@ function renderStudentApp() {
   el.querySelectorAll(".stutabs [data-stab]").forEach(b => b.onclick = () => { STU_TAB = b.dataset.stab; renderStudentApp(); scrollTo(0, 0); });
   const body = $("#stuBody");
   if (STU_TAB === "home") { body.innerHTML = stuHome2Html(v); body.querySelectorAll(".sth-b [data-reqles]").forEach(x => x.onclick = () => openStuPicker());
-    if (STU && !STU.sched) stuRules().then(R => { if (STU_TAB === "home" && (!R.request || (!R.avail && !R.away && !R.request))) renderStudentApp(); }).catch(() => {}); fillStuBook(body).catch(() => {}); fillStuTime(body, STU.view).catch(() => {}); fillStuActs(body, STU.view || {}).catch(() => {}); body.querySelectorAll("[data-twall]").forEach(b => b.onclick = () => { SLB.tab = "req"; STU_TAB = "logbook"; renderStudentApp(); scrollTo(0, 0); }); fillHoldBan(body.querySelector("#stuHoldBan")).catch(() => {});
+    if (STU && !STU.sched) stuRules().then(R => { if (STU_TAB === "home" && (!R.request || (!R.avail && !R.away && !R.request))) renderStudentApp(); }).catch(() => {}); fillStuBook(body).catch(() => {}); fillStuTime(body, STU.view).catch(() => {}); fillStuActs(body, STU.view || {}).catch(() => {}); body.querySelectorAll("[data-twall]").forEach(b => b.onclick = () => { SLB.tab = "req"; STU_TAB = "logbook"; renderStudentApp(); scrollTo(0, 0); }); fillHoldBan(body.querySelector("#stuHoldBan")).catch(() => {}); fillStuCur(body, v).then(() => udInfoDone(body)).catch(() => udInfoDone(body));
     fillGoTo(body.querySelector("#uGoTo"), tabs.filter(t => t[0] !== "home").map(([k, t]) => [k, t, ""]), {}, k => { STU_TAB = k; renderStudentApp(); scrollTo(0, 0); }); body.querySelectorAll("[data-home]").forEach(b => b.onclick = () => { const k = b.dataset.home; if (k === "acts") { const z = body.querySelector("#stuActs"); if (z) z.scrollIntoView({ behavior: "smooth" }); return; } STU_TAB = k === "stage" ? "home" : k; if (k === "stage") { const z = body.querySelector(".s-check"); if (z) z.scrollIntoView({ behavior: "smooth" }); return; } renderStudentApp(); scrollTo(0, 0); }); body.querySelectorAll("[data-stab]").forEach(b => b.onclick = () => { STU_TAB = b.dataset.stab; renderStudentApp(); scrollTo(0, 0); }); }
   else if (STU_TAB === "homework") renderStuHomework(body, v);
   else if (STU_TAB === "upcoming") renderStuUpcoming(body, v);
@@ -11636,7 +11654,7 @@ function renderStudentApp() {
   else if (STU_TAB === "account") renderStuAccount(body);
   else if (STU_TAB === "logbook") renderStuLogbook(body, v);
   else if (STU_TAB === "acs") renderStuAcs(body, v);
-  else if (STU_TAB === "me") { body.innerHTML = `<p class="meta">Loading…</p>`; renderStuMe(body); }
+  else if (STU_TAB === "me") { body.innerHTML = `<p class="meta">Loading…</p>`; Promise.resolve(renderStuMe(body)).then(() => { if (uiOn("stu.rules") && body.isConnected && !body.querySelector(".rulesec")) { const rc = rulesCardHtml("student", "ofsec rulesec"); if (rc) body.insertAdjacentHTML("beforeend", rc); } }).catch(() => {}); }
   if (STU_TAB === "sched") { const solo = ((STU.brand || {}).solo || isLite());
     body.innerHTML = `<div class="schedbar"><div><h3>Schedule</h3><p class="meta">Your booked flights, when you can fly, and time off. Ask for a lesson any time.</p></div><div class="schedacts"><button type="button" class="btn pri" data-reqles hidden>Request a lesson</button><button type="button" class="btn" id="schAsk">Ask about a flight</button></div></div>
       <div class="schedcols"><div id="stuBkHere"><div class="stucard"><span class="sk">Booked</span><p class="meta">Loading…</p></div></div><div class="stusched" id="stuSched"></div></div>`;
@@ -12722,6 +12740,7 @@ function allowedTabs() {
   const c = caps(), f = feats(), t = new Set(["school", "help"]); if (!school()) return new Set(["dashboard", "home", "student", "training", "lesson", "weather", "syllabus", "aircraft", "school", "help"]);
   if (c.teach) ["dashboard", "home", "student", "training", "lesson", "weather", "syllabus"].forEach(v => t.add(v));
   if (maintMode()) t.add("dashboard");
+  try { if (officeDash()) t.add("dashboard"); } catch (e) {}
   if (c.admin && !soloCfi()) t.add("dashboard"); // every owner gets the owner dashboard as home, teaching or not
   if (c.admin) t.add("syllabus");
   if ((f.aircraft && (c.teach || c.admin || c.office)) || (c.maint && (f.maintenance || c.admin))) t.add("aircraft");
@@ -12787,7 +12806,9 @@ async function renderMyPay(box) { const sc = school(); if (!sc) return; const mo
   box.innerHTML = `<h3 class="sect">Hours and pay</h3><p class="meta" style="margin:0 0 10px">Pay period ${esc(fmtD(cur.a))} to ${esc(fmtD(cur.z))}. Rates are set by the owner${(settingsOf().payroll || {}).officePay ? " and the office" : ""}; ask them if something looks wrong.</p>
     <div class="ofstats">${homeTile("pf", "s1", fmtH(cur.fl), "Flight hours", `${cur.n} flight${cur.n === 1 ? "" : "s"}`, ICO.train)}${homeTile("pg", "s2", fmtH(cur.gnd), "Ground hours", "this period", ICO.file)}${cur.work ? homeTile("pw", "s4", fmtH(cur.work), "Other work", "time card", ICO.clock) : ""}${showPay ? homeTile("pp", "s3", cur.pay == null ? money(+R.salary_month) : money(cur.pay), cur.pay == null ? "Salary" : "This period", cur.pay == null ? "a month" : cur.extra ? `incl. ${money(cur.extra)} extra` : "so far", ICO.bill) : ""}</div>
     ${showPay ? `<p class="meta">Your rates: ${R.pay_type === "salary" ? `salary ${money(+R.salary_month)} a month` : R.pay_type === "none" ? "not paid through the school" : [`flight ${money(+R.flight_rate)}/h`, `ground ${money(+R.ground_rate)}/h`, +R.hourly_rate ? `other work ${money(+R.hourly_rate)}/h` : ""].filter(Boolean).join(" · ")}</p>` : ""}
-    <div class="panel"><table class="grid"><thead><tr><th>Period</th><th class="n">Flight h</th><th class="n">Ground h</th><th class="n">Other h</th>${showPay ? `<th class="n">Extra</th><th class="n">Total</th>` : ""}</tr></thead><tbody>${rows.map(r => `<tr><td>${esc(fmtD(r.a))} – ${esc(fmtD(r.z))}</td><td class="n">${fmtH(r.fl)}</td><td class="n">${fmtH(r.gnd)}</td><td class="n">${fmtH(r.work)}</td>${showPay ? `<td class="n">${r.extra ? money(r.extra) : "–"}</td><td class="n"><b>${r.pay == null ? "salary" : money(r.pay)}</b></td>` : ""}</tr>`).join("")}</tbody></table></div>`; }
+    ${caps().teach ? `<div class="ofcols" style="margin:12px 0">${homeSec("Dual given", `<div id="dhDual"><div class="ofrow meta">Loading…</div></div>`, `<span class="dhleg"><i style="background:var(--p-ind)"></i>Flight<i style="background:var(--p-mint)"></i>Ground</span>`, "s-docs")}${myPref("insViz") !== false ? homeSec("My flying", `<div id="dhViz"><div class="ofrow meta">Loading…</div></div>`, "", "s-sched") : ""}</div>` : ""}
+    <div class="panel"><table class="grid"><thead><tr><th>Period</th><th class="n">Flight h</th><th class="n">Ground h</th><th class="n">Other h</th>${showPay ? `<th class="n">Extra</th><th class="n">Total</th>` : ""}</tr></thead><tbody>${rows.map(r => `<tr><td>${esc(fmtD(r.a))} – ${esc(fmtD(r.z))}</td><td class="n">${fmtH(r.fl)}</td><td class="n">${fmtH(r.gnd)}</td><td class="n">${fmtH(r.work)}</td>${showPay ? `<td class="n">${r.extra ? money(r.extra) : "–"}</td><td class="n"><b>${r.pay == null ? "salary" : money(r.pay)}</b></td>` : ""}</tr>`).join("")}</tbody></table></div>`;
+  if (caps().teach) { dhDual().catch(() => {}); const vz = $("#dhViz"); if (vz) insViz(vz).catch(() => { vz.innerHTML = ""; }); } }
 function goMe(tab) { store.set("ckr:mct", tab || "you"); if (location.hash === "#me") { try { show(); } catch (e) {} } else location.hash = "me"; scrollTo(0, 0); }
 function schoolTabsHtml(admin) { const cur = sctCur(admin), L = sctList(admin); return L.length > 1 ? `<nav class="segtabs scnav" role="tablist">${L.map(([k, t]) => `<button role="tab" data-sct-go="${k}" class="${cur === k ? "on" : ""}">${t}</button>`).join("")}</nav>` : ""; }
 function bindSchoolTabs(el, admin) {
@@ -18027,7 +18048,7 @@ const dirFilter = (p, f) => f === "all" ? p.status === "active" : f === "former"
 
 function ofPeople(body) {
   if (OF.person) return renderPerson(body, OF.person);
-  setTimeout(() => { if ((OF.info || []).length && !body.querySelector(".ofinfo")) { body.insertAdjacentHTML("afterbegin", `<div class="ofinfo pinfo">${OF.info.map(h => `<div class="pinfo-c">${h}</div>`).join("")}</div>`); body.querySelectorAll(".ofinfo [data-ofstu]").forEach(b => b.onclick = () => openOfficeStudent(b.dataset.ofstu)); } }, 0);
+
   const q = OF.q.trim().toLowerCase(), f = DIR.f, base = DIR.list, list = base.filter(p => (q ? (f === "all" ? true : dirFilter(p, f)) : dirFilter(p, f)) && personMatches(p, q));
   // students in the roster that have no profile yet (database not updated): still show them, and count them, so the chips and the heading agree
   const orphan0 = OF.roster.filter(r => !personOfStudent(r.student_id)), orphan = ["all", "student"].includes(f) ? orphan0.filter(r => !q || r.name.toLowerCase().includes(q)) : [];
@@ -18603,14 +18624,16 @@ async function renderRenterApp() {
       ${homeTile("mine", "s2", mine.length, "Booked", mine.length ? "upcoming flights" : "nothing yet", ICO.clock)}
       ${homeTile("hours", "s4", "–", "Flight hours", "last 12 months", ICO.train, "rentHrsT")}
       ${homeTile("fleet", "s3", RENT.fleet.length, "Airplanes", "you're checked out in", ICO.shield)}</div>
-    ${homeSec("Action items", `<div class="ofrow meta">Checking…</div>`, "", "s-check uacts", "rentActs")}
-    <section class="ofsec s-docs gotosec" id="uGoTo"></section></div>`}`;
+    <div class="udgrid">${homeSec("Action items", `<div class="ofrow meta">Checking…</div>`, "", "s-check uacts", "rentActs")}
+    <section class="ofsec s-docs gotosec" id="uGoTo"></section></div>
+    <section class="ofsec udinfo" id="udInfo"><div class="ofsech"><h3>Currency</h3></div><div class="udinfob"><section class="stucur" id="rentCur" hidden></section><p class="meta udnone" style="padding:12px 16px;margin:0">Checking…</p></div></section></div>`}`;
   wireRentTabs(el);
-  if (tab === "me") { const bx = $("#rentMe"); renderStuMe(bx); return; }
+  // what it takes to rent here, club currency, airplanes, rules and receipts: the renter's general info, on My info
+  if (tab === "me") { const bx = $("#rentMe"); bx.insertAdjacentHTML("beforebegin", `<div class="rentstat" data-rentstatus></div>`); fillRentStatus().catch(() => {}); renderStuMe(bx); return; }
   if (tab === "log") { $("#rentLog").insertAdjacentHTML("beforebegin", `<section class="pinfo"><div class="pinfo-c"><section class="stucur" id="rentCur" hidden></section></div></section>`); fillRentCur().catch(() => {}); renderRentLogbook($("#rentLog")); return; }
   if (tab === "fin") { $("#rentFin").insertAdjacentHTML("beforebegin", `<section class="stuowe" id="rentAcct" hidden></section>`); fillRentAcct(); renderRentFinances($("#rentFin")); return; }
   if (tab === "docs") { renderStuDocs($("#rentDocs"), null, true); return; }
-  fillHoldBan($("#rentHoldBan")).catch(() => {}); fillRentActs(el, mine, tl).catch(() => {});
+  fillHoldBan($("#rentHoldBan")).catch(() => {}); fillRentActs(el, mine, tl).catch(() => {}); fillRentCur().then(() => udInfoDone(el)).catch(() => udInfoDone(el));
   fillGoTo(el.querySelector("#uGoTo"), RENT_TABS.filter(t => t[0] !== "home").map(([k, t]) => [k, t, ""]), { book: mine.length ? `${mine.length} booked` : "Book an airplane" }, k => { RENT.tab = k; RENT.cal = k === "book" ? (RENT.cal || { from: RENT.day || today() }) : null; renderRenterApp(); scrollTo(0, 0); });
   el.querySelectorAll("[data-home]").forEach(b => b.onclick = () => { const k = b.dataset.home; if (k === "acts") { const z = el.querySelector("#rentActs"); if (z) z.scrollIntoView({ behavior: "smooth" }); return; } RENT.tab = k === "hours" ? "log" : "book"; RENT.cal = RENT.tab === "book" ? (RENT.cal || { from: RENT.day || today() }) : null; renderRenterApp(); scrollTo(0, 0); });
 }
@@ -18670,8 +18693,10 @@ async function renderOffice(skipLoad) {
   const el = $("#officeBody"); if (!el) return;
   if (isLite()) { el.innerHTML = `<div class="card"><p>The office tools (roster, billing, payroll, prospects) come in a later release.</p></div>`; return; }
   if (!isOfficeish()) { el.innerHTML = `<div class="card"><p>The Office tab is for office staff and admins.</p></div>`; return; }
+  // on the office dashboard, a refresh repaints the dashboard, and a jump to another office page opens the Office page
+  if (officeDash() && (location.hash || "#dashboard").replace("#", "") === "dashboard") { if (OF.tab && OF.tab !== "today") { location.hash = "office"; return; } return renderOverview(); }
   if (!skipLoad) { if (!el.innerHTML.trim()) el.innerHTML = `<p class="meta">Loading…</p>`; try { await loadOffice(); } catch (e) { OF.err = errText(e); } }
-  const tabs = [["today", "Today"], ...(feat("billing") && caps().billing ? [["billing", "Billing"]] : []), ...(feat("flights") ? [["flights", "Flights"]] : []), ["instructors", "Instructors"], ["students", "People"]].filter(z => caps().office || caps().admin || z[0] === "billing"); if (!tabs.some(z => z[0] === OF.tab)) OF.tab = tabs[0][0];
+  const tabs = [...(officeDash() ? [] : [["today", "Today"]]), ...(feat("billing") && caps().billing ? [["billing", "Billing"]] : []), ...(feat("flights") ? [["flights", "Flights"]] : []), ["instructors", "Instructors"], ["students", "People"]].filter(z => caps().office || caps().admin || z[0] === "billing"); if (!tabs.some(z => z[0] === OF.tab)) OF.tab = officeDash() ? (tabs.find(z => z[0] === "students") || tabs[0])[0] : tabs[0][0];
   el.innerHTML = `<div class="card"><div class="ofhead" id="ofHead"><div><h2>Office</h2><p class="meta" style="margin:2px 0 10px">${esc(school().name)}</p></div></div>
     ${OF.err ? `<div class="warn">${esc(OF.err)}</div>` : ""}
     <div class="segtabs" role="tablist">${tabs.map(([k, t]) => `<button data-oft="${k}" class="${OF.tab === k ? "on" : ""}" role="tab">${t}</button>`).join("")}</div><div id="ofBody"></div></div>`;
@@ -18752,10 +18777,13 @@ function ofToday(body) {
       ${feat("flights") ? tile("flights", "s3", open.length, "Open flights", open.length ? "need an instructor" : "all taken", ICO.train) : tile("people", "s3", DIR.list.filter(p => p.status === "active").length, "People", "in the directory", ICO.person)}
       ${(feat("billing") && caps().billing) && OF.tb ? tile("tobill", "s5", OF.tb.todo.length + OF.tb.check.length + (OF.tb.verify || []).length, "To bill", OF.tb.todo.length + OF.tb.check.length + (OF.tb.verify || []).length ? `${(OF.tb.verify || []).length ? OF.tb.verify.length + " Hobbs to check" : OF.tb.check.length ? OF.tb.check.length + " need Hobbs first" : "finished flights"}` : "all billed", ICO.bill) : ""}
       ${(feat("billing") && caps().billing) ? tile("billing", "s4", owed.length ? "$" + Math.round(owedSum).toLocaleString() : "$0", "Owed to the school", owed.length ? `${owed.length} account${owed.length === 1 ? "" : "s"}` : "all paid up", ICO.bill) : ""}</div>
-    <div class="ofacts">${inbHtml || `<section class="ofsec s-inbox uacts"><div class="ofsech"><h3>Action items</h3></div><div class="ofempty"><b>All caught up.</b><p class="meta">Nothing to bill, check or answer right now.</p></div></section>`}
+    <div class="udgrid"><div class="ofacts">${inbHtml || `<section class="ofsec s-inbox uacts"><div class="ofsech"><h3>Action items</h3></div><div class="ofempty"><b>All caught up.</b><p class="meta">Nothing to bill, check or answer right now.</p></div></section>`}
       ${uiOn("off.signups") ? `<section class="ofsec s-signups" hidden><div class="ofsech"><h3>Sign-ups to approve</h3></div><div class="oflist" id="ofSignups"></div></section>` : ""}<section class="ofsec s-note" hidden><div class="ofsech"><h3>After discovery flights</h3></div><div class="oflist" id="ofDisc"></div></section>
       ${parts.join("")}</div>
-    <section class="ofsec s-docs gotosec" id="uGoTo"></section></div>`;
+    <section class="ofsec s-docs gotosec" id="uGoTo"></section></div>
+    <section class="ofsec udinfo" id="udInfo"><div class="ofsech"><h3>General info</h3></div><div class="ofinfo2">${(OF.info || []).join("") || `<p class="meta" style="padding:12px 16px;margin:0">No notes, dates or quiet students right now.</p>`}
+      ${myPref("offViz") !== false ? `<details class="ofmonth"><summary class="ofsech"><h3>The month at a glance</h3><span class="meta">Flown, booked ahead, cancellations, active people</span></summary><div id="ofViz"><p class="meta">Loading…</p></div></details>` : ""}</div></section></div>`;
+  { const ov = $("#ofViz"); if (ov) { const dt = ov.closest("details"); const go = () => { if (!ov.dataset.done) { ov.dataset.done = 1; offViz(ov).catch(() => { ov.innerHTML = ""; }); } }; if (dt) dt.addEventListener("toggle", () => { if (dt.open) go(); }); } }
   // Go to: the office's own pages, then the rest of the menu
   { const otabs = [["billing", "Billing", ICO.bill], ["flights", "Flights", ICO.train], ["instructors", "Instructors", ICO.person], ["students", "People", ICO.person]].filter(([k]) => k !== "billing" || (feat("billing") && caps().billing)).filter(([k]) => k !== "flights" || feat("flights"));
     fillGoTo(body.querySelector("#uGoTo"), [...otabs.map(([k, t, ic]) => ["of:" + k, t, ic || ""]), ...staffPages().filter(([k]) => k !== "office")], { "of:billing": owed.length ? `${money(owedSum).replace(/\.00$/, "")} owed` : "All paid up", "of:students": `${DIR.list.filter(p => p.status === "active").length} people`, "of:flights": open.length ? `${open.length} need an instructor` : "All taken", schedule: feat("schedule") ? `${bks.length} today${nextBk ? ", next " + hhmm(nextBk.starts) : ""}` : "" },
