@@ -9273,11 +9273,16 @@ begin
   end if;
   if not exists (select 1 from members where school_id = s.school_id and user_id = p_to and active) then raise exception 'That instructor isn''t at this school'; end if;
   old := s.created_by; if old = p_to then raise exception 'That''s already their instructor.'; end if;
+  if coalesce((select settings->'shareWho'->>'who' from schools where id = s.school_id), 'own') <> 'own' and not public.can_share_student(s.school_id, s.created_by) then
+    raise exception 'At your school, %', case (select settings->'shareWho'->>'who' from schools where id = s.school_id) when 'owner' then 'only an owner can hand students off.' else 'the chief instructor decides who teaches whom.' end;
+  end if;
+  perform set_config('ckr.handoff', s.id::text, true);
   update students set created_by = p_to,
     shared_with = array(select distinct u from unnest(array_remove(coalesce(shared_with, '{}'), p_to) || case when p_keep and old is not null then array[old] else '{}'::uuid[] end) u),
     share_until = coalesce(share_until, '{}'::jsonb) - p_to::text - coalesce(old::text, ''),
     notes = coalesce(notes, '{}'::jsonb) || jsonb_build_object('handoff', jsonb_build_object('from', old, 'to', p_to, 'by', auth.uid(), 'at', (extract(epoch from now()) * 1000)::bigint, 'note', nt, 'bookings', bk))
     where id = s.id;
+  perform set_config('ckr.handoff', '', true);
   if bk = 'move' then
     for b in select * from bookings where student_id = s.id and status = 'booked' and instructor_id = old and starts > now() loop
       begin update bookings set instructor_id = p_to where id = b.id; exception when exclusion_violation then null; end;
@@ -9502,3 +9507,38 @@ begin
 end $$;
 drop trigger if exists bookings_not_self on public.bookings;
 create trigger bookings_not_self before insert or update of student_id, instructor_id on public.bookings for each row execute function public.bookings_not_self();
+
+-- =====================================================================================
+-- Part 87: who shares students. settings.shareWho.who = own (default: each instructor shares their own students) |
+-- chief (chief instructors and owners decide) | owner (owners only). Owners always can. Also lets move_student
+-- (with a handoff note) change the instructor and sharing in one step.
+create or replace function public.can_share_student(p_school uuid, p_creator uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select public.is_admin(p_school) or case coalesce((select settings->'shareWho'->>'who' from schools where id = p_school), 'own')
+    when 'owner' then false
+    when 'chief' then exists (select 1 from members where school_id = p_school and user_id = auth.uid() and active and can_edit_syllabus)
+    else p_creator = auth.uid() end;
+$$;
+revoke all on function public.can_share_student(uuid, uuid) from public, anon;
+grant execute on function public.can_share_student(uuid, uuid) to authenticated;
+create or replace function public.students_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare inside boolean := coalesce(current_setting('ckr.handoff', true), '') = old.id::text;
+begin
+  if new.school_id <> old.school_id and coalesce(current_setting('ckr.move', true), '') <> old.id::text then raise exception 'A student cannot be moved to another school'; end if;
+  if new.created_by is distinct from old.created_by and not inside then
+    raise exception 'Use "Hand off" to change a student''s primary instructor';
+  end if;
+  if new.archived <> old.archived and not (old.created_by = auth.uid() or public.is_admin(old.school_id)) then
+    raise exception 'Only the instructor who added this student, or a school admin, can archive them';
+  end if;
+  if (new.shared_all <> old.shared_all or new.shared_with <> old.shared_with or new.share_until is distinct from old.share_until)
+     and not inside and not public.can_share_student(old.school_id, old.created_by)
+     and not (coalesce(current_setting('ckr.leaving', true), '') = auth.uid()::text and new.shared_with = array_remove(old.shared_with, auth.uid())
+              and new.shared_all = old.shared_all and new.share_until is not distinct from old.share_until) then
+    raise exception 'At your school, %', case coalesce((select settings->'shareWho'->>'who' from schools where id = old.school_id), 'own')
+      when 'owner' then 'only an owner can share students or hand them off.' when 'chief' then 'the chief instructor decides who shares students.'
+      else 'only the student''s instructor or an owner can change sharing.' end;
+  end if;
+  return new;
+end $$;

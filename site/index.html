@@ -5169,15 +5169,20 @@ function shareEnd(x, uid, plan, ls) {
   const parts = [u.end ? "through " + new Date(u.end).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "", u.lid ? `until ${lname} is done` : ""].filter(Boolean);
   return { text: parts.join(" or "), ended: !!(byDate || byLes), why: byLes ? `${lname} is done` : byDate ? "the date passed" : "" };
 }
+// who may share a student or hand them off (Settings → People and permissions → Sharing students)
+const shareWho = () => (settingsOf().shareWho || {}).who || "own";
+const canShareStu = x => myRole() === "admin" || (shareWho() === "own" ? x.createdBy === ME : shareWho() === "chief" ? !!(school() || {}).canSyl : false);
+const shareWhoLine = () => shareWho() === "owner" ? "At your school, only an owner shares students and hands them off." : shareWho() === "chief" ? "At your school, the chief instructor decides who shares students and who teaches whom." : "";
 async function openShare(id) {
   const x = STUDENTS.find(y => y.id === id); if (!x) return;
   await refreshMembers();
-  const el = $("#shareBody"), canEdit = x.createdBy === ME || myRole() === "admin", sc = school();
+  const el = $("#shareBody"), canEdit = canShareStu(x), sc = school();
   let plan = null, ls = [];
   try { if (!NEED_UPDATE) { if (!SYL_LOADED) await loadSyllabi(); const pl0 = await loadPlans(x.id); const ap = activePlan(x.id, pl0), y = ap && SYLLABI.find(z => z.id === ap.yid); if (y) { plan = ap.data; ls = planLessons(y, plan); } } } catch (e) {}
   if (!canEdit) {
     const se = shareEnd(x, ME, plan, ls);
-    el.innerHTML = `<h3 style="font-size:24px">${esc(x.name)}</h3><p>${esc(who(x.createdBy))} is ${esc(x.name)}'s primary instructor and shared ${esc(x.name)} with you${se ? ` <b>${esc(se.text)}</b>` : ""}. You can grade lessons and see the dashboard; your work saves to the same record.${se ? " After that, the student drops off your list automatically; everything you graded stays in the record." : ""} Only ${esc(who(x.createdBy))} or a school admin can change who sees ${esc(x.name)}.</p><div class="row"><button class="btn" data-close>Close</button></div>`;
+    if (x.createdBy === ME) { el.innerHTML = `<h3 style="font-size:24px">Share or hand off ${esc(x.name)}</h3><p>You're ${esc(x.name)}'s primary instructor. ${esc(shareWhoLine())} Ask them if ${esc(x.name.split(" ")[0])} should be shared with another instructor or handed off.</p><div class="row" style="margin-top:12px"><button class="btn" data-close>Close</button></div>`; $("#shareDlg").classList.add("on"); el.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $("#shareDlg").classList.remove("on")); return; }
+    el.innerHTML = `<h3 style="font-size:24px">${esc(x.name)}</h3><p>${esc(who(x.createdBy))} is ${esc(x.name)}'s primary instructor and shared ${esc(x.name)} with you${se ? ` <b>${esc(se.text)}</b>` : ""}. You can grade lessons and see the dashboard; your work saves to the same record.${se ? " After that, the student drops off your list automatically; everything you graded stays in the record." : ""} ${shareWho() === "own" ? `Only ${esc(who(x.createdBy))} or a school admin can change who sees ${esc(x.name)}.` : esc(shareWhoLine())}</p><div class="row"><button class="btn" data-close>Close</button></div>`;
   } else {
     const list = MEMBERS.filter(m => m.user_id !== x.createdBy && TEACH(m)), open = ls.filter(l => !["done", "credit", "skip"].includes(((plan.L || {})[l.id] || {}).st));
     const D = { all: x.sharedAll, ids: new Set(x.sharedWith), until: JSON.parse(JSON.stringify(x.shareUntil || {})) };
@@ -16595,6 +16600,8 @@ const SET_EXTRA = [
     { k: "ckrGate.mode", l: "Booking a checkride when the checkride check isn't met", h: "The check covers hours, endorsements, knowledge test, medical and certificate.", o: [["ok", "Need the chief instructor's OK"], ["warn", "Warn only"], ["block", "Block it"]], def: "ok", owner: 1 },
     { k: "mock.stu", l: "Students can practice mock orals", h: "In the Practice tab, by ACS area.", o: [["ckr", "In checkride prep"], ["any", "Any time"], ["off", "Off"]], def: "ckr" },
     { k: "move.tellStu", l: "Tell the student when they move to another instructor", h: "", o: [[true, "Yes"], [false, "No"]], def: true }] },
+  { t: "Sharing students", w: "Who decides which instructors see a student, and who hands students to another instructor. Owners always can.", cat: "access", owner: 1, rows: [
+    { k: "shareWho.who", l: "Who can share students and hand them off", h: "Instructors who can't see the Share button are told who decides.", o: [["own", "Each instructor, for their own students"], ["chief", "Chief instructors and owners"], ["owner", "Owners only"]], def: "own" }] },
   { t: "Moving students", w: "", cat: "access", owner: 1, rows: [
     { k: "moveWho.who", l: "Who can move students between instructors", h: "A handoff note goes with every move.", o: [["chief", "Chief instructors and owners"], ["office", "Chief instructors, owners and office"]], def: "chief" }] },
   { t: "Renters and instructors", w: "Renters book an instructor for a checkout, flight review, IPC or instruction from their own app.", cat: "renters", rows: [
