@@ -260,7 +260,11 @@
     if (!out.length) return null; const ok = bid && T("aircraft_oks").some(o => o.booking_id === bid && !o.refused);
     return { mode, ok: !!ok, items: out, msg: out.map(z => z.msg).join(" "), tail }; };
   const awTell = (sc, acId, b, res, u) => DB.members.filter(m => m.school_id === sc && m.active !== false && m.user_id !== u && (m.role === "admin" || m.role === "maintenance" || (m.also || []).includes("maintenance"))).forEach(m => notify(sc, m.user_id, "aircraft", res.mode === "ok" ? `${res.tail}: a booking needs your OK` : `${res.tail}: a booking runs past an inspection`, res.msg, { booking: b.id, aircraft: acId }, u));
-  const reqsMissing = pid => { const pp = T("people").find(x => x.id === pid); if (!pp) return []; const sc = DB.schools.find(x => x.id === pp.school_id); return (((sc || {}).settings || {}).renterReqs || []).filter(r => r.on !== false).filter(r => { const z = (pp.reqs || {})[r.k] || {}; return !(z.ok && (!z.exp || z.exp >= dayOfIso(now()))); }).map(r => r.label); };
+  // e-signatures (schema Part 93)
+  const agrOf = sc => (((DB.schools.find(x => x.id === sc) || {}).settings || {}).agreements || []).filter(a => a && a.id);
+  const agrApplies = (a, isStu, isRent) => a.who === "all" || (a.who === "students" && isStu) || (a.who === "renters" && isRent);
+  const agrSigned = pid => { const pp = T("people").find(x => x.id === pid); if (!pp) return false; const uid = pp.user_id || (T("renter_accounts").find(r => r.person_id === pid) || {}).user_id, L = agrOf(pp.school_id).filter(a => a.who === "renters" || a.who === "all"); return L.length > 0 && L.every(a => T("agreement_signatures").some(g => g.user_id === uid && g.agreement_id === a.id && g.version === a.version)); };
+  const reqsMissing = pid => { const pp = T("people").find(x => x.id === pid); if (!pp) return []; const sc = DB.schools.find(x => x.id === pp.school_id); return (((sc || {}).settings || {}).renterReqs || []).filter(r => r.on !== false).filter(r => !(r.k === "agreement" && agrSigned(pid))).filter(r => { const z = (pp.reqs || {})[r.k] || {}; return !(z.ok && (!z.exp || z.exp >= dayOfIso(now()))); }).map(r => r.label); };
   const SELF_F = ["name", "nickname", "birthday", "email", "phone", "phone2", "address", "emergency", "billing"], ALL_F = [...SELF_F, "other", "tags", "status"];
   const cardRx = /(\d[ -]?){13,19}/;
   const personFor = (s, by) => { if (T("people").some(x => x.student_id === s.id)) return; T("people").push({ id: id(), school_id: s.school_id, student_id: s.id, user_id: null, name: s.name, nickname: "", birthday: null, email: "", phone: "", phone2: "", address: {}, emergency: {}, billing: {}, other: "", tags: ["Student"], status: s.archived ? "former" : "active", needs_check: [], locked: [], created_by: by, created_at: now(), updated_by: by, updated_at: now() }); };
@@ -403,6 +407,7 @@
       case "renter_accounts": return r.user_id === u || isOffice(u, r.school_id);
       case "renter_invites": return isOffice(u, r.school_id);
       case "sponsors": return isOffice(u, r.school_id) || r.user_id === u;
+      case "agreement_signatures": return r.user_id === u || isOffice(u, r.school_id);
       case "sponsor_links": case "sponsor_invites": return isOffice(u, r.school_id);
       case "office_requests": return isOffice(u, r.school_id) || r.person_id === myPerson(u);
       case "notifications": return r.user_id === u;
@@ -1221,6 +1226,16 @@
           if (l.show.holds) o.holds = holdsOf(st.id, null).map(({ by, by_name, ...h }) => h);
           return o; }).filter(Boolean).sort((x, y) => String(x.name).localeCompare(String(y.name)));
         return ok({ name: sp.name, kind: sp.kind, school: (DB.schools.find(x => x.id === sp.school_id) || {}).name || "", students: out }); }
+      case "my_agreements": { const sc = acct(u).school_id || renterSchool(u); if (!sc) return ok([]); const isStu = !!acct(u).student_id, isRent = !!rentAcct(u).person_id;
+        return ok(agrOf(sc).filter(a => agrApplies(a, isStu, isRent)).map(a => { const g = T("agreement_signatures").filter(z => z.user_id === u && z.agreement_id === a.id && z.version === a.version).pop(); return { id: a.id, title: a.title, doc: a.doc || null, text: a.text || "", version: a.version, signed: !!g, signed_at: g ? g.signed_at : null, name: g ? g.typed_name : null }; })); }
+      case "sign_agreement": { const sc = acct(u).school_id || renterSchool(u); if (!sc) return err("Not allowed"); const ag = agrOf(sc).find(z => z.id === a.p_agreement); if (!ag) return err("That agreement isn't there any more. Refresh and try again.");
+        if (!agrApplies(ag, !!acct(u).student_id, !!rentAcct(u).person_id)) return err("Not allowed"); const nm = String(a.p_name || "").trim().slice(0, 120); if (nm.length < 2) return err("Type your full name to sign.");
+        const g = { id: id(), school_id: sc, agreement_id: ag.id, version: ag.version, title: ag.title, doc_id: ag.doc || null, body_text: ag.text || null, user_id: u, person_id: myPerson(u) || null, student_id: acct(u).student_id || null, typed_name: nm, signature: a.p_sig || null, signed_at: now(), ip: "203.0.113.7 (test)", user_agent: navigator.userAgent.slice(0, 200) };
+        T("agreement_signatures").push(g); save(); return ok(g.id); }
+      case "agreements_for": { const pp = T("people").find(x => x.id === a.p_person); if (!pp || !isOffice(u, pp.school_id)) return err("Not allowed"); const uid = pp.user_id || (T("student_accounts").find(z => z.student_id === pp.student_id) || {}).user_id || (T("renter_accounts").find(z => z.person_id === pp.id) || {}).user_id;
+        const isStu = !!pp.student_id && (pp.tags || []).some(t => /student/i.test(t)), isRent = renterTagged(pp.id) || T("renter_accounts").some(z => z.person_id === pp.id);
+        return ok(agrOf(pp.school_id).filter(z => agrApplies(z, isStu, isRent)).map(z => { const L = T("agreement_signatures").filter(g => g.user_id === uid && g.agreement_id === z.id).sort((x, y) => (x.version === z.version) - (y.version === z.version) || String(x.signed_at).localeCompare(String(y.signed_at))), g = L.pop();
+          return { id: z.id, title: z.title, version: z.version, current: !!g && g.version === z.version, sig: g ? { id: g.id, name: g.typed_name, signature: g.signature, at: g.signed_at, ip: g.ip, agent: g.user_agent, version: g.version, doc: g.doc_id, text: g.body_text } : null }; })); }
       case "redeem_renter_invite": { const c = String(a.p_code || "").toUpperCase().replace(/[^A-Z0-9]/g, ""), i = T("renter_invites").find(x => x.code === c);
         if (!i) return err("That invite link isn't valid. Ask the office for a new one."); if (i.used_by && i.used_by !== u) return err("That invite link has already been used. Ask the office for a new one."); if (i.expires_at < now()) return err("That invite link has expired (they last 7 days). Ask the office for a new one.");
         if (DB.members.some(m => m.user_id === u)) return err("This is a staff account. Sign up with a different email to rent."); if (acct(u).student_id) return err("This is a student account. Ask the office to book rentals for you, or sign up with a different email.");

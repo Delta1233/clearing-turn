@@ -9830,3 +9830,100 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.can_do(uuid, text) from public, anon;
 grant execute on function public.can_do(uuid, text) to authenticated;
+
+-- =====================================================================================
+-- Part 93: e-signatures. The owner sets up agreements (rental agreement, waivers) in settings.agreements:
+-- [{ id, title, who: renters|students|all, doc (documents.id) or text, version }]. A student or renter signs in the app
+-- (typed full name, optional drawn signature, "I agree"); each signature keeps who, when, from where and the exact
+-- version, and can never be edited or deleted. A new version of an agreement has to be signed again.
+-- =====================================================================================
+create table if not exists public.agreement_signatures (
+  id           uuid primary key default gen_random_uuid(),
+  school_id    uuid not null references public.schools(id) on delete cascade,
+  agreement_id text not null check (char_length(agreement_id) <= 40),
+  version      text not null check (char_length(version) <= 40),
+  title        text not null check (char_length(title) <= 120),
+  doc_id       uuid,
+  body_text    text check (body_text is null or char_length(body_text) <= 20000),
+  user_id      uuid not null default auth.uid(),
+  person_id    uuid,
+  student_id   uuid,
+  typed_name   text not null check (char_length(typed_name) between 2 and 120),
+  signature    text check (signature is null or (char_length(signature) <= 120000 and signature like 'data:image/png;base64,%')),
+  signed_at    timestamptz not null default now(),
+  ip           text,
+  user_agent   text check (user_agent is null or char_length(user_agent) <= 400)
+);
+create index if not exists agreement_signatures_who on public.agreement_signatures (school_id, user_id, agreement_id);
+alter table public.agreement_signatures enable row level security;
+revoke all on public.agreement_signatures from anon;
+revoke insert, update, delete on public.agreement_signatures from authenticated;
+drop policy if exists agreement_signatures_read on public.agreement_signatures;
+create policy agreement_signatures_read on public.agreement_signatures for select to authenticated using (user_id = auth.uid() or public.is_office(school_id));
+
+-- the agreements that apply to the signed-in student or renter, with whether they've signed the current version
+create or replace function public.my_agreements() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare sc uuid := coalesce(public.student_school(), public.renter_school()); is_stu boolean := public.my_student() is not null; is_rent boolean := public.renter_school() is not null; out jsonb := '[]'::jsonb; a jsonb; s agreement_signatures;
+begin
+  if sc is null then return '[]'::jsonb; end if;
+  for a in select * from jsonb_array_elements(coalesce((select settings->'agreements' from schools where id = sc), '[]'::jsonb)) loop
+    if not ((a->>'who' = 'all') or (a->>'who' = 'students' and is_stu) or (a->>'who' = 'renters' and is_rent)) then continue; end if;
+    select * into s from agreement_signatures where school_id = sc and user_id = auth.uid() and agreement_id = a->>'id' and version = a->>'version' order by signed_at desc limit 1;
+    out := out || jsonb_build_array(jsonb_build_object('id', a->>'id', 'title', a->>'title', 'doc', a->>'doc', 'text', a->>'text', 'version', a->>'version', 'signed', s.id is not null, 'signed_at', s.signed_at, 'name', s.typed_name));
+  end loop;
+  return out;
+end $$;
+create or replace function public.sign_agreement(p_agreement text, p_name text, p_sig text) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare sc uuid := coalesce(public.student_school(), public.renter_school()); a jsonb; is_stu boolean := public.my_student() is not null; is_rent boolean := public.renter_school() is not null; nm text := left(trim(coalesce(p_name, '')), 120); hd jsonb; v_id uuid;
+begin
+  if sc is null then raise exception 'Not allowed'; end if;
+  select x into a from jsonb_array_elements(coalesce((select settings->'agreements' from schools where id = sc), '[]'::jsonb)) x where x->>'id' = p_agreement limit 1;
+  if a is null then raise exception 'That agreement isn''t there any more. Refresh and try again.'; end if;
+  if not ((a->>'who' = 'all') or (a->>'who' = 'students' and is_stu) or (a->>'who' = 'renters' and is_rent)) then raise exception 'Not allowed'; end if;
+  if char_length(nm) < 2 then raise exception 'Type your full name to sign.'; end if;
+  if p_sig is not null and (char_length(p_sig) > 120000 or p_sig not like 'data:image/png;base64,%') then raise exception 'That signature didn''t save. Try drawing it again.'; end if;
+  begin hd := current_setting('request.headers', true)::jsonb; exception when others then hd := null; end;
+  insert into agreement_signatures (school_id, agreement_id, version, title, doc_id, body_text, person_id, student_id, typed_name, signature, ip, user_agent)
+  values (sc, a->>'id', a->>'version', left(coalesce(a->>'title', 'Agreement'), 120), nullif(a->>'doc', '')::uuid, nullif(a->>'text', ''), public.my_person(), public.my_student(), nm, p_sig,
+    left(split_part(coalesce(hd->>'x-forwarded-for', hd->>'x-real-ip', ''), ',', 1), 60), left(coalesce(hd->>'user-agent', ''), 400))
+  returning id into v_id;
+  return v_id;
+end $$;
+-- the office's view for one person: every agreement that applies, signed or not, with the signature records
+create or replace function public.agreements_for(p_person uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare pp people; uid uuid; is_stu boolean; is_rent boolean; out jsonb := '[]'::jsonb; a jsonb; s agreement_signatures;
+begin
+  select * into pp from people where id = p_person;
+  if pp.id is null or not public.is_office(pp.school_id) then raise exception 'Not allowed'; end if;
+  uid := coalesce(pp.user_id, (select user_id from student_accounts where student_id = pp.student_id limit 1));
+  is_stu := pp.student_id is not null and exists (select 1 from students where id = pp.student_id and not coalesce(archived, false));
+  is_rent := exists (select 1 from renter_accounts where person_id = pp.id) or public.is_renter_tagged(pp.id);
+  for a in select * from jsonb_array_elements(coalesce((select settings->'agreements' from schools where id = pp.school_id), '[]'::jsonb)) loop
+    if not ((a->>'who' = 'all') or (a->>'who' = 'students' and is_stu) or (a->>'who' = 'renters' and is_rent)) then continue; end if;
+    select * into s from agreement_signatures where school_id = pp.school_id and user_id = uid and agreement_id = a->>'id' order by (version = a->>'version') desc, signed_at desc limit 1;
+    out := out || jsonb_build_array(jsonb_build_object('id', a->>'id', 'title', a->>'title', 'version', a->>'version', 'current', s.id is not null and s.version = a->>'version',
+      'sig', case when s.id is null then null else jsonb_build_object('id', s.id, 'name', s.typed_name, 'signature', s.signature, 'at', s.signed_at, 'ip', s.ip, 'agent', s.user_agent, 'version', s.version, 'doc', s.doc_id, 'text', s.body_text) end));
+  end loop;
+  return out;
+end $$;
+-- a renter's "Signed rental agreement" requirement is met by signing every agreement meant for renters
+create or replace function public.agreements_signed(p_person uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  with pp as (select p.*, coalesce(p.user_id, (select user_id from renter_accounts where person_id = p.id limit 1)) as uid from people p where p.id = p_person),
+  ag as (select x from pp join schools s on s.id = pp.school_id, jsonb_array_elements(coalesce(s.settings->'agreements', '[]'::jsonb)) x where x->>'who' in ('renters', 'all'))
+  select exists (select 1 from ag) and not exists (select 1 from ag, pp where not exists (select 1 from agreement_signatures g where g.school_id = pp.school_id and g.user_id = pp.uid and g.agreement_id = ag.x->>'id' and g.version = ag.x->>'version'));
+$$;
+create or replace function public.renter_reqs_missing(p_person uuid) returns text[]
+language sql stable security definer set search_path = public as $$
+  select coalesce(array(
+    select r->>'label' from people p join schools sc on sc.id = p.school_id, jsonb_array_elements(coalesce(sc.settings->'renterReqs', '[]'::jsonb)) r
+    where p.id = p_person and coalesce((r->>'on')::boolean, true)
+      and not (r->>'k' = 'agreement' and public.agreements_signed(p.id))
+      and not (coalesce((p.reqs->(r->>'k')->>'ok')::boolean, false)
+               and (coalesce(p.reqs->(r->>'k')->>'exp', '') !~ '^\d{4}-\d{2}-\d{2}$' or (p.reqs->(r->>'k')->>'exp')::date >= current_date))), '{}');
+$$;
+revoke all on function public.my_agreements(), public.sign_agreement(text, text, text), public.agreements_for(uuid), public.agreements_signed(uuid) from public, anon;
+grant execute on function public.my_agreements(), public.sign_agreement(text, text, text), public.agreements_for(uuid) to authenticated;
