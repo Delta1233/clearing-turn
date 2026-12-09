@@ -19691,8 +19691,6 @@ mapObs.observe($("#map"));
   if ("serviceWorker" in navigator && !(window.CKR_CONFIG && CKR_CONFIG.demo) && (location.protocol === "https:" || window.__CKR_SW)) navigator.serviceWorker.register("sw.js").catch(() => {});
   show();
 })();
-// automated tests only: active when the test harness sets window.__CKR_TEST before load
-if (window.__CKR_TEST === true) window.__ckrEval = src => eval(src);
 }
 </script>
 <script>
