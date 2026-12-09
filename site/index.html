@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Clearing Turn</title>
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#131920" media="(prefers-color-scheme: dark)">
+<script>try{if(JSON.parse(localStorage.getItem("ckr:bigtext")||"false"))document.documentElement.classList.add("bigtext")}catch(e){}</script>
 <script>(function(){try{var t=JSON.parse(localStorage.getItem("ckr:theme")||"null");}catch(e){t=null}if(t!=="light"&&t!=="dark")t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";document.documentElement.setAttribute("data-theme",t);})();</script>
 <meta name="description" content="Private pilot mock checkride coach for flight instructors: scenario oral questions, grading, student progress and lesson weather.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -3114,6 +3115,7 @@ html body .stgrid>*{max-height:420px;overflow:auto;margin:0!important;min-width:
 .quietl{display:flex;flex-direction:column}.quietr{display:grid;grid-template-columns:84px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line,#e5e7eb)}.quietr:first-child{border-top:0}
 .quietd{font-size:13px;color:#92400e;background:#fffbeb;border-radius:8px;padding:6px 8px;text-align:center}.quietd b{font-size:20px;display:block;line-height:1}.quietd.bad{color:#991b1b;background:#fef2f2}
 .quietn{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.quietn .meta{flex-basis:100%}.quietnv{margin:8px 0 0}.ohquiet{margin-bottom:16px}
+html.bigtext body{zoom:1.15}
 </style>
 </head>
 <body>
@@ -3169,6 +3171,7 @@ html body .stgrid>*{max-height:420px;overflow:auto;margin:0!important;min-width:
       <a href="#h-fin"><b>Finances</b><span>The whole business on one page</span></a>
       <a href="#h-office"><b>Office and people</b><span>Directory, documents, requests</span></a>
       <a href="#h-ac"><b>Aircraft and maintenance</b><span>Inspections, squawks, holds</span></a>
+      <a href="#h-words"><b>Aviation words</b><span>Tach, Hobbs, 100-hour and more, in plain words</span></a>
       <a href="#h-safety"><b>Safety</b><span>Reports and the risk check</span></a>
       <a href="#h-weather"><b>Weather finder</b><span>Airports that suit the lesson</span></a>
       <a href="#h-setup"><b>Set-up and plans</b><span>Settings, roles and permissions</span></a>
@@ -3191,6 +3194,24 @@ html body .stgrid>*{max-height:420px;overflow:auto;margin:0!important;min-width:
         <li data-need="retention"><b>Why a student may quit.</b> Tap a name under Students who may quit to see what's driving the score, plus their holds and instructor notes, so you can tell whether there's a good reason before you call.</li>
         <li data-need="admin"><b>Plans.</b> School → Set-up → Plan shows what each plan includes. Every school is free while Clearing Turn is in testing.</li>
         <li><b>A tidier app.</b> A cleaner top bar, even spacing across every page, and this simpler Help page.</li>
+      </ul>
+    </section>
+
+    <section class="hsec" id="h-words">
+      <h3>Aviation words in plain words</h3>
+      <ul>
+        <li><b>Hobbs.</b> A meter that counts hours while the engine runs. Most schools bill by it.</li>
+        <li><b>Tach.</b> The engine's hour meter. It runs a little slower than the Hobbs and is what inspections are counted in.</li>
+        <li><b>100-hour inspection.</b> A required check every 100 tach hours for airplanes used for flight training or rented out. An airplane past it can't be flown.</li>
+        <li><b>Annual inspection.</b> A required check every 12 calendar months, for every airplane.</li>
+        <li><b>Squawk.</b> A problem a pilot found with an airplane. Some ground the airplane until maintenance clears them.</li>
+        <li><b>AD (airworthiness directive).</b> A required repair or check the FAA orders for a type of airplane or engine.</li>
+        <li><b>Currency.</b> Whether a pilot is up to date to fly or carry passengers: flight review, medical and recent landings.</li>
+        <li><b>Endorsement.</b> An instructor's written sign-off that a student may do something, such as fly solo or take a checkride.</li>
+        <li><b>Checkride.</b> The final practical test with an examiner for a certificate or rating.</li>
+        <li><b>Stage check.</b> A progress check by another instructor before the student moves on.</li>
+        <li><b>Part 61 and Part 141.</b> The two FAA rule sets for flight training. Part 141 schools follow an approved course with set stage checks.</li>
+        <li><b>Discovery flight.</b> A short first flight for someone thinking about lessons.</li>
       </ul>
     </section>
 
@@ -10875,13 +10896,13 @@ function openUserMenu() { const b = $("#userBtn"); if (!b) return; if ($("#userM
   const m = document.createElement("div"); m.id = "userMenu"; m.className = "usermenu"; m.setAttribute("role", "menu");
   m.innerHTML = `<div class="umhead"><span class="uav big">${esc(uInit(u.name))}</span><span><b>${esc(u.name || "You")}</b><span class="meta">${esc([u.role, u.where].filter(Boolean).join(" · "))}</span></span></div>
     ${umExtra(u)}<div class="umsec">${item("profile", u.kind === "staff" ? "My profile" : "My info", ICO.person || "")}${u.kind === "staff" ? item("mysettings", "My settings", "") : ""}${u.kind === "staff" && tcNeeded() ? item("timecard", "My time card", "") : u.kind === "staff" && school() && !caps().admin && (caps().office || caps().maint) && !isLite() ? item("workhrs", "Log my work hours", "") : ""}${u.kind === "staff" && school() && (caps().admin || anySet()) ? item("settings", "School settings", "") : ""}${u.kind === "staff" ? item("help", "Help", "") : ""}</div>
-    <div class="umsec"><span class="umk">App settings</span>${u.kind !== "staff" ? `<button type="button" role="menuitem" data-um="cal"><span>Calendar sync</span></button>` : ""}${sw("dark", "Night mode", dark)}${sw("simple", "Simple view", simple)}${sw("clock24", "24-hour time", use24())}</div>
+    <div class="umsec"><span class="umk">App settings</span>${u.kind !== "staff" ? `<button type="button" role="menuitem" data-um="cal"><span>Calendar sync</span></button>` : ""}${sw("dark", "Night mode", dark)}${sw("simple", "Simple view", simple)}${sw("clock24", "24-hour time", use24())}${sw("bigtext", "Larger text", document.documentElement.classList.contains("bigtext"))}</div>
     <div class="umsec">${item("out", "Sign out", "")}</div>`;
   document.body.appendChild(m); const r = b.getBoundingClientRect(); m.style.top = Math.round(r.bottom + 8) + "px"; m.style.right = Math.max(8, Math.round(innerWidth - r.right)) + "px";
   b.setAttribute("aria-expanded", "true");
   m.querySelectorAll("[data-umact]").forEach(x => x.onclick = () => { closeUserMenu(); if (x.dataset.umact === "ask") openStuAsk(); else { const sb = $("#safetyBtn"); if (sb) sb.click(); } });
   m.querySelectorAll("[data-umgo]").forEach(x => x.onclick = () => { const g = x.dataset.umgo; if (g === "staff") store.set("ckr:viewAs", "staff"); else store.set("ckr:as2", g); location.hash = ""; location.reload(); });
-  m.querySelectorAll("[data-umsw]").forEach(x => x.onchange = () => { if (x.dataset.umsw === "dark") setTheme(x.checked ? "dark" : "light"); else if (x.dataset.umsw === "clock24") { store.set("ckr:clock24", x.checked); try { if (SB && ME) SB.auth.updateUser({ data: { clock24: x.checked } }); } catch (e) {} bkToast(x.checked ? "Times now show as 15:00." : "Times now show as 3:00 PM."); try { if (STU) renderStudentApp(); else if (RENT) renderRenterApp(); else show(); } catch (e) {} } else setSimple(x.checked);
+  m.querySelectorAll("[data-umsw]").forEach(x => x.onchange = () => { if (x.dataset.umsw === "dark") setTheme(x.checked ? "dark" : "light"); else if (x.dataset.umsw === "bigtext") { document.documentElement.classList.toggle("bigtext", x.checked); store.set("ckr:bigtext", x.checked); } else if (x.dataset.umsw === "clock24") { store.set("ckr:clock24", x.checked); try { if (SB && ME) SB.auth.updateUser({ data: { clock24: x.checked } }); } catch (e) {} bkToast(x.checked ? "Times now show as 15:00." : "Times now show as 3:00 PM."); try { if (STU) renderStudentApp(); else if (RENT) renderRenterApp(); else show(); } catch (e) {} } else setSimple(x.checked);
     // keep the menu open after a switch, even if the page redrew under it
     setTimeout(() => { if (!$("#userMenu")) openUserMenu(); }, 0); });
   m.querySelectorAll("[data-um]").forEach(x => x.onclick = async () => { const k = x.dataset.um; closeUserMenu();
@@ -11471,10 +11492,12 @@ async function fillStuTime(body, v) { const t = [...body.querySelectorAll(".stat
   const n = t.querySelector(".statn"), sub = t.querySelector(".stats"); if (n) n.textContent = fmtH(T.total); if (sub) sub.textContent = ((v || {}).ratingKey === "instrument" ? `${fmtH((v.hours || {}).inst || T.inst)} instrument` : `${fmtH(T.solo)} solo · ${fmtH(T.xc)} cross-country`) + (T.waiting ? ` · ${fmtH(T.waiting)} waiting` : ""); }
 /* ---------- Holds the person can see and clear (Fix 2) ----------
    my_holds: the signed-in student's or renter's active holds, each with its type, the sentence they see and how to clear it */
+// what the person on hold reads: without the amount when the owner turns that off (Settings, Holds)
+const holdSay = t => ((settingsOf().holdShow || {}).amt === "off" ? String(t || "").replace(/\s*\(\$[\d,]+(\.\d+)?\)/g, "") : String(t || ""));
 const HOLD_T = { billing: "Billing", training: "Training", documents: "Documents", manual: "Other" };
 async function myHolds() { try { const { data, error } = await SB.rpc("my_holds"); return error ? [] : (data || []); } catch (e) { return []; } }
 function holdBanHtml(L) { if (!L || !L.length) return ""; const h = L[0], bill = L.some(z => z.type === "billing"), docs = L.some(z => z.type === "documents");
-  return `<div class="holdban" role="status"><div class="hbt"><b>${esc(h.sentence)}</b> <span>${esc(h.clear || "")}</span>${L.length > 1 ? `<span class="meta">${L.slice(1).map(z => esc(z.sentence.replace(/^You're on hold: /, "Also: "))).join(" ")}</span>` : ""}${h.until ? `<span class="meta">Until ${esc(fmtD(h.until))}.</span>` : ""}</div>
+  return `<div class="holdban" role="status"><div class="hbt"><b>${esc(holdSay(h.sentence))}</b> <span>${esc(h.clear || "")}</span>${L.length > 1 ? `<span class="meta">${L.slice(1).map(z => esc(holdSay(z.sentence).replace(/^You're on hold: /, "Also: "))).join(" ")}</span>` : ""}${h.until ? `<span class="meta">Until ${esc(fmtD(h.until))}.</span>` : ""}</div>
     <div class="hbb">${bill ? `<button type="button" class="btn pri xs" data-hb="pay">How to pay</button><button type="button" class="btn xs" data-hb="paid">I paid another way</button>` : ""}${docs ? `<button type="button" class="btn ${bill ? "" : "pri "}xs" data-hb="docs">My documents</button>` : ""}<button type="button" class="btn ghost xs" data-hb="ask">Ask the office</button></div></div>`; }
 function bindHoldBan(el, L) { el.querySelectorAll("[data-hb]").forEach(b => b.onclick = () => { const k = b.dataset.hb; if (k !== "ask" && b.closest("#shareDlg")) $("#shareDlg").classList.remove("on");
     if (k === "ask") return openStuAsk({ group: L.some(z => z.type === "billing") ? "money" : "training", kind: L.some(z => z.type === "billing") ? "billing" : "question", note: "About my hold: " + (L[0].reason || "") });
@@ -11650,7 +11673,7 @@ async function stuSoloDue() { if (!STU || !soloEndorsed()) return []; try { cons
   return (data || []).filter(b => b.status === "booked" && b.aircraft_id && b.starts <= now0 && b.ends >= lo).sort((a, b) => a.starts.localeCompare(b.starts)); } catch (e) { return []; } }
 // My actions: everything waiting on the student, each line opening where it's done
 async function fillStuActs(body, v) { const box = body.querySelector("#stuActs .oflist"), tile = body.querySelector("#stuActT"), gt = body.querySelector("#uGoTo"); if (!box) return; const L = [], go = k => () => { STU_TAB = k; renderStudentApp(); scrollTo(0, 0); };
-  try { const H = await myHolds(); H.forEach(h => L.push({ t: h.sentence.replace(/^You're on hold: /, "On hold: "), sub: h.clear, sev: "red", go: h.type === "billing" ? go("account") : h.type === "documents" ? go("docs") : null })); } catch (e) {}
+  try { const H = await myHolds(); H.forEach(h => L.push({ t: holdSay(h.sentence).replace(/^You're on hold: /, "On hold: "), sub: h.clear, sev: "red", go: h.type === "billing" ? go("account") : h.type === "documents" ? go("docs") : null })); } catch (e) {}
   try { const due = await stuSoloDue(); if (due.length) L.push({ t: `Enter your solo time${due.length === 1 ? "" : "s"} (${due.length})`, sub: "Hobbs and tach for your solo flights", go: () => { const z = due[0]; openRentFlight({ booking_id: z.id, aircraft_id: z.aircraft_id, starts: z.starts, ends: z.ends, tail: z.tail || "" }, true); } }); } catch (e) {}
   { const n = stuHwLeft(v); if (n) L.push({ t: `Homework: ${n} to do`, sub: "From your instructor", go: go("homework") }); }
   if (v.next && v.next.date && v.next.date <= addDays(today(), 2)) L.push({ t: `Get ready for ${fmtD(v.next.date)}: ${(v.next.code ? v.next.code + " " : "") + v.next.title}`, sub: "What to study and bring", go: go("upcoming") });
@@ -13139,7 +13162,7 @@ async function holdRequestPopup(onlyId) {
   const c = caps(), hq = (settingsOf().holdWho || {}).reqTo || "any", meChief = !!(school() || {}).canSyl && !c.admin && !c.office, chiefH = hq === "chief" && meChief && canHoldMe();
   if (!(c.office || c.maint || chiefH) || $("#shareDlg").classList.contains("on")) return;
   // student hold requests go where the owner says: owner and office (default), the owner, the office, or the chief instructor
-  const mineToDecide = r => r.target !== "student" ? (c.office || r.kind === "maintenance") : hq === "owner" ? c.admin : hq === "office" ? (c.office && !c.admin) || (c.admin && !MEMBERS.some(m => m.active !== false && (m.role === "office" || (m.also || []).includes("office")))) : hq === "chief" ? chiefH || (c.admin && !MEMBERS.some(m => m.active !== false && m.can_edit_syllabus)) : c.office;
+  const mineToDecide = r => r.target !== "student" ? (r.kind === "maintenance" ? (c.maint || c.office || c.admin) : hq === "owner" ? c.admin : hq === "office" ? (c.office || (c.admin && !MEMBERS.some(m => m.active !== false && (m.role === "office" || (m.also || []).includes("office"))))) : (c.office || c.admin)) : hq === "owner" ? c.admin : hq === "office" ? (c.office && !c.admin) || (c.admin && !MEMBERS.some(m => m.active !== false && (m.role === "office" || (m.also || []).includes("office")))) : hq === "chief" ? chiefH || (c.admin && !MEMBERS.some(m => m.active !== false && m.can_edit_syllabus)) : c.office;
   await loadHolds(true); const pend = HREQ.filter(r => r.status === "pending" && mineToDecide(r) && (onlyId ? r.id === onlyId : !HRQ_SHOWN.has(r.id))); if (!pend.length) return;
   try { await loadAircraft(); if (!MEMBERS.length || !MEMBERS.some(m => m.user_id === pend[0].requested_by)) { const m = await memberQuery(school().id); if (!m.error) MEMBERS = m.data || []; } } catch (e) {} if ($("#shareDlg").classList.contains("on")) return;
   const r = pend[0]; HRQ_SHOWN.add(r.id); const a = r.aircraft_id && acList().find(z => z.dbId === r.aircraft_id), stuN = r.student_id ? ((OF.roster || []).find(z => z.student_id === r.student_id) || STUDENTS.find(z => z.id === r.student_id) || {}).name : "";
@@ -13157,7 +13180,11 @@ async function holdRequestPopup(onlyId) {
   $("#hqOk").onclick = () => go(true); $("#hqNo").onclick = () => go(false);
 }
 // airplane hold requests waiting on me (for the dashboard warnings)
-async function acHoldReqsMine() { const c = caps(); if (!(c.office || c.maint || c.admin)) return []; await loadHolds(); try { await loadAircraft(); } catch (e) {} return HREQ.filter(r => r.status === "pending" && r.target === "aircraft" && (c.office || c.admin || r.kind === "maintenance")); }
+async function acHoldReqsMine() { const c = caps(), hq = (settingsOf().holdWho || {}).reqTo || "any", chief = !!(school() || {}).canSyl && !c.admin && !c.office;
+  if (!(c.office || c.maint || c.admin)) return []; await loadHolds(); try { await loadAircraft(); } catch (e) {}
+  const offc = () => MEMBERS.some(m => m.active !== false && (m.role === "office" || (m.also || []).includes("office")));
+  const mine = r => r.kind === "maintenance" ? (c.maint || c.office || c.admin) : hq === "owner" ? c.admin : hq === "office" ? (c.office || (c.admin && !offc())) : (c.office || c.admin);
+  return HREQ.filter(r => r.status === "pending" && r.target === "aircraft" && mine(r)); }
 /* dashboard lines: answers to my requests, requests waiting, missed tach, open squawks */
 async function holdAlertsHtml() {
   if (!SB || !school()) return ""; await loadHolds(true); const c = caps(); let out = "";
@@ -16742,12 +16769,13 @@ const SET_EXTRA = [
   { t: "Fleet use", w: "How much of each day counts when the app works out how busy the airplanes are.", cat: "schedule", rows: [
     { k: "fleetDay", l: "A day for fleet use counts", h: "Open hours are used only when they're turned on above.", o: [["open", "Open hours (if set)"], ["12", "12 hours"], ["24", "24 hours"]], def: "open" }] },
   { t: "Holds", w: "Who can stop someone from booking, and for what. The person on hold is always told why and how to clear it.", cat: "money", rows: [
-    { k: "holdOld.days", l: "Also hold when a balance is older than", h: "Counts from the oldest unpaid bill.", o: [[0, "Off"], [15, "15 days"], [30, "30 days"], [60, "60 days"]], def: 0 }] },
+    { k: "holdOld.days", l: "Also hold when a balance is older than", h: "Counts from the oldest unpaid bill.", o: [[0, "Off"], [15, "15 days"], [30, "30 days"], [60, "60 days"]], def: 0 },
+    { k: "holdShow.amt", l: "The hold message shows the amount owed", h: "Off: they see that a payment is due, not how much. The amount stays on their Finances page.", o: [["on", "Yes"], ["off", "No"]], def: "on" }] },
   { t: "Document holds", w: "Stop bookings until the office has a person's medical, ID and certificates. They're told exactly what's missing.", cat: "training", rows: [
     { k: "holdDocs.mode", l: "Hold for missing or expired documents", h: "Medical, ID and certificates from the documents list.", o: [["off", "Off"], ["solo", "Solo and rentals only"], ["all", "All bookings"]], def: "off" }] },
   { t: "Who handles holds", w: "Who may put someone on hold or lift it, and where instructors' hold requests go.", cat: "access", owner: 1, rows: [
     { k: "holdWho.who", l: "Who can put someone on hold or lift it", h: "The owner always can.", o: [["office", "Owner and office"], ["chief", "Owner, office and chief instructors"], ["all", "Owner, office and all instructors"]], def: "office" },
-    { k: "holdWho.reqTo", l: "Hold requests from instructors go to", h: "", o: [["any", "Owner and office"], ["owner", "Owner"], ["office", "Office"], ["chief", "Chief instructor"]], def: "any" }] },
+    { k: "holdWho.reqTo", l: "Hold requests from instructors go to", h: "Student and airplane hold requests. Airplane requests set to the chief instructor go to the owner and office; maintenance requests go to maintenance.", o: [["any", "Owner and office"], ["owner", "Owner"], ["office", "Office"], ["chief", "Chief instructor"]], def: "any" }] },
   { t: "Instructor notes", w: "Every note has an audience the writer picks: the student, instructors only, or instructors and the office.", cat: "training", rows: [
     { k: "notes.def", l: "New instructor notes start as", h: "The writer can change it on each note.", o: [["auto", "Automatic: good news to the student, the rest instructors only"], ["ins", "Instructors only"], ["student", "Student"], ["staff", "Instructors and office"]], def: "auto" }] },
   { t: "Who reads instructor notes", w: "", cat: "access", owner: 1, rows: [
@@ -18688,7 +18716,7 @@ function fillRentMine(box) { if (!box || !RENT) return; const mine = (RENT.busy 
   box.querySelectorAll("[data-rcx2]").forEach(b => b.onclick = async () => { if (!confirm2(b, "Tap again to cancel")) return; const { error } = await SB.rpc("renter_cancel", { p_booking: b.dataset.rcx2 }); if (error) return alertMsg(errText(error)); bkToast("Cancelled."); renderRenterApp(); }); }
 // the renter's Action items: holds, flights to finish, what they owe, answers they're waiting on, and the next flight
 async function fillRentActs(el, mine, tl) { const box = el.querySelector("#rentActs .oflist"), tile = el.querySelector("#rentActT"); if (!box) return; const L = [], goTab = k => () => { RENT.tab = k; RENT.cal = k === "book" ? (RENT.cal || { from: RENT.day || today() }) : null; renderRenterApp(); scrollTo(0, 0); };
-  try { (await myHolds()).forEach(h => L.push({ t: h.sentence.replace(/^You're on hold: /, "On hold: "), sub: h.clear, sev: "red", go: h.type === "billing" ? goTab("fin") : h.type === "documents" ? goTab("docs") : null })); } catch (e) {}
+  try { (await myHolds()).forEach(h => L.push({ t: holdSay(h.sentence).replace(/^You're on hold: /, "On hold: "), sub: h.clear, sev: "red", go: h.type === "billing" ? goTab("fin") : h.type === "documents" ? goTab("docs") : null })); } catch (e) {}
   try { const { data: st } = await SB.rpc("renter_status"); ((st || {}).toFinish || []).forEach(z => L.push({ t: `Finish your flight ${fmtD(dayOf(z.starts))}${z.tail ? " in " + z.tail : ""}`, sub: "Enter the Hobbs and tach", quick: [["Finish", async () => openRentFlight(z)]], go: () => openRentFlight(z) })); } catch (e) {}
   try { const { data: d } = await SB.rpc("my_renter_statement"); const bal = Math.round((+(d || {}).balance || 0) * 100) / 100; if (bal > 0.005) L.push({ t: `You owe ${money(bal)}`, sub: "Pay in Finances", go: goTab("fin") }); } catch (e) {}
   try { (await rentPending()).slice(0, 3).forEach(p => L.push({ t: `Waiting for an instructor: ${(p.meta || {}).for || "a flight"}${(p.meta || {}).starts ? ", " + fmtD(dayOf(p.meta.starts)) : ""}`, sub: "You'll get a notice when someone takes it", go: goTab("book") })); } catch (e) {}

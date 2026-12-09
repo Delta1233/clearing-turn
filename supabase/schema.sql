@@ -8677,7 +8677,7 @@ grant select on public.person_holds to authenticated;
 
 create or replace function public.holds_of(p_student uuid, p_person uuid) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
-declare pp people; st students; S jsonb; out jsonb := '[]'::jsonb; nh jsonb; ty text; why text; is_rent boolean; is_stu boolean;
+declare pp people; st students; S jsonb; out jsonb := '[]'::jsonb; nh jsonb; ty text; why text; is_rent boolean; is_stu boolean; showamt boolean;
   lim int; hf text; n int; bal numeric; oldest date; left_ numeric; r record; miss text[]; od int; dm text; amt text;
 begin
   if p_person is not null then select * into pp from people where id = p_person;
@@ -8709,11 +8709,11 @@ begin
   lim := coalesce(nullif(S->>'holdAfter', '')::int, 0); hf := coalesce(S->>'holdFor', ''); od := coalesce(nullif(S->'holdOld'->>'days', '')::int, 0);
   if st.id is not null and ((hf = 'students' and is_stu) or (hf = 'renters' and is_rent) or (hf not in ('students', 'renters') and (is_stu or is_rent))) and (lim > 0 or od > 0) then
     bal := greatest(0, coalesce((select sum(amount) from charges where student_id = st.id and not voided), 0) - coalesce((select sum(amount) from payments where student_id = st.id and not voided), 0));
-    amt := '$' || to_char(bal, 'FM999999990.00');
+    amt := '$' || to_char(bal, 'FM999999990.00'); showamt := coalesce(S->'holdShow'->>'amt', 'on') <> 'off';
     n := case when lim > 0 then public.unpaid_flights(st.id) else 0 end;
     if lim > 0 and n >= lim then
       out := out || jsonb_build_array(jsonb_build_object('src', 'auto', 'type', 'billing', 'reason', n || ' unpaid flight' || case when n = 1 then '' else 's' end, 'amount', round(bal, 2), 'n', n, 'applies', 'all',
-        'sentence', 'You''re on hold: ' || n || ' unpaid flight' || case when n = 1 then '' else 's' end || ' (' || amt || ').', 'clear', 'Pay it to book again.'));
+        'sentence', 'You''re on hold: ' || n || ' unpaid flight' || case when n = 1 then '' else 's' end || case when showamt then ' (' || amt || ')' else '' end || '.', 'clear', 'Pay it to book again.'));
     elsif od > 0 and bal > 0.005 then
       left_ := bal; oldest := null;
       for r in select c.day, c.amount from charges c where c.student_id = st.id and not c.voided order by c.day desc loop
@@ -8721,7 +8721,7 @@ begin
       end loop;
       if oldest is not null and current_date - oldest > od then
         out := out || jsonb_build_array(jsonb_build_object('src', 'auto', 'type', 'billing', 'reason', 'a balance older than ' || od || ' days', 'amount', round(bal, 2), 'applies', 'all',
-          'sentence', 'You''re on hold: ' || amt || ' has been owed for more than ' || od || ' days.', 'clear', 'Pay it to book again.'));
+          'sentence', 'You''re on hold: ' || case when showamt then amt else 'a balance' end || ' has been owed for more than ' || od || ' days.', 'clear', 'Pay it to book again.'));
       end if;
     end if;
   end if;
