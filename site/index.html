@@ -3183,6 +3183,7 @@ html[lang="en"] #dhNeeds [class]::before{text-transform:capitalize}
       <a href="#h-office"><b>Office and people</b><span>Directory, documents, requests</span></a>
       <a href="#h-ac"><b>Aircraft and maintenance</b><span>Inspections, squawks, holds</span></a>
       <a href="#h-words"><b>Aviation words</b><span>Tach, Hobbs, 100-hour and more, in plain words</span></a>
+      <a href="#h-lang"><b>Another language</b><span>Use your browser's Translate</span></a>
       <a href="#h-safety"><b>Safety</b><span>Reports and the risk check</span></a>
       <a href="#h-weather"><b>Weather finder</b><span>Airports that suit the lesson</span></a>
       <a href="#h-setup"><b>Set-up and plans</b><span>Settings, roles and permissions</span></a>
@@ -3206,6 +3207,18 @@ html[lang="en"] #dhNeeds [class]::before{text-transform:capitalize}
         <li data-need="admin"><b>Plans.</b> School → Set-up → Plan shows what each plan includes. Every school is free while Clearing Turn is in testing.</li>
         <li><b>A tidier app.</b> A cleaner top bar, even spacing across every page, and this simpler Help page.</li>
       </ul>
+    </section>
+
+    <section class="hsec" id="h-lang">
+      <h3>Using the app in another language</h3>
+      <p>The app is written in English. Your phone or computer can translate it for you. People's names, tail numbers and airport codes stay as they are.</p>
+      <ul>
+        <li><b>Chrome (Android, Windows, Mac):</b> tap the Translate icon in the address bar, or the menu (⋮) and then Translate, and pick your language. Chrome can remember it for next time.</li>
+        <li><b>Safari (iPhone, iPad, Mac):</b> tap the "aA" button (on a Mac, the Translate icon in the address bar) and choose Translate to your language.</li>
+        <li><b>Edge:</b> click the Translate icon in the address bar and pick your language.</li>
+        <li><b>Using the installed app:</b> open the app in your browser to translate it.</li>
+      </ul>
+      <p class="meta">Translation is done by your browser, not by the school or Clearing Turn, and can get aviation words wrong. Chrome and Edge send the page's text to Google or Microsoft to translate it; Safari usually translates on your device. Lessons, checkride material and your logbook are meant to be read in English, as checkrides are given in English.</p>
     </section>
 
     <section class="hsec" id="h-words">
@@ -11553,6 +11566,14 @@ async function setLang(code, save) { code = LANGS.some(z => z[0] === code) ? cod
   if (!I18N.obs) { let q = [], t = 0; I18N.obs = new MutationObserver(ms => { if (I18N.busy) return; ms.forEach(m => { if (m.type === "characterData") q.push(m.target); else if (m.type === "attributes") q.push(m.target); else m.addedNodes.forEach(x => q.push(x)); }); if (!t) t = requestAnimationFrame(() => { t = 0; const L = q; q = []; L.forEach(x => { if (x.isConnected) i18nApply(x); }); }); });
     I18N.obs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "aria-label", "title"] }); } }
 i18nOk().catch(() => {}); try { const l0 = store.get("ckr:lang", ""); if (l0 && l0 !== "en") setTimeout(() => setLang(l0), 0); } catch (e) {}
+/* the browser's Translate: names, tail numbers and airport codes are marked translate="no" so they stay as they are */
+const NOTR_RX = /^(N[0-9][0-9A-Z]{1,4}|[A-Z]{3,4}|K[A-Z0-9]{3}|[A-Z]{3,4}[–-][A-Z]{3,4})$/;
+let NOTR_NAMES = null, NOTR_AT = 0;
+function notrNames() { if (NOTR_NAMES && Date.now() - NOTR_AT < 30000) return NOTR_NAMES; const L = new Set(); try { (STUDENTS || []).forEach(x => x.name && L.add(x.name)); (MEMBERS || []).forEach(m => m.display_name && L.add(m.display_name)); ((typeof DIR !== "undefined" && DIR.list) || []).forEach(p => p.name && L.add(p.name)); if (MYNAME) L.add(MYNAME); (acList() || []).forEach(a => a.tail && L.add(a.tail)); } catch (e) {} NOTR_NAMES = L; NOTR_AT = Date.now(); return L; }
+function notrMark(root) { if (!root || !root.querySelectorAll) return; const names = notrNames();
+  root.querySelectorAll("b, strong, span, a, button, td, h2, h3, h4, label, option").forEach(el => { if (el.childElementCount || el.hasAttribute("translate")) return; const t = (el.textContent || "").trim(); if (!t || t.length > 60) return; if (NOTR_RX.test(t) || names.has(t)) el.setAttribute("translate", "no"); });
+  root.querySelectorAll(".avatar, .uinit, [data-person] .pn, .dqn, .tname, input, textarea").forEach(el => el.setAttribute("translate", "no")); }
+{ let t = 0; new MutationObserver(() => { if (t) return; t = setTimeout(() => { t = 0; notrMark(document.body); }, 400); }).observe(document.documentElement, { childList: true, subtree: true }); }
 const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th"));
 const holdSay = t => ((settingsOf().holdShow || {}).amt === "off" ? String(t || "").replace(/\s*\(\$[\d,]+(\.\d+)?\)/g, "") : String(t || ""));
 const HOLD_T = { billing: "Billing", training: "Training", documents: "Documents", manual: "Other" };
