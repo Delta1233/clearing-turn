@@ -3123,6 +3123,7 @@ html.bigtext body{zoom:1.15}
 .ckrstrip{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.ckrchip{background:#eef2ff;border:1px solid #c7d2fe;color:#312e81;border-radius:999px;padding:4px 12px;font-size:13.5px}:root[data-theme=dark] .ckrchip{background:#1e1b4b;border-color:#3730a3;color:#c7d2fe}
 .duesbar{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid #c7d2fe;background:#eef2ff;border-radius:12px;padding:12px 14px;margin:0 0 14px}.duesbar.ok{background:transparent;border-color:var(--line,#e5e7eb)}.duesn{display:block;margin-top:2px}:root[data-theme=dark] .duesbar{background:#1e1b4b;border-color:#3730a3}
 .fratrow{display:grid;grid-template-columns:1fr 80px auto;gap:8px;align-items:center;margin:4px 0}.fratrow.gone{grid-template-columns:1fr auto}
+.umlang{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px}.umlang select{width:auto;min-height:32px;padding:2px 8px}html.rtl body{direction:rtl}
 </style>
 </head>
 <body>
@@ -3668,6 +3669,7 @@ async function afterSignIn(user) {
   if (await needMfaStep()) { MFA_USER = user; ready = true; showGate("mfa"); return; }
   ME = user.id; MYNAME = (user.user_metadata && user.user_metadata.name) || (user.email || "").split("@")[0];
   MYMETA = { ...(user.user_metadata || {}) }; try { loadSimple(MYMETA); } catch (e) {}
+  try { const ul = MYMETA.lang; if (ul && ul !== I18N.lang && LANGS.some(z => z[0] === ul)) setLang(ul); } catch (e) {}
   USER_NEW = !!(user.created_at && Date.now() - Date.parse(user.created_at) < 2 * 864e5);
   await loadSchools();
   const pending = store.get("ckr:join", "");
@@ -10912,12 +10914,13 @@ function openUserMenu() { const b = $("#userBtn"); if (!b) return; if ($("#userM
   const m = document.createElement("div"); m.id = "userMenu"; m.className = "usermenu"; m.setAttribute("role", "menu");
   m.innerHTML = `<div class="umhead"><span class="uav big">${esc(uInit(u.name))}</span><span><b>${esc(u.name || "You")}</b><span class="meta">${esc([u.role, u.where].filter(Boolean).join(" · "))}</span></span></div>
     ${umExtra(u)}<div class="umsec">${item("profile", u.kind === "staff" ? "My profile" : "My info", ICO.person || "")}${u.kind === "staff" ? item("mysettings", "My settings", "") : ""}${u.kind === "staff" && tcNeeded() ? item("timecard", "My time card", "") : u.kind === "staff" && school() && !caps().admin && (caps().office || caps().maint) && !isLite() ? item("workhrs", "Log my work hours", "") : ""}${u.kind === "staff" && school() && (caps().admin || anySet()) ? item("settings", "School settings", "") : ""}${u.kind === "staff" ? item("help", "Help", "") : ""}</div>
-    <div class="umsec"><span class="umk">App settings</span>${u.kind !== "staff" ? `<button type="button" role="menuitem" data-um="cal"><span>Calendar sync</span></button>` : ""}${sw("dark", "Night mode", dark)}${sw("simple", "Simple view", simple)}${sw("clock24", "24-hour time", use24())}${sw("bigtext", "Larger text", document.documentElement.classList.contains("bigtext"))}</div>
+    <div class="umsec"><span class="umk">App settings</span>${u.kind !== "staff" ? `<button type="button" role="menuitem" data-um="cal"><span>Calendar sync</span></button>` : ""}${sw("dark", "Night mode", dark)}${sw("simple", "Simple view", simple)}${sw("clock24", "24-hour time", use24())}${sw("bigtext", "Larger text", document.documentElement.classList.contains("bigtext"))}<label class="umlang"><span>Language</span><select id="umLang" class="f notr" aria-label="Language">${LANGS.map(([k, n]) => `<option value="${k}" ${I18N.lang === k ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>
     <div class="umsec">${item("out", "Sign out", "")}</div>`;
   document.body.appendChild(m); const r = b.getBoundingClientRect(); m.style.top = Math.round(r.bottom + 8) + "px"; m.style.right = Math.max(8, Math.round(innerWidth - r.right)) + "px";
   b.setAttribute("aria-expanded", "true");
   m.querySelectorAll("[data-umact]").forEach(x => x.onclick = () => { closeUserMenu(); if (x.dataset.umact === "ask") openStuAsk(); else { const sb = $("#safetyBtn"); if (sb) sb.click(); } });
   m.querySelectorAll("[data-umgo]").forEach(x => x.onclick = () => { const g = x.dataset.umgo; if (g === "staff") store.set("ckr:viewAs", "staff"); else store.set("ckr:as2", g); location.hash = ""; location.reload(); });
+  { const ul = m.querySelector("#umLang"); if (ul) ul.onchange = () => setLang(ul.value, true); }
   m.querySelectorAll("[data-umsw]").forEach(x => x.onchange = () => { if (x.dataset.umsw === "dark") setTheme(x.checked ? "dark" : "light"); else if (x.dataset.umsw === "bigtext") { document.documentElement.classList.toggle("bigtext", x.checked); store.set("ckr:bigtext", x.checked); } else if (x.dataset.umsw === "clock24") { store.set("ckr:clock24", x.checked); try { if (SB && ME) SB.auth.updateUser({ data: { clock24: x.checked } }); } catch (e) {} bkToast(x.checked ? "Times now show as 15:00." : "Times now show as 3:00 PM."); try { if (STU) renderStudentApp(); else if (RENT) renderRenterApp(); else show(); } catch (e) {} } else setSimple(x.checked);
     // keep the menu open after a switch, even if the page redrew under it
     setTimeout(() => { if (!$("#userMenu")) openUserMenu(); }, 0); });
@@ -11510,6 +11513,38 @@ async function fillStuTime(body, v) { const t = [...body.querySelectorAll(".stat
 /* ---------- Holds the person can see and clear (Fix 2) ----------
    my_holds: the signed-in student's or renter's active holds, each with its type, the sentence they see and how to clear it */
 // what the person on hold reads: without the amount when the owner turns that off (Settings, Holds)
+/* ---------- languages: each person picks theirs (their menu). The app's own words are translated on the screen from a
+   dictionary per language (i18n/<code>.json, written for the app, not machine translated). What people type (names,
+   notes, reasons) is never translated. Keys may hold # for any number and {x} for a name or other words. ---------- */
+const LANGS = [["en", "English"], ["es", "Español"], ["pt", "Português"], ["fr", "Français"], ["de", "Deutsch"], ["zh", "中文"], ["hi", "हिन्दी"], ["ar", "العربية"], ["ja", "日本語"], ["ko", "한국어"], ["vi", "Tiếng Việt"]];
+const I18N = { lang: "en", dict: null, rx: [], obs: null, seen: new WeakMap(), busy: false };
+const NUMRX = /\d+(?:[.,:/]\d+)*/g;
+function i18nPrep(d) { const dict = {}, rx = []; Object.entries(d || {}).forEach(([k, v]) => { if (typeof v !== "string" || !v) return; if (k.includes("{x}")) { const parts = k.split(/(\{x\}|#)/), names = []; const re = "^" + parts.map(p => p === "{x}" ? (names.push("x"), "(.+?)") : p === "#" ? (names.push("n"), "(\\d+(?:[.,:/]\\d+)*)") : p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("") + "$"; rx.push([new RegExp(re), names, v]); } else dict[k] = v; }); return { dict, rx }; }
+// words caught by {x} (a document name, a day) are translated too when the dictionary knows them, keeping a lowercase start
+function i18nX(x) { const d = I18N.dict; if (!x) return x; if (d[x] != null) return d[x]; const lo = I18N.lower || (I18N.lower = Object.fromEntries(Object.entries(d).map(([k, v]) => [k.toLowerCase(), v]))); const v = lo[x.toLowerCase()]; if (v == null) return x; return /^[a-z]/.test(x) ? v.charAt(0).toLocaleLowerCase(I18N.lang) + v.slice(1) : v; }
+function i18nTr(t) { const s = String(t).replace(/\s+/g, " ").trim(); if (!s || !/[A-Za-z]/.test(s)) return null; const d = I18N.dict; if (d[s] != null) return d[s];
+  const k = s.replace(NUMRX, "#"); if (k !== s && d[k] != null) { const nums = s.match(NUMRX) || []; let i = 0; return d[k].replace(/#/g, () => nums[i++] ?? "#"); }
+  for (const [re, names, v] of I18N.rx) { const m = re.exec(s); if (!m) continue; let xi = 0, ni = 0; const xs = [], ns = []; names.forEach((nm, j) => (nm === "x" ? xs : ns).push(m[j + 1])); return v.replace(/\{x\}|#/g, z => z === "#" ? (ns[ni++] ?? "#") : i18nX(xs[xi++] ?? "")); }
+  return null; }
+const I18N_SKIP = "script,style,textarea,code,pre,[contenteditable],.notr,#demoBar,.demobar";
+function i18nNode(n) { const p = n.parentElement; if (!p || p.closest(I18N_SKIP)) return; const v = n.nodeValue, was = I18N.seen.get(n); if (was && was.t === v) return; const tr = i18nTr(v); if (tr == null) return;
+  const lead = v.match(/^\s*/)[0], trail = v.match(/\s*$/)[0], out = lead + tr + trail; I18N.seen.set(n, { o: v, t: out }); if (out !== v) n.nodeValue = out; }
+function i18nAttrs(el) { ["placeholder", "aria-label", "title"].forEach(a => { const v = el.getAttribute && el.getAttribute(a); if (!v || el.dataset["i18n" + a.replace("-", "")] === v) return; const tr = i18nTr(v); if (tr != null && tr !== v) { el.setAttribute(a, tr); el.dataset["i18n" + a.replace("-", "")] = tr; } }); }
+function i18nApply(root) { if (!I18N.dict || !root) return; I18N.busy = true; try { if (root.nodeType === 3) { i18nNode(root); return; } const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; const L = []; while ((n = w.nextNode())) L.push(n); L.forEach(i18nNode);
+  if (root.querySelectorAll) { if (root.matches && root.matches("[placeholder],[aria-label],[title]")) i18nAttrs(root); root.querySelectorAll("[placeholder],[aria-label],[title]").forEach(i18nAttrs); } } finally { I18N.busy = false; } }
+async function setLang(code, save) { code = LANGS.some(z => z[0] === code) ? code : "en"; const prev = I18N.lang; I18N.lang = code; store.set("ckr:lang", code);
+  document.documentElement.lang = code; document.documentElement.dir = code === "ar" ? "rtl" : "ltr"; document.documentElement.classList.toggle("rtl", code === "ar");
+  if (save) { try { if (SB && ME) SB.auth.updateUser({ data: { lang: code } }); } catch (e) {} }
+  // dates and times the app spells out (weekday, month) follow the language too
+  if (!Date.prototype.__ckrLD) { const LD = Date.prototype.toLocaleDateString, LT = Date.prototype.toLocaleTimeString, LS = Date.prototype.toLocaleString; Date.prototype.__ckrLD = 1;
+    const loc = l => l === undefined && I18N.lang !== "en" ? I18N.lang : l; Date.prototype.toLocaleDateString = function (l, o) { return LD.call(this, loc(l), o); }; Date.prototype.toLocaleTimeString = function (l, o) { return LT.call(this, loc(l), o); }; Date.prototype.toLocaleString = function (l, o) { return LS.call(this, loc(l), o); }; }
+  if (code === "en") { I18N.dict = null; if (I18N.obs) { I18N.obs.disconnect(); I18N.obs = null; } if (prev !== "en") location.reload(); return; }
+  try { const r = await fetch("i18n/" + code + ".json", { cache: "no-cache" }); const d = r.ok ? await r.json() : {}; const P = i18nPrep(d); I18N.dict = P.dict; I18N.rx = P.rx; I18N.lower = null; } catch (e) { I18N.dict = {}; I18N.rx = []; }
+  if (prev !== "en" && prev !== code) { location.reload(); return; }
+  i18nApply(document.body);
+  if (!I18N.obs) { let q = [], t = 0; I18N.obs = new MutationObserver(ms => { if (I18N.busy) return; ms.forEach(m => { if (m.type === "characterData") q.push(m.target); else if (m.type === "attributes") q.push(m.target); else m.addedNodes.forEach(x => q.push(x)); }); if (!t) t = requestAnimationFrame(() => { t = 0; const L = q; q = []; L.forEach(x => { if (x.isConnected) i18nApply(x); }); }); });
+    I18N.obs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "aria-label", "title"] }); } }
+try { const l0 = store.get("ckr:lang", ""); if (l0 && l0 !== "en") setTimeout(() => setLang(l0), 0); } catch (e) {}
 const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th"));
 const holdSay = t => ((settingsOf().holdShow || {}).amt === "off" ? String(t || "").replace(/\s*\(\$[\d,]+(\.\d+)?\)/g, "") : String(t || ""));
 const HOLD_T = { billing: "Billing", training: "Training", documents: "Documents", manual: "Other" };
