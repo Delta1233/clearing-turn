@@ -3119,6 +3119,7 @@ html.bigtext body{zoom:1.15}
 .sptiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.sptiles>div{border:1px solid var(--line,#e5e7eb);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column}.sptiles b{font-size:18px}.spstu{margin-top:14px}.spshow{border:0;padding:0;margin:4px 0;display:flex;flex-direction:column;gap:6px}
 .spstu .ofrow{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.spstu .holdban{margin:0 0 8px}
 .c-spon .holdlist li .tag{align-self:flex-start;width:auto}
+.bcmp{margin-bottom:16px}.bcmpt td.good b{color:#1b7f3b}.bcmpt td.bad b{color:#b42318}
 </style>
 </head>
 <body>
@@ -8647,7 +8648,7 @@ async function ownerHome(h, bx) { if (OH.per == null) OH.per = store.get("ckr:oh
       ${homeSec("Students by stage", `<div id="ohStage"><div class="ofrow meta">Loading…</div></div>`, `<a href="#home">Students</a>`, "s-stu")}</div>
     ${quietWhere("stats") ? `<div class="ohquiet">${quietSec()}</div>` : ""}${retOn() ? homeSec("Students who may quit", `<div id="retBox"><div class="ofrow meta">Working it out…</div></div>`, "", "s-unpaid retsec") : ""}
     </div>
-    <div class="card" id="ohStatsTab" ${ohTab === "stats" ? "" : "hidden"}></div>
+    ${ohTab === "stats" ? `<section class="ofsec bcmp" id="baseCmp" hidden></section>` : ""}<div class="card" id="ohStatsTab" ${ohTab === "stats" ? "" : "hidden"}></div>
     <div class="ofhome dhome f3 oh3" ${ohTab === "stats" ? "hidden" : ""}><section class="holdwrap uwarn" id="uWarn" hidden></section>${homeHero(`<span id="ohSum">Loading the school's numbers…</span> <span id="dhSum"></span>`, null, ohActs)}
     <div class="ofstats" id="ohStats"><div class="stat"><span class="statn">–</span><span class="statl">Loading…</span></div></div>
     <div class="udgrid">${homeSec("Action items", `<div class="ofrow meta dhnone">Nothing needs you right now.</div>`, "", "s-check dhneeds uacts", "dhNeeds")}
@@ -8659,6 +8660,7 @@ async function ownerHome(h, bx) { if (OH.per == null) OH.per = store.get("ckr:oh
   h.querySelectorAll("[data-hq]").forEach(b => b.onclick = () => { if (b.dataset.hq === "book") openBooking(null, { day: today() }); else if (b.dataset.hq === "person") openQuickAdd(); else if (b.dataset.hq === "expense") openAddExpense(); else { location.hash = "home"; setTimeout(() => { const n = $("#newName"); if (n) n.focus(); }, 300); } });
   h.querySelectorAll("[data-oht]").forEach(b => b.onclick = () => { store.set("ckr:ohtab", b.dataset.oht); ownerHome(h, $("#dashAlerts")); }); fillMyCur(h); if (!caps().teach && feat("schedule") && ohTab !== "stats") { DH.scope = "all"; dhSched().catch(() => {}); } staffWarns().then(L => fillUWarn(h.querySelector("#uWarn"), L)).catch(() => {});
   if (ohTab === "stats") { const st = h.querySelector("#ohStatsTab"), top = h.querySelector(".ohstop"); if (st && top) st.after(top); } // the school's numbers first, then hours by month and who may quit
+  if (ohTab === "stats") baseCompare(h.querySelector("#baseCmp")).catch(() => {});
   if (ohTab === "stats") { try { renderStats($("#ohStatsTab"), !!(MEMBERS.find(m => m.user_id === ME) || {}).can_edit_syllabus); } catch (e) { console.warn(e); } }
   h.querySelectorAll("[data-ohp]").forEach(b => b.onclick = () => { OH.per = b.dataset.ohp; store.set("ckr:ohPer", OH.per); ownerHome(h, $("#dashAlerts")); });
   { const r = $("#ohRep"); if (r) r.onclick = openReportDlg; const mi = $("#ohMine"); if (mi) mi.hidden = !caps().teach; if (mi) mi.onclick = async () => { await loadMyPrefs(); MYPREF.set = { ...(MYPREF.set || {}), ownerHome: false }; await saveMyPrefs(); renderOverview(); }; }
@@ -14287,6 +14289,7 @@ function phoneNotice(n) { try { if (window.Notification && Notification.permissi
 function openInbox() {
   const hm = ntHideMap(), every = [...NT.rem, ...NT.list], hid = every.filter(n => ntHidden(n, hm)), list = NT.showHid ? every : every.filter(n => !ntHidden(n, hm)), el = $("#shareBody"), canPhone = !!window.Notification && Notification.permission === "default";
   el.innerHTML = `<div class="row" style="justify-content:space-between"><h3 style="font-size:22px;margin:0">Notices</h3><span class="row" style="gap:6px">${NT.list.some(n => !n.read_at && !ntHidden(n, hm)) ? `<button class="btn xs ghost" id="ntAll">Mark all read</button>` : ""}${list.some(n => !ntHidden(n, hm)) ? `<button class="btn xs ghost" id="ntClr">Clear all</button>` : ""}</span></div>
+    ${!STU && !RENT && myPref("ntUrgent") ? `<p class="meta" style="margin:6px 0 0">Showing urgent notices only. Change it in My settings, under Urgent only.</p>` : ""}
     ${canPhone ? `<div class="panel" style="padding:10px 12px;margin:8px 0"><span class="meta">Get these on your phone or computer too, while the app is open in the background.</span> <button class="btn xs" id="ntPerm">Allow notifications</button></div>` : ""}
     <div class="ntlist">${list.map(n => `<div class="ntwrap ${ntHidden(n, hm) ? "hid" : ""}"><button class="ntrow ${n.read_at || (n.synthetic && NT.shown.has(n.id + ":seen")) ? "" : "new"}" data-nt="${esc(n.id)}"><span class="ntk k-${esc(n.kind)}"></span><span class="ntm"><b>${esc(n.title)}</b><span class="meta">${esc([ntTime(n), n.body].filter(Boolean).join(" · "))}</span><span class="meta">${n.synthetic ? "Reminder" : esc(ago(Date.parse(n.created_at)))}${ntHidden(n, hm) ? " · " + (hm[n.id] === "done" ? "cleared" : "back " + esc(fmtD(hm[n.id]))) : ""}</span></span></button><span class="ntact">${ntHidden(n, hm) ? `<button type="button" class="linkbtn" data-ntb="${esc(n.id)}">Put back</button>` : `<button type="button" class="linkbtn" data-ntl="${esc(n.id)}">Later</button><button type="button" class="linkbtn" data-ntd="${esc(n.id)}">Clear</button>`}</span></div>`).join("") || `<p class="meta">${hid.length ? "All clear." : "Nothing yet. Bookings, changes, cancellations, requests and reminders show up here."}</p>`}</div>
     ${hid.length ? `<p class="meta" style="margin:8px 0 0"><button type="button" class="linkbtn" id="ntShowHid">${NT.showHid ? "Hide cleared and snoozed" : `Show ${hid.length} cleared or snoozed`}</button></p>` : ""}
@@ -14492,10 +14495,22 @@ const MY_SET = [
   ["ntReq", ["all"], "Notices", "Requests and questions", "", "bool", true],
   ["ntSq", ["all"], "Notices", "Squawks and maintenance", "", "bool", true],
   ["ntMsg", ["all"], "Notices", "Messages from the school", "", "bool", true],
-  ["ntTime", ["all"], "Notices", "Time off", "", "bool", true]];
+  ["ntTime", ["all"], "Notices", "Time off", "", "bool", true],
+  ["ntUrgent", ["all"], "Urgent only", "Show only urgent notices", "When on, the bell and pop-ups show only the kinds you mark urgent below. Safety notices and grounded airplanes always come through.", "bool", false],
+  ["urgSq", ["all"], "Urgent only", "Urgent: squawks, grounded airplanes and maintenance", "", "bool", true],
+  ["urgHold", ["all"], "Urgent only", "Urgent: holds and hold requests", "", "bool", true],
+  ["urgMoney", ["all"], "Urgent only", "Urgent: payments and money", "", "bool", true],
+  ["urgReq", ["all"], "Urgent only", "Urgent: requests and approvals", "", "bool", true],
+  ["urgBook", ["all"], "Urgent only", "Urgent: bookings new, moved or cancelled", "", "bool", false],
+  ["urgMsg", ["all"], "Urgent only", "Urgent: messages from the school", "", "bool", false],
+  ["urgTime", ["all"], "Urgent only", "Urgent: time off", "", "bool", false],
+  ["urgOther", ["all"], "Urgent only", "Urgent: everything else (new students, prospects, renters, reports)", "", "bool", false]];
 // the bell shows only the kinds of notice this person wants (students and renters see everything; safety notices always show)
 const ntWanted = n => { if (typeof STU !== "undefined" && STU || typeof RENT !== "undefined" && RENT || !MYPREF) return true; const k = n.kind || "", g = /^(booked|cancelled|moved|changed|swap|answer|renter|reminder|slot|gap)$/.test(k) ? "ntBook" : /^(request|handoff|cfi|approval)$/.test(k) ? "ntReq" : /^(squawk|grounded|mx)/.test(k) ? "ntSq" : k === "message" ? "ntMsg" : k === "timeoff" ? "ntTime" : null;
-  if (/ground|unsafe/i.test(n.title || "")) return true; return !g || myPref(g) !== false; };
+  if (/ground|unsafe/i.test(n.title || "") || k === "safety") return true; if (g && myPref(g) === false) return false;
+  // urgent only: just the kinds this person marked urgent
+  if (myPref("ntUrgent")) { const u = /^(squawk|grounded|mx|aircraft)/.test(k) ? "urgSq" : /^hold/.test(k) ? "urgHold" : /^(payment|money|billing|refund)/.test(k) ? "urgMoney" : g === "ntReq" ? "urgReq" : g === "ntBook" ? "urgBook" : g === "ntMsg" ? "urgMsg" : g === "ntTime" ? "urgTime" : "urgOther"; return myPref(u) !== false; }
+  return true; };
 const myPref = k => { const d = (MYPREF || {}).set || {}, z = MY_SET.find(q => q[0] === k); return k in d ? d[k] : z ? z[6] : undefined; };
 // My notices: for each notice group, In the app (always) plus Email and Text, within the school's defaults and its can't-turn-off list
 const NOTICE_MUST = { changes: "bookings", holds: "requests", safety: "safety" };
@@ -14508,7 +14523,7 @@ function mySetHtml() { const c = caps(), mine = MY_SET.filter(z => z[1].some(r =
   if (!mine.length) return myNoticesHtml(); const groups = [...new Set(mine.map(z => z[2]))];
   return myNoticesHtml() + `<section class="setsec mysets"><h3 class="sect">My settings</h3><p class="meta setwhat">Only for you. The school's settings (Set-up) still apply on top.</p><div class="mygrid">${groups.map(g => `<div class="panel mycard"><h4 class="mych">${esc(g)}</h4>${mine.filter(z => z[2] === g).map(([k, , , t, d, ty, def, opts]) => `<div class="setrow"><div class="setl"><b>${esc(t)}</b>${d ? `<span class="meta">${esc(d)}</span>` : ""}</div><div class="setc">${ty === "bool" ? `<label class="swl"><input type="checkbox" data-myset="${k}" ${myPref(k) ? "checked" : ""}> On</label>` : `<select class="f" data-myset="${k}">${opts.map(([v, n]) => `<option value="${v}" ${String(myPref(k)) === String(v) ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>`}</div></div>`).join("")}</div>`).join("")}</div></section>`; }
 async function bindMySet() { await loadMyPrefs();
-  document.querySelectorAll("[data-mynot]").forEach(i => i.onchange = async () => { const [g, c] = i.dataset.mynot.split("|"), n = { ...((MYPREF.set || {}).notices || {}) }; n[g] = { ...(n[g] || {}), [c]: i.checked }; MYPREF.set = { ...(MYPREF.set || {}), notices: n }; await saveMyPrefs(); bkToast("Saved for you."); }); document.querySelectorAll("[data-myset]").forEach(i => i.onchange = async () => { const z = MY_SET.find(q => q[0] === i.dataset.myset); MYPREF.set = { ...(MYPREF.set || {}), [z[0]]: z[5] === "bool" ? i.checked : typeof z[6] === "number" ? +i.value : i.value }; await saveMyPrefs(); document.body.classList.toggle("biggrade", !!(MYPREF.set || {}).bigGrade); bkToast("Saved for you."); }); }
+  document.querySelectorAll("[data-mynot]").forEach(i => i.onchange = async () => { const [g, c] = i.dataset.mynot.split("|"), n = { ...((MYPREF.set || {}).notices || {}) }; n[g] = { ...(n[g] || {}), [c]: i.checked }; MYPREF.set = { ...(MYPREF.set || {}), notices: n }; await saveMyPrefs(); bkToast("Saved for you."); }); document.querySelectorAll("[data-myset]").forEach(i => i.onchange = async () => { const z = MY_SET.find(q => q[0] === i.dataset.myset); MYPREF.set = { ...(MYPREF.set || {}), [z[0]]: z[5] === "bool" ? i.checked : typeof z[6] === "number" ? +i.value : i.value }; await saveMyPrefs(); document.body.classList.toggle("biggrade", !!(MYPREF.set || {}).bigGrade); if (/^(nt|urg)/.test(z[0])) loadNotices().catch(() => {}); bkToast("Saved for you."); }); }
 
 /* ---- the new Set-up sections, by group (an owner sees all of them; others see the groups they may change) ---- */
 function moreSetupHtml(admin) { const st = settingsOf(), f = feats(), L = isLite();
@@ -14707,12 +14722,36 @@ function divBars(rows, avg, margin, fmt) { const span = Math.max(margin * 2, ...
   return `<div class="stdiv"><div class="stdivh"><span>below</span><span>average ${esc(fmt(avg))}</span><span>above</span></div>${rows.map(r => { const d = r.v - avg, w = 50 * Math.min(1, Math.abs(d) / span), cls = d < -margin ? "bad" : d < 0 ? "warn" : "ok";
     return `<div class="stdr"><span class="stbl">${esc(r.l)}</span><span class="stdt"><i class="${cls}" style="${d < 0 ? `right:50%;width:${w}%` : `left:50%;width:${w}%`}"></i><b></b></span><span class="stbv">${esc(fmt(r.v))}</span></div>`; }).join("")}</div>`; }
 const stCard = (k, title, inner, sub) => `<section class="stcard" data-st="${k}"><div class="stch"><h3>${esc(title)}</h3>${sub ? `<span class="meta">${sub}</span>` : ""}</div>${inner}</section>`;
+/* Statistics: every base side by side (last 3 full months, per month), from each base's own airplanes */
+async function baseCompare(box) { if (!box) return; let bs = []; try { bs = await loadBases(); } catch (e) {} if (bs.length < 2) { box.hidden = true; return; }
+  box.hidden = false; box.innerHTML = `<div class="ofsech"><h3>Bases side by side</h3></div><p class="meta">Working it out…</p>`;
+  let D, A = []; try { D = await finLoad(); const r = await SB.from("aircraft").select("id, data, base_id, archived").eq("school_id", school().id); A = (r.data || []).filter(a => !a.archived && !(a.data || {}).hiddenMarker); } catch (e) { box.innerHTML = `<div class="ofsech"><h3>Bases side by side</h3></div><p class="meta">${esc(finErr(e))}</p>`; return; } if (!box.isConnected) return;
+  const cur = today().slice(0, 7), months = [0, 1, 2].map(n => finMonthAdd(cur, -n)), nm = months.length, inM = d => months.includes(String(d).slice(0, 7)), bkById = new Map(D.bookings.map(b => [b.id, b]));
+  const flown = b => b.status === "done" && !["ground", "maintenance", "other"].includes(b.kind) && inM(dayOf(b.starts)), hrsOf = b => +b.hobbs_in > 0 && +b.hobbs_in > +b.hobbs_out ? +b.hobbs_in - +b.hobbs_out : bkHrs(b);
+  const one = a => { const fl = D.bookings.filter(b => b.aircraft_id === a.id && flown(b)), h = fl.reduce((n, b) => n + hrsOf(b), 0);
+    const rev = D.charges.filter(c => inM(c.day) && c.booking_id && (bkById.get(c.booking_id) || {}).aircraft_id === a.id).reduce((n, c) => n + +c.amount, 0);
+    const ex = D.expenses.filter(e => e.aircraft_id === a.id && inM(e.day)), has = k => ex.some(e => e.category === k), k = D.costs.find(z => z.aircraft_id === a.id) || {};
+    const est = (has("fuel") ? 0 : +k.fuel_per_hour * h || 0) + (has("oil") ? 0 : +k.oil_per_hour * h || 0) + (+k.reserve_per_hour * h || 0) + (has("insurance") ? 0 : +k.insurance_month * nm || 0) + (has("loan_lease") ? 0 : +k.loan_lease_month * nm || 0) + (has("hangar") ? 0 : +k.hangar_month * nm || 0) + (+k.other_month * nm || 0);
+    return { h, rev, cost: ex.reduce((n, e) => n + +e.amount, 0) + est, stu: fl.map(b => b.student_id).filter(Boolean) }; };
+  const rows = [...bs.map(b => ({ id: b.id, n: b.name + (b.airport ? " · " + b.airport : "") })), { id: "", n: "No base set" }].map(b => {
+    const L = A.filter(a => (a.base_id || "") === b.id).map(one), h = L.reduce((n, z) => n + z.h, 0), rev = L.reduce((n, z) => n + z.rev, 0), cost = L.reduce((n, z) => n + z.cost, 0);
+    return { ...b, ac: L.length, h: h / nm, rev: rev / nm, cost: cost / nm, left: (rev - cost) / nm, perAc: L.length ? h / nm / L.length : 0, stu: new Set(L.flatMap(z => z.stu)).size }; }).filter(r => r.id || r.ac);
+  const best = Math.max(...rows.map(r => r.left), 0), f0 = fmtMoney0, r1 = v => (Math.round(v * 10) / 10).toFixed(1);
+  box.innerHTML = `<div class="ofsech"><h3>Bases side by side</h3><span class="meta">a month, averaged over the last 3 months (this one so far)</span></div>
+    <div class="scroll"><table class="rep3tab bcmpt"><thead><tr><th>Base</th><th class="n">Airplanes</th><th class="n">Hours flown</th><th class="n">Hours per airplane</th><th class="n">Students flying</th><th class="n">Money in</th><th class="n">Airplane costs</th><th class="n">Left over</th></tr></thead>
+    <tbody>${rows.map(r => `<tr><td><b>${esc(r.n)}</b></td><td class="n">${r.ac}</td><td class="n">${r1(r.h)}</td><td class="n">${r1(r.perAc)}</td><td class="n">${r.stu}</td><td class="n">${f0(r.rev)}</td><td class="n">${f0(r.cost)}</td><td class="n ${r.left < 0 ? "bad" : r.left === best && best > 0 ? "good" : ""}"><b>${f0(r.left)}</b></td></tr>`).join("")}</tbody></table></div>
+    <p class="meta">Money in is what was charged on each base's airplanes; airplane costs are what was logged for them, plus their running and owning costs from Finances → Airplane costs. School-wide costs like rent and office pay aren't split by base. Pick a base at the top to see its full statistics.</p>`; }
 async function statsData(range) { const sc = school(), from = addDays(today(), -range), D = { range };
   const q = async (f, d) => { try { const r = await f(); return r.error ? d : (r.data || d); } catch (e) { return d; } };
   [D.sum, D.bk, D.sq, D.rq, D.pros] = await Promise.all([q(() => SB.rpc("training_summary", { p_school: sc.id }), []), q(() => SB.from("bookings").select("*").eq("school_id", sc.id).gte("starts", localIso(from)), []),
     q(() => SB.from("squawks").select("*").eq("school_id", sc.id), []), q(() => SB.from("requests").select("*").eq("school_id", sc.id), []), caps().office || caps().admin ? q(() => SB.from("prospects").select("*").eq("school_id", sc.id), []) : []]);
   try { await loadAircraft(true); await loadHolds(true); } catch (e) {}
-  D.fleet = acList().filter(a => a.dbId); return D; }
+  D.fleet = acList().filter(a => a.dbId);
+  // the base picker at the top filters Statistics too: that base's airplanes, its bookings, and the students who fly there
+  { const bn = (() => { try { return baseNow(); } catch (e) { return ""; } })(); if (bn) { const here = new Set(D.fleet.filter(a => a.base_id === bn).map(a => a.dbId)), mb = id => (MEMBERS.find(m => m.user_id === id) || {}).base_id;
+    D.fleet = D.fleet.filter(a => here.has(a.dbId)); D.bk = D.bk.filter(b => b.aircraft_id ? here.has(b.aircraft_id) : mb(b.instructor_id) === bn); D.sq = D.sq.filter(z => here.has(z.aircraft_id));
+    const stu = new Set(D.bk.map(b => b.student_id).filter(Boolean)); D.sum = D.sum.filter(r => stu.has(r.student_id)); D.base = bn; } }
+  return D; }
 async function renderStats(el, chief) {
   const sc = school(); if (!el || !sc) return; const o = stOf(), range = STS.range || o.range || 30;
   el.innerHTML = `<p class="meta">Working out the numbers…</p>`; const D = await statsData(range); if (!el.isConnected) return;
