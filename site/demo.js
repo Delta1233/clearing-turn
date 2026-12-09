@@ -351,7 +351,7 @@
       case "members": return isStaff(u, r.school_id) || r.user_id === u;
       case "aircraft_holds": case "squawks": return isStaff(u, r.school_id);
       case "person_holds": return isOffice(u, r.school_id);
-      case "hold_requests": return r.requested_by === u || isOffice(u, r.school_id) || (isMaint(u, r.school_id) && r.kind === "maintenance");
+      case "hold_requests": return r.requested_by === u || isOffice(u, r.school_id) || (isMaint(u, r.school_id) && r.kind === "maintenance") || (r.target === "student" && canHold(u, r.school_id));
       case "office_notes": return isOffice(u, r.school_id) || r.by_user === u;
       case "instructor_records": return r.user_id === u || isAdmin(u, r.school_id);
       case "bookings": return isStaff(u, r.school_id) || (!!r.student_id && r.student_id === acct(u).student_id && schoolShows(r.school_id, "schedule"));
@@ -722,7 +722,7 @@
         ["members", "students", "syllabi", "aircraft", "aircraft_holds", "hold_requests", "squawks", "bookings", "rates", "charges", "payments", "prospects", "flight_requests", "office_notes", "documents", "student_log", "people", "person_files", "people_history", "topic_questions", "checkrides", "audit_log", "person_holds"].forEach(t2 => { out[t2] = clone(T(t2).filter(r => r.school_id === sid)); });
         out.instructor_prefs = clone(T("instructor_prefs").filter(r => DB.members.some(m => m.school_id === sid && m.user_id === r.user_id)).map(r => ({ user_id: r.user_id, data: r.data })));
         ["student_plans", "progress"].forEach(t2 => { out[t2] = clone(T(t2).filter(r => ids.has(r.student_id))); }); return ok(out); }
-      case "move_student": { const x = st(a.p_student); if (!x) return err("Student not found"); const to = a.p_to, old = x.school_id; if (to === old) return err("The student is already there");
+      case "move_student": { if ("p_keep" in a || "p_note" in a || "p_bookings" in a) return rpc("move_student_handoff", a); const x = st(a.p_student); if (!x) return err("Student not found"); const to = a.p_to, old = x.school_id; if (to === old) return err("The student is already there");
         if (!((x.created_by === u && isMember(u, old)) || isAdmin(u, old))) return err("Only the student's primary instructor or an admin can move a student");
         if (!isMember(u, to)) return err("You need to be an instructor at the workspace you are moving the student to");
         const fut = T("bookings").filter(b => b.student_id === x.id && !["cancelled", "done", "noshow"].includes(b.status) && String(b.starts) > now()); if (fut.length) return err(`Cancel ${fut.length} upcoming booking(s) for this student first`);
@@ -1008,7 +1008,7 @@
       case "school_milestones": { if (!isMember(u, a.p_school)) return ok([]); return ok(DB.students.filter(s => s.school_id === a.p_school && !s.archived).map(s => { const pl = T("student_plans").filter(p => p.student_id === s.id).pop(), d = (pl || {}).data || {}, n = s.notes || {};
         return { student_id: s.id, name: s.name, created_by: s.created_by, info: { hold: n.hold, holds: n.holds, avail: n.avail, ckrDate: n.ckrDate, mode: n.mode }, syllabus_id: pl && pl.syllabus_id, lessons: Object.fromEntries(Object.entries(d.L || {}).map(([k, v]) => [k, { st: v.st, date: v.date, prior: v.prior }])), plan_order: d.order, next: d.next, custom: (d.C || []).map(c => { const { items, hours, objective, notes, ...rest } = c; return rest; }) }; })); }
       // move a student to another instructor with a handoff note; booked lessons move, stay or are cancelled; both instructors (and, by setting, the student) are told
-      case "move_student": { const s = st(a.p_student); if (!s) return err("Not allowed"); const S = (DB.schools.find(x => x.id === s.school_id) || {}).settings || {}, mw = (S.moveWho || {}).who || "own";
+      case "move_student_handoff": { const s = st(a.p_student); if (!s) return err("Not allowed"); const S = (DB.schools.find(x => x.id === s.school_id) || {}).settings || {}, mw = (S.moveWho || {}).who || "own";
         if (!(((mw === "own" || mw === "all") && s.created_by === u) || (mw === "all" && isMember(u, s.school_id)) || isAdmin(u, s.school_id) || !!(mem(u, s.school_id) || {}).can_edit_syllabus || (mw === "office" && isOffice(u, s.school_id)))) return err("Only the student's instructor, a chief instructor or an owner can move a student."); { const sw = (S.shareWho || {}).who || "own"; if (sw !== "own" && !(isAdmin(u, s.school_id) || (sw === "chief" && !!(mem(u, s.school_id) || {}).can_edit_syllabus))) return err(sw === "owner" ? "At your school, only an owner can hand students off." : "At your school, the chief instructor decides who teaches whom."); }
         if (!isMember(a.p_to, s.school_id)) return err("That instructor isn't at this school"); const old = s.created_by; if (old === a.p_to) return err("That's already their instructor.");
         s.created_by = a.p_to; s.shared_with = (s.shared_with || []).filter(x => x !== a.p_to).concat(a.p_keep && old !== a.p_to ? [old] : []); const su = { ...(s.share_until || {}) }; delete su[a.p_to]; delete su[old]; s.share_until = su;
