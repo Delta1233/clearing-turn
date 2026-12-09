@@ -9779,7 +9779,7 @@ begin
     if coalesce((l.show->>'progress')::boolean, false) or coalesce((l.show->>'notes')::boolean, false) then
       select data into d from student_views where student_id = l.student_id; d := coalesce(d, '{}'::jsonb);
       if coalesce((l.show->>'progress')::boolean, false) then
-        o := o || jsonb_build_object('progress', jsonb_strip_nulls(jsonb_build_object('rating', d->'rating', 'instr', d->'instr', 'hours', d->'hours', 'toward', d->'toward', 'stage', d->'stage', 'next', d->'next')),
+        o := o || jsonb_build_object('progress', jsonb_strip_nulls(jsonb_build_object('rating', d->'rating', 'instr', d->'instr', 'hours', d->'hours', 'toward', d->'toward', 'stage', d->'stage', 'next', d->'next', 'ckr', d->'ckr')),
           'upcoming', coalesce((select jsonb_agg(jsonb_build_object('starts', b.starts, 'ends', b.ends, 'kind', b.kind, 'with', coalesce((select display_name from members m where m.school_id = b.school_id and m.user_id = b.instructor_id limit 1), ''),
             'tail', coalesce((select tail from aircraft a where a.id = b.aircraft_id), '')) order by b.starts) from (select * from bookings where student_id = l.student_id and status = 'booked' and ends > now() order by starts limit 8) b), '[]'::jsonb));
       end if;
