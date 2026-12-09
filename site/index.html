@@ -3122,6 +3122,7 @@ html.bigtext body{zoom:1.15}
 .bcmp{margin-bottom:16px}.bcmpt td.good b{color:#1b7f3b}.bcmpt td.bad b{color:#b42318}
 .ckrstrip{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.ckrchip{background:#eef2ff;border:1px solid #c7d2fe;color:#312e81;border-radius:999px;padding:4px 12px;font-size:13.5px}:root[data-theme=dark] .ckrchip{background:#1e1b4b;border-color:#3730a3;color:#c7d2fe}
 .duesbar{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid #c7d2fe;background:#eef2ff;border-radius:12px;padding:12px 14px;margin:0 0 14px}.duesbar.ok{background:transparent;border-color:var(--line,#e5e7eb)}.duesn{display:block;margin-top:2px}:root[data-theme=dark] .duesbar{background:#1e1b4b;border-color:#3730a3}
+.fratrow{display:grid;grid-template-columns:1fr 80px auto;gap:8px;align-items:center;margin:4px 0}.fratrow.gone{grid-template-columns:1fr auto}
 </style>
 </head>
 <body>
@@ -16663,13 +16664,24 @@ function safetySetHtml() { if (!planHas("safety")) return planLockHtml("safety")
     + r("Remind pilots to do a risk check", "A reminder on the pilot's booked flights for the next 24 hours.", `<select class="f" id="ssReq">${[["none", "Don't remind"], ["solo", "Solo flights and rentals"], ["all", "Every flight"]].map(([v, t]) => `<option value="${v}" ${f.require === v ? "selected" : ""}>${t}</option>`).join("")}</select>`)
     + r("Score that needs a second look", "From this score the pilot is told to talk it over with their instructor.", `<input type="number" class="f" id="ssWarn" min="1" max="100" value="${+f.warn}">`)
     + r("Score that needs approval", "From this score the safety officer is told and approves the flight in the app before it goes.", `<input type="number" class="f" id="ssHigh" min="2" max="200" value="${+f.high}">`)
-    + `<div class="retw"><p class="meta" style="margin:0 0 6px"><b>Risk check questions and points.</b> The pilot ticks what applies; the points add up. Change the points to fit your school, or set one to 0 to drop it.</p>${fratItems().map((it, i) => `<label class="retwrow"><span><b>${esc(it.t)}</b></span><input type="number" class="f" min="0" max="50" data-fratp="${i}" value="${+it.p}" aria-label="Points for ${esc(it.t)}"></label>`).join("")}<button type="button" class="btn ghost xs" id="ssReset">Back to the starting questions</button></div>`; }
+    + `<div class="retw frated"><p class="meta" style="margin:0 0 6px"><b>Risk check questions and points.</b> The pilot ticks what applies and the points add up. Edit the wording or the points, remove a question, or add your own.</p>
+      ${fratItems().map((it, i) => `<div class="fratrow"><input class="f" maxlength="140" data-fratt="${i}" value="${esc(it.t)}" aria-label="Question ${i + 1}"><input type="number" class="f fratpts" min="0" max="50" data-fratp="${i}" value="${+it.p}" aria-label="Points for question ${i + 1}"><button type="button" class="btn ghost xs" data-fratx="${i}" aria-label="Remove question ${i + 1}">Remove</button></div>`).join("")}
+      <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn xs" id="ssAdd">Add a question</button><button type="button" class="btn ghost xs" id="ssReset">Back to the standard questions</button></div>
+      ${(() => { const have = new Set(fratItems().map(z => z.k)), gone = FRAT_DEF.filter(z => !have.has(z.k)); return gone.length ? `<p class="meta" style="margin:10px 0 4px">Standard questions you removed:</p>${gone.map(z => `<div class="fratrow gone"><span>${esc(z.t)} <span class="meta">(${z.p} points)</span></span><button type="button" class="btn ghost xs" data-fratback="${esc(z.k)}">Add back</button></div>`).join("")}` : ""; })()}</div>`; }
 function bindSafetySet(root) { const g = id => root.querySelector("#" + id); if (!g("ssOn")) return; const put = patch => setSv({ safetySys: { ...(settingsOf().safetySys || {}), ...patch } }, "Saved.");
   const fput = patch => put({ frat: { ...ssSet().frat, ...patch } });
   g("ssOn").onchange = () => put({ on: g("ssOn").checked }); g("ssOff").onchange = () => put({ officer: g("ssOff").value }); g("ssReq").onchange = () => fput({ require: g("ssReq").value });
   g("ssWarn").onchange = () => fput({ warn: Math.max(1, Math.min(100, Math.round(+g("ssWarn").value || 10))) }); g("ssHigh").onchange = () => fput({ high: Math.max(2, Math.min(200, Math.round(+g("ssHigh").value || 18))) });
-  root.querySelectorAll("[data-fratp]").forEach(i => i.onchange = () => { const it = fratItems().map(z => ({ ...z })); it[+i.dataset.fratp].p = Math.max(0, Math.min(50, Math.round(+i.value || 0))); fput({ items: it }); });
-  g("ssReset").onclick = async () => { await fput({ items: null }); root.querySelectorAll("[data-fratp]").forEach((i, n) => i.value = FRAT_DEF[n] ? FRAT_DEF[n].p : 0); }; }
+  const again = () => { const box = root.querySelector(".frated"); if (!box) return; const tmp = document.createElement("div"); tmp.innerHTML = safetySetHtml(); const nb = tmp.querySelector(".frated"); if (nb) { box.replaceWith(nb); bindFrat(root); } };
+  const save = async it => { await fput({ items: it }); again(); };
+  const bindFrat = rt => {
+    rt.querySelectorAll("[data-fratp]").forEach(i => i.onchange = () => { const it = fratItems().map(z => ({ ...z })); it[+i.dataset.fratp].p = Math.max(0, Math.min(50, Math.round(+i.value || 0))); fput({ items: it }); });
+    rt.querySelectorAll("[data-fratt]").forEach(i => i.onchange = () => { const t = cleanTitle(i.value || "").slice(0, 140); if (!t) { i.value = fratItems()[+i.dataset.fratt].t; return; } const it = fratItems().map(z => ({ ...z })); it[+i.dataset.fratt].t = t; fput({ items: it }); });
+    rt.querySelectorAll("[data-fratx]").forEach(b => b.onclick = () => { const it = fratItems().map(z => ({ ...z })); if (it.length <= 1) return alertMsg("Keep at least one question, or turn the risk check off."); it.splice(+b.dataset.fratx, 1); save(it); });
+    rt.querySelectorAll("[data-fratback]").forEach(b => b.onclick = () => { const z = FRAT_DEF.find(q => q.k === b.dataset.fratback); if (z) save([...fratItems().map(q => ({ ...q })), { ...z }]); });
+    const ad = rt.querySelector("#ssAdd"); if (ad) ad.onclick = () => save([...fratItems().map(q => ({ ...q })), { k: "c" + uid8(), t: "New question: edit me", p: 2 }]);
+    const rs = rt.querySelector("#ssReset"); if (rs) rs.onclick = async () => { if (!confirm2(rs, "Tap again: back to standard")) return; await fput({ items: null }); again(); }; };
+  bindFrat(root); }
 const mySchoolId = () => (school() || {}).id || (STU && (STU.brand || {}).school_id) || ((typeof RENT !== "undefined" && RENT) ? (RENT.school_id || (RENT.brand || {}).school_id) : null) || null;
 function openSafetyReport() { const acs = (typeof acList === "function" ? acList() : []).filter(a => a.dbId && a.tail);
   dlgShell("Report a safety concern", `<p class="meta" style="margin:0">Anything that could hurt someone or damage an airplane: a hazard you saw, something that happened, or a near miss. Reports go to the school's safety officer.</p>
@@ -18762,6 +18774,7 @@ async function renderSponsorApp(fresh) { const el = $("#v-stu"); if (!el || !SPO
     if (sh.bills) { h += `<p class="sk2" style="margin:12px 0 4px">Account</p><p style="margin:0 0 6px"><b style="font-size:20px">${m(Math.max(0, o.balance))}</b> <span class="meta">${+o.balance > 0.005 ? "owed" : +o.balance < -0.005 ? `in credit (${m(-o.balance)})` : "nothing owed"}</span></p>`;
       if (+o.balance > 0.005) { try { h += await payBoxHtml(+o.balance); } catch (e) {} }
       const rows = [...(o.charges || []).map(c => ({ d: c.day, t: c.what, a: +c.amount })), ...(o.payments || []).map(p => ({ d: p.day, t: "Payment" + (p.method ? " (" + p.method + ")" : ""), a: -p.amount, pay: 1 }))].sort((x, y) => String(y.d).localeCompare(String(x.d))).slice(0, 20);
+      if (rows.length) h += `<p style="margin:6px 0"><button type="button" class="btn ghost xs" data-spcsv="${esc(o.id)}">Download statement (CSV)</button></p>`;
       h += rows.length ? `<div class="scroll"><table class="rep3tab"><thead><tr><th>Date</th><th>What</th><th class="n">Amount</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(dt(r.d))}</td><td>${esc(r.t)}</td><td class="n" ${r.pay ? 'style="color:var(--ok,#1b7f3b)"' : ""}>${r.pay ? "−" : ""}${m(Math.abs(r.a))}</td></tr>`).join("")}</tbody></table></div>` : `<p class="meta">No bills yet.</p>`; }
     if (!sh.bills && !sh.progress && !sh.holds && !sh.notes) h += `<p class="meta">The school hasn't shared anything about ${esc(o.name.split(" ")[0])} yet.</p>`;
     return h + `</div></section>`; };
@@ -18769,7 +18782,12 @@ async function renderSponsorApp(fresh) { const el = $("#v-stu"); if (!el || !SPO
   el.innerHTML = `<div class="ofhome sponhome"><section class="ofhero hh0"><div class="ofhero-t"><p class="ofdate">${esc(SPON.school || "")}${S.length > 1 ? ` · ${S.length} students` : ""}</p><h2>Hi, ${esc(nm)}</h2></div></section>
     ${parts.join("") || `<div class="ofsec"><p class="meta">No students linked to you yet. Ask the office.</p></div>`}
     <p class="meta" style="margin-top:16px">Questions about a bill or the schedule? Contact ${esc(SPON.school || "the school")}. <button type="button" class="linkbtn" id="spOut">Sign out</button></p></div>`;
-  const so = $("#spOut"); if (so) so.onclick = () => SB.auth.signOut(); }
+  const so = $("#spOut"); if (so) so.onclick = () => SB.auth.signOut();
+  // a statement per student, for a parent's records or an employer's accounts
+  el.querySelectorAll("[data-spcsv]").forEach(b => b.onclick = () => { const o = S.find(z => z.id === b.dataset.spcsv); if (!o) return; const q = v => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
+    const L = [...(o.charges || []).map(c => [c.day, c.what, (+c.amount).toFixed(2), ""]), ...(o.payments || []).map(p => [p.day, "Payment" + (p.method ? " (" + p.method + ")" : "") + (p.receipt ? " receipt " + p.receipt : ""), "", (+p.amount).toFixed(2)])].sort((x, y) => String(x[0]).localeCompare(String(y[0])));
+    const csv = [["Date", "What", "Charge", "Payment"], ...L, [], ["Balance", "", (+o.balance || 0).toFixed(2), ""]].map(r => r.map(q).join(",")).join("\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = `${String(o.name).replace(/[^A-Za-z0-9]+/g, "-")}-statement-${today()}.csv`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }); }
 let RENT = null;
 async function enterRenterMode(acct) {
   RENT = { ...acct, day: today(), fleet: [], busy: [], err: "" }; document.body.classList.add("stumode", "rentmode"); hideGate(); await renderRenterApp(); loadNotices(); setTimeout(showWhatsNew, 600);
