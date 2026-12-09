@@ -432,6 +432,7 @@
     const t = h.total || 0; return t > 0 && (h.dual || 0) + (h.solo || 0) <= t + 0.05 && ["xc", "soloxc", "night", "inst"].every(k => (h[k] || 0) <= t + 0.05); };
   const audit = (sid, action, actor, target, detail) => T("audit_log").push({ id: T("audit_log").length + 1, school_id: sid, at: new Date().toISOString(), actor, action, target: target || null, detail: detail || {} });
   function run(op) {
+    if (window.__ckrOffline) return { data: null, error: { message: "TypeError: Failed to fetch" } }; // tests: act as if the connection is down
     const u = ls.get(UK, null), t = op.table; if (!u) return err("Not signed in");
     const rows = T(t), match = r => op.filters.every(([c, v, o]) => !o ? r[c] === v : o === "in" ? (v || []).includes(r[c]) : o === "gte" ? String(r[c] ?? "") >= String(v) : o === "lte" ? String(r[c] ?? "") <= String(v) : o === "gt" ? String(r[c] ?? "") > String(v) : String(r[c] ?? "") < String(v));
     if (op.op === "select") {
@@ -679,6 +680,7 @@
     return err("Unknown request");
   }
   function rpc(fn, a) {
+    if (window.__ckrOffline) return { data: null, error: { message: "TypeError: Failed to fetch" } };
     a = a || {}; const u = ls.get(UK, null);
     // the public school page and its discovery-flight form work without signing in
     if (fn === "prospect_followup_page" || fn === "prospect_followup") {

@@ -3130,6 +3130,7 @@ html[lang="en"] #dhNeeds [class]::before{text-transform:capitalize}
 .sgpad{width:100%;height:120px;border:1px dashed var(--line,#cbd5e1);border-radius:10px;background:#fff;touch-action:none;display:block}.sgtext{max-height:240px;overflow:auto;border:1px solid var(--line,#e5e7eb);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5;background:var(--sheet,#fff)}.agrrow{border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px 12px;margin:0 0 8px}
 .modebtn{display:inline-flex;align-items:center;gap:6px}.modebtn .mbi{display:inline-grid;place-items:center}.modebtn .mbi svg{width:16px;height:16px}
 .usermenu .umi svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#offBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;max-width:calc(100vw - 24px);background:#1e293b;color:#fff;border-radius:999px;padding:8px 16px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.25)}#offBar.down{background:#92400e}#offBar.bad{background:#991b1b}#offBar .linkbtn{color:#fff;text-decoration:underline}@media(min-width:900px){#offBar{bottom:20px}}
 </style>
 </head>
 <body>
@@ -3664,14 +3665,81 @@ const SLEEPY = "Can't reach your school's records. If nobody has used the app fo
 const netFail = e => /Failed to fetch|NetworkError|network|Load failed|fetch/i.test((e && (e.message || e.error_description)) || String(e || ""));
 function reachText(e) { return !navigator.onLine ? "You're offline. The app keeps working and saves on this device; grades upload when you reconnect." : SLEEPY; }
 function errText(e) { const m = (e && (e.message || e.error_description || e.msg)) || String(e || ""); if (/email rate limit|over_email_send_rate_limit|rate limit exceeded/i.test(m)) return "The app's free email allowance is used up for now, so the email couldn't be sent. Try again later, or ask your admin to set up email for clearing-turn.com (Help → For admins). Nothing is charged."; return /Failed to fetch|NetworkError|network/i.test(m) ? "No internet connection." : m.replace(/^.*?ERROR:\s*/, ""); }
+/* ---------- offline: a copy of what you last saw on this device, and field work queued until the connection is back ----------
+   Every read is kept on the device. When the connection or the school's server is down, the app shows that copy with an
+   "Offline" bar. Field work (finishing a flight, lesson log entries, squawks, the risk check, time cards, mechanic hours) is
+   queued here and uploads by itself when the server answers again. Anything the server must check against everyone else at
+   that moment (bookings, payments, signatures, holds, settings) says it needs a connection. */
+const OFF = { down: false, at: 0, q: [], failed: [], busy: false };
+const OFF_READ_RPC = new Set(["agreements_for", "approvals_log", "aw_check", "aw_watch", "balances", "declined_open", "docs_usage", "export_school", "holds_for", "message_group", "mx_jobs_without_hours", "my_agreements", "my_doc_checklist", "my_flights", "my_fuel_claims", "my_fuel_rules", "my_holds", "my_oil", "my_open_hours", "my_open_slots", "my_pay_cards", "my_pay_options", "my_renter_statement", "my_sched_rules", "my_school_brand", "my_school_extras", "my_signed_records", "my_sponsor", "my_student_balances", "office_roster", "office_student_notes", "outside_busy", "peek_role_invite", "person_contact", "person_ids_list", "prospect_followup_page", "public_before_start", "public_discovery_times", "public_school_page", "renter_busy", "renter_fleet", "renter_fleet_status", "renter_ins_options", "renter_instructors", "renter_my_requests", "renter_requests", "renter_status", "retention_detail", "retention_inputs", "retention_list", "school_holds", "school_milestones", "sponsors_for", "student_book_rules", "student_kt", "student_open_hours", "student_prices", "syllabus_in_use", "training_summary", "wo_hours"]);
+const OFF_Q_TABLE = { student_log: ["insert", "update"], squawks: ["insert"], staff_hours: ["insert"], practice_results: ["insert"], notifications: ["update"] };
+const OFF_Q_RPC = new Set(["complete_booking", "renter_finish_booking", "student_finish_solo", "renter_report_squawk", "save_risk_check", "set_flight_log", "log_mx_hours", "wo_log_hours", "log_fuel"]);
+const OFF_MSG = "You're offline, or the school's server can't be reached. This needs a connection; try again when you're back online.";
+const offNet = e => !!e && /Failed to fetch|NetworkError|network ?error|Load failed|fetch failed|ERR_INTERNET|ERR_NAME|timed? ?out|upstream connect|Service Unavailable|Bad Gateway|Gateway Time/i.test(String(e.message || e.error_description || e.details || e || ""));
+const offDb = (() => { let p = null; return () => p || (p = new Promise(res => { try { const r = indexedDB.open("ct-offline", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => res(null); } catch (e) { res(null); } })); })();
+async function offGet(k) { const db = await offDb(); if (!db) { try { return JSON.parse(localStorage.getItem("ct:o:" + k) || "null"); } catch (e) { return null; } }
+  return new Promise(res => { try { const r = db.transaction("kv").objectStore("kv").get(k); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); } catch (e) { res(null); } }); }
+async function offSet(k, v) { const db = await offDb(); if (!db) return; try { db.transaction("kv", "readwrite").objectStore("kv").put(v, k); } catch (e) {} }
+async function offClear() { OFF.q = []; OFF.failed = []; offSaveQ(); const db = await offDb(); if (!db) return; try { db.transaction("kv", "readwrite").objectStore("kv").clear(); } catch (e) {} }
+function offLoadQ() { try { const v = JSON.parse(localStorage.getItem("ct:offq") || "{}"); OFF.q = Array.isArray(v.q) ? v.q : []; OFF.failed = Array.isArray(v.failed) ? v.failed : []; } catch (e) {} }
+function offSaveQ() { try { localStorage.setItem("ct:offq", JSON.stringify({ q: OFF.q, failed: OFF.failed.slice(-10) })); } catch (e) {} }
+const offUuid = () => (crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx".replace(/x/g, () => (Math.random() * 16 | 0).toString(16)));
+function offBar() { let b = document.getElementById("offBar"); const mine = OFF.q.filter(x => x.u === ME), n = mine.length, nf = OFF.failed.filter(x => x.u === ME).length;
+  if (!OFF.down && !n && !nf) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement("div"); b.id = "offBar"; b.setAttribute("role", "status"); document.body.appendChild(b); }
+  const when = OFF.at ? new Date(OFF.at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : "";
+  b.className = OFF.down ? "down" : nf ? "bad" : "";
+  b.innerHTML = `<span>${OFF.down ? `<b>Offline.</b> ${when ? "Showing what was saved at " + esc(when) + "." : "Showing what was saved on this device."}` : n ? "<b>Back online.</b> Uploading…" : ""}${n ? ` ${n} change${n === 1 ? "" : "s"} waiting to upload.` : ""}${nf ? ` <button type="button" class="linkbtn" id="offFail">${nf} couldn't be saved</button>` : ""}</span>`;
+  const f = b.querySelector("#offFail"); if (f) f.onclick = () => { const L = OFF.failed.filter(x => x.u === ME); dlgShell("Changes that couldn't be saved", `<p class="meta" style="margin:0">These were made while offline. The server refused them when they uploaded, so they weren't saved. Please do them again.</p><ul class="holdlist">${L.map(x => `<li><b>${esc(x.what)}</b><span class="meta">${esc(new Date(x.at).toLocaleString())} · ${esc(x.why)}</span></li>`).join("")}</ul>`, async () => { OFF.failed = OFF.failed.filter(x => x.u !== ME); offSaveQ(); offBar(); }, "Clear the list"); }; }
+const OFF_WHAT = { student_log: "a lesson log entry", squawks: "a squawk", staff_hours: "a time card entry", practice_results: "a practice result", notifications: "a notice marked read", complete_booking: "a finished flight", renter_finish_booking: "a finished rental", student_finish_solo: "a finished solo flight", renter_report_squawk: "a squawk", save_risk_check: "a risk check", set_flight_log: "flight times", log_mx_hours: "maintenance hours", wo_log_hours: "work order hours", log_fuel: "a fuel entry" };
+function offWrap(sb) { if (!sb || sb.__off) return sb; sb.__off = true; offLoadQ();
+  const from0 = sb.from.bind(sb), rpc0 = sb.rpc.bind(sb);
+  const build = (head, calls) => calls.reduce((b, [m, a]) => b[m](...a), head[0] === "rpc" ? rpc0(head[1], head[2], head[3]) : from0(head[1]));
+  const isWrite = calls => calls.some(([m]) => ["insert", "update", "upsert", "delete"].includes(m));
+  const queueable = (head, calls) => head[0] === "rpc" ? OFF_Q_RPC.has(head[1]) : (OFF_Q_TABLE[head[1]] || []).some(m => calls.some(([c]) => c === m));
+  async function exec(head, calls) {
+    const write = head[0] === "rpc" ? !OFF_READ_RPC.has(head[1]) : isWrite(calls), key = (ME || "") + "|" + JSON.stringify([head, calls]);
+    if (write && queueable(head, calls)) calls.forEach(([m, a]) => { if (m === "insert" && a[0]) (Array.isArray(a[0]) ? a[0] : [a[0]]).forEach(r => { if (r && typeof r === "object" && !r.id && head[1] !== "notifications") r.id = offUuid(); }); });
+    let r; try { r = await build(head, calls); } catch (e) { r = { data: null, error: e }; }
+    if (!(r && r.error && offNet(r.error))) {
+      if (OFF.down) { OFF.down = false; offBar(); setTimeout(offFlush, 300); }
+      if (!write && r && !r.error && ME) offSet(key, { d: r.data, c: r.count == null ? null : r.count, at: Date.now() });
+      return r; }
+    if (!OFF.down) { OFF.down = true; } 
+    if (!write) { const hit = ME ? await offGet(key) : null; if (hit) { OFF.at = OFF.at ? Math.min(OFF.at, hit.at) : hit.at; offBar(); return { data: hit.d, count: hit.c, error: null, status: 200, offline: true }; }
+      offBar(); return { data: null, error: { message: OFF_MSG, offline: true } }; }
+    if (queueable(head, calls) && ME) { OFF.q.push({ u: ME, head, calls, at: Date.now() }); offSaveQ(); offBar();
+      const ins = calls.find(([m]) => m === "insert"), single = calls.some(([m]) => m === "single" || m === "maybeSingle"), rows = ins ? (Array.isArray(ins[1][0]) ? ins[1][0] : [ins[1][0]]) : null;
+      return { data: rows ? (single ? rows[0] : rows) : null, error: null, status: 202, queued: true }; }
+    offBar(); return { data: null, error: { message: OFF_MSG, offline: true } }; }
+  const chain = (head, calls) => new Proxy(function () {}, { get(_, k) {
+    if (k === "then") return (res, rej) => exec(head, calls).then(res, rej);
+    if (k === "catch") return f => exec(head, calls).catch(f);
+    if (k === "finally") return f => exec(head, calls).finally(f);
+    return (...a) => chain(head, [...calls, [k, a]]); } });
+  sb.from = t => chain(["from", t], []);
+  sb.rpc = (fn, args, opts) => chain(["rpc", fn, args, opts], []);
+  offFlush = async () => { if (OFF.busy || !ME) return; const mine = OFF.q.filter(x => x.u === ME); if (!mine.length) { offBar(); return; } OFF.busy = true; let sent = 0;
+    try { for (const it of mine) { let r; try { r = await build(it.head, it.calls); } catch (e) { r = { error: e }; }
+        if (r && r.error && offNet(r.error)) { OFF.down = true; break; }
+        OFF.down = false; OFF.q = OFF.q.filter(x => x !== it);
+        if (r && r.error && !/duplicate key|already (finished|exists|done)/i.test(String(r.error.message || ""))) OFF.failed.push({ u: ME, at: it.at, what: OFF_WHAT[it.head[1]] || "a change", why: errText(r.error) }); else sent++;
+        offSaveQ(); } }
+    finally { OFF.busy = false; offBar(); }
+    if (sent && !OFF.q.some(x => x.u === ME)) { try { bkToast(`Back online. ${sent} change${sent === 1 ? "" : "s"} made offline ${sent === 1 ? "was" : "were"} saved.`); } catch (e) {} } };
+  addEventListener("online", () => setTimeout(offFlush, 800));
+  setInterval(() => { if (ME && (OFF.down || OFF.q.some(x => x.u === ME))) { offFlush(); if (OFF.down && !OFF.q.some(x => x.u === ME)) from0("schools").select("id").limit(1).then(r => { if (r && !(r.error && offNet(r.error))) { OFF.down = false; OFF.at = 0; offBar(); } }, () => {}); } }, 20000);
+  setTimeout(offFlush, 3000);
+  return sb; }
+let offFlush = async () => {};
 async function initStore() {
   if (!configured()) { ready = true; showGate("setup"); return; }
-  SB = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  SB = offWrap(window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }));
   { let sl = ""; try { sl = new URL(location.href).searchParams.get("school") || ""; } catch (e) {} if (/^[a-z0-9-]{3,40}$/i.test(sl)) { ready = true; renderPublicPage(sl.toLowerCase()); return; } }
   { let fu = ""; try { fu = new URL(location.href).searchParams.get("followup") || ""; } catch (e) {} if (/^[0-9a-f-]{20,40}$/i.test(fu)) { ready = true; renderFollowup(fu); return; } }
   SB.auth.onAuthStateChange((ev, session) => {
     if (ev === "PASSWORD_RECOVERY") { showGate("newpass"); return; }
-    if (ev === "SIGNED_OUT") { try { applyTheme(null); } catch (e) {} ME = null; STUDENTS = []; SCHOOLS = []; STU = null; STU_RES = null; RENT = null; try { SPON = null; document.body.classList.remove("sponmode"); } catch (e) {} NT.list = []; NT.rem = []; try { $("#bellBtn").hidden = true; } catch (e) {} document.body.classList.remove("stumode", "rentmode"); localStorage.removeItem("ckr:stuview"); showGate("auth"); }
+    if (ev === "SIGNED_OUT") { try { applyTheme(null); } catch (e) {} try { offClear(); } catch (e) {} ME = null; STUDENTS = []; SCHOOLS = []; STU = null; STU_RES = null; RENT = null; try { SPON = null; document.body.classList.remove("sponmode"); } catch (e) {} NT.list = []; NT.rem = []; try { $("#bellBtn").hidden = true; } catch (e) {} document.body.classList.remove("stumode", "rentmode"); localStorage.removeItem("ckr:stuview"); showGate("auth"); }
   });
   let data = null; try { ({ data } = await SB.auth.getSession()); } catch (e) {}
   if (!data || !data.session) { ready = true; showGate("auth"); return; }
