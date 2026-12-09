@@ -3125,12 +3125,25 @@ html.bigtext body{zoom:1.15}
 .fratrow{display:grid;grid-template-columns:1fr 80px auto;gap:8px;align-items:center;margin:4px 0}.fratrow.gone{grid-template-columns:1fr auto}
 .umlang{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px}.umlang select{width:auto;min-height:32px;padding:2px 8px}html.rtl body{direction:rtl}
 /* titles: every word capitalized (English; other languages keep their own rules) */
-html[lang="en"] :is(h1, h2, h3, h4):not(.meta):not(.good):not(.badc):not(.notc), html[lang="en"] :is(.sk2, .s3k, .mych, .gtm > b, legend, .ofsech > h3){text-transform:capitalize}
 html[lang="en"] #dhNeeds [class]::before{text-transform:capitalize}
 .sgpad{width:100%;height:120px;border:1px dashed var(--line,#cbd5e1);border-radius:10px;background:#fff;touch-action:none;display:block}.sgtext{max-height:240px;overflow:auto;border:1px solid var(--line,#e5e7eb);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5;background:var(--sheet,#fff)}.agrrow{border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px 12px;margin:0 0 8px}
 .modebtn{display:inline-flex;align-items:center;gap:6px}.modebtn .mbi{display:inline-grid;place-items:center}.modebtn .mbi svg{width:16px;height:16px}
 .usermenu .umi svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #offBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;max-width:calc(100vw - 24px);background:#1e293b;color:#fff;border-radius:999px;padding:8px 16px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.25)}#offBar.down{background:#92400e}#offBar.bad{background:#991b1b}#offBar .linkbtn{color:#fff;text-decoration:underline}@media(min-width:900px){#offBar{bottom:20px}}
+@media(max-width:700px){
+  .stu3act{flex-wrap:wrap!important}.stu3act .btn{flex:0 0 auto}
+  .h23nav{grid-auto-rows:auto!important}.h23nav a{justify-content:center;min-height:48px;padding:10px 12px}
+  .mecard .mehead{flex-wrap:wrap}.mecard .mehead>div{flex:1 1 0;min-width:0}.mecard .mehead>#meEdit{flex:1 1 100%}
+  .fin5head,.ofhead{flex-wrap:wrap}.fin5head>.row,.ofhead>.row{flex-wrap:wrap}
+  .setcrumb:not(:has(h2)){display:none!important}
+  .segtabs button{padding:8px 10px!important}
+  .uwarn .holdban,#uWarn .holdban{display:flex!important;align-items:center;gap:10px;padding:10px 12px!important;margin:0!important}
+  .uwarn .holdban .hbt,#uWarn .holdban .hbt{flex:1;min-width:0;font-size:14px;line-height:1.35}
+  .uwarn .holdban .hbt span,#uWarn .holdban .hbt span{display:block;font-size:12.5px;opacity:.85}
+  .uwarn .holdban .hbb,#uWarn .holdban .hbb{flex:none;margin:0!important}
+  .mxw{padding:10px 12px!important;gap:10px}.mxw>span{font-size:14px;line-height:1.35}
+}
+#rentMineTop+.rentsched{margin-top:16px}
 </style>
 </head>
 <body>
@@ -11649,6 +11662,21 @@ function notrMark(root) { if (!root || !root.querySelectorAll) return; const nam
   root.querySelectorAll("b, strong, span, a, button, td, h2, h3, h4, label, option").forEach(el => { if (el.childElementCount || el.hasAttribute("translate")) return; const t = (el.textContent || "").trim(); if (!t || t.length > 60) return; if (NOTR_RX.test(t) || names.has(t)) el.setAttribute("translate", "no"); });
   root.querySelectorAll(".avatar, .uinit, [data-person] .pn, .dqn, .tname, input, textarea").forEach(el => el.setAttribute("translate", "no")); }
 { let t = 0; new MutationObserver(() => { if (t) return; t = setTimeout(() => { t = 0; notrMark(document.body); }, 400); }).observe(document.documentElement, { childList: true, subtree: true }); }
+/* Title Case for headings and titles, in English: every word capitalized except short words like "and", "of", "the"
+   (unless first). Words that already have a capital or a number (names, tail numbers, FLT 4) and words in brackets are left as they are. */
+const TC_SMALL = new Set("a an and as at but by for from in into nor of on onto or per than the to up via vs with".split(" "));
+const TC_SEL = 'h1, h2, h3, h4, .sk2, .s3k, .mych, .gtm > b, legend, .ofsech > h3';
+const TC_SKIP = '.meta, .good, .badc, .notc, .tag, .soontag, small, code, input, textarea, select, [translate="no"], .stsec > span, .sub, .hint';
+function tcText(t, first) { let n = first ? 0 : 1;
+  return t.replace(/(^|[\s(/:–—-])([A-Za-z][A-Za-z'’]*)/g, (m, pre, w) => { const i = n++; if (pre === "(" || /[A-Z0-9]/.test(w)) return m; const lw = w.toLowerCase();
+    return pre + (i > 0 && TC_SMALL.has(lw) && pre !== ":" ? lw : w[0].toUpperCase() + w.slice(1)); }); }
+function titleFix(root) { if (document.documentElement.lang && document.documentElement.lang !== "en") return; if (!root || !root.querySelectorAll) return;
+  root.querySelectorAll(TC_SEL).forEach(h => { if (h.matches(TC_SKIP) || h.closest('[translate="no"]')) return; const raw = h.textContent; if (h.dataset.tc === raw) return;
+    const w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT); let tn, first = true;
+    while ((tn = w.nextNode())) { const v = tn.nodeValue; if (!/[a-z]/.test(v)) { if (/\S/.test(v)) first = false; continue; } if (tn.parentElement && tn.parentElement !== h && tn.parentElement.closest(TC_SKIP)) { continue; }
+      const nv = tcText(v, first); if (nv !== v) tn.nodeValue = nv; if (/\S/.test(v)) first = false; }
+    h.dataset.tc = h.textContent; }); }
+{ let t = 0; const run = () => { t = 0; try { titleFix(document.body); } catch (e) {} }; new MutationObserver(() => { if (!t) t = setTimeout(run, 120); }).observe(document.documentElement, { childList: true, subtree: true }); setTimeout(run, 0); }
 const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th"));
 const holdSay = t => ((settingsOf().holdShow || {}).amt === "off" ? String(t || "").replace(/\s*\(\$[\d,]+(\.\d+)?\)/g, "") : String(t || ""));
 const HOLD_T = { billing: "Billing", training: "Training", documents: "Documents", manual: "Other" };
@@ -14492,6 +14520,7 @@ function openInbox() {
     else if (r.claim && STU) { STU_TAB = "account"; renderStudentApp(); } else if (r.claim && RENT) { RENT.tab = "fin"; RENT.cal = null; renderRenterApp(); }
     else if (r.claim) { OF.tab = "billing"; BILL.tab = "tobill"; store.set("ckr:oftab", "billing"); location.hash = "office"; if (typeof renderOffice === "function") renderOffice(true); }
     else if (STU) { STU_TAB = "upcoming"; renderStudentApp(); } else if (RENT) { RENT.tab = "home"; RENT.cal = null; if (r.starts) RENT.day = dayOf(r.starts) < today() ? today() : dayOf(r.starts); renderRenterApp(); }
+    else if (r.hold_request) setTimeout(() => holdRequestPopup(r.hold_request), 50);
     else if (r.request && n.kind === "request") openRequests("open");
     else if (r.gap) openGapOffer(r);
     else if (r.slot && !STU) { location.hash = "dashboard"; }
@@ -19142,7 +19171,7 @@ async function renderRenterApp() {
   // what it takes to rent here, club currency, airplanes, rules and receipts: the renter's general info, on My info
   if (tab === "me") { const bx = $("#rentMe"); bx.insertAdjacentHTML("beforebegin", `<div class="rentstat" data-rentstatus></div>`); fillRentStatus().catch(() => {}); renderStuMe(bx); return; }
   if (tab === "log") { $("#rentLog").insertAdjacentHTML("beforebegin", `<section class="pinfo"><div class="pinfo-c"><section class="stucur" id="rentCur" hidden></section></div></section>`); fillRentCur().catch(() => {}); renderRentLogbook($("#rentLog")); return; }
-  if (tab === "fin") { $("#rentFin").insertAdjacentHTML("beforebegin", `<section class="stuowe" id="rentAcct" hidden></section>`); fillRentAcct(); renderRentFinances($("#rentFin")); return; }
+  if (tab === "fin") { renderRentFinances($("#rentFin")); return; }
   if (tab === "docs") { renderStuDocs($("#rentDocs"), null, true); return; }
   fillHoldBan($("#rentHoldBan")).catch(() => {}); fillRentActs(el, mine, tl).catch(() => {}); fillRentCur().then(() => udInfoDone(el)).catch(() => udInfoDone(el));
   fillGoTo(el.querySelector("#uGoTo"), RENT_TABS.filter(t => t[0] !== "home").map(([k, t]) => [k, t, ""]), { book: mine.length ? `${mine.length} booked` : "Book an airplane" }, k => { RENT.tab = k; RENT.cal = k === "book" ? (RENT.cal || { from: RENT.day || today() }) : null; renderRenterApp(); scrollTo(0, 0); });

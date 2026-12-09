@@ -10073,3 +10073,35 @@ begin
   return out;
 end $$;
 revoke all on function public.holds_of(uuid, uuid) from public, anon, authenticated;
+
+-- ===================== Part 95: airplane hold requests go to the bell, not a pop-up =====================
+create or replace function public.hold_requests_tell() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare rt text; nm text; stn text; m record;
+begin
+  -- an airplane hold request (Part 95): to maintenance for maintenance holds, otherwise where the owner says
+  if new.target = 'aircraft' then
+    rt := coalesce((select settings->'holdWho'->>'reqTo' from schools where id = new.school_id), 'any');
+    select display_name into nm from members where school_id = new.school_id and user_id = new.requested_by limit 1;
+    select coalesce(data->>'tail', 'an airplane') into stn from aircraft where id = new.aircraft_id;
+    for m in select user_id from members mm where mm.school_id = new.school_id and mm.active and mm.user_id <> coalesce(new.requested_by, '00000000-0000-0000-0000-000000000000'::uuid)
+        and case when new.kind = 'maintenance' then (mm.role in ('maintenance', 'office', 'admin') or 'maintenance' = any(coalesce(mm.also, '{}')) or 'office' = any(coalesce(mm.also, '{}')))
+                 when rt = 'owner' then mm.role = 'admin'
+                 when rt = 'office' then (mm.role = 'office' or 'office' = any(coalesce(mm.also, '{}'))
+                   or (mm.role = 'admin' and not exists (select 1 from members o where o.school_id = new.school_id and o.active and (o.role = 'office' or 'office' = any(coalesce(o.also, '{}'))))))
+                 else (mm.role in ('admin', 'office') or 'office' = any(coalesce(mm.also, '{}'))) end loop
+      perform public.notify(new.school_id, m.user_id, 'request', coalesce(nm, 'An instructor') || ' asks to hold ' || coalesce(stn, 'an airplane')
+        || case new.kind when 'checkride' then ' for a checkride' when 'maintenance' then ' for maintenance' else '' end, left(coalesce(new.reason, ''), 300), jsonb_build_object('hold_request', new.id));
+    end loop;
+    return new;
+  end if;
+  rt := coalesce((select settings->'holdWho'->>'reqTo' from schools where id = new.school_id), 'any');
+  select display_name into nm from members where school_id = new.school_id and user_id = new.requested_by limit 1;
+  select name into stn from students where id = new.student_id;
+  for m in select user_id from members where school_id = new.school_id and active and user_id <> coalesce(new.requested_by, '00000000-0000-0000-0000-000000000000'::uuid)
+      and case rt when 'owner' then role = 'admin' when 'office' then (role = 'office' or 'office' = any(coalesce(also, '{}'))) when 'chief' then can_edit_syllabus when 'anychief' then (can_edit_syllabus or role in ('admin', 'office') or 'office' = any(coalesce(also, '{}')))
+               else (role in ('admin', 'office') or 'office' = any(coalesce(also, '{}'))) end loop
+    perform public.notify(new.school_id, m.user_id, 'request', coalesce(nm, 'An instructor') || ' asks to put ' || coalesce(stn, 'a student') || ' on hold', left(coalesce(new.reason, ''), 300), jsonb_build_object('hold_request', new.id));
+  end loop;
+  return new;
+end $$;
