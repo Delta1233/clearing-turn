@@ -3111,6 +3111,9 @@ html body .stgrid>*{max-height:420px;overflow:auto;margin:0!important;min-width:
 .gpf{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gpf label{display:flex;flex-direction:column;gap:4px}.gpu{opacity:.7}
 .gpv{border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;margin-bottom:10px;border:1px solid}.gpv b{font-size:18px}.gpv.ok{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}.gpv.mid{background:#fffbeb;border-color:#fde68a;color:#92400e}.gpv.no{background:#fef2f2;border-color:#fecaca;color:#991b1b}
 .gpt td{vertical-align:top}.gpt td .meta{display:block;font-size:12px}.gpt .gptot td{font-weight:700;border-top:2px solid var(--line,#e5e7eb)}
+.quietl{display:flex;flex-direction:column}.quietr{display:grid;grid-template-columns:84px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line,#e5e7eb)}.quietr:first-child{border-top:0}
+.quietd{font-size:13px;color:#92400e;background:#fffbeb;border-radius:8px;padding:6px 8px;text-align:center}.quietd b{font-size:20px;display:block;line-height:1}.quietd.bad{color:#991b1b;background:#fef2f2}
+.quietn{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.quietn .meta{flex-basis:100%}.quietnv{margin:8px 0 0}.ohquiet{margin-bottom:16px}
 </style>
 </head>
 <body>
@@ -3362,7 +3365,7 @@ html body .stgrid>*{max-height:420px;overflow:auto;margin:0!important;min-width:
   </div></section>
   <section id="v-home" class="view">
     <div class="stu3head"><div><h2>Students</h2><p class="meta" id="sync" style="margin:3px 0 0">Connecting to your club's records…</p></div><div class="stu3act"><button class="btn" type="button" id="stuImport">Import</button><button class="btn pri" type="button" id="addStuBtn">Add student</button></div></div>
-    <section class="pinfo" id="stuPageInfo" hidden></section>
+    <section class="ofsec quietpg" id="quietPg" hidden></section><section class="pinfo" id="stuPageInfo" hidden></section>
     <div class="stu3fil"><label class="stu3q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="stuQ" type="search" placeholder="Find a student" aria-label="Find a student" maxlength="60"></label>
       <label class="sch3sel"><span>Instructor</span><select id="stuIns" aria-label="Instructor"><option value="">Everyone</option><option value="me">Mine</option></select></label>
       <label class="sch3sel"><span>Status</span><select id="stuSt" aria-label="Status"><option value="cur">Current</option><option value="hold">On hold</option><option value="all">All</option></select></label>
@@ -4738,7 +4741,7 @@ async function fillStuPageInfo() { const box = $("#stuPageInfo"); if (!box || !c
     ${uiOn("ins.milestones") ? `<div class="pinfo-c"><span class="pinfo-k">Coming-up milestones</span><div id="spiMs"><p class="meta">Loading…</p></div></div>` : ""}`;
   { const rd = $("#spiReady"); if (rd) readinessRows(!isChiefOrOwner()).then(r => { if (rd.isConnected) rd.innerHTML = `<div class="cvz">${readinessHtml(r)}</div>`; }).catch(() => { rd.innerHTML = ""; }); }
   { const ms = $("#spiMs"); if (ms) msCompact(ms, 4).catch(() => { ms.innerHTML = ""; }); } }
-function renderHome() { fillStuPageInfo().catch(() => {}); try { const nw = $("#newWs"); if (nw) { nw.innerHTML = newWsHtml(); nw.querySelectorAll("[name=newWs]").forEach(r => r.onchange = () => nw.querySelectorAll(".wsopt").forEach(l => l.classList.toggle("on", l.querySelector("input").checked))); } } catch (e) {}
+function renderHome() { fillStuPageInfo().catch(() => {}); { const q = $("#quietPg"); if (q) { const on = quietWhere("students"); q.hidden = !on; if (on) { q.outerHTML = quietSec().replace('class="ofsec', 'id="quietPg" class="ofsec quietpg'); quietFill($("#quietPg").parentElement).catch(() => {}); } } } try { const nw = $("#newWs"); if (nw) { nw.innerHTML = newWsHtml(); nw.querySelectorAll("[name=newWs]").forEach(r => r.onchange = () => nw.querySelectorAll(".wsopt").forEach(l => l.classList.toggle("on", l.querySelector("input").checked))); } } catch (e) {}
   renderArchived(); renderInstall();
   const list = visibleStudents();
   $("#pick").innerHTML = list.length ? list.map(x => `<option value="${esc(x.id)}" ${x.id === prefs.sid ? "selected" : ""}>${esc(stuLabel(x))}</option>`).join("") : `<option value="">No students yet: add one</option>`;
@@ -8119,7 +8122,16 @@ const RET_SIG = [
   ["owed", "Unpaid balance", 10, "Owes the school; full weight when nothing has been paid in 30 days."]];
 const RET_OUT = [["finished", "Finished training"], ["quit", "Quit"], ["moved", "Moved or changed schools"], ["paused", "Taking a break"], ["other", "Other"]];
 const retDefW = () => Object.fromEntries(RET_SIG.map(([k, , w]) => [k, w]));
-const retSet = () => { const r = settingsOf().retention || {}; return { on: r.on !== false, watch: +r.watch || 30, high: +r.high || 55, w: { ...retDefW(), ...(r.w || {}) } }; };
+const retSet = () => { const r = settingsOf().retention || {}; return { on: r.on !== false, watch: +r.watch || 30, high: +r.high || 55, w: { ...retDefW(), ...(r.w || {}) }, days: +r.days || 14, where: Array.isArray(r.where) ? r.where : ["dash", "stats", "students", "office"] }; };
+// who hasn't flown recently: shown where the owner picks (dashboard, Statistics, Students, office dashboard)
+const quietWhere = k => retOn() && retSet().where.includes(k);
+const quietSec = () => homeSec(`Hasn't flown in ${retSet().days}+ days`, `<div class="quietbox"><div class="ofrow meta">Checking…</div></div>`, "", "s-unpaid quietsec");
+async function quietFill(root) { const box = root && root.querySelector(".quietbox"); if (!box) return; let D; try { D = await retData(); } catch (e) { box.innerHTML = `<div class="ofrow meta">This needs the latest database update (schema.sql).</div>`; return; } if (!box.isConnected) return;
+  const n = retSet().days, L = D.rows.filter(r => r.level !== "hold" && r.gapD != null && r.gapD >= n).sort((a, b) => b.gapD - a.gapD), never = D.rows.filter(r => r.level !== "hold" && r.gapD == null);
+  const lv = r => r.level === "high" ? `<span class="tag t-red">Likely to quit</span>` : r.level === "watch" ? `<span class="tag t-amber">Watch</span>` : "";
+  box.innerHTML = (L.length ? `<div class="quietl">${L.map(r => `<div class="quietr"><span class="quietd ${r.gapD >= n * 2 ? "bad" : ""}"><b>${r.gapD}</b> days</span><span class="quietn"><button type="button" class="linkbtn" data-retopen="${esc(r.id)}">${esc(r.name)}</button> ${lv(r)}<span class="meta">Last flew ${esc(fmtD(r.last))}</span></span><button type="button" class="btn ghost xs" data-retreach="${esc(r.id)}">Reached out</button></div>`).join("")}</div>`
+    : `<div class="ofrow meta">Everyone has flown in the last ${n} days.</div>`) + (never.length ? `<p class="meta quietnv">No flights yet: ${never.map(r => esc(r.name)).join(", ")}</p>` : "");
+  retBind(box); }
 const retOn = () => { const c = caps(); return retSet().on && planHas("retention") && !!(c.office || c.admin); };
 const retLevel = (v, rs) => v >= rs.high ? "high" : v >= rs.watch ? "watch" : "low";
 const retScore = (sig, w) => { const tw = RET_SIG.reduce((n, [k]) => n + Math.max(0, +w[k] || 0), 0); return tw ? Math.round(100 * RET_SIG.reduce((n, [k]) => n + Math.max(0, +w[k] || 0) * (+sig[k] || 0), 0) / tw) : 0; };
@@ -8603,13 +8615,14 @@ async function ownerHome(h, bx) { if (OH.per == null) OH.per = store.get("ckr:oh
     <div class="ofcols ohcols3" hidden>${homeSec("Fleet use", `<div id="ohFleet"><div class="ofrow meta">Loading…</div></div>`, `<a href="#aircraft">Fleet</a>`, "s-docs")}
       ${homeSec("Instructors", `<div id="ohIns"><div class="ofrow meta">Loading…</div></div>`, "", "s-stu")}
       ${homeSec("Students by stage", `<div id="ohStage"><div class="ofrow meta">Loading…</div></div>`, `<a href="#home">Students</a>`, "s-stu")}</div>
-    ${retOn() ? homeSec("Students who may quit", `<div id="retBox"><div class="ofrow meta">Working it out…</div></div>`, "", "s-unpaid retsec") : ""}
+    ${quietWhere("stats") ? `<div class="ohquiet">${quietSec()}</div>` : ""}${retOn() ? homeSec("Students who may quit", `<div id="retBox"><div class="ofrow meta">Working it out…</div></div>`, "", "s-unpaid retsec") : ""}
     </div>
     <div class="card" id="ohStatsTab" ${ohTab === "stats" ? "" : "hidden"}></div>
     <div class="ofhome dhome f3 oh3" ${ohTab === "stats" ? "hidden" : ""}><section class="holdwrap uwarn" id="uWarn" hidden></section>${homeHero(`<span id="ohSum">Loading the school's numbers…</span> <span id="dhSum"></span>`, null, ohActs)}
     <div class="ofstats" id="ohStats"><div class="stat"><span class="statn">–</span><span class="statl">Loading…</span></div></div>
     <div class="udgrid">${homeSec("Action items", `<div class="ofrow meta dhnone">Nothing needs you right now.</div>`, "", "s-check dhneeds uacts", "dhNeeds")}
     ${homeSec("Go to", `<div class="ohgo" id="ohGo"><div class="ofrow meta">Loading…</div></div>`, "", "s-docs ohgosec")}</div>
+    ${quietWhere("dash") ? quietSec() : ""}
     ${!caps().teach && feat("schedule") ? homeSec("Today at the school", `<div id="dhSched"><div class="ofrow meta">Loading…</div></div>`, `<a class="btn ghost xs" href="#schedule">Open schedule</a>`, "s-sched udday") : ""}
     ${caps().teach ? `<section class="ofsec udinfo" id="udInfo"><div class="ofsech"><h3>Currency</h3><button type="button" class="linkbtn" data-udcur>Records and currency</button></div><div class="udinfob" id="udCur"><p class="meta" style="padding:12px 16px;margin:0">Checking…</p></div></section>` : ""}
     <span id="dhNeedT" hidden><span class="statn"></span><span class="stats"></span></span></div>`;
@@ -8620,7 +8633,7 @@ async function ownerHome(h, bx) { if (OH.per == null) OH.per = store.get("ckr:oh
   h.querySelectorAll("[data-ohp]").forEach(b => b.onclick = () => { OH.per = b.dataset.ohp; store.set("ckr:ohPer", OH.per); ownerHome(h, $("#dashAlerts")); });
   { const r = $("#ohRep"); if (r) r.onclick = openReportDlg; const mi = $("#ohMine"); if (mi) mi.hidden = !caps().teach; if (mi) mi.onclick = async () => { await loadMyPrefs(); MYPREF.set = { ...(MYPREF.set || {}), ownerHome: false }; await saveMyPrefs(); renderOverview(); }; }
   { const slot = h.querySelector("#dhNeeds .oflist"); if (slot) { const cn = caps().teach ? coverNew(null) : [], n = cn.reduce((a, z) => a + z.pts.length, 0); if (n) slot.insertAdjacentHTML("afterbegin", `<div class="mxw cvpush"><span><b>${n} new “What to cover” point${n === 1 ? "" : "s"}</b> from other instructors. Take the ones you like.</span><button class="btn xs" data-cvrev="">Review</button></div>`); if (bx) slot.appendChild(bx); } }
-  { const rb = h.querySelector("#retBox"); if (rb) retFill(rb); }
+  { const rb = h.querySelector("#retBox"); if (rb) retFill(rb); } quietFill(h);
   // the numbers
   try { await loadAircraft(); await loadHolds(); } catch (e) {}
   let bk = []; try { const { data } = await SB.from("bookings").select("*").eq("school_id", sc.id).gte("starts", localIso(from12)); bk = data || []; } catch (e) {}
@@ -16269,6 +16282,8 @@ function easeSetupSecs(sec, row, sel) { const L = isLite(), f = feats(), sw = (i
       `<div class="sgrid">${[["tgHours", "Hours flown a month", tg.hours], ["tgFlights", "Flights a month", tg.flights], ["tgStudents", "New students a month", tg.students], ["tgUse", "Fleet in use (%)", tg.use]].map(([id, n, v]) => `<label class="meta">${n}<input class="f" type="number" min="0" max="100000" step="1" id="${id}" value="${+v || 0}"></label>`).join("")}</div>`),
     sec("students", "Students likely to quit", "A score from 0 to 100 for each active student, from warning signs the app already has. It shows on the owner and office home pages so someone can reach out in time. Students never see it, and neither do instructors.",
       row("Show students likely to quit", "", sw("retOn", retSet().on))
+      + row("Hasn't flown recently means", "No flight in this many days. They're listed by how long it's been.", sel("retDays", [[7, "7 days"], [10, "10 days"], [14, "14 days"], [21, "21 days"], [30, "30 days"], [45, "45 days"]], retSet().days))
+      + [["dash", "On my dashboard"], ["stats", "On Statistics"], ["students", "On the Students page"], ["office", "On the office dashboard"]].map(([k, t]) => row(`Show who hasn't flown ${t.toLowerCase()}`, "", sw("retW_" + k, retSet().where.includes(k)))).join("")
       + row("Mark as Watch from", "", sel("retWatch", [[25, "25"], [30, "30"], [35, "35"], [40, "40"], [45, "45"]], retSet().watch))
       + row("Mark as Likely to quit from", "", sel("retHigh", [[50, "50"], [55, "55"], [60, "60"], [65, "65"], [70, "70"], [80, "80"]], retSet().high))
       + `<div class="retw"><p class="meta" style="margin:0 0 6px"><b>How much each sign counts.</b> Bigger numbers count more; 0 ignores a sign. They don't need to add up to anything.</p>${RET_SIG.map(([k, n, , d]) => `<label class="retwrow"><span><b>${esc(n)}</b><span class="meta">${esc(d)}</span></span><input class="f" type="number" min="0" max="100" step="1" data-retw="${k}" value="${+retSet().w[k] || 0}"></label>`).join("")}<button type="button" class="btn ghost xs" id="retReset">Back to the starting weights</button></div>`
@@ -16283,7 +16298,8 @@ function bindEaseSetup(root) { if (!root) return; const g = id => root.querySele
   const pick = (id, key, cur, k, num) => { const c = g(id); if (c) c.onchange = () => put(key, cur, { [k]: num ? +c.value : c.value }); };
   chk("itBrief", "instrTools", itSet, "brief"); chk("itVoice", "instrTools", itSet, "voice"); chk("itReport", "instrTools", itSet, "report");
   { const rput = patch => setSv({ retention: { ...(settingsOf().retention || {}), ...patch } }, "Saved.").then(() => { RET = null; }); const ro = g("retOn"); if (ro) ro.onchange = () => rput({ on: ro.checked });
-    const rw = g("retWatch"); if (rw) rw.onchange = () => rput({ watch: +rw.value }); const rh = g("retHigh"); if (rh) rh.onchange = () => rput({ high: +rh.value });
+    const rw = g("retWatch"); if (rw) rw.onchange = () => rput({ watch: +rw.value }); const rd = g("retDays"); if (rd) rd.onchange = () => rput({ days: +rd.value });
+    ["dash", "stats", "students", "office"].forEach(k => { const c = g("retW_" + k); if (c) c.onchange = () => { const w = new Set(retSet().where); if (c.checked) w.add(k); else w.delete(k); rput({ where: [...w] }); }; }); const rh = g("retHigh"); if (rh) rh.onchange = () => rput({ high: +rh.value });
     root.querySelectorAll("[data-retw]").forEach(i => i.onchange = () => { const v = Math.max(0, Math.min(100, Math.round(+i.value || 0))); i.value = v; rput({ w: { ...retSet().w, [i.dataset.retw]: v } }); });
     const rr = g("retReset"); if (rr) rr.onclick = async () => { await rput({ w: retDefW() }); root.querySelectorAll("[data-retw]").forEach(i => { i.value = retDefW()[i.dataset.retw]; }); };
     const rl = g("retLearn"); if (rl) retSetupBox(rl); }
@@ -18838,6 +18854,7 @@ function ofToday(body) {
   if (poOn() && poIBuy()) { if (PORD == null) loadPartOrders().then(() => { if (body.isConnected && (PORD || []).some(o => o.status === "requested")) ofToday(body); }).catch(() => {});
     const w = (PORD || []).filter(o => o.status === "requested"); if (w.length) parts.push(sec("Parts to buy", w.slice(0, 5).map(o => `<div class="ofrow"><span><b>${esc(o.name)}</b> <span class="meta">${o.qty_needed} needed${o.part_no ? " · " + esc(o.part_no) : ""}${poTail(o.aircraft_id) ? " · for " + esc(poTail(o.aircraft_id)) : ""}</span></span><span class="row">${o.link ? `<a class="btn xs" href="${esc(o.link)}" target="_blank" rel="noopener noreferrer">Get part ↗</a>` : ""}<button type="button" class="btn pri xs" data-pobuy="${esc(o.id)}">Mark bought</button></span></div>`).join(""), "", "s-docs", w.length)); }
   if (due.length) parts.push(sec("Reach out today", due.slice(0, 6).map(p => `<div class="ofrow"><b>${esc(p.name)}</b> ${p.phone ? `<a href="${telHref(p.phone)}">${esc(p.phone)}</a>` : ""} <span class="meta">${esc(PRO_ST[p.status] || p.status)}${p.goal ? " · " + esc(p.goal) : ""}</span></div>`).join(""), `<button class="btn ghost xs" data-ofgo="students">Prospects</button>`, "s-call", due.length));
+  if (quietWhere("office")) parts.push(quietSec());
   if (retOn()) parts.push(sec("Students who may quit", `<div id="retBox"><div class="ofrow meta">Working it out…</div></div>`, "", "s-unpaid retsec"));
   // Notes for the office: notes sent to the office, plus instructor notes written for "Instructors and office" (and, if the owner allows it, instructors-only ones)
   { const myS = DUAL_STU && DUAL_STU.student_id; const NN = [...(OF.notes || []).filter(nn => nn.student_id !== myS).map(nn => ({ sid: nn.student_id, by: mname(nn.by_user), text: nn.text, at: String(nn.at || nn.created_at || "") })), ...(OF.rnotes || []).map(r => ({ sid: r.student_id, by: r.by_name, text: r.text, at: String(r.d || "") }))].sort((a, b) => b.at.localeCompare(a.at));
@@ -18883,7 +18900,7 @@ function ofToday(body) {
   body.querySelectorAll("[data-ofgo]").forEach(b => b.onclick = () => { OF.tab = b.dataset.ofgo; OF.person = null; store.set("ckr:oftab", OF.tab); renderOffice(true); });
   body.querySelectorAll("[data-ofstu]").forEach(b => b.onclick = () => openOfficeStudent(b.dataset.ofstu));
   { const dq = body.querySelector("#ofDocQ"); if (dq) bindDocPush(dq, docs.map(z => ({ sid: z.r.student_id, name: z.r.name, miss: z.miss })), () => ofToday(body)); }
-  { const rb = body.querySelector("#retBox"); if (rb) retFill(rb); }
+  { const rb = body.querySelector("#retBox"); if (rb) retFill(rb); } quietFill(body);
   body.querySelectorAll("[data-ofacct]").forEach(b => b.onclick = () => openAccount(b.dataset.ofacct, (owed.find(r => r.student_id === b.dataset.ofacct) || {}).name, async () => { await loadOffice(); renderOffice(true); }));
   body.querySelectorAll("[data-gop]").forEach(b => b.onclick = () => { OF.tab = "students"; OF.person = b.dataset.gop; store.set("ckr:oftab", "students"); renderOffice(true); scrollTo(0, 0); });
   body.querySelectorAll("[data-ofbk]").forEach(b => b.onclick = () => { const bk = (OF.noAc || []).find(z => z.id === b.dataset.ofbk); if (bk) openBooking(bk); });
