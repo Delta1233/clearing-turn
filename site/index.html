@@ -12162,7 +12162,7 @@ const GRANT_CAPS = [
 const roleCan = (r, cap, st) => { const v = (((st || {}).grants || {})[r] || {})[cap]; return typeof v === "boolean" ? v : (r === "office" && (cap === "office" || cap === "billing" || cap === "billview")) || (r === "maintenance" && cap === "maint"); };
 function caps() {
   const s = school(); if (!s) return {}; const al = s.also || [], r = s.role, admin = r === "admin", rs = [r, ...al].filter(z => z !== "admin"), can = cap => admin || rs.some(z => roleCan(z, cap, s.settings));
-  return { admin, teach: r === "instructor" || al.includes("instructor") || (admin && !s.alsoKnown), office: can("office"), billing: can("billing"), billview: can("billview") || can("billing"), maint: can("maint") };
+  return { admin, teach: r === "instructor" || al.includes("instructor") || (admin && !s.alsoKnown), office: can("office"), billing: can("billing") && (admin || !((s.settings || {}).noBill || []).includes(ME)), billview: (can("billview") || can("billing")) && (admin || !((s.settings || {}).noBill || []).includes(ME)), maint: can("maint") };
 }
 
 /* ================= 2.2: terms, activity log, two-step sign-in, logo, export, moving students, help per plan ================= */
@@ -12525,7 +12525,9 @@ function bindIndepBox() {
 function grantHtml() { const st = settingsOf();
   return `<p class="meta" style="margin:0 0 10px"><b>Administrators</b> (owners) always have everything and are the only ones who change settings. Ticked boxes are each role's defaults. <b>Editing the syllabus</b> is set per instructor on the People tab.</p>
     <div class="grantlist">${GRANT_CAPS.map(([k, t, d, not]) => `<div class="grantcap"><div><b>${esc(t)}</b><p class="meta" style="margin:2px 0 0">${esc(d)}</p>${not ? `<p class="meta grantnot">${esc(not)}</p>` : ""}</div>
-      <div class="grantroles">${GRANT_ROLES.map(([r, rn]) => `<label class="ckl"><input type="checkbox" data-grant="${r}|${k}" ${roleCan(r, k, st) ? "checked" : ""}> <span>${esc(rn)}</span></label>`).join("")}</div></div>`).join("")}</div>`; }
+      <div class="grantroles">${GRANT_ROLES.map(([r, rn]) => `<label class="ckl"><input type="checkbox" data-grant="${r}|${k}" ${roleCan(r, k, st) ? "checked" : ""}> <span>${esc(rn)}</span></label>`).join("")}</div></div>`).join("")}</div>
+    ${(() => { const offs = (typeof MEMBERS !== "undefined" ? MEMBERS : []).filter(m => m.active !== false && m.role !== "admin" && (m.role === "office" || (m.also || []).includes("office"))); if (!offs.length) return ""; const no = new Set(st.noBill || []);
+      return `<div class="grantcap"><div><b>Office staff who don't handle money</b><p class="meta" style="margin:2px 0 0">Ticked people keep the office page but can't charge, take payments or see balances, even when office staff can bill. Good for a part-time front desk.</p></div><div class="grantroles">${offs.map(m => `<label class="ckl"><input type="checkbox" data-nobill="${esc(m.user_id)}" ${no.has(m.user_id) ? "checked" : ""}> <span>${esc(m.display_name || "Office")}</span></label>`).join("")}</div></div>`; })()}`; }
 
 /* ---------- what students see: the school turns each part of the student app on when it's ready (billing starts off) ---------- */
 const STU_SHOW = [["account", "Their account (charges, payments, balance)", "billing"], ["schedule", "Their booked lessons", "schedule"], ["docs", "The Documents library", "documents"], ["practice", "Practice questions", "practice"], ["logbook", "Their logbook", ""], ["myinfo", "My info (contact details, required documents, requests)", ""]];
@@ -13047,6 +13049,7 @@ function bindSetup(sc) {
     bindMessaging(sc);
     document.querySelectorAll("input[name=sylEdit]").forEach(r => r.onchange = () => sv({ sylEdit: r.value }, r.value === "all" ? "Every instructor can now edit the syllabus." : "Only Chief instructors (and owners, if on) edit the syllabus now.").then(() => renderSchool(true)));
     { const os = $("#setOwnerSyl"); if (os) os.onchange = e => sv({ ownerSyl: e.target.checked }, e.target.checked ? "Administrators can edit the syllabus." : "Administrators no longer edit the syllabus (unless marked Chief instructor).").then(() => renderSchool(true)); }
+    document.querySelectorAll("[data-nobill]").forEach(x => x.onchange = () => { const no = new Set(settingsOf().noBill || []); if (x.checked) no.add(x.dataset.nobill); else no.delete(x.dataset.nobill); sv({ noBill: [...no] }, x.checked ? "They no longer handle money." : "They can handle money again."); });
     document.querySelectorAll("[data-grant]").forEach(x => x.onchange = () => { const [r, k] = x.dataset.grant.split("|"), g = JSON.parse(JSON.stringify(settingsOf().grants || {})); g[r] = { ...(g[r] || {}), [k]: x.checked }; sv({ grants: g }, `${GRANT_ROLES.find(z => z[0] === r)[1]} ${x.checked ? "now see" : "no longer see"} ${GRANT_CAPS.find(z => z[0] === k)[1].toLowerCase()}.`).then(() => { try { paintTabs(); } catch (e) {} }); });
     document.querySelectorAll("[data-stushow]").forEach(x => x.onchange = () => { const k = x.dataset.stushow; document.querySelectorAll(`[data-pestu="${k}"]`).forEach(z => z.checked = x.checked); sv({ stuShow: { ...(settingsOf().stuShow || {}), [k]: x.checked } }, x.checked ? `Students now see ${STU_SHOW.find(z => z[0] === k)[1].toLowerCase()}.` : `Students no longer see ${STU_SHOW.find(z => z[0] === k)[1].toLowerCase()}.`); });
     document.querySelectorAll("[data-dur]").forEach(x => x.onchange = () => sv({ durations: { ...(settingsOf().durations || {}), [x.dataset.dur]: +x.value } }, "Default length saved.")); }

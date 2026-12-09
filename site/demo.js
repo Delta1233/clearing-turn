@@ -178,7 +178,7 @@
   const isMember = (u, s) => hasRole(u, s, "instructor");
   const isStaff = (u, s) => !!mem(u, s);
   const roleCan = (r, cap, st) => { const v = (((st || {}).grants || {})[r] || {})[cap]; return typeof v === "boolean" ? v : (r === "office" && (cap === "office" || cap === "billing")) || (r === "maintenance" && cap === "maint"); };
-  const canDo = (u, s, cap) => { const m = mem(u, s); if (!m) return false; if (m.role === "admin") return true; const st = (DB.schools.find(x => x.id === s) || {}).settings || {}; return [m.role, ...(m.also || [])].some(r => r !== "admin" && roleCan(r, cap, st)); };
+  const canDo = (u, s, cap) => { const m = mem(u, s); if (!m) return false; if (m.role === "admin") return true; const st = (DB.schools.find(x => x.id === s) || {}).settings || {}; if ((cap === "billing" || cap === "billview") && (st.noBill || []).includes(u)) return false; return [m.role, ...(m.also || [])].some(r => r !== "admin" && roleCan(r, cap, st)); };
   const isOffice = (u, s) => canDo(u, s, "office");
   const isMaint = (u, s) => canDo(u, s, "maint");
   const isBilling = (u, s) => canDo(u, s, "billing");

@@ -9819,3 +9819,14 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.can_hold(uuid) from public, anon;
 grant execute on function public.can_hold(uuid) to authenticated;
+-- office people the owner marks as not handling money (settings.noBill: user ids) lose billing, even when office staff can bill
+create or replace function public.can_do(p_school uuid, p_cap text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from members m join schools s on s.id = m.school_id
+    where m.school_id = p_school and m.user_id = auth.uid() and m.active
+      and ((m.role = 'admin' and public.aal_ok())
+        or (exists (select 1 from unnest(array[m.role] || coalesce(m.also, '{}'::text[])) r where r <> 'admin' and public.role_can(r, p_cap, s.settings))
+            and not (p_cap in ('billing', 'billview') and coalesce(s.settings->'noBill', '[]'::jsonb) ? auth.uid()::text))));
+$$;
+revoke all on function public.can_do(uuid, text) from public, anon;
+grant execute on function public.can_do(uuid, text) to authenticated;
