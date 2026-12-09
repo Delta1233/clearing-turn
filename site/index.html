@@ -11667,6 +11667,8 @@ function fillUWarn(box, L) { if (!box) return; L = (L || []).filter(Boolean); if
 async function staffWarns() { const L = [];
   if (caps().teach) { try { const rows = iqRows(await loadIq(ME), MYMETA), late = rows.filter(r => r.st === "late" || r.st === "bad" || r.late); if (late.length) L.push({ t: `${late.length === 1 ? "One of your records has" : late.length + " of your records have"} run out: ${late.map(r => r.name || r.t || "").filter(Boolean).slice(0, 3).join(", ")}`, sub: "Update them before you fly or teach.", red: true, btn: "Records and currency", go: () => goMe("records") }); } catch (e) {} }
   try { const W = (await awWatch()).filter(w => dayOf(w.starts) === today()); awRows(W).forEach(({ w }) => L.push({ t: `${w.tail} will run past its ${w.item} today`, sub: w.msg, red: true, btn: "Open the fleet", go: () => { location.hash = "aircraft"; } })); } catch (e) {}
+  try { (await acHoldReqsMine()).forEach(r => { const a = acList().find(z => z.dbId === r.aircraft_id);
+    L.push({ t: `${mname(r.requested_by) || "An instructor"} asks to hold ${a ? a.tail : "an airplane"}${r.kind === "checkride" ? " for a checkride" : r.kind === "maintenance" ? " for maintenance" : ""}`, sub: `${fmtD(r.starts)}${r.ends ? " to " + fmtD(r.ends) : ", no end date"}${r.reason ? " · " + r.reason : ""}`, btn: "Answer", go: () => holdRequestPopup(r.id) }); }); } catch (e) {}
   return L; }
 // Go to: the role's main pages, each with a one-line status. pages: [[key, label, icon html]]; go(key) opens it
 function fillGoTo(box, pages, stat, go) { if (!box) return; stat = stat || {};
@@ -13118,12 +13120,14 @@ function openAwOk(w, after) { dlgShell(`OK this flight: ${esc(w.tail)}`, `<p sty
 function awRows(L) { const by = {}; (L || []).forEach(w => { if (!by[w.aircraft_id]) by[w.aircraft_id] = { w, n: 0 }; by[w.aircraft_id].n++; }); return Object.values(by).map(({ w, n }) => ({ w, n, when: dayOf(w.starts) === today() ? "today" : "on " + fmtD(dayOf(w.starts)),
   txt: w.kind === "date" ? `${w.tail} has a booking after its ${w.item} runs out` : `${w.tail} will run past its ${w.item}` })); }
 let HRQ_SHOWN = new Set();
-async function holdRequestPopup() {
+// hold requests: no longer pop up by themselves. Airplane requests show as a warning at the top of the dashboard (under
+// the inspection warnings), student ones in the request lines; Answer opens this for that request
+async function holdRequestPopup(onlyId) {
   const c = caps(), hq = (settingsOf().holdWho || {}).reqTo || "any", meChief = !!(school() || {}).canSyl && !c.admin && !c.office, chiefH = hq === "chief" && meChief && canHoldMe();
   if (!(c.office || c.maint || chiefH) || $("#shareDlg").classList.contains("on")) return;
   // student hold requests go where the owner says: owner and office (default), the owner, the office, or the chief instructor
   const mineToDecide = r => r.target !== "student" ? (c.office || r.kind === "maintenance") : hq === "owner" ? c.admin : hq === "office" ? (c.office && !c.admin) || (c.admin && !MEMBERS.some(m => m.active !== false && (m.role === "office" || (m.also || []).includes("office")))) : hq === "chief" ? chiefH || (c.admin && !MEMBERS.some(m => m.active !== false && m.can_edit_syllabus)) : c.office;
-  await loadHolds(true); const pend = HREQ.filter(r => r.status === "pending" && mineToDecide(r) && !HRQ_SHOWN.has(r.id)); if (!pend.length) return;
+  await loadHolds(true); const pend = HREQ.filter(r => r.status === "pending" && mineToDecide(r) && (onlyId ? r.id === onlyId : !HRQ_SHOWN.has(r.id))); if (!pend.length) return;
   try { await loadAircraft(); if (!MEMBERS.length || !MEMBERS.some(m => m.user_id === pend[0].requested_by)) { const m = await memberQuery(school().id); if (!m.error) MEMBERS = m.data || []; } } catch (e) {} if ($("#shareDlg").classList.contains("on")) return;
   const r = pend[0]; HRQ_SHOWN.add(r.id); const a = r.aircraft_id && acList().find(z => z.dbId === r.aircraft_id), stuN = r.student_id ? ((OF.roster || []).find(z => z.student_id === r.student_id) || STUDENTS.find(z => z.id === r.student_id) || {}).name : "";
   const el = $("#shareBody");
@@ -13136,10 +13140,11 @@ async function holdRequestPopup() {
   const go = async ok => { const b1 = $("#hqOk"), b2 = $("#hqNo"); if (b1.disabled) return; b1.disabled = b2.disabled = true;
     const { error } = await SB.rpc("decide_hold_request", { p_id: r.id, p_ok: ok, p_note: cleanTitle($("#hqN").value).slice(0, 300) });
     if (error) { b1.disabled = b2.disabled = false; return $("#hqMsg").textContent = errText(error); }
-    $("#shareDlg").classList.remove("on"); await loadHolds(true); if (location.hash === "#aircraft") renderAircraft(); if (location.hash === "#dashboard") renderOverview(); if (location.hash === "#office") renderOffice(true); setTimeout(holdRequestPopup, 300); };
+    $("#shareDlg").classList.remove("on"); await loadHolds(true); if (location.hash === "#aircraft") renderAircraft(); if (location.hash === "#dashboard") renderOverview(); if (location.hash === "#office") renderOffice(true); };
   $("#hqOk").onclick = () => go(true); $("#hqNo").onclick = () => go(false);
 }
-setInterval(() => { if (ME && school() && document.visibilityState === "visible" && navigator.onLine) holdRequestPopup().catch(() => {}); }, 60000);
+// airplane hold requests waiting on me (for the dashboard warnings)
+async function acHoldReqsMine() { const c = caps(); if (!(c.office || c.maint || c.admin)) return []; await loadHolds(); try { await loadAircraft(); } catch (e) {} return HREQ.filter(r => r.status === "pending" && r.target === "aircraft" && (c.office || c.admin || r.kind === "maintenance")); }
 /* dashboard lines: answers to my requests, requests waiting, missed tach, open squawks */
 async function holdAlertsHtml() {
   if (!SB || !school()) return ""; await loadHolds(true); const c = caps(); let out = "";
@@ -18785,7 +18790,7 @@ async function renderOffice(skipLoad) {
     ${OF.err ? `<div class="warn">${esc(OF.err)}</div>` : ""}
     <div class="segtabs" role="tablist">${tabs.map(([k, t]) => `<button data-oft="${k}" class="${OF.tab === k ? "on" : ""}" role="tab">${t}</button>`).join("")}</div><div id="ofBody"></div></div>`;
   el.querySelectorAll("[data-oft]").forEach(b => b.onclick = () => { OF.tab = b.dataset.oft; OF.person = null; store.set("ckr:oftab", OF.tab); renderOffice(true); });
-  const body = $("#ofBody"); holdRequestPopup().catch(() => {});
+  const body = $("#ofBody");
   ({ school: b => renderStats(b, !!(MEMBERS.find(m => m.user_id === ME) || {}).can_edit_syllabus), today: ofToday, students: ofPeople, flights: ofFlights, instructors: ofInstructors, billing: ofBilling }[OF.tab] || ofToday)(body);
 }
 function ofToday(body) {
