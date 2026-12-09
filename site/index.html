@@ -3116,6 +3116,9 @@ html body .stgrid>*{max-height:420px;overflow:auto;margin:0!important;min-width:
 .quietd{font-size:13px;color:#92400e;background:#fffbeb;border-radius:8px;padding:6px 8px;text-align:center}.quietd b{font-size:20px;display:block;line-height:1}.quietd.bad{color:#991b1b;background:#fef2f2}
 .quietn{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.quietn .meta{flex-basis:100%}.quietnv{margin:8px 0 0}.ohquiet{margin-bottom:16px}
 html.bigtext body{zoom:1.15}
+.sptiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.sptiles>div{border:1px solid var(--line,#e5e7eb);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column}.sptiles b{font-size:18px}.spstu{margin-top:14px}.spshow{border:0;padding:0;margin:4px 0;display:flex;flex-direction:column;gap:6px}
+.spstu .ofrow{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.spstu .holdban{margin:0 0 8px}
+.c-spon .holdlist li .tag{align-self:flex-start;width:auto}
 </style>
 </head>
 <body>
@@ -3644,13 +3647,13 @@ async function initStore() {
   { let fu = ""; try { fu = new URL(location.href).searchParams.get("followup") || ""; } catch (e) {} if (/^[0-9a-f-]{20,40}$/i.test(fu)) { ready = true; renderFollowup(fu); return; } }
   SB.auth.onAuthStateChange((ev, session) => {
     if (ev === "PASSWORD_RECOVERY") { showGate("newpass"); return; }
-    if (ev === "SIGNED_OUT") { try { applyTheme(null); } catch (e) {} ME = null; STUDENTS = []; SCHOOLS = []; STU = null; STU_RES = null; RENT = null; NT.list = []; NT.rem = []; try { $("#bellBtn").hidden = true; } catch (e) {} document.body.classList.remove("stumode", "rentmode"); localStorage.removeItem("ckr:stuview"); showGate("auth"); }
+    if (ev === "SIGNED_OUT") { try { applyTheme(null); } catch (e) {} ME = null; STUDENTS = []; SCHOOLS = []; STU = null; STU_RES = null; RENT = null; try { SPON = null; document.body.classList.remove("sponmode"); } catch (e) {} NT.list = []; NT.rem = []; try { $("#bellBtn").hidden = true; } catch (e) {} document.body.classList.remove("stumode", "rentmode"); localStorage.removeItem("ckr:stuview"); showGate("auth"); }
   });
   let data = null; try { ({ data } = await SB.auth.getSession()); } catch (e) {}
   if (!data || !data.session) { ready = true; showGate("auth"); return; }
   await afterSignIn(data.session.user);
 }
-let DUAL_STU = null, DUAL_RENT = null, DUAL_R = {};
+let DUAL_STU = null, DUAL_RENT = null, DUAL_R = {}, SPON = null;
 const dualBtn = to => DUAL_R.sa && DUAL_R.ra ? `<button class="modebtn" id="as2Btn" data-as2="${to}">${to === "renter" ? "Renter page" : "Student page"}</button>` : "";
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".rentmode #stuStaff"); if (!b) return; store.set("ckr:viewAs", "staff"); location.hash = ""; location.reload(); });
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#as2Btn"); if (!b) return; store.set("ckr:as2", b.dataset.as2); location.hash = ""; location.reload(); });
@@ -3681,6 +3684,11 @@ async function afterSignIn(user) {
     const { error } = await SB.rpc("redeem_renter_invite", { p_code: rentInv }); localStorage.removeItem("ckr:rentinv");
     if (error) { ready = true; showGate("school"); gmsg(errText(error), true); return; }
   } else if (rentInv) localStorage.removeItem("ckr:rentinv");
+  const spInv = store.get("ckr:spinv", "");
+  if (spInv && !SCHOOLS.length) {
+    const { error } = await SB.rpc("redeem_sponsor_invite", { p_code: spInv }); localStorage.removeItem("ckr:spinv");
+    if (error) { ready = true; showGate("school"); gmsg(errText(error), true); return; }
+  } else if (spInv) localStorage.removeItem("ckr:spinv");
   if (!SCHOOLS.length) { try { const [{ data: sa }, { data: ra }] = await Promise.all([SB.from("student_accounts").select("student_id, school_id").eq("user_id", ME).maybeSingle(), SB.from("renter_accounts").select("person_id, school_id").eq("user_id", ME).maybeSingle()]); DUAL_R = { sa, ra };
     if (sa && ra && store.get("ckr:as2", "student") === "renter") { ready = true; await enterRenterMode(ra); return; } if (sa) { ready = true; await enterStudentMode(sa); return; } } catch (e) {} }
   // someone who is both staff and a student (an owner or office staff in training) gets a switch at the top
@@ -3688,6 +3696,7 @@ async function afterSignIn(user) {
   paintModeBtn(); if (DUAL_STU && store.get("ckr:viewAs", "staff") === "student") { ready = true; await enterStudentMode(DUAL_STU); paintModeBtn(); return; }
   if (DUAL_RENT && store.get("ckr:viewAs", "staff") === "renter") { ready = true; await enterRenterMode(DUAL_RENT); paintModeBtn(); return; }
   if (!SCHOOLS.length) { try { const { data: ra } = await SB.from("renter_accounts").select("person_id, school_id").eq("user_id", ME).maybeSingle(); if (ra) { ready = true; await enterRenterMode(ra); return; } } catch (e) {} }
+  if (!SCHOOLS.some(sc => !isPersonal(sc))) { try { const { data: spd } = await SB.rpc("my_sponsor"); if (spd) { ready = true; await enterSponsorMode(spd); return; } } catch (e) {} }
   if (!SCHOOLS.length) { ready = true; showGate("school"); return; }
   if (!SCHOOLS.some(s => s.id === prefs.school)) { prefs.school = SCHOOLS[0].id; savePrefs(); }
   if (staffRole()) { ready = true; try { const m = await memberQuery(school().id); if (!m.error) MEMBERS = m.data || []; } catch (e) {} hideGate(); loadNotices(); setTimeout(showWhatsNew, 600); return; }
@@ -5328,7 +5337,7 @@ function renderGate() {
     window.__newKind = () => nk;
     return;
   }
-  const inv = store.get("ckr:join", ""), sinv = store.get("ckr:stuinv", ""), rinv = store.get("ckr:rentinv", "") || store.get("ckr:roleinv", "");
+  const inv = store.get("ckr:join", ""), sinv = store.get("ckr:stuinv", "") || store.get("ckr:spinv", ""), rinv = store.get("ckr:rentinv", "") || store.get("ckr:roleinv", "");
   if ((inv || sinv || rinv) && !renderGate.invSeen) { authTab = "up"; renderGate.invSeen = true; }
   el.innerHTML = (store.get("ckr:roleinv", "") ? `<p class="invite"><b>You've been invited to join a flight school.</b> Create an account (or sign in), then fill in a short form.</p>` : rinv ? `<p class="invite"><b>The office set you up to rent airplanes.</b> Create an account (or sign in) to see when the airplanes are free and book them.</p>` : sinv ? `<p class="invite"><b>Your instructor invited you to the student app.</b> Create an account (or sign in) to see your next lesson, homework and progress.</p>` : inv ? `<p class="invite"><b>You've been invited to join a flight school.</b> Create an account (or sign in) and you'll be added automatically.</p>` : "") + `<div class="seg"><button data-t="in" class="${authTab === "in" ? "on" : ""}">Sign in</button><button data-t="up" class="${authTab === "up" ? "on" : ""}">Create account</button></div>
     <form id="authF">
@@ -10873,6 +10882,7 @@ async function fillS3Avail(box, sid) { if (!box) return; let d; try { d = await 
 function userInfo() { const sc = typeof school === "function" ? school() : null;
   if (typeof STU !== "undefined" && STU) return { name: (STU.view && STU.view.name) || MYNAME, role: "Student", where: (STU.brand || {}).name || "", kind: "stu" };
   if (typeof RENT !== "undefined" && RENT) return { name: MYNAME, role: "Renter", where: (RENT.brand || {}).name || "", kind: "rent" };
+  if (typeof SPON !== "undefined" && SPON) return { name: SPON.name || MYNAME, role: "Sponsor", where: SPON.school || "", kind: "sponsor" };
   const rk = sc && typeof roleKey === "function" ? (() => { try { return roleKey(sc); } catch (e) { return sc.role; } })() : sc && sc.role;
   return { name: MYNAME, role: sc ? (isPersonal(sc) ? "Independent instructor" : ROLE_NAMES[rk] || ROLE_NAMES[sc.role] || "") : "", where: sc && !isPersonal(sc) ? sc.name : "", kind: "staff" }; }
 const uInit = n => String(n || "?").trim().split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join("").toUpperCase() || "?";
@@ -10934,6 +10944,7 @@ paintTheme();
    bank never leave the instructor side. Everything a student sees is worded as progress, never failure.
    ===================================================================================== */
 (() => { try { const u = new URL(location.href), c = u.searchParams.get("invite"); if (c) { localStorage.setItem("ckr:roleinv", JSON.stringify(c.toUpperCase().replace(/[^A-Z0-9]/g, ""))); u.searchParams.delete("invite"); history.replaceState(null, "", u.pathname + u.search + (u.hash || "")); } } catch (e) {} })();
+(() => { try { const u = new URL(location.href), c = u.searchParams.get("sponsor"); if (c) { localStorage.setItem("ckr:spinv", JSON.stringify(c.toUpperCase().replace(/[^A-Z0-9]/g, ""))); u.searchParams.delete("sponsor"); history.replaceState(null, "", u.pathname + u.search + (u.hash || "")); } } catch (e) {} })();
 (() => { try { const u = new URL(location.href), c = u.searchParams.get("renter"); if (c) { localStorage.setItem("ckr:rentinv", JSON.stringify(c.toUpperCase().replace(/[^A-Z0-9]/g, ""))); u.searchParams.delete("renter"); history.replaceState(null, "", u.pathname + u.search + (u.hash || "")); } } catch (e) {} })();
 (() => { try { const u = new URL(location.href), c = u.searchParams.get("student"); if (c) { localStorage.setItem("ckr:stuinv", JSON.stringify(c.toUpperCase().replace(/[^A-Z0-9]/g, ""))); u.searchParams.delete("student"); history.replaceState(null, "", u.pathname + u.search + (u.hash || "")); } } catch (e) {} })();
 const studentLink = code => location.origin + location.pathname.replace(/index\.html$/, "") + "?student=" + encodeURIComponent(code);
@@ -18284,6 +18295,7 @@ async function renderPerson(body, pid) {
         ${s.pct != null ? `<div class="pbar"><i style="width:${Math.min(100, s.pct)}%"></i></div>` : ""}
         <div class="row" style="margin-top:8px"><button class="btn xs" data-ofstu="${esc(p.student_id)}">Training details</button></div></section>
       ${r && [...(OF.notes || []).filter(nn => nn.student_id === p.student_id), ...(OF.rnotes || []).filter(z => z.student_id === p.student_id)].length ? `<section class="pcard c-onotes"><h3><span class="pci">${ICO.note}</span>Notes for the office</h3><ul class="holdlist">${[...(OF.notes || []).filter(nn => nn.student_id === p.student_id).map(nn => ({ by: mname(nn.by_user), text: nn.text, at: String(nn.at || nn.created_at || "").slice(0, 10) })), ...(OF.rnotes || []).filter(z => z.student_id === p.student_id).map(z => ({ by: z.by_name, text: z.text, at: z.d }))].sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 8).map(z => `<li><b>${esc(z.text)}</b><span class="meta">${esc([z.by, z.at ? fmtD(z.at) : ""].filter(Boolean).join(" · "))}</span></li>`).join("")}</ul></section>` : ""}
+      ${r && feat("billing") ? `<section class="pcard c-spon" id="pSpon"><h3><span class="pci">${ICO.shield}</span>Sponsors</h3><div id="pSponBody"><p class="meta">Loading…</p></div></section>` : ""}
       ${r || isRenterP(p) ? `<section class="pcard c-hold" id="pHold"><h3><span class="pci">${ICO.shield}</span>Hold</h3><div id="pHoldBody"><p class="meta">Loading…</p></div></section>` : ""}
       <section class="pcard c-docs"><h3><span class="pci">${ICO.file}</span>Required documents</h3><p class="meta" style="margin:-4px 0 8px">Tick what ${esc(first)} still needs to bring. They see a reminder in the student app until you untick it.</p>
         <div class="reqdocs">${docsOf({ docs: r.docs }).map((z, i) => `<label class="reqdoc ${z.have ? "" : "miss"}"><input type="checkbox" data-rqd="${i}" ${z.have ? "" : "checked"}> <span>${esc(z.name)}</span><span class="tag ${z.have ? "t-green" : "t-check"}">${z.have ? "On file" : "Still needed"}</span></label>`).join("")}</div>${docsOf({ docs: r.docs }).some(z => !z.have && !/\(if any\)/i.test(z.name)) ? `<button class="btn xs ghost" style="margin-top:8px" data-askdocs="${esc(p.id)}">Ask ${esc(first)} to send what's missing</button>` : ""}</section>` : ""}
@@ -18333,7 +18345,7 @@ async function renderPerson(body, pid) {
     const { error } = await SB.rpc("set_student_docs", { p_student: p.student_id, p_docs: docs }); if (error) { c.checked = !c.checked; return alertMsg(errText(error)); } r.docs = docs;
     const lab = c.closest(".reqdoc"); lab.classList.toggle("miss", c.checked); const t = lab.querySelector(".tag"); t.className = "tag " + (c.checked ? "t-check" : "t-green"); t.textContent = c.checked ? "Still needed" : "On file"; bkToast(c.checked ? `${esc(first)} will see a reminder to bring it.` : "Marked as on file."); });
   bindOfficeReqs(body, async () => { await loadOffice(); renderOffice(true); });
-  renderIdsBox($("#pIdsBody"), p, "office"); renderFilesBox($("#pFilesBody"), p, "office"); renderHoldCard($("#pHoldBody"), p).catch(() => {});
+  renderIdsBox($("#pIdsBody"), p, "office"); renderFilesBox($("#pFilesBody"), p, "office"); renderHoldCard($("#pHoldBody"), p).catch(() => {}); renderSponCard($("#pSponBody"), p).catch(() => {});
   renterReqsOfficeHtml(p).then(h => { if (!h || !body.isConnected) return; const d = document.createElement("div"); d.innerHTML = h; body.appendChild(d); bindRenterReqsOffice(d, p); bindThumbs(d, {}, ""); d.querySelectorAll("[data-photo]").forEach(b => b.onclick = () => openPhoto(b.querySelector("img").src, "Document")); }).catch(() => {});
   $("#pHist").ontoggle = () => { if ($("#pHist").open) renderPersonHistory($("#pHistBody"), p); };
   if (OPEN_ALL()) { $("#pHist").open = true; renderPersonHistory($("#pHistBody"), p); }
@@ -18621,6 +18633,54 @@ async function renderStuMe(body) {
 let NEED_AFTER = null;
 
 /* ---------- renters: a login that only shows when the airplanes are free, and books a rental ---------- */
+/* ---------- sponsors: a parent or employer who pays for one or more students ---------- */
+const SPON_SHOW = [["bills", "Bills and payments"], ["progress", "Progress and schedule"], ["holds", "Holds and documents"], ["notes", "Training notes the student can see"]];
+const SPON_KIND = { parent: "Parent", employer: "Employer", other: "Sponsor" };
+async function renderSponCard(box, p) { if (!box || !p.student_id) return; let L = [];
+  try { const { data, error } = await SB.rpc("sponsors_for", { p_student: p.student_id }); if (error) throw error; L = data || []; } catch (e) { box.innerHTML = `<p class="meta">Sponsors need the latest database update.</p>`; return; } if (!box.isConnected) return;
+  const first = String(p.name || "").split(" ")[0];
+  box.innerHTML = `<p class="meta" style="margin:-4px 0 8px">A parent or employer who pays. They sign in to see only what you turn on here.</p>`
+    + (L.length ? `<ul class="holdlist">${L.map(z => `<li><b>${esc(z.name || z.email)}</b> <span class="tag t-check">${esc(SPON_KIND[z.kind] || "Sponsor")}</span>${z.joined ? `<span class="tag t-green">Signed in</span>` : ""}<span class="meta">${esc(z.email)}${z.others ? ` · also sponsors ${z.others} other student${z.others === 1 ? "" : "s"}` : ""}</span><span class="meta">Sees: ${esc(SPON_SHOW.filter(([k]) => (z.show || {})[k]).map(([, t]) => t.toLowerCase()).join(", ") || "nothing yet")}</span>
+      <span class="row" style="gap:6px;margin-top:4px"><button type="button" class="btn xs" data-spedit="${esc(z.id)}">Change</button>${z.joined ? "" : `<button type="button" class="btn ghost xs" data-spinv="${esc(z.id)}">Invite link</button>`}<button type="button" class="btn ghost xs" data-sprm="${esc(z.id)}">Remove</button></span></li>`).join("")}</ul>` : `<p class="meta" style="margin:0">No sponsor for ${esc(first)}.</p>`)
+    + `<div class="row" style="margin-top:8px"><button type="button" class="btn xs" id="spAdd">Add a sponsor</button></div>`;
+  const again = () => renderSponCard(box, p);
+  box.querySelector("#spAdd").onclick = () => openSponsorDlg(p, null, again);
+  box.querySelectorAll("[data-spedit]").forEach(b => b.onclick = () => openSponsorDlg(p, L.find(z => z.id === b.dataset.spedit), again));
+  box.querySelectorAll("[data-sprm]").forEach(b => b.onclick = async () => { if (!confirm2(b, "Tap again to remove")) return; const { error } = await SB.rpc("sponsor_unlink", { p_sponsor: b.dataset.sprm, p_student: p.student_id }); if (error) return alertMsg(errText(error)); bkToast("Sponsor removed."); again(); });
+  box.querySelectorAll("[data-spinv]").forEach(b => b.onclick = async () => { const { data, error } = await SB.rpc("sponsor_invite", { p_sponsor: b.dataset.spinv }); if (error) return alertMsg(errText(error));
+    const url = location.origin + location.pathname + "?sponsor=" + data; try { await navigator.clipboard.writeText(url); bkToast("Invite link copied. Send it to them; it works for 7 days."); } catch (e) { alertMsg("Send them this link (it works for 7 days): " + url); } }); }
+function openSponsorDlg(p, z, after) { const first = String(p.name || "").split(" ")[0], sh = (z && z.show) || { bills: true };
+  dlgShell(z ? `Change ${esc(z.name || "sponsor")}` : `Add a sponsor for ${esc(first)}`, `<label class="meta">Name<input id="spN" class="f" maxlength="80" value="${esc((z && z.name) || "")}" placeholder="e.g. Maria Rivera"></label>
+    <label class="meta">Email<input id="spE" class="f" type="email" maxlength="200" value="${esc((z && z.email) || "")}" ${z ? "readonly" : ""} placeholder="name@example.com"></label>
+    <label class="meta">Who they are<select id="spK" class="f">${Object.entries(SPON_KIND).map(([k, t]) => `<option value="${k}" ${(z && z.kind) === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+    <fieldset class="spshow"><legend class="meta">What they see about ${esc(first)}</legend>${SPON_SHOW.map(([k, t]) => `<label class="ckl"><input type="checkbox" data-spk="${k}" ${sh[k] ? "checked" : ""}> <span>${esc(t)}</span></label>`).join("")}</fieldset>
+    <p class="meta" style="margin:0">Same email on another student = one sponsor for both. Instructor-only notes are never shown.</p>`, async () => {
+      const show = {}; document.querySelectorAll("[data-spk]").forEach(c => show[c.dataset.spk] = c.checked);
+      const { error } = await SB.rpc("sponsor_save", { p_student: p.student_id, p_name: $("#spN").value, p_email: $("#spE").value, p_kind: $("#spK").value, p_show: show }); if (error) throw new Error(errText(error));
+      bkToast(z ? "Saved." : "Sponsor added. Use Invite link to send them a way in."); if (after) after(); }, z ? "Save" : "Add sponsor"); }
+async function enterSponsorMode(d) { SPON = d; document.body.classList.add("stumode", "sponmode"); hideGate(); renderSponsorApp(); }
+async function renderSponsorApp(fresh) { const el = $("#v-stu"); if (!el || !SPON) return; document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-stu"));
+  if (fresh) { try { const { data } = await SB.rpc("my_sponsor"); if (data) SPON = data; } catch (e) {} }
+  const S = SPON.students || [], m = v => money(+v || 0), dt = d => fmtD(String(d || "").slice(0, 10)), nm = String(SPON.name || MYNAME || "there").split(" ")[0];
+  const card = async o => { const sh = o.show || {}; let h = `<section class="ofsec spstu"><div class="ofsech"><h3>${esc(o.name)}</h3></div><div class="oflist">`;
+    if (sh.holds && (o.holds || []).length) h += o.holds.map(z => `<div class="holdban uwred"><div class="hbt"><b>${esc(String(z.sentence || "").replace(/^You're on hold/, "On hold"))}</b><span>${esc(z.clear || "")}</span></div></div>`).join("");
+    else if (sh.holds) h += `<p class="meta">Not on hold. ${esc(o.name.split(" ")[0])} can book.</p>`;
+    if (sh.progress) { const pr = o.progress || {}, hr = pr.hours || {}, st = pr.stage || {}, nx = pr.next || null;
+      h += `<div class="sptiles"><div><span class="meta">Flight hours</span><b>${(+hr.total || 0).toFixed(1)}</b></div><div><span class="meta">Solo</span><b>${(+hr.solo || 0).toFixed(1)}</b></div>${st.name ? `<div><span class="meta">Stage ${esc(String(st.n || ""))}</span><b>${esc(st.name)}</b></div>` : ""}<div><span class="meta">Training for</span><b>${esc(pr.rating || "–")}</b></div></div>`
+        + (nx ? `<p style="margin:8px 0 0"><b>Next lesson:</b> ${esc((nx.code ? nx.code + ": " : "") + (nx.title || ""))}</p>` : "")
+        + ((o.upcoming || []).length ? `<p class="sk2" style="margin:12px 0 4px">Coming up</p>${o.upcoming.map(b => `<div class="ofrow"><span><b>${esc(new Date(b.starts).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }))}</b> ${esc(hhmm(b.starts))}–${esc(hhmm(b.ends))}</span><span class="meta">${esc([BK_KIND[b.kind] || b.kind, b.with ? "with " + b.with : "", b.tail].filter(Boolean).join(" · "))}</span></div>`).join("")}` : `<p class="meta">Nothing booked yet.</p>`); }
+    if (sh.notes) h += `<p class="sk2" style="margin:12px 0 4px">From the instructor</p>` + ((o.notes || []).length ? o.notes.slice(0, 8).map(n => `<div class="ofrow" style="display:block"><b>${esc(n.title || "")}</b> <span class="meta">${esc(dt(n.date))}</span><p style="margin:2px 0 0">${esc(n.note)}</p></div>`).join("") : `<p class="meta">No notes shared yet.</p>`);
+    if (sh.bills) { h += `<p class="sk2" style="margin:12px 0 4px">Account</p><p style="margin:0 0 6px"><b style="font-size:20px">${m(Math.max(0, o.balance))}</b> <span class="meta">${+o.balance > 0.005 ? "owed" : +o.balance < -0.005 ? `in credit (${m(-o.balance)})` : "nothing owed"}</span></p>`;
+      if (+o.balance > 0.005) { try { h += await payBoxHtml(+o.balance); } catch (e) {} }
+      const rows = [...(o.charges || []).map(c => ({ d: c.day, t: c.what, a: +c.amount })), ...(o.payments || []).map(p => ({ d: p.day, t: "Payment" + (p.method ? " (" + p.method + ")" : ""), a: -p.amount, pay: 1 }))].sort((x, y) => String(y.d).localeCompare(String(x.d))).slice(0, 20);
+      h += rows.length ? `<div class="scroll"><table class="rep3tab"><thead><tr><th>Date</th><th>What</th><th class="n">Amount</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(dt(r.d))}</td><td>${esc(r.t)}</td><td class="n" ${r.pay ? 'style="color:var(--ok,#1b7f3b)"' : ""}>${r.pay ? "−" : ""}${m(Math.abs(r.a))}</td></tr>`).join("")}</tbody></table></div>` : `<p class="meta">No bills yet.</p>`; }
+    if (!sh.bills && !sh.progress && !sh.holds && !sh.notes) h += `<p class="meta">The school hasn't shared anything about ${esc(o.name.split(" ")[0])} yet.</p>`;
+    return h + `</div></section>`; };
+  const parts = []; for (const o of S) parts.push(await card(o));
+  el.innerHTML = `<div class="ofhome sponhome"><section class="ofhero hh0"><div class="ofhero-t"><p class="ofdate">${esc(SPON.school || "")}${S.length > 1 ? ` · ${S.length} students` : ""}</p><h2>Hi, ${esc(nm)}</h2></div></section>
+    ${parts.join("") || `<div class="ofsec"><p class="meta">No students linked to you yet. Ask the office.</p></div>`}
+    <p class="meta" style="margin-top:16px">Questions about a bill or the schedule? Contact ${esc(SPON.school || "the school")}. <button type="button" class="linkbtn" id="spOut">Sign out</button></p></div>`;
+  const so = $("#spOut"); if (so) so.onclick = () => SB.auth.signOut(); }
 let RENT = null;
 async function enterRenterMode(acct) {
   RENT = { ...acct, day: today(), fleet: [], busy: [], err: "" }; document.body.classList.add("stumode", "rentmode"); hideGate(); await renderRenterApp(); loadNotices(); setTimeout(showWhatsNew, 600);
@@ -19350,9 +19410,10 @@ function renderStaffSchool() {
 let LAST_VIEW = "", SHOWN_ONCE = false, LAST_SCH = "";
 document.addEventListener("keydown", e => { if (e.key !== "Escape") return; const d = [...document.querySelectorAll(".dlg.on")].pop(); if (d) { d.classList.remove("on", "ontop"); e.preventDefault(); } });
 function show() {
-  setTimeout(() => { try { safetyFootBtn(); } catch (e) {} try { if (!STU && !RENT) baseBar(); } catch (e) {} }, 0);
+  setTimeout(() => { try { safetyFootBtn(); } catch (e) {} try { if (!STU && !RENT && !SPON) baseBar(); } catch (e) {} }, 0);
   if (STU) { if (location.hash === "#help") return; renderStudentApp(); return; }
   if (RENT) { if (location.hash === "#help") return; renderRenterApp(); return; }
+  if (SPON) { renderSponsorApp(); return; }
   if (!location.hash && !SHOWN_ONCE && typeof MYPREF !== "undefined" && MYPREF && myPref("startTab") && myPref("startTab") !== "dashboard") history.replaceState(null, "", "#" + myPref("startTab"));
   SHOWN_ONCE = true; const v = (location.hash || "#dashboard").slice(1);
   if (AC_DIRTY && v !== "aircraft" && $("#v-aircraft").classList.contains("on")) { const target = location.hash; history.replaceState(null, "", "#aircraft"); return acLeaveGuard(() => { ACV = { id: "", tab: "card" }; location.hash = target; }); }

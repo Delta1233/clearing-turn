@@ -9645,3 +9645,163 @@ begin
   if u is not null then perform public.notify(b.school_id, u, 'request', 'Signed: ' || case p_kind when 'review' then 'your flight review' when 'ipc' then 'your IPC' when 'checkout' then 'your checkout' else 'an endorsement' end, 'Your logbook here shows it now.', jsonb_build_object('precord', rid)); end if;
   return rid;
 end $$;
+-- =====================================================================================
+-- Part 91: sponsor accounts. A parent or employer who pays for one or more students. The owner or office sets a
+-- sponsor up from a student's profile, picks what they see (bills and payments, progress and schedule, holds and
+-- documents, training notes the student can see), and sends an invite link. Sponsors read only my_sponsor().
+-- =====================================================================================
+create table if not exists public.sponsors (
+  id         uuid primary key default gen_random_uuid(),
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  name       text not null default '' check (char_length(name) <= 80),
+  email      text not null default '' check (char_length(email) <= 200),
+  kind       text not null default 'parent' check (kind in ('parent', 'employer', 'other')),
+  user_id    uuid references auth.users(id) on delete set null,
+  created_by uuid default auth.uid(),
+  created_at timestamptz not null default now()
+);
+create unique index if not exists sponsors_school_email on public.sponsors (school_id, lower(email)) where email <> '';
+create table if not exists public.sponsor_links (
+  sponsor_id uuid not null references public.sponsors(id) on delete cascade,
+  student_id uuid not null references public.students(id) on delete cascade,
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  show       jsonb not null default '{"bills": true}'::jsonb check (jsonb_typeof(show) = 'object'),
+  created_at timestamptz not null default now(),
+  primary key (sponsor_id, student_id)
+);
+create table if not exists public.sponsor_invites (
+  code       text primary key check (code ~ '^[A-Z0-9]{10,16}$'),
+  sponsor_id uuid not null references public.sponsors(id) on delete cascade,
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  created_by uuid default auth.uid(),
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default now() + interval '7 days',
+  used_by    uuid,
+  used_at    timestamptz
+);
+alter table public.sponsors enable row level security;
+alter table public.sponsor_links enable row level security;
+alter table public.sponsor_invites enable row level security;
+revoke all on public.sponsors, public.sponsor_links, public.sponsor_invites from anon;
+revoke insert, update, delete on public.sponsors, public.sponsor_links, public.sponsor_invites from authenticated;
+drop policy if exists sponsors_office on public.sponsors;
+create policy sponsors_office on public.sponsors for select to authenticated using (public.is_office(school_id) or user_id = auth.uid());
+drop policy if exists sponsor_links_office on public.sponsor_links;
+create policy sponsor_links_office on public.sponsor_links for select to authenticated using (public.is_office(school_id));
+drop policy if exists sponsor_invites_office on public.sponsor_invites;
+create policy sponsor_invites_office on public.sponsor_invites for select to authenticated using (public.is_office(school_id));
+
+-- add or update a sponsor for a student (owner or office). Same email in the same school = the same sponsor.
+create or replace function public.sponsor_save(p_student uuid, p_name text, p_email text, p_kind text, p_show jsonb) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare st students; sp uuid; em text := lower(trim(coalesce(p_email, ''))); sh jsonb;
+begin
+  select * into st from students where id = p_student;
+  if st.id is null or not public.is_office(st.school_id) then raise exception 'Only the owner or office can set up a sponsor.'; end if;
+  if em !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then raise exception 'Add the sponsor''s email address.'; end if;
+  sh := jsonb_build_object('bills', coalesce((p_show->>'bills')::boolean, true), 'progress', coalesce((p_show->>'progress')::boolean, false),
+    'holds', coalesce((p_show->>'holds')::boolean, false), 'notes', coalesce((p_show->>'notes')::boolean, false));
+  select id into sp from sponsors where school_id = st.school_id and lower(email) = em;
+  if sp is null then
+    insert into sponsors (school_id, name, email, kind) values (st.school_id, left(trim(coalesce(p_name, '')), 80), em, case when p_kind in ('parent', 'employer', 'other') then p_kind else 'parent' end) returning id into sp;
+  else
+    update sponsors set name = coalesce(nullif(left(trim(coalesce(p_name, '')), 80), ''), name), kind = case when p_kind in ('parent', 'employer', 'other') then p_kind else kind end where id = sp;
+  end if;
+  insert into sponsor_links (sponsor_id, student_id, school_id, show) values (sp, st.id, st.school_id, sh)
+    on conflict (sponsor_id, student_id) do update set show = excluded.show;
+  insert into audit_log (school_id, action, target, detail) values (st.school_id, 'sponsor.save', st.id, jsonb_build_object('sponsor', sp, 'show', sh));
+  return sp;
+end $$;
+-- take a sponsor off a student (the sponsor stays for their other students)
+create or replace function public.sponsor_unlink(p_sponsor uuid, p_student uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare sc uuid;
+begin
+  select school_id into sc from sponsor_links where sponsor_id = p_sponsor and student_id = p_student;
+  if sc is null then return; end if;
+  if not public.is_office(sc) then raise exception 'Not allowed'; end if;
+  delete from sponsor_links where sponsor_id = p_sponsor and student_id = p_student;
+  insert into audit_log (school_id, action, target, detail) values (sc, 'sponsor.remove', p_student, jsonb_build_object('sponsor', p_sponsor));
+end $$;
+-- a one-time invite link for a sponsor (7 days)
+create or replace function public.sponsor_invite(p_sponsor uuid) returns text
+language plpgsql security definer set search_path = public as $$
+declare s sponsors; c text;
+begin
+  select * into s from sponsors where id = p_sponsor;
+  if s.id is null or not public.is_office(s.school_id) then raise exception 'Not allowed'; end if;
+  c := upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 12));
+  insert into sponsor_invites (code, sponsor_id, school_id) values (c, s.id, s.school_id);
+  return c;
+end $$;
+create or replace function public.redeem_sponsor_invite(p_code text) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare i sponsor_invites; v_code text := upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z0-9]', '', 'g'));
+begin
+  if auth.uid() is null then raise exception 'Sign in first'; end if;
+  select * into i from sponsor_invites where code = v_code for update;
+  if i.code is null then raise exception 'That sponsor link isn''t valid. Ask the office for a new one.'; end if;
+  if i.used_by is not null and i.used_by <> auth.uid() then raise exception 'That sponsor link has already been used. Ask the office for a new one.'; end if;
+  if i.expires_at < now() then raise exception 'That sponsor link has expired (they last 7 days). Ask the office for a new one.'; end if;
+  if exists (select 1 from members where user_id = auth.uid()) then raise exception 'This is a staff account. Sign up with a different email to be a sponsor.'; end if;
+  if exists (select 1 from student_accounts where user_id = auth.uid()) or exists (select 1 from renter_accounts where user_id = auth.uid()) then raise exception 'This is a pilot account. Sign up with a different email to be a sponsor.'; end if;
+  if exists (select 1 from sponsors where user_id = auth.uid() and id <> i.sponsor_id) then raise exception 'This account is already a sponsor somewhere else.'; end if;
+  update sponsors set user_id = auth.uid() where id = i.sponsor_id;
+  update sponsor_invites set used_by = auth.uid(), used_at = now() where code = v_code;
+  return i.sponsor_id;
+end $$;
+-- the office's list for one student
+create or replace function public.sponsors_for(p_student uuid) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id', s.id, 'name', s.name, 'email', s.email, 'kind', s.kind, 'show', l.show, 'joined', s.user_id is not null,
+    'others', (select count(*) from sponsor_links l2 where l2.sponsor_id = s.id and l2.student_id <> p_student)) order by s.name), '[]'::jsonb)
+  from sponsor_links l join sponsors s on s.id = l.sponsor_id
+  where l.student_id = p_student and public.is_office(l.school_id);
+$$;
+-- everything the signed-in sponsor may see, student by student, only the parts the office turned on
+create or replace function public.my_sponsor() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare sp sponsors; out jsonb := '[]'::jsonb; l record; d jsonb; o jsonb; bal numeric;
+begin
+  select * into sp from sponsors where user_id = auth.uid();
+  if sp.id is null then return null; end if;
+  for l in select sl.*, st.name as sname from sponsor_links sl join students st on st.id = sl.student_id where sl.sponsor_id = sp.id and not coalesce(st.archived, false) order by st.name loop
+    o := jsonb_build_object('id', l.student_id, 'name', l.sname, 'show', l.show);
+    if coalesce((l.show->>'bills')::boolean, false) then
+      bal := coalesce((select sum(amount) from charges where student_id = l.student_id and not voided), 0) - coalesce((select sum(amount) from payments where student_id = l.student_id and not voided), 0);
+      o := o || jsonb_build_object('balance', round(bal, 2),
+        'charges', coalesce((select jsonb_agg(jsonb_build_object('day', c.day, 'what', c.description, 'amount', c.amount) order by c.day desc) from (select * from charges where student_id = l.student_id and not voided order by day desc limit 30) c), '[]'::jsonb),
+        'payments', coalesce((select jsonb_agg(jsonb_build_object('day', p.day, 'amount', p.amount, 'method', p.method, 'receipt', p.receipt_no) order by p.day desc) from (select * from payments where student_id = l.student_id and not voided order by day desc limit 30) p), '[]'::jsonb));
+    end if;
+    if coalesce((l.show->>'progress')::boolean, false) or coalesce((l.show->>'notes')::boolean, false) then
+      select data into d from student_views where student_id = l.student_id; d := coalesce(d, '{}'::jsonb);
+      if coalesce((l.show->>'progress')::boolean, false) then
+        o := o || jsonb_build_object('progress', jsonb_strip_nulls(jsonb_build_object('rating', d->'rating', 'instr', d->'instr', 'hours', d->'hours', 'toward', d->'toward', 'stage', d->'stage', 'next', d->'next')),
+          'upcoming', coalesce((select jsonb_agg(jsonb_build_object('starts', b.starts, 'ends', b.ends, 'kind', b.kind, 'with', coalesce((select display_name from members m where m.school_id = b.school_id and m.user_id = b.instructor_id limit 1), ''),
+            'tail', coalesce((select tail from aircraft a where a.id = b.aircraft_id), '')) order by b.starts) from (select * from bookings where student_id = l.student_id and status = 'booked' and ends > now() order by starts limit 8) b), '[]'::jsonb));
+      end if;
+      if coalesce((l.show->>'notes')::boolean, false) then
+        o := o || jsonb_build_object('notes', coalesce((select jsonb_agg(jsonb_build_object('date', x->'date', 'title', x->'title', 'note', x->'note')) from jsonb_array_elements(case when jsonb_typeof(d->'lessons') = 'array' then d->'lessons' else '[]'::jsonb end) x where coalesce(x->>'note', '') <> ''), '[]'::jsonb));
+      end if;
+    end if;
+    if coalesce((l.show->>'holds')::boolean, false) then
+      o := o || jsonb_build_object('holds', coalesce((select jsonb_agg(h - 'by' - 'by_name') from jsonb_array_elements(public.holds_of(l.student_id, null)) h), '[]'::jsonb));
+    end if;
+    out := out || jsonb_build_array(o);
+  end loop;
+  return jsonb_build_object('name', sp.name, 'kind', sp.kind, 'school', (select name from schools where id = sp.school_id),
+    'students', out);
+end $$;
+-- payment options: sponsors see the school's ways to pay too (paying by card in the app stays with the student or renter for now)
+create or replace function public.my_pay_options() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('methods', coalesce(s.settings->'payMethods', '{}'::jsonb),
+    'stripe', coalesce((s.settings->'payMethods'->>'stripe')::boolean, false) and public.plan_has(s.id, 'payments') and coalesce(a.charges_enabled, false) and coalesce(public.student_school(), public.renter_school()) is not null,
+    'ach', coalesce((s.settings->'payMethods'->>'ach')::boolean, false),
+    'fee', coalesce(s.settings->'payMethods'->>'fee', 'school'))
+  from schools s left join stripe_accounts a on a.school_id = s.id where s.id = coalesce(public.student_school(), public.renter_school(), (select school_id from sponsors where user_id = auth.uid() limit 1));
+$$;
+revoke all on function public.my_pay_options() from public, anon;
+grant execute on function public.my_pay_options() to authenticated;
+revoke all on function public.sponsor_save(uuid, text, text, text, jsonb), public.sponsor_unlink(uuid, uuid), public.sponsor_invite(uuid), public.redeem_sponsor_invite(text), public.sponsors_for(uuid), public.my_sponsor() from public, anon;
+grant execute on function public.sponsor_save(uuid, text, text, text, jsonb), public.sponsor_unlink(uuid, uuid), public.sponsor_invite(uuid), public.redeem_sponsor_invite(text), public.sponsors_for(uuid), public.my_sponsor() to authenticated;
