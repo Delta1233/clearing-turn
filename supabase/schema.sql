@@ -8930,7 +8930,7 @@ begin
   select display_name into nm from members where school_id = new.school_id and user_id = new.requested_by limit 1;
   select name into stn from students where id = new.student_id;
   for m in select user_id from members where school_id = new.school_id and active and user_id <> coalesce(new.requested_by, '00000000-0000-0000-0000-000000000000'::uuid)
-      and case rt when 'owner' then role = 'admin' when 'office' then (role = 'office' or 'office' = any(coalesce(also, '{}'))) when 'chief' then can_edit_syllabus
+      and case rt when 'owner' then role = 'admin' when 'office' then (role = 'office' or 'office' = any(coalesce(also, '{}'))) when 'chief' then can_edit_syllabus when 'anychief' then (can_edit_syllabus or role in ('admin', 'office') or 'office' = any(coalesce(also, '{}')))
                else (role in ('admin', 'office') or 'office' = any(coalesce(also, '{}'))) end loop
     perform public.notify(new.school_id, m.user_id, 'request', coalesce(nm, 'An instructor') || ' asks to put ' || coalesce(stn, 'a student') || ' on hold', left(coalesce(new.reason, ''), 300), jsonb_build_object('hold_request', new.id));
   end loop;
@@ -9279,10 +9279,13 @@ declare s students; old uuid; mw text; bk text := case when p_bookings in ('move
 begin
   select * into s from students where id = p_student;
   if s.id is null then raise exception 'Not allowed'; end if;
-  mw := coalesce((select settings->'moveWho'->>'who' from schools where id = s.school_id), 'chief');
-  if not (s.created_by = auth.uid() or public.is_admin(s.school_id)
+  -- settings.moveWho.who: chief | office | own (the student's own instructor too; the old default) | all (any instructor)
+  mw := coalesce((select settings->'moveWho'->>'who' from schools where id = s.school_id), 'own');
+  if not (public.is_admin(s.school_id)
           or exists (select 1 from members where school_id = s.school_id and user_id = auth.uid() and active and can_edit_syllabus)
-          or (mw = 'office' and public.is_office(s.school_id))) then
+          or (mw = 'office' and public.is_office(s.school_id))
+          or (mw in ('own', 'all') and s.created_by = auth.uid())
+          or (mw = 'all' and exists (select 1 from members where school_id = s.school_id and user_id = auth.uid() and active and role in ('admin', 'instructor')))) then
     raise exception 'Only the student''s instructor, a chief instructor or an owner can move a student.';
   end if;
   if not exists (select 1 from members where school_id = s.school_id and user_id = p_to and active) then raise exception 'That instructor isn''t at this school'; end if;
@@ -9805,3 +9808,14 @@ revoke all on function public.my_pay_options() from public, anon;
 grant execute on function public.my_pay_options() to authenticated;
 revoke all on function public.sponsor_save(uuid, text, text, text, jsonb), public.sponsor_unlink(uuid, uuid), public.sponsor_invite(uuid), public.redeem_sponsor_invite(text), public.sponsors_for(uuid), public.my_sponsor() from public, anon;
 grant execute on function public.sponsor_save(uuid, text, text, text, jsonb), public.sponsor_unlink(uuid, uuid), public.sponsor_invite(uuid), public.redeem_sponsor_invite(text), public.sponsors_for(uuid), public.my_sponsor() to authenticated;
+-- Part 92: chief instructors can approve hold requests when the owner picks "Chief instructor" or "Owner, office or chief instructor"
+create or replace function public.can_hold(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select public.is_admin(p_school) or public.is_office(p_school)
+    or ((coalesce((select settings->'holdWho'->>'who' from schools where id = p_school), 'office') = 'chief'
+         or coalesce((select settings->'holdWho'->>'reqTo' from schools where id = p_school), 'any') in ('chief', 'anychief'))
+        and exists (select 1 from members where school_id = p_school and user_id = auth.uid() and active and can_edit_syllabus))
+    or (coalesce((select settings->'holdWho'->>'who' from schools where id = p_school), 'office') = 'all' and public.is_member(p_school));
+$$;
+revoke all on function public.can_hold(uuid) from public, anon;
+grant execute on function public.can_hold(uuid) to authenticated;
