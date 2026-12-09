@@ -18420,7 +18420,7 @@ async function renderHoldCard(box, p) { if (!box) return; let L = []; try { cons
   const pl = box.querySelector("#phLift"); if (pl) pl.onclick = async () => { if (!confirm2(pl, "Tap again to lift")) return; const { error } = await SB.rpc("lift_hold", { p_person: p.id }); if (error) return alertMsg(errText(error)); bkToast(`Hold lifted. ${first} can book again.`); renderHoldCard(box, p); };
   const pp = box.querySelector("#phPut"); if (pp) pp.onclick = () => openPutHold(p, {}, () => renderHoldCard(box, p)); }
 function openPutHold(p, pre, after) { pre = pre || {}; const first = String(p.name || "").split(" ")[0];
-  dlgShell(`Put ${esc(first)} on hold`, `<p class="meta" style="margin:0">${esc(first)} sees the reason and can't book until it's lifted or the end date passes. Billing and document holds start and lift by themselves.</p>
+  dlgShell(`Put ${esc(first)} on hold`, `<p class="meta" style="margin:0">${esc(first)} sees the reason and can't book until it's lifted or the end date passes. The office lifts it here or on their profile.</p>
       <label class="meta">Type<select id="phT" class="f">${[["manual", "Other"], ["training", "Training (a pause)"], ["billing", "Billing"], ["documents", "Documents"]].map(([v, t]) => `<option value="${v}" ${pre.type === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
       <label class="meta">Reason (${esc(first)} sees this)<input id="phR" class="f" maxlength="200" value="${esc(pre.reason || "")}" placeholder="e.g. Taking a break until after exams"></label>
       <label class="meta">Ends (optional)<input id="phU" class="f" type="date" min="${addDays(today(), 1)}"></label>`, async () => {
@@ -19124,7 +19124,7 @@ const DOCP_DAYS = [[2, "2 days"], [3, "3 days"], [7, "1 week"], [14, "2 weeks"]]
 const docPush = () => remGet("ct:docPush", {}) || {}, docSnoozed = sid => { const z = docPush()[sid]; return !!(z && z.until > today()); };
 function docRowsHtml(list, open) { // list: [{ sid, name, miss }]
   return list.map(z => { const p = docPush()[z.sid]; return `<div class="dqrow"><div class="dqw"><button type="button" class="linkbtn dqn" data-ofstu="${esc(z.sid)}">${esc(z.name)}</button>${p ? `<span class="meta">Pushed ${esc(fmtD(p.at))}, still missing</span>` : ""}<div class="dqm">${z.miss.map(m => `<span class="tag t-amber">${esc(m)}</span>`).join("")}</div></div>
-    <div class="dqa"><label class="meta">Remind me in <select class="f dqd" data-dqd="${esc(z.sid)}">${DOCP_DAYS.map(([d, t]) => `<option value="${d}" ${d === 3 ? "selected" : ""}>${t}</option>`).join("")}</select></label><button type="button" class="btn pri xs" data-dqpush="${esc(z.sid)}">Push</button></div></div>`; }).join(""); }
+    <div class="dqa"><label class="meta">Remind me in <select class="f dqd" data-dqd="${esc(z.sid)}">${DOCP_DAYS.map(([d, t]) => `<option value="${d}" ${d === 3 ? "selected" : ""}>${t}</option>`).join("")}</select></label><button type="button" class="btn pri xs" data-dqpush="${esc(z.sid)}">Push</button>${canHoldMe() ? `<button type="button" class="btn ghost xs" data-dqhold="${esc(z.sid)}">Put on hold</button>` : ""}</div></div>`; }).join(""); }
 function bindDocPush(root, list, after) {
   root.querySelectorAll("[data-dqpush]").forEach(b => b.onclick = async e => { e.stopPropagation(); const z = list.find(q => q.sid === b.dataset.dqpush); if (!z || b.disabled) return; b.disabled = true; b.textContent = "Sending…";
     const days = +((root.querySelector(`[data-dqd="${CSS.escape(z.sid)}"]`) || {}).value || 3); let sent = false, err = "";
@@ -19134,6 +19134,9 @@ function bindDocPush(root, list, after) {
     const P = { ...docPush() }; P[z.sid] = { at: today(), until: addDays(today(), days) }; Object.keys(P).forEach(k => { if (P[k].until < addDays(today(), -60)) delete P[k]; }); remSet("ct:docPush", P);
     bkToast(sent ? `Sent to ${z.name.split(" ")[0]}. You'll be reminded ${fmtD(addDays(today(), days))} if it's still missing.` : `${z.name.split(" ")[0]} isn't on the app yet, so ask them in person. You'll be reminded ${fmtD(addDays(today(), days))}.`);
     if (after) after(); });
+  // the office can hold the account until the documents are in
+  root.querySelectorAll("[data-dqhold]").forEach(b => b.onclick = async e => { e.stopPropagation(); const z = list.find(q => q.sid === b.dataset.dqhold); if (!z) return; if (!DIR.list.length) { try { await loadPeople(); } catch (e2) {} } const pp = personOfStudent(z.sid); if (!pp) return alertMsg("Open their profile to put them on hold.");
+    openPutHold(pp, { type: "documents", reason: "Missing documents: " + z.miss.join(", ") }, () => { if (after) after(); }); });
   root.querySelectorAll(".dqd").forEach(sel => sel.onclick = e => e.stopPropagation());
 }
 /* ---------- instructor dashboard: open flights, documents banner, prospects handed to me ---------- */
