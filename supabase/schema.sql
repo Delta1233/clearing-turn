@@ -8414,6 +8414,14 @@ begin
          >= (select (settings->'renter'->>'maxActive')::int from schools where id = sc) then
     raise exception 'You can have % rentals booked at a time. Fly or cancel one first.', (select settings->'renter'->>'maxActive' from schools where id = sc);
   end if;
+  -- weekend limit (settings.renter.maxWeekend): rentals that start on a Saturday or Sunday, in the school's time zone
+  if coalesce(nullif((select settings->'renter'->>'maxWeekend' from schools where id = sc), '')::int, 0) > 0
+     and extract(isodow from p_starts at time zone coalesce((select nullif(settings->>'tz', '') from schools where id = sc), 'UTC')) in (6, 7)
+     and (select count(*) from bookings b where b.person_id = me and b.school_id = sc and b.kind = 'rental' and b.status = 'booked' and b.starts > now()
+            and extract(isodow from b.starts at time zone coalesce((select nullif(settings->>'tz', '') from schools where id = sc), 'UTC')) in (6, 7))
+         >= (select (settings->'renter'->>'maxWeekend')::int from schools where id = sc) then
+    raise exception 'You can have % weekend rental(s) booked at a time, so everyone gets a turn. Fly or cancel one first, or pick a weekday.', (select settings->'renter'->>'maxWeekend' from schools where id = sc);
+  end if;
   begin
     insert into bookings (school_id, kind, aircraft_id, person_id, who, starts, ends, status, created_by)
       values (sc, 'rental', p_aircraft, me, left((select name from people where id = me), 60), p_starts, p_ends, 'booked', auth.uid()) returning id into v_id;
