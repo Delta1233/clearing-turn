@@ -10377,3 +10377,53 @@ begin
 end $$;
 revoke all on function public.my_holds() from public, anon;
 grant execute on function public.my_holds() to authenticated;
+
+-- ===================== Part 98: invite-only sign-up; students billed elsewhere =====================
+-- Invite only: while platform_settings 'invite_only' is true, only the emails listed under 'founders' can start a new
+-- school. Everyone else gets in only through an invite link or join code (students, instructors, staff).
+create table if not exists public.platform_settings (
+  k text primary key,
+  v jsonb not null
+);
+alter table public.platform_settings enable row level security;
+-- no policies: only these functions (and you, in the Supabase dashboard) read or change it
+insert into public.platform_settings (k, v) values ('invite_only', 'true'::jsonb) on conflict (k) do nothing;
+insert into public.platform_settings (k, v) values ('founders', '["max.m.thorpe@gmail.com"]'::jsonb) on conflict (k) do nothing;
+
+create or replace function public.can_start_school() returns boolean
+language sql stable security definer set search_path = public as $$
+  select auth.uid() is not null and (
+    not coalesce((select (v #>> '{}')::boolean from platform_settings where k = 'invite_only'), false)
+    or exists (select 1 from jsonb_array_elements_text(coalesce((select v from platform_settings where k = 'founders'), '[]'::jsonb)) f
+               where lower(btrim(f)) = lower((select email from auth.users where id = auth.uid()))));
+$$;
+revoke all on function public.can_start_school() from public, anon;
+grant execute on function public.can_start_school() to authenticated;
+
+create or replace function public.create_school(p_name text, p_display text) returns public.schools
+language plpgsql security definer set search_path = public as $$
+declare s schools;
+begin
+  if auth.uid() is null then raise exception 'Sign in first'; end if;
+  if exists (select 1 from student_accounts where user_id = auth.uid()) then raise exception 'This is a student account. Instructors need their own account.'; end if;
+  if not public.can_start_school() then raise exception 'Clearing Turn is invite-only for now. Open the invite link you were sent, or ask for one.'; end if;
+  insert into schools (name, created_by) values (trim(p_name), auth.uid()) returning * into s;
+  insert into members (school_id, user_id, role, display_name, also) values (s.id, auth.uid(), 'admin', coalesce(trim(p_display), ''), array['instructor']);
+  return s;
+end $$;
+revoke all on function public.create_school(text, text) from public, anon;
+grant execute on function public.create_school(text, text) to authenticated;
+
+-- Billed elsewhere: a student marked billElse (for example billed by the school's own system) gets no charges from this app.
+create or replace function public.charge_booking_billed_elsewhere() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.booking_id is not null and new.student_id is not null
+     and coalesce((select (notes->>'billElse')::boolean from students where id = new.student_id), false)
+     and coalesce((select b.student_id from bookings b where b.id = new.booking_id) = new.student_id, false) then
+    return null;  -- skip it quietly: this student pays somewhere else
+  end if;
+  return new;
+end $$;
+drop trigger if exists charges_billed_elsewhere on public.charges;
+create trigger charges_billed_elsewhere before insert on public.charges for each row execute function public.charge_booking_billed_elsewhere();
