@@ -3190,6 +3190,22 @@ nav.appnav[hidden],nav.appbnav[hidden]{display:none!important}
 @media(max-width:700px){.view .phx{display:none!important}}
 body:not(.stumode):not(.rentmode) .tabs a[data-v="training"],body:not(.stumode):not(.rentmode) .tabs a[data-v="lesson"]{display:none!important}
 @media(min-width:761px){.dth,.dtr{grid-template-columns:150px minmax(0,1.3fr) minmax(0,1.6fr) 80px 130px 72px}.dtr>:first-child{white-space:nowrap}.dtr>*{min-width:0}}
+/* Action items: one quiet style for group labels, real buttons, groups open, an "All caught up" state */
+.emptyg{display:none!important}
+#dhNeeds .mxw::before,.uacts .mxw::before{background:none!important;border:0!important;padding:0!important;margin:0 0 4px!important;font-size:12px!important;font-weight:600!important;color:var(--v-mute,var(--muted))!important;letter-spacing:0!important;text-transform:none!important}
+#dhNeeds .endq::before{background:none!important;border:0!important;padding:12px 18px 4px!important;font-size:12px!important;color:var(--v-mute,var(--muted))!important}
+#dhNeeds .ofpanel,.uacts .ofpanel{background:none!important;box-shadow:none!important}
+#dhNeeds .ofpanel>b:first-child,.uacts .ofpanel>b:first-child{display:block;font-size:12px;font-weight:600;color:var(--v-mute,var(--muted));margin:0 0 6px}
+#dhNeeds details>summary,.uacts details>summary{list-style:none;cursor:pointer;font-size:12px;font-weight:600;color:var(--v-mute,var(--muted))}
+#dhNeeds details>summary::-webkit-details-marker,.uacts details>summary::-webkit-details-marker{display:none}
+html.v3 #dhNeeds .mxw .btn,html.v3 .uacts .mxw .btn{height:30px!important;padding:0 12px!important;border-radius:8px!important;font-size:12.5px!important;font-weight:600!important;background:var(--v-sheet)!important;color:var(--v-ink)!important;outline:1px solid light-dark(#e4e4e1,#2a313b)!important;border:0!important;box-shadow:none!important;white-space:nowrap}
+html.v3 #dhNeeds .mxw .btn.pri,html.v3 .uacts .mxw .btn.pri{background:var(--v-ink)!important;color:var(--v-sheet)!important;outline:0!important}
+html.v3 #dhNeeds .mxw .btn.ghost,html.v3 .uacts .mxw .btn.ghost{outline:0!important;background:transparent!important;color:var(--v-mute)!important}
+.aclear{display:grid;gap:2px;justify-items:center;text-align:center;padding:26px 18px!important;color:var(--v-mute,var(--muted))}
+.aclear b{font-size:15px;color:var(--v-ink,var(--ink));font-weight:600}.aclear span{font-size:13px}
+.aclear .acok{display:block;width:34px;height:34px;border-radius:50%;margin-bottom:6px;background:light-dark(#e7f6ee,#173a28) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a7f4b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/18px no-repeat}
+.aclear[hidden]{display:none!important}
+html.v3 .ohgoc .ohgol>span+span::before{content:" · "}
 /* One action per page: the rest under More */
 .ctmore{position:relative;display:inline-flex}.ctmore[hidden]{display:none}
 .ctmenu{position:absolute;z-index:60;top:calc(100% + 6px);left:0;min-width:210px;display:grid;gap:2px;padding:6px;background:var(--v-sheet,var(--sheet));border:1px solid var(--v-line,var(--line));border-radius:12px;box-shadow:0 16px 40px -12px rgba(0,0,0,.25)}
@@ -20384,6 +20400,16 @@ function phoneTidy() { const v = document.querySelector(".view.on"); if (!v) ret
     if (e.closest("button, a, li, tr, table, label, details, .needrow, .stulist, .hw2more, .hw2m, .ofrow, .mxw, .uact, .ohgoc, .holdban, .wtkey, .rkey, .stat, [role=dialog]")) return;
     if ([...e.querySelectorAll("button, a, input, select, b, strong")].length) return; if (/^[\d$]|\$\d|\d+(\.\d+)?\s?(h|hours|%)\b/.test(t)) return;
     e.dataset.phx = "1"; e.classList.add("phx"); }); }
+// Action items: groups open (no hidden drop-downs), a group whose items are all done goes away, and an empty list says "All caught up"
+function tidyActions() { document.querySelectorAll(".view.on #dhNeeds, .view.on .uacts, .view.on .mxtodosec").forEach(box => {
+  box.querySelectorAll("details:not([data-op])").forEach(d => { d.dataset.op = "1"; if (!d.closest(".ofpanel")) d.open = true; });
+  // a group (pick-up flights, logbooks to check, paperwork) with nothing left in it is hidden, header and all
+  box.querySelectorAll(".ofpanel").forEach(g => g.classList.toggle("emptyg", ![...g.querySelectorAll("[data-fracc]")].some(x => !x.closest("details")))); // pick-up flights: only ones still to answer count
+  box.querySelectorAll(".slal, .docs, .cvpush, .endq, details:not(.ofpanel details)").forEach(g => { const live = [...g.querySelectorAll(".ofrow, li, .mxw, button, a.btn, a[href]")].some(x => x.offsetParent !== null || (x.closest("details") && !x.closest("details").open)); g.classList.toggle("emptyg", !live); });
+  const items = [...box.querySelectorAll(".mxw, .mxtd, .uact, .ofrow:not(.dhnone), .rentdue, details")].filter(x => !x.classList.contains("dhnone") && !x.closest(".emptyg") && !x.hidden && !x.dataset.dupwarn && getComputedStyle(x).display !== "none" && !x.closest("[hidden]"));
+  let none = box.querySelector(".dhnone, .aclear"); if (!none) { none = document.createElement("div"); none.className = "aclear"; const l = box.querySelector(".oflist, .mxtodo") || box; l.prepend(none); }
+  none.classList.add("aclear"); none.textContent = ""; none.innerHTML = `<i class="acok" aria-hidden="true"></i><b>All caught up</b><span>Nothing needs you right now.</span>`; none.hidden = items.length > 0;
+  box.querySelectorAll(".alertmore, .dhshow").forEach(b => { if (!items.length) b.hidden = true; }); }); }
 // Say it once: an Action items row that repeats a warning already shown at the top of the dashboard is hidden
 function dedupeWarns() { const nm = x => String(x || "").toLowerCase().replace(/[·.,:]/g, " ").replace(/\s+/g, " ").trim();
   document.querySelectorAll(".view.on").forEach(v => { const W = [...v.querySelectorAll(".holdwrap .holdban .hbt b, .uwarn .holdban .hbt b")].filter(b => b.offsetParent !== null || b.closest(".holdwrap:not([hidden])")).map(b => nm(b.textContent));
@@ -20393,7 +20419,7 @@ function dedupeWarns() { const nm = x => String(x || "").toLowerCase().replace(/
     v.querySelectorAll(".mxw, .mxtd, .uact, .mxwarn, .ofalert").forEach(r => { if (r.closest(".holdwrap, .uwarn")) return; const tEl = r.classList.contains("mxwarn") ? r : r.querySelector(".mxtdw, .uactm > b, .rdrow > span > b, :scope > span > b, :scope > b"); if (!tEl) return; const t = nm(tEl.textContent);
       const dup = !!t && (W.includes(t) || holdDup(t) || same(t));
       if (dup && !r.hidden) { r.hidden = true; r.dataset.dupwarn = "1"; } else if (!dup && r.dataset.dupwarn) { r.hidden = false; delete r.dataset.dupwarn; } }); }); }
-{ let t = 0; new MutationObserver(() => { if (!t) t = setTimeout(() => { t = 0; try { oneAction(); } catch (e) {} try { dedupeWarns(); } catch (e) {} try { appNav(); } catch (e) {} try { phoneTidy(); } catch (e) {} }, 60); }).observe(document.body || document.documentElement, { childList: true, subtree: true }); }
+{ let t = 0; new MutationObserver(() => { if (!t) t = setTimeout(() => { t = 0; try { oneAction(); } catch (e) {} try { dedupeWarns(); } catch (e) {} try { appNav(); } catch (e) {} try { phoneTidy(); } catch (e) {} try { tidyActions(); } catch (e) {} }, 60); }).observe(document.body || document.documentElement, { childList: true, subtree: true }); }
 </script>
 <script>
 // every pop-up gets an X in its top-right corner (Esc already closes them). It does what the pop-up's own Cancel or Close does.
