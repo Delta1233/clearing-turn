@@ -2100,7 +2100,7 @@ body .rep3main .ofstats.rep3k>.stat:first-child{padding-left:0!important;border-
 .lfuel{margin:0!important}.flpaper{margin:0;padding:8px 10px;border-radius:7px;background:light-dark(#f6f7fa,#1b242f)}
 
 .rentday .rdl{display:grid;justify-items:center;line-height:1.15}.rentday .rdl small{font-size:11px;color:var(--mute)}.rentday .rdl b{font-size:14px}
-.fin3ways{display:grid;gap:0;margin:10px 0 12px;border:1px solid var(--line2);border-radius:10px;padding:8px 12px}.fin3ways>b{font-size:13.5px;padding:2px 0 4px}.fin3ways .ofrow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line2);font-size:13.5px}.fin3ways .ofrow .pill,.fin3ways .ofrow .btn{flex:none}
+.fin3ways{display:grid;gap:0;margin:10px 0 12px;border:1px solid var(--line2);border-radius:10px;padding:8px 12px}.fin3ways>b{font-size:13.5px;padding:2px 0 4px}.fin3ways .ofrow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line2);font-size:13.5px}.fin3ways .ofrow .pill,.fin3ways .ofrow .btn,.fin3ways .ofrow>.meta{flex:none;white-space:nowrap}
 .retrow{display:flex;justify-content:space-between;align-items:center;gap:10px}.retmain{display:grid;gap:2px;min-width:0}.retname{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.retside{display:flex;align-items:center;gap:8px;flex:none}
 .retsc{font-variant-numeric:tabular-nums;min-width:28px;text-align:right}.retsc.high{color:var(--req)}.retsc.watch{color:#b7791f}.retfoot{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .retd{border-top:1px solid var(--line);padding:8px 0}.retd>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}.retd>summary::-webkit-details-marker{display:none}.retd>summary .retsc{margin-left:auto}
@@ -3171,6 +3171,22 @@ html[lang="en"] #dhNeeds [class]::before{text-transform:capitalize}
 @media print{body.printinv>*:not(#shareDlg){display:none!important}body.printinv #shareDlg{position:static!important;background:none!important}body.printinv #shareDlg .row{display:none!important}}
 
 
+[data-dupwarn]{display:none!important}
+
+html.v3 .pgtitle .sth-tag{display:block;font-size:13px;color:var(--v-mute);font-weight:500;background:none!important;padding:0!important;margin:0 0 2px!important}
+html.v3 .pgtitle .sth-tag+h2{font-size:34px!important;font-weight:650!important;letter-spacing:-.035em!important;line-height:1.1!important;margin:0 0 4px!important}
+@media(max-width:700px){html.v3 .pgtitle .sth-tag+h2{font-size:28px!important}}
+/* students and renters: the same top menu and phone bar as staff */
+html body.appnav header.top>nav.tabs.appnav#appNav:not([hidden]){display:flex!important}
+html body.appnav header.top>nav.tabs.appnav#appNav a{cursor:pointer}
+body.appnav .view.on .stutabs,body.appnav .view.on .stutabs+.tabsel,body.appnav .view.on .tabsel:has(+.stutabs){display:none!important}
+html body.appnav nav.bnav.appbnav#appBnav:not([hidden]){display:none}
+@media(max-width:700px){html body.appnav nav.bnav.appbnav#appBnav:not([hidden]){display:flex!important}body.appnav{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}}
+nav.appnav[hidden],nav.appbnav[hidden]{display:none!important}
+.appmore{position:fixed;z-index:80;min-width:200px}
+.appmore>.btn.on{font-weight:700!important}
+.dupt{display:none!important}
+@media(max-width:700px){.view .phx{display:none!important}}
 /* One action per page: the rest under More */
 .ctmore{position:relative;display:inline-flex}.ctmore[hidden]{display:none}
 .ctmenu{position:absolute;z-index:60;top:calc(100% + 6px);left:0;min-width:210px;display:grid;gap:2px;padding:6px;background:var(--v-sheet,var(--sheet));border:1px solid var(--v-line,var(--line));border-radius:12px;box-shadow:0 16px 40px -12px rgba(0,0,0,.25)}
@@ -3401,9 +3417,9 @@ html.v3 .dhome .ofstats>.stat:first-child{border-left:0!important;padding-left:0
 @media(max-width:700px){html.v3 .dhome .ofstats>.stat{border-left:0!important;padding:6px 0!important}}
 html.v3 .mxtodo>.dhshow{margin:6px auto 2px;display:block}
 html.v3 :is(.dhome,.mxhome){max-width:1160px;margin-left:auto;margin-right:auto}
-html.v3 :is(.dhome,.mxhome) .ofstats{background:var(--v-sheet)!important;border:1px solid var(--v-line)!important;border-radius:12px!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important;margin-top:24px!important;padding:0!important;overflow:hidden;align-items:stretch!important}
-html.v3 :is(.dhome,.mxhome) .ofstats>.stat,html.v3 :is(.dhome,.mxhome) .ofstats>.stat:first-child{padding:16px 18px!important;border-left:1px solid var(--v-line)!important;margin:0!important}
-html.v3 :is(.dhome,.mxhome) .ofstats>.stat:first-child{border-left:0!important}
+html.v3 .view .ofstats{background:var(--v-sheet)!important;border:1px solid var(--v-line)!important;border-radius:12px!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important;margin-top:24px!important;padding:0!important;overflow:hidden;align-items:stretch!important}
+html.v3 .view .ofstats>.stat,html.v3 .view .ofstats>.stat:first-child{padding:16px 18px!important;border-left:1px solid var(--v-line)!important;margin:0!important}
+html.v3 .view .ofstats>.stat:first-child{border-left:0!important}
 html.v3 .dhome .cnthow{margin:8px 2px 0}
 html.v3 .dhome .uacts .oflist>.mxw,html.v3 .dhome .uacts #dashAlerts>.mxw:not(.ofpanel){padding:12px 18px!important;border:0!important;border-top:1px solid light-dark(#f1f1ef,#1a2028)!important;border-radius:0!important;background:none!important;margin:0!important;box-shadow:none!important;gap:12px}
 html.v3 .dhome .uacts .oflist{padding:0!important;gap:0!important}
@@ -3412,7 +3428,7 @@ html.v3 .dhome .mxw .btn.xs,html.v3 .dhome .mxtd .btn.xs{height:28px!important;p
 html.v3 .dhome .mxw .btn.xs.pri{background:var(--v-ink)!important;color:var(--v-sheet)!important;outline:0!important}
 html.v3 .dhome .uacts .oflist>.mxw>a:not(.btn),html.v3 .dhome .uacts #dashAlerts .mxw>a:not(.btn){font-weight:600;color:var(--v-ink)!important;font-size:12.5px;white-space:nowrap;height:28px;padding:0 11px;border-radius:8px;outline:1px solid light-dark(#e4e4e1,#2a313b);display:inline-flex;align-items:center;flex:none}
 html.v3 .dhome .alertmore{display:block;margin:0 auto;width:100%;border-radius:0!important;border-top:1px solid light-dark(#f1f1ef,#1a2028)!important;padding:11px!important;height:auto!important;color:var(--v-mute)!important}
-@media(max-width:700px){html.v3 :is(.dhome,.mxhome) .ofstats{gap:1px!important;background:var(--v-line)!important;grid-template-columns:1fr 1fr!important}html.v3 :is(.dhome,.mxhome) .ofstats>.stat,html.v3 :is(.dhome,.mxhome) .ofstats>.stat:first-child{border:0!important;background:var(--v-sheet)!important;padding:14px 16px!important}html.v3 :is(.dhome,.mxhome) .ofstats>.stat:last-child:nth-child(odd){grid-column:1 / -1}}
+@media(max-width:700px){html.v3 .view .ofstats{gap:1px!important;background:var(--v-line)!important;grid-template-columns:1fr 1fr!important}html.v3 .view .ofstats>.stat,html.v3 .view .ofstats>.stat:first-child{border:0!important;background:var(--v-sheet)!important;padding:14px 16px!important}html.v3 .view .ofstats>.stat:last-child:nth-child(odd){grid-column:1 / -1}}
 /* phone: the menu floats as a pill above the bottom edge */
 /* phone bar: frosted, ink for the current page */
 html.v3 .bnav{background:light-dark(rgba(255,255,255,.86),rgba(10,13,18,.86))!important;-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border-top:1px solid var(--v-line)!important;box-shadow:none!important}
@@ -3421,7 +3437,7 @@ html.v3 .bnav a.on,html.v3 .bnav button.on{color:var(--v-ink)!important}
 
 /* phones: fewer words. Numbers, titles and buttons stay; explanations and second lines step back */
 @media(max-width:700px){
-  html.v3 .view .sthero .ofsum,html.v3 .view .cnthow,html.v3 .view .ofstats .stat .stats,html.v3 .view .ofpanel .ofstrip,html.v3 .view .iqwhy,html.v3 .view #udCur>p.meta,html.v3 .view .needm>.meta{display:none!important}
+  html.v3 .view .ofsum,html.v3 .view .sthero .sth-l>h2+p,html.v3 .view .cnthow,html.v3 .view .ofstats .stat .stats,html.v3 .view .ofpanel .ofstrip,html.v3 .view .iqwhy,html.v3 .view #udCur>p.meta,html.v3 .view .needm>.meta{display:none!important}
   html.v3 .view :is(#dhNeeds,.uacts,.mxtodosec) .meta,html.v3 .view .uact .uactm .meta,html.v3 .view .mxtd .mxtdk{display:none!important}
   html.v3 .view .holdban .hbt>span{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   html.v3 .view .gotoh,html.v3 .view .ohgo{grid-template-columns:1fr 1fr!important;gap:8px!important;padding:8px 12px 14px!important}
@@ -3432,6 +3448,12 @@ html.v3 .bnav a.on,html.v3 .bnav button.on{color:var(--v-ink)!important}
   html.v3 .view .udcur .needrow{padding-top:8px!important;padding-bottom:8px!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:10px!important}html.v3 .view .udcur .needrow .needm{flex:1;min-width:0}html.v3 .view .udcur .needrow>.tag{margin:0!important;flex:none}
   html.v3 .view .mxwarn{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 }
+html.v3 .view [data-dupwarn],html .view [data-dupwarn]{display:none!important}
+html.v3 body .view.on .ofstats:not(#z){background:var(--v-sheet)!important;border:1px solid var(--v-line)!important;border-radius:12px!important;padding:0!important;margin-bottom:18px!important;gap:0!important;overflow:hidden}
+html.v3 body .view.on .ofstats>.stat:not(#z){padding:16px 18px!important;border:0!important;border-left:1px solid var(--v-line)!important;border-radius:0!important;background:none!important}
+html.v3 body .view.on .ofstats>.stat:first-child:not(#z){border-left:0!important;padding-left:18px!important}
+@media(max-width:700px){html.v3 body .view.on .ofstats>.stat.stat:not(#z){padding:14px 16px!important;border-left:0!important;background:var(--v-sheet)!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important}
+html.v3 body .view.on .ofstats::before,html.v3 body .view.on .ofstats::after{display:none!important}html.v3 body .view.on .ofstats.ofstats:not(#z){border:1px solid var(--v-line)!important;border-radius:12px!important;overflow:hidden;padding:0!important;gap:1px!important;background:var(--v-line)!important;display:grid!important;grid-template-columns:1fr 1fr!important}}
 /* B: the top bar floats, the menu is a pill in the middle */
 @media(min-width:701px){
   html.v3 .top{background:transparent!important;border-bottom:0!important;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -8114,6 +8136,8 @@ async function renderOverview() {
 function homeTile(k, cls, n, label, sub, ico, id) { return `<button class="stat ${cls}" data-home="${esc(k)}" ${id ? `id="${id}"` : ""}><span class="static">${ico}</span><span class="statn">${n}</span><span class="statl">${esc(label)}</span><span class="stats">${sub}</span></button>`; }
 function homeSec(title, inner, act, cls, id) { return `<section class="ofsec ${cls || ""}" ${id ? `id="${id}"` : ""}><div class="ofsech"><h3>${title}</h3>${act || ""}</div><div class="oflist">${inner}</div></section>`; }
 // the "Good morning" card at the top of every home page (same look as the office's Today)
+// the dashboard greeting for students and renters, the same words as staff dashboards
+function appGreet() { const hr = new Date().getHours(), hi = hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening"; return `<span class="sth-tag">${esc(new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }))}</span><h2>${hi}, ${esc(String(MYNAME || "").split(" ")[0] || "there")}</h2>`; }
 function homeHero(sum, search, acts, plain) { const hr = new Date().getHours(), hi = hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
   // students already get a big "next lesson" card right under it, so theirs is a plain greeting
   if (plain) return `<section class="ofhero hh0"><div class="ofhero-t"><p class="ofdate">${esc(new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }))}</p><h2>${hi}, ${esc(String(MYNAME || "").split(" ")[0] || "there")}</h2></div></section>`;
@@ -12231,7 +12255,7 @@ async function staffWarns() { const L = [];
   return L; }
 // Go to: the role's main pages, each with a one-line status. pages: [[key, label, icon html]]; go(key) opens it
 function goIco(k) { const b = String(k).replace(/^(mx|of):/, ""), nv = x => NAVICO[x] ? `<svg viewBox="0 0 24 24">${NAVICO[x]}</svg>` : "";
-  const M = { schedule: nv("schedule"), book: nv("schedule"), upcoming: nv("schedule"), home: ICO.person, students: ICO.person, people: ICO.person, instructors: ICO.person, staff: ICO.person, training: nv("training"), homework: nv("training"), lesson: nv("training"), lessons: nv("training"),
+  const M = { schedule: nv("schedule"), book: nv("schedule"), sched: nv("schedule"), acs: ICO.train, fly: ICO.train, upcoming: nv("schedule"), home: ICO.person, students: ICO.person, people: ICO.person, instructors: ICO.person, staff: ICO.person, training: nv("training"), homework: nv("training"), lesson: nv("training"), lessons: nv("training"),
     aircraft: ICO.train, fleet: ICO.train, maint: ICO.train, fin: ICO.bill, finances: ICO.bill, billing: ICO.bill, pay: ICO.bill, payments: ICO.bill, reports: ICO.file, log: ICO.file, logbook: ICO.file, records: ICO.file, docs: ICO.file, work: ICO.note, parts: ICO.note, squawks: ICO.note, me: ICO.id, weather: nv("weather"), school: nv("school"), office: nv("office"), stats: nv("stats"), charts: nv("stats") };
   return M[b] || nv(b) || ICO.note || ""; }
 // a Go to tile's number and lines from its one-line status: "3 airplanes, 1 on hold" → big "3 airplanes", line "1 on hold"
@@ -12285,7 +12309,7 @@ function renderStudentApp() {
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-stu"));
   const fz = (v && v.features) || {}, tabs = [["home", "Dashboard"], ...(fz.schedule !== false && !(STU && STU.sched && !STU.sched.avail && !STU.sched.away && !STU.sched.request && !stuSee("schedule")) ? [["sched", "Schedule"]] : []), ...(uiOn("stu.upcoming") ? [["upcoming", "Lesson prep"]] : []), ...(uiOn("stu.homework") ? [["homework", "Homework"]] : []), ...(fz.practice === false || !stuSee("practice") ? [] : [["practice", "Practice"]]), ...(fz.docs === false || !stuSee("docs") ? [] : [["docs", "Docs"]]), ...(stuSee("logbook") ? [["logbook", "Logbook"]] : []), ...(v && v.acs ? [["acs", "ACS"]] : []), ...(fz.billing && !isLite() && stuSee("account") ? [["account", "Finances"]] : []), ...(stuSee("myinfo") ? [["me", "My info"]] : [])]; if (!tabs.some(t => t[0] === STU_TAB)) STU_TAB = "home";
   const br = STU.brand || {}, lg = safeLogo(br.logo);
-  el.innerHTML = `<div class="pgtitle">${lg ? `<img class="schlogo" alt="" src="${lg}">` : ""}<div><h2>${esc((tabs.find(t => t[0] === STU_TAB) || [0, "Dashboard"])[1])}</h2><p class="meta">${esc(br.name || (v && v.school) || "Your flight school")} · My training</p></div></div>
+  el.innerHTML = `<div class="pgtitle">${lg ? `<img class="schlogo" alt="" src="${lg}">` : ""}<div>${STU_TAB === "home" ? appGreet() : `<h2>${esc((tabs.find(t => t[0] === STU_TAB) || [0, "Dashboard"])[1])}</h2>`}<p class="meta">${esc(br.name || (v && v.school) || "Your flight school")}</p></div></div>
     <nav class="segtabs stutabs" role="tablist">${tabs.map(([k, t]) => `<button data-stab="${k}" role="tab" class="${STU_TAB === k ? "on" : ""}">${t}</button>`).join("")}</nav>
     ${STU.err ? `<p class="msg">${esc(STU.err)}</p>` : ""}<div id="stuBody"></div>`;
   el.querySelectorAll(".stutabs [data-stab]").forEach(b => b.onclick = () => { STU_TAB = b.dataset.stab; renderStudentApp(); scrollTo(0, 0); });
@@ -19475,7 +19499,7 @@ async function fillRentStatusOld() {
 // renter pages: one header and one tab row, the same as the student pages
 const RENT_TABS = [["home", "Dashboard"], ["book", "Schedule"], ["log", "Logbook"], ["docs", "Docs"], ["fin", "Finances"], ["me", "My info"]];
 const rentTab = () => { if (RENT.tab === "flights") RENT.tab = "log"; return RENT_TABS.some(([k]) => k === RENT.tab) ? RENT.tab : "home"; };
-function rentHeadHtml() { const t = rentTab(); return `<div class="pgtitle"><div><h2>Rentals</h2><p class="meta">${esc((RENT.brand || {}).name || "Your flight school")}</p></div></div>
+function rentHeadHtml() { const t = rentTab(); return `<div class="pgtitle"><div>${t === "home" ? appGreet() : `<h2>${esc((RENT_TABS.find(z => z[0] === t) || [0, "Rentals"])[1])}</h2>`}<p class="meta">${esc((RENT.brand || {}).name || "Your flight school")}</p></div></div>
     <nav class="segtabs stutabs" role="tablist">${RENT_TABS.map(([k, n]) => `<button type="button" data-rtab="${k}" role="tab" class="${t === k ? "on" : ""}" aria-selected="${t === k}">${n}</button>`).join("")}</nav>`; }
 // the renter's Schedule page: their booked flights at the top, each with Change and Cancel (and Finish once flown)
 function fillRentMine(box) { if (!box || !RENT) return; const mine = (RENT.busy || []).filter(z => z.mine && new Date(z.ends) > new Date(Date.now() - 30 * 864e5)).sort((x, y) => String(x.starts).localeCompare(String(y.starts))), tl = z => (RENT.fleet.find(q => q.aircraft_id === z.aircraft_id) || {}).tail || z.tail || "";
@@ -20302,6 +20326,7 @@ mapObs.observe($("#map"));
 const ONE_ACT = ".view .dhacts, .view .sth-b, .view .stu3act, .view .sch3act, .view .rpacts, .view .fin5head > .row";
 function oneAction() { document.querySelectorAll(ONE_ACT).forEach(bar => { if (bar.closest("dialog, .dlg")) return;
   const wrap0 = bar.querySelector(":scope > .ctmore"), menu0 = wrap0 && wrap0.querySelector(".ctmenu");
+  const own = bar.querySelector(":scope > details.ofmore .ofmorem"); if (own) { [...bar.children].filter(x => x.matches("button.btn, a.btn") && !x.classList.contains("pri") && !x.classList.contains("ctmorebtn")).forEach(x => { x.classList.remove("btn"); own.prepend(x); }); if (wrap0) { [...menu0.children].forEach(x => { x.classList.remove("btn"); own.prepend(x); }); wrap0.remove(); } return; }
   const loose = [...bar.children].filter(x => x.matches("button.btn, a.btn") && !x.classList.contains("ctmorebtn"));
   const inMenu = menu0 ? [...menu0.children] : [], all = loose.concat(inMenu); if (all.length < 2 && !wrap0) return;
   const keep = loose.find(x => x.classList.contains("pri")) || inMenu.find(x => x.classList.contains("pri")) || loose[0] || all[0];
@@ -20315,7 +20340,46 @@ function oneAction() { document.querySelectorAll(ONE_ACT).forEach(bar => { if (b
   if (wrap.previousElementSibling !== keep) keep.after(wrap);
   rest.forEach(x => { x.setAttribute("role", "menuitem"); if (x.parentElement !== menu) menu.append(x); });
   wrap.hidden = rest.every(x => x.hidden); }); }
-{ let t = 0; new MutationObserver(() => { if (!t) t = setTimeout(() => { t = 0; try { oneAction(); } catch (e) {} }, 60); }).observe(document.body || document.documentElement, { childList: true, subtree: true }); }
+// Students and renters get the same top menu and phone bar as staff, built from their own pages
+function appNav() { const ex_ = x => String(x == null ? "" : x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]), gi = k => { try { if (k === "home") { const sv = document.querySelector('#bnav [data-bv="dashboard"] svg'); if (sv) return sv.outerHTML; if (NAVICO.dashboard) return `<svg viewBox="0 0 24 24">${NAVICO.dashboard}</svg>`; } return typeof goIco === "function" ? goIco(k) : ""; } catch (e) { return ""; } }, mo = (() => { try { return NAVICO.more ? `<svg viewBox="0 0 24 24">${NAVICO.more}</svg>` : ""; } catch (e) { return ""; } })(); const sm = document.body.classList.contains("stumode") || document.body.classList.contains("rentmode"), bar = sm ? document.querySelector(".view.on .stutabs") : null, top = document.querySelector("header.top");
+  let nav = document.getElementById("appNav"), bn = document.getElementById("appBnav"), mm = document.getElementById("appMore");
+  document.body.classList.toggle("appnav", !!bar); if (!bar || !top) { [nav, bn, mm].forEach(x => x && (x.hidden = true)); return; }
+  const T = [...bar.querySelectorAll("[data-stab],[data-rtab]")].map(b => ({ k: b.dataset.stab || b.dataset.rtab, t: b.textContent.trim(), on: b.classList.contains("on"), b }));
+  const sig = T.map(z => z.k + (z.on ? "*" : "")).join("|"); if (nav && nav.dataset.sig === sig && !nav.hidden) return;
+  const go = k => { const b = document.querySelector(`.view.on .stutabs [data-stab="${k}"], .view.on .stutabs [data-rtab="${k}"]`); if (b) b.click(); [mm].forEach(x => x && (x.hidden = true)); };
+  if (!nav) { nav = document.createElement("nav"); nav.id = "appNav"; nav.className = "tabs appnav"; nav.setAttribute("aria-label", "Main"); const sn = top.querySelector(":scope > nav.tabs"), lg = top.querySelector(":scope > .logo"); if (sn) sn.before(nav); else if (lg) lg.after(nav); else top.prepend(nav); }
+  if (!mm) { mm = document.createElement("div"); mm.id = "appMore"; mm.className = "ctmenu appmore"; mm.hidden = true; document.body.appendChild(mm); document.addEventListener("click", e => { if (!e.target.closest("#appMore, [data-appmore]")) mm.hidden = true; }); }
+  const wide = innerWidth >= 701, nTop = 6, nBot = 4, shown = wide ? T.slice(0, nTop) : [], extra = wide ? T.slice(nTop) : T.slice(nBot);
+  const onX = extra.some(z => z.on);
+  nav.innerHTML = shown.map(z => `<a href="#" data-appt="${ex_(z.k)}" ${z.on ? 'aria-current="page" class="on"' : ""}>${ex_(z.t)}</a>`).join("") + (wide && extra.length ? `<a href="#" data-appmore="top" class="${onX ? "on" : ""}">More ▾</a>` : "");
+  nav.hidden = !wide; nav.dataset.sig = sig;
+  if (!bn) { bn = document.createElement("nav"); bn.id = "appBnav"; bn.className = "bnav appbnav"; bn.setAttribute("aria-label", "Main"); document.body.appendChild(bn); }
+  const bi = T.slice(0, nBot); bn.innerHTML = bi.map(z => `<button type="button" data-appt="${ex_(z.k)}" class="${z.on ? "on" : ""}">${gi(z.k)}<span>${ex_(z.t)}</span></button>`).join("") + (T.length > nBot ? `<button type="button" data-appmore="bot" class="${T.slice(nBot).some(z => z.on) ? "on" : ""}">${mo || "•••"}<span>More</span></button>` : "");
+  bn.hidden = wide;
+  mm.innerHTML = extra.map(z => `<button type="button" class="btn${z.on ? " on" : ""}" data-appt="${ex_(z.k)}">${ex_(z.t)}</button>`).join("");
+  [nav, bn, mm].forEach(c => c.querySelectorAll("[data-appt]").forEach(x => x.onclick = e => { e.preventDefault(); go(x.dataset.appt); }));
+  [nav, bn].forEach(c => c.querySelectorAll("[data-appmore]").forEach(x => x.onclick = e => { e.preventDefault(); e.stopPropagation(); mm.hidden = !mm.hidden; if (!mm.hidden) { const r = x.getBoundingClientRect(); mm.style.position = "fixed"; if (x.dataset.appmore === "bot") { mm.style.top = "auto"; mm.style.bottom = (innerHeight - r.top + 8) + "px"; mm.style.left = "auto"; mm.style.right = "10px"; } else { mm.style.bottom = "auto"; mm.style.top = (r.bottom + 6) + "px"; mm.style.left = Math.max(8, Math.min(r.left, innerWidth - 230)) + "px"; mm.style.right = "auto"; } } })); }
+addEventListener("resize", () => { const n = document.getElementById("appNav"); if (n) n.dataset.sig = ""; try { appNav(); } catch (e) {} });
+// Phones: long explanations step back so the page shows its content first (counts, money, lists and buttons stay);
+// a heading inside a page that only repeats the page's own title is hidden on every screen
+function phoneTidy() { const v = document.querySelector(".view.on"); if (!v) return; const tEl = [...v.querySelectorAll(".pgtitle h2, .ofhead h2, .stu3head h2, .fin5head h2, .sch3head h2, h2")].find(h => h.offsetParent !== null && !h.classList.contains("dupt")), T = ((tEl || {}).textContent || "").trim().toLowerCase();
+  if (T) v.querySelectorAll("h2, h3, .sk").forEach(h => { if (h === tEl || h.closest("dialog, [role=dialog]")) return; if (h.compareDocumentPosition(tEl) & Node.DOCUMENT_POSITION_FOLLOWING) return; if (h.textContent.trim().toLowerCase() === T && !h.dataset.dupt) { h.dataset.dupt = "1"; h.classList.add("dupt"); } });
+  // the page's main button shown again inside the page (e.g. "Add an expense" twice) is shown once
+  { const hb = v.querySelector(".fin5head .btn.pri, .stu3act .btn.pri, .sch3act .btn.pri, .sth-b > .btn.pri, .dhacts > .btn.pri"); if (hb) { const ht = hb.textContent.trim().toLowerCase(); v.querySelectorAll("button.btn, a.btn").forEach(b => { if (b === hb || b.closest(".ctmenu, dialog, .ofmorem, header, .ofrow, .fin3ways, tr, li, .mxw")) return; if (b.textContent.trim().toLowerCase() === ht && !b.dataset.dupb) { b.dataset.dupb = "1"; b.classList.add("dupt"); } }); } }
+  v.querySelectorAll("p.meta, span.meta, div.meta, p.mesafe, p.disclose, p.pfine").forEach(e => { if (e.dataset.phx) return; const t = e.textContent.trim(); if (t.length < 55) return;
+    if (e.closest("button, a, li, tr, table, label, details, .needrow, .stulist, .hw2more, .hw2m, .ofrow, .mxw, .uact, .ohgoc, .holdban, .wtkey, .rkey, .stat, [role=dialog]")) return;
+    if ([...e.querySelectorAll("button, a, input, select, b, strong")].length) return; if (/^[\d$]|\$\d|\d+(\.\d+)?\s?(h|hours|%)\b/.test(t)) return;
+    e.dataset.phx = "1"; e.classList.add("phx"); }); }
+// Say it once: an Action items row that repeats a warning already shown at the top of the dashboard is hidden
+function dedupeWarns() { const nm = x => String(x || "").toLowerCase().replace(/[·.,:]/g, " ").replace(/\s+/g, " ").trim();
+  document.querySelectorAll(".view.on").forEach(v => { const W = [...v.querySelectorAll(".holdwrap .holdban .hbt b, .uwarn .holdban .hbt b")].filter(b => b.offsetParent !== null || b.closest(".holdwrap:not([hidden])")).map(b => nm(b.textContent));
+    const hold = W.filter(w => /asks to (hold|put)/.test(w)).length, holdDup = t => { const m = t.match(/^(\d+) hold requests? waiting/); return !!m && hold >= +m[1]; };
+    // the same airplane and the same inspection already warned about at the top (e.g. N172SP and its 100-hour)
+    const INSP = /(100-hour|annual|50-hour|oil change|transponder|elt|pitot|vor check)/, same = t => W.some(w => { const tl = (w.match(/\bn\d[\d a-z]{1,5}\b/) || [])[0], ins = (w.match(INSP) || [])[0]; return tl && ins && t.includes(tl.trim()) && t.includes(ins); });
+    v.querySelectorAll(".mxw, .mxtd, .uact, .mxwarn, .ofalert").forEach(r => { if (r.closest(".holdwrap, .uwarn")) return; const tEl = r.classList.contains("mxwarn") ? r : r.querySelector(".mxtdw, .uactm > b, .rdrow > span > b, :scope > span > b, :scope > b"); if (!tEl) return; const t = nm(tEl.textContent);
+      const dup = !!t && (W.includes(t) || holdDup(t) || same(t));
+      if (dup && !r.hidden) { r.hidden = true; r.dataset.dupwarn = "1"; } else if (!dup && r.dataset.dupwarn) { r.hidden = false; delete r.dataset.dupwarn; } }); }); }
+{ let t = 0; new MutationObserver(() => { if (!t) t = setTimeout(() => { t = 0; try { oneAction(); } catch (e) {} try { dedupeWarns(); } catch (e) {} try { appNav(); } catch (e) {} try { phoneTidy(); } catch (e) {} }, 60); }).observe(document.body || document.documentElement, { childList: true, subtree: true }); }
 </script>
 <script>
 // every pop-up gets an X in its top-right corner (Esc already closes them). It does what the pop-up's own Cancel or Close does.
