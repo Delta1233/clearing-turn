@@ -3164,6 +3164,10 @@ html[lang="en"] #dhNeeds [class]::before{text-transform:capitalize}
 @media(max-width:700px){.setmatrix.stk tr.grantcap{display:block!important;border:1px solid var(--line)!important;border-radius:12px!important;padding:8px 12px!important;margin:0 0 8px!important}.setmatrix.stk tr.grantcap>th,.setmatrix.stk tr.grantcap>td{display:flex!important}}
 .rptbl tr.rpgrp th{text-align:left;font-size:13px;letter-spacing:.2px;padding-top:14px;color:var(--mute)}@media(max-width:700px){table.stk tr.rpgrp{border:0!important;background:none!important;padding:10px 2px 2px!important;margin:0!important}table.stk tr.rpgrp th{padding:0!important}}
 .finpaygo{background:light-dark(#eef2ff,#1e1b4b)!important;border:1px solid light-dark(#c7d2fe,#3730a3)!important;margin:0 0 14px!important}.finpaygo span b{display:block}
+.invcard{padding:14px 16px}.acinvbox{margin:12px 0}.invhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}.invhead b{font-size:15px}
+.invlist{display:flex;flex-direction:column}.invrow{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid var(--line)}.invrow:first-child{border-top:0}.invrow>span:first-child{display:flex;flex-direction:column;min-width:0}.invrow .meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.invr{display:flex;align-items:center;gap:10px;flex:none}.invrow:focus-visible{outline:2px solid var(--blue);border-radius:8px}
+.invtop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.invtop>div{display:flex;flex-direction:column}.invsch{font-size:18px}.invmeta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.invmeta>div{display:flex;flex-direction:column}.invtbl{width:100%}.invtbl tfoot td{padding-top:6px}
+@media print{body.printinv>*:not(#shareDlg){display:none!important}body.printinv #shareDlg{position:static!important;background:none!important}body.printinv #shareDlg .row{display:none!important}}
 </style>
 </head>
 <body>
@@ -11707,6 +11711,28 @@ function tblFit(root) { if (innerWidth > 700 || !root || !root.querySelectorAll)
     [...t.tBodies, ...(t.tFoot ? [t.tFoot] : [])].forEach(b => [...b.rows].forEach(r => { let i = 0; [...r.cells].forEach(c => { if (!c.dataset.label && heads[i]) c.dataset.label = heads[i]; i += c.colSpan || 1; }); }));
     t.classList.add("stk"); }); }
 { let t = 0; const run = () => { t = 0; try { tblFit(document.body); } catch (e) {} }; new MutationObserver(() => { if (!t) t = setTimeout(run, 150); }).observe(document.documentElement, { childList: true, subtree: true }); addEventListener("resize", () => { if (!t) t = setTimeout(run, 150); }); document.addEventListener("toggle", () => { if (!t) t = setTimeout(run, 60); }, true); document.addEventListener("click", () => { if (!t) t = setTimeout(run, 200); }, true); }
+/* ---------- invoices (schema Part 96): one per billed flight, sent unless paid at the desk ---------- */
+async function sendFlightInvoice(bid) { try { const { data, error } = await SB.rpc("invoice_booking", { p_booking: bid }); if (error) return null; if (data && data.status === "open") bkToast(`Invoice ${data.number} sent: ${money(+data.amount_due)} due.`); return data; } catch (e) { return null; } }
+const invStatus = i => i.status === "paid" ? `<span class="tag t-green">Paid</span>` : i.status === "void" ? `<span class="tag">Void</span>` : i.due < today() ? `<span class="tag t-red">Overdue</span>` : `<span class="tag t-amber">Due ${esc(fmtD(i.due))}</span>`;
+async function invoicesCard(el, sid, office) { if (!el) return; let L = []; try { const { data, error } = await SB.rpc("my_invoices", sid ? { p_student: sid } : {}); if (error) return; L = data || []; } catch (e) { return; }
+  if (!L.length || !el.isConnected) return; const open = L.filter(i => i.status === "open"), shown = L.slice(0, 12);
+  const box = document.createElement("div"); box.className = office ? "acinvbox" : "stucard invcard";
+  box.innerHTML = `<div class="invhead"><b>Invoices</b><span class="meta">${open.length ? `${open.length} open · ${money(open.reduce((n, i) => n + +i.amount_due, 0))} due` : "All paid"}</span></div>
+    <div class="invlist">${shown.map((i, k) => `<button type="button" class="invrow" data-inv="${k}"><span><b>Invoice ${esc(String(i.number))}</b><span class="meta">${esc(i.about || fmtD(i.issued))}</span></span><span class="invr">${invStatus(i)}<b>${money(i.status === "open" ? +i.amount_due : +i.total)}</b></span></button>`).join("")}</div>`;
+  el.appendChild(box); box.querySelectorAll("[data-inv]").forEach(b => b.onclick = () => openInvoice(shown[+b.dataset.inv], office)); }
+async function openInvoiceById(id, sid) { try { const staff = caps().billing || caps().office; const { data } = await SB.rpc("my_invoices", staff && sid ? { p_student: sid } : {}); const i = (data || []).find(z => z.id === id); if (i) openInvoice(i, staff); else alertMsg("That invoice isn't available any more."); } catch (e) {} }
+function openInvoice(i, office) { const paid = +i.total - +i.amount_due;
+  dlgShell(`Invoice ${esc(String(i.number))}`, `<div class="invdoc" id="invDoc">
+      <div class="invtop"><div><b class="invsch">${esc(i.school || "")}</b><span class="meta">Invoice ${esc(String(i.number))}</span></div>${invStatus(i)}</div>
+      <div class="invmeta"><div><span class="meta">Bill to</span><b>${esc(i.bill_to || "")}</b></div><div><span class="meta">Issued</span><b>${esc(fmtD(i.issued))}</b></div><div><span class="meta">Due</span><b>${i.due <= i.issued ? "On receipt" : esc(fmtD(i.due))}</b></div></div>
+      <p class="meta" style="margin:10px 0 4px">${esc(i.about || "")}</p>
+      <table class="rptbl invtbl nostk"><thead><tr><th>Item</th><th class="n">Amount</th></tr></thead><tbody>${(i.lines || []).map(l => `<tr><td>${esc(l.d || "")}${l.q != null && l.r != null && +l.q !== 1 ? `<span class="meta"> · ${esc(String(+l.q))} × ${money(+l.r)}</span>` : ""}</td><td class="n">${money(+l.a)}</td></tr>`).join("")}</tbody>
+        <tfoot><tr><td>Total</td><td class="n">${money(+i.total)}</td></tr>${paid > 0.005 && i.status !== "paid" ? `<tr><td>Paid so far</td><td class="n">−${money(paid)}</td></tr>` : ""}<tr><td><b>${i.status === "paid" ? "Paid in full" : "Amount due"}</b></td><td class="n"><b>${money(i.status === "paid" ? 0 : +i.amount_due)}</b></td></tr></tfoot></table></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px">${!office && i.status === "open" ? `<button type="button" class="btn pri" id="invPay">How to pay</button>` : ""}<button type="button" class="btn" id="invPrint">Print or save as PDF</button>${office && i.status !== "void" && caps().billing ? `<button type="button" class="btn ghost" id="invVoid">Void this invoice</button>` : ""}</div>`, () => true, "Close");
+  { const sv = $("#dsSave"), cl = $("#shareBody [data-close]"); if (sv && cl) { cl.textContent = "Close"; cl.className = "btn"; sv.remove(); cl.parentElement.style.marginTop = "4px"; } }
+  const pr = $("#invPrint"); if (pr) pr.onclick = () => { document.body.classList.add("printinv"); setTimeout(() => { window.print(); setTimeout(() => document.body.classList.remove("printinv"), 400); }, 50); };
+  const py = $("#invPay"); if (py) py.onclick = () => { $("#shareDlg").classList.remove("on"); const t = document.querySelector('[data-stab="fin"], [data-rtab="fin"]'); if (t) t.click(); setTimeout(() => { const o = document.querySelector(".fin2"); if (o) o.scrollIntoView({ behavior: "smooth", block: "start" }); }, 600); };
+  const vd = $("#invVoid"); if (vd) vd.onclick = async () => { if (!confirm2(vd, "Tap again to void it")) return; const { error } = await SB.rpc("void_invoice", { p_id: i.id }); if (error) return alertMsg(errText(error)); $("#shareDlg").classList.remove("on"); bkToast(`Invoice ${i.number} voided. The charges stay on the account.`); }; }
 const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th"));
 const holdSay = t => ((settingsOf().holdShow || {}).amt === "off" ? String(t || "").replace(/\s*\(\$[\d,]+(\.\d+)?\)/g, "") : String(t || ""));
 const HOLD_T = { billing: "Billing", training: "Training", documents: "Documents", manual: "Other" };
@@ -14564,6 +14590,7 @@ function openInbox() {
     else if (r.claim) { OF.tab = "billing"; BILL.tab = "tobill"; store.set("ckr:oftab", "billing"); location.hash = "office"; if (typeof renderOffice === "function") renderOffice(true); }
     else if (STU) { STU_TAB = "upcoming"; renderStudentApp(); } else if (RENT) { RENT.tab = "home"; RENT.cal = null; if (r.starts) RENT.day = dayOf(r.starts) < today() ? today() : dayOf(r.starts); renderRenterApp(); }
     else if (r.hold_request) setTimeout(() => holdRequestPopup(r.hold_request), 50);
+    else if (r.invoice) setTimeout(() => openInvoiceById(r.invoice, r.student), 50);
     else if (r.request && n.kind === "request") openRequests("open");
     else if (r.gap) openGapOffer(r);
     else if (r.slot && !STU) { location.hash = "dashboard"; }
@@ -17136,6 +17163,10 @@ const SET_EXTRA = [
     { k: "fleetDay", l: "A day for fleet use counts", h: "Open hours are used only when they're turned on above.", o: [["open", "Open hours (if set)"], ["12", "12 hours"], ["24", "24 hours"]], def: "open" }] },
   { t: "Holds", w: "Who can stop someone from booking, and for what. The person on hold is always told why and how to clear it.", cat: "money", rows: [
     { k: "holdOld.days", l: "Also hold when a balance is older than", h: "Counts from the oldest unpaid bill.", o: [[0, "Off"], [15, "15 days"], [30, "30 days"], [60, "60 days"]], def: 0 },
+    { k: "invoices.on", l: "Send an invoice after each flight", h: "As soon as a flight is billed and not paid at the desk, a numbered invoice goes to the student or renter: a notice in the app now, and by email once email is connected.", o: [["on", "Yes"], ["off", "No"]], def: "on" },
+    { k: "invoices.due", l: "Invoices are due", h: "Counted from the day the invoice is sent.", o: [[0, "On receipt"], [7, "In 7 days"], [14, "In 14 days"], [30, "In 30 days"]], def: 7 },
+    { k: "invoices.sponsor", l: "Send a copy to the sponsor", h: "When someone else pays the bills (a parent, an employer).", o: [["on", "Yes"], ["off", "No"]], def: "on" },
+    { k: "hobbsSelf", l: "Students' and renters' own Hobbs", h: "Trusted: a solo or rental is charged and invoiced the moment they finish it. Checked: the office checks the times first, then bills.", o: [["check", "The office checks it"], ["trust", "Trust it, bill right away"]], def: "check" },
     { k: "declined.hold", l: "Hold someone whose payment was declined", h: "Until they pay what they owe. Covers a declined card or a bounced check the office marks as declined.", o: [["on", "Yes"], ["off", "No"]], def: "on" },
     { k: "declined.fee", l: "Returned-payment fee", h: "Added to their balance when a payment is marked as declined.", o: [[0, "No fee"], [15, "$15"], [25, "$25"], [35, "$35"], [50, "$50"]], def: 0 },
     { k: "holdShow.amt", l: "The hold message shows the amount owed", h: "Off: they see that a payment is due, not how much. The amount stays on their Finances page.", o: [["on", "Yes"], ["off", "No"]], def: "on" }] },
@@ -18043,6 +18074,7 @@ async function billToBill(bb) {
         await issueRcpt(b.id, null);
         if ($("#bsP").checked) { const a = r2(+$("#bsPA").value); if (!(a > 0 && a <= 100000)) throw new Error("Enter the amount they paid.");
           const { error } = await SB.from("payments").insert({ school_id: school().id, student_id: sid, amount: a, method: $("#bsM").value, day: today(), ref: ("Flight " + tbLine(b)).slice(0, 60) }); if (error) throw new Error("Billed, but the payment didn't save: " + errText(error)); }
+        await sendFlightInvoice(b.id);
         el.classList.add("gone"); setTimeout(() => done(1), 250); }, "Charge");
     const paint = () => { const c = cur(), hh = $("#bsH"); if (hh) { const h = c.o != null && c.n != null ? Math.round((c.n - c.o) * 10) / 10 : null; hh.textContent = h != null ? (h > 0 && h < 24 ? fmtH(h) : "check") : "–"; hh.classList.toggle("bad", h != null && !(h > 0 && h < 24)); }
       $("#bsL").innerHTML = lines().map(lineHtml).join("") + extra.map((x, i) => `<div class="bsl"><span><b>${esc(x.d)}</b><button type="button" class="linkbtn" data-bsrm="${i}">Remove</button></span><b>${money(x.a)}</b></div>`).join("") || `<p class="meta" style="margin:8px 0">Nothing to charge yet. Check the times, or add a charge.</p>`;
@@ -18070,7 +18102,7 @@ async function billToBill(bb) {
   bb.querySelectorAll("[data-tbpay]").forEach(x => x.onclick = () => openPayment({ sid: acctOf2[x.dataset.tbpay], amt: owedOn[x.dataset.tbpay], ref: "Flight " + tbLine(T.billed.find(z => z.id === x.dataset.tbpay)), then: () => { OF.tb = null; billToBill(bb); } }));
   const allB = $("#tbAll"); if (allB) allB.onchange = () => { bb.querySelectorAll("[data-tb]").forEach(c => { if (!c.disabled) c.checked = allB.checked; }); upd(); };
   const go = $("#tbGo"); if (go) go.onclick = async () => { const els = sel().map(c => c.closest("[data-tbr]")); go.disabled = true; let n = 0, fail = [];
-    for (const el of els) { try { await billOne(el); await issueRcpt(el.dataset.tbr, null); n++; } catch (err) { fail.push(err.message); } } if (fail.length) alertMsg(fail[0] + (fail.length > 1 ? ` (and ${fail.length - 1} more)` : "")); done(n); };
+    for (const el of els) { try { await billOne(el); await issueRcpt(el.dataset.tbr, null); await sendFlightInvoice(el.dataset.tbr); n++; } catch (err) { fail.push(err.message); } } if (fail.length) alertMsg(fail[0] + (fail.length > 1 ? ` (and ${fail.length - 1} more)` : "")); done(n); };
   // photos of the Hobbs (or the paper tin) next to each flight, and a flag when the numbers don't meet the airplane's last flight
   try { const map = await photosFor("hobbs", all.map(b => b.id)); let prev = []; try { const { data } = await SB.from("bookings").select("id, aircraft_id, starts, hobbs_in").eq("school_id", school().id).eq("status", "done").gte("starts", localIso(addDays(today(), -120))); prev = data || []; } catch (e) {}
     all.forEach(b => { const el = rowEl(b.id); if (!el) return; const last = prev.filter(z => z.aircraft_id === b.aircraft_id && z.starts < b.starts && z.hobbs_in != null).sort((x, y) => y.starts.localeCompare(x.starts))[0], gap = last && b.hobbs_out != null && Math.abs(+b.hobbs_out - +last.hobbs_in) >= 0.05;
@@ -18223,6 +18255,7 @@ async function openAccount(sid, name, then) {
       <label class="meta">What happened<input id="dcR" class="f" maxlength="160" value="${esc(dflt)}"></label>`, async () => {
         const { error } = await SB.rpc("decline_payment", { p_payment: z.id, p_why: $("#dcR").value }); if (error) throw new Error(errText(error) === "Could not find the function" ? "Declined payments need the latest database update." : errText(error));
         bkToast("Marked as declined."); setTimeout(reopen, 50); }, "Mark as declined"); });
+  { const ib = document.createElement("div"); ib.className = "acinv"; el.appendChild(ib); invoicesCard(ib, sid, true); }
   const RC = await receiptsOf(sid);
   el.querySelectorAll("[data-rcpt]").forEach(b => b.onclick = () => { const r = (RC || []).find(z => z.payment_id === b.dataset.rcpt); if (r) openReceipt(r); else printDoc(receiptHtml((p.data || []).find(z => z.id === b.dataset.rcpt), name)); });
   if (RC && RC.length) { const ul = el.querySelector(".reslist2"); ul.insertAdjacentHTML("afterend", `<details class="rcsent"><summary><b>Receipts sent</b> <span class="meta">${RC.length} · exactly as ${esc((name || "they").split(" ")[0])} saw them</span></summary><ul class="stulist bk2">${RC.map(rcptRow).join("")}</ul></details>`); bindRcpts(el, RC); }
@@ -18419,6 +18452,7 @@ async function renderStuAccount(el, cx) {
   if (!cx.ask) return;
   const solo = !cx.renter && (((cx.brand || {}).solo) || isLite()); el.insertAdjacentHTML("beforeend", `<div class="stucard askcard"><span><b>Question about a bill?</b><span class="meta">${solo ? "Goes to your instructor." : "Goes to the office."} You'll get a notice when it's answered.</span></span><button type="button" class="btn" data-stuask="money">Ask about billing</button></div>`);
   stuRequestsHtml("money").then(h => { if (h && el.isConnected) el.insertAdjacentHTML("beforeend", h); });
+  invoicesCard(el, null, false);
 }
 // students and renters: fuel or oil they bought themselves, if the school pays it back (owner setting; off for dry rates)
 async function fuelPayCard(el, cx) { let R = null, L = []; try { const r = await SB.rpc("my_fuel_rules"); if (!r.error) R = r.data; } catch (e) {} if (!R || R.pilotPay === "off" || !el.isConnected) return;

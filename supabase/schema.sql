@@ -10105,3 +10105,195 @@ begin
   end loop;
   return new;
 end $$;
+
+-- ===================== Part 96: automatic invoices =====================
+-- When a flight's Hobbs is dealt with and it isn't paid at the desk, a numbered invoice is made and sent: a bell notice to
+-- the student or renter (and their sponsor, settings.invoices.sponsor), the invoice in their Finances, and an email queued
+-- in invoice_outbox for when an email service is connected. Due in settings.invoices.due days (default 7).
+-- settings.hobbsSelf = 'trust': a student's solo or a renter's own Hobbs counts right away, so it's charged and invoiced
+-- the moment they finish. Otherwise the office checks it, and the invoice goes out when the office bills it.
+create table if not exists public.invoices (
+  id          uuid primary key default gen_random_uuid(),
+  school_id   uuid not null references public.schools(id) on delete cascade,
+  number      int not null,
+  student_id  uuid not null references public.students(id) on delete cascade,
+  booking_id  uuid references public.bookings(id) on delete set null,
+  issued      date not null default current_date,
+  due         date not null,
+  total       numeric(10,2) not null,
+  amount_due  numeric(10,2) not null,
+  paid_desk   numeric(10,2) not null default 0,
+  lines       jsonb not null default '[]'::jsonb check (jsonb_typeof(lines) = 'array'),
+  bill_to     text not null default '',
+  about       text not null default '',
+  status      text not null default 'open' check (status in ('open', 'paid', 'void')),
+  paid_at     timestamptz,
+  created_by  uuid default auth.uid(),
+  created_at  timestamptz not null default now(),
+  unique (school_id, number)
+);
+create unique index if not exists invoices_one_per_booking on public.invoices (booking_id) where booking_id is not null and status <> 'void';
+create index if not exists invoices_student on public.invoices (student_id, created_at);
+alter table public.invoices enable row level security;
+drop policy if exists inv_select on public.invoices;
+create policy inv_select on public.invoices for select to authenticated using (public.is_office(school_id) or public.is_billing(school_id));
+revoke insert, update, delete on public.invoices from anon, authenticated;
+grant select on public.invoices to authenticated;
+
+create table if not exists public.invoice_outbox (
+  id         uuid primary key default gen_random_uuid(),
+  school_id  uuid not null references public.schools(id) on delete cascade,
+  invoice_id uuid not null references public.invoices(id) on delete cascade,
+  to_user    uuid,
+  to_email   text not null default '',
+  created_at timestamptz not null default now(),
+  sent_at    timestamptz
+);
+alter table public.invoice_outbox enable row level security;
+revoke all on public.invoice_outbox from anon, authenticated;
+
+-- who an account belongs to (the student's own login, a renter's login) and its sponsors
+create or replace function public.account_users(p_student uuid) returns setof uuid
+language sql stable security definer set search_path = public as $$
+  select user_id from student_accounts where student_id = p_student
+  union select ra.user_id from renter_accounts ra join people p on p.id = ra.person_id where p.student_id = p_student
+$$;
+revoke all on function public.account_users(uuid) from public, anon, authenticated;
+
+-- open invoices are settled oldest first: what's still owed belongs to the newest ones
+create or replace function public.refresh_invoices(p_student uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare bal numeric; rem numeric; i record;
+begin
+  bal := coalesce((select sum(amount) from charges where student_id = p_student and not coalesce(voided, false)), 0)
+       - coalesce((select sum(amount) from payments where student_id = p_student and not coalesce(voided, false)), 0);
+  rem := greatest(bal, 0);
+  for i in select id, total, status from invoices where student_id = p_student and status in ('open', 'paid') order by created_at desc, number desc loop
+    if rem >= i.total - 0.005 then update invoices set amount_due = total, status = 'open', paid_at = null where id = i.id and (status <> 'open' or amount_due <> total); rem := rem - i.total;
+    elsif rem > 0.005 then update invoices set amount_due = round(rem, 2), status = 'open', paid_at = null where id = i.id; rem := 0;
+    else update invoices set amount_due = 0, status = 'paid', paid_at = coalesce(paid_at, now()) where id = i.id and status <> 'paid'; end if;
+  end loop;
+end $$;
+revoke all on function public.refresh_invoices(uuid) from public, anon, authenticated;
+
+-- make (once) the invoice for a flight from its charges; p_send: tell the person now
+create or replace function public.invoice_booking_int(p_booking uuid, p_send boolean) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare b bookings; S jsonb; sid uuid; tot numeric; n int; iid uuid; d int; nm text; tail text; L jsonb; u uuid; inv invoices; sp record;
+begin
+  select * into b from bookings where id = p_booking; if not found then return null; end if;
+  S := coalesce((select settings from schools where id = b.school_id), '{}'::jsonb);
+  if coalesce(S->'invoices'->>'on', 'on') = 'off' then return null; end if;
+  select id into iid from invoices where booking_id = p_booking and status <> 'void'; if iid is not null then perform public.refresh_invoices((select student_id from invoices where id = iid)); return iid; end if;
+  select student_id, sum(amount) into sid, tot from charges where booking_id = p_booking and not coalesce(voided, false) group by student_id order by sum(amount) desc limit 1;
+  if sid is null or coalesce(tot, 0) <= 0.005 then return null; end if;
+  select coalesce(jsonb_agg(jsonb_build_object('d', description, 'q', qty, 'r', rate, 'a', amount) order by created_at), '[]'::jsonb) into L from charges where booking_id = p_booking and student_id = sid and not coalesce(voided, false);
+  perform pg_advisory_xact_lock(hashtext('inv:' || b.school_id::text));
+  n := coalesce((select max(number) from invoices where school_id = b.school_id), coalesce(nullif(S->'invoices'->>'start', '')::int, 1000)) + 1;
+  d := least(greatest(coalesce(nullif(S->'invoices'->>'due', '')::int, 7), 0), 90);
+  nm := coalesce((select name from people where student_id = sid limit 1), (select name from students where id = sid), '');
+  tail := (select coalesce(data->>'tail', '') from aircraft where id = b.aircraft_id);
+  insert into invoices (school_id, number, student_id, booking_id, issued, due, total, amount_due, lines, bill_to, about)
+    values (b.school_id, n, sid, p_booking, current_date, current_date + d, round(tot, 2), round(tot, 2), L, left(nm, 120),
+      left('Flight on ' || to_char((b.starts at time zone coalesce(S->>'tz', 'UTC'))::date, 'Mon DD, YYYY') || coalesce(' in ' || nullif(tail, ''), ''), 160)) returning * into inv;
+  perform public.refresh_invoices(sid);
+  select * into inv from invoices where id = inv.id;
+  if p_send and inv.status = 'open' then
+    for u in select * from public.account_users(sid) loop
+      -- straight in (not through notify), so it arrives even when they closed the flight themselves
+      insert into notifications (school_id, user_id, kind, title, body, ref) values (b.school_id, u, 'money', 'Invoice ' || inv.number || ': $' || to_char(inv.amount_due, 'FM999999990.00') || ' due ' || to_char(inv.due, 'Mon DD'), inv.about, jsonb_build_object('invoice', inv.id, 'student', sid));
+      insert into invoice_outbox (school_id, invoice_id, to_user) values (b.school_id, inv.id, u);
+    end loop;
+    if coalesce(S->'invoices'->>'sponsor', 'on') <> 'off' then
+      for sp in select s.user_id, s.email from sponsor_links l join sponsors s on s.id = l.sponsor_id where l.student_id = sid and coalesce((l.show->>'bills')::boolean, true) loop
+        if sp.user_id is not null then perform public.notify(b.school_id, sp.user_id, 'money', 'Invoice ' || inv.number || ' for ' || coalesce(nullif(nm, ''), 'your student') || ': $' || to_char(inv.amount_due, 'FM999999990.00'), inv.about, jsonb_build_object('invoice', inv.id, 'student', sid)); end if;
+        insert into invoice_outbox (school_id, invoice_id, to_user, to_email) values (b.school_id, inv.id, sp.user_id, coalesce(sp.email, ''));
+      end loop;
+    end if;
+  end if;
+  return inv.id;
+end $$;
+revoke all on function public.invoice_booking_int(uuid, boolean) from public, anon, authenticated;
+
+-- the office, after billing a flight (and recording anything paid at the desk)
+create or replace function public.invoice_booking(p_booking uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare sc uuid; iid uuid; inv invoices;
+begin
+  select school_id into sc from bookings where id = p_booking;
+  if sc is null or not public.is_billing(sc) then raise exception 'Not allowed'; end if;
+  iid := public.invoice_booking_int(p_booking, true);
+  if iid is null then return null; end if;
+  select * into inv from invoices where id = iid;
+  return jsonb_build_object('id', inv.id, 'number', inv.number, 'status', inv.status, 'amount_due', inv.amount_due);
+end $$;
+revoke all on function public.invoice_booking(uuid) from public, anon;
+grant execute on function public.invoice_booking(uuid) to authenticated;
+
+-- Hobbs dealt with without the office: (1) the school trusts its instructors' Hobbs (hobbsCheck 'trust'), or
+-- (2) it trusts students' and renters' own Hobbs (hobbsSelf 'trust'): charge, mark billed and invoice right away
+create or replace function public.bookings_invoice_auto() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare S jsonb; staff boolean;
+begin
+  if new.status <> 'done' then return new; end if;
+  S := coalesce((select settings from schools where id = new.school_id), '{}'::jsonb);
+  staff := public.is_billing(new.school_id);
+  if new.hobbs_checked_at is null and (old.status is distinct from 'done') and coalesce(S->>'hobbsSelf', 'check') = 'trust'
+     and new.kind in ('solo', 'rental') and not staff and new.completed_by = auth.uid() then
+    perform set_config('ckr.hobbs', 'on', true); perform set_config('ckr.bill', 'on', true);
+    update bookings set hobbs_checked_at = now(), hobbs_checked_by = auth.uid(), billed_at = now(), billed_by = auth.uid() where id = new.id;
+    perform set_config('ckr.hobbs', '', true); perform set_config('ckr.bill', '', true);
+    perform public.charge_booking(new.id);
+    perform public.invoice_booking_int(new.id, true);
+  elsif new.hobbs_checked_at is not null and old.hobbs_checked_at is null and not staff then
+    perform public.invoice_booking_int(new.id, true);
+  end if;
+  return new;
+end $$;
+drop trigger if exists bookings_invoice_auto on public.bookings;
+create trigger bookings_invoice_auto after update of status, hobbs_checked_at on public.bookings for each row execute function public.bookings_invoice_auto();
+
+-- payments and voids keep invoices' paid status right
+create or replace function public.invoices_follow_money() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if exists (select 1 from invoices where student_id = coalesce(new.student_id, old.student_id)) then perform public.refresh_invoices(coalesce(new.student_id, old.student_id)); end if;
+  return coalesce(new, old);
+end $$;
+drop trigger if exists payments_invoices on public.payments;
+create trigger payments_invoices after insert or update of voided, amount on public.payments for each row execute function public.invoices_follow_money();
+drop trigger if exists charges_invoices on public.charges;
+create trigger charges_invoices after insert or update of voided, amount on public.charges for each row execute function public.invoices_follow_money();
+
+-- the office can void an invoice (the charges stay; void or credit them separately)
+create or replace function public.void_invoice(p_id uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare inv invoices;
+begin
+  select * into inv from invoices where id = p_id;
+  if not found or not public.is_billing(inv.school_id) then raise exception 'Not allowed'; end if;
+  update invoices set status = 'void' where id = p_id;
+end $$;
+revoke all on function public.void_invoice(uuid) from public, anon;
+grant execute on function public.void_invoice(uuid) to authenticated;
+
+-- a student's, renter's or sponsor's own invoices (and the office's, for one account)
+create or replace function public.my_invoices(p_student uuid default null) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare ids uuid[];
+begin
+  if p_student is not null and exists (select 1 from students s where s.id = p_student and (public.is_office(s.school_id) or public.is_billing(s.school_id))) then ids := array[p_student];
+  else
+    ids := array(select student_id from student_accounts where user_id = auth.uid()
+      union select p.student_id from renter_accounts ra join people p on p.id = ra.person_id where ra.user_id = auth.uid() and p.student_id is not null
+      union select l.student_id from sponsor_links l join sponsors s on s.id = l.sponsor_id where s.user_id = auth.uid() and coalesce((l.show->>'bills')::boolean, true));
+    if p_student is not null then ids := array(select x from unnest(ids) x where x = p_student); end if;
+  end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('id', i.id, 'number', i.number, 'student_id', i.student_id, 'issued', i.issued, 'due', i.due, 'total', i.total,
+      'amount_due', i.amount_due, 'status', i.status, 'lines', i.lines, 'bill_to', i.bill_to, 'about', i.about, 'paid_at', i.paid_at,
+      'school', (select name from schools where id = i.school_id)) order by i.created_at desc)
+    from invoices i where i.student_id = any(ids) and i.status <> 'void'), '[]'::jsonb);
+end $$;
+revoke all on function public.my_invoices(uuid) from public, anon;
+grant execute on function public.my_invoices(uuid) to authenticated;
