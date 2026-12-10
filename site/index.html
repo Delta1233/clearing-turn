@@ -3501,6 +3501,8 @@ html.v3 .sthero .rentag .btn:not(.pri),html.v3 .sthero #rAgainGo,html.v3 .rentag
 .afgl{display:grid;gap:0}.afg{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line,#e6e6e3)}.afg:first-child{border-top:0}.afg>i{font-style:normal;width:26px;height:26px;border-radius:50%;border:1px solid var(--line,#ddd);display:grid;place-items:center;font-size:13px;font-weight:600}.afg>i.afok{background:#1f7a4d;border-color:#1f7a4d;color:#fff}.afg>span{display:grid;gap:2px}.afg>span .meta{font-size:13px}
 .setupsec .supr{display:flex;gap:14px;align-items:baseline}.setupsec .supchk{padding:4px 16px 12px}
 @media (max-width:480px){html body header.top>#helpTop,html.v3 body header.top>#helpTop{display:none!important}}
+.stuprevbar{position:sticky;top:0;z-index:60;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 16px;background:#fff4d6;border-bottom:1px solid #e9d49a}.stuprevbar[hidden]{display:none}.stuprevbar .meta{margin-left:6px}@media (max-width:600px){.stuprevbar .meta{display:none}}
+html body.stuprev .top :is(#passTop,#searchTop,#helpTop,#reqTop,#bellBtn,#userBtn,.userbtn),html.v3 body.stuprev .top :is(#passTop,#searchTop,#helpTop,#reqTop,#bellBtn,#userBtn,.userbtn),html.v3 body.stuprev .top>:is(#passTop,#searchTop,#helpTop,#reqTop,#bellBtn,#userBtn){display:none!important}
 </style>
 </head>
 <body>
@@ -5295,7 +5297,7 @@ function stu3Paint() { const v = $("#v-home"), box = $("#stuTable"), side = $("#
   const ex = document.createElement("div"); ex.className = "s3x"; box.querySelector(`[data-s3="${CSS.escape(sel.x.id)}"]`).after(ex);
   const z = sel.z, L = (z && z.plan && z.plan.L) || {}, pl = z && z.y && z.plan ? planLessons(z.y, z.plan) : [], recent = pl.filter(l => (L[l.id] || {}).date && ["done", "prog"].includes((L[l.id] || {}).st)).sort((a, b) => (L[b.id].date || "").localeCompare(L[a.id].date || "")).slice(0, 3);
   const rms = remarksOf(sel.x).slice(0, 4), up = (STU3.bks || []).filter(b2 => b2.student_id === sel.x.id).slice(0, 3), hd = holdOf(sel.x), miss = missingDocs(notesOf(sel.x));
-  ex.innerHTML = `<div class="s3xbar"><div class="s3xact"><button class="btn pri" data-s3les="${esc(sel.x.id)}">${sel.nx ? "Start next lesson: " + esc([sel.nx.code, sel.nx.title].filter(Boolean).join(" · ")) : "Open lesson"}</button><button class="btn" data-s3tr="${esc(sel.x.id)}">Review training</button><button class="btn" data-s3bk="${esc(sel.x.id)}">Book</button><button class="btn ghost" data-s3go="${esc(sel.x.id)}">Student page</button></div>
+  ex.innerHTML = `<div class="s3xbar"><div class="s3xact"><button class="btn pri" data-s3les="${esc(sel.x.id)}">${sel.nx ? "Start next lesson: " + esc([sel.nx.code, sel.nx.title].filter(Boolean).join(" · ")) : "Open lesson"}</button><button class="btn" data-s3tr="${esc(sel.x.id)}">Review training</button><button class="btn" data-s3bk="${esc(sel.x.id)}">Book</button><button class="btn ghost" data-s3go="${esc(sel.x.id)}">Student page</button><button class="btn ghost" data-s3app="${esc(sel.x.id)}">Their app</button></div>
       <button type="button" class="linkbtn s3xclose" aria-label="Close">Close ▴</button></div>
     ${hd ? `<div class="s3xhold"><b>On hold:</b> ${esc(hd.reason || "")}${hd.back ? ` · back ${esc(fmtD(hd.back))}` : ""}</div>` : ""}
     <div class="s3xgrid"><div class="s3xc">
@@ -5315,6 +5317,7 @@ function stu3Paint() { const v = $("#v-home"), box = $("#stuTable"), side = $("#
     ${indepViaSchool(school()) && (sel.x.createdBy === ME || caps().admin || caps().office) ? `<p class="s3k">Billing</p><label class="s3tg"><span>Independent student<span class="meta">Billed through the school. For their own airplane, pick No airplane charge under Billing → Rates.</span></span><span class="tgl"><input type="checkbox" data-s3ind="${esc(sel.x.id)}" ${isIndepStu(sel.x) ? "checked" : ""}><i></i></span></label>` : ""}
     </div></div>`;
   ex.querySelector("[data-s3go]").onclick = () => openStudent(sel.x.id, "student");
+  { const ap = ex.querySelector("[data-s3app]"); if (ap) ap.onclick = () => viewStudentApp(sel.x); }
   ex.querySelector("[data-s3tr]").onclick = () => openStudent(sel.x.id, "training");
   { const ck = ex.querySelector("[data-s3ck]"); if (ck) ck.onchange = async e => { const on = e.target.checked; try { await setCkrMode(sel.x, on); try { paintTabs(); } catch (e2) {} bkToast(on ? `${sel.x.name.split(" ")[0]} is checkride ready. Checkride prep is open.` : `${sel.x.name.split(" ")[0]} is back to regular training.`); } catch (er) { e.target.checked = !on; alertMsg(errText(er)); } }; }
   { const eb = ex.querySelector("[data-s3end]"); if (eb) eb.onclick = () => openEndorseAdd(sel.x, () => setTimeout(stu3Paint, 300)); }
@@ -8183,7 +8186,7 @@ function homeTile(k, cls, n, label, sub, ico, id) { return `<button class="stat 
 function homeSec(title, inner, act, cls, id) { return `<section class="ofsec ${cls || ""}" ${id ? `id="${id}"` : ""}><div class="ofsech"><h3>${title}</h3>${act || ""}</div><div class="oflist">${inner}</div></section>`; }
 // the "Good morning" card at the top of every home page (same look as the office's Today)
 // the dashboard greeting for students and renters, the same words as staff dashboards
-function appGreet() { const hr = new Date().getHours(), hi = hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening"; return `<span class="sth-tag">${esc(new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }))}</span><h2>${hi}, ${esc(String(MYNAME || "").split(" ")[0] || "there")}</h2>`; }
+function appGreet() { const hr = new Date().getHours(), hi = hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening"; return `<span class="sth-tag">${esc(new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }))}</span><h2>${hi}, ${esc(String((STU && STU.preview ? STU.name : MYNAME) || "").split(" ")[0] || "there")}</h2>`; }
 function homeHero(sum, search, acts, plain) { const hr = new Date().getHours(), hi = hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
   // students already get a big "next lesson" card right under it, so theirs is a plain greeting
   if (plain) return `<section class="ofhero hh0"><div class="ofhero-t"><p class="ofdate">${esc(new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }))}</p><h2>${hi}, ${esc(String(MYNAME || "").split(" ")[0] || "there")}</h2></div></section>`;
@@ -11675,7 +11678,31 @@ async function renderStudentAccess() {
   $("#saGrades").onchange = async e => { try { await changeNotes(x, n2 => { n2.share = { ...(n2.share || {}), grades: e.target.checked, at: Date.now(), by: ME }; }); schedulePublish(); } catch (er) { msg(er.message); } };
   const sg = $("#saSign"); if (sg) sg.onchange = () => { const so = PLAN.data.SO = PLAN.data.SO || {}; so[sg.dataset.sid] = { on: sg.checked, by: ME, at: Date.now() }; savePlan(); };
 }
-async function previewAsStudent(x) {
+/* see any of your students' app exactly as they do, every tab, at any time. Nothing can be changed from here: taps that
+   would do something (tick homework, send a file, ask for a lesson) are stopped with a note. Exit returns to where you were. */
+let STU_PREV = null;
+async function viewStudentApp(x) { if (!x || STU) return; let view = null, err = null;
+  // built fresh from their training plan, so it's current even if they haven't signed in yet
+  try { if (!SYL_LOADED) await loadSyllabi(); const { data: pl } = await SB.from("student_plans").select("syllabus_id, data, updated_at").eq("student_id", x.id); const p = (pl || []).filter(z => SYLLABI.some(y => y.id === z.syllabus_id)).sort((a, b) => String(b.updated_at || "").localeCompare(String(a.updated_at || "")))[0];
+    if (p) { view = await buildStudentView(x, SYLLABI.find(y => y.id === p.syllabus_id), p.data); view.features = { docs: feat("documents"), practice: feat("practice"), billing: feat("billing") && !isBillElse(x), billElse: isBillElse(x), liteBill: isLite() && feat("billing"), schedule: feat("schedule"), mergeBill: mergeOn() }; } } catch (e) { err = e; }
+  if (!view) { const { data, error } = await SB.from("student_views").select("data").eq("student_id", x.id).maybeSingle(); view = data && data.data; err = err || error; }
+  if (!view) return alertMsg(`${x.name.split(" ")[0]} has no training plan yet, so their app is empty. Start their plan and it fills in.`);
+  let brand = null; try { const { data: b } = await SB.rpc("my_school_brand"); brand = b || null; } catch (e) {} const sc = school() || {};
+  STU_PREV = { hash: location.hash, tab: typeof STU_TAB !== "undefined" ? STU_TAB : "home", name: x.name };
+  STU = { student_id: x.id, school_id: sc.id, name: x.name, view, brand: { ...(brand || {}), name: (brand || {}).name || sc.name, show: { ...(((brand || {}).show) || {}), ...((settingsOf().stuShow) || {}) } }, sched: null, hwd: new Set(), preview: true };
+  STU_TAB = "home"; document.body.classList.add("stumode", "stuprev"); window.scrollTo(0, 0);
+  let bar = $("#stuPrevBar"); if (!bar) { document.body.insertAdjacentHTML("afterbegin", `<div id="stuPrevBar" class="stuprevbar" role="status"></div>`); bar = $("#stuPrevBar"); }
+  bar.innerHTML = `<span><b>Viewing ${esc(x.name)}'s app</b> <span class="meta">Exactly what they see. Nothing can be changed here.</span></span><button type="button" class="btn pri xs" id="stuPrevExit">Exit</button>`; bar.hidden = false;
+  $("#stuPrevExit").onclick = exitStudentApp; prevTopHide(true); renderStudentApp(); }
+// the instructor's own top-bar buttons (inbox, search, help, notices, account) step aside while previewing
+function prevTopHide(on) { ["#passTop", "#reqTop", "#searchTop", "#helpTop", "#bellBtn", "#userBtn"].forEach(q => { const b = $(q); if (b) { if (on) b.style.setProperty("display", "none", "important"); else b.style.removeProperty("display"); } }); }
+function exitStudentApp() { if (!STU || !STU.preview) return; prevTopHide(false); const back = STU_PREV || {}; STU = null; STU_PREV = null; STU_TAB = back.tab || "home"; document.body.classList.remove("stumode", "stuprev"); const bar = $("#stuPrevBar"); if (bar) bar.hidden = true;
+  const v = $("#v-stu"); if (v) { v.innerHTML = ""; v.classList.remove("on"); } if (location.hash !== back.hash && back.hash) location.hash = back.hash; else window.dispatchEvent(new HashChangeEvent("hashchange")); }
+// in the preview, only moving around is allowed: tabs, tiles, opening and closing sections
+document.addEventListener("click", e => { if (!STU || !STU.preview) return; const t = e.target.closest("button, a, label, input, select, textarea, [role=button]"); if (!t || !t.closest("#v-stu, #shareDlg")) return;
+  if (t.closest("#stuPrevBar") || t.matches("[data-stab], [data-home], [data-go], [data-goto], [data-uago], [data-appt], [data-appmore], .ctmorebtn, summary, [data-close], [aria-expanded]") || t.closest(".stutabs, .gotiles, #uGoTo, summary") || (t.tagName === "A" && (t.getAttribute("href") || "").startsWith("#"))) return;
+  e.preventDefault(); e.stopPropagation(); bkToast(`Preview only. ${esc(String(STU.name || "They").split(" ")[0])} does this in their own app.`); }, true);
+async function previewAsStudent(x) { if (typeof x === "string") x = (STUDENTS || []).find(z => z.id === x); if (x && !STU) { try { $("#shareDlg").classList.remove("on", "wide"); } catch (e) {} return viewStudentApp(x); }
   if (!PLAN) { alertMsg("Open the training plan first."); return; } const y = SYLLABI.find(z => z.id === PLAN.yid); if (!y) return;
   const data = await buildStudentView(x, y, PLAN.data), el = $("#shareBody");
   el.innerHTML = `<p class="meta" style="margin:0 0 8px">Preview: exactly what ${esc(x.name)} sees in the student app.</p><div class="stuprev">${stuHomeHtml(data, true)}</div><div class="row" style="margin-top:10px"><button class="btn pri" data-close>Close</button></div>`;
@@ -12400,6 +12427,8 @@ function renderStudentApp() {
   else if (STU_TAB === "account") renderStuAccount(body);
   else if (STU_TAB === "logbook") renderStuLogbook(body, v);
   else if (STU_TAB === "acs") renderStuAcs(body, v);
+  else if (STU_TAB === "me" && STU.preview) { const sx = (STUDENTS || []).find(z => z.id === STU.student_id), L = docsOf({ docs: notesOf(sx).docs });
+    body.innerHTML = `<div class="stucard"><span class="sk">My info</span><p class="meta" style="margin:2px 0 8px">Here they keep their contact details and send their documents. Their personal details stay private, so the preview shows only the documents you've asked for.</p><div class="reqdocs">${L.map(z => `<div class="reqdoc ${z.have ? "" : "miss"}"><span></span><span>${esc(z.name)}</span><span class="tag ${z.have ? "t-green" : "t-check"}">${z.have ? "On file" : "Still needed"}</span></div>`).join("")}</div></div>`; }
   else if (STU_TAB === "me") { body.innerHTML = `<p class="meta">Loading…</p>`; Promise.resolve(renderStuMe(body)).then(() => { if (uiOn("stu.rules") && body.isConnected && !body.querySelector(".rulesec")) { const rc = rulesCardHtml("student", "ofsec rulesec"); if (rc) body.insertAdjacentHTML("beforeend", rc); } }).catch(() => {}); }
   if (STU_TAB === "sched") { const solo = ((STU.brand || {}).solo || isLite());
     body.innerHTML = `<div class="schedbar"><div><h3>Schedule</h3><p class="meta">Your booked flights, when you can fly, and time off. Ask for a lesson any time.</p></div><div class="schedacts"><button type="button" class="btn pri" data-reqles hidden>Request a lesson</button><button type="button" class="btn" id="schAsk">Ask about a flight</button></div></div>
