@@ -8195,7 +8195,7 @@ const repSchoolOk = () => { const c = caps(); return !!(c.admin || c.office || (
 function repList() { const c = caps(), out = [];
   if (c.teach && uiOn("ins.reports")) out.push(["Yours", [["mine", "My hours"], ["mystu", "My students"]]]);
   const sch = []; if (repSchoolOk()) { sch.push(["progress", "Student progress"], ["ckr", "Checkrides"]); } if (repSchoolOk() || c.maint) sch.push(["acuse", "Aircraft use"]); if (repSchoolOk()) sch.push(["cancel", "Cancellations"]); if (sch.length) out.push(["School", sch]);
-  if (c.office || c.admin) out.push(["Office", [["payroll", "Payroll hours"], ["flog", "Flight log export"], ...(c.admin && allowedTabs().has("finances") ? [["finx", "Finances export (Excel, QuickBooks)"]] : [])]]);
+  if ((c.office || c.admin) && !isLite()) out.push(["Office", [["payroll", "Payroll hours"], ["flog", "Flight log export"], ...(c.admin && allowedTabs().has("finances") ? [["finx", "Finances export (Excel, QuickBooks)"]] : [])]]);
   if (c.teach || c.admin || c.office) out.push(["Printable", [["trainrep", "Training report"]]]);
   return out; }
 const repFlown = b => b.status === "done" && !["ground", "maintenance"].includes(b.kind), repHrs = b => +b.hobbs_in > 0 && b.hobbs_in > b.hobbs_out ? b.hobbs_in - b.hobbs_out : bkHrs(b), repGnd = b => b.status === "done" && b.kind === "ground" ? bkHrs(b) : 0;
@@ -9105,7 +9105,7 @@ async function ohGoFill(h, d) { const box = h.querySelector("#ohGo"); if (!box) 
   if (ok.has("aircraft")) C.push(card("aircraft", ICO.train || "", "Fleet", `${d.fleet.length} <small>airplane${d.fleet.length === 1 ? "" : "s"}</small>`, [need ? `<b class="wn">${need} need${need === 1 ? "s" : ""} a look</b>` : "All current", feat("squawks") ? `${sq} open squawk${sq === 1 ? "" : "s"}` : ""], "Open the fleet"));
   C.push(card(ok.has("home") ? "students" : "people", ICO.person || "", "Students", `${stuCount().active.length} <small>active</small>`, [d.stg.ckr ? `${d.stg.ckr} in checkride prep` : "", d.held.length ? `${d.held.length} on hold` : "", d.quiet.length ? `<b class="wn">${d.quiet.length} not flown in 3 weeks</b>` : ""], ok.has("home") ? "Open students" : "Open people"));
   if (ok.has("office")) C.push(card("instructors", ICO.person || "", "Instructors", `${T.length} <small>on staff</small>`, [`${fmtH(dual)} h given, 30 days`], "Open instructors"));
-  if (ok.has("reports")) C.push(card("reports", ICO.file || "", "Reports", `<small>Records and exports</small>`, ["Training records, payroll, flight log"], "Open reports"));
+  if (ok.has("reports")) C.push(card("reports", ICO.file || "", "Reports", `<small>Records and exports</small>`, [isLite() ? "Training records and flight log" : "Training records, payroll, flight log"], "Open reports"));
   box.innerHTML = C.join("");
   box.querySelectorAll("[data-ohgo]").forEach(b => b.onclick = () => { const k = b.dataset.ohgo;
     if (["billing", "instructors", "people"].includes(k)) { OF.tab = k === "people" ? "students" : k; store.set("ckr:oftab", OF.tab); location.hash = "office"; if (location.hash === "#office") renderOffice(true); return; }
@@ -16686,7 +16686,7 @@ async function statsOverviewHtml(D, range, chief) { const sc = school(), now = t
     cvKpi({ label: "Students who flew", value: flewCur.size, prev: flewPrev.size, note: `of ${act.length} active`, slot: 7 }),
     cvKpi({ label: "Fleet in use", value: Math.round(util * 100), prev: null, fmt: v => v + "%", note: fleetDayWord(), slot: 2 }),
     cvKpi({ label: "Cancelled", value: Math.round(100 * rate(canCur, cur.length)), prev: Math.round(100 * rate(canPrev, prev.length)) || null, fmt: v => v + "%", good: "down", note: "of bookings", slot: 8 }),
-    ...(money0 ? [cvKpi({ label: "Charged", value: money0.cur, prev: money0.prev, spark: money0.ch, fmt: v => money(v).replace(/\.00$/, ""), slot: 6 })] : [])];
+    ...(money0 && !isLite() ? [cvKpi({ label: "Charged", value: money0.cur, prev: money0.prev, spark: money0.ch, fmt: v => money(v).replace(/\.00$/, ""), slot: 6 })] : [])];
   // fleet use: hours per airplane this period, with the fleet average as the marker
   const fRows = fleet.map((a, i) => { const h = cur.filter(b => flownK(b) && b.aircraft_id === a.dbId).reduce((n, b) => n + hrs(b), 0), m = mxState(a), bad = (m.left != null && m.left <= 0) || (m.annDays != null && m.annDays < 0) || activeHold(a);
     return { l: a.tail || a.model, v: h, slot: 1, tag: bad ? ["Down", "t-rose"] : mxWarnings().some(z => z.a && z.a.dbId === a.dbId) ? ["Due soon", "t-amber"] : null, tip: `${fmtH(h)} flown · ${Math.round(100 * h / (dayH * range))}% of daylight` }; }).sort((a, b) => b.v - a.v);
@@ -16704,7 +16704,7 @@ async function statsOverviewHtml(D, range, chief) { const sc = school(), now = t
   const insPay = uid => SHX.filter(h => h.user_id === uid).reduce((n, h) => n + shPay(h, PAY0), 0) + insPay0(uid), insPay0 = uid => { const r = PAY0.find(p => p.user_id === uid); if (!r || r.pay_type === "none") return 0; if (r.pay_type === "salary") return +r.salary_month * range / 30;
     return cur.filter(b => b.status === "done" && b.instructor_id === uid && b.kind !== "maintenance").reduce((n, b) => n + (b.kind === "ground" ? (+b.instr_hours || hrs(b)) * +r.ground_rate : (+b.instr_hours || hrs(b)) * +r.flight_rate), 0); };
   const T0 = MEMBERS.filter(TEACHER), iRows = T0.map(m => { const h = cur.filter(b => b.status === "done" && b.instructor_id === m.user_id && b.kind !== "maintenance").reduce((n, b) => n + (+b.instr_hours || hrs(b)), 0), booked = bk.filter(b => b.status === "booked" && b.instructor_id === m.user_id && dayOf(b.starts) >= now && dayOf(b.starts) < addDays(now, 7)).reduce((n, b) => n + bkHrs(b), 0);
-    const pay = insPay(m.user_id); return { l: m.display_name || "Instructor", v: h, slot: 7, pay, t: PAY0.length ? `${fmtH(h)} h · ${money(pay).replace(/\.00$/, "")}` : undefined, tip: `${fmtH(h)} given in ${range} days${PAY0.length ? " · " + money(pay) + " pay" : ""} · ${fmtH(booked)} booked next 7 days` }; }).sort((a, b) => b.v - a.v);
+    const pay = insPay(m.user_id); return { l: m.display_name || "Instructor", v: h, slot: 7, pay, t: PAY0.length && !isLite() ? `${fmtH(h)} h · ${money(pay).replace(/\.00$/, "")}` : undefined, tip: `${fmtH(h)} given in ${range} days${PAY0.length ? " · " + money(pay) + " pay" : ""} · ${fmtH(booked)} booked next 7 days` }; }).sort((a, b) => b.v - a.v);
   const iPay = iRows.reduce((n, r) => n + (r.pay || 0), 0);
   // why flights were cancelled
   const why = {}; bk.filter(b => b.status === "cancelled" && dayOf(b.starts) >= cur0).forEach(b => { const k = /weather|wx|wind|ceiling|ifr|storm|fog/i.test(b.notes || "") ? "Weather" : /maint|squawk|mx/i.test(b.notes || "") ? "Maintenance" : /sick|ill/i.test(b.notes || "") ? "Illness" : /instructor|cfi/i.test(b.notes || "") ? "Instructor" : /student|personal|work/i.test(b.notes || "") ? "Student" : "Other"; why[k] = (why[k] || 0) + 1; });
@@ -16727,12 +16727,12 @@ async function statsOverviewHtml(D, range, chief) { const sc = school(), now = t
   </div>
     <h3 class="stsec">Students<span>who is training and who might start</span></h3><div class="cvgrid">
     ${card("Students", `${act.length} active`, cvDonut(stParts, { center: String(act.length), sub: "students" }))}
-    ${caps().office || caps().admin ? card("Prospects", `${range} days`, cvHBars(funnel, { fmt: v => String(v), max: Math.max(1, funnel[0].v) })) : ""}
+    ${(caps().office || caps().admin) && feat("prospects") ? card("Prospects", `${range} days`, cvHBars(funnel, { fmt: v => String(v), max: Math.max(1, funnel[0].v) })) : ""}
   </div><div class="stgoals"></div>
-    <h3 class="stsec">Staff and money<span>hours worked, charges and payments</span></h3><div class="cvgrid">
-    ${card("Instructors", `hours given · ${range} days`, (PAY0.length ? `<div class="stpay"><b>${money(iPay).replace(/\.00$/, "")}</b><span>instructor pay, ${range} days</span></div>` : "") + cvHBars(iRows, { fmt: v => fmtH(v) }))}
-    ${money0 ? card("Money", byDay ? "by day" : "by week", cvLines({ labels: buckets.map(z => z[2]), series: [{ name: "Charged", slot: 1, vals: money0.ch }, { name: "Paid", slot: 3, vals: money0.py }], fmt: v => money(v).replace(/\.00$/, ""), every: buckets.length > 10 ? 2 : 1 }), true) : ""}
-    ${staffCard}
+    <h3 class="stsec">${isLite() ? "Instructors<span>hours given</span>" : "Staff and money<span>hours worked, charges and payments</span>"}</h3><div class="cvgrid">
+    ${card("Instructors", `hours given · ${range} days`, (PAY0.length && !isLite() ? `<div class="stpay"><b>${money(iPay).replace(/\.00$/, "")}</b><span>instructor pay, ${range} days</span></div>` : "") + cvHBars(iRows, { fmt: v => fmtH(v) }))}
+    ${money0 && !isLite() ? card("Money", byDay ? "by day" : "by week", cvLines({ labels: buckets.map(z => z[2]), series: [{ name: "Charged", slot: 1, vals: money0.ch }, { name: "Paid", slot: 3, vals: money0.py }], fmt: v => money(v).replace(/\.00$/, ""), every: buckets.length > 10 ? 2 : 1 }), true) : ""}
+    ${isLite() ? "" : staffCard}
   </div></div>`; }
 
 /* 2.5 maintenance at a glance: status tiles, hours left before each inspection, what's coming due on a timeline,
@@ -17781,6 +17781,8 @@ function bindSetCats(root) { if (!root || root.querySelector(".setlayout")) retu
     let shown = t; if (m && h) { const tn = [...h.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); if (tn && m[2] && tn.textContent.trim() !== m[2]) { tn.textContent = m[2] + (/\s$/.test(tn.textContent) ? " " : ""); shown = m[2]; } if (m[3] && !h.querySelector(".ownertag")) h.insertAdjacentHTML("beforeend", ` <span class="plantag ownertag">Owner</span>`); }
     x.dataset.st = shown; x.dataset.so = m ? SET_MAP.indexOf(m) : 999; });
   secs.sort((p1, p2) => (+p1.dataset.so) - (+p2.dataset.so));
+  /* the instructor-and-student release has no billing, prospects or maintenance staff, so their settings stay out of sight */
+  if (isLite()) secs.filter(x => ["money", "prospects", "maintenance"].includes(x.dataset.sg)).forEach(x => { x.hidden = true; x.dataset.sg = "lite"; });
   try { setCopy(root); } catch (e) { console.warn(e); }
   const have = SET_CATS.filter(([k]) => secs.some(x => x.dataset.sg === k)); let cur = store.get("ckr:setcat", "home"); if (cur === "school") cur = "details"; if (cur === "start") cur = "home"; if (cur !== "home" && !have.some(([k]) => k === cur)) cur = "home";
   const lay = document.createElement("div"), aside = document.createElement("aside"), main = document.createElement("div"); lay.className = "setlayout";
@@ -17797,12 +17799,12 @@ function bindSetCats(root) { if (!root || root.querySelector(".setlayout")) retu
     aside.querySelector(".setnav").insertAdjacentHTML("afterbegin", `<button type="button" class="setnb sethomeb" data-scat="home"><span>All settings</span></button>`);
     aside.querySelectorAll(".setnav [data-scat]").forEach(b => { if (!b.querySelector(".setico")) b.insertAdjacentHTML("afterbegin", setIco(b.dataset.scat)); }); }
   const navHave = have.filter(([k]) => k !== "start"), home = document.createElement("div"), crumb = document.createElement("div"); home.className = "sethome"; crumb.className = "setcrumb";
-  home.innerHTML = `<h2 class="sethh">School settings</h2><p class="meta" style="margin:0 0 14px">Pick an area to change. Changes save as soon as you make them.</p><div class="sethgrid">${navHave.map(([k, n]) => `<button type="button" class="sethc" data-scard="${k}"><span class="sethi">${setIco(k)}</span><b>${esc(n)}</b><span class="meta">${esc(SET_DESC[k] || "")}</span><span class="sethn" data-shn="${k}">${k === "features" ? "" : secs.filter(x => x.dataset.sg === k).length + " sections →"}</span></button>`).join("")}</div>`;
+  home.innerHTML = `<h2 class="sethh">School settings</h2><p class="meta" style="margin:0 0 14px">Pick an area to change. Changes save as soon as you make them.</p><div class="sethgrid">${navHave.map(([k, n]) => `<button type="button" class="sethc" data-scard="${k}"><span class="sethi">${setIco(k)}</span><b>${esc(n)}</b><span class="meta">${esc((k === "features" && isLite() ? "Turn parts of the app on or off in one place: the student app, documents, practice, airplanes, squawks and the schedule." : SET_DESC[k]) || "")}</span><span class="sethn" data-shn="${k}">${k === "features" ? "" : secs.filter(x => x.dataset.sg === k).length + " sections →"}</span></button>`).join("")}</div>`;
   main.prepend(home); main.prepend(crumb);
   const featCount = () => { const z = [...root.querySelectorAll("#featSec [data-fsw]")]; const e = home.querySelector('[data-shn="features"]'); if (e) e.textContent = `${z.filter(c => c.checked).length} of ${z.length} on →`; }; featCount(); root.addEventListener("change", e => { if (e.target.matches && e.target.matches("[data-fsw]")) featCount(); });
   const show = k => { if (k === "home") { show0("start"); store.set("ckr:setcat", "home"); cur = "home"; aside.querySelectorAll("[data-scat]").forEach(b => b.classList.toggle("on", b.dataset.scat === "home")); home.hidden = false; crumb.hidden = true; lay.classList.add("athome"); return; }
     show0(k); home.hidden = true; lay.classList.remove("athome"); const nm = (SET_CATS.find(z => z[0] === k) || [k, k])[1]; crumb.hidden = false;
-    crumb.innerHTML = `<button type="button" class="linkbtn" data-scat-back>← All settings</button><div class="setct"><span class="sethi">${setIco(k)}</span><h2>${esc(nm)}</h2></div><p class="meta">${esc(SET_DESC[k] || "")}</p>`; crumb.querySelector("[data-scat-back]").onclick = () => { show("home"); window.scrollTo({ top: Math.max(0, lay.getBoundingClientRect().top + scrollY - 80), behavior: "smooth" }); }; };
+    crumb.innerHTML = `<button type="button" class="linkbtn" data-scat-back>← All settings</button><div class="setct"><span class="sethi">${setIco(k)}</span><h2>${esc(nm)}</h2></div><p class="meta">${esc(k === "features" && isLite() ? "Turn parts of the app on or off in one place: the student app, documents, practice, airplanes, squawks and the schedule." : SET_DESC[k] || "")}</p>`; crumb.querySelector("[data-scat-back]").onclick = () => { show("home"); window.scrollTo({ top: Math.max(0, lay.getBoundingClientRect().top + scrollY - 80), behavior: "smooth" }); }; };
   home.querySelectorAll("[data-scard]").forEach(b => b.onclick = () => { const nb = aside.querySelector(`[data-scat="${b.dataset.scard}"]`); if (nb) nb.click(); });
   aside.querySelectorAll("[data-scat]").forEach(b => b.onclick = () => { const f = $("#setFind"); if (f && f.value) { f.value = ""; $("#setFindN").textContent = ""; } show(b.dataset.scat); if (innerWidth < 980) main.scrollIntoView({ behavior: "smooth", block: "start" }); else window.scrollTo({ top: Math.max(0, lay.getBoundingClientRect().top + scrollY - 80), behavior: "smooth" }); });
   main.querySelectorAll("[data-sgo]").forEach(b => b.onclick = () => { const [k, id] = b.dataset.sgo.split("|"), nb = aside.querySelector(`[data-scat="${k}"]`); if (nb) nb.click(); if (id) setTimeout(() => { const t = document.getElementById(id) || [...main.querySelectorAll(".setsec")].find(z => z.dataset.st === id); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }, 300); });
