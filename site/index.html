@@ -19627,8 +19627,8 @@ function openRentBook(pre) {
 
 /* ---------- the Office tab ---------- */
 async function renderOffice(skipLoad) {
-  // owners open Office on Billing each time they come to it, unless a link just asked for a particular tab
-  if (!skipLoad && caps().admin && feat("billing") && caps().billing && OF.tab === OF.seen) OF.tab = "billing";
+  // Office opens on Billing each time anyone with Billing comes to it, unless a link just asked for a particular tab
+  if (!skipLoad && feat("billing") && caps().billing && OF.tab === OF.seen) OF.tab = "billing";
   const el = $("#officeBody"); if (!el) return;
   if (isLite()) { el.innerHTML = `<div class="card"><p>The office tools (roster, billing, payroll, prospects) come in a later release.</p></div>`; return; }
   if (!isOfficeish()) { el.innerHTML = `<div class="card"><p>The Office tab is for office staff and admins.</p></div>`; return; }
