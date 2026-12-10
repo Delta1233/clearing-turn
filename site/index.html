@@ -3206,6 +3206,10 @@ html.v3 #dhNeeds .mxw .btn.ghost,html.v3 .uacts .mxw .btn.ghost{outline:0!import
 .aclear .acok{display:block;width:34px;height:34px;border-radius:50%;margin-bottom:6px;background:light-dark(#e7f6ee,#173a28) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a7f4b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/18px no-repeat}
 .aclear[hidden]{display:none!important}
 html.v3 .ohgoc .ohgol>span+span::before{content:" · "}
+.acgone{display:none!important}
+.acbox{display:flex!important;flex-direction:column}
+.acscroll{flex:1 1 0;min-height:440px;height:auto;max-height:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+@media(max-width:700px){.acscroll{flex:none;min-height:0;height:360px}}
 /* One action per page: the rest under More */
 .ctmore{position:relative;display:inline-flex}.ctmore[hidden]{display:none}
 .ctmenu{position:absolute;z-index:60;top:calc(100% + 6px);left:0;min-width:210px;display:grid;gap:2px;padding:6px;background:var(--v-sheet,var(--sheet));border:1px solid var(--v-line,var(--line));border-radius:12px;box-shadow:0 16px 40px -12px rgba(0,0,0,.25)}
@@ -20409,7 +20413,9 @@ function tidyActions() { document.querySelectorAll(".view.on #dhNeeds, .view.on 
   const items = [...box.querySelectorAll(".mxw, .mxtd, .uact, .ofrow:not(.dhnone), .rentdue, details")].filter(x => !x.classList.contains("dhnone") && !x.closest(".emptyg") && !x.hidden && !x.dataset.dupwarn && getComputedStyle(x).display !== "none" && !x.closest("[hidden]"));
   let none = box.querySelector(".dhnone, .aclear"); if (!none) { none = document.createElement("div"); none.className = "aclear"; const l = box.querySelector(".oflist, .mxtodo") || box; l.prepend(none); }
   none.classList.add("aclear"); none.textContent = ""; none.innerHTML = `<i class="acok" aria-hidden="true"></i><b>All caught up</b><span>Nothing needs you right now.</span>`; none.hidden = items.length > 0;
-  box.querySelectorAll(".alertmore, .dhshow").forEach(b => { if (!items.length) b.hidden = true; }); }); }
+  // everything shows inside a fixed-height window that scrolls, so the box stays the same size however full it is
+  box.querySelectorAll(".alertmore, .dhshow").forEach(b => { if (!b.dataset.auto && /^show \d+ more/i.test(b.textContent.trim())) { b.dataset.auto = "1"; b.click(); } b.hidden = true; b.classList.add("acgone"); });
+  const L = box.querySelector(":scope .oflist, :scope .mxtodo") || box.querySelector(".ofsech + *"); if (L) { L.classList.add("acscroll"); box.classList.add("acbox"); } }); }
 // Say it once: an Action items row that repeats a warning already shown at the top of the dashboard is hidden
 function dedupeWarns() { const nm = x => String(x || "").toLowerCase().replace(/[·.,:]/g, " ").replace(/\s+/g, " ").trim();
   document.querySelectorAll(".view.on").forEach(v => { const W = [...v.querySelectorAll(".holdwrap .holdban .hbt b, .uwarn .holdban .hbt b")].filter(b => b.offsetParent !== null || b.closest(".holdwrap:not([hidden])")).map(b => nm(b.textContent));
