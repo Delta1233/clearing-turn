@@ -18833,7 +18833,7 @@ async function publishOfficeView(x, y, plan) {
 }
 
 /* ---------- loading staff data ---------- */
-let OF = { tab: store.get("ckr:oftab", "today"), roster: [], pros: [], flights: [], avail: [], q: "", err: "" };
+let OF = { seen: store.get("ckr:oftab", "today"), tab: store.get("ckr:oftab", "today"), roster: [], pros: [], flights: [], avail: [], q: "", err: "" };
 async function loadOffice() {
   const sc = school(); if (!sc || !SB) return;
   const [m, r, p, f, a] = await Promise.all([memberQuery(sc.id), SB.rpc("office_roster", { p_school: sc.id }), SB.from("prospects").select("*").eq("school_id", sc.id), SB.from("flight_requests").select("*").eq("school_id", sc.id), SB.from("availability").select("*").eq("school_id", sc.id)]);
@@ -19627,6 +19627,8 @@ function openRentBook(pre) {
 
 /* ---------- the Office tab ---------- */
 async function renderOffice(skipLoad) {
+  // owners open Office on Billing each time they come to it, unless a link just asked for a particular tab
+  if (!skipLoad && caps().admin && feat("billing") && caps().billing && OF.tab === OF.seen) OF.tab = "billing";
   const el = $("#officeBody"); if (!el) return;
   if (isLite()) { el.innerHTML = `<div class="card"><p>The office tools (roster, billing, payroll, prospects) come in a later release.</p></div>`; return; }
   if (!isOfficeish()) { el.innerHTML = `<div class="card"><p>The Office tab is for office staff and admins.</p></div>`; return; }
@@ -19634,6 +19636,7 @@ async function renderOffice(skipLoad) {
   if (officeDash() && (location.hash || "#dashboard").replace("#", "") === "dashboard") { if (OF.tab && OF.tab !== "today") { location.hash = "office"; return; } return renderOverview(); }
   if (!skipLoad) { if (!el.innerHTML.trim()) el.innerHTML = `<p class="meta">Loading…</p>`; try { await loadOffice(); } catch (e) { OF.err = errText(e); } }
   const noToday = officeDash() || ownerHomeOn() || !!caps().admin, tabs = [...(noToday ? [] : [["today", "Today"]]), ...(feat("billing") && caps().billing ? [["billing", "Billing"]] : []), ...(feat("flights") ? [["flights", "Flights"]] : []), ["instructors", "Instructors"], ["students", "People"]].filter(z => caps().office || caps().admin || z[0] === "billing"); if (!tabs.some(z => z[0] === OF.tab)) OF.tab = noToday ? (tabs.find(z => z[0] === "students") || tabs[0])[0] : tabs[0][0];
+  OF.seen = OF.tab;
   el.innerHTML = `<div class="card"><div class="ofhead" id="ofHead"><div><h2>Office</h2><p class="meta" style="margin:2px 0 10px">${esc(school().name)}</p></div></div>
     ${OF.err ? `<div class="warn">${esc(OF.err)}</div>` : ""}
     <div class="segtabs" role="tablist">${tabs.map(([k, t]) => `<button data-oft="${k}" class="${OF.tab === k ? "on" : ""}" role="tab">${t}</button>`).join("")}</div><div id="ofBody"></div></div>`;
