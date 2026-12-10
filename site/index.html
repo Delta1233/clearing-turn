@@ -3418,6 +3418,20 @@ html.v3 .dhome .alertmore{display:block;margin:0 auto;width:100%;border-radius:0
 html.v3 .bnav{background:light-dark(rgba(255,255,255,.86),rgba(10,13,18,.86))!important;-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border-top:1px solid var(--v-line)!important;box-shadow:none!important}
 html.v3 .bnav a,html.v3 .bnav button{color:light-dark(#9aa1ac,#6b7585)!important}
 html.v3 .bnav a.on,html.v3 .bnav button.on{color:var(--v-ink)!important}
+
+/* phones: fewer words. Numbers, titles and buttons stay; explanations and second lines step back */
+@media(max-width:700px){
+  html.v3 .view .sthero .ofsum,html.v3 .view .cnthow,html.v3 .view .ofstats .stat .stats,html.v3 .view .ofpanel .ofstrip,html.v3 .view .iqwhy,html.v3 .view #udCur>p.meta,html.v3 .view .needm>.meta{display:none!important}
+  html.v3 .view :is(#dhNeeds,.uacts,.mxtodosec) .meta,html.v3 .view .uact .uactm .meta,html.v3 .view .mxtd .mxtdk{display:none!important}
+  html.v3 .view .holdban .hbt>span{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  html.v3 .view .gotoh,html.v3 .view .ohgo{grid-template-columns:1fr 1fr!important;gap:8px!important;padding:8px 12px 14px!important}
+  html.v3 .view .ohgoc{min-height:0!important;padding:12px 14px!important;gap:2px!important;grid-template-rows:auto auto!important}
+  html.v3 .view .ohgoc :is(.ohgoi,.ohgol,.ohgoa){display:none!important}
+  html.v3 .view .ohgoc .ohgot{margin:0!important;font-size:13px!important;color:var(--v-ink)!important}
+  html.v3 .view .ohgoc .ohgob{font-size:20px!important}html.v3 .view .ohgoc .ohgob:empty{display:none}
+  html.v3 .view .udcur .needrow{padding-top:8px!important;padding-bottom:8px!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:10px!important}html.v3 .view .udcur .needrow .needm{flex:1;min-width:0}html.v3 .view .udcur .needrow>.tag{margin:0!important;flex:none}
+  html.v3 .view .mxwarn{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
 /* B: the top bar floats, the menu is a pill in the middle */
 @media(min-width:701px){
   html.v3 .top{background:transparent!important;border-bottom:0!important;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -12216,10 +12230,19 @@ async function staffWarns() { const L = [];
     L.push({ t: `${mname(r.requested_by) || "An instructor"} asks to hold ${a ? a.tail : "an airplane"}${r.kind === "checkride" ? " for a checkride" : r.kind === "maintenance" ? " for maintenance" : ""}`, sub: `${fmtD(r.starts)}${r.ends ? " to " + fmtD(r.ends) : ", no end date"}${r.reason ? " · " + r.reason : ""}`, btn: "Answer", go: () => holdRequestPopup(r.id) }); }); } catch (e) {}
   return L; }
 // Go to: the role's main pages, each with a one-line status. pages: [[key, label, icon html]]; go(key) opens it
+function goIco(k) { const b = String(k).replace(/^(mx|of):/, ""), nv = x => NAVICO[x] ? `<svg viewBox="0 0 24 24">${NAVICO[x]}</svg>` : "";
+  const M = { schedule: nv("schedule"), book: nv("schedule"), upcoming: nv("schedule"), home: ICO.person, students: ICO.person, people: ICO.person, instructors: ICO.person, staff: ICO.person, training: nv("training"), homework: nv("training"), lesson: nv("training"), lessons: nv("training"),
+    aircraft: ICO.train, fleet: ICO.train, maint: ICO.train, fin: ICO.bill, finances: ICO.bill, billing: ICO.bill, pay: ICO.bill, payments: ICO.bill, reports: ICO.file, log: ICO.file, logbook: ICO.file, records: ICO.file, docs: ICO.file, work: ICO.note, parts: ICO.note, squawks: ICO.note, me: ICO.id, weather: nv("weather"), school: nv("school"), office: nv("office"), stats: nv("stats"), charts: nv("stats") };
+  return M[b] || nv(b) || ICO.note || ""; }
+// a Go to tile's number and lines from its one-line status: "3 airplanes, 1 on hold" → big "3 airplanes", line "1 on hold"
+function goTile(txt) { const t = String(txt || "").trim(); if (!t) return { big: "", lines: "" };
+  const m = t.match(/^((?:<[^>]+>)*[$]?[\d][\d,.]*(?:\s?h)?)\s+([^,·]+?)\s*(?:[,·]\s*(.*))?$/);
+  if (m) return { big: `${m[1]} <small>${m[2]}</small>`, lines: m[3] ? `<span>${m[3]}</span>` : "" };
+  return { big: "", lines: `<span>${t}</span>` }; }
 function fillGoTo(box, pages, stat, go) { if (!box) return; stat = stat || {};
-  box.innerHTML = `<div class="ofsech"><h3>Go to</h3></div><div class="gotoz">${pages.map(([k, t, ic]) => `<button type="button" class="gotoc" data-goto="${esc(k)}"><span class="gtic">${ic || ""}</span><span class="gtm"><b>${esc(t)}</b><span class="meta" data-gost="${esc(k)}">${stat[k] || ""}</span></span><span class="gtch" aria-hidden="true">›</span></button>`).join("")}</div>`;
+  box.innerHTML = `<div class="ofsech"><h3>Go to</h3></div><div class="ohgo gotoh">${pages.map(([k, t, ic]) => { const g = goTile(stat[k]); return `<button type="button" class="ohgoc" data-goto="${esc(k)}"><span class="ohgoi">${ic || goIco(k)}</span><span class="ohgot">${esc(t)}</span><span class="ohgob" data-gob="${esc(k)}">${g.big}</span><span class="ohgol" data-gost="${esc(k)}">${g.lines}</span><span class="ohgoa">Open ${esc(t.toLowerCase())} →</span></button>`; }).join("")}</div>`;
   box.querySelectorAll("[data-goto]").forEach(b => b.onclick = () => go(b.dataset.goto)); }
-const goStat = (box, k, txt) => { const el = box && box.querySelector(`[data-gost="${k}"]`); if (el) el.innerHTML = txt; };
+const goStat = (box, k, txt) => { const el = box && box.querySelector(`[data-gost="${k}"]`), bg = box && box.querySelector(`[data-gob="${k}"]`); if (!el) return; const g = goTile(txt); el.innerHTML = g.lines; if (bg) bg.innerHTML = g.big; };
 // a staff member's main pages, straight from the menu they see
 function staffPages() { return [...document.querySelectorAll("nav.tabs a[data-v]")].filter(a => !a.hidden && !["dashboard", "help"].includes(a.dataset.v)).map(a => [a.dataset.v, a.textContent.trim(), NAVICO[a.dataset.v] ? `<svg viewBox="0 0 24 24">${NAVICO[a.dataset.v]}</svg>` : ""]); }
 // an Action items row: opens where it's done; quick: [[label, fn]] answers right here
@@ -20116,6 +20139,8 @@ function show() {
     const fn = cur() ? esc(String(cur().name || "").split(" ")[0]) : "";
     if (tr) { tr.hidden = !inStu || ckrOn; tr.innerHTML = fn ? `Training <span class="tabwho">· ${fn}</span>` : "Training"; }
     if (lz) { if (!inStu) lz.hidden = true; else { lz.hidden = !ckrOn; lz.innerHTML = fn ? `Checkride <span class="tabwho">· ${fn}</span>` : "Checkride"; } }
+    // staff open a student's training and checkride prep from the student's page, so no extra top tab appears for them
+    if (!document.body.classList.contains("stumode") && !document.body.classList.contains("rentmode")) { if (tr) tr.hidden = true; if (lz) lz.hidden = true; const st = document.querySelector('.tabs a[data-v="home"]'); if (st && inStu) st.setAttribute("aria-current", "page"); }
     if (wh) wh.hidden = !cur() && !whoPickOn(); }
   document.querySelectorAll(".tabs a").forEach(a => a.setAttribute("aria-current", !isMe && a.dataset.v === (name === "student" ? (document.querySelector('.tabs a[data-v="home"]:not([hidden])') ? "home" : "dashboard") : (name === "weather" || name === "training") && ckrOn ? "lesson" : name) ? "page" : "false"));
   if (name !== "lesson" && running) setRunning(false);
