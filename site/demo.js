@@ -58,7 +58,10 @@
     try { if (localStorage.getItem("ckr:fullApp") === null) localStorage.setItem("ckr:fullApp", "true"); } catch (e) {}
     if ("serviceWorker" in navigator) { const r0 = navigator.serviceWorker.register; navigator.serviceWorker.register = () => Promise.resolve(null); }
   }
-  try { if (!window.__CKR_TEST && localStorage.getItem("ckr:fullApp") === null) localStorage.setItem("ckr:fullApp", "true"); } catch (e) {}
+  // the test version of the instructor-and-student release starts simple: only instructors and students, no office or owner tools
+  const LITE_TEST = !window.__CKR_PUBLIC_DEMO && !!(window.CKR_CONFIG || {}).lite;
+  try { if (LITE_TEST && !window.__CKR_TEST && localStorage.getItem("ckr:liteTest1") === null) { localStorage.setItem("ckr:fullApp", "false"); localStorage.setItem("ckr:liteTest1", "true"); } } catch (e) {}
+  try { if (!window.__CKR_TEST && localStorage.getItem("ckr:fullApp") === null) localStorage.setItem("ckr:fullApp", LITE_TEST ? "false" : "true"); } catch (e) {}
   const K = "ckr:demoDB25", UK = "ckr:demoUser";
   const now = () => new Date().toISOString();
   const id = () => (crypto.randomUUID ? crypto.randomUUID() : "d" + Math.random().toString(36).slice(2) + Date.now().toString(36));
@@ -1463,7 +1466,11 @@
     }
   };
   window.supabase = { createClient: () => client }; window.__CKR_DEMO = true;
+  const SIMPLE_IDS = ["040d4d0f-307f-497a-826e-c8770294512b", "0013ffcc-1fc8-4a16-be88-20159c6b188f", "1bdbbe04-5d3e-4ec7-924e-b73550e356df", "94294538-21be-4b4d-b8a5-39560c9e7603", "275a99d6-0591-4f70-9672-7a95a5f40142", "9ebe157c-a24b-47bd-a449-dba93dc5e848"];
+  const SIMPLE = () => LITE_TEST && !ls.get("ckr:fullApp", false);
   if (!ls.get(UK, null) || !DB.users[ls.get(UK, null)]) ls.set(UK, PEOPLE[0].id);
+  // simple test mode: anyone else (office, maintenance, renter...) switches to Lee, an instructor
+  if (SIMPLE() && !window.__CKR_TEST && PEOPLE.some(p => p.id === ls.get(UK, null)) && !SIMPLE_IDS.includes(ls.get(UK, null))) ls.set(UK, "0013ffcc-1fc8-4a16-be88-20159c6b188f");
 
   // Made-up weather so Get WX works in the preview (live weather can't load inside Claude).
   const realFetch = window.fetch.bind(window);
@@ -1514,11 +1521,11 @@
     const extra = Object.values(DB.users).filter(u => !PEOPLE.some(p => p.id === u.id));
     // student, renter and office first; then the rest
     const ORDER = ["Student (", "Renter", "Office", "Owner and", "Owner, doesn", "Admin", "Instructor (", "Instructor,", "Maintenance", "checkride", "Instrument", "Another"], rank = p => { const i = ORDER.findIndex(o => p.label.includes(o)); return i < 0 ? 99 : i; };
-    const ppl = PEOPLE.slice().sort((x, y) => rank(x) - rank(y)), split = l => { const m = /^(.*?)\s*\((.*)\)\s*$/.exec(l); return m ? [m[1], m[2]] : [l, ""]; };
+    const ppl = PEOPLE.slice().filter(p => !SIMPLE() || SIMPLE_IDS.includes(p.id)).sort((x, y) => rank(x) - rank(y)), split = l => { const m = /^(.*?)\s*\((.*)\)\s*$/.exec(l); return m ? [m[1], m[2]] : [l, ""]; };
     const ROLEC = { student: "#2563eb", renter: "#0d9488", office: "#7c3aed", admin: "#b45309", instructor: "#16a34a", maintenance: "#dc2626" };
     // every role in plain words, grouped, with one line saying who each test person is
     const GROUPS = [["owner", "Owners", "#b45309"], ["instructor", "Instructors", "#16a34a"], ["office", "Office", "#7c3aed"], ["maintenance", "Maintenance", "#dc2626"], ["student", "Students", "#2563eb"], ["renter", "Renters", "#0d9488"], ["sponsor", "Sponsors (parents and employers)", "#db2777"], ["other", "Other", "#64748b"]];
-    const DESC = p => { const l = p.label; return [["Owner and chief pilot", "owner", "Owns the school, teaches and is chief pilot"], ["Owner, doesn't teach", "owner", "Owns the school, doesn't teach"], ["Instructor, syllabus editor", "instructor", "Chief instructor: approves holds, edits the syllabus"], ["Instructor (", "instructor", "Instructor with his own students"], ["Office, also a private student", "office", "Office staff who is also a student"], ["Office (", "office", "Office manager: billing, people, documents"], ["Maintenance", "maintenance", "Mechanic: inspections, squawks, work orders"], ["Student in checkride prep", "student", "Getting ready for the checkride"], ["Instrument student", "student", "Working on the instrument rating"], ["Student (", "student", "Early training, on hold for unpaid flights"], ["Renter", "renter", "Club member who rents airplanes"], ["Sponsor", "sponsor", "Parent who pays for Sam Rivera"], ["Another school's admin", "other", "Owner of a different school, to check schools stay separate"]].map(([k, g, d]) => l.includes(k) ? [g, d] : null).find(Boolean) || null; };
+    const DESC = p => { const l = p.label; if (SIMPLE() && l.includes("Owner and chief pilot")) return ["instructor", "Runs the school and teaches; sees School settings"]; if (SIMPLE() && l.startsWith("Student (")) return ["student", "Early training"]; return [["Owner and chief pilot", "owner", "Owns the school, teaches and is chief pilot"], ["Owner, doesn't teach", "owner", "Owns the school, doesn't teach"], ["Instructor, syllabus editor", "instructor", "Chief instructor: approves holds, edits the syllabus"], ["Instructor (", "instructor", "Instructor with his own students"], ["Office, also a private student", "office", "Office staff who is also a student"], ["Office (", "office", "Office manager: billing, people, documents"], ["Maintenance", "maintenance", "Mechanic: inspections, squawks, work orders"], ["Student in checkride prep", "student", "Getting ready for the checkride"], ["Instrument student", "student", "Working on the instrument rating"], ["Student (", "student", "Early training, on hold for unpaid flights"], ["Renter", "renter", "Club member who rents airplanes"], ["Sponsor", "sponsor", "Parent who pays for Sam Rivera"], ["Another school's admin", "other", "Owner of a different school, to check schools stay separate"]].map(([k, g, d]) => l.includes(k) ? [g, d] : null).find(Boolean) || null; };
     const pbtn = p => { const [r, n] = split(p.label), d = DESC(p), g = GROUPS.find(z => z[0] === (d || ["other"])[0]) || GROUPS[7]; return `<button type="button" class="dbp ${p.id === me ? "on" : ""}" data-dbwho="${p.id}"><i style="background:${g[2]}">${(n || r).split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase()}</i><span><b>${n || r}</b><em>${d ? d[1] : r}</em></span>${p.id === me ? "<small>Now</small>" : ""}</button>`; };
     const btn = (id, l, role) => { const [r, n] = split(l); return `<button type="button" class="dbp ${id === me ? "on" : ""}" data-dbwho="${id}"><i style="background:${ROLEC[role] || "#64748b"}">${(n || r).split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase()}</i><span><b>${n || r}</b><em>${n ? r : ""}</em></span>${id === me ? "<small>Now</small>" : ""}</button>`; };
     bar.className = open ? "" : "min";
@@ -1531,7 +1538,7 @@
           ${extra.length ? `<div class="dbgrp"><div class="dbgh"><i style="background:#64748b"></i>Accounts you made</div><div class="dbppl">${extra.map(u => btn(u.id, ((u.user_metadata || {}).name || u.email) + " (you made this account)", "")).join("")}</div></div>` : ""}
           <select id="demoWho" aria-hidden="true" tabindex="-1">${ppl.map(p => `<option value="${p.id}" ${p.id === me ? "selected" : ""}>${p.label}</option>`).join("")}${extra.map(u => `<option value="${u.id}" ${u.id === me ? "selected" : ""}>${(u.user_metadata || {}).name || u.email} (you made this account)</option>`).join("")}</select></div>
         <details class="dbtools"><summary>More test tools</summary>
-        <div class="dbsec dbopts">${lite ? `<label class="dbsw"><input type="checkbox" id="demoFull" ${ls.get("ckr:fullApp", true) ? "checked" : ""}><span>Show every feature</span></label>` : ""}
+        <div class="dbsec dbopts">${lite ? `<label class="dbsw"><input type="checkbox" id="demoFull" ${ls.get("ckr:fullApp", true) ? "checked" : ""}><span>Show every role and feature (office, billing, maintenance)</span></label>` : ""}
           ${pub ? "" : `<label class="dbsel"><span>Plan</span><select id="demoPlan">${[["", "Everything (testing)"], ["cfi", "Independent CFI"], ["small", "Small school"], ["full", "Full school"], ["academy", "Academy (Part 141)"]].map(([v, n]) => `<option value="${v}" ${(ls.get("ckr:simPlan", "") || "") === v ? "selected" : ""}>${n}</option>`).join("")}</select></label>`}</div>
         <div class="dbsec" id="dbOwner" hidden><button type="button" id="dbProbBtn" class="dbpbtn">Reported problems</button></div>
         </details>
