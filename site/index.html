@@ -13419,7 +13419,7 @@ function allowedTabs() {
   if (c.teach) ["dashboard", "home", "student", "training", "lesson", "weather", "syllabus"].forEach(v => t.add(v));
   if (maintMode()) t.add("dashboard");
   try { if (officeDash()) t.add("dashboard"); } catch (e) {}
-  try { if (ownerHomeOn()) t.add("stats"); } catch (e) {}
+  try { if (ownerHomeOn() || isChiefOrOwner()) t.add("stats"); } catch (e) {}
   if (c.admin && !soloCfi()) t.add("dashboard"); // every owner gets the owner dashboard as home, teaching or not
   if (c.admin) t.add("syllabus");
   if ((f.aircraft && (c.teach || c.admin || c.office)) || (c.maint && (f.maintenance || c.admin))) t.add("aircraft");
@@ -19635,7 +19635,7 @@ async function renderOffice(skipLoad) {
   // on the office dashboard, a refresh repaints the dashboard, and a jump to another office page opens the Office page
   if (officeDash() && (location.hash || "#dashboard").replace("#", "") === "dashboard") { if (OF.tab && OF.tab !== "today") { location.hash = "office"; return; } return renderOverview(); }
   if (!skipLoad) { if (!el.innerHTML.trim()) el.innerHTML = `<p class="meta">Loading…</p>`; try { await loadOffice(); } catch (e) { OF.err = errText(e); } }
-  const noToday = officeDash() || ownerHomeOn() || !!caps().admin, tabs = [...(noToday ? [] : [["today", "Today"]]), ...(feat("billing") && caps().billing ? [["billing", "Billing"]] : []), ...(feat("flights") ? [["flights", "Flights"]] : []), ["instructors", "Instructors"], ["students", "People"]].filter(z => caps().office || caps().admin || z[0] === "billing"); if (!tabs.some(z => z[0] === OF.tab)) OF.tab = noToday ? (tabs.find(z => z[0] === "students") || tabs[0])[0] : tabs[0][0];
+  const noToday = true, tabs = [...(noToday ? [] : [["today", "Today"]]), ...(feat("billing") && caps().billing ? [["billing", "Billing"]] : []), ...(feat("flights") ? [["flights", "Flights"]] : []), ["instructors", "Instructors"], ["students", "People"]].filter(z => caps().office || caps().admin || z[0] === "billing"); if (!tabs.some(z => z[0] === OF.tab)) OF.tab = noToday ? (tabs.find(z => z[0] === "students") || tabs[0])[0] : tabs[0][0];
   OF.seen = OF.tab;
   el.innerHTML = `<div class="card"><div class="ofhead" id="ofHead"><div><h2>Office</h2><p class="meta" style="margin:2px 0 10px">${esc(school().name)}</p></div></div>
     ${OF.err ? `<div class="warn">${esc(OF.err)}</div>` : ""}
@@ -20181,7 +20181,10 @@ function show() {
   if (name !== "lesson" && running) setRunning(false);
   if (name === "help") fitHelp();
   if (LAST_VIEW && LAST_VIEW !== name) document.querySelectorAll(".dlg.on").forEach(d => { if (d.id !== "dlg") d.classList.remove("on", "ontop"); }); LAST_VIEW = name;
-  $("#overview").hidden = name !== "dashboard" && name !== "stats"; $("#dash").hidden = name !== "student"; ["#dashAlerts", "#wnBox", "#dashHome"].forEach(q => { const z = $(q); if (z) z.hidden = name !== "dashboard" && name !== "stats"; });
+  // the school and student training numbers live on Statistics; the dashboard shows them only for people without a Statistics tab
+  { const hasStats = !!document.querySelector('.tabs a[data-v="stats"]:not([hidden])'); $("#overview").hidden = !(name === "stats" || (name === "dashboard" && !hasStats));
+    // chief instructors' Statistics page: just the school and student numbers, under a Statistics title
+    let oh = $("#ovStatsHead"); const soloStats = name === "stats" && !ownerHomeOn(); if (!oh && soloStats) { oh = document.createElement("div"); oh.id = "ovStatsHead"; oh.className = "ofhead"; oh.innerHTML = `<div><h2>Statistics</h2><p class="meta" style="margin:2px 0 10px">${esc((school() || {}).name || "")}</p></div>`; $("#overview").before(oh); } if (oh) oh.hidden = !soloStats; } $("#dash").hidden = name !== "student"; ["#dashAlerts", "#wnBox", "#dashHome"].forEach(q => { const z = $(q); if (z) z.hidden = name !== "dashboard" && !(name === "stats" && ownerHomeOn()); });
   if (name === "student") renderDash();
   if (name === "dashboard" || name === "stats") renderOverview();
   if (name === "office") renderOffice();
