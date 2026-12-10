@@ -10297,3 +10297,83 @@ begin
 end $$;
 revoke all on function public.my_invoices(uuid) from public, anon;
 grant execute on function public.my_invoices(uuid) to authenticated;
+
+-- ===================== Part 97: hold requests to the owner only; chief instructors by base =====================
+-- Owner only: when settings.holdWho.reqTo = 'owner', the office can no longer answer airplane or student hold requests.
+-- Bases: when hold requests go to the chief instructor, each chief gets the ones for students training at their base.
+create or replace function public.decide_hold_request(p_id uuid, p_ok boolean, p_note text) returns public.hold_requests
+language plpgsql security definer set search_path = public as $$
+declare r hold_requests; hid uuid; n jsonb;
+begin
+  select * into r from hold_requests where id = p_id for update;
+  if not found or not (public.is_office(r.school_id) or (public.is_maint(r.school_id) and r.kind = 'maintenance') or (r.target = 'student' and public.can_hold(r.school_id))) then raise exception 'Not allowed'; end if;
+  if r.status <> 'pending' then raise exception 'Someone already answered that request.'; end if;
+  -- when the owner keeps hold requests to themselves, only an owner answers (maintenance holds still go to maintenance)
+  if r.kind <> 'maintenance' and coalesce((select settings->'holdWho'->>'reqTo' from schools where id = r.school_id), 'any') = 'owner' and not public.is_admin(r.school_id) then
+    raise exception 'Only the owner answers hold requests at this school.'; end if;
+  if p_ok and r.target = 'aircraft' then
+    insert into aircraft_holds (school_id, aircraft_id, kind, reason, student_id, starts, ends, placed_by, request_id)
+    values (r.school_id, r.aircraft_id, case when r.kind = 'financial' then 'other' else r.kind end, r.reason, r.student_id, greatest(r.starts, current_date), r.ends, auth.uid(), r.id) returning id into hid;
+  elsif p_ok and r.target = 'student' then
+    select coalesce(notes, '{}'::jsonb) into n from students where id = r.student_id;
+    if coalesce((n->'hold'->>'on')::boolean, false) then
+      n := jsonb_set(n, '{holds}', coalesce(n->'holds', '[]'::jsonb) || jsonb_build_array((n->'hold') || jsonb_build_object('on', false, 'to', current_date)));
+    end if;
+    n := jsonb_set(n, '{hold}', jsonb_strip_nulls(jsonb_build_object('on', true, 'id', gen_random_uuid(), 'type', case r.kind when 'financial' then 'billing' else 'manual' end,
+      'reason', case r.kind when 'financial' then 'Financial' else 'Other' end, 'note', r.reason, 'from', greatest(r.starts, current_date), 'back', r.ends, 'by', auth.uid(),
+      'at', (extract(epoch from now()) * 1000)::bigint)));
+    update students set notes = n where id = r.student_id;
+    insert into audit_log (school_id, action, target, detail) values (r.school_id, 'hold.start', r.student_id, jsonb_build_object('request', r.id, 'reason', r.reason));
+  end if;
+  update hold_requests set status = case when p_ok then 'approved' else 'declined' end, decided_by = auth.uid(), decided_at = now(),
+    note = left(btrim(regexp_replace(coalesce(p_note, ''), '[[:cntrl:]<>]', '', 'g')), 300), seen = false where id = p_id returning * into r;
+  return r;
+end $$;
+create or replace function public.hold_requests_tell() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare rt text; nm text; stn text; m record; sb uuid;
+begin
+  -- an airplane hold request (Part 95): to maintenance for maintenance holds, otherwise where the owner says
+  if new.target = 'aircraft' then
+    rt := coalesce((select settings->'holdWho'->>'reqTo' from schools where id = new.school_id), 'any');
+    select display_name into nm from members where school_id = new.school_id and user_id = new.requested_by limit 1;
+    select coalesce(data->>'tail', 'an airplane') into stn from aircraft where id = new.aircraft_id;
+    for m in select user_id from members mm where mm.school_id = new.school_id and mm.active and mm.user_id <> coalesce(new.requested_by, '00000000-0000-0000-0000-000000000000'::uuid)
+        and case when new.kind = 'maintenance' then (mm.role in ('maintenance', 'office', 'admin') or 'maintenance' = any(coalesce(mm.also, '{}')) or 'office' = any(coalesce(mm.also, '{}')))
+                 when rt = 'owner' then mm.role = 'admin'
+                 when rt = 'office' then (mm.role = 'office' or 'office' = any(coalesce(mm.also, '{}'))
+                   or (mm.role = 'admin' and not exists (select 1 from members o where o.school_id = new.school_id and o.active and (o.role = 'office' or 'office' = any(coalesce(o.also, '{}'))))))
+                 else (mm.role in ('admin', 'office') or 'office' = any(coalesce(mm.also, '{}'))) end loop
+      perform public.notify(new.school_id, m.user_id, 'request', coalesce(nm, 'An instructor') || ' asks to hold ' || coalesce(stn, 'an airplane')
+        || case new.kind when 'checkride' then ' for a checkride' when 'maintenance' then ' for maintenance' else '' end, left(coalesce(new.reason, ''), 300), jsonb_build_object('hold_request', new.id));
+    end loop;
+    return new;
+  end if;
+  rt := coalesce((select settings->'holdWho'->>'reqTo' from schools where id = new.school_id), 'any');
+  select display_name into nm from members where school_id = new.school_id and user_id = new.requested_by limit 1;
+  select name into stn from students where id = new.student_id;
+  -- with bases, a chief instructor gets the requests for students who train at their base (the student's instructor's base)
+  select mm.base_id into sb from students st join members mm on mm.school_id = st.school_id and mm.user_id = st.created_by where st.id = new.student_id;
+  for m in select user_id from members where school_id = new.school_id and active and user_id <> coalesce(new.requested_by, '00000000-0000-0000-0000-000000000000'::uuid)
+      and case rt when 'owner' then role = 'admin' when 'office' then (role = 'office' or 'office' = any(coalesce(also, '{}'))) when 'chief' then (can_edit_syllabus and (sb is null or base_id is null or base_id = sb)) when 'anychief' then (can_edit_syllabus or role in ('admin', 'office') or 'office' = any(coalesce(also, '{}')))
+               else (role in ('admin', 'office') or 'office' = any(coalesce(also, '{}'))) end loop
+    perform public.notify(new.school_id, m.user_id, 'request', coalesce(nm, 'An instructor') || ' asks to put ' || coalesce(stn, 'a student') || ' on hold', left(coalesce(new.reason, ''), 300), jsonb_build_object('hold_request', new.id));
+  end loop;
+  return new;
+end $$;
+
+-- Part 97 (continued): a billing hold can show the student or renter the owner's own polite words (settings.holdShow.billMsg).
+-- Staff still see the plain reason through holds_for.
+create or replace function public.my_holds() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare sid uuid := public.my_student(); pid uuid := public.my_person(); sc uuid; msg text; L jsonb;
+begin
+  if sid is not null then select school_id into sc from students where id = sid; L := public.holds_of(sid, null);
+  elsif pid is not null then select school_id into sc from people where id = pid; L := public.holds_of(null, pid);
+  else return '[]'::jsonb; end if;
+  msg := nullif(btrim(coalesce((select settings->'holdShow'->>'billMsg' from schools where id = sc), '')), '');
+  return coalesce((select jsonb_agg(case when msg is not null and h->>'type' = 'billing' then (h - 'by') || jsonb_build_object('sentence', left(msg, 300), 'clear', '') else h - 'by' end)
+    from jsonb_array_elements(coalesce(L, '[]'::jsonb)) h), '[]'::jsonb);
+end $$;
+revoke all on function public.my_holds() from public, anon;
+grant execute on function public.my_holds() to authenticated;
