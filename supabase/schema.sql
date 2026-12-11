@@ -11168,3 +11168,17 @@ begin
   else update adjustments set status = 'failed', note = left(coalesce(p_note, ''), 300) where id = p_adj; end if;
 end $$;
 revoke all on function public.adjust_refund_done(uuid, text, boolean, text) from public, anon, authenticated;
+-- the office asks one instructor directly to take an open flight (Who Can Fly When)
+create or replace function public.offer_open_flight(p_flight uuid, p_to uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare f flight_requests;
+begin
+  select * into f from flight_requests where id = p_flight; if f.id is null then raise exception 'No such flight'; end if;
+  if not (public.is_office(f.school_id) or public.is_admin(f.school_id)) then raise exception 'Only the office can do that.'; end if;
+  if f.status <> 'open' then raise exception 'Someone already took this flight.'; end if;
+  if not exists (select 1 from members where school_id = f.school_id and user_id = p_to and active) then raise exception 'That instructor isn''t at this school.'; end if;
+  perform public.notify(f.school_id, p_to, 'request', 'Can you fly this one? ' || to_char(f.day, 'Dy Mon DD') || coalesce(' at ' || f.start_time, ''),
+    coalesce(nullif(f.who, ''), 'An open flight') || ' · tap to take it', jsonb_build_object('flight', f.id, 'gap', true));
+end $$;
+revoke all on function public.offer_open_flight(uuid, uuid) from public, anon;
+grant execute on function public.offer_open_flight(uuid, uuid) to authenticated;
