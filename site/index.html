@@ -3869,6 +3869,12 @@ body.mki #userMenu .uav.big{background:#E3F2EA!important;color:#1F5E3E!important
 #userMenu .umlang select{appearance:none;-webkit-appearance:none;width:auto!important;flex:none!important;min-width:0!important;max-width:170px;height:34px;padding:0 28px 0 14px;border:1px solid #E7E6E3!important;border-radius:999px;background:#fff!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2317171A' stroke-width='1.6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;font:600 13px Inter,system-ui,sans-serif;color:#17171A}
 @media (max-width:699px){#userMenu.usermenu{left:8px!important;right:8px!important;top:auto!important;bottom:8px;width:auto;max-height:calc(100vh - 24px);border-radius:22px;padding:16px 14px 10px}
   #umScrim{position:fixed;inset:0;background:rgba(23,23,26,.35);z-index:999}}
+#userMenu .umsec.umsafe{background:none;border:0;padding:0;margin-top:12px}
+#userMenu .umsafe [data-umact="safety"]{min-height:64px;padding:12px 14px;gap:12px;background:#fff;border:1.5px solid #17171A;border-radius:16px}
+#userMenu .umsafe [data-umact="safety"]:hover{background:#FFFBF2}
+#userMenu .umsafe .umi{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:12px;background:#FEF3E2;color:#B45309}#userMenu .umsafe .umi svg{width:20px;height:20px}
+#userMenu .umst{display:flex;flex-direction:column;gap:1px}#userMenu .umst b{font-size:15px;font-weight:700}#userMenu .umst small{font-size:12.5px;color:#6B6B70;font-weight:500}
+#userMenu .umlang #umLang{flex:0 0 auto!important;width:130px!important;max-width:150px!important}
 /* phones: room to tap. Buttons at least 40 px tall, links 44, and 8 px between things you can tap */
 @media (max-width:699px){
   .clpg .clprow{gap:8px;margin-top:10px}.clpg .clprow+.clprow{margin-top:8px}
@@ -12049,7 +12055,9 @@ function openUserMenu() { const b = $("#userBtn"); if (!b) return; if ($("#userM
     ${umExtra(u)}<div class="umsec">${item("profile", u.kind === "staff" ? "My profile" : "My info", ICO.person || "")}${u.kind === "staff" ? item("mysettings", "My settings", RICO.gear) : ""}${u.kind === "staff" && tcNeeded() ? item("timecard", "My time card", ICO.clock) : u.kind === "staff" && school() && !caps().admin && (caps().office || caps().maint) && !isLite() ? item("workhrs", "Log my work hours", ICO.clock) : ""}${u.kind === "staff" && school() && (caps().admin || anySet()) ? item("settings", "School settings", RICO.gear) : ""}${u.kind === "staff" ? item("help", "Help", RICO.help) : ""}</div>
     <div class="umsec"><span class="umk">App settings</span>${u.kind !== "staff" ? `<button type="button" role="menuitem" data-um="cal"><span class="umi">${RICO.cal}</span><span>Calendar sync</span></button>` : ""}${sw("simple", "Simple view", simple)}${sw("clock24", "24-hour time", use24())}${sw("bigtext", "Larger text", document.documentElement.classList.contains("bigtext"))}${LANGS.filter(([k]) => k !== "en" && langOffered(k)).length ? `<label class="umlang"><span>Language</span><select id="umLang" class="f notr" aria-label="Language">${LANGS.filter(([k]) => langOffered(k)).map(([k, n]) => `<option value="${k}" ${I18N.lang === k ? "selected" : ""}>${n}${k !== "en" && !(I18N.ok && I18N.ok.has(k)) ? " (not checked yet)" : ""}</option>`).join("")}</select></label>` : ""}</div>
     <div class="umsec">${item("out", "Sign out", RICO.out)}</div>`;
-  { const S2 = m.querySelectorAll(".umsec"); if (S2.length > 2 && S2[0].querySelector("[data-umact], [data-umgo], .umlink") && !S2[0].querySelector(".umsw")) { while (S2[0].lastChild) S2[1].prepend(S2[0].lastChild); S2[0].remove(); } }
+  { const sf = m.querySelector('[data-umact="safety"]'), S2 = [...m.querySelectorAll(".umsec")];
+    if (S2.length > 2 && S2[0].querySelector("[data-umact], [data-umgo], .umlink") && !S2[0].querySelector(".umsw")) { [...S2[0].children].filter(x => x !== sf).reverse().forEach(x => S2[1].prepend(x)); if (sf) S2[0].classList.add("umsafe"); else S2[0].remove(); }
+    if (sf) sf.innerHTML = `<span class="umi">${ICO.shield || ""}</span><span class="umst"><b>Safety</b><small>Report a concern or see reports</small></span>`; }
   if (innerWidth < 700) { const sc = document.createElement("div"); sc.id = "umScrim"; sc.onclick = () => closeUserMenu(); document.body.appendChild(sc); }
   document.body.appendChild(m); const r = b.getBoundingClientRect(); m.style.top = Math.round(r.bottom + 8) + "px"; m.style.right = Math.max(8, Math.round(innerWidth - r.right)) + "px";
   b.setAttribute("aria-expanded", "true");
