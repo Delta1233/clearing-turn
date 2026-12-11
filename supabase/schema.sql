@@ -10427,3 +10427,91 @@ begin
 end $$;
 drop trigger if exists charges_billed_elsewhere on public.charges;
 create trigger charges_billed_elsewhere before insert on public.charges for each row execute function public.charge_booking_billed_elsewhere();
+
+-- ===== Part 99: holds for independent instructors =====
+-- A student of an independent instructor (school kind cfi or group) gets no billing holds unless the
+-- instructor bills in the app, and none at all when they're billed somewhere else. Document holds name the instructor.
+create or replace function public.holds_of(p_student uuid, p_person uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare pp people; st students; S jsonb; out jsonb := '[]'::jsonb; nh jsonb; ty text; why text; is_rent boolean; is_stu boolean; showamt boolean;
+  small boolean; nobill boolean; lim int; hf text; n int; bal numeric; oldest date; left_ numeric; r record; miss text[]; od int; dm text; amt text;
+begin
+  if p_person is not null then select * into pp from people where id = p_person;
+  elsif p_student is not null then select * into pp from people where student_id = p_student limit 1; end if;
+  select * into st from students where id = coalesce(p_student, pp.student_id);
+  S := coalesce((select settings from schools where id = coalesce(st.school_id, pp.school_id)), '{}'::jsonb);
+  is_rent := pp.id is not null and exists (select 1 from renter_accounts ra where ra.person_id = pp.id);
+  is_stu := st.id is not null and not coalesce(st.archived, false);
+  -- independent instructors (kind cfi or group): no billing holds unless they bill in the app; never for a student billed elsewhere
+  small := coalesce(S->>'kind', '') in ('cfi', 'group');
+  nobill := (small and not coalesce((S->'features'->>'billing')::boolean, false)) or coalesce((st.notes->>'billElse')::boolean, false);
+  -- a hold staff set on a student
+  nh := st.notes->'hold';
+  if nh is not null and coalesce((nh->>'on')::boolean, false) and (coalesce(nh->>'until', '') !~ '^\d{4}-\d{2}-\d{2}$' or (nh->>'until')::date >= current_date) then
+    why := coalesce(nullif(nh->>'reason', ''), 'On hold') || case when coalesce(nh->>'note', '') <> '' then ' (' || (nh->>'note') || ')' else '' end;
+    ty := coalesce(nullif(nh->>'type', ''), case when nh->>'reason' ~* 'financial' then 'billing' when nh->>'reason' ~* 'medical certificate|paperwork' then 'documents'
+      when nh->>'reason' ~* 'illness|travel|work or school|personal|break|weather' then 'training' else 'manual' end);
+    out := out || jsonb_build_array(jsonb_build_object('src', 'student', 'type', ty, 'reason', why, 'since', nh->>'from',
+      'until', coalesce(nullif(nh->>'until', ''), nullif(nh->>'back', '')), 'by', nh->>'by',
+      'by_name', (select display_name from members where school_id = st.school_id and user_id::text = nh->>'by' limit 1), 'applies', 'all',
+      'sentence', 'You''re on hold: ' || why || '.', 'clear', case when ty = 'billing' then 'Pay what you owe or talk to the office to book again.' else 'Ask the office or your instructor when you''re ready to fly again.' end));
+  end if;
+  -- holds staff set on a person (renters and anyone without a student record)
+  if pp.id is not null then
+    for r in select * from person_holds h where h.person_id = pp.id and h.lifted_at is null and (h.until is null or h.until >= current_date) order by h.set_at loop
+      out := out || jsonb_build_array(jsonb_build_object('id', r.id, 'src', 'person', 'type', r.type, 'reason', r.reason, 'since', r.set_at::date, 'until', r.until,
+        'by', r.set_by, 'by_name', (select display_name from members where school_id = r.school_id and user_id = r.set_by limit 1), 'applies', 'all',
+        'sentence', 'You''re on hold: ' || r.reason || '.', 'clear', 'Ask the office to lift it.'));
+    end loop;
+  end if;
+  -- billing: unpaid flights (settings.holdAfter, holdFor) or a balance older than settings.holdOld.days
+  lim := coalesce(nullif(S->>'holdAfter', '')::int, 0); hf := coalesce(S->>'holdFor', ''); od := coalesce(nullif(S->'holdOld'->>'days', '')::int, 0);
+  if st.id is not null and not nobill and ((hf = 'students' and is_stu) or (hf = 'renters' and is_rent) or (hf not in ('students', 'renters') and (is_stu or is_rent))) and (lim > 0 or od > 0) then
+    bal := greatest(0, coalesce((select sum(amount) from charges where student_id = st.id and not voided), 0) - coalesce((select sum(amount) from payments where student_id = st.id and not voided), 0));
+    amt := '$' || to_char(bal, 'FM999999990.00'); showamt := coalesce(S->'holdShow'->>'amt', 'on') <> 'off';
+    n := case when lim > 0 then public.unpaid_flights(st.id) else 0 end;
+    if lim > 0 and n >= lim then
+      out := out || jsonb_build_array(jsonb_build_object('src', 'auto', 'type', 'billing', 'reason', n || ' unpaid flight' || case when n = 1 then '' else 's' end, 'amount', round(bal, 2), 'n', n, 'applies', 'all',
+        'sentence', 'You''re on hold: ' || n || ' unpaid flight' || case when n = 1 then '' else 's' end || case when showamt then ' (' || amt || ')' else '' end || '.', 'clear', 'Pay it to book again.'));
+    elsif od > 0 and bal > 0.005 then
+      left_ := bal; oldest := null;
+      for r in select c.day, c.amount from charges c where c.student_id = st.id and not c.voided order by c.day desc loop
+        exit when left_ <= 0.005; oldest := r.day; left_ := left_ - r.amount;
+      end loop;
+      if oldest is not null and current_date - oldest > od then
+        out := out || jsonb_build_array(jsonb_build_object('src', 'auto', 'type', 'billing', 'reason', 'a balance older than ' || od || ' days', 'amount', round(bal, 2), 'applies', 'all',
+          'sentence', 'You''re on hold: ' || case when showamt then amt else 'a balance' end || ' has been owed for more than ' || od || ' days.', 'clear', 'Pay it to book again.'));
+      end if;
+    end if;
+  end if;
+  -- a declined payment (Part 94): on hold until they pay again, unless the owner turned it off (settings.declined.hold)
+  if st.id is not null and not nobill and coalesce(S->'declined'->>'hold', 'on') <> 'off' and exists (select 1 from payments p where p.student_id = st.id and p.declined_at is not null
+      and not exists (select 1 from payments q where q.student_id = st.id and not q.voided and q.created_at > p.declined_at)) then
+    bal := greatest(0, coalesce((select sum(amount) from charges where student_id = st.id and not voided), 0) - coalesce((select sum(amount) from payments where student_id = st.id and not voided), 0));
+    if bal > 0.005 then
+      showamt := coalesce(S->'holdShow'->>'amt', 'on') <> 'off';
+      out := out || jsonb_build_array(jsonb_build_object('src', 'auto', 'type', 'billing', 'reason', 'a payment that didn''t go through', 'amount', round(bal, 2), 'applies', 'all',
+        'sentence', 'You''re on hold: a payment didn''t go through' || case when showamt then ' (' || '$' || to_char(bal, 'FM999999990.00') || ' owed)' else '' end || '.', 'clear', 'Pay what you owe to book again.'));
+    end if;
+  end if
+;
+  -- documents (settings.holdDocs.mode: solo = solo flights and rentals only, all = every booking)
+  dm := coalesce(S->'holdDocs'->>'mode', 'off');
+  if dm in ('solo', 'all') and is_stu then
+    miss := array(select d->>'name' from jsonb_array_elements(coalesce(st.notes->'docs'->'items', '[]'::jsonb)) d
+                  where not coalesce((d->>'have')::boolean, false) and coalesce(d->>'name', '') !~* '\(if any\)');
+    if array_length(miss, 1) > 0 then
+      out := out || jsonb_build_array(jsonb_build_object('src', 'auto', 'type', 'documents', 'reason', 'missing ' || array_to_string(miss, ', '), 'applies', dm,
+        'sentence', 'You''re on hold: ' || case when small then 'your instructor' else 'the office' end || ' still needs your ' || lower(array_to_string(miss, ', ')) || '.', 'clear', case when small then 'Send it in the app (Me, then Documents) to book again.' else 'Bring it to the office to book again.' end));
+    end if;
+  end if;
+  if dm in ('solo', 'all') and is_rent then
+    miss := public.renter_reqs_missing(pp.id);
+    if array_length(miss, 1) > 0 then
+      out := out || jsonb_build_array(jsonb_build_object('src', 'auto', 'type', 'documents', 'reason', 'waiting on ' || array_to_string(miss, ', '), 'applies', dm,
+        'sentence', 'You''re on hold: the office still needs to approve your ' || lower(array_to_string(miss, ', ')) || '.', 'clear', 'Send it to the office to book again.'));
+    end if;
+  end if;
+  return out;
+end $$;
+revoke all on function public.holds_of(uuid, uuid) from public, anon, authenticated;
