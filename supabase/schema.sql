@@ -11182,3 +11182,74 @@ begin
 end $$;
 revoke all on function public.offer_open_flight(uuid, uuid) from public, anon;
 grant execute on function public.offer_open_flight(uuid, uuid) to authenticated;
+-- deposits: a discovery-flight deposit paid from the prospect's own link, and a sign-up deposit on a new student's account
+alter table public.prospects add column if not exists deposit_amount numeric;
+alter table public.prospects add column if not exists deposit_ref text not null default '';
+alter table public.prospects add column if not exists deposit_paid_at timestamptz;
+alter table public.prospects add column if not exists deposit_refunded_at timestamptz;
+alter table public.prospects add column if not exists deposit_refund_ref text not null default '';
+create or replace function public.prospect_followup_page(p_token uuid) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('name', split_part(p.name, ' ', 1), 'school', s.name, 'logo', s.logo, 'answered', p.answer <> '',
+    'q', coalesce(s.settings->'prospect'->'fu', '{}'::jsonb),
+    'deposit', case when p.deposit_paid_at is null and coalesce((s.settings->'deposits'->>'discovery')::numeric, 0) > 0
+      and exists (select 1 from stripe_accounts a where a.school_id = s.id and a.charges_enabled) then (s.settings->'deposits'->>'discovery')::numeric else 0 end,
+    'deposit_paid', p.deposit_paid_at is not null and p.deposit_refunded_at is null, 'deposit_amount', p.deposit_amount,
+    'refund', coalesce((s.settings->'deposits'->>'refund')::boolean, true), 'refund_hours', coalesce((s.settings->'deposits'->>'refundHours')::int, 48),
+    'expect', coalesce(s.settings->'firstFlight', '{}'::jsonb) || case when coalesce((s.settings->'firstFlight'->>'perCfi')::boolean, false)
+      and coalesce((select ip.data->>'expect' from instructor_prefs ip where ip.user_id = p.instructor), '') <> ''
+      then jsonb_build_object('expect', (select ip.data->>'expect' from instructor_prefs ip where ip.user_id = p.instructor)) else '{}'::jsonb end)
+  from prospects p join schools s on s.id = p.school_id where p.fu_token = p_token;
+$$;
+revoke all on function public.prospect_followup_page(uuid) from public;
+grant execute on function public.prospect_followup_page(uuid) to anon, authenticated;
+-- the server only (payments function): what to charge for a deposit link
+create or replace function public.deposit_start(p_token uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare p prospects; s schools; a stripe_accounts; amt numeric;
+begin
+  select * into p from prospects where fu_token = p_token; if p.id is null then raise exception 'This link isn''t right.'; end if;
+  if p.deposit_paid_at is not null and p.deposit_refunded_at is null then raise exception 'Your deposit is already paid.'; end if;
+  select * into s from schools where id = p.school_id; amt := coalesce((s.settings->'deposits'->>'discovery')::numeric, 0);
+  if amt <= 0 then raise exception 'This school doesn''t take deposits.'; end if;
+  select * into a from stripe_accounts where school_id = s.id; if a.account_id is null or not a.charges_enabled then raise exception 'This school can''t take card payments yet. Call them instead.'; end if;
+  return jsonb_build_object('school_id', s.id, 'school', s.name, 'prospect_id', p.id, 'name', p.name, 'email', p.email, 'account', a.account_id, 'cents', round(amt * 100));
+end $$;
+revoke all on function public.deposit_start(uuid) from public, anon, authenticated;
+create or replace function public.deposit_paid(p_school uuid, p_prospect uuid, p_amount numeric, p_ref text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  update prospects set deposit_amount = p_amount, deposit_ref = coalesce(p_ref, ''), deposit_paid_at = now(), deposit_refunded_at = null, deposit_refund_ref = ''
+    where id = p_prospect and school_id = p_school and (deposit_ref is distinct from p_ref);
+  perform public.notify(p_school, m.user_id, 'request', 'Deposit paid: ' || (select name from prospects where id = p_prospect), '$' || p_amount || ' for a discovery flight', jsonb_build_object('prospect', p_prospect))
+    from members m where m.school_id = p_school and m.active and (m.role in ('admin', 'office'));
+end $$;
+revoke all on function public.deposit_paid(uuid, uuid, numeric, text) from public, anon, authenticated;
+create or replace function public.deposit_refund_start(p_prospect uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare p prospects; a stripe_accounts;
+begin
+  select * into p from prospects where id = p_prospect; if p.id is null then raise exception 'No such person.'; end if;
+  if not (public.is_office(p.school_id) or public.is_admin(p.school_id)) then raise exception 'Only the office or the owner can refund a deposit.'; end if;
+  if p.deposit_paid_at is null or p.deposit_refunded_at is not null then raise exception 'There''s no deposit to refund.'; end if;
+  select * into a from stripe_accounts where school_id = p.school_id;
+  return jsonb_build_object('payment_intent', p.deposit_ref, 'account', a.account_id, 'cents', round(p.deposit_amount * 100));
+end $$;
+revoke all on function public.deposit_refund_start(uuid) from public, anon;
+grant execute on function public.deposit_refund_start(uuid) to authenticated;
+create or replace function public.deposit_refund_done(p_prospect uuid, p_ref text) returns void
+language sql security definer set search_path = public as $$ update prospects set deposit_refunded_at = now(), deposit_refund_ref = coalesce(p_ref, '') where id = p_prospect; $$;
+revoke all on function public.deposit_refund_done(uuid, text) from public, anon, authenticated;
+-- a student who signs up gets the school's sign-up deposit on their account, once
+create or replace function public.signup_deposit() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare sc uuid; amt numeric;
+begin
+  select school_id into sc from students where id = new.student_id; if sc is null then return new; end if;
+  amt := coalesce((select (settings->'deposits'->>'signup')::numeric from schools where id = sc), 0);
+  if amt > 0 and not exists (select 1 from charges where student_id = new.student_id and description = 'Sign-up deposit') then
+    insert into charges (school_id, student_id, description, qty, rate, amount, created_by) values (sc, new.student_id, 'Sign-up deposit', 1, amt, amt, null);
+  end if; return new;
+end $$;
+drop trigger if exists student_accounts_signup_deposit on public.student_accounts;
+create trigger student_accounts_signup_deposit after insert on public.student_accounts for each row execute function public.signup_deposit();

@@ -76,7 +76,9 @@ Deno.serve(async (req) => {
       } else if ((ev.type === "checkout.session.completed" && o.payment_status === "paid") || ev.type === "checkout.session.async_payment_succeeded") {
         const m = o.metadata || {};
         const { data: row } = await admin.from("stripe_accounts").select("school_id").eq("account_id", ev.account).maybeSingle();
-        if (row && row.school_id === m.school_id && m.student_id) {
+        if (row && row.school_id === m.school_id && m.kind === "deposit" && m.prospect_id) {
+          await admin.rpc("deposit_paid", { p_school: m.school_id, p_prospect: m.prospect_id, p_amount: (o.amount_total || 0) / 100, p_ref: String(o.payment_intent || o.id) });
+        } else if (row && row.school_id === m.school_id && m.student_id) {
           const fee = (o.total_details?.amount_surcharge || 0) / 100;
           await admin.rpc("stripe_record_payment", { p_school: m.school_id, p_student: m.student_id, p_amount: (o.amount_total || 0) / 100,
             p_ref: String(o.payment_intent || o.id), p_method: ev.type === "checkout.session.async_payment_succeeded" ? "stripe_bank" : "stripe", p_fee: fee });
@@ -84,6 +86,24 @@ Deno.serve(async (req) => {
       }
     } catch (_e) { return new Response("retry", { status: 500 }); } // Stripe tries again later
     return new Response("ok");
+  }
+
+  // ---- a discovery-flight deposit, paid from the prospect's own link (no sign-in: the link's token decides)
+  if (url.searchParams.get("deposit")) {
+    let d: Record<string, unknown> = {};
+    try { d = await req.json(); } catch (_e) { return json({ error: "Bad request" }, 400); }
+    if (!/^[0-9a-f-]{20,40}$/i.test(String(d.token || ""))) return json({ error: "This link isn't right." }, 400);
+    const { data: p, error } = await admin.rpc("deposit_start", { p_token: d.token });
+    if (error) return json({ error: error.message }, 403);
+    const back = safeReturn(d.return_url); if (!back) return json({ error: "Bad return address" }, 400);
+    const meta = { school_id: p.school_id, prospect_id: p.prospect_id, kind: "deposit" };
+    try {
+      const s = await stripe("checkout/sessions", { mode: "payment", success_url: back + (back.includes("?") ? "&" : "?") + "paid=1", cancel_url: back,
+        payment_method_types: ["card"], ...(p.email ? { customer_email: p.email } : {}),
+        line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: p.cents, product_data: { name: `Discovery flight deposit: ${p.school}`, description: String(p.name || "") } } }],
+        metadata: meta, payment_intent_data: { metadata: meta, description: `${p.school}: deposit for ${p.name}` } }, p.account);
+      return json({ url: s.url });
+    } catch (e) { return json({ error: (e as Error).message }, 502); }
   }
 
   // ---- calls from the app, as the signed-in person
@@ -144,6 +164,15 @@ Deno.serve(async (req) => {
         await admin.rpc("adjust_refund_done", { p_adj: b.adjustment_id, p_refund: "", p_ok: false, p_note: (e as Error).message });
         return json({ error: (e as Error).message }, 502);
       }
+    }
+    if (b.action === "deposit_refund") {
+      const { data: r, error } = await user.rpc("deposit_refund_start", { p_prospect: b.prospect_id });
+      if (error) return json({ error: error.message }, 403);
+      try {
+        const rf = await stripe("refunds", { payment_intent: r.payment_intent, amount: r.cents, metadata: { prospect_id: String(b.prospect_id) } }, r.account);
+        await admin.rpc("deposit_refund_done", { p_prospect: b.prospect_id, p_ref: rf.id });
+        return json({ ok: true, refund: rf.id });
+      } catch (e) { return json({ error: (e as Error).message }, 502); }
     }
     return json({ error: "Unknown action" }, 400);
   } catch (e) { return json({ error: (e as Error).message }, 502); }
