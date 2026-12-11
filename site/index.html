@@ -3845,6 +3845,29 @@ body.mki .zpg textarea, #zSheet textarea { background: #fff !important; }
 .tdgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.tdgrid>.tdw{min-width:0;display:flex;flex-direction:column;gap:16px}.tdgrid>.tdw.large{grid-column:1/-1}@media (max-width:899px){.tdgrid{grid-template-columns:1fr}}
 .tdh{font-size:18px;color:#9A9AA0;cursor:grab;touch-action:none;padding:4px 6px;margin-left:-6px;user-select:none}.tdh:focus-visible{outline:2px solid #17171A;border-radius:6px}
 .tdsz{position:relative;display:inline-flex;align-items:center;height:36px;padding:0 14px;border:1px solid #E7E6E3;border-radius:999px;background:#fff;font:600 13px Inter,system-ui,sans-serif;white-space:nowrap;margin-right:8px}.tdsz select{position:absolute;inset:0;opacity:0;cursor:pointer}
+/* the menu under your circle, drawn like the rest of the app */
+#userMenu.usermenu{width:320px;max-width:calc(100vw - 16px);background:#fff;color:#17171A;border:1px solid #E7E6E3;border-radius:18px;box-shadow:0 16px 40px rgba(23,23,26,.14);padding:8px;font:500 15px Inter,system-ui,sans-serif;max-height:calc(100vh - 90px);overflow:auto;box-sizing:border-box}
+#userMenu .umhead{gap:12px;padding:12px 10px 14px;border-bottom:1px solid #F0EFEC}
+#userMenu .umhead b{font-size:16px;font-weight:700}#userMenu .umhead .meta{font-size:13px;color:#6B6B70;line-height:1.35;white-space:normal}
+#userMenu .uav.big{width:44px!important;height:44px!important;flex:0 0 44px!important;font:600 15px Inter,system-ui,sans-serif!important;background:#EEF0FF!important;color:#3730A3!important}
+body.mki #userMenu .uav.big{background:#E3F2EA!important;color:#1F5E3E!important}
+#userMenu .umsec{padding:6px 0;border-bottom:1px solid #F0EFEC}#userMenu .umsec:last-child{border-bottom:0;padding-bottom:2px}
+#userMenu .umk{padding:8px 10px 4px;font:600 12px Inter,system-ui,sans-serif;color:#6B6B70}
+#userMenu [data-um],#userMenu [data-umact],#userMenu [data-umgo],#userMenu .umlink{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 10px;border:0;background:none;color:#17171A;font:500 15px Inter,system-ui,sans-serif;text-align:left;border-radius:12px;cursor:pointer;box-sizing:border-box;text-decoration:none}
+#userMenu [data-um]:hover,#userMenu [data-umact]:hover,#userMenu [data-umgo]:hover,#userMenu .umlink:hover,#userMenu .umsw:hover{background:#F6F5F2}
+#userMenu [data-um]:focus-visible,#userMenu .umsw:focus-within{outline:2px solid #17171A;outline-offset:-2px}
+#userMenu .umi{width:32px;height:32px;flex:none;border-radius:10px;background:#F0EFEC;display:inline-grid;place-items:center;color:#17171A}
+#userMenu .umi svg{width:17px;height:17px}
+#userMenu [data-um]:not([data-um="out"])::after,#userMenu [data-umact]::after,#userMenu .umlink::after{content:"\203A";margin-left:auto;font-size:20px;line-height:1;color:#9A9AA0}
+#userMenu [data-um="out"]{color:#B42318}#userMenu [data-um="out"] .umi{background:#FDECEC;color:#B42318}
+#userMenu .umsw{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 10px;border-radius:12px;font:500 15px Inter,system-ui,sans-serif}
+#userMenu .tgl{position:relative;width:40px;height:24px;flex:none;display:inline-block}#userMenu .tgl input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+#userMenu .tgl i{position:absolute;inset:0;border-radius:12px;background:#D4D4D0;transition:background .15s}#userMenu .tgl i::after{content:"";position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.15);transition:left .15s}
+#userMenu .tgl input:checked+i{background:#17171A}#userMenu .tgl input:checked+i::after{left:18px}
+#userMenu .umlang{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:0 10px;font:500 15px Inter,system-ui,sans-serif}
+#userMenu .umlang select{width:auto;min-width:0;max-width:170px;height:36px;padding:0 30px 0 14px;border:1px solid #E7E6E3!important;border-radius:999px;background:#fff;font:600 13px Inter,system-ui,sans-serif;color:#17171A}
+@media (max-width:699px){#userMenu.usermenu{left:8px!important;right:8px!important;top:auto!important;bottom:8px;width:auto;max-height:calc(100vh - 24px);border-radius:20px;padding:10px 10px 14px}
+  #umScrim{position:fixed;inset:0;background:rgba(23,23,26,.35);z-index:999}}
 /*MKCALCSS-END*/
 /*MKCSS-START*/
 /* The five-page design (student and instructor): built straight from the approved mockups */
@@ -12003,7 +12026,7 @@ function umExtra(u) { const L = [], link = (href, t) => `<a role="menuitem" clas
   if (u.kind === "stu" && STU) L.push(btn('data-umact="ask"', ((STU.brand || {}).solo || isLite()) ? "Ask your instructor" : "Ask the school", RICO.ask));
   if ($("#safetyBtn")) L.push(btn('data-umact="safety"', "Safety", ICO.shield));
   return L.length ? `<div class="umsec">${L.join("")}</div>` : ""; }
-function closeUserMenu() { const m = $("#userMenu"); if (m) m.remove(); const b = $("#userBtn"); if (b) b.setAttribute("aria-expanded", "false"); }
+function closeUserMenu() { const m = $("#userMenu"); if (m) m.remove(); { const sc = $("#umScrim"); if (sc) sc.remove(); } const b = $("#userBtn"); if (b) b.setAttribute("aria-expanded", "false"); }
 function openUserMenu() { const b = $("#userBtn"); if (!b) return; if ($("#userMenu")) return closeUserMenu(); const u = userInfo(), dark = themeNow() === "dark", simple = document.documentElement.classList.contains("simple");
   const item = (k, t, ico) => `<button type="button" role="menuitem" data-um="${k}">${ico ? `<span class="umi">${ico}</span>` : ""}<span>${t}</span></button>`;
   const sw = (k, t, on) => `<label class="umsw" role="menuitemcheckbox" aria-checked="${on}"><span>${t}</span><span class="tgl"><input type="checkbox" data-umsw="${k}" ${on ? "checked" : ""}><i></i></span></label>`;
@@ -12012,6 +12035,7 @@ function openUserMenu() { const b = $("#userBtn"); if (!b) return; if ($("#userM
     ${umExtra(u)}<div class="umsec">${item("profile", u.kind === "staff" ? "My profile" : "My info", ICO.person || "")}${u.kind === "staff" ? item("mysettings", "My settings", RICO.gear) : ""}${u.kind === "staff" && tcNeeded() ? item("timecard", "My time card", ICO.clock) : u.kind === "staff" && school() && !caps().admin && (caps().office || caps().maint) && !isLite() ? item("workhrs", "Log my work hours", ICO.clock) : ""}${u.kind === "staff" && school() && (caps().admin || anySet()) ? item("settings", "School settings", RICO.gear) : ""}${u.kind === "staff" ? item("help", "Help", RICO.help) : ""}</div>
     <div class="umsec"><span class="umk">App settings</span>${u.kind !== "staff" ? `<button type="button" role="menuitem" data-um="cal"><span class="umi">${RICO.cal}</span><span>Calendar sync</span></button>` : ""}${sw("simple", "Simple view", simple)}${sw("clock24", "24-hour time", use24())}${sw("bigtext", "Larger text", document.documentElement.classList.contains("bigtext"))}${LANGS.filter(([k]) => k !== "en" && langOffered(k)).length ? `<label class="umlang"><span>Language</span><select id="umLang" class="f notr" aria-label="Language">${LANGS.filter(([k]) => langOffered(k)).map(([k, n]) => `<option value="${k}" ${I18N.lang === k ? "selected" : ""}>${n}${k !== "en" && !(I18N.ok && I18N.ok.has(k)) ? " (not checked yet)" : ""}</option>`).join("")}</select></label>` : ""}</div>
     <div class="umsec">${item("out", "Sign out", RICO.out)}</div>`;
+  if (innerWidth < 700) { const sc = document.createElement("div"); sc.id = "umScrim"; sc.onclick = () => closeUserMenu(); document.body.appendChild(sc); }
   document.body.appendChild(m); const r = b.getBoundingClientRect(); m.style.top = Math.round(r.bottom + 8) + "px"; m.style.right = Math.max(8, Math.round(innerWidth - r.right)) + "px";
   b.setAttribute("aria-expanded", "true");
   m.querySelectorAll("[data-umact]").forEach(x => x.onclick = () => { closeUserMenu(); if (x.dataset.umact === "ask") openStuAsk(); else { const sb = $("#safetyBtn"); if (sb) sb.click(); } });
