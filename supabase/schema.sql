@@ -11253,3 +11253,46 @@ begin
 end $$;
 drop trigger if exists student_accounts_signup_deposit on public.student_accounts;
 create trigger student_accounts_signup_deposit after insert on public.student_accounts for each row execute function public.signup_deposit();
+
+-- close-out: ground instruction from the flight's logbook entry is billed with the flight
+create or replace function public.charge_booking(p_id uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare b bookings; r rates; hrs numeric; billing boolean; sid uuid;
+begin
+  select * into b from bookings where id = p_id;
+  if exists (select 1 from charges where booking_id = p_id and not coalesce(voided, false)) then return; end if;
+  billing := coalesce((select (settings->'features'->>'billing')::boolean from schools where id = b.school_id), coalesce((select settings->>'kind' from schools where id = b.school_id), 'full') in ('school', 'full'));
+  if not billing then return; end if;
+  sid := coalesce(b.student_id, case when b.person_id is not null then public.person_account_int(b.person_id) end);
+  if sid is null then return; end if;
+  hrs := coalesce(b.hobbs_in - b.hobbs_out, b.tach_in - b.tach_out);
+  if b.aircraft_id is not null and hrs is not null then
+    select * into r from rates where school_id = b.school_id and kind = 'aircraft' and ref_id = b.aircraft_id;
+    if found and r.basis <> 'none' then
+      insert into charges (school_id, student_id, booking_id, day, description, qty, rate, amount, created_by)
+      values (b.school_id, sid, b.id, (b.starts at time zone 'UTC')::date, left(r.name || ' (' || case r.basis when 'tach' then 'tach' when 'flat' then 'flat' else 'Hobbs' end || ')', 120),
+        case when r.basis = 'flat' then 1 when r.basis = 'tach' and b.tach_in is not null then b.tach_in - b.tach_out else hrs end, r.per_hour,
+        round(r.per_hour * case when r.basis = 'flat' then 1 when r.basis = 'tach' and b.tach_in is not null then b.tach_in - b.tach_out else hrs end, 2), auth.uid());
+    end if;
+  end if;
+  -- ground instruction logged at close-out (the booking's logbook entry, gnd): the ground rate, else the instructor's rate
+  if b.instructor_id is not null and coalesce(nullif(b.log->>'gnd', '')::numeric, 0) > 0 then
+    select * into r from rates where school_id = b.school_id and kind = 'ground' and ref_id = b.instructor_id;
+    if not found then select * into r from rates where school_id = b.school_id and kind = 'ground' and ref_id is null; end if;
+    if not found then select * into r from rates where school_id = b.school_id and kind = 'instructor' and ref_id = b.instructor_id; end if;
+    if not found then select * into r from rates where school_id = b.school_id and kind = 'instructor' and ref_id is null; end if;
+    if found then
+      insert into charges (school_id, student_id, booking_id, day, description, qty, rate, amount, created_by)
+      values (b.school_id, sid, b.id, (b.starts at time zone 'UTC')::date, left('Instruction: ground, ' || r.name, 120), (b.log->>'gnd')::numeric, r.per_hour, round(r.per_hour * (b.log->>'gnd')::numeric, 2), auth.uid());
+    end if;
+  end if;
+  if b.instructor_id is not null and coalesce(b.instr_hours, 0) > 0 then
+    select * into r from rates where school_id = b.school_id and kind = 'instructor' and ref_id = b.instructor_id;
+    if not found then select * into r from rates where school_id = b.school_id and kind = 'instructor' and ref_id is null; end if;
+    if found then
+      insert into charges (school_id, student_id, booking_id, day, description, qty, rate, amount, created_by)
+      values (b.school_id, sid, b.id, (b.starts at time zone 'UTC')::date, left('Instruction: ' || r.name, 120), b.instr_hours, r.per_hour, round(r.per_hour * b.instr_hours, 2), auth.uid());
+    end if;
+  end if;
+end $$;
+revoke all on function public.charge_booking(uuid) from public, anon, authenticated;
