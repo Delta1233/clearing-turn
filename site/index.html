@@ -3720,49 +3720,129 @@ html body #zSheet .zsbox input:not([type=checkbox]):not([type=radio]),html body 
 /* an older page shown in the new frame: the same page margins as the new pages */
 body.xr .view.on:not(.mkon) > :not(.mkhost){padding-left:20px;padding-right:20px;box-sizing:border-box}
 @media (min-width:900px){body.xr .view.on:not(.mkon) > :not(.mkhost){padding-left:32px;padding-right:32px}}
+/* textareas in the drawn pages: white like the inputs */
+body.mki .zpg textarea, #zSheet textarea { background: #fff !important; }
+/* the renter's Find a Time grid keeps page margins inside the new frame */
+#v-stu.xrfind > :not(.mkhost):not(.mkpg):not(.xrnav) { padding-left: 20px !important; padding-right: 20px !important; box-sizing: border-box; }
 /*MKXCSS-END*/
-/* textareas in the drawn pages: white like the inputs */
-body.mki .zpg textarea, #zSheet textarea { background: #fff !important; }
-/* the renter's Find a Time grid keeps page margins inside the new frame */
-#v-stu.xrfind > :not(.mkhost):not(.mkpg):not(.xrnav) { padding-left: 20px !important; padding-right: 20px !important; box-sizing: border-box; }
-/* textareas in the drawn pages: white like the inputs */
-body.mki .zpg textarea, #zSheet textarea { background: #fff !important; }
-/* the renter's Find a Time grid keeps page margins inside the new frame */
-#v-stu.xrfind > :not(.mkhost):not(.mkpg):not(.xrnav) { padding-left: 20px !important; padding-right: 20px !important; box-sizing: border-box; }
-/* textareas in the drawn pages: white like the inputs */
-body.mki .zpg textarea, #zSheet textarea { background: #fff !important; }
-/* the renter's Find a Time grid keeps page margins inside the new frame */
-#v-stu.xrfind > :not(.mkhost):not(.mkpg):not(.xrnav) { padding-left: 20px !important; padding-right: 20px !important; box-sizing: border-box; }
-/* textareas in the drawn pages: white like the inputs */
-body.mki .zpg textarea, #zSheet textarea { background: #fff !important; }
-/* the renter's Find a Time grid keeps page margins inside the new frame */
-#v-stu.xrfind > :not(.mkhost):not(.mkpg):not(.xrnav) { padding-left: 20px !important; padding-right: 20px !important; box-sizing: border-box; }
-/* textareas in the drawn pages: white like the inputs */
-body.mki .zpg textarea, #zSheet textarea { background: #fff !important; }
-/* the renter's Find a Time grid keeps page margins inside the new frame */
-#v-stu.xrfind > :not(.mkhost):not(.mkpg):not(.xrnav) { padding-left: 20px !important; padding-right: 20px !important; box-sizing: border-box; }
-/* textareas in the drawn pages: white like the inputs */
-body.mki .zpg textarea, #zSheet textarea { background: #fff !important; }
-/* the renter's Find a Time grid keeps page margins inside the new frame */
-#v-stu.xrfind > :not(.mkhost):not(.mkpg) { padding-left: 20px; padding-right: 20px; box-sizing: border-box; }
-/* textareas in the drawn pages: white like the inputs */
-body.mki .zpg textarea, #zSheet textarea { background: #fff !important; }
-/* the renter's Find a Time grid keeps page margins inside the new frame */
-body.xr #v-stu > :not(.mkhost):not(.mkpg) { padding-left: 20px; padding-right: 20px; box-sizing: border-box; }
-/* textareas in the drawn pages: white like the inputs */
-body.mki .zpg textarea, #zSheet textarea { background: #fff !important; }
-/* textareas in the drawn pages: white like the inputs */
-body.mki .zpg textarea, #zSheet textarea { background: #fff !important; }
-/* textareas in the drawn pages: white like the inputs */
-body.mki .zpg textarea, #zSheet textarea { background: #fff !important; }
-/* textareas in the drawn pages: white like the inputs */
-body.mki .zpg textarea, #zSheet textarea { background: #fff !important; }
-/* textareas in the drawn pages: white like the inputs */
-body.mki .zpg textarea, #zSheet textarea { background: #fff !important; }
-/* textareas in the drawn pages: white like the inputs */
-body.mki .zpg textarea, #zSheet textarea { background: #fff !important; }
-/* textareas in the drawn pages: white like the inputs */
-body.mki .zpg textarea, #zSheet textarea { background: #fff !important; }
+/*MKCALCSS-START*/
+.mkpg.clpg{padding:28px 32px 80px;gap:0;max-width:1280px}
+.clpg .clhead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.clpg .clh1{margin:0;font-size:24px;font-weight:700;letter-spacing:0;color:#17171A}
+.clpg .clsub{margin:4px 0 0;font-size:13px;color:#6B6B70}
+.clpg .clctl{display:flex;gap:10px;align-items:center}
+.clpg .clnav{display:flex;border:1px solid #E7E6E3;border-radius:10px;background:#fff;font-size:14px;overflow:hidden}
+.clpg .clnav button{border:0;background:none;font:inherit;color:#17171A;padding:8px 14px;cursor:pointer}
+.clpg .clnav button+button{border-left:1px solid #E7E6E3}
+.clpg .clseg{display:flex;gap:2px;border:1px solid #E7E6E3;border-radius:10px;background:#fff;padding:3px;font-size:14px}
+.clpg .clseg button{border:1px solid transparent;background:none;font:inherit;color:#17171A;padding:6px 12px;border-radius:8px;cursor:pointer}
+.clpg .clseg button.on{border-color:#E7E6E3}
+.clpg .clnew{border:0;padding:9px 16px;border-radius:10px;background:#17171A;color:#fff;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.clpg .clfrow{display:flex;gap:10px;margin-top:16px;font-size:13px;align-items:center;flex-wrap:wrap}
+.clpg .clflab{color:#6B6B70;margin-right:-2px}
+.clpg .clgrow{flex:1}
+.clpg .clflt{display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border:1px solid #E7E6E3;border-radius:10px;background:#fff;font-size:13px;position:relative;white-space:nowrap}
+.clpg .clflt>span{color:#6B6B70}.clpg .clflt>span:empty{display:none}
+.clpg .clflt b{font-weight:400;color:#17171A}.clpg .clflt b::after{content:" \25BE";font-size:12px}
+.clpg .clflt select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.clpg .clflt:focus-within{outline:2px solid #17171A;outline-offset:2px}
+.clpg .clhide{display:none}
+.clpg .clchip{padding:7px 12px;border-radius:10px;border:1px solid #E7E6E3;background:#fff;color:#17171A;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+.clpg .clchip.on{background:#17171A;color:#fff;border-color:#17171A}
+.clpg .clbox{margin-top:16px;background:#fff;border:1px solid #E7E6E3;border-radius:16px;overflow:hidden}
+.clpg .clload,.clpg .clempty,.clpg .clerr{margin:16px 0 0;font-size:13px;color:#6B6B70}.clpg .clempty{padding:16px}.clpg .clerr{color:#B42318}
+.clpg .clgrid{position:absolute;inset:0;pointer-events:none;z-index:0;background:repeating-linear-gradient(90deg,#C9C8C3 0 1px,transparent 1px calc(100% / var(--hours) * 3)),repeating-linear-gradient(90deg,#F3F2EF 0 1px,transparent 1px calc(100% / var(--hours)))}
+.clgrid.v{position:absolute;inset:0;pointer-events:none;z-index:0;background:repeating-linear-gradient(180deg,#C9C8C3 0 1px,transparent 1px calc(var(--h) * 3)) 0 var(--o,0),repeating-linear-gradient(180deg,#F3F2EF 0 1px,transparent 1px var(--h))}
+.clpg .clnow{position:absolute;top:0;bottom:0;width:1.5px;background:#E5484D;z-index:0;pointer-events:none}
+.clpg .clnow.h{top:auto;bottom:auto;left:0;right:0;width:auto;height:1.5px}
+.clpg .clband{position:absolute;z-index:0;pointer-events:none}.clpg .cltrack .clband{top:0;bottom:0}.clpg .clwcol .clband{left:0;right:0}
+.cloff{position:absolute;z-index:0;pointer-events:none;background:repeating-linear-gradient(45deg,#E7E6E3 0 4px,transparent 4px 9px)}.clpg .cltrack .cloff{top:0;bottom:0}
+.clpg .clcard{position:absolute;z-index:1;border:0;border-left:3px solid;border-radius:6px;padding:5px 8px;box-sizing:border-box;display:flex;flex-direction:column;gap:1px;overflow:hidden;white-space:nowrap;text-align:left;font-family:inherit;color:#17171A;cursor:pointer;min-width:0}
+.clpg .clcard b{font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis}.clpg .clcard span{font-size:11px;color:#52525B;overflow:hidden;text-overflow:ellipsis}
+.clpg .clcard.wk{padding:5px 7px}.clpg .clcard.wk b{font-size:12px}
+.clpg .clcard.clph{padding:3px;border-left-width:2px;border-radius:4px}.clpg .clcard.clph b{font-size:10px;line-height:1.15}.clpg .clcard.clph span{font-size:9px;line-height:1.15;white-space:normal}
+.clpg .clcard.done,.clpg .clcard.flown{opacity:.75}
+/* day board */
+.clpg .clboardx{overflow-x:auto}
+.clpg .clhours{display:flex;border-bottom:1px solid #E7E6E3}.clpg .clcorner{width:170px;flex:none}
+.clpg .clhours>div{flex:1;display:flex}
+.clpg .clhours>div>span{flex:1;padding:10px 6px;font-size:12px;color:#6B6B70;border-left:1px solid #F3F2EF;min-width:0}
+.clpg .clhours>div>span.big{border-left-color:#C9C8C3;font-weight:700;color:#17171A}
+.clpg .clgrp{margin:0;padding:14px 12px 8px;font-size:11px;font-weight:700;letter-spacing:1px;color:#52525B;border-bottom:1px solid #F0EFEC}
+.clpg .clrow{display:flex;border-bottom:1px solid #E7E6E3}.clpg .clrow:last-child{border-bottom:0}
+.clpg .clname{width:170px;flex:none;padding:0 12px;display:flex;align-items:center;gap:10px;box-sizing:border-box;border-right:1px solid #E7E6E3;min-width:0}
+.clpg .clname>i{width:8px;height:8px;border-radius:50%;flex:none}.clpg .clname>div{min-width:0}
+.clpg .clname b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.clpg .clname p{margin:1px 0 0;font-size:12px;color:#6B6B70;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.clpg .clname p.clheld{color:#B42318;font-weight:600}
+.clpg .cltrack{flex:1;position:relative;min-width:0}.clpg .cltrack.can{cursor:pointer}
+/* week */
+.clpg .clwhead,.clpg .clwbody{display:grid;grid-template-columns:48px repeat(7,minmax(0,1fr))}
+.clpg .clwhead{border-bottom:1px solid #E7E6E3}
+.clpg .clwday{border:0;border-left:1px solid #E7E6E3;background:none;padding:10px 0;font:600 12px Inter,system-ui,sans-serif;color:#17171A;cursor:pointer;text-align:center}
+.clpg .clwday span.today{background:#17171A;color:#fff;border-radius:999px;padding:2px 8px;font-weight:700}
+.clpg .clwhrs{display:flex;flex-direction:column}
+.clpg .clwhrs span{padding:4px 8px 0 0;box-sizing:border-box;text-align:right;font-size:12px;color:#6B6B70}.clpg .clwhrs span.big{font-weight:700;color:#17171A}
+.clpg .clwcol{position:relative;border-left:1px solid #E7E6E3}.clpg .clwcol.can{cursor:pointer}
+.clpg .clweek.clph .clwhead,.clpg .clweek.clph .clwbody{grid-template-columns:28px repeat(7,minmax(0,1fr))}
+.clpg .clweek.clph .clwday{padding:6px 0;font-size:10.5px}.clpg .clweek.clph .clwday span.today{padding:1px 5px}
+.clpg .clweek.clph .clwhrs span{padding:2px 4px 0 0;font-size:9.5px}
+/* month */
+.clpg .clmhead,.clpg .clmgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.clpg .clmhead{border-bottom:1px solid #E7E6E3}.clpg .clmhead span{padding:10px 12px;font-size:12px;font-weight:600;color:#17171A;border-left:1px solid #E7E6E3}.clpg .clmhead span:first-child{border-left:0}
+.clpg .clmday{height:118px;padding:8px 10px;box-sizing:border-box;border:0;border-left:1px solid #E7E6E3;border-bottom:1px solid #E7E6E3;display:flex;flex-direction:column;gap:3px;overflow:hidden;background:#fff;text-align:left;font-family:inherit;color:#17171A;cursor:pointer;min-width:0}
+.clpg .clmday:nth-child(7n+1){border-left:0}.clpg .clmday.out{background:#FAFAF8;cursor:default}
+.clpg .clmtop{display:flex;justify-content:space-between;align-items:baseline;gap:4px}.clpg .clmtop b{font-size:14px}.clpg .clmtop b.today{color:#fff;background:#17171A;border-radius:999px;padding:1px 7px}
+.clpg .clmtop span{font-size:10.5px;color:#8A5A00;font-weight:600;white-space:nowrap}
+.clpg .clmchip{font-size:11.5px;padding:2px 6px;border-left:3px solid;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clpg .clmmore{font-size:11px;color:#6B6B70;font-weight:600}
+.clpg .clmonth.clph .clmhead span{padding:6px 0;text-align:center;font-size:11px}.clpg .clmonth.clph .clmday{height:74px;padding:4px 3px;gap:2px}.clpg .clmonth.clph .clmchip{font-size:9px;line-height:12px;padding:0 3px;border-left-width:2px;flex:none}.clpg .clmonth.clph .clmmore{font-size:9.5px}.clpg .clmonth.clph .clmtop b{font-size:12px}
+/* list */
+.clpg .cllist{padding:10px 12px 4px}.clpg .clldh{margin:0 0 8px;font-size:13px;font-weight:700}.clpg .clldh span.today{background:#17171A;color:#fff;border-radius:999px;padding:2px 9px}
+.clpg .cllrow{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 10px;margin-bottom:6px;border:0;border-left:3px solid;border-radius:6px;font-family:inherit;color:#17171A;cursor:pointer;text-align:left}
+.clpg .cllrow b{font-size:13px}.clpg .cllrow span{font-size:12px;color:#52525B}
+/* legend */
+.cllegend{display:flex;gap:18px;margin-top:12px;font-size:12px;color:#6B6B70;align-items:center;flex-wrap:wrap}.cllegend span{display:inline-flex;gap:6px;align-items:center}.cllegend i{width:14px;height:12px;display:inline-block}
+.clhatch{background:repeating-linear-gradient(45deg,#E7E6E3 0 3px,#fff 3px 6px)!important;width:14px;height:12px;display:inline-block}
+.cldash{border:1.5px dashed #17171A;box-sizing:border-box;width:12px!important;height:10px!important;display:inline-block}
+.clpg .clextra{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}.clpg .clextra:empty{display:none}.clpg .clextra>*{flex:1 1 320px;margin:0!important}
+/* phone */
+.mkpg.clpg.clph{padding:14px 12px 110px}
+.clpg.clph .clh1{font-size:22px}.clpg.clph .clsub{font-size:12.5px;margin-top:2px}.clpg.clph .clhead{align-items:center}
+.clpg.clph .clnew{padding:8px 12px;font-size:13px}
+.clpg .clprow{display:flex;gap:6px;margin-top:10px;align-items:stretch}
+.clpg.clph .clnav{font-size:13px}.clpg.clph .clnav button{padding:6px 9px}
+.clpg.clph .clseg{flex:1;padding:2px;font-size:12.5px}.clpg.clph .clseg button{flex:1;padding:5px 0}
+.clpg .clpsel{padding:6px 9px;font-size:12.5px}.clpg .clpsel b{font-weight:600}
+.clpg.clph .clbox{margin-top:10px;border-radius:12px}
+.clpg.clph .clboard{min-width:900px}.clpg.clph .clcorner,.clpg.clph .clname{width:110px}
+.clpg.clph .cllegend{gap:10px;font-size:11px}
+/* New booking: your day beside the airplane's */
+.clbdbox{background:#fff;border:1px solid #E7E6E3;border-radius:12px;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:#17171A;margin-top:4px}
+.clbdtop{padding:10px 12px;border-bottom:1px solid #E7E6E3}.clbdtop>b{font-size:14px}.clbdtop p{margin:2px 0 0;font-size:12.5px;color:#3F3F46}
+.clbdhd,.clbdgrid{display:grid}.clbdhd{border-bottom:1px solid #E7E6E3;font-size:11.5px;font-weight:700}.clbdhd span{padding:6px 8px}.clbdhd span+span{border-left:1px solid #E7E6E3}
+.clbdgrid>div:first-child{display:flex;flex-direction:column}.clbdgrid>div:first-child span{padding:1px 4px 0 0;box-sizing:border-box;text-align:right;font-size:9.5px;color:#6B6B70}.clbdgrid>div:first-child span.big{font-weight:700;color:#17171A}
+.clbdcol{position:relative;border-left:1px solid #E7E6E3}.clbdcol .cloff{left:0;right:0}
+.clbd{position:absolute;left:3px;right:3px;z-index:1;padding:3px 6px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;white-space:nowrap;border-left:3px solid;border-radius:6px}
+.clbd.row{flex-direction:row;gap:6px;align-items:center}.clbd b{font-size:11.5px}.clbd span{font-size:10.5px;color:#52525B;overflow:hidden;text-overflow:ellipsis}
+.clbd.new{border:1.5px dashed #17171A;background:#fff}
+.clbdkey{display:flex;gap:12px;padding:7px 12px;border-top:1px solid #E7E6E3;font-size:11px;color:#6B6B70}.clbdkey span{display:inline-flex;gap:5px;align-items:center}.clbdkey .clhatch{width:12px;height:10px}
+.clfit{margin:8px 0 0;font-size:13px;font-weight:600}.clfit.ok{color:#1F7A4D}.clfit.bad{color:#B42318}.clfit.warn{color:#9A6700}
+.bkstep{display:grid;gap:8px}.bkstep[hidden],#bkSum[hidden],#bkNext[hidden],#bkBack[hidden],#dsSave[hidden],#rpBody[hidden],#rpSwW[hidden]{display:none!important}
+.clsw{position:relative;width:40px;height:24px;flex:none;display:inline-block}.clsw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+.clsw i{position:absolute;inset:0;border-radius:12px;background:#D4D4D0;transition:background .15s}.clsw i::after{content:"";position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.clsw input:checked+i{background:#17171A}.clsw input:checked+i::after{left:18px}.clsw input:focus-visible+i{outline:2px solid #17171A;outline-offset:2px}
+.rp2{display:flex;flex-direction:column;gap:10px;font-family:Inter,system-ui,sans-serif}.rp2top{display:flex;justify-content:space-between;align-items:center;gap:10px}.rp2top b{font-size:13px;color:#52525B}
+#rpBody{display:flex;flex-direction:column;gap:10px}.rp2days{display:flex;gap:5px}.rp2d{flex:1;position:relative}.rp2d input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.rp2d span{height:36px;border-radius:10px;display:grid;place-items:center;font-size:13px;font-weight:600;border:1px solid #E7E6E3;background:#fff;color:#6B6B70}.rp2d input:checked+span{background:#17171A;color:#fff;border-color:#17171A}.rp2d input:focus-visible+span{outline:2px solid #17171A;outline-offset:2px}
+.rp2sw{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px}
+.rp2card{background:#fff;border:1px solid #E7E6E3;border-radius:12px;overflow:hidden}.rp2head{padding:10px 12px;border-bottom:1px solid #E7E6E3}.rp2head b{font-size:14px}.rp2head p{margin:2px 0 0;font-size:12.5px;color:#3F3F46}
+.rp2head .ok{color:#1F7A4D;font-weight:600}.rp2head .mv{color:#9A6700;font-weight:600}.rp2head .bad{color:#B42318;font-weight:600}
+.rp2r{display:flex;gap:10px;padding:8px 12px;border-bottom:1px solid #F0EFEC}.rp2r>i{width:3px;border-radius:2px;flex:none;background:#D92D20}.rp2r.mv>i{background:#D4A72C}.rp2r>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.rp2rt{display:flex;align-items:center;gap:8px}.rp2rt>div{flex:1;min-width:0}.rp2rt b{font-size:13px}.rp2rt p{margin:1px 0 0;font-size:12px;color:#52525B}
+.rp2fix{padding:6px 10px;border:1px solid #E7E6E3;border-radius:8px;font-size:12.5px;font-weight:600;white-space:nowrap;background:#fff}
+.rp2alts{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.rp2alts span{font-size:11.5px;color:#6B6B70}.rp2alts button{padding:4px 9px;border-radius:8px;font:600 12px Inter,system-ui,sans-serif;background:#fff;border:1px solid #E7E6E3;color:#17171A;cursor:pointer}.rp2alts button.on{background:#17171A;color:#fff;border-color:#17171A}
+.rp2okrow{width:100%;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;font:13px Inter,system-ui,sans-serif;border:0;background:#fff;color:#17171A;cursor:pointer;text-align:left}.rp2okrow b{color:#1F7A4D}
+.rp2oks{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px;font-size:12px;color:#3F3F46}.rp2oks span{padding:2px 6px;border-radius:6px;background:#EEF6F1}
+/*MKCALCSS-END*/
 /*MKCSS-START*/
 /* The five-page design (student and instructor): built straight from the approved mockups */
 body.mk{background:#FBFBFA}
@@ -13314,7 +13394,7 @@ function mkBxItems(bx) { const L = []; if (!bx) return L;
     L.push({ t: t.slice(0, 90), sub: sub.slice(0, 120), c: r.classList.contains("red") ? "amber" : "grey", ic: /^N\w+/.test(txt) ? "plane" : /hold/i.test(txt) ? "lock" : /record|medical|review/i.test(txt) ? "file" : "warn", go }); });
   return L; }
 /* ---------- Schedule ---------- */
-async function mkISched(h) { const S = MKI.s; if (!S.d) S.d = today(); const sch = feat("schedule"), main = sch && canBook() ? "New Booking" : "";
+async function mkISchedOld(h) { const S = MKI.s; if (!S.d) S.d = today(); const sch = feat("schedule"), main = sch && canBook() ? "New Booking" : "";
   const wk0 = d => addDays(d, -((new Date(d + "T12:00").getDay() + 6) % 7)), mo0 = d => d.slice(0, 8) + "01", moEnd = d => { const x = new Date(d.slice(0, 8) + "01T12:00"); x.setMonth(x.getMonth() + 1); return dayOf(x.toISOString()); };
   const from = S.v === "week" ? wk0(S.d) : S.v === "month" ? mo0(S.d) : S.d, to = S.v === "week" ? addDays(from, 7) : S.v === "month" ? moEnd(S.d) : addDays(S.d, S.d === today() ? 2 : 1);
   const title = S.v === "week" ? `${mkShortD(from)} – ${mkShortD(addDays(from, 6))}` : S.v === "month" ? new Date(from + "T12:00").toLocaleDateString(undefined, { month: "long", year: "numeric" }) : `${new Date(S.d + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}${S.d === today() ? " · Today" : ""}`;
@@ -14051,7 +14131,7 @@ async function xOffToday(h) { h.innerHTML = `<div class="mkpg zpg">${mkHead(`${x
 function xBillOrPay() { Z.sheet("Bill or Record a Payment", "", Z.lcard(Z.tool("doc", "Bill someone", "Fuel, a fee, a checkride, anything", true, "data-xa=bill") + Z.tool("money", "Record a payment", "Cash, check or card at the desk", false, "data-xa=pay")), b => b.querySelectorAll("[data-xa]").forEach(r => r.onclick = () => { Z.closeSheet(); if (r.dataset.xa === "bill") xOpenOldBill("charge"); else xOpenOldBill("pay"); })); }
 function xOpenOldBill(what, pre) { return what === "charge" ? xBillSheet(pre || {}) : xPaySheet(pre || {}); }
 /* ---------- the schedule (office and owner): a board by airplane ---------- */
-async function xSched(h) { const S = XR.s; if (!S.d) S.d = today(); const main = canBook() ? "New Booking" : "", acs = acList().filter(a => a.dbId && a.tail);
+async function xSchedOld(h) { const S = XR.s; if (!S.d) S.d = today(); const main = canBook() ? "New Booking" : "", acs = acList().filter(a => a.dbId && a.tail);
   const wk0 = d => addDays(d, -((new Date(d + "T12:00").getDay() + 6) % 7)), from = S.v === "week" ? wk0(S.d) : S.v === "month" ? S.d.slice(0, 8) + "01" : S.v === "list" ? S.d : S.d, to = S.v === "week" ? addDays(from, 7) : S.v === "month" ? (() => { const x = new Date(from + "T12:00"); x.setMonth(x.getMonth() + 1); return dayOf(x.toISOString()); })() : S.v === "list" ? addDays(S.d, 14) : addDays(S.d, 1);
   const title = S.v === "week" ? `${mkShortD(from)} – ${mkShortD(addDays(from, 6))}` : S.v === "month" ? new Date(from + "T12:00").toLocaleDateString(undefined, { month: "long", year: "numeric" }) : S.v === "list" ? `${mkShortD(from)} – ${mkShortD(addDays(to, -1))}` : `${new Date(S.d + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}${S.d === today() ? " · Today" : ""}`;
   const T = MEMBERS.filter(TEACHER), seg = Z.seg([["day", "Day"], ["week", "Week"], ["month", "Month"], ["list", "List"]], S.v, "xsv");
@@ -14956,6 +15036,170 @@ function xRRules() { xRSub("Club Rules", el => { const br = RENT.brand || {}, li
   el.innerHTML = `${Z.m13("Read before you fly.")}${Z.lcard(lines.length ? lines.map((l, i) => { const m = l.match(/^([^:]{2,30}):\s*(.+)$/); return Z.rowx(m ? Z.tt(esc(m[1]), esc(m[2]), 15) : Z.tt(esc(l), "", 15), i === 0); }).join("") : Z.empty("The club hasn't written its rules here yet. Ask the office."))}${(() => { try { const rc = rulesCardHtml("renter"); return rc ? `<div class="xold">${rc}</div>` : ""; } catch (e) { return ""; } })()}${br.clubPdf ? `<a href="${esc(br.clubPdf)}" target="_blank" rel="noopener" style="text-decoration:none">${Z.link("Download the full rules")}</a>` : ""}`; }); }
 /* placeholders until their pages are drawn */
 /*MKX-END*/
+/*MKCAL-START*/
+/* The schedule, as designed: one calendar in four views (Day board, Week for one airplane or room, Month, List),
+   the same cards, hour lines and night shading everywhere. Staff roles all use it. */
+const CAL = { v: null, d: null, res: "", ac: "", ins: "", kind: "", avail: null };
+const CALC = { B: ["#3B72C0", "#E2F0FB"], O: ["#C96A3A", "#F8E3D8"], T: ["#2E8B7D", "#D7EEEA"], P: ["#7A5BC4", "#ECE6F8"], R: ["#4C9A62", "#E3F2EA"], G: ["#6B6B70", "#EDEDEB"] };
+function calInsCol(u) { const L = (MEMBERS || []).filter(TEACHER).map(m => m.user_id), i = L.indexOf(u), pal = [CALC.B, CALC.O, CALC.T, CALC.P]; return i < 0 ? CALC.B : pal[i % 4]; }
+function calCol(b) { return b.kind === "maintenance" ? CALC.G : !b.instructor_id ? CALC.R : calInsCol(b.instructor_id); }
+const calShort = n => { const p = String(n || "").trim().split(/\s+/); return p[0] ? p[0] + (p[1] ? " " + p[1][0] + "." : "") : ""; };
+const calT = m => { m = Math.round(m); const h = Math.floor(m / 60) % 24, mi = m % 60; return use24() ? pad2(h) + ":" + pad2(mi) : `${h % 12 || 12}${mi ? ":" + pad2(mi) : ""}${h < 12 ? "a" : "p"}`; };
+const calTL = m => { m = Math.round(m); const h = Math.floor(m / 60) % 24, mi = m % 60; return use24() ? pad2(h) + ":" + pad2(mi) : `${h % 12 || 12}:${pad2(mi)} ${h < 12 ? "AM" : "PM"}`; };
+const calHM = m => { m = Math.round(m); const h = Math.floor(m / 60) % 24, mi = m % 60; return use24() ? pad2(h) + ":" + pad2(mi) : `${h % 12 || 12}:${pad2(mi)}`; };
+const calMin = (iso, d) => { const x = new Date(iso); return d && dayOf(iso) < d ? 0 : d && dayOf(iso) > d ? 1440 : x.getHours() * 60 + x.getMinutes(); };
+const calDl = (d, o) => new Date(d + "T12:00").toLocaleDateString(undefined, o);
+const calMon = d => addDays(d, -dowOf(d));
+/* sunset, end of civil twilight (night time logs) and one hour after sunset (night landings count), in local minutes */
+function calSun(day) { let h = null; try { h = findHome(); } catch (e) {} if (!h || !isFinite(h[3]) || !isFinite(h[4])) return null;
+  const lat = h[3], lon = h[4], r = Math.PI / 180, d0 = new Date(day + "T12:00:00Z"), N = Math.floor((d0 - Date.UTC(d0.getUTCFullYear(), 0, 0)) / 864e5), g = 2 * Math.PI / 365 * (N - 1);
+  const eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+  const dc = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+  const at = z => { const c = Math.cos(z * r) / (Math.cos(lat * r) * Math.cos(dc)) - Math.tan(lat * r) * Math.tan(dc); if (c < -1 || c > 1) return null; const ha = Math.acos(c) / r, utc = 720 - 4 * (lon - ha) - eq;
+    const t = new Date(Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10)) + utc * 6e4); return t.getHours() * 60 + t.getMinutes() + (dayOf(t.toISOString()) !== day ? 1440 : 0); };
+  const ss = at(90.833), ct = at(96); if (ss == null) return null; return { ss, ct: ct == null ? ss + 30 : ct, nl: ss + 60 }; }
+async function calAvail() { if (CAL.avail) return CAL.avail; try { const { data } = await SB.from("availability").select("*").eq("school_id", school().id); CAL.avail = data || []; } catch (e) { CAL.avail = []; } if (!SCH.avail) SCH.avail = CAL.avail; return CAL.avail; }
+function calOff(u, d) { const h0 = avHoursOff(u, d); if (h0) return h0; const bl = ((((CAL.avail || SCH.avail || []).find(a => a.user_id === u) || {}).data || {}).blocks || {})[DAYS[dowOf(d)]] || {};
+  const t = (TOFF || []).filter(z => z.user_id === u && z.status === "approved" && z.starts <= d && z.ends >= d).map(z => z.part === "am" ? [0, 720] : z.part === "pm" ? [720, 1440] : [0, 1440]);
+  return [...[["am", 0, 720], ["pm", 720, 1020], ["eve", 1020, 1440]].filter(([k]) => bl[k] === "no").map(z => [z[1], z[2]]), ...t]; }
+function calHeld(acId, d) { return (HOLDS || []).find(h => h.aircraft_id === acId && !h.lifted && h.starts <= d && (!h.ends || h.ends >= d)); }
+const calLive = b => !["cancelled", "noshow"].includes(b.status);
+const calSub = b => { const mt = b.kind === "maintenance"; return mt ? "Maintenance" : ""; };
+
+async function calPage(h, S) {
+  if (!h) return; const c = caps(), phone = innerWidth < 700; S = S || CAL; if (!S.d) S.d = today(); if (!S.v) S.v = store.get("ckr:calv", "day"); if (!["day", "week", "month", "list"].includes(S.v)) S.v = "day";
+  try { await Promise.all([loadAircraft(), loadHolds(), loadTimeOff(), calAvail()]); if (!MEMBERS.length) { const m = await memberQuery(school().id); if (!m.error) MEMBERS = m.data || []; } await schedPeople(); } catch (e) {}
+  const acs = (typeof atBase === "function" ? atBase(acList()) : acList()).filter(a => a.dbId && a.tail), T = MEMBERS.filter(TEACHER), book = canBook() && feat("schedule");
+  if (S.v === "week" && S.res !== "gnd" && !acs.some(a => a.dbId === S.res)) S.res = acs[0] ? acs[0].dbId : "gnd";
+  const v = S.v, wk = calMon(S.d), mo = S.d.slice(0, 8) + "01", moGrid = calMon(mo), moEnd = (() => { const x = new Date(mo + "T12:00"); x.setMonth(x.getMonth() + 1); return dayOf(x.toISOString()); })();
+  const nW = Math.ceil((Math.round((new Date(moEnd + "T12:00") - new Date(moGrid + "T12:00")) / 864e5)) / 7);
+  const [from, to] = v === "day" ? [S.d, S.d] : v === "week" ? [wk, addDays(wk, 6)] : v === "month" ? [moGrid, addDays(moGrid, nW * 7 - 1)] : [S.d, addDays(S.d, 13)];
+  h.innerHTML = `<div class="mkpg clpg"><div class="clhead"><div><h1 class="clh1">Schedule</h1><p class="clsub">&nbsp;</p></div></div><div class="clwrap"><p class="clload">Loading…</p></div></div>`;
+  let list = []; try { list = (await loadBookings(from, to)).filter(calLive); } catch (e) {} SCH.list = list;
+  const fk = b => (!S.ins || b.instructor_id === S.ins) && (!S.kind || b.kind === S.kind);
+  const shown = list.filter(fk).sort((a, b) => a.starts.localeCompare(b.starts));
+  const resName = S.res === "gnd" ? "Ground and sim" : ((acs.find(a => a.dbId === S.res) || {}).tail || ""), resSub = S.res === "gnd" ? "" : ((acs.find(a => a.dbId === S.res) || {}).model || "");
+  const sun0 = calSun(S.d), nDay = shown.filter(b => dayOf(b.starts) === S.d && (!S.ac || b.aircraft_id === S.ac) && b.kind !== "maintenance").length;
+  const sub = v === "day" ? [calDl(S.d, phone ? { weekday: "short", month: "short", day: "numeric" } : { weekday: "long", month: "long", day: "numeric" }), `${nDay} ${nDay === 1 ? "booking" : "bookings"}`, sun0 ? "sunset " + calHM(sun0.ss) : ""].filter(Boolean).join(" · ")
+    : v === "week" ? [`Week of ${calDl(wk, { month: "long", day: "numeric" })}`, resName, phone ? "" : resSub].filter(Boolean).join(" · ")
+    : v === "month" ? [calDl(S.d, { month: "long", year: "numeric" }), S.ac ? (acs.find(a => a.dbId === S.ac) || {}).tail : ""].filter(Boolean).join(" · ")
+    : `Next two weeks from ${calDl(S.d, { month: "long", day: "numeric" })}`;
+  const seg = `<div class="clseg" role="tablist">${[["day", "Day"], ["week", "Week"], ["month", "Month"], ...(phone ? [] : [["list", "List"]])].map(([k, t]) => `<button type="button" role="tab" data-clv="${k}" aria-selected="${v === k}" class="${v === k ? "on" : ""}">${t}</button>`).join("")}</div>`;
+  const nav = `<div class="clnav"><button type="button" data-cln="-1" aria-label="Earlier">‹</button><button type="button" data-cln="0">Today</button><button type="button" data-cln="1" aria-label="Later">›</button></div>`;
+  const newB = book ? `<button type="button" class="clnew" data-clnew>New booking</button>` : "";
+  const sel = (id, lab, val, opts) => `<label class="clflt"><span>${lab}</span><b>${esc((opts.find(([k]) => k === val) || opts[0] || ["", ""])[1])}</b><select data-clf="${id}" aria-label="${esc(lab || id)}">${opts.map(([k, t]) => `<option value="${esc(k)}" ${k === val ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
+  const fAc = sel("ac", "Aircraft", S.ac, [["", "All"], ...acs.map(a => [a.dbId, a.tail])]), fIns = sel("ins", "Instructor", S.ins, [["", "Everyone"], ...T.map(m => [m.user_id, m.user_id === ME ? "You" : m.display_name || "Instructor"])]);
+  const fKind = sel("kind", "Type", S.kind, [["", "All"], ...Object.keys(BK_KIND).map(k => [k, BK_KIND[k]])]);
+  const chips = v === "week" ? `<span class="clflab">Aircraft and rooms</span>${[...acs.slice(0, phone ? 0 : 5).map(a => [a.dbId, a.tail]), ...(phone ? [] : [["gnd", "Ground"]])].map(([k, t]) => `<button type="button" class="clchip ${S.res === k ? "on" : ""}" data-clres="${esc(k)}">${esc(t)}</button>`).join("")}${sel("res", phone ? "" : "", S.res, [...acs.map(a => [a.dbId, a.tail]), ["gnd", "Ground and sim"]]).replace('class="clflt"', `class="clflt clres ${phone || acs.length > 5 ? "" : "clhide"}"`)}` : "";
+  const filters = phone ? "" : `<div class="clfrow">${v === "week" ? chips + `<span class="clgrow"></span>` + fIns + fKind : (v === "day" ? fAc : v === "month" ? fAc : fAc) + fIns + fKind}</div>`;
+  const top = phone ? `<div class="clhead"><div><h1 class="clh1">Schedule</h1><p class="clsub">${esc(sub)}</p></div>${newB}</div><div class="clprow">${nav}${seg}${v === "week" ? sel("res", "", S.res, [...acs.map(a => [a.dbId, a.tail]), ["gnd", "Ground"]]).replace('class="clflt"', 'class="clflt clpsel"') : v === "list" ? "" : sel("ac", "", S.ac, [["", "All aircraft"], ...acs.map(a => [a.dbId, a.tail])]).replace('class="clflt"', 'class="clflt clpsel"')}</div>`
+    : `<div class="clhead"><div><h1 class="clh1">Schedule</h1><p class="clsub">${esc(sub)}</p></div><div class="clctl">${nav}${seg}${newB}</div></div>${filters}`;
+  const card = (b, o) => { const col = calCol(b), mt = b.kind === "maintenance", who = mt ? "Maintenance" : calShort(bkWho(b)) || BK_KIND[b.kind] || "", a = calMin(b.starts), e = calMin(b.ends);
+    const tail = b.aircraft_id ? (acs.find(z => z.dbId === b.aircraft_id) || {}).tail || "" : "", ins = b.instructor_id ? calShort(mname(b.instructor_id)) : "";
+    const extra = o.ph ? "" : o.sub === "ac" ? (ins || (b.kind === "rental" ? "rental" : b.kind === "solo" ? "solo" : "")) : o.sub === "ins" ? (tail || BK_KIND[b.kind] || "") : o.sub === "wk" ? (ins || (b.kind === "rental" ? "rental" : b.kind === "solo" ? "solo" : "")) : "";
+    const line = o.noTime ? extra : [calT(a) + "–" + calT(e), extra].filter(Boolean).join(" · ");
+    return `<button type="button" class="clcard ${o.cls || ""} ${b.status}" data-clbk="${esc(b.id)}" style="${o.pos};background:${col[1]};border-left-color:${col[0]}" title="${esc((bkWho(b) || BK_KIND[b.kind] || "") + " " + calT(a) + "–" + calT(e))}"><b>${esc(who)}</b><span>${esc(line)}</span></button>`; };
+  const lanesOf = arr => { const L = []; arr.forEach(b => { const a = new Date(b.starts); let i = L.findIndex(t => t <= a); if (i < 0) { i = L.length; L.push(0); } L[i] = new Date(b.ends); b._ln = i; }); return Math.max(1, L.length); };
+  let body = "", legend = "";
+  const bands = (sun, H0, H1, pos) => sun ? [[sun.ss, sun.ct, "#FFF0D4"], [sun.ct, sun.nl, "#E9E9F8"], [sun.nl, H1 * 60, "#DCDEF2"]].filter(([a, e]) => e > a && a < H1 * 60).map(([a, e, cl]) => `<i class="clband" aria-hidden="true" style="${pos(Math.max(a, H0 * 60), Math.min(e, H1 * 60))};background:${cl}"></i>`).join("") : "";
+  const lg = (sun, extra) => sun || extra ? `<div class="cllegend">${sun ? `<span><i style="background:#FFF0D4"></i>After sunset ${calHM(sun.ss)}</span><span><i style="background:#E9E9F8"></i>Night time logs from ${calHM(sun.ct)}</span><span><i style="background:#DCDEF2"></i>Night landings count from ${calHM(sun.nl)}</span>` : ""}${extra || ""}</div>` : "";
+  if (v === "day") {
+    const H0 = 6, H1 = 22, HM = (H1 - H0) * 60, d = S.d, x = m => (100 * (Math.max(H0 * 60, Math.min(H1 * 60, m)) - H0 * 60) / HM).toFixed(3) + "%", w = (a, e) => `calc(${x(e)} - ${x(a)})`;
+    const nowM = d === today() ? calMin(new Date().toISOString()) : -1, sun = sun0;
+    const rows = [...acs.filter(a => !S.ac || a.dbId === S.ac).map(a => ({ g: "ac", key: a.dbId, name: a.tail, sub: a.model || "", dot: acColor(a.dbId), on: b => b.aircraft_id === a.dbId, held: calHeld(a.dbId, d), night: 1 })),
+      ...(!S.ac ? [{ g: "gnd", key: "", name: "Classroom", sub: "ground and sim", dot: kindColor("ground"), on: b => !b.aircraft_id && b.kind !== "maintenance" }] : []),
+      ...T.filter(m => !S.ins || m.user_id === S.ins).map(m => ({ g: "ins", key: m.user_id, name: m.display_name || "Instructor", dot: calInsCol(m.user_id)[0], on: b => b.instructor_id === m.user_id, off: calOff(m.user_id, d) }))];
+    const row = r => { const L = shown.filter(b => r.on(b) && dayOf(b.starts) <= d && dayOf(b.ends) >= d && (!S.ac || r.g !== "ins" || b.aircraft_id === S.ac)), n = lanesOf(L);
+      const hrs = L.filter(b => b.kind !== "maintenance").reduce((t, b) => t + (Math.min(new Date(b.ends), new Date(addDays(d, 1) + "T00:00")) - Math.max(new Date(b.starts), new Date(d + "T00:00"))) / 36e5, 0);
+      const sub = r.g === "ins" ? `${fmtH(hrs)} h booked` : r.held ? "On hold" : r.sub, tall = r.g === "ac" ? 64 : 56;
+      return `<div class="clrow ${r.g}" style="height:${Math.max(tall, n * 44 + 12)}px"><div class="clname"><i style="background:${r.dot}"></i><div><b>${esc(r.name)}</b><p class="${r.held ? "clheld" : ""}">${esc(sub)}</p></div></div>
+        <div class="cltrack ${book && !r.held ? "can" : ""}" data-cltrack="${r.g}|${esc(r.key)}">${r.night ? bands(sun, H0, H1, (a, e) => `left:${x(a)};width:${w(a, e)}`) : ""}${(r.off || []).map(([a, e]) => e > H0 * 60 && a < H1 * 60 ? `<i class="cloff" style="left:${x(a)};width:${w(a, e)}"></i>` : "").join("")}${r.held ? `<i class="cloff" style="left:0;width:100%"></i>` : ""}<i class="clgrid"></i>${nowM >= H0 * 60 && nowM <= H1 * 60 ? `<i class="clnow" style="left:${x(nowM)}"></i>` : ""}
+        ${L.map(b => { const a = dayOf(b.starts) < d ? 0 : calMin(b.starts), e = dayOf(b.ends) > d ? 1440 : calMin(b.ends); if (e <= H0 * 60 || a >= H1 * 60) return "";
+          return card(b, { sub: r.g === "ins" ? "ins" : "ac", pos: `left:calc(${x(a)} + 3px);width:calc(${w(a, e)} - 6px);top:calc(${(100 * b._ln / n).toFixed(2)}% + 7px);height:calc(${(100 / n).toFixed(2)}% - 14px)` }); }).join("")}</div></div>`; };
+    const grp = (g, t) => rows.some(r => r.g === g) ? `<p class="clgrp">${t}</p>${rows.filter(r => r.g === g).map(row).join("")}` : "";
+    body = `<div class="clboardx"><section class="clbox clboard" style="--hours:${H1 - H0}"><div class="clhours"><span class="clcorner"></span><div>${[...Array(H1 - H0)].map((_, i) => { const hh = H0 + i; return `<span class="${hh % 3 ? "" : "big"}">${use24() ? pad2(hh) : (hh % 12 || 12) + (hh < 12 ? "a" : "p")}</span>`; }).join("")}</div></div>
+      ${grp("ac", "AIRPLANES")}${grp("gnd", "GROUND AND SIM")}${grp("ins", "INSTRUCTORS")}${!rows.length ? `<p class="clempty">Add airplanes on the Fleet tab to start booking.</p>` : ""}</section></div>`;
+    legend = lg(sun, T.length ? `<span><i class="clhatch"></i>Instructor not available</span>` : "");
+  } else if (v === "week") {
+    const H0 = 6, H1 = 22, H = phone ? 38 : 42, days = [...Array(7)].map((_, i) => addDays(wk, i)), y = m => ((Math.max(H0 * 60, Math.min(H1 * 60, m)) - H0 * 60) / 60 * H).toFixed(1) + "px";
+    const on = b => S.res === "gnd" ? !b.aircraft_id && b.kind !== "maintenance" : b.aircraft_id === S.res, nowM = calMin(new Date().toISOString()), held = d => S.res !== "gnd" && calHeld(S.res, d);
+    const col = d => { const L = shown.filter(b => on(b) && dayOf(b.starts) <= d && dayOf(b.ends) >= d), sun = S.res === "gnd" ? null : calSun(d);
+      const grpd = []; L.sort((a, b) => a.starts.localeCompare(b.starts)).forEach(b => { const a = calMin(b.starts, d), e = calMin(b.ends, d); const g = grpd.find(z => z.some(o => o.a < e && o.e > a)); const o = { b, a, e }; g ? g.push(o) : grpd.push([o]); });
+      const cards = grpd.map(g => { const ends = []; g.forEach(o => { let i = ends.findIndex(t => t <= o.a); if (i < 0) { i = ends.length; ends.push(0); } ends[i] = o.e; o.c = i; }); const n = ends.length;
+        return g.map(o => o.e <= H0 * 60 || o.a >= H1 * 60 ? "" : card(o.b, { sub: "wk", ph: phone, cls: "wk" + (phone ? " clph" : ""), pos: `top:calc(${y(o.a)} + ${phone ? 1 : 3}px);height:calc(${y(o.e)} - ${y(o.a)} - ${phone ? 2 : 6}px);left:calc(${(100 * o.c / n).toFixed(2)}% + ${phone ? 1 : 3}px);width:calc(${(100 / n).toFixed(2)}% - ${phone ? 2 : 6}px)` })).join(""); }).join("");
+      return `<div class="clwcol ${book && !held(d) ? "can" : ""}" data-clwday="${d}" style="height:${(H1 - H0) * H}px">${bands(sun, H0, H1, (a, e) => `top:${y(a)};height:calc(${y(e)} - ${y(a)})`)}${held(d) ? `<i class="cloff" style="top:0;height:100%;left:0;right:0"></i>` : ""}<i class="clgrid v" style="--h:${H}px;--o:${(3 - H0 % 3) % 3 * H}px"></i>${d === today() && nowM > H0 * 60 && nowM < H1 * 60 ? `<i class="clnow h" style="top:${y(nowM)}"></i>` : ""}${cards}</div>`; };
+    body = `<section class="clbox clweek ${phone ? "clph" : ""}"><div class="clwhead"><span></span>${days.map(d => `<button type="button" class="clwday" data-clday="${d}"><span class="${d === today() ? "today" : ""}">${esc(phone ? calDl(d, { weekday: "narrow" }) + " " + (+d.slice(8)) : calDl(d, { weekday: "short" }) + " " + (+d.slice(8)))}</span></button>`).join("")}</div>
+      <div class="clwbody"><div class="clwhrs">${[...Array(H1 - H0)].map((_, i) => { const hh = H0 + i; return `<span class="${hh % 3 ? "" : "big"}" style="height:${H}px">${use24() ? pad2(hh) : (hh % 12 || 12) + (hh < 12 ? "a" : "p")}</span>`; }).join("")}</div>${days.map(col).join("")}</div></section>`;
+    legend = S.res === "gnd" ? "" : lg(calSun(S.d), "");
+  } else if (v === "month") {
+    const days = [...Array(nW * 7)].map((_, i) => addDays(moGrid, i)), m = S.d.slice(0, 7);
+    body = `<section class="clbox clmonth ${phone ? "clph" : ""}"><div class="clmhead">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(t => `<span>${phone ? t[0] : t}</span>`).join("")}</div><div class="clmgrid">${days.map(d => {
+      const inM = d.slice(0, 7) === m, L = inM ? shown.filter(b => dayOf(b.starts) === d && (!S.ac || b.aircraft_id === S.ac)) : [], sun = inM && !phone ? calSun(d) : null, k = phone ? 2 : 3;
+      return `<button type="button" class="clmday ${inM ? "" : "out"}" data-clday="${d}">${inM ? `<div class="clmtop"><b class="${d === today() ? "today" : ""}">${+d.slice(8)}</b>${sun ? `<span>Sunset ${calHM(sun.ss)}</span>` : ""}</div>${L.slice(0, k).map(b => { const col = calCol(b); return `<span class="clmchip" style="background:${col[1]};border-left-color:${col[0]}">${phone ? "" : esc(calT(calMin(b.starts))) + " "}${esc(b.kind === "maintenance" ? "Maint." : calShort(bkWho(b)) || BK_KIND[b.kind])}</span>`; }).join("")}${L.length > k ? `<span class="clmmore">+${L.length - k} more</span>` : ""}` : ""}</button>`; }).join("")}</div></section>`;
+    legend = phone ? "" : `<div class="cllegend"><span><b style="color:#8A5A00">Sunset</b> at ${esc(homeCode() || "your airport")} that day</span><span>Tap a day to open it</span></div>`;
+  } else {
+    const days = [...Array(14)].map((_, i) => addDays(S.d, i)).filter(d => shown.some(b => dayOf(b.starts) === d && (!S.ac || b.aircraft_id === S.ac)));
+    body = days.length ? days.map(d => `<section class="clbox cllist"><p class="clldh"><span class="${d === today() ? "today" : ""}">${esc(d === today() ? calDl(d, { weekday: "short", day: "numeric" }) + " · Today" : calDl(d, { weekday: "long", month: "short", day: "numeric" }))}</span></p>${shown.filter(b => dayOf(b.starts) === d && (!S.ac || b.aircraft_id === S.ac)).map(b => {
+      const col = calCol(b), tail = b.aircraft_id ? (acs.find(z => z.dbId === b.aircraft_id) || {}).tail || "" : "Ground", ins = b.instructor_id ? "with " + calShort(mname(b.instructor_id)) : BK_KIND[b.kind];
+      return `<button type="button" class="cllrow" data-clbk="${esc(b.id)}" style="background:${col[1]};border-left-color:${col[0]}"><b>${esc(b.kind === "maintenance" ? "Maintenance" : calShort(bkWho(b)) || BK_KIND[b.kind])}</b><span>${esc(calT(calMin(b.starts)) + "–" + calT(calMin(b.ends)) + " · " + tail + " · " + ins)}</span></button>`; }).join("")}</section>`).join("")
+      : `<section class="clbox"><p class="clempty">Nothing booked in the next two weeks.</p></section>`;
+  }
+  h.innerHTML = `<div class="mkpg clpg ${phone ? "clph" : ""}">${top}<div class="clwrap">${SCH.err ? `<p class="clerr">${esc(SCH.err)}</p>` : ""}${body}${legend}</div><div id="clExtra" class="clextra"></div></div>`;
+  const re = () => calPage(h, S);
+  h.querySelectorAll("[data-clv]").forEach(b => b.onclick = () => { S.v = b.dataset.clv; store.set("ckr:calv", S.v); re(); });
+  h.querySelectorAll("[data-cln]").forEach(b => b.onclick = () => { const k = +b.dataset.cln; if (!k) S.d = today(); else if (v === "day") S.d = addDays(S.d, k); else if (v === "week") S.d = addDays(S.d, 7 * k); else if (v === "list") S.d = addDays(S.d, 14 * k); else { const x = new Date(S.d.slice(0, 8) + "15T12:00"); x.setMonth(x.getMonth() + k); S.d = dayOf(x.toISOString()); } re(); });
+  h.querySelectorAll("[data-clf]").forEach(s => s.onchange = () => { S[s.dataset.clf] = s.value; re(); });
+  h.querySelectorAll("[data-clres]").forEach(b => b.onclick = () => { S.res = b.dataset.clres; re(); });
+  h.querySelectorAll("[data-clday]").forEach(b => b.onclick = () => { S.d = b.dataset.clday; S.v = "day"; store.set("ckr:calv", "day"); re(); });
+  h.querySelectorAll("[data-clnew]").forEach(b => b.onclick = () => openBooking(null, { day: S.d >= today() ? S.d : today(), aircraft_id: v === "week" && S.res !== "gnd" ? S.res : S.ac || undefined }));
+  h.querySelectorAll("[data-clbk]").forEach(b => b.onclick = ev => { ev.stopPropagation(); const bk = list.find(z => z.id === b.dataset.clbk); if (bk) (typeof xRole === "function" && xRole() ? xBooking(bk, re) : openBookingDetail(bk, re)); });
+  const slot = (m) => { m = Math.round(m / 30) * 30; return pad2(Math.floor(m / 60)) + ":" + pad2(m % 60); };
+  h.querySelectorAll(".cltrack.can").forEach(t => t.onclick = ev => { if (ev.target.closest("[data-clbk]")) return; const r = t.getBoundingClientRect(), m = 360 + (ev.clientX - r.left) / r.width * 960, [g, key] = t.dataset.cltrack.split("|"), dd = S.d;
+    if (dd < today()) return; openBooking(null, { day: dd, time: slot(Math.floor(m / 30) * 30), ...(g === "ac" ? { aircraft_id: key } : g === "ins" ? { instructor_id: key } : { kind: "ground" }) }); });
+  h.querySelectorAll(".clwcol.can").forEach(t => t.onclick = ev => { if (ev.target.closest("[data-clbk]")) return; const r = t.getBoundingClientRect(), m = 360 + (ev.clientY - r.top) / r.height * 960, dd = t.dataset.clwday;
+    if (dd < today()) return; openBooking(null, { day: dd, time: slot(Math.floor(m / 30) * 30), ...(S.res === "gnd" ? { kind: "ground" } : { aircraft_id: S.res }) }); });
+  return h.querySelector("#clExtra");
+}
+/* the instructor's own day, side by side with the airplane's, inside New booking */
+async function calBookDay(box, o) {
+  if (!box) return; const d = o.day, ins = o.ins, ac = o.ac; if (!/^\d{4}-\d{2}-\d{2}$/.test(d || "")) { box.innerHTML = ""; return; }
+  const tok = (calBookDay.n = (calBookDay.n || 0) + 1); await calAvail(); let L = []; try { L = (await loadBookings(d, d)).filter(calLive).filter(b => b.id !== o.id); } catch (e) {} if (tok !== calBookDay.n) return;
+  const a0 = 7, a1 = 21, H = 24, y = m => ((Math.max(a0 * 60, Math.min(a1 * 60, m)) - a0 * 60) / 60 * H) + "px", acs = acList(), tail = ac ? (acs.find(z => z.dbId === ac) || {}).tail || "Airplane" : "";
+  const s = /^\d\d:\d\d$/.test(o.time || "") ? +o.time.slice(0, 2) * 60 + +o.time.slice(3) : null, e = s != null && o.len > 0 ? s + Math.round(o.len * 60) : null;
+  const mine = ins ? L.filter(b => b.instructor_id === ins && dayOf(b.starts) === d) : [], plane = ac ? L.filter(b => b.aircraft_id === ac && dayOf(b.starts) === d) : [];
+  const blk = (b, sub) => { const x = calMin(b.starts, d), z = calMin(b.ends, d), col = calCol(b), short = z - x < 90;
+    return `<span class="clbd ${short ? "row" : ""}" style="top:calc(${y(x)} + 1px);height:calc(${y(z)} - ${y(x)} - 2px);background:${col[1]};border-left-color:${col[0]}"><b>${esc(b.kind === "maintenance" ? "Maintenance" : calShort(bkWho(b)) || BK_KIND[b.kind])}</b><span>${esc(calT(x) + "–" + calT(z) + (sub(b) ? " · " + sub(b) : ""))}</span></span>`; };
+  const me = s != null && e != null ? `<span class="clbd new ${e - s < 90 ? "row" : ""}" style="top:calc(${y(s)} + 1px);height:calc(${y(e)} - ${y(s)} - 2px)"><b>This booking</b><span>${esc(calT(s) + "–" + calT(e))}</span></span>` : "";
+  const off = ins ? calOff(ins, d) : [], grid = `<i class="clgrid v" style="--h:${H}px;--o:${(3 - a0 % 3) % 3 * H}px"></i>`;
+  const col = (L2, sub, offs) => `<div class="clbdcol" style="height:${(a1 - a0) * H}px">${offs.map(([x, z]) => z > a0 * 60 && x < a1 * 60 ? `<i class="cloff" style="left:0;right:0;top:${y(x)};height:calc(${y(z)} - ${y(x)})"></i>` : "").join("")}${grid}${L2.map(b => blk(b, sub)).join("")}${me}</div>`;
+  const cols = [ins ? [ins === ME ? `You${mname(ME) ? " (" + mname(ME).split(" ")[0] + ")" : ""}` : calShort(mname(ins)) || "Instructor", col(mine, b => (acs.find(z => z.dbId === b.aircraft_id) || {}).tail || "", off)] : null, ac ? [tail, col(plane, b => b.instructor_id ? calShort(mname(b.instructor_id)).split(" ")[0] : "", [])] : null].filter(Boolean);
+  if (!cols.length) { box.innerHTML = ""; return; }
+  const hrs = mine.filter(b => b.kind !== "maintenance").reduce((t, b) => t + (new Date(b.ends) - new Date(b.starts)) / 36e5, 0), withThis = hrs + (s != null ? +o.len || 0 : 0);
+  const offM = new Uint8Array(1440); off.forEach(([x, z]) => { for (let m = Math.max(0, x); m < Math.min(1440, z); m++) offM[m] = 1; }); let f0 = -1, f1 = -1; for (let m = 0; m < 1440; m++) if (!offM[m]) { if (f0 < 0) f0 = m; f1 = m + 1; }
+  const avTxt = ins && off.length && f0 >= 0 ? `Available ${calT(f0)}–${calT(f1)}` : "";
+  const wd = calDl(d, { weekday: "long" }), clashA = s != null && plane.find(b => calMin(b.starts, d) < e && calMin(b.ends, d) > s), clashI = s != null && mine.find(b => calMin(b.starts, d) < e && calMin(b.ends, d) > s);
+  const offHit = s != null && ins && off.some(([x, z]) => x < e && z > s);
+  box.innerHTML = `<section class="clbdbox"><div class="clbdtop"><b>${ins === ME || !ins ? "Your " + esc(wd) : esc((calShort(mname(ins)) || "Instructor").split(" ")[0]) + "'s " + esc(wd)}</b><p>${[avTxt, ins ? (hrs ? `${fmtH(hrs)} h booked` : "Nothing booked yet") : "", ins && s != null ? `<b>${fmtH(withThis)} h with this one</b>` : ""].filter(Boolean).join(" · ")}</p></div>
+    <div class="clbdhd" style="grid-template-columns:30px repeat(${cols.length},1fr)"><span></span>${cols.map(c => `<span>${esc(c[0])}</span>`).join("")}</div>
+    <div class="clbdgrid" style="grid-template-columns:30px repeat(${cols.length},1fr)"><div>${[...Array(a1 - a0)].map((_, i) => { const hh = a0 + i; return `<span class="${hh % 3 ? "" : "big"}" style="height:${H}px">${use24() ? pad2(hh) : (hh % 12 || 12) + (hh < 12 ? "a" : "p")}</span>`; }).join("")}</div>${cols.map(c => c[1]).join("")}</div>
+    <div class="clbdkey">${ins ? `<span><i class="clhatch"></i>Not available</span>` : ""}<span><i class="cldash"></i>This booking</span></div></section>
+    ${s != null ? (clashA || clashI ? `<p class="clfit bad">Overlaps ${esc(calShort(bkWho(clashA || clashI)) || BK_KIND[(clashA || clashI).kind])} on ${esc(clashA ? tail : ins === ME ? "your schedule" : "the instructor's schedule")} ${esc(calT(calMin((clashA || clashI).starts, d)) + "–" + calT(calMin((clashA || clashI).ends, d)))}</p>` : offHit ? `<p class="clfit warn">${ins === ME ? "You're" : "The instructor is"} marked not available then.</p>` : `<p class="clfit ok">Fits. No overlap for ${esc([tail, ins ? (ins === ME ? "you" : calShort(mname(ins))) : ""].filter(Boolean).join(" or "))}.</p>`) : ""}`;
+}
+function calRefresh() { try { if (typeof mkIOn === "function" && (mkIOn() || (typeof xRole === "function" && xRole()))) return show(); } catch (e) {} renderSchedule(); }
+/* every staff role's Schedule tab is this calendar; the cards under it keep the tools each role had */
+async function mkISched(h) { const ex = await calPage(h, CAL); if (!ex || !h.isConnected) return; const sch = feat("schedule");
+  ex.innerHTML = `${typeof openOfferSlot === "function" && sch && canBook() ? `<section class="mkcard p16 rowsb"><div><p class="mkt15">Offer an Open Slot</p><p class="mkm" style="margin-top:2px">Students can take it first come, first served</p></div><button type="button" class="mkbtn" data-mkoffer>Offer</button></section>` : ""}<section class="mkcard p16 rowsb"><div><p class="mkt15">Time Off</p><p class="mkm" style="margin-top:2px" id="mkSOff">Loading…</p></div><button type="button" class="mkbtn" data-mkoff>Add</button></section>`;
+  { const o = ex.querySelector("[data-mkoffer]"); if (o) o.onclick = () => openOfferSlot({}); }
+  ex.querySelector("[data-mkoff]").onclick = () => mkISub("schedule", "v-schedule", "Time Off", "Schedule", el => { el.innerHTML = `<div id="toBox"></div>`; return renderTimeOffBox(el.firstChild); });
+  loadTimeOff(true).then(T => { const box = ex.querySelector("#mkSOff"); if (!box) return; const mine = (T || []).filter(t => t.user_id === ME && t.ends >= today() && t.status !== "cancelled" && t.status !== "declined").sort((a, b) => a.starts.localeCompare(b.starts)); box.textContent = mine.length ? mine.slice(0, 2).map(t => `${mkShortD(t.starts)}${t.ends > t.starts ? " – " + (t.ends.slice(0, 7) === t.starts.slice(0, 7) ? String(+t.ends.slice(8, 10)) : mkShortD(t.ends)) : ""} · ${t.status || "approved"}`).join(", ") : "Nothing marked"; }).catch(() => {}); }
+async function xSched(h) { const ex = await calPage(h, CAL); if (!ex || !h.isConnected) return;
+  ex.innerHTML = `<div id="xSOpen"></div>${feat("flights") && (caps().office || caps().admin) ? Z.card(`<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div>${Z.t15("Post a Flight")}${Z.m13("A discovery flight or a lesson for someone who called")}</div>${Z.btn("Post", "data-xpost")}</div>`, "16px 18px", 0) : ""}`;
+  const po = ex.querySelector("[data-xpost]"); if (po) po.onclick = () => xOldPage("office", "Post a Flight", () => { OF.tab = "flights"; });
+  if (feat("flights")) { try { if (!OF.flights || !XR.ofAt) await xLoadOffice(); } catch (e) {} if (!h.isConnected) return; const O = (OF.flights || []).filter(f => f.status === "open" && f.day >= today()).sort((a, b) => (a.day + a.start_time).localeCompare(b.day + b.start_time)).slice(0, 5);
+    if (O.length) { const ob = ex.querySelector("#xSOpen"); ob.innerHTML = Z.lcard(Z.lh("Open flights", `<span style="font-size:13px;color:#6B6B70">nobody yet</span>`) + O.map((f, i) => Z.rowx(Z.tt(`${new Date(f.day + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}${f.start_time ? " · " + esc(f.start_time) : ""}`, esc([kindWord(f.kind), f.who, xTail(f.aircraft_id)].filter(Boolean).join(" · ")), 14) + Z.btn("Cancel", `data-xfc="${esc(f.id)}"`), i === 0)).join(""));
+      ob.querySelectorAll("[data-xfc]").forEach(b => b.onclick = async () => { if (!confirm2(b, "Tap again")) return; const { error } = await SB.from("flight_requests").update({ status: "cancelled" }).eq("id", b.dataset.xfc); if (error) return alertMsg(errText(error)); XR.ofAt = 0; xSched(h); }); } else ex.querySelector("#xSOpen").remove(); } else ex.querySelector("#xSOpen").remove(); }
+/*MKCAL-END*/
+
 
 function renderStudentApp() {
   const el = $("#v-stu"); if (!el) return; const v = STU && STU.view;
@@ -17199,10 +17443,11 @@ async function openBooking(b, pre) {
       ${maintOnly ? "" : `<div id="bkInsW">${insEdit ? "" : `<p class="meta bkme" id="bkMe">Instructor: <b>${ins0 === ME ? "you" : ins0 ? esc(mname(ins0)) : "none"}</b> <button type="button" class="linkbtn" id="bkInsCh">Change</button></p>`}
         <label class="meta" id="bkIl" ${insEdit ? "" : "hidden"}>Instructor<select id="bkI" class="f"><option value="">No instructor</option>${teachers.map(m => `<option value="${esc(m.user_id)}" ${ins0 === m.user_id ? "selected" : ""} ${c.office || m.user_id === ME ? "" : "disabled"}>${esc(m.user_id === ME ? m.display_name + " (you)" : m.display_name)}</option>`).join("")}</select></label></div>`}
       <label class="meta">Note (optional)<input id="bkN" maxlength="300" value="${esc(b ? b.notes : "")}"></label>
-      ${!b && !maintOnly ? `<details class="bkrep" id="bkRep"><summary><b>Repeat weekly</b> <span class="meta">same time, on the days you pick</span></summary>
-        <div class="rpdays">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((n, i) => `<label class="rpday"><input type="checkbox" data-rpd="${(i + 1) % 7}"><span>${n}</span></label>`).join("")}</div>
-        <div class="row"><label class="meta">For <select id="rpN" class="f">${[2, 3, 4, 6, 8, 10, 12, 16, 26].map(n => `<option value="${n}" ${n === 8 ? "selected" : ""}>${n} weeks</option>`).join("")}</select></label></div>
-        <div id="rpList" class="rplist"></div></details>` : ""}
+      ${!b && !maintOnly ? `<div class="rp2" id="bkRep"><div class="rp2top"><b>Repeat every week on</b><label class="clsw"><input type="checkbox" id="rpOn" aria-label="Repeat every week"><i></i></label></div>
+        <div id="rpBody" hidden><div class="rp2days">${["M", "T", "W", "T", "F", "S", "S"].map((n, i) => `<label class="rp2d"><input type="checkbox" data-rpd="${(i + 1) % 7}" aria-label="${["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][i]}"><span>${n}</span></label>`).join("")}</div>
+        <label class="meta">Until<input id="rpU" type="date" value="${addDays(d0, 41)}" min="${d0}" max="${addDays(d0, 364)}"></label>
+        <div class="rp2sw" id="rpSwW"><span id="rpSwT">If the airplane is taken, use another free one of the same type</span><label class="clsw"><input type="checkbox" id="rpSw" checked aria-label="Use another airplane of the same type"><i></i></label></div>
+        <div id="rpList"></div></div></div>` : ""}
     </div><p class="meta" id="bkWarn" style="margin:0"></p>`, async () => {
     if (($("#bkK") || {}).value === "rental" && !($("#bkA") || {}).value) throw new Error("A rental needs an airplane. Pick one.");
     // a new checkride runs the checkride check first (warn, the chief's OK, or block, as the school says)
@@ -17228,7 +17473,7 @@ async function openBooking(b, pre) {
     let r = b ? await SB.from("bookings").update(row).eq("id", b.id) : await SB.from("bookings").insert(row);
     if (r.error && /lesson_id|lesson_title|person_id/.test(r.error.message || "")) { delete row.lesson_id; delete row.lesson_title; delete row.person_id; r = b ? await SB.from("bookings").update(row).eq("id", b.id) : await SB.from("bookings").insert(row); }
     if (r.error) throw new Error(/no_double_ac/.test(r.error.message || "") ? "That airplane is already booked then." : /no_double_cfi/.test(r.error.message || "") ? "That instructor is already booked then (here or outside the school)." : /bookings|schema cache|does not exist/i.test(r.error.message || "") ? "The schedule needs the database update (schema.sql)." : errText(r.error));
-    SCH.day = d; if (location.hash === "#schedule") renderSchedule(); }, b ? "Save" : "Book");
+    SCH.day = d; if (location.hash === "#schedule") calRefresh(); }, b ? "Save" : "Book");
   const el2 = $("#shareBody"), sel = $("#bkS"), lenNow = () => $("#bkL").value === "custom" ? +$("#bkLc").value : +$("#bkL").value;
   let NX = null, lenTouched = !!b, lesTouched = false;
   const warn = () => { const a = acs.find(z => z.dbId === $("#bkA").value), w = $("#bkWarn"), d = $("#bkD").value, L = lenNow() || 0, out = [];
@@ -17268,53 +17513,77 @@ async function openBooking(b, pre) {
   $("#bkA").onchange = () => { paint(); warn(); }; { const sS = $("#bkS"); if (sS) sS.addEventListener("change", () => warn()); }
   { const ch = $("#bkInsCh"); if (ch) ch.onclick = () => { $("#bkMe").hidden = true; $("#bkIl").hidden = false; $("#bkI").focus(); }; }
   if (!b) setLen(defLen(k0)); paint(); warn(); fillLessons();
-  /* ---- repeat weekly: every chosen weekday for N weeks at the same time; conflicts show red and are skipped ---- */
-  const RP = { rows: [], seq: 0 }, rpBox = $("#bkRep");
-  function repOn() { return !!(rpBox && rpBox.open && rpBox.querySelector("[data-rpd]:checked")); }
-  function rpDates() { const d = $("#bkD").value, n = +$("#rpN").value || 8, on = [...rpBox.querySelectorAll("[data-rpd]:checked")].map(i => +i.dataset.rpd), out = [];
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return out; for (let i = 0; i < n * 7; i++) { const day = addDays(d, i); if (on.includes(new Date(day + "T12:00").getDay())) out.push(day); } return out; }
+  /* ---- the two steps of New booking: when (with your day beside the airplane's), then who; repeat weekly with a swap to a free airplane of the same type ---- */
+  const RP = { rows: [], seq: 0, pick: {}, show: false }, rpBox = $("#bkRep"), form = el2.querySelector(".bkform");
+  { const lab = id => { const z = $(id); return z ? z.closest("label") : null; }, h3 = el2.querySelector("h3"); if (h3 && !b) h3.textContent = "New booking"; [["#bkA", "Aircraft"], ["#bkL", "Length"]].forEach(([id, t]) => { const l = lab(id); if (l && l.firstChild && l.firstChild.nodeType === 3) l.firstChild.nodeValue = t; });
+    const s1 = document.createElement("div"), s2 = document.createElement("div"); s1.className = "bkstep"; s2.className = "bkstep"; s1.id = "bkS1"; s2.id = "bkS2";
+    [lab("#bkA"), form.querySelector(".bkrow3")].forEach(z => z && s1.appendChild(z)); const day = document.createElement("div"); day.id = "bkDay"; s1.appendChild(day);
+    [lab("#bkK"), $("#bkSl"), $("#bkWl"), $("#bkLesl"), $("#bkInsW"), lab("#bkN"), rpBox].forEach(z => z && s2.appendChild(z)); form.prepend(s2); form.prepend(s1);
+    const sv = $("#dsSave"), nx = document.createElement("button"); nx.className = "btn pri"; nx.id = "bkNext"; nx.type = "button"; nx.textContent = maintOnly ? "Next" : "Next: Student and Instructor"; sv.before(nx);
+    const bk = document.createElement("button"); bk.className = "btn ghost"; bk.type = "button"; bk.id = "bkBack"; bk.textContent = "Back"; sv.after(bk);
+    const step = n => { s1.hidden = n === 2 && !b; s2.hidden = n === 1 && !b; nx.hidden = n === 2 || !!b; sv.hidden = n === 1 && !b; bk.hidden = n === 1 || !!b; $("#bkSum").hidden = n === 1 && !b; $("#dsMsg").textContent = ""; };
+    nx.onclick = () => { const d = $("#bkD").value, t = $("#bkT").value; if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return ($("#dsMsg").textContent = "Pick a day."); if (!/^\d\d:\d\d$/.test(t)) return ($("#dsMsg").textContent = "Pick a start time."); step(2); };
+    bk.onclick = () => step(1); step(1); }
+  const dayPanel = () => calBookDay($("#bkDay"), { day: $("#bkD").value, time: $("#bkT").value, len: lenNow(), ac: $("#bkA").value || null, ins: ($("#bkI") ? $("#bkI").value : ins0) || null, id: b && b.id });
+  ["#bkA", "#bkD", "#bkT", "#bkL", "#bkLc", "#bkI"].forEach(id => { const z = $(id); if (z) z.addEventListener("change", dayPanel); }); dayPanel();
+  function repOn() { return !!(rpBox && $("#rpOn").checked && rpBox.querySelector("[data-rpd]:checked")); }
+  function rpDates() { const d = $("#bkD").value, u = $("#rpU").value, on = [...rpBox.querySelectorAll("[data-rpd]:checked")].map(i => +i.dataset.rpd), out = [];
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return out; const end = /^\d{4}-\d{2}-\d{2}$/.test(u) && u >= d ? (u > addDays(d, 364) ? addDays(d, 364) : u) : addDays(d, 41);
+    for (let day = d; day <= end; day = addDays(day, 1)) if (on.includes(new Date(day + "T12:00").getDay())) out.push(day); return out; }
   async function rpPreview() {
-    if (!rpBox) return; const sb = $("#dsSave"), list = $("#rpList");
-    if (!repOn()) { list.innerHTML = rpBox.open ? `<p class="meta" style="margin:4px 0">Pick at least one day.</p>` : ""; sb.textContent = "Book"; RP.rows = []; return; }
-    const seq = ++RP.seq, t = $("#bkT").value, L = lenNow(), ac = $("#bkA").value || null, ins = $("#bkI") ? $("#bkI").value || null : null, sv = sel ? sel.value : "", sid = sv && !sv.startsWith("p:") ? sv : null;
+    if (!rpBox) return; const sb = $("#dsSave"), list = $("#rpList"); $("#rpBody").hidden = !$("#rpOn").checked;
+    const fam = a => String((a && a.model) || "").replace(/\s*\(.*\)\s*$/, "").replace(/^(\S+\s+\S*?\d+)[A-Z]{0,2}\b.*$/i, "$1").trim().toLowerCase(), base = acs.find(a => a.dbId === $("#bkA").value), same = base && fam(base) ? acs.filter(a => a.dbId !== base.dbId && fam(a) === fam(base)) : [], typ = base ? String(base.model || "").replace(/\s*\(.*\)\s*$/, "").replace(/^(\S+\s+\S*?\d+)[A-Z]{0,2}\b.*$/i, "$1").replace(/^(Cessna|Piper|Diamond|Cirrus|Beechcraft|Beech)\s+/i, "") : "";
+    $("#rpSwW").hidden = !same.length; if (base) $("#rpSwT").textContent = `If ${base.tail} is taken, use another free ${typ || "one of the same type"}`;
+    if (!repOn()) { list.innerHTML = $("#rpOn").checked ? `<p class="meta" style="margin:4px 0">Pick at least one day.</p>` : ""; sb.textContent = "Book"; RP.rows = []; return; }
+    const seq = ++RP.seq, t = $("#bkT").value, L = lenNow(), ac = $("#bkA").value || null, ins = $("#bkI") ? $("#bkI").value || null : null, sv = sel ? sel.value : "", sid = sv && !sv.startsWith("p:") ? sv : null, nm = sv ? ((sel.selectedOptions[0] || {}).textContent || "").split(" ")[0] : "";
     const days = rpDates(); if (!days.length || !/^\d\d:\d\d$/.test(t) || !(L > 0)) { list.innerHTML = ""; return; }
     list.innerHTML = `<p class="meta">Checking ${days.length} dates…</p>`;
-    let have = [];
-    try { const { data, error } = await SB.from("bookings").select("*").eq("school_id", school().id).gte("starts", localIso(addDays(days[0], -1))).lte("starts", localIso(addDays(days[days.length - 1], 1))); if (error) throw error; have = (data || []).filter(z => !["cancelled", "noshow"].includes(z.status)); } catch (e) { have = SCH.list || []; }
-    if (seq !== RP.seq) return;
-    const outB = SCH.out || [];
-    RP.rows = days.map(day => { const s = new Date(day + "T" + t), e = new Date(s.getTime() + L * 36e5);
-      const hit = have.find(z => new Date(z.starts) < e && new Date(z.ends) > s && ((ac && z.aircraft_id === ac) || (ins && z.instructor_id === ins) || (sid && z.student_id === sid)));
-      const away = !hit && ins && outB.find(z => z.user_id === ins && new Date(z.starts) < e && new Date(z.ends) > s);
-      const past = s < new Date();
-      const why = past ? "already passed" : hit ? `${ac && hit.aircraft_id === ac ? (acs.find(a => a.dbId === ac) || {}).tail || "Airplane" : ins && hit.instructor_id === ins ? (ins === ME ? "You're" : (mname(ins) || "Instructor").split(" ")[0]) : "Student"} booked ${hhmm(hit.starts)}–${hhmm(hit.ends)}${bkWho(hit) && !(sid && hit.student_id === sid) ? " (" + bkWho(hit) + ")" : ""}` : away ? `${ins === ME ? "You're" : (mname(ins) || "Instructor").split(" ")[0]} busy outside ${hhmm(away.starts)}–${hhmm(away.ends)}` : "";
-      return { day, s, e, why }; });
-    const bad = RP.rows.filter(r => r.why).length, good = RP.rows.length - bad;
-    list.innerHTML = `<p class="rpsum"><b>${good} to book</b>${bad ? ` · <span class="rpbad">${bad} conflict${bad === 1 ? "" : "s"} in red, skipped</span>` : ""}</p>` + RP.rows.map(r => `<div class="rprow ${r.why ? "bad" : "ok"}" data-rpday="${r.day}"><b>${esc(new Date(r.day + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }))}</b><span>${hhmm(r.s.toISOString())}–${hhmm(r.e.toISOString())}</span><span class="rpwhy">${r.why ? esc(r.why) : "Free"}</span></div>`).join("");
-    sb.textContent = good ? `Book ${good} flight${good === 1 ? "" : "s"}` : "Nothing free to book";
+    let have = []; try { const { data, error } = await SB.from("bookings").select("*").eq("school_id", school().id).gte("starts", localIso(addDays(days[0], -1))).lte("starts", localIso(addDays(days[days.length - 1], 1))); if (error) throw error; have = (data || []).filter(z => !["cancelled", "noshow"].includes(z.status)); } catch (e) { have = SCH.list || []; }
+    if (seq !== RP.seq) return; await calAvail(); try { await loadHolds(); } catch (e) {}
+    const outB = SCH.out || [], OH = settingsOf().openHours || {}, swap = $("#rpSw").checked;
+    const busyAc = (id, s, e) => have.some(z => z.aircraft_id === id && new Date(z.starts) < e && new Date(z.ends) > s) || !!calHeld(id, dayOf(s.toISOString()));
+    RP.rows = days.map(day => { const s = new Date(day + "T" + t), e = new Date(s.getTime() + L * 36e5), sm = s.getHours() * 60 + s.getMinutes(), em = sm + Math.round(L * 60);
+      if (s < new Date()) return { day, s, e, why: "Already passed" };
+      if (OH.on && (OH.closed || []).includes(s.getDay())) return { day, s, e, why: "School closed" };
+      const hitI = ins && have.find(z => z.instructor_id === ins && new Date(z.starts) < e && new Date(z.ends) > s), hitS = sid && have.find(z => z.student_id === sid && new Date(z.starts) < e && new Date(z.ends) > s);
+      if (hitI) return { day, s, e, why: `${ins === ME ? "You have" : (mname(ins) || "Instructor").split(" ")[0] + " has"} ${calShort(bkWho(hitI)) || BK_KIND[hitI.kind]} ${calT(calMin(hitI.starts)) + "–" + calT(calMin(hitI.ends))}`, fix: "Pick another" };
+      if (ins && calOff(ins, day).some(([x, z]) => x < em && z > sm)) return { day, s, e, why: ins === ME ? "You're off then" : (mname(ins) || "Instructor").split(" ")[0] + " is off then", fix: "Pick another" };
+      if (ins && outB.find(z => z.user_id === ins && new Date(z.starts) < e && new Date(z.ends) > s)) return { day, s, e, why: "Busy outside the school" };
+      if (hitS) return { day, s, e, why: `${nm || "Student"} is booked ${calT(calMin(hitS.starts)) + "–" + calT(calMin(hitS.ends))}` };
+      if (ac && busyAc(ac, s, e)) { const hit = have.find(z => z.aircraft_id === ac && new Date(z.starts) < e && new Date(z.ends) > s), why = hit ? `${base ? base.tail : "Airplane"} has ${calShort(bkWho(hit)) || BK_KIND[hit.kind]} ${calT(calMin(hit.starts)) + "–" + calT(calMin(hit.ends))}` : `${base ? base.tail : "Airplane"} is on hold`;
+        const alts = swap ? same.filter(a => !busyAc(a.dbId, s, e)) : []; if (alts.length) { const p = RP.pick[day] && alts.some(a => a.dbId === RP.pick[day]) ? RP.pick[day] : alts[0].dbId; return { day, s, e, why, alts, ac: p, moved: true }; }
+        return { day, s, e, why, fix: "Skip" }; }
+      return { day, s, e, ac }; });
+    const ok = RP.rows.filter(r => !r.why), mv = RP.rows.filter(r => r.moved), bad = RP.rows.filter(r => r.why && !r.moved), fd = d => calDl(d, { weekday: "short", month: "short", day: "numeric" });
+    list.innerHTML = `<section class="rp2card"><div class="rp2head"><b>${RP.rows.length} ${RP.rows.length === 1 ? "flight" : "flights"} · ${esc(calDl(days[0], { month: "short", day: "numeric" }))} to ${esc(calDl(days[days.length - 1], { month: "short", day: "numeric" }))}</b><p><span class="ok">${ok.length} fit</span>${mv.length ? ` · <span class="mv">${mv.length} moved to another ${esc(typ || "airplane")}</span>` : ""}${bad.length ? ` · <span class="bad">${bad.length} need a look</span>` : ""}</p></div>
+      ${[...mv, ...bad].sort((x, y) => x.day.localeCompare(y.day)).map(r => `<div class="rp2r ${r.moved ? "mv" : "bad"}"><i></i><div><div class="rp2rt"><div><b>${esc(fd(r.day))} · ${esc(calT(r.s.getHours() * 60 + r.s.getMinutes()) + "–" + calT(r.e.getHours() * 60 + r.e.getMinutes()))}</b><p>${esc(r.why)}</p></div>${r.fix ? `<span class="rp2fix">${esc(r.fix)}</span>` : ""}</div>
+        ${r.moved ? `<div class="rp2alts"><span>Free ${esc(typ ? typ + "s" : "airplanes")}:</span>${r.alts.map(a => `<button type="button" class="${a.dbId === r.ac ? "on" : ""}" data-rpalt="${r.day}|${esc(a.dbId)}">${esc(a.tail)}</button>`).join("")}</div>` : ""}</div></div>`).join("")}
+      ${ok.length ? `<button type="button" class="rp2okrow" id="rpShow"><span><b>✓</b> ${ok.length} fit${base ? " on " + esc(base.tail) : ""}${ins || nm ? " for " + esc([ins ? (ins === ME ? "you" : calShort(mname(ins)).split(" ")[0]) : "", nm].filter(Boolean).join(" and ")) : ""}</span><span class="meta">${RP.show ? "Hide ▴" : "Show ▾"}</span></button>${RP.show ? `<div class="rp2oks">${ok.map(r => `<span>${esc(fd(r.day))}</span>`).join("")}</div>` : ""}` : ""}</section>`;
+    list.querySelectorAll("[data-rpalt]").forEach(x => x.onclick = () => { const [d, id] = x.dataset.rpalt.split("|"); RP.pick[d] = id; rpPreview(); });
+    { const sh = $("#rpShow"); if (sh) sh.onclick = () => { RP.show = !RP.show; rpPreview(); }; }
+    const n = ok.length + mv.length; sb.textContent = n ? `Book ${n} flight${n === 1 ? "" : "s"}` : "Nothing free to book";
   }
   async function bookRepeat(o) {
-    await rpPreview(); const free = RP.rows.filter(r => !r.why); if (!free.length) throw new Error("Every date conflicts. Change the time, airplane or days.");
+    await rpPreview(); const free = RP.rows.filter(r => !r.why || r.moved); if (!free.length) throw new Error("Every date conflicts. Change the time, airplane or days.");
     const lesT = o.les ? ($("#bkLes").selectedOptions[0] || {}).dataset.t || "" : "", note = cleanTitle($("#bkN").value).slice(0, 300), sb = $("#dsSave"); sb.disabled = true;
     const done = [], failed = [];
     for (const [i, r] of free.entries()) {
       sb.textContent = `Booking ${i + 1} of ${free.length}…`;
-      const row = { school_id: school().id, kind: o.k, aircraft_id: o.ac, instructor_id: o.ins, student_id: o.sid, who: o.sid ? "" : o.pid ? (renters.find(p => p.id === o.pid) || {}).name || o.who : o.who, starts: r.s.toISOString(), ends: r.e.toISOString(), notes: note,
+      const row = { school_id: school().id, kind: o.k, aircraft_id: r.ac || o.ac, instructor_id: o.ins, student_id: o.sid, who: o.sid ? "" : o.pid ? (renters.find(p => p.id === o.pid) || {}).name || o.who : o.who, starts: r.s.toISOString(), ends: r.e.toISOString(), notes: note,
         ...(i === 0 && o.les ? { lesson_id: o.les, lesson_title: lesT.slice(0, 120) } : {}), ...(o.pid ? { person_id: o.pid } : {}) };
       let q = await SB.from("bookings").insert(row);
       if (q.error && /lesson_id|lesson_title|person_id/.test(q.error.message || "")) { delete row.lesson_id; delete row.lesson_title; delete row.person_id; q = await SB.from("bookings").insert(row); }
       if (q.error) { r.why = /no_double_ac/.test(q.error.message || "") ? "Airplane already booked" : /no_double_cfi/.test(q.error.message || "") ? "Instructor already booked" : errText(q.error); failed.push(r); } else done.push(r);
     }
     sb.disabled = false;
-    const fmt = r => new Date(r.day + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
-    const skipped = [...RP.rows.filter(r => r.why && !failed.includes(r)), ...failed];
-    bkToast(`Booked ${done.length} flight${done.length === 1 ? "" : "s"}.${skipped.length ? ` Skipped ${skipped.length}: ${skipped.slice(0, 4).map(r => fmt(r) + " (" + r.why + ")").join("; ")}${skipped.length > 4 ? "…" : ""}` : ""}`);
-    SCH.day = $("#bkD").value; if (location.hash === "#schedule") renderSchedule();
+    const fmt = r => calDl(r.day, { weekday: "short", month: "short", day: "numeric" }), skipped = [...RP.rows.filter(r => r.why && !r.moved && !failed.includes(r)), ...failed], moved = done.filter(r => r.moved).length;
+    bkToast(`Booked ${done.length} flight${done.length === 1 ? "" : "s"}${moved ? ` (${moved} on another airplane)` : ""}.${skipped.length ? ` Skipped ${skipped.length}: ${skipped.slice(0, 4).map(r => fmt(r) + " (" + r.why + ")").join("; ")}${skipped.length > 4 ? "…" : ""}` : ""}`);
+    SCH.day = $("#bkD").value; if (location.hash === "#schedule") { try { show(); } catch (e) { renderSchedule(); } }
   }
   if (rpBox) {
-    rpBox.ontoggle = () => { if (rpBox.open && !rpBox.querySelector("[data-rpd]:checked")) { const wd = new Date(($("#bkD").value || today()) + "T12:00").getDay(), i = rpBox.querySelector(`[data-rpd="${wd}"]`); if (i) i.checked = true; } rpPreview(); };
-    rpBox.querySelectorAll("[data-rpd]").forEach(i => i.onchange = rpPreview); $("#rpN").onchange = rpPreview;
-    ["#bkT", "#bkD", "#bkA", "#bkI", "#bkS", "#bkL", "#bkLc"].forEach(id => { const z = $(id); if (z) z.addEventListener("change", () => { if (rpBox.open) rpPreview(); }); });
+    $("#rpOn").onchange = () => { if ($("#rpOn").checked && !rpBox.querySelector("[data-rpd]:checked")) { const wd = new Date(($("#bkD").value || today()) + "T12:00").getDay(), i = rpBox.querySelector(`[data-rpd="${wd}"]`); if (i) i.checked = true; } rpPreview(); };
+    rpBox.querySelectorAll("[data-rpd]").forEach(i => i.onchange = rpPreview); $("#rpU").onchange = rpPreview; $("#rpSw").onchange = rpPreview;
+    ["#bkT", "#bkD", "#bkA", "#bkI", "#bkS", "#bkL", "#bkLc"].forEach(id => { const z = $(id); if (z) z.addEventListener("change", () => { if ($("#rpOn").checked) rpPreview(); }); });
   }
 }
 function openBookingDetail(b, onDone) {
@@ -17352,10 +17621,10 @@ function openBookingDetail(b, onDone) {
         <label class="meta">Note (optional)<input id="gvN" class="f" maxlength="300" placeholder="e.g. I'm sick. Sam is working on landings."></label>`, async () => {
         const to = [...document.querySelectorAll("#shareBody .featlist input:checked")].map(i => i.value); if (!to.length) throw new Error("Pick at least one instructor.");
         const { error } = await SB.rpc("offer_flight", { p_booking: b.id, p_to: to, p_note: String($("#gvN").value || "").replace(/[<>]/g, "").trim().slice(0, 300) }); if (error) throw new Error(errText(error));
-        bkToast("Asked. You'll get a notice when someone takes it."); if (location.hash === "#schedule") renderSchedule(); }, "Ask"); }; }
+        bkToast("Asked. You'll get a notice when someone takes it."); if (location.hash === "#schedule") calRefresh(); }, "Ask"); }; }
   try { addBookingExtras(b); } catch (e) { console.warn(e); }
   $("#shareDlg").classList.add("on"); const close = () => $("#shareDlg").classList.remove("on"); el.querySelectorAll("[data-close]").forEach(z => z.onclick = close);
-  const after = () => { close(); if (location.hash === "#schedule") renderSchedule(); };
+  const after = () => { close(); if (location.hash === "#schedule") calRefresh(); };
   el.querySelectorAll("[data-brq] [data-bra]").forEach(x => x.onclick = async () => { const box = x.closest("[data-brq]"), note = String(box.querySelector("[data-brn]").value || "").replace(/[<>]/g, "").trim(); if (x.dataset.bra === "counter" && !note) { box.querySelector("[data-brn]").focus(); return alertMsg("Type the other time in the reply."); }
     if (x.dataset.bra === "give" && !confirm1(x)) { x.textContent = "Tap again: cancel my flight"; return; }
     const { error } = await SB.rpc("answer_booking_request", { p_id: box.dataset.brq, p_answer: x.dataset.bra, p_note: note }); if (error) return alertMsg(errText(error)); bkToast("Answered. They've been told."); if (x.dataset.bra === "moved") { close(); openBooking(b); } else after(); });
@@ -17365,7 +17634,7 @@ function openBookingDetail(b, onDone) {
       <label class="meta">For which student<select id="arS" class="f"><option value="">(none)</option>${mine.map(x => `<option value="${esc(x.id)}">${esc(x.name)}${(SCH.ms || {})[x.id] ? " · " + esc(SCH.ms[x.id]) : ""}</option>`).join("")}</select></label>
       <label class="meta">Why (optional)<input id="arN" maxlength="300" placeholder="e.g. Sam needs N172SP for the solo cross-country before Friday"></label>`, async () => {
       const { error } = await SB.rpc("request_booking_change", { p_booking: b.id, p_note: cleanTitle($("#arN").value).slice(0, 300), p_student: $("#arS").value || null }); if (error) throw new Error(/request_booking_change|function/i.test(error.message || "") ? "This needs the database update (schema.sql)." : errText(error));
-      bkToast("Asked. You'll get a notice when they answer."); if (location.hash === "#schedule") renderSchedule(); }, "Send"); }; }
+      bkToast("Asked. You'll get a notice when they answer."); if (location.hash === "#schedule") calRefresh(); }, "Send"); }; }
   { const bl = $("#bkLesson"); if (bl) bl.onclick = () => { $("#shareDlg").classList.remove("on"); openLessonFor(b.student_id, b.lesson_id); }; }
   el.querySelectorAll("[data-bksign]").forEach(x => x.onclick = () => { const fixed = ["review", "ipc", "checkout"].includes(x.dataset.bksign) ? x.dataset.bksign : null, rev = fixed === "review";
     dlgShell(fixed ? `Sign ${fixed === "review" ? "a flight review" : fixed === "ipc" ? "an IPC" : "a checkout"}: ${esc(bkWho(b) || "")}` : `Sign an endorsement: ${esc(bkWho(b) || "")}`, `${fixed ? "" : `<label class="meta">Endorsement<select id="bsK" class="f">${Object.entries(PR_KIND).filter(([k]) => k !== "review").map(([k, [t, c0]]) => `<option value="${k}">${esc(t)}${c0 ? " (" + c0 + ")" : ""}</option>`).join("")}</select></label><label class="meta" id="bsTl" hidden>Name of the endorsement<input id="bsT" class="f" maxlength="80"></label>`}
@@ -17377,7 +17646,7 @@ function openBookingDetail(b, onDone) {
   const ed = $("#bkEdit"); if (ed) ed.onclick = () => openBooking(b);
   { const fb = $("#bkFuel"); if (fb) fb.onclick = () => openFuelLog({ booking_id: b.id, aircraft_id: b.aircraft_id }); }
   { const hb = $("#bkHrs"); if (hb) hb.onclick = () => openMxHours({ booking_id: b.id, aircraft_id: b.aircraft_id, day: dayOf(b.starts), note: b.notes || "" }); }
-  { const lgb = $("#bkLog"); if (lgb) lgb.onclick = () => openLogDetails({ ...b, aircraft: a ? a.tail : "", student: bkWho(b), lesson: b.lesson_title || "" }, () => { if (location.hash === "#schedule") renderSchedule(); }); }
+  { const lgb = $("#bkLog"); if (lgb) lgb.onclick = () => openLogDetails({ ...b, aircraft: a ? a.tail : "", student: bkWho(b), lesson: b.lesson_title || "" }, () => { if (location.hash === "#schedule") calRefresh(); }); }
   if (fixing) [["#fHo", b.hobbs_out], ["#fHi", b.hobbs_in], ["#fTo", b.tach_out], ["#fTi", b.tach_in], ["#fIh", b.instr_hours]].forEach(([k, v]) => { const i = $(k); if (i && v != null) i.value = (+v).toFixed(1); });
   { const ul = async (id, k) => { const z = await lastMeters(b.aircraft_id); const v = z ? z[k] : null; const inp = $(id); if (v != null) { inp.value = (+v).toFixed(1); inp.dispatchEvent(new Event("input")); } else if (k === "tach_in" && a && mxNum((a.mx || {}).tach) != null) inp.value = mxNum(a.mx.tach); else alertMsg("No earlier flight with that number for this airplane."); };
     const h1 = $("#fHoL"), t1 = $("#fToL"); if (h1) h1.onclick = () => ul("#fHo", "hobbs_in"); if (t1) t1.onclick = () => ul("#fTo", "tach_in"); }
@@ -19475,7 +19744,7 @@ async function openOfferSlot(pre) { pre = pre || {}; const c = caps(), acs = acL
     const { data, error } = await SB.rpc("offer_slot", { p_school: school().id, p_starts: s.toISOString(), p_ends: e.toISOString(), p_aircraft: $("#osA").value || null, p_instructor: $("#osI").value || ME, p_kind: $("#osK").value, p_note: clean($("#osN").value, 200) });
     if (error) throw new Error(/offer_slot|function|schema cache/i.test(error.message || "") ? "Open slots need the latest database update (schema.sql)." : errText(error));
     const n = (data || {}).offered || 0; bkToast(n ? `Offered to ${n} student${n === 1 ? "" : "s"}. The first to take it is booked.` : "Posted. No one has asked for more flights yet, so no one was told.");
-    OS = null; if (location.hash === "#schedule") renderSchedule(); else if (location.hash === "#dashboard" || !location.hash) renderOverview(); }, "Offer it");
+    OS = null; if (location.hash === "#schedule") calRefresh(); else if (location.hash === "#dashboard" || !location.hash) renderOverview(); }, "Offer it");
   { const k = $("#osK"), a = $("#osA"); if (k && a) k.onchange = () => { if (k.value === "ground") a.value = ""; else if (!a.value && acs[0]) a.value = acs[0].dbId; }; } }
 // the open slots I offered (or the school's, for the office), with who took them
 let OS = null;
