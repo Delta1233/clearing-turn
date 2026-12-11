@@ -7,7 +7,7 @@
 <script>/* 3.0 look: on by default; ?look=old shows the previous look on this device, ?look=new brings it back */try{var lk=new URLSearchParams(location.search).get("look");if(lk)localStorage.setItem("ct:look3",lk);if(localStorage.getItem("ct:look3")!=="old")document.documentElement.classList.add("v3")}catch(e){document.documentElement.classList.add("v3")}</script>
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#131920" media="(prefers-color-scheme: dark)">
 <script>try{if(JSON.parse(localStorage.getItem("ckr:bigtext")||"false"))document.documentElement.classList.add("bigtext")}catch(e){}</script>
-<script>(function(){try{var t=JSON.parse(localStorage.getItem("ckr:theme")||"null");}catch(e){t=null}if(t!=="light"&&t!=="dark")t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>(function(){try{var t=JSON.parse(localStorage.getItem("ckr:theme")||"null");}catch(e){t=null}t="light";document.documentElement.setAttribute("data-theme",t);})();</script>
 <meta name="description" content="Private pilot mock checkride coach for flight instructors: scenario oral questions, grading, student progress and lesson weather.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -4066,7 +4066,7 @@ body.mk #bellBtn .bellct,body.mk #bellBtn .bcount,body.mk #bellBtn b,body.mk #be
   <button type="button" class="topreq tophelp" id="helpTop" hidden aria-label="Help for this page" title="Help for this page"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17.2h.01"/></svg></button>
   <button type="button" class="themebtn bellbtn" id="bellBtn" hidden aria-label="Notices"></button>
   <button type="button" class="themebtn simplebtn" id="simpleBtn" aria-pressed="false" title="Simple View: tidy lists, fewer extras"></button>
-  <button type="button" class="themebtn" id="themeBtn" aria-label="Switch to night mode"></button>
+  <button type="button" class="themebtn" id="themeBtn" aria-label="Switch to night mode" hidden style="display:none"></button>
   <button type="button" class="modebtn" id="modeBtn" hidden></button>
   <select id="wsSel" class="wssel" hidden aria-label="Workspace: your school or your independent students"></select>
   <a href="#home" class="who" id="who">Choose student</a>
@@ -8619,6 +8619,7 @@ function wnRoles() { if (RENT) return ["all", "renter"]; if (STU) return ["all",
 function wnSeen() { return (ME && store.get("ct:seen:" + ME, "") === NEW_VER) || MYMETA.seenVer === NEW_VER; }
 function wnMark() { if (ME) store.set("ct:seen:" + ME, NEW_VER); store.set("ct:seenVer", NEW_VER); if (MYMETA.seenVer !== NEW_VER) { MYMETA.seenVer = NEW_VER; try { SB && SB.auth.updateUser({ data: { seenVer: NEW_VER } }); } catch (e) {} } }
 function showWhatsNew() {
+  return; // no pop-up about changes: what changed lives on the Help page (New in this version)
   if (!ME || wnSeen()) return; if ((window.__CKR_TEST || navigator.webdriver) && !store.get("ct:wnTest", "")) return; // automated browsers skip it unless a test asks for it
   if (!MYMETA.seenVer && store.get("ct:seenVer", "") === NEW_VER && !store.get("ct:wnTest", "")) { wnMark(); return; } // already read it on this device before 2.2's pop-up
   const rs = wnRoles(), items = WN23.filter(z => rs.includes(z.r) && helpOk(z.n)); if (!items.length) return wnMark();
@@ -11869,7 +11870,7 @@ const SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const MOON = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>`;
 const themeNow = () => document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
 function paintTheme() { const b = $("#themeBtn"); if (!b) return; const d = themeNow() === "dark"; b.innerHTML = (d ? MOON : SUN) + `<span class="tlabel">${d ? "Night" : "Day"}</span>`; b.title = d ? "Night mode is on. Tap for day mode." : "Day mode is on. Tap for night mode."; b.setAttribute("aria-label", d ? "Night mode on; switch to day mode" : "Day mode on; switch to night mode"); }
-function setTheme(t) { document.documentElement.setAttribute("data-theme", t); store.set("ckr:theme", t); paintTheme(); }
+function setTheme(t) { t = "light"; /* the app is drawn light only, so night mode is off for now */ document.documentElement.setAttribute("data-theme", t); store.set("ckr:theme", t); paintTheme(); }
 $("#themeBtn").onclick = () => setTheme(themeNow() === "dark" ? "light" : "dark");
 /* Simple view: the same screens and buttons, without colors, badges and decoration. Each person picks; remembered per account. */
 const simpleKey = () => "ckr:simple:" + (typeof ME !== "undefined" && ME ? ME : "anon");
@@ -12009,7 +12010,7 @@ function openUserMenu() { const b = $("#userBtn"); if (!b) return; if ($("#userM
   const m = document.createElement("div"); m.id = "userMenu"; m.className = "usermenu"; m.setAttribute("role", "menu");
   m.innerHTML = `<div class="umhead"><span class="uav big">${esc(uInit(u.name))}</span><span><b>${esc(u.name || "You")}</b><span class="meta">${esc([u.role, u.where].filter(Boolean).join(" · "))}</span></span></div>
     ${umExtra(u)}<div class="umsec">${item("profile", u.kind === "staff" ? "My profile" : "My info", ICO.person || "")}${u.kind === "staff" ? item("mysettings", "My settings", RICO.gear) : ""}${u.kind === "staff" && tcNeeded() ? item("timecard", "My time card", ICO.clock) : u.kind === "staff" && school() && !caps().admin && (caps().office || caps().maint) && !isLite() ? item("workhrs", "Log my work hours", ICO.clock) : ""}${u.kind === "staff" && school() && (caps().admin || anySet()) ? item("settings", "School settings", RICO.gear) : ""}${u.kind === "staff" ? item("help", "Help", RICO.help) : ""}</div>
-    <div class="umsec"><span class="umk">App settings</span>${u.kind !== "staff" ? `<button type="button" role="menuitem" data-um="cal"><span class="umi">${RICO.cal}</span><span>Calendar sync</span></button>` : ""}${sw("dark", "Night mode", dark)}${sw("simple", "Simple view", simple)}${sw("clock24", "24-hour time", use24())}${sw("bigtext", "Larger text", document.documentElement.classList.contains("bigtext"))}${LANGS.filter(([k]) => k !== "en" && langOffered(k)).length ? `<label class="umlang"><span>Language</span><select id="umLang" class="f notr" aria-label="Language">${LANGS.filter(([k]) => langOffered(k)).map(([k, n]) => `<option value="${k}" ${I18N.lang === k ? "selected" : ""}>${n}${k !== "en" && !(I18N.ok && I18N.ok.has(k)) ? " (not checked yet)" : ""}</option>`).join("")}</select></label>` : ""}</div>
+    <div class="umsec"><span class="umk">App settings</span>${u.kind !== "staff" ? `<button type="button" role="menuitem" data-um="cal"><span class="umi">${RICO.cal}</span><span>Calendar sync</span></button>` : ""}${sw("simple", "Simple view", simple)}${sw("clock24", "24-hour time", use24())}${sw("bigtext", "Larger text", document.documentElement.classList.contains("bigtext"))}${LANGS.filter(([k]) => k !== "en" && langOffered(k)).length ? `<label class="umlang"><span>Language</span><select id="umLang" class="f notr" aria-label="Language">${LANGS.filter(([k]) => langOffered(k)).map(([k, n]) => `<option value="${k}" ${I18N.lang === k ? "selected" : ""}>${n}${k !== "en" && !(I18N.ok && I18N.ok.has(k)) ? " (not checked yet)" : ""}</option>`).join("")}</select></label>` : ""}</div>
     <div class="umsec">${item("out", "Sign out", RICO.out)}</div>`;
   document.body.appendChild(m); const r = b.getBoundingClientRect(); m.style.top = Math.round(r.bottom + 8) + "px"; m.style.right = Math.max(8, Math.round(innerWidth - r.right)) + "px";
   b.setAttribute("aria-expanded", "true");
@@ -12038,7 +12039,7 @@ setInterval(paintUser, 800); setTimeout(paintUser, 50);
 $("#bellBtn").onclick = () => openInbox();
 loadSimple();
 // follow the phone's setting live, but only until a mode has been picked here
-try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => { if (!store.get("ckr:theme", null)) { document.documentElement.setAttribute("data-theme", e.matches ? "dark" : "light"); paintTheme(); } }); } catch (e) {}
+try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => { /* light only */ }); } catch (e) {}
 paintTheme();
 /* ---------- routing & wiring ---------- */
 /* =====================================================================================
