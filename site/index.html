@@ -4006,6 +4006,7 @@ html body #trainBody .card:not(.lpz) .panel,html body #trainBody .card:not(.lpz)
 .irq{margin:12px 0 0}.irq>div{display:flex;justify-content:space-between}.irq b{font-size:14px}.irq>div span{font-size:13px;color:#6B6B70}.irq i{display:block;height:6px;border-radius:999px;background:#F0EFEC;margin:6px 0 4px;overflow:hidden}.irq i u{display:block;height:100%;background:#17171A;border-radius:999px}.irq .mkm{font-size:12.5px}
 .irlink{display:block;margin-top:12px;border:0;background:none;padding:0;font:600 13.5px Inter,system-ui,sans-serif;color:#3730A3;cursor:pointer;min-height:36px;text-align:left}.irarch{display:block;width:100%;border:0;background:none;color:#B91C1C;font:500 14px Inter,system-ui,sans-serif;min-height:44px;cursor:pointer}
 html body header.top.top.top #searchTop#searchTop{margin-right:8px!important}
+.idck{width:24px;height:24px;flex:none;border-radius:50%;border:1.5px solid #C9C8C3;display:grid;place-items:center;font:700 13px Inter,system-ui,sans-serif;color:#fff}.idck.on{background:#1F7A4D;border-color:#1F7A4D}
 /*MKCALCSS-END*/
 /*MKCSS-START*/
 /* The five-page design (student and instructor): built straight from the approved mockups */
@@ -8502,10 +8503,31 @@ function lpzFinish0(x, y, plan, l, r, flt, isU) { const pl = isU ? (l.tplan || l
 /* Close Out: one screen after a flight. Hobbs and tach (out filled from the last flight), flight and ground instruction, landings,
    a photo of the meters, the logbook details. It goes to the office for billing and fills the lesson, so nobody types it twice. */
 /* the instructor's booking sheet, as designed: close it out, open the lesson, move it, message the student, cancel */
+/* a discovery flight, as a lesson: what to cover, notes, close out, then the follow-up or starting them as a student */
+async function mkIDiscovery(b) { const nm = b.who || "Your guest", fn = mkFirst(nm), a = acList().find(z => z.dbId === b.aircraft_id), key = "ckr:disc:" + b.id, T = store.get(key, {});
+  const sub = esc([nm, new Date(b.starts).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }), `${hhmm(b.starts)} – ${hhmm(b.ends)}`, a ? a.tail : ""].filter(Boolean).join(" · "));
+  const ITEMS = [["walk", "Walk around the airplane together", "What each part does, in plain words"], ["cockpit", "The controls and instruments", "Yoke, rudder, throttle, the six instruments"], ["takeoff", "Takeoff, hands on together", "You fly, they follow along"], ["fly", "Let them fly", "Climbs, turns, level off"], ["view", "Show them the area", "Landmarks, the airport from above"], ["land", "Landing and a short debrief", "What they did well, what lessons look like"]];
+  const go = () => cpSub("dashboard", "v-dashboard", "Discovery Flight", "Today", async el => {
+    let p = null; try { const { data } = await SB.from("prospects").select("*").eq("school_id", school().id); p = (data || []).find(z => String(z.name || "").toLowerCase() === nm.toLowerCase()) || null; } catch (e) {}
+    const done = b.status === "done", over = Date.parse(b.ends) < Date.now(), n = ITEMS.filter(([k]) => T[k]).length;
+    el.innerHTML = `${p && (p.phone || p.email) ? Z.card(Z.kv("Phone", p.phone ? `<a href="${esc(telHref(p.phone))}">${esc(p.phone)}</a>` : "–", true) + Z.kv("Email", esc(p.email || "–")) + (p.goal || p.interest ? Z.kv("Interested in", esc(p.goal || p.interest)) : ""), "4px 18px", 12) : ""}
+      <div class="lpzhead" style="background:#fff;border:1px solid #E7E6E2;border-radius:16px;padding:12px 16px;margin:0 0 12px;display:flex;justify-content:space-between"><b style="font-size:13.5px">What to cover</b><span class="mkm">${n} of ${ITEMS.length}</span></div>
+      ${Z.lcard(ITEMS.map(([k, t, s2], i) => Z.rowx(`<span class="idck ${T[k] ? "on" : ""}">${T[k] ? "✓" : ""}</span>` + Z.tt(esc(t), esc(s2), 14.5), i === 0, null, `data-idk="${k}" class="rrtap"`)).join(""))}
+      ${p ? Z.card(Z.k13(`Notes about ${esc(fn)} (the office sees them)`) + `<textarea id="idN" rows="3" maxlength="1000" placeholder="e.g. Loved it. Wants to start in January, weekends only." style="width:100%;box-sizing:border-box;border:1px solid #E5E4E0;border-radius:12px;padding:10px 12px;font:15px Inter,system-ui,sans-serif;margin-top:8px">${esc(p.note || "")}</textarea>`, "14px 16px", 12) : ""}
+      ${done ? Z.card(Z.m13(`Closed out${b.hobbs_in != null ? ` · Hobbs ${(+b.hobbs_out).toFixed(1)} → ${(+b.hobbs_in).toFixed(1)}` : ""}.`), "14px 16px", 12) : Z.main(over ? "Close Out the Flight" : "Close Out After the Flight", "data-idco")}
+      ${p ? Z.lcard((p.fu_token ? Z.tool("chat", "Send the follow-up link", `${esc(fn)} says what they'd like next`, true, "data-idf") : "") + (!p.student_id && (p.instructor === ME || caps().office) ? Z.tool("person", `Start ${esc(fn)} as a student`, "Adds them to your students", !p.fu_token, "data-ids") : ""), "") : ""}`;
+    el.querySelectorAll("[data-idk]").forEach(r => r.onclick = () => { const k = r.dataset.idk; T[k] = !T[k]; store.set(key, T); go(); });
+    { const t = el.querySelector("#idN"); if (t) t.onchange = async () => { const { error } = await SB.from("prospects").update({ note: clean(t.value, 1000) }).eq("id", p.id); if (error) alertMsg(errText(error)); else bkToast("Saved."); }; }
+    { const c = el.querySelector("[data-idco]"); if (c) c.onclick = () => closeOut(b, { then: () => { b.status = "done"; go(); }, full: () => openBookingDetail(b, null, "full") }); }
+    { const f = el.querySelector("[data-idf]"); if (f) f.onclick = async () => { try { await navigator.clipboard.writeText(fuLink(p)); bkToast(`Link copied. Text it to ${fn}.`); } catch (e) { alertMsg(fuLink(p)); } }; }
+    { const st = el.querySelector("[data-ids]"); if (st) st.onclick = async () => { if (!confirm1(st)) { bkToast(`Tap again to add ${fn} as your student.`); return; } const { data, error } = await SB.rpc("convert_prospect", { p_id: p.id, p_instructor: ME }); if (error) return alertMsg(errText(error)); try { await loadStudents(); } catch (e) {} bkToast(`${fn} is your student.`); if (data) openStudent(data, "student"); }; } }, sub);
+  go(); }
 async function mkIBooking(b, onDone, full) { const nm = b.who || ((STUDENTS || []).find(z => z.id === b.student_id) || {}).name || ((DIR.list || []).find(p => p.id === b.person_id) || {}).name || "", a = acList().find(z => z.dbId === b.aircraft_id), over = Date.parse(b.ends) < Date.now(), done = b.status === "done", code = mkCode(b), fn = mkFirst(nm) || "them";
   const title = `${BK_KIND[b.kind] || "Booking"}${nm ? ": " + nm : ""}`, sub = esc([new Date(b.starts).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }), `${hhmm(b.starts)} – ${hhmm(b.ends)}`, a ? a.tail : "", code !== BK_KIND[b.kind] ? code : ""].filter(Boolean).join(" · "));
   const canEd = b.instructor_id === ME || caps().office || caps().admin, row = (k, t, s2, i) => Z.rowx(Z.tt(esc(t), esc(s2 || ""), 14.5) + Z.chev(), i === 0, null, `data-ibk="${k}" class="rrtap"`), R = [];
   if (b.student_id && (b.lesson_id || b.lesson_title)) R.push(["lesson", "Open the lesson", `${done ? "" : "Grade "}${b.lesson_title || code || "the lesson"}`]);
+  else if (b.kind === "discovery") R.push(["disc", "Open the lesson", "What to cover, notes and the follow-up"]);
+  else if (b.student_id) R.push(["stu", "Open the lesson", "The student's training plan"]);
   if (canEd && !done) R.push(["move", "Move it", `Pick a new time${nm ? "; " + fn + " is told" : ""}`]);
   if (b.student_id) R.push(["msg", `Message ${fn}`, ""]);
   if (canEd && !done) R.push(["cancel", "No-show or cancel", "Fees follow your rules"]); if (canEd && done) R.push(["fix", "Change the close-out", "Hobbs, tach, ground and landings"]);
@@ -8513,6 +8535,7 @@ async function mkIBooking(b, onDone, full) { const nm = b.who || ((STUDENTS || [
   const co = box.querySelector("[data-ibco]"); if (co) co.onclick = () => { Z.closeSheet(); closeOut(b, { then: onDone, full }); };
   box.querySelectorAll("[data-ibk]").forEach(r => r.onclick = async () => { const k = r.dataset.ibk; Z.closeSheet();
     if (k === "lesson") { openStudent(b.student_id, "training"); setTimeout(() => { if (b.lesson_id) { PLAN_OPEN = { kind: "L", id: b.lesson_id }; renderTraining(); scrollTo(0, 0); } }, 900); return; }
+    if (k === "disc") return mkIDiscovery(b); if (k === "stu") return openStudent(b.student_id, "training");
     if (k === "move" || k === "cancel") return full();
     if (k === "fix") return closeOut(b, { then: onDone, full });
     if (k === "msg") { let us = []; try { const { data } = await SB.from("student_accounts").select("user_id").eq("student_id", b.student_id); us = (data || []).map(z => z.user_id); } catch (e) {} if (!us.length) return alertMsg(`${fn} hasn't joined the app yet, so a message can't reach them. Call or text instead.`);
@@ -13727,7 +13750,7 @@ async function mkIToday(h) { const me = (MEMBERS || []).find(m => m.user_id === 
       ${t ? `<p style="font-size:15px;line-height:1.4">${ci > 0 && ci < 10 ? `<b>${esc(t.slice(0, ci + 1))}</b>${esc(t.slice(ci + 1))}` : esc(t)}</p>` : ""}
       ${pn && pn.text ? `<div class="mknote" style="padding:10px 12px;font-size:14px;line-height:1.45"><b style="font-size:13px">Your note to ${esc(mkFirst(who))}:</b> ${esc(pn.text)}</div>` : ""}
       <button type="button" class="mkmain" data-mkstart>${lessonish || b.student_id || ["lesson", "ground", "checkride", "solo", "discovery", "checkout"].includes(b.kind) ? "Open Lesson" : "Open Booking"}</button>${x ? `<button type="button" class="mklink" data-mkopen>Open ${esc(mkFirst(who))}'s page</button>` : ""}`;
-    box.querySelector("[data-mkstart]").onclick = () => { if (lessonish && b.lesson_id) openLessonFor(b.student_id, b.lesson_id); else if (lessonish) resumeLesson(b.student_id); else if (b.student_id) openStudent(b.student_id, "training"); else openBookingDetail(b); };
+    box.querySelector("[data-mkstart]").onclick = () => { if (lessonish && b.lesson_id) openLessonFor(b.student_id, b.lesson_id); else if (lessonish) resumeLesson(b.student_id); else if (b.student_id) openStudent(b.student_id, "training"); else if (b.kind === "discovery") mkIDiscovery(b); else openBookingDetail(b); };
     const op = box.querySelector("[data-mkopen]"); if (op) op.onclick = () => openStudent(b.student_id, "student"); })().catch(() => {});
   /* students: active, due for a flight */
   mkIRowsLoad().then(R => { if (!h.isConnected) return; const mine = R.filter(r => mkMine(r.x) || soloCfi()), act = mine.filter(r => !r.h), due = act.filter(r => r.s && (r.d == null || r.d > 14) && !r.nb).sort((a, b) => (b.d ?? 9999) - (a.d ?? 9999));

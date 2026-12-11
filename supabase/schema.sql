@@ -11296,3 +11296,14 @@ begin
   end if;
 end $$;
 revoke all on function public.charge_booking(uuid) from public, anon, authenticated;
+-- a discovery flight's instructor can see and follow up the prospect it's for (matched by name, only when nobody has them yet)
+create or replace function public.discovery_claims_prospect() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.kind = 'discovery' and new.instructor_id is not null and coalesce(new.who, '') <> '' then
+    update prospects set instructor = new.instructor_id where school_id = new.school_id and instructor is null and lower(name) = lower(new.who);
+  end if; return new;
+end $$;
+drop trigger if exists bookings_discovery_prospect on public.bookings;
+create trigger bookings_discovery_prospect after insert or update of instructor_id, who on public.bookings for each row execute function public.discovery_claims_prospect();
+update prospects p set instructor = b.instructor_id from bookings b where b.kind = 'discovery' and b.instructor_id is not null and b.school_id = p.school_id and p.instructor is null and lower(p.name) = lower(coalesce(b.who, ''));
