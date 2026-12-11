@@ -3813,7 +3813,7 @@ body.mki .zpg textarea, #zSheet textarea { background: #fff !important; }
 .clpg.clph .clseg{flex:1;padding:2px;font-size:12.5px}.clpg.clph .clseg button{flex:1;padding:5px 0}
 .clpg .clpsel{padding:6px 9px;font-size:12.5px}.clpg .clpsel b{font-weight:600}
 .clpg.clph .clbox{margin-top:10px;border-radius:12px}
-.clpg.clph .clboard{min-width:900px}.clpg.clph .clcorner,.clpg.clph .clname{width:110px}
+.clpg.clph .clboard{min-width:900px}.clpg.clph .clcorner,.clpg.clph .clname{width:124px}
 .clpg.clph .cllegend{gap:10px;font-size:11px}
 /* New booking: your day beside the airplane's */
 .clbdbox{background:#fff;border:1px solid #E7E6E3;border-radius:12px;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:#17171A;margin-top:4px}
@@ -3868,6 +3868,20 @@ body.mki #userMenu .uav.big{background:#E3F2EA!important;color:#1F5E3E!important
 #userMenu .umlang select{width:auto;min-width:0;max-width:170px;height:36px;padding:0 30px 0 14px;border:1px solid #E7E6E3!important;border-radius:999px;background:#fff;font:600 13px Inter,system-ui,sans-serif;color:#17171A}
 @media (max-width:699px){#userMenu.usermenu{left:8px!important;right:8px!important;top:auto!important;bottom:8px;width:auto;max-height:calc(100vh - 24px);border-radius:20px;padding:10px 10px 14px}
   #umScrim{position:fixed;inset:0;background:rgba(23,23,26,.35);z-index:999}}
+/* phones: room to tap. Buttons at least 40 px tall, links 44, and 8 px between things you can tap */
+@media (max-width:699px){
+  .clpg .clprow{gap:8px;margin-top:10px}.clpg .clprow+.clprow{margin-top:8px}
+  .clpg.clph .clnav{flex:none}.clpg.clph .clnav button{min-height:42px;min-width:44px;padding:0 14px;font-size:14px}
+  .clpg.clph .clpsel{flex:1;justify-content:space-between;min-height:42px;box-sizing:border-box;padding:0 14px;font-size:14px}
+  .clpg.clph .clseg{flex:1;padding:3px}.clpg.clph .clseg button{min-height:36px;font-size:14px}
+  .clpg.clph .clnew{min-height:42px;padding:0 16px;font-size:14px}
+  body.mk .mkpg button[style*="height:36px;padding:0 14px;border-radius:999px"]{height:auto!important;min-height:40px}
+  body.mk .mkpg button[style*="align-self:center;font-size:14px"]{min-height:44px;padding:10px 14px!important}
+  body.mk .mkback{min-height:44px;display:inline-flex;align-items:center;padding-right:14px}
+  body.mk .mkchip{min-height:40px}body.mk .mkchipr{gap:8px!important}
+  body.mk .mkpg [role=tablist]>button{min-height:38px}
+  #userMenu .umsec [data-um]{min-height:50px}
+}
 /*MKCALCSS-END*/
 /*MKCSS-START*/
 /* The five-page design (student and instructor): built straight from the approved mockups */
@@ -13439,7 +13453,7 @@ async function mkIToday(h) { const me = (MEMBERS || []).find(m => m.user_id === 
   paintNeeds(); h._paint = paintNeeds; let sig = "", n = 0; const tick = setInterval(() => { const bx = document.getElementById("dashAlerts"), s2 = bx ? bx.innerHTML.length + ":" + bx.textContent.length : ""; if (!h.isConnected || ++n > 30) return clearInterval(tick); if (s2 !== sig) { sig = s2; paintNeeds(); } }, 700); }
 /* the dashboard's alerts (built elsewhere), as rows in the mockup's style */
 function mkBxItems(bx) { const L = []; if (!bx) return L;
-  bx.querySelectorAll(".mxw, .bknag, .remind").forEach(r => { if (r.parentElement.closest(".mxw, .bknag, .remind") || r.closest("[hidden]")) return; const txt = r.textContent.replace(/\s+/g, " ").trim(); if (!txt) return;
+  bx.querySelectorAll(".mxw, .bknag, .remind").forEach(r => { if (r.parentElement.closest(".mxw, .bknag, .remind") || r.closest("[hidden]")) return; const words = el => Array.from(el.childNodes).map(n => n.nodeType === 3 ? n.textContent : n.nodeType === 1 && !n.matches("script, style") ? words(n) : "").join(" "), txt = words(r).replace(/\s+/g, " ").replace(/\s+([.,:;!?)])/g, "$1").replace(/\(\s+/g, "(").trim(); if (!txt) return;
     const act = r.querySelector("button:not([disabled]), a[href]"), go = act ? () => act.click() : /^N\w+[:\s]/.test(txt) ? () => { location.hash = "aircraft"; } : null; let m;
     if ((m = /^(N\w+): it's ([\d.]+) hours from its ([\w-]+)(?: \(about ([\d.]+) h a day lately\))?\.?\s*(.*)$/.exec(txt))) {
       const days = m[4] && +m[4] > 0 ? Math.max(1, Math.round(+m[2] / +m[4])) : 0; L.push({ t: `${m[1]}: ${m[2]} h to its ${m[3]}`, sub: days ? `About ${days} day${days === 1 ? "" : "s"} of flying` : "", c: "amber", ic: "plane", go });
@@ -13447,7 +13461,9 @@ function mkBxItems(bx) { const L = []; if (!bx) return L;
       return; }
     if ((m = /^Student logbook:\s*(.+?) \((\d+)\) added flights? to check\.?/i.exec(txt))) { L.push({ t: `Check ${mkFirst(m[1])}'s added flight${+m[2] === 1 ? "" : "s"}`, sub: `${m[2]} flight${+m[2] === 1 ? "" : "s"} they logged`, c: "grey", ic: "pulse", go }); return; }
     if ((m = /^(N\w+): (annual|100-hour|transponder|ELT|pitot-static|VOR)[^.]*? due ([\d/-]+)\.?$/i.exec(txt))) { const dt = new Date(m[3]); L.push({ t: `${m[1]}: ${m[2]} due ${isNaN(dt) ? m[3] : dt.toLocaleDateString(undefined, { month: "short", day: "numeric" })}`, sub: isNaN(dt) ? "" : `${Math.max(0, mkDaysTo(dt.toISOString()))} days left`, c: "amber", ic: "plane", go }); return; }
-    const i = txt.search(/[.!?:](\s|$)/); let t = txt, sub = ""; if (i > 0 && i < txt.length - 2) { t = txt.slice(0, i); sub = txt.slice(i + 1).trim(); }
+    { const hb = r.querySelector(":scope > b, :scope > strong"); if (hb && !/^N\w+[:\s]/.test(txt)) { const rest = [...r.children].filter(c => c !== hb && !c.matches("button")), sub = rest.length ? words(rest[0]).replace(/\s+/g, " ").replace(/\s+([.,:;!?)])/g, "$1").trim() : ""; const act0 = r.querySelector("button:not([disabled]), a[href]");
+      const hp = hb.textContent.replace(/\s+/g, " ").trim().split(" · "); L.push({ t: hp[0].slice(0, 70), sub: hp[1] ? hp[1].slice(0, 80) : (sub.length > 52 ? sub.slice(0, 50).replace(/\s+\S*$/, "") + "…" : sub), c: r.classList.contains("red") ? "amber" : "grey", ic: /hold/i.test(txt) ? "lock" : /record|medical|document|review/i.test(txt) ? "file" : "warn", go: act0 ? () => act0.click() : null }); return; } }
+    let i = txt.search(/[.!?:](\s|$)/), t = txt, sub = "", w = 1; { const d = txt.indexOf(" · "); if (d > 0 && (i < 0 || d < i)) { i = d; w = 3; } } if (i > 0 && i < txt.length - 2) { t = txt.slice(0, i); sub = txt.slice(i + w).trim(); } if (sub.length > 60) sub = sub.slice(0, 58).replace(/\s+\S*$/, "") + "…";
     L.push({ t: t.slice(0, 90), sub: sub.slice(0, 120), c: r.classList.contains("red") ? "amber" : "grey", ic: /^N\w+/.test(txt) ? "plane" : /hold/i.test(txt) ? "lock" : /record|medical|review/i.test(txt) ? "file" : "warn", go }); });
   return L; }
 /* ---------- Schedule ---------- */
@@ -15211,7 +15227,7 @@ async function calPage(h, S) {
   const fKind = sel("kind", "Type", S.kind, [["", "All"], ...Object.keys(BK_KIND).map(k => [k, BK_KIND[k]])]);
   const chips = v === "week" ? `<span class="clflab">Aircraft and rooms</span>${[...acs.slice(0, phone ? 0 : 5).map(a => [a.dbId, a.tail]), ...(phone ? [] : [["gnd", "Ground"]])].map(([k, t]) => `<button type="button" class="clchip ${S.res === k ? "on" : ""}" data-clres="${esc(k)}">${esc(t)}</button>`).join("")}${sel("res", phone ? "" : "", S.res, [...acs.map(a => [a.dbId, a.tail]), ["gnd", "Ground and sim"]]).replace('class="clflt"', `class="clflt clres ${phone || acs.length > 5 ? "" : "clhide"}"`)}` : "";
   const filters = phone ? "" : `<div class="clfrow">${v === "week" ? chips + `<span class="clgrow"></span>` + fIns + fKind : (v === "day" ? fAc : v === "month" ? fAc : fAc) + fIns + fKind}</div>`;
-  const top = phone ? `<div class="clhead"><div><h1 class="clh1">Schedule</h1><p class="clsub">${esc(sub)}</p></div>${newB}</div><div class="clprow">${nav}${seg}${v === "week" ? sel("res", "", S.res, [...acs.map(a => [a.dbId, a.tail]), ["gnd", "Ground"]]).replace('class="clflt"', 'class="clflt clpsel"') : v === "list" ? "" : sel("ac", "", S.ac, [["", "All aircraft"], ...acs.map(a => [a.dbId, a.tail])]).replace('class="clflt"', 'class="clflt clpsel"')}</div>`
+  const top = phone ? `<div class="clhead"><div><h1 class="clh1">Schedule</h1><p class="clsub">${esc(sub)}</p></div>${newB}</div><div class="clprow">${nav}${v === "week" ? sel("res", "", S.res, [...acs.map(a => [a.dbId, a.tail]), ["gnd", "Ground"]]).replace('class="clflt"', 'class="clflt clpsel"') : v === "list" ? "" : sel("ac", "", S.ac, [["", "All aircraft"], ...acs.map(a => [a.dbId, a.tail])]).replace('class="clflt"', 'class="clflt clpsel"')}</div><div class="clprow">${seg}</div>`
     : `<div class="clhead"><div><h1 class="clh1">Schedule</h1><p class="clsub">${esc(sub)}</p></div><div class="clctl">${nav}${seg}${newB}</div></div>${filters}`;
   const card = (b, o) => { const col = calCol(b), mt = b.kind === "maintenance", who = mt ? "Maintenance" : calShort(bkWho(b)) || BK_KIND[b.kind] || "", a = calMin(b.starts), e = calMin(b.ends);
     const tail = b.aircraft_id ? (acs.find(z => z.dbId === b.aircraft_id) || {}).tail || "" : "", ins = b.instructor_id ? calShort(mname(b.instructor_id)) : "";
