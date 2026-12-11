@@ -10515,3 +10515,439 @@ begin
   return out;
 end $$;
 revoke all on function public.holds_of(uuid, uuid) from public, anon, authenticated;
+-- =====================================================================================
+-- Part 100: billing makes an invoice; a payment makes a receipt.
+--  * Billing a flight or a stand-alone charge (Bill Someone) makes a numbered invoice. If it's already paid
+--    (at the desk), the invoice is made and marked paid at once.
+--  * Receipts are only for payments. The old "bill receipt" RPC now makes the invoice instead, so screens that
+--    still call it keep working. Bill receipts made before this stay in the database, marked as older copies.
+-- =====================================================================================
+alter table public.invoices add column if not exists charge_id uuid references public.charges(id) on delete set null;
+create unique index if not exists invoices_one_per_charge on public.invoices (charge_id) where charge_id is not null and status <> 'void';
+alter table public.receipts add column if not exists legacy boolean not null default false;
+update public.receipts set legacy = true where kind = 'bill' and not legacy;
+
+-- one invoice for a charge that isn't part of a flight (a fee, supplies, a headset)
+create or replace function public.invoice_charge_int(p_charge uuid, p_send boolean) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare c charges; S jsonb; n int; d int; nm text; iid uuid; inv invoices; u uuid; sp record;
+begin
+  select * into c from charges where id = p_charge; if not found or c.voided or c.booking_id is not null then return null; end if;
+  if c.amount <= 0.005 then return null; end if;
+  S := coalesce((select settings from schools where id = c.school_id), '{}'::jsonb);
+  if coalesce(S->'invoices'->>'on', 'on') = 'off' then return null; end if;
+  select id into iid from invoices where charge_id = p_charge and status <> 'void';
+  if iid is not null then perform public.refresh_invoices(c.student_id); return iid; end if;
+  perform pg_advisory_xact_lock(hashtext('inv:' || c.school_id::text));
+  n := coalesce((select max(number) from invoices where school_id = c.school_id), coalesce(nullif(S->'invoices'->>'start', '')::int, 1000)) + 1;
+  d := least(greatest(coalesce(nullif(S->'invoices'->>'due', '')::int, 7), 0), 90);
+  nm := coalesce((select name from people where student_id = c.student_id limit 1), (select name from students where id = c.student_id), '');
+  insert into invoices (school_id, number, student_id, charge_id, issued, due, total, amount_due, lines, bill_to, about)
+    values (c.school_id, n, c.student_id, c.id, c.day, c.day + d, round(c.amount, 2), round(c.amount, 2),
+      jsonb_build_array(jsonb_build_object('d', c.description, 'q', c.qty, 'r', c.rate, 'a', c.amount)), left(nm, 120), left(c.description, 160))
+    returning * into inv;
+  perform public.refresh_invoices(c.student_id);
+  select * into inv from invoices where id = inv.id;
+  if p_send and inv.status = 'open' then
+    for u in select * from public.account_users(c.student_id) loop
+      insert into notifications (school_id, user_id, kind, title, body, ref) values (c.school_id, u, 'money', 'Invoice ' || inv.number || ': $' || to_char(inv.amount_due, 'FM999999990.00') || ' due ' || to_char(inv.due, 'Mon DD'), inv.about, jsonb_build_object('invoice', inv.id, 'student', c.student_id));
+      insert into invoice_outbox (school_id, invoice_id, to_user) values (c.school_id, inv.id, u);
+    end loop;
+    if coalesce(S->'invoices'->>'sponsor', 'on') <> 'off' then
+      for sp in select s.user_id, s.email from sponsor_links l join sponsors s on s.id = l.sponsor_id where l.student_id = c.student_id and coalesce((l.show->>'bills')::boolean, true) loop
+        if sp.user_id is not null then perform public.notify(c.school_id, sp.user_id, 'money', 'Invoice ' || inv.number || ' for ' || coalesce(nullif(nm, ''), 'your student') || ': $' || to_char(inv.amount_due, 'FM999999990.00'), inv.about, jsonb_build_object('invoice', inv.id, 'student', c.student_id)); end if;
+        insert into invoice_outbox (school_id, invoice_id, to_user, to_email) values (c.school_id, inv.id, sp.user_id, coalesce(sp.email, ''));
+      end loop;
+    end if;
+  end if;
+  return inv.id;
+end $$;
+revoke all on function public.invoice_charge_int(uuid, boolean) from public, anon, authenticated;
+
+-- the old "bill receipt" call: now makes (or returns) the invoice. Returns the invoice id.
+create or replace function public.issue_bill_receipt(p_booking uuid, p_charge uuid) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare sc uuid;
+begin
+  if p_booking is not null then
+    select school_id into sc from bookings where id = p_booking; if sc is null then raise exception 'No such flight'; end if;
+    if not public.is_billing(sc) then raise exception 'Not allowed'; end if;
+    return public.invoice_booking_int(p_booking, true);
+  end if;
+  select school_id into sc from charges where id = p_charge; if sc is null then raise exception 'No such charge'; end if;
+  if not public.is_billing(sc) then raise exception 'Not allowed'; end if;
+  return public.invoice_charge_int(p_charge, true);
+end $$;
+revoke all on function public.issue_bill_receipt(uuid, uuid) from public, anon;
+grant execute on function public.issue_bill_receipt(uuid, uuid) to authenticated;
+
+-- the same for the office's stand-alone charge, by name
+create or replace function public.invoice_charge(p_charge uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare sc uuid; iid uuid; inv invoices;
+begin
+  select school_id into sc from charges where id = p_charge;
+  if sc is null or not public.is_billing(sc) then raise exception 'Not allowed'; end if;
+  iid := public.invoice_charge_int(p_charge, true);
+  if iid is null then return null; end if;
+  select * into inv from invoices where id = iid;
+  return jsonb_build_object('id', inv.id, 'number', inv.number, 'status', inv.status, 'amount_due', inv.amount_due);
+end $$;
+revoke all on function public.invoice_charge(uuid) from public, anon;
+grant execute on function public.invoice_charge(uuid) to authenticated;
+
+-- a voided charge voids its invoice
+create or replace function public.invoices_follow_charge_void() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.voided and not old.voided then update invoices set status = 'void' where charge_id = new.id and status <> 'void'; perform public.refresh_invoices(new.student_id); end if;
+  return new;
+end $$;
+drop trigger if exists invoices_follow_charge_void on public.charges;
+create trigger invoices_follow_charge_void after update of voided on public.charges for each row execute function public.invoices_follow_charge_void();
+-- =====================================================================================
+-- Part 101: Part 141 records and the Chief Pilot.
+--  * One Chief Pilot per school (members.can_edit_syllabus). Only the owner names them (set_chief_pilot).
+--  * Assistant chief and check instructors are roles on members.also ('assistant_chief', 'check_instructor').
+--  * course_records: course briefings, instructor proficiency checks, stage checks, end-of-course tests,
+--    enrollments, graduation certificates, certified training records and checkride recommendations.
+--    Drafts can change; once signed a record is frozen. Records are never deleted; a student being removed
+--    keeps their records (141.101: kept at least a year after they graduate, leave or transfer).
+--  * The training settings group (part, reqs141, p141, duty, ...) is the Chief Pilot's by default.
+--    settings.p141 = { cert, courses: [{ id, name, version, status, flight, ground, stages }], checkMonths,
+--                      asstCertify, checkersProf, briefItems: [..], safety: { text, url } }
+--    settings.duty  = { chief, asst, phone, show, days: { Sat: user, Sun: user } }
+-- =====================================================================================
+alter table public.members drop constraint if exists members_also_check;
+alter table public.members add constraint members_also_check check (also <@ array['instructor', 'office', 'maintenance', 'assistant_chief', 'check_instructor']::text[]);
+
+create or replace function public.is_chief(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from members where school_id = p_school and user_id = auth.uid() and active and can_edit_syllabus);
+$$;
+create or replace function public.is_asst_chief(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from members where school_id = p_school and user_id = auth.uid() and active and 'assistant_chief' = any(also));
+$$;
+create or replace function public.is_checker(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from members where school_id = p_school and user_id = auth.uid() and active
+    and (can_edit_syllabus or also && array['assistant_chief', 'check_instructor']));
+$$;
+revoke all on function public.is_chief(uuid), public.is_asst_chief(uuid), public.is_checker(uuid) from public, anon;
+grant execute on function public.is_chief(uuid), public.is_asst_chief(uuid), public.is_checker(uuid) to authenticated;
+
+-- the owner names the one Chief Pilot (or nobody)
+create or replace function public.set_chief_pilot(p_school uuid, p_user uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin(p_school) then raise exception 'Only the owner names the Chief Pilot.'; end if;
+  if p_user is not null and not exists (select 1 from members where school_id = p_school and user_id = p_user and active
+      and (role in ('admin', 'instructor') or 'instructor' = any(also))) then raise exception 'The Chief Pilot has to be an instructor here.'; end if;
+  update members set can_edit_syllabus = (user_id = p_user) where school_id = p_school and (can_edit_syllabus or user_id = p_user);
+  insert into audit_log (school_id, action, target, detail) values (p_school, 'role.chief', p_user, jsonb_build_object('by', auth.uid()));
+end $$;
+revoke all on function public.set_chief_pilot(uuid, uuid) from public, anon;
+grant execute on function public.set_chief_pilot(uuid, uuid) to authenticated;
+
+-- the owner or the Chief Pilot names assistant chiefs and check instructors
+-- the Chief Pilot may change only the assistant and check-instructor roles (set_check_roles sets ckr.checkroles)
+create or replace function public.members_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'UPDATE' then
+    if new.school_id <> old.school_id or new.user_id <> old.user_id then raise exception 'Not allowed'; end if;
+    -- (auth.uid() is null only when the database owner runs schema.sql in the SQL editor: app users always have one)
+    if (new.role <> old.role or new.can_edit_syllabus <> old.can_edit_syllabus or new.also is distinct from old.also or new.active <> old.active) and auth.uid() is not null and not public.is_admin(old.school_id)
+       and not (coalesce(current_setting('ckr.checkroles', true), '') = 'on' and new.role = old.role and new.can_edit_syllabus = old.can_edit_syllabus and new.active = old.active) then
+      raise exception 'Only an admin can change roles, access or syllabus permissions';
+    end if;
+    if new.user_id = auth.uid() and new.active = false and old.active then raise exception 'You can''t remove yourself. Use Leave school instead.'; end if;
+    if new.display_name is distinct from old.display_name then
+      new.display_name := btrim(regexp_replace(regexp_replace(coalesce(new.display_name, ''), '[[:cntrl:]<>]', '', 'g'), '\s+', ' ', 'g'));
+      if char_length(new.display_name) < 2 then raise exception 'A name needs at least 2 characters'; end if;
+      if new.user_id <> auth.uid() and not public.is_admin(old.school_id) then raise exception 'Only an admin can rename another instructor'; end if;
+    end if;
+    if old.role = 'admin' and old.active and (new.role <> 'admin' or not new.active)
+       and (select count(*) from members where school_id = old.school_id and role = 'admin' and active) <= 1 then
+      raise exception 'A school needs at least one admin';
+    end if;
+    return new;
+  end if;
+  if old.role = 'admin' and old.active and (select count(*) from members where school_id = old.school_id and role = 'admin' and active) <= 1
+     and exists (select 1 from members where school_id = old.school_id and user_id <> old.user_id) then
+    raise exception 'A school needs at least one admin';
+  end if;
+  return old;
+end $$;
+
+
+create or replace function public.set_check_roles(p_school uuid, p_user uuid, p_asst boolean, p_checker boolean) returns void
+language plpgsql security definer set search_path = public as $$
+declare a text[];
+begin
+  if not (public.is_admin(p_school) or public.is_chief(p_school)) then raise exception 'Only the owner or the Chief Pilot can do that.'; end if;
+  select coalesce(also, '{}') into a from members where school_id = p_school and user_id = p_user and active;
+  if a is null then raise exception 'They aren''t on staff here.'; end if;
+  a := array(select x from unnest(a) x where x not in ('assistant_chief', 'check_instructor'));
+  if p_asst then a := array_append(a, 'assistant_chief'::text); end if;
+  if p_checker then a := array_append(a, 'check_instructor'::text); end if;
+  perform set_config('ckr.checkroles', 'on', true);
+  update members set also = a where school_id = p_school and user_id = p_user;
+  perform set_config('ckr.checkroles', '', true);
+  insert into audit_log (school_id, action, target, detail) values (p_school, 'role.checks', p_user, jsonb_build_object('asst', p_asst, 'checker', p_checker));
+end $$;
+revoke all on function public.set_check_roles(uuid, uuid, boolean, boolean) from public, anon;
+grant execute on function public.set_check_roles(uuid, uuid, boolean, boolean) to authenticated;
+
+create table if not exists public.course_records (
+  id          uuid primary key default gen_random_uuid(),
+  school_id   uuid not null references public.schools(id) on delete cascade,
+  kind        text not null check (kind in ('briefing', 'prof_check', 'stage_check', 'eoc_test', 'enrollment', 'graduation', 'record_cert', 'recommendation')),
+  student_id  uuid references public.students(id) on delete set null,
+  member_id   uuid,
+  course      text not null default '' check (char_length(course) <= 120),
+  occurred    date not null default current_date,
+  result      text not null default '' check (result in ('', 'pass', 'not_yet', 'graduated', 'left', 'transferred')),
+  data        jsonb not null default '{}'::jsonb check (jsonb_typeof(data) = 'object' and length(data::text) <= 40000),
+  status      text not null default 'draft' check (status in ('draft', 'signed', 'void')),
+  created_by  uuid default auth.uid(),
+  signed_by   uuid,
+  signed_at   timestamptz,
+  created_at  timestamptz not null default now()
+);
+create index if not exists course_records_school on public.course_records (school_id, kind, occurred desc);
+create index if not exists course_records_student on public.course_records (student_id);
+create index if not exists course_records_member on public.course_records (member_id);
+alter table public.course_records enable row level security;
+drop policy if exists cr_select on public.course_records;
+create policy cr_select on public.course_records for select to authenticated using (
+  public.is_member(school_id)
+  or (student_id is not null and kind in ('enrollment', 'graduation', 'record_cert', 'stage_check', 'eoc_test') and status = 'signed'
+      and exists (select 1 from public.account_users(student_id) u where u = auth.uid())));
+revoke insert, update, delete on public.course_records from anon, authenticated;
+grant select on public.course_records to authenticated;
+
+-- who may write (and sign) each kind
+create or replace function public.cr_can(p_school uuid, p_kind text, p_student uuid) returns boolean
+language plpgsql stable security definer set search_path = public as $$
+declare S jsonb := coalesce((select settings->'p141' from schools where id = p_school), '{}'::jsonb); chief boolean; asst boolean; chk boolean;
+begin
+  chief := public.is_chief(p_school); asst := public.is_asst_chief(p_school); chk := public.is_checker(p_school);
+  if p_kind = 'briefing' then return chief or asst; end if;
+  if p_kind = 'prof_check' then return chief or asst or (chk and coalesce((S->>'checkersProf')::boolean, true)); end if;
+  if p_kind in ('stage_check', 'eoc_test') then
+    -- never the student's own instructor
+    return chk and not exists (select 1 from students s where s.id = p_student and s.created_by = auth.uid());
+  end if;
+  if p_kind = 'recommendation' then
+    return chief or asst or exists (select 1 from students s where s.id = p_student and s.school_id = p_school and (s.created_by = auth.uid() or auth.uid() = any(coalesce(s.shared_with, '{}'))));
+  end if;
+  if p_kind in ('enrollment', 'graduation', 'record_cert') then return chief or (asst and coalesce((S->>'asstCertify')::boolean, true)); end if;
+  return false;
+end $$;
+revoke all on function public.cr_can(uuid, text, uuid) from public, anon;
+grant execute on function public.cr_can(uuid, text, uuid) to authenticated;
+
+create or replace function public.cr_save(p_school uuid, p_id uuid, p_kind text, p_student uuid, p_member uuid, p_course text, p_occurred date, p_result text, p_data jsonb) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare r course_records; nid uuid;
+begin
+  if not public.is_staff(p_school) then raise exception 'Not allowed'; end if;
+  if p_student is not null and not exists (select 1 from students where id = p_student and school_id = p_school) then raise exception 'No such student'; end if;
+  if p_member is not null and not exists (select 1 from members where user_id = p_member and school_id = p_school) then raise exception 'No such instructor'; end if;
+  if p_id is not null then
+    select * into r from course_records where id = p_id and school_id = p_school; if not found then raise exception 'No such record'; end if;
+    if r.status <> 'draft' then raise exception 'That record is signed. It can''t change.'; end if;
+    if not public.cr_can(p_school, r.kind, r.student_id) then raise exception 'You can''t change this record.'; end if;
+    update course_records set member_id = p_member, course = left(coalesce(p_course, ''), 120), occurred = coalesce(p_occurred, occurred),
+      result = coalesce(p_result, ''), data = coalesce(p_data, '{}'::jsonb), student_id = coalesce(p_student, student_id) where id = p_id;
+    return p_id;
+  end if;
+  if not public.cr_can(p_school, p_kind, p_student) then
+    raise exception '%', case when p_kind in ('stage_check', 'eoc_test') then 'Only the Chief Pilot, an assistant or a check instructor can give this, and never the student''s own instructor.'
+      else 'Only the Chief Pilot can do that here.' end;
+  end if;
+  insert into course_records (school_id, kind, student_id, member_id, course, occurred, result, data)
+    values (p_school, p_kind, p_student, p_member, left(coalesce(p_course, ''), 120), coalesce(p_occurred, current_date), coalesce(p_result, ''), coalesce(p_data, '{}'::jsonb))
+    returning id into nid;
+  return nid;
+end $$;
+revoke all on function public.cr_save(uuid, uuid, text, uuid, uuid, text, date, text, jsonb) from public, anon;
+grant execute on function public.cr_save(uuid, uuid, text, uuid, uuid, text, date, text, jsonb) to authenticated;
+
+-- sign: freezes the record; the student (for their own records) and the instructor (for checks about them) are told
+create or replace function public.cr_sign(p_id uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare r course_records; ok boolean; nm text; u uuid; t text;
+begin
+  select * into r from course_records where id = p_id; if not found then raise exception 'No such record'; end if;
+  if r.status <> 'draft' then raise exception 'It''s already signed.'; end if;
+  ok := case when r.kind = 'recommendation' then public.is_chief(r.school_id) or public.cr_can(r.school_id, 'record_cert', r.student_id)
+             else public.cr_can(r.school_id, r.kind, r.student_id) end;
+  if not ok then raise exception 'You can''t sign this record.'; end if;
+  if r.kind in ('stage_check', 'eoc_test') and r.result not in ('pass', 'not_yet') then raise exception 'Mark it passed or not yet first.'; end if;
+  if r.kind = 'record_cert' and r.result not in ('graduated', 'left', 'transferred') then raise exception 'Say how the training ended first.'; end if;
+  update course_records set status = 'signed', signed_by = auth.uid(), signed_at = now(),
+    data = data || jsonb_build_object('signer', coalesce((select display_name from members where school_id = r.school_id and user_id = auth.uid() limit 1), ''),
+      'student_name', coalesce((select name from students where id = r.student_id), data->>'student_name', ''))
+    where id = p_id;
+  t := case r.kind when 'enrollment' then 'Your enrollment certificate is ready' when 'graduation' then 'Your graduation certificate is ready'
+    when 'stage_check' then case r.result when 'pass' then 'Stage check passed' else 'Stage check: not yet' end
+    when 'eoc_test' then case r.result when 'pass' then 'End-of-course test passed' else 'End-of-course test: not yet' end else null end;
+  if t is not null and r.student_id is not null then
+    for u in select * from public.account_users(r.student_id) loop
+      insert into notifications (school_id, user_id, kind, title, body, ref) values (r.school_id, u, 'training', t, coalesce(r.course, ''), jsonb_build_object('record', r.id, 'student', r.student_id));
+    end loop;
+  end if;
+  if r.kind = 'prof_check' and r.member_id is not null and r.member_id <> auth.uid() then
+    insert into notifications (school_id, user_id, kind, title, body, ref) values (r.school_id, r.member_id, 'training', 'Your proficiency check is on file', coalesce(r.course, ''), jsonb_build_object('record', r.id));
+  end if;
+  insert into audit_log (school_id, action, target, detail) values (r.school_id, 'course.' || r.kind, coalesce(r.student_id, r.member_id), jsonb_build_object('record', r.id, 'result', r.result));
+end $$;
+revoke all on function public.cr_sign(uuid) from public, anon;
+grant execute on function public.cr_sign(uuid) to authenticated;
+
+-- void (never delete): the Chief Pilot only, with a reason
+create or replace function public.cr_void(p_id uuid, p_reason text) returns void
+language plpgsql security definer set search_path = public as $$
+declare r course_records;
+begin
+  select * into r from course_records where id = p_id; if not found then raise exception 'No such record'; end if;
+  if not public.is_chief(r.school_id) then raise exception 'Only the Chief Pilot can void a course record.'; end if;
+  if coalesce(trim(p_reason), '') = '' then raise exception 'Say why.'; end if;
+  update course_records set status = 'void', data = data || jsonb_build_object('void_reason', left(p_reason, 300), 'void_by', auth.uid(), 'void_at', now()) where id = p_id;
+  insert into audit_log (school_id, action, target, detail) values (r.school_id, 'course.void', coalesce(r.student_id, r.member_id), jsonb_build_object('record', r.id, 'reason', left(p_reason, 300)));
+end $$;
+revoke all on function public.cr_void(uuid, text) from public, anon;
+grant execute on function public.cr_void(uuid, text) to authenticated;
+
+-- the training settings belong to the Chief Pilot by default (the owner can still change them, or share them)
+create or replace function public.setting_group(k text) returns text
+language sql immutable as $$
+  select case
+    when k in ('durations', 'cancelHours', 'renterCancelHours', 'dutyBuffer', 'dutyWarn', 'fillSlots', 'openFlights', 'rebook', 'openHours', 'fees', 'stuBook', 'fleetDay', 'handoff') then 'schedule'
+    when k in ('msgTemplates', 'msgGroups', 'notices', 'rem', 'notify') then 'messages'
+    when k in ('mxTimes') then 'mxtimes'
+    when k in ('fuel', 'mxLabor', 'payMethods', 'qb', 'priceList', 'holdOld', 'pay', 'bill') then 'money'
+    when k in ('mxMode', 'mxChecklists', 'mxQr', 'parts', 'workOrders', 'aw', 'mxAhead') then 'maintenance'
+    when k in ('clubRules', 'clubPdf', 'renterRules', 'renterReqs', 'renterTools', 'renter', 'rentIns') then 'renters'
+    when k in ('pub', 'prospect', 'firstFlight', 'pubDesign', 'discovery', 'gift', 'deposit') then 'prospects'
+    when k in ('mins', 'rules', 'safetySys') then 'safety'
+    when k in ('signupForm', 'hobbsCheck', 'docItems', 'reminders', 'licenseScan') then 'office'
+    when k in ('part', 'reqs141', 'instrTools', 'readiness', 'stageChecks', 'holdCountsActive', 'holdDocs', 'notes', 'req', 'mock', 'move', 'p141', 'duty') then 'training'
+    else null end;
+$$;
+create or replace function public.group_default_roles(g text) returns jsonb
+language sql immutable as $$
+  select case g when 'prospects' then '["office"]'::jsonb when 'mxtimes' then '["maintenance","office"]'::jsonb when 'money' then '["office"]'::jsonb
+    when 'training' then '["chief"]'::jsonb when 'safety' then '["chief"]'::jsonb else '[]'::jsonb end;
+$$;
+create or replace function public.update_school_settings(p_school uuid, p_patch jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare st jsonb; k text; g text; m members; roles text[];
+begin
+  if jsonb_typeof(p_patch) <> 'object' then raise exception 'Bad settings'; end if;
+  if length(p_patch::text) > 600000 then raise exception 'That is too large to save.'; end if;
+  select * into m from members where school_id = p_school and user_id = auth.uid() and active;
+  if m.user_id is null then raise exception 'Not allowed'; end if;
+  select settings into st from schools where id = p_school;
+  if m.role <> 'admin' then
+    for k in select jsonb_object_keys(p_patch) loop
+      g := public.setting_group(k);
+      if g is null then raise exception 'Only an owner can change that setting.'; end if;
+      roles := array(select jsonb_array_elements_text(coalesce(st->'perms'->g, public.group_default_roles(g))));
+      if not (m.role = any(roles) or exists (select 1 from unnest(coalesce(m.also, '{}')) a where a = any(roles))
+              or ('chief' = any(roles) and m.can_edit_syllabus)) then
+        raise exception 'The owner hasn''t let your role change % settings.', g;
+      end if;
+    end loop;
+  end if;
+  update schools set settings = coalesce(settings, '{}'::jsonb) || p_patch where id = p_school returning settings into st;
+  insert into audit_log (school_id, action, detail) values (p_school, 'settings_changed', jsonb_build_object('keys', (select jsonb_agg(x) from jsonb_object_keys(p_patch) x)));
+  return st;
+end $$;
+revoke all on function public.update_school_settings(uuid, jsonb) from public, anon;
+grant execute on function public.update_school_settings(uuid, jsonb) to authenticated;
+create or replace function public.can_set_group(p_school uuid, p_group text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from members m join schools s on s.id = m.school_id where m.school_id = p_school and m.user_id = auth.uid() and m.active
+    and (m.role = 'admin' or exists (select 1 from jsonb_array_elements_text(coalesce(s.settings->'perms'->p_group, public.group_default_roles(p_group))) r
+      where r.value = m.role or r.value = any(coalesce(m.also, '{}')) or (r.value = 'chief' and m.can_edit_syllabus))));
+$$;
+revoke all on function public.can_set_group(uuid, text) from public, anon;
+grant execute on function public.can_set_group(uuid, text) to authenticated;
+-- one Chief Pilot per school: if more than one was ticked before, the earliest stays Chief Pilot and the rest become assistant chiefs
+update public.members m set can_edit_syllabus = false,
+    also = case when 'assistant_chief' = any(coalesce(m.also, '{}')) then m.also else array_append(coalesce(m.also, '{}'), 'assistant_chief'::text) end
+  where m.can_edit_syllabus and exists (select 1 from members o where o.school_id = m.school_id and o.can_edit_syllabus and o.joined_at < m.joined_at);
+
+-- the Chief Pilot (or an assistant, if the school allows) certifies a signed stage check or end-of-course report (141.85(a)(1))
+alter table public.course_records add column if not exists certified_by uuid;
+alter table public.course_records add column if not exists certified_at timestamptz;
+create or replace function public.cr_certify(p_id uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare r course_records;
+begin
+  select * into r from course_records where id = p_id; if not found then raise exception 'No such record'; end if;
+  if r.status <> 'signed' then raise exception 'It has to be signed first.'; end if;
+  if r.certified_at is not null then raise exception 'It''s already certified.'; end if;
+  if r.kind not in ('stage_check', 'eoc_test', 'recommendation', 'prof_check') then raise exception 'That record doesn''t need certifying.'; end if;
+  if not public.cr_can(r.school_id, 'record_cert', r.student_id) then raise exception 'Only the Chief Pilot can certify this.'; end if;
+  update course_records set certified_by = auth.uid(), certified_at = now(),
+    data = data || jsonb_build_object('certifier', coalesce((select display_name from members where school_id = r.school_id and user_id = auth.uid() limit 1), '')) where id = p_id;
+  insert into audit_log (school_id, action, target, detail) values (r.school_id, 'course.certify', coalesce(r.student_id, r.member_id), jsonb_build_object('record', r.id));
+end $$;
+revoke all on function public.cr_certify(uuid) from public, anon;
+grant execute on function public.cr_certify(uuid) to authenticated;
+
+-- enrollment papers handed over after the enrollment was signed (certificate, syllabus, safety procedures): only marks them sent
+create or replace function public.cr_note_got(p_id uuid, p_key text) returns void
+language plpgsql security definer set search_path = public as $$
+declare r course_records; u uuid; t text;
+begin
+  select * into r from course_records where id = p_id; if not found or r.kind <> 'enrollment' then raise exception 'No such enrollment'; end if;
+  if p_key not in ('cert', 'syllabus', 'safety') then raise exception 'Bad item'; end if;
+  if not public.cr_can(r.school_id, 'enrollment', r.student_id) then raise exception 'Only the Chief Pilot can do that here.'; end if;
+  update course_records set data = jsonb_set(data, '{got}', coalesce(data->'got', '{}'::jsonb) || jsonb_build_object(p_key, true)) where id = p_id;
+  t := case p_key when 'cert' then 'Your certificate of enrollment' when 'syllabus' then 'Your course syllabus' else 'The school''s safety procedures' end;
+  if r.student_id is not null then
+    for u in select * from public.account_users(r.student_id) loop
+      insert into notifications (school_id, user_id, kind, title, body, ref) values (r.school_id, u, 'training', t, coalesce(r.course, ''), jsonb_build_object('record', r.id, 'student', r.student_id, 'got', p_key));
+    end loop;
+  end if;
+end $$;
+revoke all on function public.cr_note_got(uuid, text) from public, anon;
+grant execute on function public.cr_note_got(uuid, text) to authenticated;
+
+-- "ready for a stage check" goes to the chief pilot, assistants and check instructors (or the list the school picked); only a school with no chief pilot falls back to its owners
+create or replace function public.request_stage_check(p_student uuid, p_label text, p_to text)
+returns int language plpgsql security definer set search_path = public as $$
+declare sc uuid; nm text; n int := 0; r record; who text; mode text; givers jsonb; has_chief boolean;
+begin
+  select school_id, name into sc, nm from students where id = p_student; if sc is null then raise exception 'Student not found'; end if;
+  if not public.can_see_student(p_student) then raise exception 'Not allowed'; end if;
+  select display_name into who from members where school_id = sc and user_id = auth.uid();
+  select coalesce(settings->'stageChecks'->>'who', p_to, 'chief'), coalesce(settings->'stageChecks'->'givers', '[]'::jsonb) into mode, givers from schools where id = sc;
+  if mode = 'list' and jsonb_array_length(givers) = 0 then mode := 'chief'; end if;
+  select exists (select 1 from members where school_id = sc and coalesce(active, true) and coalesce(can_edit_syllabus, false)) into has_chief;
+  for r in select m.user_id from members m where m.school_id = sc and m.user_id <> auth.uid() and coalesce(m.active, true)
+      and (case when mode = 'list' then givers ? m.user_id::text
+           else (coalesce(m.can_edit_syllabus, false)
+             or coalesce(m.also, '{}') && array['assistant_chief', 'check_instructor']::text[]
+             or (not has_chief and m.role = 'admin')
+             or (mode = 'any' and (m.role = 'instructor' or 'instructor' = any(coalesce(m.also, '{}'))))) end) loop
+    insert into notifications (school_id, user_id, kind, title, body, ref)
+    values (sc, r.user_id, 'stage', left(nm || ' is ready for a stage check', 160), left(coalesce(nullif(p_label, ''), 'Stage check') || coalesce(' · asked by ' || nullif(who, ''), ''), 500), jsonb_build_object('student', p_student));
+    n := n + 1;
+  end loop;
+  return n;
+end $$;
+revoke all on function public.request_stage_check(uuid, text, text) from public, anon;
+grant execute on function public.request_stage_check(uuid, text, text) to authenticated;
+
+-- room for the Part 141 course, briefing items and safety procedures in a school's settings
+alter table public.schools drop constraint if exists schools_settings_size;
+alter table public.schools add constraint schools_settings_size check (length(settings::text) <= 40000);
+alter table public.schools drop constraint if exists schools_p141_ok;
+alter table public.schools add constraint schools_p141_ok check (settings->'p141' is null or (jsonb_typeof(settings->'p141') = 'object' and length((settings->'p141')::text) <= 12000));
