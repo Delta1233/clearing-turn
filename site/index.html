@@ -3914,6 +3914,82 @@ body.mk .mkpg label:has(>svg)>input,body.mk .mkpg label:has(>svg)>input:focus{ba
 .ftask2[open]>.fsum{border-bottom:1px solid #F0EFEC}.ftask2>:not(summary){margin-left:16px;margin-right:16px}.ftask2>.fth{margin-top:12px}.ftask2>.fnin{margin-bottom:14px;width:calc(100% - 32px)}
 .flist .ftask2,.flist .ftask2[class*="g-"]{border:0!important;border-top:1px solid #F0EFEC!important;box-shadow:none!important;border-radius:0!important;background:#fff!important}.flist .ftask2:first-child{border-top:0!important}
 @media(max-width:699px){#tasks:has(.flist){padding:0 14px}}
+.tpz .tpzcols{display:grid;gap:14px;margin-top:16px}.tpz .tpzcol{display:flex;flex-direction:column;gap:14px;min-width:0}@media(min-width:900px){.tpz .tpzcols{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}}
+.tpzstats{display:flex;gap:22px;margin-bottom:14px}.tpzstats div{display:flex;flex-direction:column}.tpzstats b{font:700 24px/1.1 Inter,system-ui,sans-serif;letter-spacing:-.02em;color:#17171A}.tpzstats span{font-size:13px;color:#6B6B70}
+.tpzrow .tpzc{flex:none;width:52px;font:700 13.5px Inter,system-ui,sans-serif;color:#17171A}.tpzrow .tpzt{flex:1;min-width:0;font:600 14.5px/1.3 Inter,system-ui,sans-serif;color:#17171A}
+.tpzcred{display:grid;gap:2px;max-height:50vh;overflow:auto}
+#trainBody>.card.lp3.lpz{max-width:680px;margin:0 auto!important;background:none!important;border:0!important;box-shadow:none!important;padding:0 20px 40px!important}@media(min-width:700px){#trainBody>.card.lp3.lpz{padding:0 0 40px!important}}
+#trainBody .lpz h2{font:700 28px/1.12 Inter,system-ui,sans-serif!important;letter-spacing:-.02em!important;margin:10px 0 0!important}#trainBody .lpz .lpzsub{font-size:14px;color:#6B6B70;margin:6px 0 16px}
+#trainBody .lpz:not(.lpzmore) .lpzx{display:none!important}#trainBody .lpz:not(.lpzmore) .lp3cols{display:block}#trainBody .lpz .lp3main{min-width:0}
+#trainBody .lpz .lpzobj{background:#fff;border:1px solid #E7E6E2;border-radius:16px;padding:14px 16px;font-size:14.5px;margin:0 0 14px}
+#trainBody .lpz .lpztimer{display:flex;background:#fff!important;border:1px solid #E7E6E2;border-radius:16px;padding:6px 12px!important;margin:0 0 14px!important}#trainBody .lpz .lpztimer .tbtn{flex:1}
+#trainBody .lpz .lpzhead{background:#fff;border:1px solid #E7E6E2;border-radius:16px;padding:12px 16px;margin:0 0 12px}#trainBody .lpz .lpzhead>div{display:flex;justify-content:space-between;gap:8px}#trainBody .lpz .lpzhead b{font-size:13.5px;color:#3F3F46}#trainBody .lpz .lpzhead span{font-size:13.5px;color:#6B6B70}#trainBody .lpz .lpzhead p{margin:4px 0 0;font-size:13px;color:#6B6B70}
+#trainBody .lpz .lpzlist{background:#fff;border:1px solid #E7E6E2;border-radius:16px;overflow:hidden}
+#trainBody .lpz .itrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;padding:14px 16px;border:0;border-top:1px solid #F0EFEC}#trainBody .lpz .lpzlist .itrow:first-child{border-top:0}
+#trainBody .lpz .itrow>span:first-child{font:700 15px/1.3 Inter,system-ui,sans-serif;color:#17171A;display:flex;flex-direction:column;gap:2px}
+#trainBody .lpz .itmeta{margin-left:-4px;display:flex;flex-wrap:wrap;align-items:center;gap:4px;font:400 12.5px Inter,system-ui,sans-serif;color:#6B6B70}#trainBody .lpz .itmeta .el{border:0;background:none;padding:0;font:inherit;color:inherit}#trainBody .lpz .itmeta .el:first-child::before{content:"ACS "}#trainBody .lpz .itmeta .el+.el::before{content:"· "}
+#trainBody .lpz .trend{font-size:12.5px;color:#6B6B70;margin-left:4px}#trainBody .lpz .trend::before{content:"· "}#trainBody .lpz .trend i{font-style:normal;display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#F0EFEC;color:#3F3F46;font:600 10.5px Inter,system-ui,sans-serif;margin-left:3px}
+#trainBody .lpz .gwrap{display:contents}#trainBody .lpz .gwrap .flag{grid-column:2!important;grid-row:1!important;align-self:start!important;flex:none!important;min-height:30px!important;padding:4px 12px!important;border:1px solid #E5E4E0!important;border-radius:999px!important;background:#fff!important;color:#3F3F46!important;font:600 12.5px Inter,system-ui,sans-serif!important}
+#trainBody .lpz .gwrap .flag.on{background:#FEF3E2!important;border-color:#F5C68A!important;color:#B45309!important}
+#trainBody .lpz .gwrap .g5,#trainBody .lpz .gwrap .gst{grid-column:1/-1;display:flex;gap:6px}#trainBody .lpz .gwrap .g5 button{flex:1!important;min-height:44px!important;border:1px solid #E5E4E0!important;border-radius:10px!important;background:#fff!important;font:600 15px Inter,system-ui,sans-serif!important;color:#17171A!important}#trainBody .lpz .gwrap .g5 button.sel{background:#17171A!important;border-color:#17171A!important;color:#fff!important}
+#trainBody .lpz .gst{align-items:center}#trainBody .lpz .gst .rchip{margin-right:auto;font:600 12.5px Inter,system-ui,sans-serif;padding:4px 10px;border-radius:999px;background:#F0EFEC;color:#6B6B70}#trainBody .lpz .gst .rchip.s{background:#E3F2EA;color:#1F7A4D}#trainBody .lpz .gst .rchip.m{background:#FEF3E2;color:#B45309}
+#trainBody .lpz .gwrap .gst .btn{min-height:36px!important;border:1px solid #E5E4E0!important;border-radius:999px!important;background:#fff!important;padding:4px 14px!important;font:600 13px Inter,system-ui,sans-serif!important}#trainBody .lpz .gwrap .gst .btn.on{background:#17171A!important;color:#fff!important;border-color:#17171A!important}
+#trainBody .lpz .itrow>.qn,#trainBody .lpz .itrow>details,#trainBody .lpz .itrow>div:not(.gwrap){grid-column:1/-1}
+#trainBody .lpz .lpzadd{display:block;margin:12px auto 0;background:none;border:0;color:#6B6B70;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;min-height:40px}
+#trainBody .lpz .lpzquiz{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #E7E6E2;border-radius:16px;padding:14px 16px;margin-top:12px;cursor:pointer}#trainBody .lpz .lpzquiz>div:first-child{flex:1;display:flex;flex-direction:column;gap:2px}#trainBody .lpz .lpzquiz b{font-size:14.5px}#trainBody .lpz .lpzquiz .meta{font-size:13px}#trainBody .lpz .lpzquiz .row{display:none}#trainBody .lpz .lpzchev{color:#A1A1A6;font-size:18px}
+#trainBody .lpz .lpzfin{margin-top:16px;text-align:center}#trainBody .lpz .lpzfin .mkm{margin:12px 8px 0;font-size:13.5px}#trainBody .lpz .lpzmorebtn{margin-top:10px;background:none;border:0;color:#6B6B70;text-decoration:underline;font:500 13.5px Inter,system-ui,sans-serif;cursor:pointer;min-height:40px}
+#trainBody .lpz.lpzmore .lp3side{margin-top:16px}
+#trainBody .lpz .lpztimer .tbtn{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between;width:100%;border:0!important;background:none!important;box-shadow:none!important;padding:4px 4px!important;min-height:44px;font:600 14.5px Inter,system-ui,sans-serif!important;color:#17171A!important}
+#trainBody .lpz .lpztimer .tbtn b,#trainBody .lpz .lpztimer .tbtn strong,#trainBody .lpz .lpztimer .tbtn span{font:700 18px Inter,system-ui,sans-serif!important}
+#trainBody .lpz .lp3main>p.lgrade{background:#fff;border:1px solid #E7E6E2;border-radius:16px;padding:12px 16px;font-size:13.5px;margin:0 0 12px}
+#trainBody .lpz .itrow .btn.xs:not(.on):not([data-gst]){min-height:34px;border:1px solid #E5E4E0;border-radius:999px;background:#fff;font:600 12.5px Inter,system-ui,sans-serif;padding:4px 12px}
+html body #v-lesson{padding:0 20px 40px!important;max-width:760px;margin:0 auto;font-family:Inter,system-ui,sans-serif}@media(min-width:700px){html body #v-lesson{padding:0 0 40px!important}}
+html body #v-lesson .card.start{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 0 6px!important}
+html body #v-lesson .ckrtp{display:inline-flex;align-items:center;min-height:44px;color:#6B6B70!important;text-decoration:none!important;font:500 14.5px Inter,system-ui,sans-serif!important}
+html body #v-lesson .ckrhead{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:12.5px;color:#6B6B70;margin:2px 0 12px}html body #v-lesson .pplbadge{background:#EEF0FF!important;color:#3730A3!important;border-radius:999px!important;padding:3px 10px!important;font:700 11.5px Inter,system-ui,sans-serif!important}
+html body #v-lesson .routepick>span{text-transform:none!important;letter-spacing:0!important;font:600 12.5px Inter,system-ui,sans-serif!important;color:#6B6B70!important}
+html body #v-lesson select#route{height:44px;border:1px solid #E5E4E0!important;border-radius:999px!important;background:#fff!important;padding:0 14px!important;font:600 14.5px Inter,system-ui,sans-serif!important;width:100%}
+html body #v-lesson .ckrkind{text-transform:none!important;letter-spacing:0!important;font:600 13px Inter,system-ui,sans-serif!important;color:#6B6B70!important;margin:14px 0 2px!important}html body #v-lesson .ckrkind .k{color:#6B6B70!important}
+html body #v-lesson h2#listTitle{font:700 28px/1.15 Inter,system-ui,sans-serif!important;letter-spacing:-.02em!important;margin:0 0 10px!important}
+html body #v-lesson .bar{height:6px!important;border-radius:999px!important;background:#F0EFEC!important;overflow:hidden}html body #v-lesson .bar>i{background:#17171A!important;border-radius:999px}
+html body #v-lesson .startbtns{grid-template-columns:1fr 1fr;gap:8px!important;margin-top:12px}
+html body #v-lesson .btn{min-height:42px;border-radius:999px!important;border:1px solid #E5E4E0!important;background:#fff!important;color:#17171A!important;font:600 14px Inter,system-ui,sans-serif!important;box-shadow:none!important}
+html body #v-lesson .btn.pri{background:#17171A!important;border-color:#17171A!important;color:#fff!important}html body #v-lesson .btn.big{min-height:46px}
+html body #v-lesson .btn.ghost.wxb{border-color:transparent!important;color:#6B6B70!important;background:none!important}
+html body #v-lesson details.opts{margin:12px 0 0;font-size:13.5px;color:#6B6B70}
+html body #v-lesson #tasks .area{background:#fff;border:1px solid #E7E6E2;border-radius:16px;padding:14px 0 0;margin-top:14px;overflow:hidden}
+html body #v-lesson #tasks .area>h3{font:700 15px Inter,system-ui,sans-serif!important;margin:0 16px 2px!important;color:#17171A}html body #v-lesson #tasks .area>.scene{margin:0 16px 10px!important;font-size:13px!important;color:#6B6B70!important;line-height:1.45}
+html body #v-lesson #tasks .trow{border:0!important;border-top:1px solid #F0EFEC!important;border-radius:0!important;margin:0!important;padding:12px 16px!important;background:#fff!important;box-shadow:none!important}
+html body #v-lesson #tasks .trow.cur{background:#FAFAF8!important}html body #v-lesson #tasks .trow>div:first-child{font:600 14.5px/1.3 Inter,system-ui,sans-serif}html body #v-lesson #tasks .trow .meta{font-size:12.5px;color:#6B6B70}
+html body #v-lesson #tasks .trow .btn{min-height:34px;padding:4px 14px}
+html body #v-lesson .runbar .btn{min-height:40px}html body #v-lesson .runinfo #runTask{font:700 15px Inter,system-ui,sans-serif}
+html body #v-lesson .ckt{background:#fff!important;border:1px solid #E7E6E2!important;border-left:1px solid #E7E6E2!important;border-radius:16px!important;box-shadow:none!important}html body #v-lesson .ckt .cktv{font:700 20px Inter,system-ui,sans-serif!important}
+html body #v-lesson #card.card{background:#fff!important;border:1px solid #E7E6E2!important;border-radius:16px!important;box-shadow:none!important;padding:16px!important}
+html body #v-lesson #card .scene{font-size:13.5px!important;color:#6B6B70!important}html body #v-lesson #card .sit{background:#FBF6EC!important;border:0!important;border-radius:12px!important;padding:12px 14px!important;font-size:14px}
+html body #v-lesson #card p.q{font:700 20px/1.3 Inter,system-ui,sans-serif!important;letter-spacing:-.01em;margin:10px 0!important}
+html body #v-lesson #card .ans{background:#F6F5F2!important;border:0!important;border-radius:12px!important;padding:12px 14px!important;font-size:14px}
+html body #v-lesson #card .el{border:1px solid #E5E4E0!important;border-radius:6px!important;background:#fff!important;font:600 11.5px Inter,system-ui,sans-serif!important;color:#6B6B70!important}
+html body #v-lesson #card .pill.req{background:#FDECEC!important;color:#B91C1C!important;border-radius:999px!important;font:700 11px Inter,system-ui,sans-serif!important;text-transform:none!important;letter-spacing:0!important}
+html body #v-lesson .grades{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:8px!important;margin-top:14px}
+html body #v-lesson .grades button.g{min-height:52px!important;border:1px solid #E5E4E0!important;border-radius:12px!important;background:#fff!important;color:#17171A!important;font:700 17px Inter,system-ui,sans-serif!important;box-shadow:none!important}
+html body #v-lesson .grades button.g.sel{background:#17171A!important;border-color:#17171A!important;color:#fff!important}
+html body #v-lesson #card .nav{margin-top:14px}
+html body #v-lesson #tasks .fbrief{background:#fff!important;border:1px solid #E7E6E2!important;border-left:1px solid #E7E6E2!important;border-radius:16px!important;padding:14px 16px!important;font-size:14px}
+html body #v-lesson #tasks .fnav button{border-radius:999px!important;border:1px solid #E5E4E0!important;background:#fff!important;font:600 13px Inter,system-ui,sans-serif!important}html body #v-lesson #tasks .fnav button.done{background:#E3F2EA!important;border-color:#E3F2EA!important;color:#1F7A4D!important}
+html body #v-lesson #tasks .fsec>h3{font:700 15px Inter,system-ui,sans-serif!important;margin:18px 0 8px!important}html body #v-lesson #tasks .fnote{background:#F6F5F2!important;border:0!important;border-radius:12px!important;font-size:13.5px}
+html body #v-lesson #tasks:has(.flist){padding:0!important}
+html body #v-lesson #tasks .trow{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center;gap:2px 10px!important}html body #v-lesson #tasks .trow>div:first-child{grid-column:1;grid-row:1}html body #v-lesson #tasks .trow>span:empty{display:none}
+html body #v-lesson #tasks .trow>.btn:not(.wxb){grid-column:2;grid-row:1/3}html body #v-lesson #tasks .trow>.wxb{grid-column:1;grid-row:2;justify-self:start;min-height:28px!important;padding:0!important;font-size:12.5px!important;text-decoration:underline}
+html body #v-lesson .ckt.idle:not(:has(*)){display:none!important}
+html body #trainBody>.card:not(.lpz){margin:0 auto!important;background:none!important;border:0!important;box-shadow:none!important;padding:0 20px 40px!important;max-width:760px;font-family:Inter,system-ui,sans-serif}@media(min-width:700px){html body #trainBody>.card:not(.lpz){padding:0 0 40px!important}}
+html body #trainBody>.card:not(.lpz) h2{font:700 26px/1.15 Inter,system-ui,sans-serif!important;letter-spacing:-.02em!important;margin:8px 0 12px!important}
+html body #trainBody>.card:not(.lpz) h3,html body #trainBody>.card:not(.lpz) .sect{font:700 15px Inter,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+html body #trainBody .card:not(.lpz) input:not([type=checkbox]):not([type=radio]),html body #trainBody .card:not(.lpz) select,html body #trainBody .card:not(.lpz) textarea{border:1px solid #E5E4E0!important;border-radius:12px!important;background:#fff!important;font-family:Inter,system-ui,sans-serif!important}
+html body #trainBody .card:not(.lpz) .btn{border-radius:999px!important;border:1px solid #E5E4E0!important;background:#fff!important;color:#17171A!important;font:600 14px Inter,system-ui,sans-serif!important;box-shadow:none!important;min-height:42px}
+html body #trainBody .card:not(.lpz) .btn.pri{background:#17171A!important;border-color:#17171A!important;color:#fff!important}
+html body #trainBody .card:not(.lpz) .btn.ghost{border-color:transparent!important;background:none!important;color:#6B6B70!important}
+html body #trainBody>.card:not(.lpz)>.row:first-child>.btn:first-child,html body #trainBody #tpzBack{border:0!important;background:none!important;padding:0!important;color:#6B6B70!important;font:500 14.5px Inter,system-ui,sans-serif!important;min-height:44px}
+html body #trainBody .card:not(.lpz) .panel,html body #trainBody .card:not(.lpz) .nextup,html body #trainBody .card:not(.lpz) .hrsfold,html body #trainBody .card:not(.lpz) .stagebox{background:#fff!important;border:1px solid #E7E6E2!important;border-radius:16px!important;box-shadow:none!important}
 /*MKCALCSS-END*/
 /*MKCSS-START*/
 /* The five-page design (student and instructor): built straight from the approved mockups */
@@ -4454,7 +4530,7 @@ body.mk #bellBtn .bellct,body.mk #bellBtn .bcount,body.mk #bellBtn b,body.mk #be
   <section id="v-lesson" class="view">
     <div id="list">
       <div class="card start">
-        <a class="ckrtp" href="#training" id="ckrToPlan">← Training plan</a>
+        <a class="ckrtp" href="#training" id="ckrToPlan">‹ Training plan</a>
         <div class="ckrhead"><span class="pplbadge">PPL ASEL</span><span>Private Pilot checkride prep · Airplane Single-Engine Land · built on the Private Pilot ACS (FAA-S-ACS-6C)</span></div>
         <div class="ckrleft"><label class="routepick"><span>Checkride route</span>
 <select id="route" aria-label="Private Pilot checkride route">
@@ -7125,6 +7201,42 @@ async function renderTraining() {
 }
 function tp3Side() { const c = document.querySelector("#trainBody .tp3"); if (!c) return; let sd = c.querySelector(":scope > .tp3side"); const nx = c.querySelector(":scope > .nextup"), hr = c.querySelector(":scope > .hrsfold"); if (!nx && !hr) return;
   if (!sd) { sd = document.createElement("aside"); sd.className = "tp3side"; const k = c.querySelector(":scope > .kstrip"); if (k) k.after(sd); else c.appendChild(sd); } if (nx) sd.appendChild(nx); if (hr) sd.appendChild(hr); }
+/* the training plan, as designed: stats and the next lesson, each stage as a list, and the plan tools. "All plan details" opens the full page. */
+const TPZ = { full: false, open: {}, more: {} };
+function tpzPage(el, x, y, plan) { const ls = planLessons(y, plan), L = plan.L || {}, st = l => (L[l.id] || {}).st || "", nx = nextOf(y, plan).l, h = planHours(y, plan), mine = x.createdBy === ME;
+  const doneN = ls.filter(l => ["done", "credit", "skip"].includes(st(l))).length, stages = [];
+  ls.forEach(l => { const k = (l.stage && l.stage.id) || "_"; let g = stages.find(z => z.k === k); if (!g) stages.push(g = { k, name: (l.stage && l.stage.name) || "Lessons", ls: [] }); g.ls.push(l); });
+  const curK = nx ? ((nx.stage && nx.stage.id) || "_") : (stages[0] || {}).k;
+  const pill = l => { const v = st(l); return v === "done" ? Z.pill("Done", Z.P.GREEN) : v === "credit" ? Z.pill("Credited", Z.P.GREEN) : v === "skip" ? Z.pill(L[l.id].mergedInto ? "Combined" : "Skipped", Z.P.GREY) : nx && l.id === nx.id ? Z.pill("Next", Z.P.IND) : v === "prog" ? Z.pill("In progress", Z.P.AMBER) : ""; };
+  const row = (l, i) => Z.rowx(`<span class="tpzc">${esc(l.code || l.kind || "")}</span>` + `<span class="tpzt">${esc(l.title || "")}</span>` + pill(l) + Z.chev(), i === 0, null, `data-tpzl="${esc(l.id)}" class="rrtap tpzrow"`);
+  const stageCard = g => { const dn = g.ls.filter(l => ["done", "credit", "skip"].includes(st(l))).length, open = TPZ.open[g.k] ?? g.k === curK;
+    if (!open) return Z.lcard(Z.rowx(Z.tt(esc(g.name), dn ? `${dn} of ${g.ls.length} done` : `${g.ls.length} lesson${g.ls.length === 1 ? "" : "s"}`, 14.5) + Z.chev(), true, null, `data-tpzs="${esc(g.k)}" class="rrtap"`));
+    const start = Math.max(0, Math.min(g.ls.findIndex(l => nx && l.id === nx.id) - 2, g.ls.length - 5)), all = TPZ.more[g.k], show = all ? g.ls : g.ls.slice(start < 0 ? 0 : start, (start < 0 ? 0 : start) + 5);
+    return Z.lcard(Z.lh(`<span data-tpzs="${esc(g.k)}" class="rrtap">${esc(g.name)}</span>`, `<span class="mkm">${dn} of ${g.ls.length}</span>`) + show.map(row).join("") + (g.ls.length > show.length ? Z.link(`Show ${g.ls.length - show.length} more`, `data-tpzm="${esc(g.k)}"`) : "")); };
+  const tools = Z.lcard(Z.lh("Plan tools") + Z.tool("plus", "Add a lesson", "Or an unscheduled one", true, "data-tpzt=add") + Z.tool("list", "Combine or reorder lessons", "", false, "data-tpzt=reorder") + Z.tool("check", "Credit earlier training", "Mark lessons done before you", false, "data-tpzt=credit") + Z.tool("book", "Hours, requirements and more", "Syllabus, aircraft type, the full plan", false, "data-tpzt=full"));
+  const since = x.created_at ? mkShortD(String(x.created_at).slice(0, 10)) : "";
+  el.innerHTML = `<div class="mkpg tpz"><button type="button" class="mkback" data-tpzbk>‹ Students</button>${mkHead(esc(x.name), esc(mine ? `Your student${since ? " · since " + since : ""}` : `Shared by ${mname(x.createdBy) || "another instructor"}`))}
+    <div class="mkseg" role="tablist"><button type="button" role="tab" aria-selected="false" data-tpzov>Overview</button><button type="button" role="tab" aria-selected="true">Training Plan</button><button type="button" role="tab" aria-selected="false" data-tpzrec>Records</button></div>
+    <div class="tpzcols"><div class="tpzcol">${Z.card(`<div class="tpzstats"><div><b>${doneN} of ${ls.length}</b><span>lessons</span></div><div><b>${fmtH(+h.gnd || 0)} h</b><span>ground</span></div><div><b>${fmtH((+h.dual || 0) + (+h.solo || 0))} h</b><span>flight</span></div></div>${nx ? Z.main(`Start ${esc(nx.code || "Next Lesson")}`, `data-tpznext`) : ""}`, "18px", 0)}
+    ${stages.map(stageCard).join("")}</div><div class="tpzcol">${tools}</div></div></div>`;
+  const go = id => { PLAN_OPEN = { kind: "L", id }; renderTraining(); scrollTo(0, 0); };
+  el.querySelector("[data-tpzbk]").onclick = () => { location.hash = "home"; };
+  el.querySelector("[data-tpzov]").onclick = () => openStudent(x.id, "student");
+  el.querySelector("[data-tpzrec]").onclick = () => { openStudent(x.id, "student"); setTimeout(() => { const b = document.querySelector("[data-mkrec]"); if (b) b.click(); }, 700); };
+  { const b = el.querySelector("[data-tpznext]"); if (b) b.onclick = () => go(nx.id); }
+  el.querySelectorAll("[data-tpzl]").forEach(b => b.onclick = () => go(b.dataset.tpzl));
+  el.querySelectorAll("[data-tpzs]").forEach(b => b.onclick = e => { e.stopPropagation(); const k = b.dataset.tpzs; TPZ.open[k] = !(TPZ.open[k] ?? k === curK); tpzPage(el, x, y, plan); });
+  el.querySelectorAll("[data-tpzm]").forEach(b => b.onclick = () => { TPZ.more[b.dataset.tpzm] = true; tpzPage(el, x, y, plan); });
+  el.querySelectorAll("[data-tpzt]").forEach(b => b.onclick = () => { const k = b.dataset.tpzt;
+    if (k === "full") { TPZ.full = true; renderTraining(); scrollTo(0, 0); return; }
+    if (k === "reorder") return openReorder(x, y, plan, el, () => renderTraining());
+    if (k === "add") { dlgShell("Add a Lesson", `<p class="meta" style="margin:0">To ${esc(mkFirst(x.name))}'s plan.</p><button type="button" class="btn" id="tpzAddS">A new lesson in the plan</button><button type="button" class="btn" id="tpzAddU">An unscheduled lesson (one-off)</button>`, () => true, "Cancel");
+      $("#dsSave").classList.remove("pri"); $("#tpzAddS").onclick = () => { $("#shareDlg").classList.remove("on"); PLAN_OPEN = { kind: "C", id: "" }; renderTraining(); scrollTo(0, 0); };
+      $("#tpzAddU").onclick = () => { $("#shareDlg").classList.remove("on"); const u = { id: uid8(), kind: "FLT", title: "Unscheduled lesson", date: today(), hrs: blankHours(), tasks: [], x: [], n: "", by: ME, at: Date.now() }; (plan.U = plan.U || []).push(u); savePlan(); PLAN_OPEN = { kind: "U", id: u.id }; renderTraining(); scrollTo(0, 0); }; return; }
+    if (k === "credit") { const open = ls.filter(l => !["done", "credit", "skip"].includes(st(l)) && !l.endorse && !l.ckr).slice(0, 15), sel = new Set();
+      dlgShell("Credit Earlier Training", `<p class="meta" style="margin:0">Mark lessons ${esc(mkFirst(x.name))} already did elsewhere. They count as done, without grades.</p><div class="tpzcred">${open.map(l => `<label class="ckl"><input type="checkbox" data-tpzc="${esc(l.id)}"> <span>${esc(lesName(l))}</span></label>`).join("")}</div><label class="meta">Where (optional)<input class="f" id="tpzWhere" maxlength="120" placeholder="e.g. Previous school, 2024"></label>`,
+        () => { if (!sel.size) throw new Error("Tick the lessons to credit."); const why = clean($("#tpzWhere").value, 120); sel.forEach(id => { const r = L[id] = L[id] || {}; r.st = "credit"; r.prior = true; r.why = why || "earlier training"; r.date = today(); r.by = ME; r.at = Date.now(); }); plan.L = L; savePlan(); setSync(`Credited ${sel.size} lesson${sel.size === 1 ? "" : "s"}.`); renderTraining(); }, "Credit 0 Lessons");
+      document.querySelectorAll("#shareBody [data-tpzc]").forEach(c => c.onchange = () => { c.checked ? sel.add(c.dataset.tpzc) : sel.delete(c.dataset.tpzc); $("#dsSave").textContent = `Credit ${sel.size} Lesson${sel.size === 1 ? "" : "s"}`; }); } }); }
 async function renderTraining0() {
   const el = $("#trainBody"), x = cur(); if (!el) return;
   if (!x) { el.innerHTML = `<p class="empty">Choose a student on the <a href="#home">Students</a> tab first.</p>`; return; }
@@ -7154,8 +7266,9 @@ async function renderTraining0() {
   setCkrStage(x.id, !!(next && (next.prep || next.ckr)) || planLessons(y, plan).some(l => (l.prep || l.ckr) && ((plan.L || {})[l.id] || {}).st && !((plan.L || {})[l.id] || {}).prior));
   const h = planHours(y, plan), reqs = reqsOf(y);
   const reqRow = r => { if (r.hours) { const v = h[r.hours] || 0, okk = v >= r.min; return `<div class="req ${okk ? "ok" : ""}"><span>${esc(r.text)}${r.cfr ? ` <span class="meta">(${esc(r.cfr)})</span>` : ""}</span><span class="n"><b>${fmtH(v)}</b> / ${r.min}</span><div class="bar"><i style="width:${Math.min(100, 100 * v / r.min)}%"></i></div></div>`; } const c = (plan.R || {})[r.id] || {}; return `<label class="req chk ${c.done ? "ok" : ""}"><input type="checkbox" data-req="${esc(r.id)}" ${c.done ? "checked" : ""}> <span>${esc(r.text)}${c.done ? `<span class="meta"> · ${esc(c.date || "")} ${esc(who(c.by))}</span>` : ""}</span></label>`; };
+  if (!TPZ.full) return tpzPage(el, x, y, plan);
   el.innerHTML = `<div class="card tp3">
-    <div class="row tp3h" style="justify-content:space-between;align-items:flex-end"><div><nav class="crumb" aria-label="Breadcrumb" style="margin:0 0 4px"><a href="#home">Students</a><span>/</span><a href="#student">${esc(x.name)}</a><span>/</span>Training plan</nav><h2 class="stu3h">${esc(x.name)}</h2>
+    <div class="row tp3h" style="justify-content:space-between;align-items:flex-end"><div><button type="button" class="mkback" id="tpzBack">‹ Training Plan</button><h2 class="stu3h">${esc(x.name)}</h2>
       <p class="meta" style="margin:4px 0 0">${PLANS.length > 1 || live.length > 1 ? `Syllabus: <select id="tpSwitch" class="f" style="min-height:32px;padding:2px 6px">${live.concat(SYLLABI.filter(z => z.archived && PLANS.some(p => p.yid === z.id))).map(z => `<option value="${esc(z.id)}" ${z.id === y.id ? "selected" : ""}>${PLANS.some(p => p.yid === z.id) ? "" : "Start: "}${esc(z.name)}</option>`).join("")}</select>` : esc(y.name)}</p></div>
       <div class="row tptools"><label class="meta">Aircraft type <select id="tpAc" class="f" style="min-height:36px">${stuType(x) ? "" : `<option value="">Choose…</option>`}${acTypes().map(t => `<option ${stuType(x) === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label><button class="btn" id="tpUns">+ Log unscheduled lesson</button><details class="tpmore" ${OPEN_ALL() ? "open" : ""}><summary class="btn ghost">Plan tools</summary><div class="tpmenu"><button class="btn" id="tpAddL">+ Add lesson to plan</button><button class="btn" id="tpCombine">Combine or Reorder</button>${canSyl() ? `<a class="btn ghost" href="#syllabus" id="tpEditSyl" style="text-decoration:none;display:inline-flex;align-items:center">Edit syllabus</a>` : ""}</div></details></div></div>
     <div class="kstrip"><span><b>${doneN}/${ls.length}</b> lessons</span><span><b>${fmtH(h.total)}</b> flight h${plan.P && priorTotal(plan.P) ? ` (incl. ${fmtH(priorTotal(plan.P))} previous)` : ""}</span><span class="meta">dual ${fmtH(h.dual)} · solo ${fmtH(h.solo)} · ground ${fmtH(h.gnd)}</span>${(plan.U || []).filter(u => !u.del).length ? `<span><b>${(plan.U || []).filter(u => !u.del).length}</b> unscheduled</span>` : ""}</div>
@@ -7175,6 +7288,7 @@ async function renderTraining0() {
     ${plan.order ? `<p class="meta" style="margin-top:12px">This student's lesson order has been adjusted. <button class="linkbtn" id="tpResetOrder">Return to the syllabus order</button></p>` : ""}
   </div>`;
   el.querySelectorAll("[data-lopen]").forEach(b => b.onclick = () => { PLAN_OPEN = { kind: "L", id: b.dataset.lopen }; renderTraining(); scrollTo(0, 0); });
+  { const tb = $("#tpzBack"); if (tb) tb.onclick = () => { TPZ.full = false; renderTraining(); scrollTo(0, 0); }; }
   el.querySelectorAll("details.stfold").forEach(d => d.ontoggle = () => PLAN_STOPEN.set(d.dataset.stf, d.open));
   { const hf = el.querySelector(".hrsfold"); if (hf) hf.ontoggle = () => { PLAN_HRS = hf.open; }; }
   el.querySelectorAll("details.lmore").forEach(d => d.ontoggle = () => { if (d.open) el.querySelectorAll("details.lmore[open]").forEach(o => { if (o !== d && !OPEN_ALL()) o.open = false; }); });
@@ -8321,9 +8435,48 @@ async function paintLesHobbs(box, x, lid, r, cb) {
     if (cb.reopen) cb.reopen(); else again(); };
 }
 const LH_FIX = {};
+/* the lesson page, as designed: title and who/when, one card of tasks to grade, Finish the Lesson. "More for this lesson" shows every other tool. */
+let LPZ_MORE = false;
+function lpzDress(x, y) { const c = document.querySelector("#trainBody > .card.lp3"); if (!c || !PLAN || !PLAN_OPEN) return; const plan = PLAN.data, isU = PLAN_OPEN.kind === "U";
+  const l = isU ? (plan.U || []).find(u => u.id === PLAN_OPEN.id) : sylLessons(y, plan).find(z => z.id === PLAN_OPEN.id); if (!l || l.endorse) return; const r = isU ? l : ((plan.L || {})[l.id] || {}), flt = l.kind !== "GND";
+  c.classList.add("lpz"); c.classList.toggle("lpzmore", LPZ_MORE); const X = e => e && e.classList.add("lpzx");
+  const bk = c.querySelector("#plBack"); if (bk) { bk.textContent = "‹ Training plan"; bk.className = "mkback"; }
+  const h2 = c.querySelector(":scope > h2"); if (h2 && !c.querySelector(".lpzsub")) { const pl = isU ? (l.tplan || l.hrs || {}) : (l.hours || {}), ph = (+pl.dual || 0) + (+pl.solo || 0) + (+pl.ftd || 0) + (flt ? 0 : +pl.gnd || 0);
+    const d = new Date((r.date || today()) + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+    h2.insertAdjacentHTML("afterend", `<p class="lpzsub">${esc([x.name, d, flt && CUR_AC && CUR_AC.tail ? CUR_AC.tail : "", ph ? fmtH(ph) + " h" : "", flt ? "" : "ground"].filter(Boolean).join(" · "))}</p>`);
+    const sp = h2.previousElementSibling; if (sp && sp.matches("p.meta")) X(sp); }
+  [...c.querySelectorAll(":scope > .inotes, :scope > .acpick, :scope > details.lstat, :scope > .row:first-child + #dutyWarn")].forEach(X);
+  const obj = [...c.querySelectorAll(":scope > p")].find(p => /^Objective:/.test(p.textContent.trim())); if (obj) { if (flt) X(obj); else obj.classList.add("lpzobj"); }
+  const tm = c.querySelector(":scope > .timer"); if (tm) { if (flt) X(tm); else { tm.classList.add("lpztimer"); const sb = c.querySelector(".lpzsub"); if (sb) sb.after(tm); const fb = [...tm.querySelectorAll(".tbtn")].find(b => /Flight/.test(b.textContent)); X(fb); X(tm.querySelector(".phx")); } }
+  const main = c.querySelector(".lp3main") || c, side = c.querySelector(".lp3side"); if (side) X(side);
+  const items = [...main.querySelectorAll(":scope > .itrow")], graded = items.filter(it => it.querySelector(".g5 .sel, .gst .rchip.s, .gst .rchip.m")).length;
+  const hd = main.querySelector(":scope > h3.sect"), key = main.querySelector(":scope > .gradekey");
+  if (hd && !main.querySelector(".lpzhead")) { hd.insertAdjacentHTML("beforebegin", `<div class="lpzhead"><div><b>${flt ? "One tap per task" : "Topics"}</b><span>${graded} of ${items.length} graded</span></div>${flt ? `<p>1 needs input · 2 basics · 3 meets ACS · 4 exceeds · 5 outstanding</p>` : ""}</div>`); X(hd); X(key); }
+  if (items.length && !main.querySelector(".lpzlist")) { const box = document.createElement("div"); box.className = "lpzlist"; items[0].before(box); items.forEach(it => box.appendChild(it)); main.querySelectorAll(":scope > .itrow.extra, :scope > .itrow.rev").forEach(it => box.appendChild(it)); }
+  main.querySelectorAll(".itrow").forEach(it => { it.querySelectorAll(".qbbtn, .qbadd, [data-res], .pcbadge").forEach(X); const tr = it.querySelector(".trend"); if (tr && !tr.dataset.z) { tr.dataset.z = 1; tr.innerHTML = "last: " + [...tr.querySelectorAll("b")].map(b => `<i>${esc(b.textContent)}</i>`).join(""); } const meta = it.querySelector(".itmeta"); if (meta && tr) meta.appendChild(tr); const qn = it.querySelector(".qn.qnclosed .qnsum span"); if (qn && /^No quick notes yet$/.test(qn.textContent.trim())) X(it.querySelector(".qn")); });
+  { const lg = main.querySelector(":scope > p.lgrade"); if (lg && !/Lesson grade/.test(lg.textContent)) X(lg); }
+  { const ad = main.querySelector("#xPick"); if (ad) { ad.textContent = flt ? "+ Add a task" : "+ Add a topic"; ad.className = "lpzadd"; const cm = main.querySelector("#cmbOpen"); X(cm); } }
+  { const q = main.querySelector(".lquiz"); if (q && !q.dataset.z) { q.dataset.z = 1; const b = q.querySelector("[data-quiz]"); q.classList.add("lpzquiz"); const t = q.querySelector("b"), m = q.querySelector(".meta"); if (m) m.textContent = "Questions from the question bank"; if (b && !q.querySelector(".lpzchev")) { q.insertAdjacentHTML("beforeend", '<span class="lpzchev">›</span>'); q.onclick = e => { if (e.target !== b) b.click(); }; } } }
+  if (!c.querySelector(".lpzfin")) { const st = r.st === "done"; main.insertAdjacentHTML("beforeend", `<div class="lpzfin">${Z.main(st ? "Back to the Training Plan" : "Finish the Lesson", "data-lpzfin")}<p class="mkm">Grades save the moment you tap.${flt ? ` Needs practice puts the task in ${esc(mkFirst(x.name))}'s next practice session.` : ""}</p><button type="button" class="lpzmorebtn" data-lpzmore>${LPZ_MORE ? "Fewer tools" : "More for this lesson"}</button></div>`);
+    c.querySelector("[data-lpzmore]").onclick = () => { LPZ_MORE = !LPZ_MORE; c.classList.toggle("lpzmore", LPZ_MORE); c.querySelector("[data-lpzmore]").textContent = LPZ_MORE ? "Fewer tools" : "More for this lesson"; };
+    c.querySelector("[data-lpzfin]").onclick = () => { if (st) { savePlan(); PLAN_OPEN = null; renderTraining(); scrollTo(0, 0); return; } lpzFinish(x, y, plan, l, r, flt, isU); }; } }
+function lpzFinish(x, y, plan, l, r, flt, isU) { const pl = isU ? (l.tplan || l.hrs || {}) : (l.hours || {}), prim = l.kind === "SIM" ? "ftd" : (+pl.solo > 0 && !(+pl.dual > 0)) ? "solo" : "dual";
+  try { if (r.tm) applyTimer(r, pl); } catch (e) {} const H = r.hrs || {}, gv = +H.gnd || (flt ? 0 : +pl.gnd || 0), fv = +H[prim] || (flt ? +pl[prim] || 0 : 0), fn = mkFirst(x.name), sn = $("#plSNotes");
+  const ls = isU ? [] : planLessons(y, plan), i = ls.findIndex(z => z.id === l.id), after = ls.slice(i + 1).filter(z => !["done", "credit", "skip"].includes(((plan.L || {})[z.id] || {}).st));
+  const code = isU ? "Lesson" : (l.code || l.title);
+  dlgShell(`Finish ${esc(code)}`, `<p class="meta" style="margin:0">Grades save; ${esc(fn)}'s app updates.</p>
+    <div class="sgrid" style="grid-template-columns:1fr 1fr"><label class="meta">Ground (h)<input class="f" id="lzG" inputmode="decimal" value="${gv ? fmtH(gv) : ""}" placeholder="0.0"></label><label class="meta">${prim === "solo" ? "Solo" : prim === "ftd" ? "Sim" : "Flight"} (h)<input class="f" id="lzF" inputmode="decimal" value="${fv ? fmtH(fv) : ""}" placeholder="0.0"></label></div>
+    <label class="meta">Note to ${esc(fn)} (they see it)<textarea class="f" id="lzN" rows="3" maxlength="2000" placeholder="e.g. Great radio work. Next time: light gun signals.">${esc(sn ? sn.value : (r.sn || ""))}</textarea></label>
+    ${after.length ? `<label class="meta">Next lesson<select class="f" id="lzNx">${after.slice(0, 25).map((z, k) => `<option value="${esc(z.id)}" ${k === 0 ? "selected" : ""}>${esc(lesName(z))}</option>`).join("")}</select></label>` : ""}`, () => {
+    const set = (sel, v) => { const e = document.querySelector(sel); if (!e) return; e.value = v; e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true })); };
+    const g = String($("#lzG").value).trim(), f = String($("#lzF").value).trim(); if ((g && !(+g >= 0 && +g < 24)) || (f && !(+f >= 0 && +f < 24))) throw new Error("Hours are a number like 1.2.");
+    r.hrs = r.hrs || blankHours(); r.man = r.man || {}; if (g !== "") { r.hrs.gnd = +g; r.man.gnd = true; set(`[data-ah="gnd"]`, g); } if (f !== "") { r.hrs[prim] = +f; r.man[prim] = true; set(`[data-ah="${prim}"]`, f); }
+    const nt = $("#lzN").value; if (sn) set("#plSNotes", nt); else r.sn = nt;
+    const nx = $("#lzNx"); if (nx && after.length && nx.value !== after[0].id) plan.next = { lid: nx.value, note: "", by: ME, d: today(), at: Date.now() };
+    savePlan(); setTimeout(() => { const d = $("#plDone") || $("#uDone"); if (d) d.click(); }, 120); }, "Finish and Sign"); }
 async function renderPlanLesson(x, y) {
   const el0 = $("#trainBody"), key = trKey(), prev = TR_KEY; TR_KEY = key;
-  return keepPlace(el0, key, prev, async () => { const out = await renderPlanLesson0(x, y); try { lp3Cols(); } catch (e) { console.warn(e); } return out; });
+  return keepPlace(el0, key, prev, async () => { const out = await renderPlanLesson0(x, y); try { lp3Cols(); } catch (e) { console.warn(e); } try { lpzDress(x, y); } catch (e) { console.warn(e); } return out; });
 }
 // 3.2: the lesson in two columns on wide screens: what to grade on the left; times, notes and finishing on the right, always in view
 function lp3Cols() { const c = document.querySelector("#trainBody > .card.lp3"); if (!c || c.querySelector(":scope > .lp3cols") || myPref("lesTwoCol") === false) return;
