@@ -3604,7 +3604,7 @@ body.mki main.wrap .view.mkon{padding:0!important;margin:0!important;max-width:n
 body.mki header.top{display:flex!important;align-items:center;flex-wrap:nowrap!important;gap:0}
 body.mki header.top>.logo{margin-right:auto!important}
 @media (max-width:700px){
-  body.mki.mkstupg header.top .logo{display:none}
+  body.mki.mkstupg header.top .logo{display:initial}
   .mkhback{display:block;margin-right:auto;background:none;border:0;padding:0;font:400 14px Inter,system-ui,sans-serif;color:#6B6B70;cursor:pointer}
   .mkstu .p small{width:30px}
 }
@@ -7230,7 +7230,7 @@ function tpzPage(el, x, y, plan) { const ls = planLessons(y, plan), L = plan.L |
     const start = Math.max(0, Math.min(g.ls.findIndex(l => nx && l.id === nx.id) - 2, g.ls.length - 5)), all = TPZ.more[g.k], show = all ? g.ls : g.ls.slice(start < 0 ? 0 : start, (start < 0 ? 0 : start) + 5);
     return Z.lcard(Z.lh(`<span data-tpzs="${esc(g.k)}" class="rrtap">${esc(g.name)}</span>`, `<span class="mkm">${dn} of ${g.ls.length}</span>`) + show.map(row).join("") + (g.ls.length > show.length ? Z.link(`Show ${g.ls.length - show.length} more`, `data-tpzm="${esc(g.k)}"`) : "")); };
   const tools = Z.lcard(Z.lh("Plan tools") + Z.tool("plus", "Add a lesson", "Or an unscheduled one", true, "data-tpzt=add") + Z.tool("list", "Combine or reorder lessons", "", false, "data-tpzt=reorder") + Z.tool("check", "Credit earlier training", "Mark lessons done before you", false, "data-tpzt=credit") + Z.tool("book", "Hours, requirements and more", "Syllabus, aircraft type, the full plan", false, "data-tpzt=full"));
-  const since = x.created_at ? mkShortD(String(x.created_at).slice(0, 10)) : "";
+  const since = x.createdAt ? mkShortD(new Date(x.createdAt).toISOString().slice(0, 10)) : x.created_at ? mkShortD(String(x.created_at).slice(0, 10)) : "";
   el.innerHTML = `<div class="mkpg tpz"><button type="button" class="mkback" data-tpzbk>‹ Students</button>${mkHead(esc(x.name), esc(mine ? `Your student${since ? " · since " + since : ""}` : `Shared by ${mname(x.createdBy) || "another instructor"}`))}
     <div class="mkseg" role="tablist"><button type="button" role="tab" aria-selected="false" data-tpzov>Overview</button><button type="button" role="tab" aria-selected="true">Training Plan</button><button type="button" role="tab" aria-selected="false" data-tpzrec>Records</button></div>
     <div class="tpzcols"><div class="tpzcol">${Z.card(`<div class="tpzstats"><div><b>${doneN} of ${ls.length}</b><span>lessons</span></div><div><b>${fmtH(+h.gnd || 0)} h</b><span>ground</span></div><div><b>${fmtH((+h.dual || 0) + (+h.solo || 0))} h</b><span>flight</span></div></div>${nx ? Z.main(`Start ${esc(nx.code || "Next Lesson")}`, `data-tpznext`) : ""}`, "18px", 0)}
@@ -13828,15 +13828,14 @@ function mkIAddStudent() { dlgShell("Add a Student", `<label class="meta">Full n
 /* ---------- One student: Overview (Training Plan and Records open the full pages) ---------- */
 async function mkIStudent(h, x) { const rs = await mkIRowsLoad(); if (!h.isConnected) return; const r = rs.find(z => z.x.id === x.id) || { x, s: null, pp: null, pct: 0 }, s = r.s, fn = mkFirst(x.name), mine = x.createdBy === ME, c = caps();
   const since = x.createdAt ? new Date(x.createdAt).toISOString().slice(0, 10) : ""; const top = document.querySelector("header.top"); document.body.classList.add("mkstupg");
-  if (top && !top.querySelector(".mkhback")) { const b = document.createElement("button"); b.type = "button"; b.className = "mkhback"; b.textContent = "‹ Students"; b.onclick = () => { location.hash = "home"; }; top.prepend(b); }
   const nx = s && s.next, nb = r.nb, stage = nx && nx.stage ? String(nx.stage.name || "").replace(/^Stage (\d+):\s*/, "Stage $1, ").replace(/,\s*$/, "") : "";
   const main = !s ? "Start a Training Plan" : nx ? `Start ${esc(nx.code || "Next Lesson")}` : "Open Training";
-  h.innerHTML = `<div class="mkpg"><button type="button" class="mkback mkonlyD" data-mkbk>‹ Students</button>${mkHead(esc(x.name), esc(mine ? `Your student${since ? " · since " + mkShortD(since) : ""}` : `Shared by ${mname(x.createdBy) || "another instructor"}`))}
+  h.innerHTML = `<div class="mkpg"><button type="button" class="mkback" data-mkbk>‹ Students</button>${mkHead(esc(x.name), esc(mine ? `Your student${since ? " · since " + mkShortD(since) : ""}` : `Shared by ${mname(x.createdBy) || "another instructor"}`))}
+    <div class="mkseg" role="tablist" aria-label="${esc(fn)}"><button type="button" role="tab" aria-selected="true">Overview</button><button type="button" role="tab" aria-selected="false" data-mkplan>Training Plan</button><button type="button" role="tab" aria-selected="false" data-mkrec>Records</button></div>
     <section class="mkcard" style="gap:14px"><div class="mkprog"><div style="display:flex;gap:14px;align-items:center;flex:1;min-width:0">${mkAvH(x.name, 52, 16)}<div style="flex:1;min-width:0"><p class="mkm">${esc(s ? [mkRating(r.pp.y) === "PPL" ? "PPL ASEL" : mkRating(r.pp.y), stage].filter(Boolean).join(" · ") : "No training plan yet")}</p>${s ? `<div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span class="mkbar6"><i style="width:${Math.max(2, r.pct)}%"></i></span><span style="font-size:12px;color:#6B6B70;white-space:nowrap">${s.done} of ${s.total}</span></div>` : ""}</div></div></div>
       ${nx ? `<p style="font-size:14px"><b>Next:</b> ${esc([nx.code, nx.title].filter(Boolean).join(", "))}${nb ? ` · <span style="color:#6B6B70">${esc(new Date(nb.starts).toLocaleDateString(undefined, { weekday: "short" }))} ${esc(mkTime(nb.starts))}</span>` : ""}</p>` : ""}
       ${r.h ? `<div class="mknote" style="background:#FDECEC;border-color:#F3D9D9;color:#7F1D1D;padding:10px 12px;font-size:14px"><b>On hold:</b> ${esc([r.h.reason, r.h.back ? "back " + fmtD(r.h.back) : ""].filter(Boolean).join(" · "))}</div>` : ""}
       <button type="button" class="mkmain mkfit" data-mkstart>${main}</button></section>
-    <div class="mkseg" role="tablist" aria-label="${esc(fn)}"><button type="button" role="tab" aria-selected="true">Overview</button><button type="button" role="tab" aria-selected="false" data-mkplan>Training Plan</button><button type="button" role="tab" aria-selected="false" data-mkrec>Records</button></div>
     <div class="mkcols"><div class="mkcol">
       ${canTeachStu(x.id) ? `<section class="mkcard p16" style="order:1;gap:8px"><p class="mkt15">Note for the Next Lesson</p><textarea class="mkta" rows="2" maxlength="1500" data-mkpre aria-label="Note for the next lesson" placeholder="What ${esc(fn)} should do before the next lesson"></textarea><p style="font-size:12.5px;color:#6B6B70" data-mkpremsg></p></section>` : ""}
       <section class="mkcard p16" style="order:2;padding:14px 18px 6px;gap:0" id="mkIRecent"><p class="mkt15" style="margin-bottom:2px">Recent Lessons</p></section>
@@ -15418,7 +15417,7 @@ function mkIPeople() { anySub("People", "School Settings", el => { const M = (ME
   el.innerHTML = Z.lcard(Z.lh("Instructors") + ins.map(row).join("")) + (oth.length ? Z.lcard(Z.lh("Office and maintenance") + oth.map(row).join("")) : "") + `<p class="mkm" style="text-align:center;margin:12px 0 0">The owner invites people and changes roles.</p>`; }, `Everyone at ${esc((school() || {}).name || "the school")}.`); }
 /* a student's Records tab, as designed */
 async function mkIRecords(h, x) { const n = notesOf(x), fn = mkFirst(x.name), mine = x.createdBy === ME;
-  h.innerHTML = `<div class="mkpg tpz"><button type="button" class="mkback" data-irbk>‹ Students</button>${mkHead(esc(x.name), esc(mine ? "Your student" : `Shared by ${mname(x.createdBy) || "another instructor"}`))}
+  h.innerHTML = `<div class="mkpg tpz"><button type="button" class="mkback" data-irbk>‹ Students</button>${mkHead(esc(x.name), esc(mine ? `Your student${x.createdAt ? " · since " + mkShortD(new Date(x.createdAt).toISOString().slice(0, 10)) : ""}` : `Shared by ${mname(x.createdBy) || "another instructor"}`))}
     <div class="mkseg" role="tablist"><button type="button" role="tab" aria-selected="false" data-irov>Overview</button><button type="button" role="tab" aria-selected="false" data-irpl>Training Plan</button><button type="button" role="tab" aria-selected="true">Records</button></div><div class="tpzcols" id="irBody">${Z.card(Z.m13("Loading…"), "16px 18px", 0)}</div></div>`;
   h.querySelector("[data-irbk]").onclick = () => { MKI.records = false; location.hash = "home"; }; h.querySelector("[data-irov]").onclick = () => { MKI.records = false; show(); scrollTo(0, 0); }; h.querySelector("[data-irpl]").onclick = () => { MKI.records = false; openStudent(x.id, "training"); };
   let y = null, plan = null; try { if (!SYL_LOADED) await loadSyllabi(); const pl = await loadPlans(x.id), ap = activePlan(x.id, pl); y = ap && SYLLABI.find(z => z.id === ap.yid); plan = ap && ap.data; } catch (e) {} if (!h.isConnected) return;
