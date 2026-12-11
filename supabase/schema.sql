@@ -10951,3 +10951,220 @@ alter table public.schools drop constraint if exists schools_settings_size;
 alter table public.schools add constraint schools_settings_size check (length(settings::text) <= 40000);
 alter table public.schools drop constraint if exists schools_p141_ok;
 alter table public.schools add constraint schools_p141_ok check (settings->'p141' is null or (jsonb_typeof(settings->'p141') = 'object' and length((settings->'p141')::text) <= 12000));
+
+-- =====================================================================================
+-- Part 102: the owner's approvals and the money tools.
+--   * Payroll: the owner approves each pay period (or sends it back to the office with a question).
+--   * Work orders: who does the job, when, and the estimate. Anything over settings.workOrders.approveOver
+--     (default $500) waits for the owner's OK before work starts.
+--   * Refund or credit: a credit lowers what a person owes; a refund goes back to their card through the school's
+--     Stripe account. The office can do it alone up to settings.refunds.officeMax (default $100); more waits for the owner.
+--   * Two-step sign-in required for staff: when settings.security.requireMfa is on, money and settings access
+--     needs a two-step sign-in.
+-- =====================================================================================
+create or replace function public.mfa_req_ok(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select not coalesce((select (settings->'security'->>'requireMfa')::boolean from schools where id = p_school), false)
+    or coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb->>'aal', 'aal1') = 'aal2';
+$$;
+revoke all on function public.mfa_req_ok(uuid) from public, anon;
+grant execute on function public.mfa_req_ok(uuid) to authenticated;
+create or replace function public.is_admin(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from members where school_id = p_school and user_id = auth.uid() and role = 'admin' and active) and public.aal_ok() and public.mfa_req_ok(p_school);
+$$;
+create or replace function public.can_do(p_school uuid, p_cap text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from members m join schools s on s.id = m.school_id
+    where m.school_id = p_school and m.user_id = auth.uid() and m.active
+      and ((m.role = 'admin' and public.aal_ok())
+        or (exists (select 1 from unnest(array[m.role] || coalesce(m.also, '{}'::text[])) r where r <> 'admin' and public.role_can(r, p_cap, s.settings))
+            and not (p_cap in ('billing', 'billview') and coalesce(s.settings->'noBill', '[]'::jsonb) ? auth.uid()::text))))
+    and (p_cap not in ('office', 'billing', 'billview', 'settings') or public.mfa_req_ok(p_school));
+$$;
+revoke all on function public.can_do(uuid, text) from public, anon;
+grant execute on function public.can_do(uuid, text) to authenticated;
+-- the app asks this to know whether to send a staff member to set up two-step sign-in
+create or replace function public.mfa_required_for_me(p_school uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((select (settings->'security'->>'requireMfa')::boolean from schools where id = p_school), false)
+    and exists (select 1 from members m where m.school_id = p_school and m.user_id = auth.uid() and m.active
+      and (m.role in ('admin', 'office') or 'office' = any(coalesce(m.also, '{}')) or 'billing' = any(coalesce(m.also, '{}'))));
+$$;
+revoke all on function public.mfa_required_for_me(uuid) from public, anon;
+grant execute on function public.mfa_required_for_me(uuid) to authenticated;
+
+-- ---------- payroll approvals
+create table if not exists public.payroll_runs (
+  id          uuid primary key default gen_random_uuid(),
+  school_id   uuid not null references public.schools(id) on delete cascade,
+  period_from date not null,
+  period_to   date not null,
+  pay_date    date,
+  total       numeric(12,2) not null default 0 check (total >= 0 and total <= 10000000),
+  lines       jsonb not null default '[]'::jsonb check (jsonb_typeof(lines) = 'array' and length(lines::text) <= 20000),
+  status      text not null default 'approved' check (status in ('approved', 'question')),
+  question    text not null default '' check (char_length(question) <= 500),
+  by_user     uuid not null default auth.uid(),
+  at          timestamptz not null default now(),
+  unique (school_id, period_from, period_to)
+);
+alter table public.payroll_runs enable row level security;
+revoke all on public.payroll_runs from anon;
+grant select, insert, update on public.payroll_runs to authenticated;
+drop policy if exists pr_select on public.payroll_runs;
+drop policy if exists pr_write on public.payroll_runs;
+drop policy if exists pr_update on public.payroll_runs;
+create policy pr_select on public.payroll_runs for select to authenticated using (public.is_admin(school_id) or public.is_office(school_id));
+create policy pr_write on public.payroll_runs for insert to authenticated with check (public.is_admin(school_id) and by_user = auth.uid());
+create policy pr_update on public.payroll_runs for update to authenticated using (public.is_admin(school_id)) with check (public.is_admin(school_id));
+create or replace function public.payroll_runs_after() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare m record;
+begin
+  for m in select user_id from members where school_id = new.school_id and active and (role = 'office' or 'office' = any(coalesce(also, '{}'))) loop
+    perform public.notify(new.school_id, m.user_id, 'money',
+      case when new.status = 'approved' then 'Payroll approved: $' || to_char(new.total, 'FM999999990.00') else 'A question about payroll' end,
+      case when new.status = 'approved' then to_char(new.period_from, 'Mon DD') || ' – ' || to_char(new.period_to, 'Mon DD') else new.question end,
+      jsonb_build_object('payroll', new.id));
+  end loop;
+  return new;
+end $$;
+drop trigger if exists payroll_runs_after on public.payroll_runs;
+create trigger payroll_runs_after after insert or update on public.payroll_runs for each row execute function public.payroll_runs_after();
+
+-- ---------- work orders: who, when, estimate, owner approval over the limit
+alter table public.work_orders add column if not exists vendor text not null default '' check (char_length(vendor) <= 80);
+alter table public.work_orders add column if not exists due_on date;
+alter table public.work_orders add column if not exists estimate numeric(10,2) check (estimate is null or (estimate >= 0 and estimate <= 1000000));
+alter table public.work_orders add column if not exists approval text not null default 'none' check (approval in ('none', 'waiting', 'approved', 'declined'));
+alter table public.work_orders add column if not exists approved_by uuid;
+alter table public.work_orders add column if not exists approved_at timestamptz;
+create or replace function public.wo_limit(p_school uuid) returns numeric
+language sql stable security definer set search_path = public as $$
+  select coalesce(nullif(settings->'workOrders'->>'approveOver', '')::numeric, 500) from schools where id = p_school;
+$$;
+revoke all on function public.wo_limit(uuid) from public, anon;
+grant execute on function public.wo_limit(uuid) to authenticated;
+create or replace function public.work_orders_approval() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare lim numeric := public.wo_limit(new.school_id); own boolean := public.is_admin(new.school_id); m record; tail text;
+begin
+  if tg_op = 'INSERT' or new.estimate is distinct from old.estimate then
+    if new.estimate is not null and new.estimate > lim then
+      if own then new.approval := 'approved'; new.approved_by := auth.uid(); new.approved_at := now();
+      else new.approval := 'waiting'; new.approved_by := null; new.approved_at := null; end if;
+    else new.approval := 'none'; new.approved_by := null; new.approved_at := null; end if;
+  elsif new.approval is distinct from old.approval then
+    if not own then raise exception 'Only the owner approves work orders over the limit.'; end if;
+    if new.approval in ('approved', 'declined') then new.approved_by := auth.uid(); new.approved_at := now(); end if;
+  end if;
+  if new.approval = 'waiting' and new.status in ('working', 'parts', 'done', 'signed') and not own then
+    raise exception 'This work order waits for the owner''s OK first.';
+  end if;
+  if tg_op = 'INSERT' and new.approval = 'waiting' then
+    select a.tail into tail from aircraft a where a.id = new.aircraft_id;
+    for m in select user_id from members where school_id = new.school_id and active and role = 'admin' loop
+      perform public.notify(new.school_id, m.user_id, 'request', 'Approve a work order: ' || coalesce(tail, '') || ' ' || new.title,
+        coalesce(nullif(new.vendor, ''), 'In-house') || ' · $' || to_char(new.estimate, 'FM999999990.00') || ' estimate', jsonb_build_object('work_order', new.id));
+    end loop;
+  end if;
+  return new;
+end $$;
+drop trigger if exists work_orders_approval on public.work_orders;
+create trigger work_orders_approval before insert or update on public.work_orders for each row execute function public.work_orders_approval();
+drop policy if exists wo_update on public.work_orders;
+create policy wo_update on public.work_orders for update to authenticated using (public.is_maint(school_id) or public.is_admin(school_id)) with check (public.is_maint(school_id) or public.is_admin(school_id));
+
+-- ---------- refunds and credits
+alter table public.charges add column if not exists adjustment_id uuid;
+create table if not exists public.adjustments (
+  id           uuid primary key default gen_random_uuid(),
+  school_id    uuid not null references public.schools(id) on delete cascade,
+  student_id   uuid not null references public.students(id) on delete cascade,
+  kind         text not null check (kind in ('credit', 'refund')),
+  amount       numeric(10,2) not null check (amount > 0 and amount <= 100000),
+  reason       text not null check (char_length(reason) between 2 and 200),
+  about        text not null default '' check (char_length(about) <= 120),
+  status       text not null default 'waiting' check (status in ('waiting', 'approved', 'done', 'declined', 'failed')),
+  payment_ref  text not null default '' check (char_length(payment_ref) <= 80),
+  stripe_refund text not null default '' check (char_length(stripe_refund) <= 80),
+  note         text not null default '' check (char_length(note) <= 300),
+  asked_by     uuid not null default auth.uid(),
+  asked_at     timestamptz not null default now(),
+  decided_by   uuid,
+  decided_at   timestamptz
+);
+create index if not exists adjustments_school_idx on public.adjustments (school_id, asked_at desc);
+alter table public.adjustments enable row level security;
+revoke all on public.adjustments from anon;
+grant select, insert, update on public.adjustments to authenticated;
+drop policy if exists adj_select on public.adjustments;
+drop policy if exists adj_insert on public.adjustments;
+drop policy if exists adj_update on public.adjustments;
+create policy adj_select on public.adjustments for select to authenticated using (public.is_admin(school_id) or public.is_billing(school_id) or public.is_office(school_id));
+create policy adj_insert on public.adjustments for insert to authenticated with check ((public.is_admin(school_id) or public.is_billing(school_id) or public.is_office(school_id)) and asked_by = auth.uid()
+  and public.student_in_school(student_id, school_id));
+create policy adj_update on public.adjustments for update to authenticated using (public.is_admin(school_id)) with check (public.is_admin(school_id));
+create or replace function public.refund_office_max(p_school uuid) returns numeric
+language sql stable security definer set search_path = public as $$
+  select coalesce(nullif(settings->'refunds'->>'officeMax', '')::numeric, 100) from schools where id = p_school;
+$$;
+revoke all on function public.refund_office_max(uuid) from public, anon;
+grant execute on function public.refund_office_max(uuid) to authenticated;
+-- a credit becomes a negative line on the account as soon as it's approved; a refund waits for Stripe (adjust_refund_done)
+create or replace function public.adjustments_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare own boolean := public.is_admin(new.school_id); m record; nm text;
+begin
+  if tg_op = 'INSERT' then
+    new.decided_by := null; new.decided_at := null; new.stripe_refund := '';
+    if own or new.amount <= public.refund_office_max(new.school_id) then new.status := 'approved'; new.decided_by := auth.uid(); new.decided_at := now();
+    else new.status := 'waiting';
+      select name into nm from students where id = new.student_id;
+      for m in select user_id from members where school_id = new.school_id and active and role = 'admin' loop
+        perform public.notify(new.school_id, m.user_id, 'request', 'Approve a ' || new.kind || ' of $' || to_char(new.amount, 'FM999999990.00') || ' for ' || coalesce(nm, 'someone'), new.reason, jsonb_build_object('adjustment', new.id));
+      end loop;
+    end if;
+  else
+    if new.student_id <> old.student_id or new.kind <> old.kind or new.amount <> old.amount or new.asked_by <> old.asked_by then raise exception 'That can''t change'; end if;
+    if old.status in ('done', 'declined') and new.status <> old.status then raise exception 'That one is already settled.'; end if;
+    if new.status in ('approved', 'declined') and old.status = 'waiting' then new.decided_by := auth.uid(); new.decided_at := now(); end if;
+  end if;
+  if new.kind = 'credit' and new.status = 'approved' then
+    insert into charges (school_id, student_id, description, qty, rate, amount, adjustment_id) values (new.school_id, new.student_id, left('Credit: ' || new.reason, 120), 1, -new.amount, -new.amount, new.id);
+    new.status := 'done';
+  end if;
+  return new;
+end $$;
+drop trigger if exists adjustments_guard on public.adjustments;
+create trigger adjustments_guard before insert or update on public.adjustments for each row execute function public.adjustments_guard();
+-- the payments function calls these: which Stripe payment to refund, and the result
+create or replace function public.adjust_refund_start(p_adj uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare a adjustments; acct text; pay payments;
+begin
+  select * into a from adjustments where id = p_adj; if a.id is null then raise exception 'No such refund'; end if;
+  if not (public.is_admin(a.school_id) or public.is_billing(a.school_id) or public.is_office(a.school_id)) then raise exception 'Not allowed'; end if;
+  if a.kind <> 'refund' or a.status <> 'approved' then raise exception 'This refund isn''t approved yet.'; end if;
+  select account_id into acct from stripe_accounts where school_id = a.school_id; if acct is null then raise exception 'Link Stripe first (Settings, Payments).'; end if;
+  select * into pay from payments where school_id = a.school_id and student_id = a.student_id and method in ('stripe', 'stripe_bank') and not voided and amount >= a.amount
+    and (a.payment_ref = '' or ref = a.payment_ref) order by day desc, created_at desc limit 1;
+  if pay.id is null then raise exception 'There''s no card payment from this person big enough to refund. Give a credit instead.'; end if;
+  return jsonb_build_object('account', acct, 'payment_intent', pay.ref, 'cents', round(a.amount * 100));
+end $$;
+revoke all on function public.adjust_refund_start(uuid) from public, anon;
+grant execute on function public.adjust_refund_start(uuid) to authenticated;
+create or replace function public.adjust_refund_done(p_adj uuid, p_refund text, p_ok boolean, p_note text) returns void
+language plpgsql security definer set search_path = public as $$
+declare a adjustments;
+begin
+  select * into a from adjustments where id = p_adj; if a.id is null then return; end if;
+  if p_ok then
+    insert into charges (school_id, student_id, description, qty, rate, amount, adjustment_id) values
+      (a.school_id, a.student_id, left('Refund: ' || a.reason, 120), 1, -a.amount, -a.amount, a.id),
+      (a.school_id, a.student_id, 'Refunded to card', 1, a.amount, a.amount, a.id);
+    update adjustments set status = 'done', stripe_refund = left(coalesce(p_refund, ''), 80) where id = p_adj;
+  else update adjustments set status = 'failed', note = left(coalesce(p_note, ''), 300) where id = p_adj; end if;
+end $$;
+revoke all on function public.adjust_refund_done(uuid, text, boolean, text) from public, anon, authenticated;

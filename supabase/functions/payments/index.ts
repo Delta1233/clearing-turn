@@ -132,6 +132,19 @@ Deno.serve(async (req) => {
       if (!s) s = await stripe("checkout/sessions", sess, p.account);
       return json({ url: s.url, surcharge, surcharge_unavailable: p.fee === "student" && !surcharge });
     }
+    if (b.action === "refund") {
+      // an approved refund (adjustments row): back to the card through the school's own Stripe account
+      const { data: r, error } = await user.rpc("adjust_refund_start", { p_adj: b.adjustment_id });
+      if (error) return json({ error: error.message }, 403);
+      try {
+        const rf = await stripe("refunds", { payment_intent: r.payment_intent, amount: r.cents, metadata: { adjustment_id: String(b.adjustment_id) } }, r.account);
+        await admin.rpc("adjust_refund_done", { p_adj: b.adjustment_id, p_refund: rf.id, p_ok: true, p_note: "" });
+        return json({ ok: true, refund: rf.id });
+      } catch (e) {
+        await admin.rpc("adjust_refund_done", { p_adj: b.adjustment_id, p_refund: "", p_ok: false, p_note: (e as Error).message });
+        return json({ error: (e as Error).message }, 502);
+      }
+    }
     return json({ error: "Unknown action" }, 400);
   } catch (e) { return json({ error: (e as Error).message }, 502); }
 });

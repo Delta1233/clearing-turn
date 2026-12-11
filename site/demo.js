@@ -486,6 +486,8 @@
       case "safety_reports": return safetyOfficer(u, r.school_id) || (r.reported_by === u && !r.anon);
       case "risk_checks": return r.pilot === u || isStaff(u, r.school_id);
       case "work_orders": return isMaint(u, r.school_id) || isAdmin(u, r.school_id) || isOffice(u, r.school_id);
+      case "payroll_runs": return isAdmin(u, r.school_id) || isOffice(u, r.school_id);
+      case "adjustments": return isAdmin(u, r.school_id) || isOffice(u, r.school_id) || isBilling(u, r.school_id);
       case "bases": return belongsTo(u, r.school_id);
       case "oil_stock": case "oil_buys": return isAdmin(u, r.school_id) || isOffice(u, r.school_id) || isMaint(u, r.school_id);
     }
@@ -496,6 +498,10 @@
   const slogOk = h => { if (!h || typeof h !== "object") return false; for (const [k, v] of Object.entries(h)) { if (!["total", "dual", "solo", "xc", "soloxc", "night", "inst", "ldg", "nldg", "appr", "hold", "track"].includes(k) || typeof v !== "number" || v < 0) return false; if (["ldg", "nldg", "appr"].includes(k) ? (v > 99 || !Number.isInteger(v)) : ["hold", "track"].includes(k) ? ![0, 1].includes(v) : v > 24) return false; }
     const t = h.total || 0; return t > 0 && (h.dual || 0) + (h.solo || 0) <= t + 0.05 && ["xc", "soloxc", "night", "inst"].every(k => (h[k] || 0) <= t + 0.05); };
   const audit = (sid, action, actor, target, detail) => T("audit_log").push({ id: T("audit_log").length + 1, school_id: sid, at: new Date().toISOString(), actor, action, target: target || null, detail: detail || {} });
+  const woLim = sid => { const v = (((DB.schools.find(x => x.id === sid) || {}).settings || {}).workOrders || {}).approveOver; return v === "" || v == null || !isFinite(+v) ? 500 : +v; };
+  const refMax = sid => { const v = (((DB.schools.find(x => x.id === sid) || {}).settings || {}).refunds || {}).officeMax; return v === "" || v == null || !isFinite(+v) ? 100 : +v; };
+  const owners = sid => DB.members.filter(m => m.school_id === sid && m.active !== false && m.role === "admin").map(m => m.user_id);
+  const adjCredit = (a, u) => { T("charges").push({ id: id(), school_id: a.school_id, student_id: a.student_id, booking_id: null, day: now().slice(0, 10), description: ("Credit: " + a.reason).slice(0, 120), qty: 1, rate: -a.amount, amount: -a.amount, voided: false, created_by: u, created_at: now(), adjustment_id: a.id }); a.status = "done"; };
   function run(op) {
     if (window.__ckrOffline) return { data: null, error: { message: "TypeError: Failed to fetch" } }; // tests: act as if the connection is down
     const u = ls.get(UK, null), t = op.table; if (!u) return err("Not signed in");
@@ -508,7 +514,18 @@
     if (op.op === "insert") {
       let r = clone(op.row); { const pg = planGate(t, r); if (pg) return err(pg); }
       if (t === "work_orders") { if (!(isMaint(u, r.school_id) || isAdmin(u, r.school_id)) || r.opened_by !== u || !T("aircraft").some(a => a.id === r.aircraft_id && a.school_id === r.school_id)) return RLS(t); const ti = String(r.title || "").trim(); if (ti.length < 2 || ti.length > 120) return err('violates check constraint "work_orders_title_check"');
-        T(t).push({ id: id(), wo_no: T(t).length + 1, squawk_id: null, status: "open", tasks: [], parts_used: [], notes: "", signoff: "", cert_no: "", signed_by: null, signed_at: null, opened_at: now(), updated_at: now(), ...r, title: ti }); save(); return ok(null); }
+        const wo = { id: id(), wo_no: T(t).length + 1, squawk_id: null, status: "open", tasks: [], parts_used: [], notes: "", signoff: "", cert_no: "", signed_by: null, signed_at: null, opened_at: now(), updated_at: now(), vendor: "", due_on: null, estimate: null, ...r, title: ti, approval: "none", approved_by: null, approved_at: null };
+        if (wo.estimate != null && +wo.estimate > woLim(r.school_id)) { if (isAdmin(u, r.school_id)) { wo.approval = "approved"; wo.approved_by = u; wo.approved_at = now(); } else { wo.approval = "waiting"; const tl = (T("aircraft").find(a => a.id === wo.aircraft_id) || {}).tail || ""; owners(r.school_id).forEach(o => notify(r.school_id, o, "request", `Approve a work order: ${tl} ${ti}`, `${wo.vendor || "In-house"} · $${(+wo.estimate).toFixed(2)} estimate`, { work_order: wo.id })); } }
+        T(t).push(wo); save(); return ok(null); }
+      if (t === "payroll_runs") { if (!isAdmin(u, r.school_id)) return RLS(t); const ex = T(t).find(x => x.school_id === r.school_id && x.period_from === r.period_from && x.period_to === r.period_to); if (ex) return err('duplicate key value violates unique constraint "payroll_runs_school_id_period_from_period_to_key"');
+        const row = { id: id(), status: "approved", question: "", lines: [], total: 0, pay_date: null, by_user: u, at: now(), ...r }; T(t).push(row);
+        DB.members.filter(m => m.school_id === r.school_id && m.active !== false && (m.role === "office" || (m.also || []).includes("office"))).forEach(m => notify(r.school_id, m.user_id, "money", row.status === "approved" ? "Payroll approved: $" + (+row.total).toFixed(2) : "A question about payroll", row.status === "approved" ? row.period_from + " – " + row.period_to : row.question, { payroll: row.id })); save(); return ok(null); }
+      if (t === "adjustments") { if (!(isAdmin(u, r.school_id) || isOffice(u, r.school_id) || isBilling(u, r.school_id)) || !T("students").some(z => z.id === r.student_id && z.school_id === r.school_id)) return RLS(t);
+        if (!["credit", "refund"].includes(r.kind) || !(+r.amount > 0 && +r.amount <= 100000) || String(r.reason || "").trim().length < 2) return err('violates check constraint "adjustments"');
+        const a = { id: id(), about: "", payment_ref: "", stripe_refund: "", note: "", asked_by: u, asked_at: now(), decided_by: null, decided_at: null, ...r, amount: Math.round(+r.amount * 100) / 100 };
+        if (isAdmin(u, r.school_id) || a.amount <= refMax(r.school_id)) { a.status = "approved"; a.decided_by = u; a.decided_at = now(); if (a.kind === "credit") adjCredit(a, u); }
+        else { a.status = "waiting"; const st = T("students").find(z => z.id === a.student_id) || {}; owners(r.school_id).forEach(o => notify(r.school_id, o, "request", `Approve a ${a.kind} of $${a.amount.toFixed(2)} for ${st.name || "someone"}`, a.reason, { adjustment: a.id })); }
+        T(t).push(a); save(); return ok(op.single || op.select ? a : null); }
       if (t === "bases") { if (!isAdmin(u, r.school_id)) return RLS(t); if (!/^[A-Z0-9]{0,4}$/.test(r.airport || "")) return err('violates check constraint "bases_airport_check"'); T(t).push({ id: id(), archived: false, created_at: now(), airport: "", ...r }); save(); return ok(null); }
       if (t === "students") { if (!isMember(u, r.school_id) || r.created_by !== u) return RLS(t); r = { id: id(), goal: "", shared_all: false, shared_with: [], last_route: "r1", last_by: null, routes: {}, archived: false, notes: {}, share_until: {}, created_at: now(), ...r }; personFor(r, u); }
       else if (t === "people") { if (!isOffice(u, r.school_id) || r.student_id || r.user_id) return RLS(t); if ((r.tags || []).length > 12 || (r.tags || []).some(x => !String(x).trim() || String(x).length > 30)) return err("Tags are 1 to 30 characters"); if (cardRx.test(JSON.stringify(r.billing || {}) + " " + (r.other || ""))) return err("Don't store card or bank account numbers here. Keep them in your payment system.");
@@ -617,6 +634,13 @@
         if ((t === "topic_questions" || t === "checkrides") && !(r.created_by === u || isAdmin(u, r.school_id))) continue;
         if (t === "aircraft" && !isAdmin(u, r.school_id)) continue;
         if (t === "bases" && !isAdmin(u, r.school_id)) continue;
+        if (t === "payroll_runs" && !isAdmin(u, r.school_id)) continue;
+        if (t === "adjustments") { if (!isAdmin(u, r.school_id)) continue; if (["done", "declined"].includes(r.status) && op.row.status && op.row.status !== r.status) return err("That one is already settled.");
+          if (op.row.status && r.status === "waiting" && ["approved", "declined"].includes(op.row.status)) { Object.assign(r, op.row, { decided_by: u, decided_at: now() }); if (r.kind === "credit" && r.status === "approved") adjCredit(r, u); continue; } }
+        if (t === "work_orders" && (isMaint(u, r.school_id) || isAdmin(u, r.school_id))) { const own = isAdmin(u, r.school_id);
+          if ("approval" in op.row && op.row.approval !== r.approval) { if (!own) return err("Only the owner approves work orders over the limit."); if (["approved", "declined"].includes(op.row.approval)) { op.row.approved_by = u; op.row.approved_at = now(); } }
+          if ("estimate" in op.row && op.row.estimate !== r.estimate) { const e = op.row.estimate; if (e != null && +e > woLim(r.school_id)) { if (own) Object.assign(op.row, { approval: "approved", approved_by: u, approved_at: now() }); else Object.assign(op.row, { approval: "waiting", approved_by: null, approved_at: null }); } else Object.assign(op.row, { approval: "none", approved_by: null, approved_at: null }); }
+          if ((op.row.approval || r.approval) === "waiting" && ["working", "parts", "done", "signed"].includes(op.row.status) && !own) return err("This work order waits for the owner's OK first."); }
         if (t === "work_orders") { if (!(isMaint(u, r.school_id) || isAdmin(u, r.school_id))) continue; if (r.status === "signed") return err("A signed-off work order can't be changed. Open a new one.");
           if (op.row.status === "signed") { if (String(op.row.signoff ?? r.signoff).trim().length < 10) return err("Write the logbook entry before signing off."); if (String(op.row.cert_no ?? r.cert_no).trim().length < 3) return err("Add the mechanic's certificate number."); op.row.signed_by = u; op.row.signed_at = now(); } op.row.updated_at = now(); }
         if ((t === "resources" || t === "documents") && !(r.owner === u || isAdmin(u, r.school_id))) continue;
@@ -749,6 +773,7 @@
   function rpc(fn, a) {
     if (window.__ckrOffline) return { data: null, error: { message: "TypeError: Failed to fetch" } };
     a = a || {}; const u = ls.get(UK, null);
+    if (fn === "mfa_required_for_me") { const sc = DB.schools.find(x => x.id === a.p_school) || {}, m = DB.members.find(z => z.school_id === a.p_school && z.user_id === u && z.active !== false) || {}; return ok(!!(((sc.settings || {}).security || {}).requireMfa) && (m.role === "admin" || m.role === "office" || (m.also || []).some(x => ["office", "billing"].includes(x)))); }
     // the public school page and its discovery-flight form work without signing in
     if (fn === "prospect_followup_page" || fn === "prospect_followup") {
       const pr = T("prospects").find(x => x.fu_token === a.p_token); if (!pr) return fn === "prospect_followup_page" ? ok(null) : err("This link isn't right.");
@@ -1490,6 +1515,13 @@
         const amt = Math.round(+b.amount * 100) / 100; if (!(amt >= 1 && amt <= 20000)) return { data: { error: "Enter an amount from $1 to $20,000." }, error: null };
         T("payments").push({ id: id(), school_id: sc, student_id: st.id, day: now().slice(0, 10), amount: amt, method: "stripe", ref: "pi_TEST" + id().slice(0, 8), receipt_no: T("payments").length + 1001, voided: false, recorded_by: null, created_at: now() }); payRcpt(T("payments")[T("payments").length - 1], null);
         DB.members.filter(m => m.school_id === sc && m.active !== false && (m.role === "admin" || m.role === "office" || (m.also || []).includes("office"))).forEach(m => notify(sc, m.user_id, "payment", "Payment received: $" + amt.toFixed(2), st.name + " paid by card through Stripe", { student: st.id }, null)); save(); return { data: { demo: true, url: null }, error: null }; }
+      if (b.action === "refund") { const a = T("adjustments").find(z => z.id === b.adjustment_id); if (!a || !(isAdmin(u, a.school_id) || isOffice(u, a.school_id) || isBilling(u, a.school_id))) return { data: { error: "Not allowed" }, error: null };
+        if (a.kind !== "refund" || a.status !== "approved") return { data: { error: "This refund isn't approved yet." }, error: null }; if (!T("stripe_accounts").some(z => z.school_id === a.school_id)) return { data: { error: "Link Stripe first (Settings, Payments)." }, error: null };
+        const pay = T("payments").filter(p => p.school_id === a.school_id && p.student_id === a.student_id && ["stripe", "stripe_bank"].includes(p.method) && !p.voided && +p.amount >= a.amount).sort((x, y) => String(y.day).localeCompare(String(x.day)))[0];
+        if (!pay) { a.status = "failed"; a.note = "There's no card payment from this person big enough to refund."; save(); return { data: { error: "There's no card payment from this person big enough to refund. Give a credit instead." }, error: null }; }
+        T("charges").push({ id: id(), school_id: a.school_id, student_id: a.student_id, booking_id: null, day: now().slice(0, 10), description: ("Refund: " + a.reason).slice(0, 120), qty: 1, rate: -a.amount, amount: -a.amount, voided: false, created_by: u, created_at: now(), adjustment_id: a.id },
+          { id: id(), school_id: a.school_id, student_id: a.student_id, booking_id: null, day: now().slice(0, 10), description: "Refunded to card", qty: 1, rate: a.amount, amount: a.amount, voided: false, created_by: u, created_at: now(), adjustment_id: a.id });
+        a.status = "done"; a.stripe_refund = "re_TEST" + id().slice(0, 8); save(); return { data: { ok: true, refund: a.stripe_refund }, error: null }; }
       return { data: { error: "Unknown action" }, error: null }; } },
     rpc: (fn, a) => Promise.resolve(rpc(fn, a)),
     storage: { from: bucket => ({
