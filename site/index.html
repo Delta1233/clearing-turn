@@ -4133,6 +4133,21 @@ html body .accalc .card,html body .accalc .panel,html body .accalc section{box-s
 html body .mkfind input[data-mkq]:not(#q1):not(#q2){background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:0!important;height:auto!important;outline:none!important;flex:1;font:15px Inter,system-ui,sans-serif!important}
 .ircard{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;font:inherit;color:inherit;margin-bottom:14px}.irq1{margin:6px 0 0;font-size:13.5px;line-height:1.4;color:#17171A;padding-left:10px;border-left:2px solid #E7E6E3}
 .pqrow>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:13px 18px;cursor:pointer}.pqrow>summary::-webkit-details-marker{display:none}.pqrow+.pqrow{border-top:1px solid #F0EFEC}.pqmore{padding:0 18px 14px}
+html body .mksubbody.acwideh{max-width:980px!important}html body .mksubbody.acwideh .acseg{max-width:640px}
+.wbcols{display:grid;gap:14px}@media(min-width:900px){.wbcols{grid-template-columns:1fr 1fr;align-items:start}html body .acperf .pfgrid{grid-template-columns:1fr 1fr!important}}
+.wbrow{display:flex;align-items:center;gap:12px;padding:12px 18px;border-top:1px solid #F0EFEC}.sdh+.wbrow{border-top:0}.wbl{flex:1;min-width:0}.wbl b{display:block;font:500 14.5px Inter,system-ui,sans-serif}.wbl span{display:block;font-size:12.5px;color:#71717A;margin-top:2px}
+.wbst{display:flex;align-items:center;gap:6px;flex:none}.wbst button{width:34px;height:34px;border-radius:50%;border:1px solid #E7E6E3;background:#fff;font:500 18px/1 Inter,system-ui,sans-serif;color:#17171A;cursor:pointer}.wbst i{font:500 12px Inter,system-ui,sans-serif;font-style:normal;color:#71717A;width:22px}
+html body .wbst input:not(#q1):not(#q2){width:64px!important;height:38px!important;min-height:0!important;border:1px solid #E5E4E0!important;border-radius:10px!important;text-align:center;font:600 15px Inter,system-ui,sans-serif!important;padding:0 4px!important;background:#fff!important;-moz-appearance:textfield}.wbst input::-webkit-inner-spin-button{display:none}
+.wbempty{border-top:1px solid #F0EFEC}.wbempty>summary{list-style:none;cursor:pointer;padding:12px 18px;font-size:13.5px;color:#52525B}.wbempty>summary::-webkit-details-marker{display:none}.wbempty>summary::after{content:" ›";color:#A1A1A6}
+.wbres2{padding:16px 18px}.wbtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.wbbig{margin:0;font:700 30px/1.1 Inter,system-ui,sans-serif;letter-spacing:-.02em}
+.wbchart2{margin-top:12px;background:#FAFAF8;border-radius:12px;padding:6px}.wbchart2 svg{width:100%;height:auto;display:block}
+.wbtbl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.wbtbl>div{background:#F4F4F2;border-radius:10px;padding:8px 10px}.wbtbl span{display:block;font-size:12px;color:#71717A}.wbtbl b{display:block;font:600 14px Inter,system-ui,sans-serif;margin:2px 0}
+.pfres2{background:#fff;border:1px solid #E7E6E2;border-radius:16px;padding:14px 16px}.pfrh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.pfhd{margin-bottom:4px}.pfrow{padding:10px 0;border-top:1px solid #F0EFEC}.pfhd+.pfrow{border-top:0}.pfrow .pfrh span{font-size:14px}.pfrow .pfrh b{font:700 18px Inter,system-ui,sans-serif}
+.pfbar{display:block;height:6px;border-radius:3px;background:#EFEEEA;margin-top:8px;overflow:hidden}.pfbar u{display:block;height:100%;border-radius:3px}.pfbar u.ms-ok{background:#1F7A4D}.pfbar u.ms-warn{background:#D97706}.pfbar u.ms-bad{background:#B91C1C}.pfpct{display:block;font-size:12px;color:#71717A;margin-top:4px}
+.pffit{margin:10px 0 0;padding:8px 10px;border-radius:10px;font-size:13.5px;font-weight:600}.pffit.ok{background:#E3F2EA;color:#1F7A4D}.pffit.bad{background:#FDECEC;color:#B91C1C}.pfwarn{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:#FEF3E2;color:#92400E;font-size:13px}.pfwarn.bad{background:#FDECEC;color:#B91C1C}
+.pfhow{margin-top:12px;background:#fff;border:1px solid #E7E6E2;border-radius:16px;padding:0 16px}.pfhow>summary{list-style:none;cursor:pointer;padding:13px 0;font:600 14px Inter,system-ui,sans-serif;display:flex;justify-content:space-between}.pfhow>summary::after{content:"›";color:#A1A1A6}.pfhow[open]>summary::after{transform:rotate(90deg)}.pfhow>summary::-webkit-details-marker{display:none}.pfhow[open]{padding-bottom:12px}
+html body .acperf .acpanel{background:none!important;border:0!important;padding:0!important;box-shadow:none!important}html body .acperf .acph h3{font:600 15px Inter,system-ui,sans-serif!important;margin:0 0 4px!important}html body .acperf .segtabs{margin-bottom:12px}
+html body .acperf label{font-size:12.5px;color:#52525B}html body .acperf .hgrid,html body .acperf .pfin .row{gap:10px}
 /*MKCALCSS-END*/
 /*MKCSS-START*/
 /* The five-page design (student and instructor): built straight from the approved mockups */
@@ -11566,16 +11581,17 @@ function perfHtml(a, st) {
   const mf = 1 + st.margin / 100, fr = roll * mf, fo = obs * mf;
   if (st.margin) steps.push([`Your safety margin +${st.margin}%`, fr, fo]);
   const xLim = parseFloat(a.spd.xwind); if (isFinite(xLim) && xw > xLim) warn.push(`Crosswind ${n1(xw)} kt is more than the demonstrated ${a.spd.xwind}.`);
-  const len = +st.len, ok = !len || fo <= len;
-  return `<div class="wbres ${len ? (ok ? "ok" : "bad") : ""}"><b>${st.kind === "to" ? "Takeoff" : "Landing"}: ground roll ${Math.round(fr).toLocaleString()} ft · over 50 ft ${Math.round(fo).toLocaleString()} ft</b>${len ? `<br>${ok ? "Fits" : "Doesn't fit"} the ${len.toLocaleString()} ft runway${ok ? ` with ${Math.round(len - fo).toLocaleString()} ft to spare` : ""}.` : ""}</div>
-    <table class="grid" style="margin-top:8px"><thead><tr><th>Step</th><th class="n">Ground roll</th><th class="n">Over 50 ft</th></tr></thead><tbody>${steps.map(([l, r, o]) => `<tr><td>${esc(l)}</td><td class="n">${Math.round(r).toLocaleString()}</td><td class="n">${Math.round(o).toLocaleString()}</td></tr>`).join("")}</tbody></table>
-    <p class="meta">Pressure altitude ${Math.round(pa).toLocaleString()} ft · standard temp ${n1(isa)}°C · headwind ${n1(hwKt)} kt · crosswind ${n1(xw)} kt</p>
-    ${warn.length ? `<div class="warn"><ul style="margin:0;padding-left:18px">${warn.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}
-    <p class="meta"><b>Chart conditions:</b> ${esc(P.cond)}. ${esc(P.notes || "")}</p><p class="qbsrc"><span>Source</span> ${esc(P.src || "")}</p>
-    <p class="meta">The POH assumes a new airplane and engine, good technique and the exact conditions listed. Use the margin.</p>`;
+  const len = +st.len, ok = !len || fo <= len, bar = (v, of) => { const p = Math.min(100, Math.round(100 * v / of)); return `<i class="pfbar"><u class="${p > 85 ? "ms-bad" : p > 60 ? "ms-warn" : "ms-ok"}" style="width:${Math.max(3, p)}%"></u></i><span class="pfpct">${p}% of the runway</span>`; };
+  const row = (lab, v, extra) => `<div class="pfrow"><div class="pfrh"><span>${lab}</span><b>${Math.round(v).toLocaleString()} ft</b></div>${extra || ""}</div>`;
+  return `<div class="pfres2"><div class="pfrh pfhd"><b>Results</b><span class="mkm">pressure altitude ${Math.round(pa).toLocaleString()} ft</span></div>
+    ${row(st.kind === "to" ? "Takeoff ground roll" : "Landing ground roll", fr, len ? bar(fr, len) : "")}${row(st.kind === "to" ? "Takeoff over 50 ft" : "Landing over 50 ft", fo, len ? bar(fo, len) : "")}
+    <div class="pfrow"><div class="pfrh"><span>Crosswind</span><b>${n1(xw)} kt</b></div>${isFinite(xLim) ? `<i class="pfbar"><u class="${xw > xLim ? "ms-bad" : xw > xLim * 0.8 ? "ms-warn" : "ms-ok"}" style="width:${Math.max(3, Math.min(100, Math.round(100 * xw / xLim)))}%"></u></i><span class="pfpct">Demonstrated max ${esc(String(a.spd.xwind))}</span>` : ""}</div>
+    ${len ? `<p class="pffit ${ok ? "ok" : "bad"}">${ok ? `Fits the ${len.toLocaleString()} ft runway with ${Math.round(len - fo).toLocaleString()} ft to spare` : `Doesn't fit the ${len.toLocaleString()} ft runway`}</p>` : `<p class="mkm" style="margin:8px 0 0">Add the runway length to see how much of it you'll use.</p>`}
+    ${warn.length ? warn.map(w => `<p class="pfwarn">${esc(w)}</p>`).join("") : ""}</div>
+    <details class="pfhow"><summary>How this was worked out</summary><table class="grid" style="margin-top:8px"><thead><tr><th>Step</th><th class="n">Ground roll</th><th class="n">Over 50 ft</th></tr></thead><tbody>${steps.map(([l, r, o]) => `<tr><td>${esc(l)}</td><td class="n">${Math.round(r).toLocaleString()}</td><td class="n">${Math.round(o).toLocaleString()}</td></tr>`).join("")}</tbody></table>
+    <p class="meta">Standard temp ${n1(isa)}°C · headwind ${n1(hwKt)} kt · crosswind ${n1(xw)} kt</p><p class="meta"><b>Chart conditions:</b> ${esc(P.cond)}. ${esc(P.notes || "")}</p><p class="qbsrc"><span>Source</span> ${esc(P.src || "")}</p></details>
+    <p class="mkm" style="margin:12px 0 0;text-align:center">A planning aid from the POH. It assumes a new airplane and good technique: check the POH before every flight.</p>`;
 }
-
-/* ----- admin: add and edit aircraft ----- */
 function openAcAdd() {
   const el = $("#shareBody"), mine = (ACS_LIST_SAFE() || []).filter(a => a.dbId && !a.tpl), tpls = ACT || [];
   const opt = (v, t, d, on) => `<label class="aaopt"><input type="radio" name="aaHow" value="${v}" ${on ? "checked" : ""}><span><b>${t}</b><span class="meta">${d}</span></span></label>`;
@@ -14099,12 +14115,12 @@ function mkIPlane(id, back) { const a0 = acById(id) || acList().find(z => z.dbId
   cpSub(view, "v-" + view, a0.tail || a0.model, from, async el => { const a = acById(a0.id) || a0, t = MKI.acTab, redraw = () => mkIPlane(a0.id, from);
     const tabs = [["status", "Status"], ["card", "Data Card"], ["wb", "W&B"], ["perf", "Performance"]].filter(([k]) => k !== "status" || a.dbId);
     const T = tabs.some(([k]) => k === t) ? t : tabs[0][0];
-    el.innerHTML = `<div class="sdseg acseg" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" aria-selected="${T === k}" data-act="${k}">${n}</button>`).join("")}</div><div class="acpane"></div>`;
+    el.classList.add("acwideh"); el.innerHTML = `<div class="sdseg acseg" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" aria-selected="${T === k}" data-act="${k}">${n}</button>`).join("")}</div><div class="acpane"></div>`;
     el.querySelectorAll("[data-act]").forEach(b => b.onclick = () => { MKI.acTab = b.dataset.act; redraw(); });
     const p = el.querySelector(".acpane");
     if (T === "status") return acStatusPane(p, a, redraw);
     if (T === "card") return acCardPane(p, a);
-    const w = document.createElement("div"); w.className = "accalc"; p.appendChild(w); if (T === "wb") renderWB(w, a); else renderPerf(w, a);
+    if (T === "wb") acWBPane(p, a, redraw); else { const w = document.createElement("div"); w.className = "accalc acperf"; p.appendChild(w); renderPerf(w, a); if (MKI.pfW) { const i = w.querySelector("#pfW"); if (i) { i.value = MKI.pfW; i.dispatchEvent(new Event("input")); } MKI.pfW = null; } }
     if (canAc()) p.insertAdjacentHTML("beforeend", `<button type="button" class="sdlink sdc" data-acedit>Edit this airplane</button>`); const ed = p.querySelector("[data-acedit]"); if (ed) ed.onclick = () => acEditSub(a, from); }, sub); }
 function acEditSub(a, from) { cpSub(from === "Today" ? "dashboard" : "aircraft", from === "Today" ? "v-dashboard" : "v-aircraft", `Edit ${a.tail || a.model}`, a.tail || a.model, el => { const w = document.createElement("div"); w.className = "accalc"; el.appendChild(w); renderAcEdit(w, a); }, "", () => mkIPlane(a.id, from)); }
 async function acStatusPane(p, a, redraw) { const m = mxState(a), wH = +myPref("mxHrsWarn") || 10, wD = +myPref("mxDaysWarn") || 30, sev = acSev(a), c = caps();
@@ -14127,6 +14143,35 @@ async function acStatusPane(p, a, redraw) { const m = mxState(a), wH = +myPref("
   { const b = p.querySelector("[data-acsq]"); if (b) b.onclick = () => openSquawkReport(a, redraw); }
   p.querySelector("[data-achold]").onclick = () => c.office || c.admin ? (() => { const w = document.createElement("div"); w.hidden = true; document.body.appendChild(w); acMaintPane(w, a).then(() => { const h = w.querySelector("#mpHold"); if (h) h.click(); else openRequestHold({ aircraft_id: a.dbId }, redraw); setTimeout(() => w.remove(), 60000); }); })() : openRequestHold({ aircraft_id: a.dbId }, redraw);
   p.querySelector("[data-acmore]").onclick = () => { const from = MKI.sub && MKI.sub.back, v = MKI.sub ? MKI.sub.view : "aircraft"; cpSub(v, "v-" + v, "Maintenance", a.tail || a.model, el => { const w = document.createElement("div"); w.className = "accalc"; el.appendChild(w); acMaintPane(w, a); }, "Everything done, holds, squawks and inspections.", () => mkIPlane(a.id, from)); }; }
+/* weight and balance, as designed: steppers for each load, the result with the C.G. envelope, and one tap to use it for performance */
+function acWBPane(p, a, redraw) { const W = a.wb, F = a.fuel, st = WBS[a.id] = WBS[a.id] || { emptyW: W.emptyW, emptyArm: W.emptyArm, w: W.stations.map(() => 0), fuel: F.usable, burn: 0 };
+  const step = (lab, sub, key, val, inc, unit) => `<div class="wbrow"><div class="wbl"><b>${esc(lab)}</b><span>${esc(sub)}</span></div><div class="wbst"><button type="button" data-wbm="${key}" aria-label="Less">−</button><input type="number" inputmode="decimal" data-wbk="${key}" value="${val || 0}" step="${inc}" min="0"><button type="button" data-wbp="${key}" aria-label="More">+</button>${unit ? `<i>${unit}</i>` : ""}</div></div>`;
+  p.innerHTML = `<div class="wbcols"><section class="sdcard wbload"><div class="sdh"><span>Load</span></div>
+      ${W.stations.map((s2, i) => step(s2.name, `arm ${s2.arm} in.${s2.max ? " · max " + s2.max + " lb" : ""}`, "s" + i, st.w[i], 5, "lb")).join("")}
+      ${step("Fuel", `arm ${F.arm} in. · ${F.usable} gal usable`, "fuel", st.fuel, 1, "gal")}${step("Fuel burned before landing", "for the landing weight", "burn", st.burn, 1, "gal")}
+      <details class="wbempty"><summary>Empty weight ${esc(String(st.emptyW))} lb at ${esc(String(st.emptyArm))} in.${W.oilIncluded ? " (includes oil)" : ""}</summary><div class="sdtwo" style="padding:0 18px 14px"><div><p class="sdlab">Empty weight (lb)</p><input class="sdin" type="number" data-wbk="ew" value="${st.emptyW}"></div><div><p class="sdlab">Arm (in.)</p><input class="sdin" type="number" step="0.01" data-wbk="ea" value="${st.emptyArm}"></div></div>${W.emptyNote ? `<p class="mkm" style="padding:0 18px 14px;margin:0">${esc(W.emptyNote)}</p>` : ""}</details></section>
+    <section class="sdcard wbres2"><div class="wbout"></div></section></div><p class="qbsrc" style="margin-top:12px"><span>Source</span> ${esc(W.src || "")}</p>`;
+  const calc = () => { const items = [[st.emptyW, st.emptyArm], ...(W.oilIncluded ? [] : [[W.oil.lb, W.oil.arm]]), ...W.stations.map((s2, i) => [st.w[i] || 0, s2.arm]), [st.fuel * F.lbPerGal, F.arm]];
+    let w = 0, m = 0; items.forEach(([wt, arm]) => { w += wt; m += wt * arm; }); const taxiW = F.taxi || 0, tw = w - taxiW, tm = m - taxiW * F.arm, burnLb = Math.min(st.burn, st.fuel) * F.lbPerGal, lw = tw - burnLb, lm = tm - burnLb * F.arm;
+    const pts = [["Takeoff", tw, tm / tw], ["Landing", lw, lm / lw]], issues = [];
+    if (a.lim.ramp && w > a.lim.ramp) issues.push(`Ramp weight ${n1(w)} lb is over the ${a.lim.ramp} lb maximum.`); if (a.lim.mtow && tw > a.lim.mtow) issues.push(`Takeoff weight is ${n1(tw - a.lim.mtow)} lb over the ${a.lim.mtow} lb maximum.`); if (a.lim.mlw && lw > a.lim.mlw) issues.push(`Landing weight ${n1(lw)} lb is over the ${a.lim.mlw} lb maximum.`);
+    W.stations.forEach((s2, i) => { if (s2.max && st.w[i] > s2.max) issues.push(`${s2.name}: ${st.w[i]} lb is over its ${s2.max} lb limit.`); });
+    (W.combined || []).forEach(c => { const sum = c.names.reduce((acc, nm) => acc + (st.w[W.stations.findIndex(s2 => s2.name === nm)] || 0), 0); if (sum > c.max) issues.push(`${c.names.join(" + ")}: ${sum} lb is over the combined ${c.max} lb limit.`); });
+    if (st.fuel > F.usable) issues.push(`Fuel ${st.fuel} gal is more than the ${F.usable} gal usable.`);
+    const env = (W.envelopes || []).map(e => ({ ...e, ok: pts.map(([, ww, cg]) => insideEnv([cg, ww], e.pts)) })), good = env.filter(e => e.ok.every(Boolean)).map(e => e.name);
+    if (!good.length) pts.forEach(([n, ww, cg], i) => { if (!env.some(e => e.ok[i])) issues.push(`${n} C.G. ${cg.toFixed(2)} in. at ${n1(ww)} lb is outside the envelope.`); });
+    const spare = a.lim.mtow ? a.lim.mtow - tw : null;
+    p.querySelector(".wbout").innerHTML = `<div class="wbtop"><div><p class="wbbig">${Math.round(tw).toLocaleString()} lb</p><p class="mkm" style="margin:2px 0 0">CG ${(tm / tw).toFixed(1)} in.${a.lim.mtow ? ` · max ${a.lim.mtow.toLocaleString()} lb · ${spare >= 0 ? Math.round(spare) + " lb to spare" : Math.round(-spare) + " lb over"}` : ""}</p></div>${issues.length ? Z.pill("Out of limits", Z.P.RED) : Z.pill("Within limits", Z.P.GREEN)}</div>
+      ${issues.length ? issues.map(t => `<p class="pfwarn bad">${esc(t)}</p>`).join("") : `<p class="mkm" style="margin:6px 0 0">Within the ${esc(good.join(" and ").toLowerCase())}.</p>`}
+      <div class="wbchart2">${wbSvg(W.envelopes || [], pts)}</div>
+      <div class="wbtbl">${[["Ramp", w, m / w], ...pts].map(([n, ww, cg]) => `<div><span>${n}</span><b>${n1(ww)} lb</b><span>CG ${cg.toFixed(2)}</span></div>`).join("")}</div>
+      <p class="mkm" style="margin:10px 0 0">Landing assumes ${st.burn ? n1(Math.min(st.burn, st.fuel)) + " gal" : "no fuel"} burned. Weight in lb, CG in inches aft of datum.</p>
+      ${a.perf ? `<button type="button" class="sdout" data-wbperf style="margin-top:12px">Use This for Performance</button>` : ""}`;
+    const up = p.querySelector("[data-wbperf]"); if (up) up.onclick = () => { if (PFS[a.id]) PFS[a.id].w = Math.round(tw); else MKI.pfW = Math.round(tw); MKI.acTab = "perf"; redraw(); }; };
+  const setK = (k, v) => { v = Math.max(0, +v || 0); if (k === "fuel") st.fuel = Math.min(v, F.usable * 1.5); else if (k === "burn") st.burn = v; else if (k === "ew") st.emptyW = v; else if (k === "ea") st.emptyArm = v; else st.w[+k.slice(1)] = Math.min(5000, v); };
+  p.querySelectorAll("[data-wbk]").forEach(i => i.oninput = () => { setK(i.dataset.wbk, i.value); calc(); });
+  p.querySelectorAll("[data-wbm],[data-wbp]").forEach(b => b.onclick = () => { const k = b.dataset.wbm || b.dataset.wbp, i = p.querySelector(`[data-wbk="${k}"]`), inc = +i.step || 1; i.value = Math.max(0, (+i.value || 0) + (b.dataset.wbm ? -inc : inc)); setK(k, i.value); calc(); });
+  calc(); }
 function acCardPane(p, a) { const S = a.spd || {}, F = a.fuel || {}, E = a.eng || {}, v = avOf(a); const num = x => { const L = String(x == null ? "" : x).match(/\d+(\.\d+)?/g) || [], k = L.find(n => +n >= 30 && +n <= 400); return k || ""; };
   const tiles = [["Rotate", S.vr], ["Best angle", S.vx], ["Best rate", S.vy], ["Best glide", S.vg], ["Maneuvering", S.va], ["Flaps max", S.vfe], ["Cruise max", S.vno], ["Never exceed", S.vne], ["Stall, clean", S.vs1]].filter(([, x]) => num(x));
   const u = a.spdUnit === "MPH" ? "mph" : "kt";
