@@ -11307,3 +11307,34 @@ end $$;
 drop trigger if exists bookings_discovery_prospect on public.bookings;
 create trigger bookings_discovery_prospect after insert or update of instructor_id, who on public.bookings for each row execute function public.discovery_claims_prospect();
 update prospects p set instructor = b.instructor_id from bookings b where b.kind = 'discovery' and b.instructor_id is not null and b.school_id = p.school_id and p.instructor is null and lower(p.name) = lower(coalesce(b.who, ''));
+
+-- =====================================================================================
+-- 2.4: an instructor sees the documents their own students send (ID, medical, certificates, other), so they can check
+-- them before ticking them off. Billing files and agreements stay with the office. Read-only: nothing new can be changed.
+-- =====================================================================================
+create or replace function public.stu_doc_file_ok(p_school uuid, p_person uuid, p_cat text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce(p_cat, '') in ('id', 'medical', 'certificate', 'other') and exists (
+    select 1 from people p where p.id = p_person and p.school_id = p_school and p.student_id is not null and public.can_see_student(p.student_id));
+$$;
+revoke all on function public.stu_doc_file_ok(uuid, uuid, text) from public, anon;
+grant execute on function public.stu_doc_file_ok(uuid, uuid, text) to authenticated;
+drop policy if exists pf_select on public.person_files;
+create policy pf_select on public.person_files for select to authenticated using (public.is_office(school_id) or (person_id = public.my_person() and uploaded_by = auth.uid())
+  or (not hidden and public.stu_doc_file_ok(school_id, person_id, category)));
+create or replace function public.student_doc_files(p_student uuid) returns setof public.person_files
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.can_see_student(p_student) then raise exception 'Not allowed'; end if;
+  return query select f.* from person_files f join people p on p.id = f.person_id
+    where p.student_id = p_student and not f.hidden and f.category in ('id', 'medical', 'certificate', 'other') order by f.uploaded_at desc;
+end $$;
+revoke all on function public.student_doc_files(uuid) from public, anon;
+grant execute on function public.student_doc_files(uuid) to authenticated;
+do $$ begin
+  execute 'drop policy if exists people_files_read on storage.objects';
+  execute $p$create policy people_files_read on storage.objects for select to authenticated using (bucket_id = 'people' and exists (
+    select 1 from public.person_files f where f.path = objects.name and (public.is_office(f.school_id) or (f.person_id = public.my_person() and f.uploaded_by = auth.uid())
+      or (not f.hidden and public.stu_doc_file_ok(f.school_id, f.person_id, f.category)))))$p$;
+exception when insufficient_privilege then raise notice 'Storage policies need the dashboard: skipped';
+end $$;
