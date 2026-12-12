@@ -4202,6 +4202,18 @@ html body #v-lesson .ckt.other{flex-wrap:wrap!important}
 .ckpr{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none}.ckpbs{display:flex;gap:6px}.ckpb{height:34px;padding:0 14px;border-radius:999px;border:0;background:#17171A;color:#fff;font:600 13.5px Inter,system-ui,sans-serif;cursor:pointer}.ckpb.ghost{background:#fff;color:#17171A;box-shadow:inset 0 0 0 1px #E5E4E0}.ckpb:disabled{opacity:.4}
 html body #v-lesson .startbtns:has(#startBtn[hidden]) .btn.big:not(.pri),html body #v-lesson .startbtns .btn.big:not(.pri){grid-column:auto}html body #v-lesson .startbtns{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))!important}
 html body #v-lesson .pplbadge{display:none!important}
+html body .qn{display:block!important;background:#FAFAF8!important;border:1px solid #ECEAE6!important;border-radius:14px!important;padding:12px 14px 14px!important;margin:10px 0 4px!important}
+html body .qn .qnh2{display:flex;align-items:center;justify-content:space-between;margin:0 0 2px}html body .qn .qnh{font:700 14px Inter,system-ui,sans-serif!important;color:#17171A!important;flex:1}
+html body .qn [data-qnhide]{height:28px!important;min-height:28px!important;padding:0 12px!important;border-radius:999px!important;border:1px solid #E5E4E0!important;background:#fff!important;font:600 12.5px Inter,system-ui,sans-serif!important;color:#52525B!important}
+html body .qn .qng{display:flex!important;flex-wrap:wrap;gap:6px!important;margin-top:12px}html body .qn .qnl{flex:1 1 100%!important;min-width:0!important;font:600 12px Inter,system-ui,sans-serif!important;color:#6B6B70!important;margin:0 0 -1px}
+html body .qn .qnc{height:32px;min-height:32px!important;padding:0 12px!important;border-radius:999px!important;border:1px solid #E5E4E0!important;background:#fff!important;color:#17171A!important;font:500 13px Inter,system-ui,sans-serif!important;box-shadow:none!important;display:inline-flex;align-items:center;gap:4px}
+html body .qn .qnc.on,html body .qn .qnc.on.warn,html body .qn .qnc.on.iss,html body .qn .qnc.on.good{background:#17171A!important;border-color:#17171A!important;color:#fff!important;font-weight:600!important}
+html body .qn .qnc.on.iss{background:#B45309!important;border-color:#B45309!important}
+html body .qn .qnc.mine,html body .qn .qnc.theirs{border-style:dashed!important}html body .qn .qnc.qnplus{border-style:dashed!important;color:#3730A3!important;font-weight:600!important;background:transparent!important}
+html body .qn .qnfoot{display:flex;gap:18px;margin-top:14px;padding-top:10px;border-top:1px solid #ECEAE6}html body .qn .qnfoot .linkbtn{font:600 13px Inter,system-ui,sans-serif!important;color:#3730A3!important;text-decoration:none!important}
+html body .qn.qnclosed{padding:0!important;background:none!important;border:0!important;margin:6px 0 0!important}html body .qn.qnclosed .qnsum{font-size:12.5px;color:#6B6B70}
+.frp{flex:none;min-width:28px;height:24px;border-radius:999px;background:#F0EFEC;display:inline-grid;place-items:center;font:600 12.5px Inter,system-ui,sans-serif;color:#52525B}
+.frsum{display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:12px 16px;border-radius:14px;background:#E3F2EA;color:#1F7A4D;font:600 14px Inter,system-ui,sans-serif}.frsum b{font:700 24px Inter,system-ui,sans-serif}.frsum[data-l=watch]{background:#FEF3E2;color:#B45309}.frsum[data-l=high]{background:#FDECEC;color:#B91C1C}
 /*MKCALCSS-END*/
 /*MKCSS-START*/
 /* The five-page design (student and instructor): built straight from the approved mockups */
@@ -5666,10 +5678,10 @@ function qnHtml(set, v, key) {
   if (!set) return ""; v = v || {}; const g = v.g || {}, iss = new Set(v.i || []);
   // things another instructor picked that aren't in my chips still show
   const extraI = (v.i || []).filter(o => !set.i.includes(o)), extraG = Object.keys(g).filter(k => !set.g.some(gr => gr.k === k)).map(k => ({ k, l: (v.l || {})[k] || k.replace(/^c:/, ""), o: [g[k]], other: true }));
-  const cls = (o, j) => j === 0 ? "good" : /inside|Within|^[+−]\d|Off 10°/.test(o) ? "warn" : "";
-  return `<div class="qn ${QNO.open === key ? "" : "qnclosed"}" data-qnk="${esc(key)}" data-qns="${esc(set.key)}"><div class="qnsum"><span>${esc(qnText(v) || "No quick notes yet")}</span><button type="button" class="linkbtn" data-qnedit>${qnText(v) ? "Edit notes" : "Add quick notes"}</button></div><div class="qnh2"><span class="qnh">Quick notes</span><span class="qnhint">Closes when you grade the next one</span><button type="button" class="btn xs ghost" data-qnhide>Hide</button></div>${[...set.g, ...extraG].map(gr => `<div class="qng"><span class="qnl">${esc(gr.l)}${gr.mine ? ` <span class="qnmine" title="Your own line">mine</span>` : gr.by ? ` <span class="qnby" title="Added by ${esc(who(gr.by) || "another instructor")}">${esc(initials(who(gr.by)))}</span>` : ""}</span>${gr.o.map((o, j) => `<button type="button" class="qnc ${gr.other ? "" : cls(o, j)} ${g[gr.k] === o ? "on" : ""}" data-qt="g" data-qg="${esc(gr.k)}" data-ql="${esc(gr.l)}" data-qo="${esc(o)}">${esc(o)}</button>`).join("")}</div>`).join("")}
-    <div class="qng"><span class="qnl">Issues</span>${[...set.i, ...extraI].map(o => `<button type="button" class="qnc iss ${set.myI.has(o) ? "mine" : set.by[o] ? "theirs" : ""} ${iss.has(o) ? "on" : ""}" data-qt="i" data-qo="${esc(o)}" ${set.by[o] ? `title="Added by ${esc(who(set.by[o]) || "another instructor")}"` : ""}>${esc(o)}${set.by[o] ? ` <span class="qnby">${esc(initials(who(set.by[o])))}</span>` : ""}</button>`).join("")}<button type="button" class="qnc qnplus" data-qnadd="i" title="Add your own chip">+ My chip</button></div>
-    <div class="qnfoot"><button type="button" class="linkbtn" data-qnadd="g">+ My own line</button><button type="button" class="linkbtn" data-qnmine>Edit my quick notes</button></div><div class="qnform" hidden></div></div>`;
+  const cls = (o, j) => j === 0 ? "good" : /inside|Within|^[+−]\d|Off 10°/.test(o) ? "qwarn" : "";
+  return `<div class="qn ${QNO.open === key ? "" : "qnclosed"}" data-qnk="${esc(key)}" data-qns="${esc(set.key)}"><div class="qnsum"><span>${esc(qnText(v) || "No quick notes yet")}</span><button type="button" class="linkbtn" data-qnedit>${qnText(v) ? "Edit notes" : "Add quick notes"}</button></div><div class="qnh2"><span class="qnh">Quick Notes</span><button type="button" class="btn xs ghost" data-qnhide>Hide</button></div>${[...set.g, ...extraG].map(gr => `<div class="qng"><span class="qnl">${esc(gr.l)}${gr.mine ? ` <span class="qnmine" title="Your own line">mine</span>` : gr.by ? ` <span class="qnby" title="Added by ${esc(who(gr.by) || "another instructor")}">${esc(initials(who(gr.by)))}</span>` : ""}</span>${gr.o.map((o, j) => `<button type="button" class="qnc ${gr.other ? "" : cls(o, j)} ${g[gr.k] === o ? "on" : ""}" data-qt="g" data-qg="${esc(gr.k)}" data-ql="${esc(gr.l)}" data-qo="${esc(o)}">${esc(o)}</button>`).join("")}</div>`).join("")}
+    <div class="qng"><span class="qnl">Issues</span>${[...set.i, ...extraI].map(o => `<button type="button" class="qnc iss ${set.myI.has(o) ? "mine" : set.by[o] ? "theirs" : ""} ${iss.has(o) ? "on" : ""}" data-qt="i" data-qo="${esc(o)}" ${set.by[o] ? `title="Added by ${esc(who(set.by[o]) || "another instructor")}"` : ""}>${esc(o)}${set.by[o] ? ` <span class="qnby">${esc(initials(who(set.by[o])))}</span>` : ""}</button>`).join("")}<button type="button" class="qnc qnplus" data-qnadd="i" title="Add your own chip">+ Add</button></div>
+    <div class="qnfoot"><button type="button" class="linkbtn" data-qnadd="g">Add a Line</button><button type="button" class="linkbtn" data-qnmine>Edit My Quick Notes</button></div><div class="qnform" hidden></div></div>`;
 }
 /* quick notes: only the maneuver just graded shows its panel; grading the next one folds it away, and Hide folds it too */
 const QNO = { open: null, seen: new Set(), at: 0 };
@@ -10917,12 +10929,12 @@ function dlgShell(title, body, onSave, saveLabel) {
   el.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $("#shareDlg").classList.remove("on"));
   $("#dsSave").onclick = async () => { try { const ok2 = await onSave(); if (ok2 === false) return; $("#shareDlg").classList.remove("on"); renderNotesBox(); if (location.hash === "#dashboard") renderOverview(); } catch (e) { $("#dsMsg").textContent = e.message; } };
 }
-function openEndorseAdd(x, after) { let ph = null, type = ENDORSE_TYPES[0][0]; const fn = mkFirst(x.name);
-  const box = Z.sheet("Give an Endorsement", `For ${x.name}. Sign the logbook first, then add a photo of the signed endorsement.`, `<p class="sdlab" style="margin-top:0">Endorsement</p><label class="sdsel"><span id="enTypeT"></span><select id="enType">${ENDORSE_TYPES.map(t => `<option value="${t[0]}">${esc(t[1])}</option>`).join("")}</select></label>
+function openEndorseAdd(x, after, pick, note) { let ph = null, type = pick && ENDORSE_TYPES.some(t => t[0] === pick) ? pick : ENDORSE_TYPES[0][0]; const fn = mkFirst(x.name);
+  const box = Z.sheet("Give an Endorsement", `For ${x.name}. Sign the logbook first, then add a photo of the signed endorsement.`, `<p class="sdlab" style="margin-top:0">Endorsement</p><label class="sdsel"><span id="enTypeT"></span><select id="enType">${ENDORSE_TYPES.map(t => `<option value="${t[0]}" ${t[0] === type ? "selected" : ""}>${esc(t[1])}</option>`).join("")}</select></label>
     <div class="sdtwo"><div><p class="sdlab">Date given</p><input class="sdin" type="date" id="enDate" value="${today()}" max="${today()}"></div><div id="enExpL" hidden><p class="sdlab">Expires</p><input class="sdin" type="date" id="enExp"></div></div>
     <p class="mkm" id="enRule" style="margin:8px 0 0"></p>
     <p class="sdlab">Photo of the signed endorsement <span style="color:#B91C1C">(required)</span></p><div class="ndph"><img id="enPhI" alt="" hidden class="ndthumb" style="object-fit:cover"><label class="sdtile" style="flex:1;min-height:80px">${sdSvg("cam", 20)}<span id="enPhT">Take or choose a photo</span><input type="file" accept="image/*" capture="environment" hidden id="enPh"></label></div>
-    <p class="sdlab">Note (optional)</p><input class="sdin" id="enNote" maxlength="160" placeholder="e.g. limits: 10 kt wind, 3,000 ft ceiling, KFRG only">
+    <p class="sdlab">Note (optional)</p><input class="sdin" id="enNote" maxlength="160" value="${esc(note || "")}" placeholder="e.g. limits: 10 kt wind, 3,000 ft ceiling, KFRG only">
     <p class="sdmsg" id="enMsg" style="margin-top:10px"></p>${Z.main("Save the Endorsement", "data-engo")}`);
   const q = id => box.querySelector(id), sel = q("#enType");
   const rule = () => { type = sel.value; const t = ET(type), e = { type, date: q("#enDate").value || today(), exp: q("#enExp").value }; q("#enTypeT").textContent = t[1] + " ▾"; q("#enExpL").hidden = t[2] !== "custom"; const ex = endorseExp(e);
@@ -12695,7 +12707,7 @@ function openUserMenu() { const b = $("#userBtn"); if (!b) return; if ($("#userM
     if (k === "cal") { dlgShell("Calendar sync", `<div id="calDlg"><p class="meta">Loading…</p></div>`, async () => true, "Done"); const cx = $("#shareBody").querySelector("[data-close]"); if (cx) cx.hidden = true; renderCalSync($("#calDlg")).catch(() => {}); return; }
     if (u.kind === "stu") { STU_TAB = stuSee("myinfo") ? "me" : "home"; renderStudentApp(); scrollTo(0, 0); return; }
     if (u.kind === "rent") { RENT.tab = "me"; renderRenterApp(); scrollTo(0, 0); return; }
-    if ((document.body.classList.contains("mki") || (typeof xRole === "function" && xRole())) && ["profile", "mysettings", "settings"].includes(k)) { if (k === "profile") return mkIProfile(); if (k === "mysettings") return mkIMySettings(); return caps().admin || (typeof xRole === "function" && xRole()) ? xSettings() : mkISchool(); }
+    if ((document.body.classList.contains("mki") || (typeof xRole === "function" && xRole())) && ["profile", "mysettings", "settings", "help"].includes(k)) { if (k === "help") return mkIHelp(); if (k === "profile") return mkIProfile(); if (k === "mysettings") return mkIMySettings(); return caps().admin || (typeof xRole === "function" && xRole()) ? xSettings() : mkISchool(); }
     if (k === "profile" || k === "mysettings") return goMe(k === "profile" ? "you" : "prefs");
     store.set("ckr:sct", "setup"); if (location.hash === "#school") { try { show(); } catch (e) {} } else location.hash = "school"; scrollTo(0, 0); }); }
 $("#userBtn").onclick = e => { e.stopPropagation(); openUserMenu(); };
@@ -14397,7 +14409,7 @@ async function mkIOpenFlights() { dSub("Flights You Can Pick Up", async el => { 
       const c = b.closest(".ndcard"); c.querySelector(".ndbtns").innerHTML = `<span class="ndyours">Yours. It's on your schedule.</span>${f ? `<a class="sdbtn" style="display:inline-flex;align-items:center;text-decoration:none" href="${icsHref(f)}" download="flight-${esc(f.day)}.ics">Add to Calendar</a>` : ""}`; try { MKI.bks = null; } catch (e) {} }); }, "Posted by the office. First to accept gets it."); }
 /* my own settings, as designed: each one saves for me alone */
 async function mkIMySettings() { try { await loadMyPrefs(); } catch (e) {}
-  anySub("My Settings", "Me", el => { const c = caps(), mine = MY_SET.filter(z => z[1].some(r => r === "all" ? true : r === "admin" ? c.admin : r === "teach" ? c.teach : r === "office" ? c.office : r === "maint" ? c.maint : false)), groups = [...new Set(mine.map(z => z[2]))];
+  anySub("My Settings", "Me", el => { const c = caps(), gone = new Set(["insViz", "dashRange", "weekCal", "weekFlights", "pageHelp", "ownerHome", "statsFirst"]), mine = MY_SET.filter(z => !gone.has(z[0]) && !/^(nt|urg)/.test(z[0]) && z[1].some(r => r === "all" ? true : r === "admin" ? c.admin : r === "teach" ? c.teach : r === "office" ? c.office : r === "maint" ? c.maint : false)), groups = [...new Set(mine.map(z => z[2]))];
     el.innerHTML = Z.lcard(Z.tool("bell", "Notifications", "What reaches you, and how", true, "data-msn")) + groups.map(g => `<p class="mklh" style="margin:18px 4px 8px">${esc(g)}</p>` + Z.lcard(mine.filter(z => z[2] === g).map(([k, , , t, d, ty, def, opts], i) => Z.rowx(Z.tt(esc(t), esc(xsOne(d || "")), 14.5) + (ty === "bool" ? `<label class="clsw"><input type="checkbox" data-mys="${k}" ${myPref(k) ? "checked" : ""} aria-label="${esc(t)}"><i></i></label>` : `<label class="xsdsel"><span>${esc(((opts || []).find(([v]) => String(v) === String(myPref(k))) || (opts || [])[0] || ["", ""])[1])} ▾</span><select data-mys="${k}">${(opts || []).map(([v, n]) => `<option value="${esc(v)}" ${String(myPref(k)) === String(v) ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>`), i === 0)).join(""))).join("") + `<p class="mkm" style="text-align:center;margin:12px 0 0">Only for you. The school's settings still apply on top.</p>`;
     el.querySelector("[data-msn]").onclick = () => mkINotify();
     el.querySelectorAll("[data-mys]").forEach(i => i.onchange = async () => { const z = MY_SET.find(q => q[0] === i.dataset.mys); MYPREF.set = { ...(MYPREF.set || {}), [z[0]]: z[5] === "bool" ? i.checked : typeof z[6] === "number" ? +i.value : i.value };
@@ -16363,7 +16375,7 @@ async function mkIKT(x) { const fn = mkFirst(x.name), M = await ktMap(x);
       <button type="button" class="sdout" data-kted style="margin-top:12px">Edit the Report</button><p class="mkm" style="text-align:center;margin:12px 0 0">Missed codes are on ${esc(fn)}'s "Needs more practice" list and their homework until you tick them off.</p>`;
     el.querySelectorAll("[data-ktd]").forEach(c => c.onchange = async () => { const i = +c.dataset.ktd; try { await changeNotes(x, n => { const kk = n.kt || {}; (kk.missed || [])[i].done = c.checked; }); } catch (e) { c.checked = !c.checked; return alertMsg(errText(e)); } bkToast(c.checked ? "Marked trained." : "Unticked."); mkIKT(x); });
     el.querySelector("[data-kted]").onclick = () => mkIKTEdit(x, () => mkIKT(x));
-    { const b = el.querySelector("[data-kten]"); if (b) b.onclick = () => openEndorseAdd(x, () => mkIKT(x)); } }, `Where ${fn} was weak on the written, by ACS area.`); }
+    { const b = el.querySelector("[data-kten]"); if (b) b.onclick = () => openEndorseAdd(x, () => mkIKT(x), "kt-def", ("Areas: " + miss.map(m => m.code).join(", ")).slice(0, 160)); } }, `Where ${fn} was weak on the written, by ACS area.`); }
 function mkIKTEdit(x, after) { const k = certOf(x).kt || {};
   const box = Z.sheet("Knowledge Test Report", `${x.name}. Copy the missed ACS codes from the test report.`, `<div class="sdtwo" style="margin-top:0"><div><p class="sdlab" style="margin-top:0">Date passed</p><input class="sdin" type="date" id="ktD" value="${esc(k.date || today())}" max="${today()}"></div><div><p class="sdlab" style="margin-top:0">Score %</p><input class="sdin" type="number" id="ktS" min="70" max="100" value="${esc(k.score || "")}"></div></div>
     <p class="sdlab">Missed ACS codes</p><textarea class="xsta sdin" id="ktC" rows="3" style="height:auto;padding:10px 14px" placeholder="PA.I.C.K2, PA.III.B.K1, PA.VII.B.K1">${esc((k.missed || []).map(m => m.code).join(", "))}</textarea><p class="mkm" style="margin:6px 0 0">Comma or space between codes. Each goes on the "Needs more practice" list.</p><p class="sdmsg" id="ktM" style="margin-top:10px"></p>${Z.main("Save", "data-ktgo")}`);
@@ -16769,7 +16781,7 @@ const calLive = b => !["cancelled", "noshow"].includes(b.status);
 const calSub = b => { const mt = b.kind === "maintenance"; return mt ? "Maintenance" : ""; };
 
 async function calPage(h, S) {
-  if (!h) return; const c = caps(), phone = innerWidth < 700; S = S || CAL; if (!S.d) S.d = today(); if (!S.v) S.v = store.get("ckr:calv", "day"); if (!["day", "week", "month", "list"].includes(S.v)) S.v = "day";
+  if (!h) return; const c = caps(), phone = innerWidth < 700; S = S || CAL; if (!S.d) S.d = today(); if (!S.v) { const sv = myPref("schView"); S.v = sv ? ({ board: "day" })[sv] || sv : store.get("ckr:calv", "day"); } if (!["day", "week", "month", "list"].includes(S.v)) S.v = "day";
   try { await Promise.all([loadAircraft(), loadHolds(), loadTimeOff(), calAvail()]); if (!MEMBERS.length) { const m = await memberQuery(school().id); if (!m.error) MEMBERS = m.data || []; } await schedPeople(); } catch (e) {}
   const acs = (typeof atBase === "function" ? atBase(acList()) : acList()).filter(a => a.dbId && a.tail), T = MEMBERS.filter(TEACHER), book = canBook() && feat("schedule");
   if (S.v === "week" && S.res !== "gnd" && !acs.some(a => a.dbId === S.res)) S.res = acs[0] ? acs[0].dbId : "gnd";
@@ -19808,25 +19820,22 @@ const MY_SET = [
   ["qnAuto", ["teach"], "Lessons", "Quick notes fold away on the next maneuver", "When you grade the next maneuver, the last one's quick notes close. Off: they stay open until you tap Hide.", "bool", true],
   ["lesTwoCol", ["teach"], "Lessons", "Lesson in two columns on wide screens", "Maneuvers on the left; times, notes and Mark done on the right, always in view.", "bool", true],
   ["ownerHome", ["admin"], "Dashboard", "Owner dashboard", "Open the dashboard on the school's numbers: hours against the goal, money, the fleet, instructors and students. Off: your own day as an instructor.", "bool", true],
-  ["dashWeek", ["teach"], "Dashboard", "Show my week on the dashboard", "Today and the next 6 days, with what to prepare for each flight.", "bool", true],
-  ["dashMs", ["teach"], "Dashboard", "Show coming-up milestones on the dashboard", "First solo, solo cross-country, stage checks and checkrides coming up.", "bool", true],
   ["insViz", ["teach"], "Dashboard", "Show my flying charts on the dashboard", "Hours given by week and what you taught.", "bool", true],
-  ["dashReady", ["teach"], "Dashboard", "Show who's close to the checkride", "When the school turns on checkride readiness for you.", "bool", true],
   ["offViz", ["office"], "Dashboard", "Show the month at a glance on the Office home", "Bookings by day, cancellations and who's who.", "bool", true],
   ["dashRange", ["teach", "office"], "Dashboard", "Look-ahead", "How far ahead the dashboard looks.", "sel", 7, [[3, "3 days"], [7, "A week"], [14, "2 weeks"]]],
-  ["bigGrade", ["teach"], "Grading", "Big grading buttons", "Larger 1-5 buttons that are easy to hit in the airplane, with less on the screen.", "bool", false],
-  ["gradeNext", ["teach"], "Grading", "Jump to the next maneuver after grading", "One tap per maneuver: grading moves you on.", "bool", false],
-  ["hobbsFirst", ["teach"], "Flight time", "Flight time comes from the Hobbs", "The timer only fills in when there's no Hobbs entry.", "bool", true],
+  ["bigGrade", ["teach"], "Lessons", "Big grading buttons", "Larger 1-5 buttons that are easy to hit in the airplane, with less on the screen.", "bool", false],
+  ["gradeNext", ["teach"], "Lessons", "Jump to the next maneuver after grading", "One tap per maneuver: grading moves you on.", "bool", false],
+  ["hobbsFirst", ["teach"], "Lessons", "Flight time comes from the Hobbs", "The timer only fills in when there's no Hobbs entry.", "bool", true],
   ["bookNext", ["teach"], "Scheduling", "Offer to book the next lesson after a debrief", "", "bool", true],
   ["afterGuide", ["teach"], "Scheduling", "After a lesson, walk me through grading and billing", "When you finish a flight with a student: grade the lesson, the logbook and the bill, one after the other.", "bool", true],
   ["weekCal", ["teach"], "Dashboard", "Show my week as a calendar", "Your bookings, time off and open flights you could pick up, at a glance.", "bool", true],
   ["weekFlights", ["teach"], "Dashboard", "Show open flights on my calendar", "Dashed blocks you can tap to accept or decline.", "bool", true],
   ["dutyWarn", ["teach"], "Scheduling", "Warn me before 8 hours of flight training", "14 CFR 61.195(a): 8 hours of flight training in any 24 hours.", "bool", true],
-  ["stuGrades", ["teach"], "What my students see", "Grades", "", "bool", true],
-  ["stuNotes", ["teach"], "What my students see", "Lesson notes and debriefs", "", "bool", true],
-  ["stuFlags", ["teach"], "What my students see", "Flags and things to work on", "", "bool", true],
-  ["stuProg", ["teach"], "What my students see", "Progress toward requirements", "", "bool", true],
-  ["stuMs", ["teach"], "What my students see", "Upcoming milestones", "", "bool", true],
+  ["stuGrades", ["teach"], "What My Students See", "Grades", "", "bool", true],
+  ["stuNotes", ["teach"], "What My Students See", "Lesson notes and debriefs", "", "bool", true],
+  ["stuFlags", ["teach"], "What My Students See", "Flags and things to work on", "", "bool", true],
+  ["stuProg", ["teach"], "What My Students See", "Progress toward requirements", "", "bool", true],
+  ["stuMs", ["teach"], "What My Students See", "Upcoming milestones", "", "bool", true],
   ["fuDefault", ["office"], "Follow-ups", "Default follow-up", "When you log a call or walk-in.", "sel", "eod", [["eod", "By end of day"], ["tomorrow", "Tomorrow"], ["week", "In a week"]]],
   ["offWeek", ["office"], "Dashboard", "Open the office page on", "", "sel", "today", [["today", "Today"], ["week", "This week"]]],
   ["mxWindow", ["maint"], "Maintenance", "Plan inspections this far ahead", "", "sel", 6, [[3, "3 months"], [6, "6 months"], [12, "12 months"]]],
@@ -19841,7 +19850,7 @@ const MY_SET = [
   ["searchTop", ["all"], "Display", "Search button in the top bar", "Find a student, person, airplane or booking. Ctrl+K or / works too.", "bool", true],
   ["pageHelp", ["all"], "Display", "Help button in the top bar", "A short explanation of the page you're on, with a link into Help.", "bool", true],
   ["searchKey", ["all"], "Display", "Search with Ctrl+K or /", "", "bool", true],
-  ["schView", ["all"], "Display", "The schedule opens on", "", "sel", "", [["", "Where I left it"], ["board", "Day"], ["week", "Week"], ["month", "Month"], ["list", "List"]]],
+  ["schView", ["all"], "Display", "The schedule opens on", "", "sel", "", [["", "Where I left it"], ["day", "Day"], ["week", "Week"], ["month", "Month"], ["list", "List"]]],
   ["startTab", ["all"], "Display", "Open the app on", "", "sel", "dashboard", [["dashboard", "Dashboard"], ["schedule", "Schedule"], ["office", "Office"], ["aircraft", "Fleet"]]],
   ["statsFirst", ["admin"], "Display", "My dashboard opens on the school statistics", "Instead of your students.", "bool", false],
   ["ntBook", ["all"], "Notices", "Bookings: new, moved or cancelled", "Turn off what you don't need in the bell. Important safety notices always come through.", "bool", true],
@@ -22081,19 +22090,21 @@ function openSafetyReport() { const acs = (typeof acList === "function" ? acList
     <label class="ckl"><input type="checkbox" id="srAnon"> <span><b>Send without my name</b> <span class="meta">Nobody, including the safety officer, will see who sent it. You won't get updates on it.</span></span></label>`,
     async () => { const w = $("#srW").value.trim(); if (w.length < 3) throw new Error("Say what happened or what you saw.");
       const { data, error } = await SB.rpc("file_safety_report", { p_school: mySchoolId(), p_kind: $("#srK").value, p_day: $("#srD").value || null, p_place: $("#srP").value.trim(), p_aircraft: ($("#srA") || {}).value || null, p_what: w, p_anon: $("#srAnon").checked });
-      if (error) throw new Error(errText(error)); alertMsg(`Thanks. Safety report #${data} sent to the safety officer.`); }, "Send report"); }
+      if (error) throw new Error(errText(error)); alertMsg(`Thanks. Safety report #${data} sent to the safety officer.`); }, "Send Report"); }
 function openRiskCheck(pre) { pre = pre || {}; const it = fratItems().filter(z => +z.p > 0), f = ssSet().frat;
-  dlgShell("Pre-flight risk check", `<p class="meta" style="margin:0">${pre.label ? esc(pre.label) + ". " : ""}Tick everything that's true for this flight. Be honest: a high score doesn't cancel the flight, it starts a conversation.</p>
-    <div class="fratlist">${it.map(z => `<label class="ckl fratrow"><input type="checkbox" data-frat="${esc(z.k)}" data-p="${+z.p}"> <span>${esc(z.t)}</span><span class="fratp">${+z.p}</span></label>`).join("")}</div>
-    <div class="fratsum" id="frSum" data-l="low"><b id="frScore">0</b><span id="frWord">Low risk</span></div>
-    <label class="meta">Anything to add (optional)<input id="frNote" maxlength="500" placeholder="e.g. Will stay in the pattern if the wind picks up"></label>`,
-    async () => { const ans = {}; document.querySelectorAll("#shareBody [data-frat]").forEach(c => { if (c.checked) ans[c.dataset.frat] = true; });
-      const { data, error } = await SB.rpc("save_risk_check", { p_school: mySchoolId(), p_booking: pre.booking || null, p_aircraft: pre.aircraft || null, p_answers: ans, p_note: $("#frNote").value.trim() });
-      if (error) throw new Error(errText(error)); const r = Array.isArray(data) ? data[0] : data;
-      alertMsg(r.level === "high" ? `Score ${r.score}: high. The safety officer has been told and needs to approve the flight before it goes.` : r.level === "watch" ? `Score ${r.score}: talk it over with your instructor before you go.` : `Score ${r.score}: low risk. Have a good flight.`); }, "Save risk check");
-  const sum = () => { const n = [...document.querySelectorAll("#shareBody [data-frat]:checked")].reduce((s, c) => s + +c.dataset.p, 0), l = n >= +f.high ? "high" : n >= +f.warn ? "watch" : "low";
-    $("#frScore").textContent = n; $("#frWord").textContent = { low: "Low risk", watch: "Talk it over with your instructor", high: "Needs the safety officer's approval" }[l]; $("#frSum").dataset.l = l; };
-  document.querySelectorAll("#shareBody [data-frat]").forEach(c => c.onchange = sum); }
+  const box = Z.sheet("Pre-Flight Risk Check", `${pre.label ? esc(pre.label) + ". " : ""}Tick everything that's true for this flight. A high score doesn't cancel the flight; it starts a conversation.`,
+    `<section class="sdcard" style="margin:0">${it.map(z => `<label class="sdrow" style="cursor:pointer"><span class="ndck"><input type="checkbox" data-frat="${esc(z.k)}" data-p="${+z.p}"><i></i></span><span class="sdn"><b style="font-weight:500">${esc(z.t)}</b></span><span class="frp">${+z.p}</span></label>`).join("")}</section>
+    <div class="frsum" id="frSum" data-l="low"><b id="frScore">0</b><span id="frWord">Low risk</span></div>
+    <p class="sdlab">Anything to add (optional)</p><input class="sdin" id="frNote" maxlength="500" placeholder="e.g. Will stay in the pattern if the wind picks up">
+    <p class="sdmsg" id="frMsg" style="margin-top:10px"></p>${Z.main("Save the Risk Check", "data-frgo")}`);
+  const q = k => box.querySelector(k);
+  const sum = () => { const n = [...box.querySelectorAll("[data-frat]:checked")].reduce((s2, c) => s2 + +c.dataset.p, 0), l = n >= +f.high ? "high" : n >= +f.warn ? "watch" : "low";
+    q("#frScore").textContent = n; q("#frWord").textContent = { low: "Low risk", watch: "Talk it over with your instructor", high: "Needs the safety officer's approval" }[l]; q("#frSum").dataset.l = l; };
+  box.querySelectorAll("[data-frat]").forEach(c => c.onchange = sum);
+  q("[data-frgo]").onclick = async () => { const ans = {}; box.querySelectorAll("[data-frat]").forEach(c => { if (c.checked) ans[c.dataset.frat] = true; });
+    const { data, error } = await SB.rpc("save_risk_check", { p_school: mySchoolId(), p_booking: pre.booking || null, p_aircraft: pre.aircraft || null, p_answers: ans, p_note: q("#frNote").value.trim() });
+    if (error) { q("#frMsg").textContent = errText(error); return; } const r = Array.isArray(data) ? data[0] : data; Z.closeSheet();
+    alertMsg(r.level === "high" ? `Score ${r.score}: high. The safety officer has been told and needs to approve the flight before it goes.` : r.level === "watch" ? `Score ${r.score}: talk it over with your instructor before you go.` : `Score ${r.score}: low risk. Have a good flight.`); }; }
 async function openSafetyList() { const sc = school(); if (!sc) return;
   const [r, k] = await Promise.all([SB.from("safety_reports").select("*").eq("school_id", sc.id), SB.from("risk_checks").select("*").eq("school_id", sc.id).eq("level", "high")]);
   const reps = (r.data || []).sort((a, b) => String(b.created_at).localeCompare(a.created_at)), wait = (k.data || []).filter(z => !z.approved_by && z.created_at >= addDays(today(), -2)), acs = (typeof acList === "function" ? acList() : []);
@@ -22114,12 +22125,10 @@ async function safetyFootBtn() { const host = document.querySelector(".appfoot")
   const show = !!(SB && ME && mySchoolId() && (() => { try { return safetyOn(); } catch (e) { return false; } })());
   if (!show) { if (b) b.remove(); return; }
   if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "linkbtn"; b.id = "safetyBtn"; b.textContent = "Safety"; host.insertBefore(b, host.querySelector("#reportBtn")); }
-  b.onclick = () => { const off = school() && isSafetyOfficer();
-    dlgShell("Safety", `<div class="safemenu"><button type="button" class="btn" id="smRep"><b>Report a safety concern</b><span class="meta">A hazard, an incident or a near miss. You can leave your name off.</span></button>
-      ${ssSet().frat.on !== false ? `<button type="button" class="btn" id="smRisk"><b>Pre-flight risk check</b><span class="meta">Two minutes before you fly: tick what applies and see the score.</span></button>` : ""}
-      ${off ? `<button type="button" class="btn" id="smAll"><b>All reports and approvals</b><span class="meta">For the safety officer.</span></button>` : ""}</div>`, async () => true, "Close");
-    const el = $("#shareBody"), sv = el.querySelector("#dsSave"); if (sv) sv.hidden = true;
-    el.querySelector("#smRep").onclick = openSafetyReport; const r = el.querySelector("#smRisk"); if (r) r.onclick = () => openRiskCheck(); const a = el.querySelector("#smAll"); if (a) a.onclick = openSafetyList; }; }
+  b.onclick = () => { const off = school() && isSafetyOfficer(), risk = ssSet().frat.on !== false;
+    const box = Z.sheet("Safety", "Report a concern, or check the risk before you fly.", Z.lcard(Z.tool("warn", "Report a Safety Concern", "A hazard, an incident or a near miss. You can leave your name off.", true, "data-smrep") + (risk ? Z.tool("check", "Pre-Flight Risk Check", "Two minutes before you fly: tick what applies and see the score.", false, "data-smrisk") : "") + (off ? Z.tool("shield", "All Reports and Approvals", "For the safety officer.", false, "data-small") : "")));
+    const go = (k, fn) => { const z = box.querySelector(k); if (z) z.onclick = () => { Z.closeSheet(); fn(); }; };
+    go("[data-smrep]", openSafetyReport); go("[data-smrisk]", () => openRiskCheck()); go("[data-small]", openSafetyList); }; }
 async function safetyAlertsHtml() { if (!safetyOn() || !isSafetyOfficer()) return ""; const sc = school();
   const [r, k] = await Promise.all([SB.from("safety_reports").select("id, status").eq("school_id", sc.id).neq("status", "closed"), SB.from("risk_checks").select("id, approved_by, created_at").eq("school_id", sc.id).eq("level", "high")]);
   const n = (r.data || []).filter(z => z.status === "new").length, w = (k.data || []).filter(z => !z.approved_by && z.created_at >= addDays(today(), -2)).length;
@@ -24961,7 +24970,7 @@ function show() {
   if (RENT) { if (location.hash === "#help") return; renderRenterApp(); return; }
   if (SPON) { renderSponsorApp(); return; }
   if (!location.hash && !SHOWN_ONCE && typeof MYPREF !== "undefined" && MYPREF && myPref("startTab") && myPref("startTab") !== "dashboard") history.replaceState(null, "", "#" + myPref("startTab"));
-  SHOWN_ONCE = true; const v = (location.hash || "#dashboard").slice(1);
+  SHOWN_ONCE = true; const v = (location.hash || "#dashboard").slice(1); if (v === "help" && !STU && (document.body.classList.contains("mki") || (typeof xRole === "function" && xRole())) && typeof mkIHelp === "function") { history.replaceState(null, "", "#dashboard"); show(); setTimeout(() => mkIHelp(), 0); return; }
   if (AC_DIRTY && v !== "aircraft" && $("#v-aircraft").classList.contains("on")) { const target = location.hash; history.replaceState(null, "", "#aircraft"); return acLeaveGuard(() => { ACV = { id: "", tab: "card" }; location.hash = target; }); }
   const isMe = v === "me";
   let name = isMe ? "school" : ["home", "lesson", "weather", "dashboard", "stats", "student", "school", "help", "training", "syllabus", "aircraft", "office", "schedule", "finances", "reports", "mine", "crew", "people", "money", "work", "parts"].includes(v) ? v : "dashboard";
